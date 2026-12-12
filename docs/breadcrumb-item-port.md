@@ -44,6 +44,87 @@ Run the existing `tests/breadcrumb_item.browser.mjs` and `tests/breadcrumbs.brow
 - **FR11:** AppShell currently has desktop layout and caller-controlled mobile state, but not the drawer-scoped activation helper. Integrate via the AppShell owner when available and verify callback-before-close, modified and cancelled link clicks, explicit vs. automatic current and out-of-drawer behavior.
 - **FR3/AR2/PR2, OQ2:** Whether to keep omitted-prop auto-detection and which render-time, trail-aware mechanism should replace the DOM fallback is an API/ownership decision. Until then, SSR-critical trails should use explicit `is_current`; this follow-up does not claim initial-render auto-current parity or support for custom roots that ignore forwarding.
 
+## BreadcrumbItem-closure-01 review
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast
+verification changes only), recovery notes, and current production code. Retrieved
+`BreadcrumbItem.tsx` and `BreadcrumbItem.spec.md` directly from upstream revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; their Git blob hashes match the
+recorded `4d8893673f668c19bc4eff9919708809ab17bb4e` and
+`9d06dc5794e6ab146f06810f993b566803b67f1f`.
+
+The current baseline does contain the data-array menu branch (unlike the earlier
+non-menu checkpoint above). It suppresses href/on_click and the link renderer;
+explicit current menus retain the page marker. No production code was changed.
+`tests/breadcrumb_item_closure.rs` adds explicit current/false/omitted markup
+assertions and data-menu precedence tests for current and non-current crumbs,
+including rich label/start icon/chevron order. `tests/breadcrumb_item.browser.mjs`
+now compares the existing Teams trigger's native role, name, collapsed state,
+decorative chevron, and controlled menu labelling. Existing browser suites cover
+mounted auto-current transitions, link/action activation, and menu keyboard focus.
+These are behavioral assertions, not appearance comparisons.
+
+**BLOCKED — composed menu:** the public input is still
+`Option<Vec<DropdownMenuOption>>`, not data-or-composed content. Completion needs
+the shared More Menu trigger and independent menu-row sizing decision, followed
+by approval for the public breadcrumb input/re-export adaptation (including
+`src/lib.rs` outside this assignment). Existing `trigger_size` use is not evidence
+of a separate menu-size contract. No competing local menu API was added.
+
+**BLOCKED — pinned appearance:** reproducible reference captures from the pinned
+revision with recorded theme, fonts, viewport, and browser settings, and an
+executable image comparison against matching Rust captures are required. DOM
+assertions do not prove visual parity; no placeholder baseline was added.
+
+Local checks: direct rustfmt, Node syntax check, evidence JSON parsing, and Git
+whitespace check. Cargo, Chrome, other browsers, manual devices and spoken output
+were not run. Declared coordinator suites: Rust `breadcrumb_item`,
+`breadcrumb_item_closure`, `breadcrumbs`; browser `breadcrumb_item`, `breadcrumbs`.
+Parent closure remains coordinator-owned.
+
+## BreadcrumbItem-closure-05 review
+
+Reviewed the saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier changes only) and `docs/queue-recovery.md`. Re-fetched
+BreadcrumbItem source/spec and both catalog TSX/descriptor pairs directly from
+`meta/astryx` revision `476a3153417dbf75c565f7df05b0784e94ddd59e`;
+their Git blob hashes match the table above. Inspected the current item, shared
+DropdownMenu implementation, showcase, and existing focused tests. No production
+or showcase change was necessary.
+
+- **BreadcrumbItem:05 — partially covered, BLOCKED:** the existing executable
+  `breadcrumbs` browser suite opens the actual Teams breadcrumb menu separately
+  with Enter, Space, and ArrowDown, asserts first-row focus and expanded state,
+  then dismisses with Escape and asserts collapsed state and trigger focus.
+  This suite was not run locally. The item has no `menu_size` input; its
+  variant-derived `ButtonSize` is passed as `trigger_size`. This is not the
+  required independent `sm`/`md`/`lg` row-size contract. Prerequisite: a shared
+  More Menu/DropdownMenu trigger and independent row-sizing API decision and
+  implementation by their owners, with approval for any public API/re-export
+  adaptation outside this assignment. No breadcrumb-local substitute was added.
+- **BreadcrumbItem:06 — behavior present:** `breadcrumb_item` browser assertions
+  compare Basic's exact Home `/`, Settings `/settings`, and static Profile
+  `SPAN` with `aria-current="page"` against the pinned template.
+- **BreadcrumbItem:07 — behavior present:** extended `breadcrumb_item` browser
+  assertions compare all four caption/ordered-label arrays, and now every row's
+  element kind, exact href, current marker, single-current count, and parent
+  variant. Existing assertions check the small decorative icon and actual
+  Enter/Space action callbacks. Custom link support belongs to metadata, not a
+  fifth pinned row; the router fixture remains separate.
+
+**BLOCKED — :06/:07 pinned appearance:** no reproducible reference captures are
+available for Basic and the four Showcase trails. Required prerequisite: captures
+from the pinned revision with theme, fonts, viewport and browser settings
+recorded, and an executable image comparison consuming matching Rust captures.
+DOM and semantic assertions above are not visual parity. No placeholder capture
+or comparison was committed. Live comparison remains pending.
+
+Local checks: Node syntax, evidence JSON parsing, upstream blob hash comparison,
+and Git whitespace. Cargo and Chrome/browser execution were not run, as directed;
+no manual device or spoken-output checks are claimed. Coordinator suites: Rust
+`breadcrumb_item`, `breadcrumb_item_closure`, `breadcrumbs`; browser
+`breadcrumb_item`, `breadcrumbs`. Parent closure remains coordinator-owned.
+
 ### Agent-08 verification only
 
 - **BreadcrumbItem:01 (non-menu), :02–:03:** The baseline includes native link, action, and plain/current branches, mounted last-item detection with explicit opt-out, label/icon content, and per-item `render_link` precedence over LinkProvider for non-current links. Existing SSR and browser tests cover those branches. `tests/breadcrumb_item.browser.mjs` now also checks keyboard activation of the forwarded custom anchor, Space activation of an action, and the decorative icon's ARIA attribute.

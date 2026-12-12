@@ -1,0 +1,10 @@
+{
+  "assignment": "BreadcrumbItem-closure-05",
+  "requirements": {
+    "BreadcrumbItem:05": "PARTIAL/BLOCKED: existing breadcrumbs browser suite iterates Enter, Space and ArrowDown on the Teams BreadcrumbItem trigger, waits for popover-open plus aria-expanded=true and first menuitem focus, then Escape waits for closed/collapsed plus trigger focus. Not executed locally. Independent menu_size sm/md/lg and overrides are absent; trigger_size is not that contract. Requires the shared More Menu/DropdownMenu trigger and independent row-sizing decision/implementation and approval for any public API/re-export adaptation outside the allowed files.",
+    "BreadcrumbItem:06": "Behavior already present: breadcrumb_item browser deepEqual compares Basic content roots to A Home href=/, A Settings href=/settings, and SPAN Profile aria-current=page. Verified source against pinned Basic TSX and descriptor; no production change. BLOCKED for appearance: requires reproducible pinned reference captures with recorded theme/fonts/viewport/browser and an executable image comparison against matching Rust captures. DOM assertions are not visual comparisons; browser execution and live comparison pending.",
+    "BreadcrumbItem:07": "Behavior already present: breadcrumb_item browser deepEqual compares four exact caption/ordered-label arrays. Added deepEqual of every row's root tag, exact href, aria-current, single-current count and default/supporting parent variant. Existing assertions compare decorative small icon and observe Enter/Space action results. Pinned TSX has four rows; custom link support is metadata only. BLOCKED for appearance: reproducible pinned Showcase reference captures and matching Rust captures consumed by an executable image comparison are missing. Browser execution and live comparison pending."
+  },
+  "rust": ["breadcrumb_item", "breadcrumb_item_closure", "breadcrumbs"],
+  "browser": ["breadcrumb_item", "breadcrumbs"]
+}
