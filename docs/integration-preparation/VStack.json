@@ -1,0 +1,63 @@
+{
+  "component": "VStack",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-VStack",
+  "commit": "3a08bf936c3cd41a401b9c4d0b84fc74951346b2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/VStack-closure-02.json",
+    "docs/closure-evidence/VStack-closure-05.json",
+    "docs/closure-evidence/VStack-closure-09.json",
+    "docs/closure-evidence/VStack-closure-13.json",
+    "docs/closure-evidence/VStack-closure-17.json",
+    "docs/v-stack-port.md",
+    "tests/v_stack.browser.mjs",
+    "tests/v_stack.rs",
+    "tests/v_stack_closure.rs"
+  ],
+  "rust": ["v_stack", "v_stack_closure"],
+  "browser": ["v_stack"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all nine staged component paths before committing the extraction."
+    },
+    {
+      "command": ["node", "--check", "tests/v_stack.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check only, run on the extracted component branch; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('VStack-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all five extracted VStack closure evidence JSON files with the equivalent inline Python loop."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "v_stack", "--test", "v_stack_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks are deferred to the coordinator's bounded build resources. No Cargo, dx, builds, or full CI checks were run."
+    },
+    {
+      "command": ["node", "tests/v_stack.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved evidence and historical check claims are preserved verbatim, not newly verified.",
+    "QUEUE_TIP was 697e3a6ea48bb9f6b29cc27c1e3d8aeb5fab8b0e. Created the component branch with git switch -c from the exact pinned base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed VStack records from .pi/agent-queues/agent-09.json using git show at the immutable source. Closure-02 and closure-05 retain recovered previous failures (worker exited with code 143); all five saved applied results indicate local integration only. VStack-parent-review remains held for coordinator review after all requirements and manual gates.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base to the saved tip. These nine saved paths still differ from the preparation base; this is not no-change. Each extracted file matches the saved tip; no implementation was redone.",
+    "Reviewed imports/exports, src/v_stack, src/stack, component CSS, browser helper tests/card_metrics.mjs, examples/showcase/v_stack.rs and its showcase mount. Required APIs, helper and mounts already exist on the pinned base; component production/showcase files and browser helper are unchanged between base and saved tip. No missing extraction prerequisite was found, and no shared-file hunks were extracted.",
+    "Existing migration blocker VStack:14 remains: matching caller !important dimensions defeat appended sizing props. Resolution requires separately authorized work in shared owner src/stack/stack.rs; this extraction neither implements that change nor claims the requirement complete. Saved tests explicitly cover ordinary source-order precedence only.",
+    "Pinned raster gates remain missing for Basic, V Stack, Cards and Items: reproducible reference captures with viewport/theme/font/browser settings and executed Rust/reference pixel comparisons. No VStack closure raster fixtures were present in the saved tree. DOM and geometry checks do not prove appearance parity.",
+    "Other-browser, manual device, assistive-technology/spoken-output checks and coordinator parent approval remain open. No manual or approval evidence was fabricated.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger are excluded. The coordinator owns publication metadata and runtime/full CI verification."
+  ],
+  "shared_changes": {}
+}

@@ -566,7 +566,11 @@
       "tests/v_stack.browser.mjs",
       "tests/v_stack.rs",
       "tests/v_stack_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "49a736233218db5910e332152fc30b2cf23964f6"
+    }
   },
   {
     "id": "prepare-Field",
