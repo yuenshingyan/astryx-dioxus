@@ -1,0 +1,123 @@
+{
+  "component": "TopNavMegaMenuItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TopNavMegaMenuItem",
+  "commit": "dbce295e11796c2d590fa26660e5426145a4622b",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TopNavMegaMenuItem-closure-01.json",
+    "docs/top-nav-mega-menu-item-port.md",
+    "tests/fixtures/top-nav-mega-menu-item-closure/TopNavMegaMenuItem.tsx",
+    "tests/fixtures/top-nav-mega-menu-item-closure/TopNavMegaMenuItemBasic.doc.mjs",
+    "tests/fixtures/top-nav-mega-menu-item-closure/TopNavMegaMenuItemBasic.tsx",
+    "tests/fixtures/top-nav-mega-menu-item-closure/TopNavMegaMenuItemShowcase.doc.mjs",
+    "tests/fixtures/top-nav-mega-menu-item-closure/TopNavMegaMenuItemShowcase.tsx",
+    "tests/fixtures/top-nav-mega-menu-item-closure/basic-reference.html",
+    "tests/fixtures/top-nav-mega-menu-item-closure/navItemStyles.stylex.ts",
+    "tests/fixtures/top-nav-mega-menu-item-closure/reference.css",
+    "tests/fixtures/top-nav-mega-menu-item-closure/showcase-reference.html",
+    "tests/fixtures/top-nav-mega-menu-item-closure/sources.json",
+    "tests/fixtures/top-nav-mega-menu-item-closure/tokens.stylex.ts",
+    "tests/top_nav_mega_menu_item.browser.mjs",
+    "tests/top_nav_mega_menu_item_closure.browser.mjs",
+    "tests/top_nav_mega_menu_item_closure.rs"
+  ],
+  "rust": [
+    "top_nav_mega_menu_item",
+    "top_nav_mega_menu_item_closure"
+  ],
+  "browser": [
+    "top_nav_mega_menu_item",
+    "top_nav_mega_menu_item_closure"
+  ],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+        "dbce295e11796c2d590fa26660e5426145a4622b"
+      ],
+      "status": "passed",
+      "detail": "Component extraction whitespace check passed, including staged new files."
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "tests/top_nav_mega_menu_item.browser.mjs"
+      ],
+      "status": "passed",
+      "detail": "Syntax only on extracted component branch; no browser started."
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "tests/top_nav_mega_menu_item_closure.browser.mjs"
+      ],
+      "status": "passed",
+      "detail": "Syntax only on extracted component branch; no raster execution."
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import json,hashlib,pathlib; p=pathlib.Path(\"tests/fixtures/top-nav-mega-menu-item-closure\"); s=json.loads((p/\"sources.json\").read_text()); assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==h for n,h in s[\"sources\"].items()); json.loads(pathlib.Path(\"docs/closure-evidence/TopNavMegaMenuItem-closure-01.json\").read_text())"
+      ],
+      "status": "passed",
+      "detail": "Parsed both saved JSON documents and verified all seven source provenance hashes on the component branch."
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "top_nav_mega_menu_item",
+        "--test",
+        "top_nav_mega_menu_item_closure"
+      ],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; no Cargo, dx, builds or services run."
+    },
+    {
+      "command": [
+        "node",
+        "tests/top_nav_mega_menu_item.browser.mjs"
+      ],
+      "status": "not-run",
+      "detail": "Browser runtime and input-order repair outcome require coordinator verification."
+    },
+    {
+      "command": [
+        "node",
+        "tests/top_nav_mega_menu_item_closure.browser.mjs"
+      ],
+      "status": "not-run",
+      "detail": "Raster comparisons require coordinator showcase/Chrome execution; no match claimed."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 422fcfbb074f4e8a8a61ebf007de55d86dd867e9. Created component branch exactly from pinned preparation base in this same assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, CSS generation/checks, formatting/lints and example checks remain coordinator-owned and unrun here.",
+    "Read saved-wave .pi/agent-queues/agent-10.json. TopNavMegaMenuItem-closure-01 records applied b547258f8878228f4430fbbe039d52be82dc4f82 after previous failure worker exited with code 143 (recovery source 9126c77835f98ff8d38d367e00d346348a0a4882). Applied is local integration only; prior failure is not erased.",
+    "TopNavMegaMenuItem-parent-review remains held: coordinator review only after every requirement and prose-only/manual closure gate is resolved. No approval or parent closure is inferred.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved wave and pinned preparation base to saved wave. The 16 extracted paths differ from pinned main; every extracted file equals its final saved-wave content. Not no-change.",
+    "Inspected component imports/exports and showcase dependencies: src/top_nav, src/link, examples/showcase/top_nav_mega_menu_item.rs and tests/card_metrics.mjs are unchanged between pinned base and saved wave. Required public APIs and showcase mounts already exist on base; unrelated src/lib.rs and examples/showcase.rs changes excluded.",
+    "Overlapping navigation.css hunks modify TopNavItem disabled styling, not TopNavMegaMenuItem. Excluded CSS, sibling port notes and sibling suites; no generated stylesheet, plans, checklist or integration ledger extracted.",
+    "Saved notes preserve SSR callback-runtime repair and the prior browser timeout waiting for Saved: 4. Pen/touch interference remains an inferred harness cause; the final input-order repair and all original assertions are retained without claiming a passing rerun.",
+    "Core source-replay RGBA comparisons are authored but not run; published-app/Neutral-theme appearance, parent chrome comparisons, real touch/pen devices, cross-browser modality and screen-reader spoken/focus checks remain open. No manual, raster or approval evidence fabricated.",
+    "Pinned press-feedback lifecycle remains outside this saved follow-up; CSS hover/active feedback is not a claim of full upstream behavior. No missing behavior implemented."
+  ],
+  "shared_changes": {
+    "docs/top-nav-mega-menu-item-port.md": "Only this component port note changes: add saved closure coverage, SSR runtime repair, browser input-order repair and pending verification gates; replace blocked-items text with saved scoped status. Baseline note and earlier content retained; no sibling notes restored.",
+    "tests/top_nav_mega_menu_item.browser.mjs": "Only existing component suite extended: click helper accepts target, opt-out touch/mouse/pen assertions added, trusted-touch click asserted and touch cases moved before pen. Preserve keyboard/default closure, focus return, native/custom links and drawer assertions; no helper or sibling suite changes."
+  }
+}
