@@ -1,0 +1,44 @@
+{
+  "component": "SideNavSection",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-SideNavSection",
+  "commit": "af1206c073bbcca17a438fcf9b7330f46199fadc",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/SideNavSection-closure-02.json",
+    "docs/side-nav-section-port.md",
+    "examples/showcase/side_nav_section.rs",
+    "tests/fixtures/side-nav-section-closure/catalog.json",
+    "tests/side_nav_section.browser.mjs",
+    "tests/side_nav_section_closure.browser.mjs"
+  ],
+  "rust": ["side_nav_section"],
+  "browser": ["side_nav_section", "side_nav_section_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Six-file extraction checked before component commit; no whitespace errors."},
+    {"command": ["node", "--check", "tests/side_nav_section.browser.mjs"], "status": "passed", "detail": "Extracted accessibility suite syntax only."},
+    {"command": ["node", "--check", "tests/side_nav_section_closure.browser.mjs"], "status": "passed", "detail": "Extracted raster suite syntax only."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/SideNavSection-closure-02.json', 'tests/fixtures/side-nav-section-closure/catalog.json']]"], "status": "passed", "detail": "Both extracted JSON files parsed successfully with Python json.load."},
+    {"command": ["cargo", "test", "--locked", "--test", "side_nav_section"], "status": "not-run", "detail": "Runtime/build checks reserved for coordinator; no Cargo, dx, or Chrome run."},
+    {"command": ["node", "tests/side_nav_section.browser.mjs"], "status": "not-run", "detail": "Coordinator must run accessibility assertions against the component commit."},
+    {"command": ["node", "tests/side_nav_section_closure.browser.mjs"], "status": "not-run", "detail": "Coordinator must run exact RGBA comparisons in light/dark; no raster outcome claimed."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 69e6df98084b92f465663ebe1c3d0818a04cb534. Created the component branch directly at the pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust, browser, and example runtime/build checks remain coordinator-owned.",
+    "Read SideNavSection entries from .pi/agent-queues/agent-05.json using git show at the immutable source. closure-02 is saved applied commit 5f67718fe5a19316fd79bb6185e0c37a446121a3, not component completion. No failed SideNavSection assignment is recorded; parent-review remains held for coordinator resolution of every requirement and manual/prose gate.",
+    "Reviewed original baseline-to-source candidate diffs and pinned-base comparison. The six extracted files match saved final contents and the closure-02 change set; other overlapping SideNav/Heading/Item/CollapseButton candidates are unrelated assignments and were excluded.",
+    "Pinned base already contains identical src/side_nav, component CSS in app-shell-mobile-nav.css, tests/side_nav_section.rs, and tests/card_metrics.mjs. Public SideNav/SideNavItem/SideNavSection exports and existing SideNavSectionExamples module/import/mount are present. No prerequisite import/export/CSS/mount changes needed; generated stylesheet excluded.",
+    "Preserved hidden focusable end_content OQ1 approval/spec decision and restriction. No manual assistive-technology, device, touch, or spoken-output checks claimed. Raster suite is an unexecuted pinned-source replay, not published-site surrounding-layout evidence; parent closure remains held. No implementation redone or assertions weakened."
+  ],
+  "shared_changes": {
+    "docs/side-nav-section-port.md": "Only SideNavSection closure-02 hunks: document pinned icon treatment, subtree AX assertions and independent raster replay, and retain explicit open manual/OQ1 gates. No other component notes imported.",
+    "examples/showcase/side_nav_section.rs": "Only closure-02 SideNavSection example hunks: pinned Chart/Cog path corrections, split Cog paths, and selected versus secondary icon color through the local helper and four call sites; existing API and mounts unchanged.",
+    "tests/side_nav_section.browser.mjs": "Only closure-02 AX hunk: bind assertions to the probe backend node and verify its group subtree, including links, rather than accepting unrelated global AX nodes. Existing geometry/toggle assertions unchanged.",
+    "tests/side_nav_section_closure.browser.mjs": "New closure-02 suite is exclusively SideNavSection Basic/Showcase pinned-source replay versus actual rail RGBA comparisons using its own catalog fixture and existing card_metrics helper; no Heading or other component captures included."
+  }
+}
