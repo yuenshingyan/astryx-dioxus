@@ -1,0 +1,65 @@
+{
+  "component": "MobileNavToggle",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-MobileNavToggle",
+  "commit": "1157593078807a7f187b75a4046ec6ddb3ed725b",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/MobileNavToggle-closure-01.json",
+    "docs/closure-evidence/MobileNavToggle-closure-05.json",
+    "docs/mobile-nav-toggle-port.md",
+    "tests/mobile_nav_toggle.browser.mjs",
+    "tests/mobile_nav_toggle_closure.rs"
+  ],
+  "rust": ["mobile_nav_toggle", "mobile_nav_toggle_closure"],
+  "browser": ["mobile_nav_toggle", "mobile_nav"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Complete staged component extraction passed whitespace validation before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/mobile_nav_toggle.browser.mjs"],
+      "status": "passed",
+      "detail": "Extracted browser suite syntax only; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/mobile_nav.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing pinned-base responsive AppShell browser suite syntax only; not modified or executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/MobileNavToggle-closure-01.json', 'docs/closure-evidence/MobileNavToggle-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence documents parsed successfully as JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "mobile_nav_toggle", "--test", "mobile_nav_toggle_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime verification deferred to coordinator with bounded build resources; no Cargo invoked."
+    },
+    {
+      "command": ["node", "tests/mobile_nav_toggle.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; Chrome, dx and services not started. Also run declared mobile_nav browser suite for actual responsive AppShell transitions."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full shared checks and focused runtime suites remain coordinator-owned.",
+    "QUEUE_TIP was b8c87dc3aba7c87bdafc587efd468200891cfdcf. Created the component branch with git switch -c from exactly the pinned preparation base in this assigned worktree; committed extraction and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read saved .pi/agent-queues/agent-10.json with git show at the immutable source. Both closure assignments have saved applied results and previous failed recovery results (worker exited with code 143); neither is treated as completion. Parent review remains held for coordinator review and all requirement/manual gates.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 to source, then compared source with the pinned main base. The five extracted files still differ from base; this is not no-change. Every extracted file matches its final saved-source content without rewriting assertions or evidence.",
+    "Reviewed imports/exports and production prerequisites: src/mobile_nav, AppShell implementation, Button, toggle SSR suite, component CSS and both showcase component files already match saved source at the pinned base. Required root exports and showcase module/mount are present; unrelated src/lib.rs saved-wave changes were not imported.",
+    "Overlapping docs/mobile-nav-port.md, tests/mobile_nav.rs, tests/mobile_nav.browser.mjs and tests/mobile_nav_controller.mjs contain MobileNav-owned closure additions, not toggle extraction requirements, and were excluded. Existing mobile_nav browser suite already supplies breakpoint coverage referenced by toggle evidence. No production code, CSS, fixture or showcase extraction is needed; no generated stylesheet, plans, checklist or ledger included.",
+    "Missing reproducible pinned upstream raster captures with viewport/theme/state/provenance and runnable pixel comparisons for both named patterns remain open visual gates, not satisfied by DOM/AX assertions. Manual screen-reader, device/iOS checks, light/dark and LTR/RTL hover/focus comparison, live browser callback-order/native mounted-ref verification and coordinator parent approval remain open. Saved notes about historical coordinator results are preserved history, not checks performed during preparation."
+  ],
+  "shared_changes": {
+    "docs/mobile-nav-toggle-port.md": "All added closure-01, integration-repair and closure-05 sections concern only MobileNavToggle assertions and retained verification limits; the Still open hunk updates only toggle callback-order/mounted-ref coverage. The final saved file contains no MobileNav-owned closure sections, so its toggle-only diff is retained intact.",
+    "tests/mobile_nav_toggle.browser.mjs": "The sole five-line addition checks the two toggle patterns' accessible host label, adjacent Page title, one-button custom row and exact custom viewColumns glyph. Existing modal/keyboard assertions remain unchanged; no independent MobileNav suite changes imported."
+  }
+}
