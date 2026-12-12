@@ -213,7 +213,11 @@
       "tests/list.browser.mjs",
       "tests/list.rs",
       "tests/list_item.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c1d03daf9b5199a4fcf4bf736ee42c5014308e16"
+    }
   },
   {
     "id": "prepare-TopNavItem",
