@@ -1,0 +1,57 @@
+{
+  "component": "EmptyState",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-EmptyState",
+  "commit": "54f474d60857834975d1d18cd9230ed333f6207b",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/EmptyState-closure-01.json",
+    "docs/closure-evidence/EmptyState-closure-05.json",
+    "docs/empty-state-port.md",
+    "tests/empty_state.browser.mjs",
+    "tests/empty_state_closure.rs"
+  ],
+  "rust": ["empty_state", "empty_state_closure"],
+  "browser": ["empty_state"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/empty_state.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on the extracted component branch. No browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/EmptyState-closure-01.json', 'docs/closure-evidence/EmptyState-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence files parsed as JSON. Historical claims retained, not reverified."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "54f474d60857834975d1d18cd9230ed333f6207b"],
+      "status": "passed",
+      "detail": "Exact component commit whitespace check; only five allowed component-owned files extracted."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "empty_state", "--test", "empty_state_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; Cargo/builds prohibited in preparation."
+    },
+    {
+      "command": ["node", "tests/empty_state.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite and saved native Enter repair require coordinator execution against the built showcase. Chrome/services prohibited here."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime, formatting, CSS and example build checks were not run here; coordinator owns verification before publication.",
+    "QUEUE_TIP was recorded before switching: 33406c3a5750475234099477e04b3f6d23abbe3c. Created the component branch exactly from the pinned base in the assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read saved agent-08 source-plan entries at the immutable source. Both closure assignments are saved applied, with previous failed exit-143 recovery results preserved. EmptyState-parent-review remains held for coordinator review; applied is not completion.",
+    "Compared final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. These five saved file changes are not already on the preparation base. Extraction preserves their source blobs exactly, including repairs and unresolved appearance caveats; no implementation or assertions were rewritten.",
+    "Dependency review: EmptyState production module, component CSS, showcase recipes, existing empty_state Rust suite and card_metrics browser helper are unchanged between base and saved source. Base exports EmptyState/EmptyStateProps and mounts EmptyStateExamples. Base Button already supplies the polite status region explicitly asserted by the closure SSR test. Card, HStack, HeadingLevel, Icon and their imported APIs are present on base. No missing extraction prerequisite found.",
+    "No EmptyState raster fixtures were saved. Pinned appearance remains blocked on reproducible upstream default/compact and named-pattern captures with font/theme/browser/viewport/DPR/provenance, and executed matching Rust raster comparisons. Artwork/feedback adapters must be accounted for. Manual device and spoken-output checks are not claimed; applicable approval and parent closure gates remain coordinator-owned.",
+    "No shared-file hunks extracted: the ledger lists no shared candidates for EmptyState. Port-note additions concern only EmptyState closure evidence and repairs; browser hunks cover only EmptyState defaults, typography, recipe composition and native keyboard feedback. CSS, exports, showcase mounts, unrelated fixtures, generated assets, plans, checklist and ledger remain untouched."
+  ],
+  "shared_changes": {}
+}

@@ -444,7 +444,11 @@
       "docs/empty-state-port.md",
       "tests/empty_state.browser.mjs",
       "tests/empty_state_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "36b33fc7618a7bca46eb3c282acc9d07a99805a2"
+    }
   },
   {
     "id": "prepare-InfoTip",
