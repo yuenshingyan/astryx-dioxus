@@ -88,6 +88,42 @@ fn optional_form_default_only_shows_the_required_exception() {
 }
 
 #[test]
+fn form_default_suppresses_only_the_matching_localized_marker() {
+    for (default, shown, suppressed) in [
+        (FormOptionality::Required, "Facultatif", "Obligatoire"),
+        (FormOptionality::Optional, "Obligatoire", "Facultatif"),
+    ] {
+        let html = render_element(rsx! {
+            InternationalizationProvider { locale: "fr-CA", overrides: [("fr".into(), [
+                ("@astryx.field.required".into(), "Obligatoire".into()),
+                ("@astryx.field.optional".into(), "Facultatif".into()),
+            ].into())].into(),
+                FormLayout { default_optionality: default,
+                    FieldLabel { label: "Adresse", input_id: "address", is_required: true }
+                    FieldLabel { label: "Téléphone", input_id: "phone", is_optional: true }
+                    FieldLabel { label: "Nom", input_id: "name" }
+                }
+            }
+        });
+        let exception_id = match default {
+            FormOptionality::Required => "phone",
+            FormOptionality::Optional => "address",
+        };
+        let association = format!("for=\"{exception_id}\"");
+        let exception = html
+            .split_once(association.as_str())
+            .and_then(|(_, rest)| rest.split_once("</label>"))
+            .expect("label for the exception")
+            .0;
+        assert!(exception.contains(shown), "{default:?}: {html}");
+        assert_eq!(html.matches(shown).count(), 1, "{default:?}: {html}");
+        for marker in [suppressed, "Required", "Optional"] {
+            assert!(!html.contains(marker), "{default:?}: {html}");
+        }
+    }
+}
+
+#[test]
 fn form_default_filters_conflicting_markers_before_optional_takes_precedence() {
     for (default_optionality, expected_optional, expected_required) in [
         (None, 1, 0),
@@ -187,17 +223,27 @@ fn pinned_patterns_show_standalone_labels_in_source_order() {
         .split_once("Connected controls")
         .expect("separate interactive example")
         .0;
-    for pattern in [basic, showcase] {
-        let email = pattern.find("Email address").expect("email label");
-        let phone = pattern.find("Phone number").expect("phone label");
-        assert!(email < phone && !pattern.contains("<input"), "{pattern}");
-        for text in [
-            "Required",
-            "Optional",
-            "Include country code for international numbers",
-        ] {
-            assert!(pattern.contains(text), "{pattern}");
-        }
+    for (name, pattern) in [("basic", basic), ("showcase", showcase)] {
+        let email_target = format!("for=\"field-label-{name}-email\"");
+        let phone_target = format!("for=\"field-label-{name}-phone\"");
+        let (_, after_email_target) = pattern
+            .split_once(email_target.as_str())
+            .expect("custom email control target");
+        let (email_label, after_email_label) = after_email_target
+            .split_once("</label>")
+            .expect("email label");
+        let (_, after_phone_target) = after_email_label
+            .split_once(phone_target.as_str())
+            .expect("custom phone control target");
+        let (phone_label, after_phone_label) = after_phone_target
+            .split_once("</label>")
+            .expect("phone label");
+        let description = "Include country code for international numbers";
+        assert!(email_label.contains("Email address") && email_label.contains("Required"));
+        assert!(phone_label.contains("Phone number") && phone_label.contains("Optional"));
+        assert!(!email_label.contains("Optional") && !phone_label.contains("Required"));
+        assert!(!phone_label.contains(description) && after_phone_label.contains(description));
+        assert!(!pattern.contains("<input"), "{pattern}");
     }
     let lock = showcase
         .find("M7 11V7a5 5 0 0 1 10 0v4")
@@ -206,11 +252,15 @@ fn pinned_patterns_show_standalone_labels_in_source_order() {
     let help = showcase
         .find("aria-label=\"About API key\"")
         .expect("help name");
+    let tooltip = showcase
+        .find("Your API key can be found in the developer settings")
+        .expect("API key tooltip content");
     let disabled = showcase.find("Disabled field").expect("disabled label");
     assert!(
         lock < api_label
             && api_label < help
-            && help < disabled
+            && help < tooltip
+            && tooltip < disabled
             && showcase.contains("data-disabled=\"true\""),
         "{showcase}"
     );

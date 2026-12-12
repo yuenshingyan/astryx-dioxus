@@ -1,0 +1,10 @@
+{
+  "assignment": "FieldLabel-closure-02",
+  "requirements": {
+    "FieldLabel:02": "plain_label_has_no_opt_in_markup and hidden_label_and_description_preserve_text_and_association assert default/hidden markup, retained text and IDs, and no aria-hidden. The closure browser suite checks Search's exact AX name and description and compares light/dark pixels against the pinned visible/hidden reference, including the layout probe after the clipped group.",
+    "FieldLabel:03": "plain_label_has_no_opt_in_markup asserts no disabled flag or marker by default; form_default_suppresses_only_the_matching_localized_marker asserts one French exception on the correct field and no matching marker or English fallback in either FormLayout default. The closure browser suite checks pointer versus default cursors and compares disabled label and marker paint against the pinned light/dark reference.",
+    "FieldLabel:04": "plain_label_has_no_opt_in_markup asserts the supplied label text and input ID without optional markup; catalog_messages_and_caller_overrides_keep_help_separate_from_the_label asserts SVG before label text, help button immediately after the label, and supporting text outside it with its own ID. The closure browser suite queries the connected phone input's AX node and asserts its name contains only the label and optional marker, with supporting text in the description."
+  },
+  "rust": ["field_label"],
+  "browser": ["field_label_closure"]
+}

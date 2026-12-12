@@ -1,0 +1,10 @@
+{
+  "assignment": "FieldLabel-closure-05",
+  "requirements": {
+    "FieldLabel:05": "field_label.browser asserts named AX buttons (About API key, About Phone number, About Digest, About Search), unpinned hover/focus previews with the expected help text, and open pinned popovers after CDP mouse click, emulated touch tap, Enter and Space. It asserts no focus/click/input/change on the associated controls and no checkbox toggle. The field_label SSR catalog test asserts localized and caller-provided names and that the button is outside the label.",
+    "FieldLabel:06": "pinned_patterns_show_standalone_labels_in_source_order asserts the FieldLabel — Basic heading, custom-control label targets, Required on Email address, Optional on Phone number, and the supporting description after the label without inserted inputs. field_label_closure.browser compares the standalone Basic stack's PNG pixel channels against the pinned-source HTML/CSS fixture in light/dark at 340px LTR and 240px RTL.",
+    "FieldLabel:07": "pinned_patterns_show_standalone_labels_in_source_order asserts the FieldLabel heading, markers, lock artwork before API key, named help with the developer-settings text, and the disabled case. field_label_closure.browser compares light/dark PNG pixels at 340px LTR and 240px RTL, including the lock, and separately asserts the help button and SVG boxes match the pinned fixture. The default pixel comparison excludes only the shared InfoTip SVG box: full paint parity needs authorization to update the out-of-scope outline InfoTip glyph to the pinned solid registry icon. FIELD_LABEL_COMPARE_INFO_GLYPH=1 includes those pixels."
+  },
+  "rust": ["field_label"],
+  "browser": ["field_label", "field_label_closure"]
+}
