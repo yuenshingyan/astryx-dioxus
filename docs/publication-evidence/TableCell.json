@@ -1,0 +1,26 @@
+{
+  "component": "TableCell",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/267",
+  "merge_commit": "63a883315549556b2aee058f05d90805e1ad46e1",
+  "publication_head": "7d5c2fde955f5bb9018b82ffefa65578c02d3b0b",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "dc157002f97d02efb1d34ed19ed08bc0ccf0e28f794d78e2342021d5f619842f",
+  "focused_checks": {
+    "rust": ["table_cell"],
+    "browser": ["table_cell", "table_cell_closure"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Three Rust tests and both isolated Chrome cell suites passed on current main, including standalone and all parent density/divider light/dark replay combinations."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48983858653",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48983863920",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "The scoped replay excludes full-table framing, header, scroll wrapper and caller minimum-width parity.",
+    "Published-example comparison and manual screen-reader header announcements remain open.",
+    "Broader density reflection, container insets, glide dividers, context-menu differences and parent review remain open."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "component": "VisuallyHidden",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/266",
+  "merge_commit": "7e91f766958b61a43ff4490d2849d1e47579247d",
+  "publication_head": "ff8b3af7e492dc971d9a26e20d6a00cca8ab3bb6",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "5e66f5fffc2c70d881135657597ddd6c4dfa0a27aa7a55a872980e9f72ac8031",
+  "focused_checks": {
+    "rust": ["visually_hidden"],
+    "browser": ["visually_hidden"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Eight Rust tests and the isolated Chrome clipping, AX, keyboard/focus, persistent-region and custom-root event suite passed on current main."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48982672772",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48982677746",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "DOM and AX live-region assertions do not establish actual spoken output or screen-reader navigation.",
+    "Non-Chromium behavior and matched upstream wide/narrow captures remain open.",
+    "Styling-exception/composition approval and parent review remain outstanding."
+  ]
+}
