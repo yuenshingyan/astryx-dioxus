@@ -1,0 +1,79 @@
+{
+  "component": "SelectorOption",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-SelectorOption",
+  "commit": "67f19782a00296ada95737b685de355fdda0ad14",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/SelectorOption-closure-01.json",
+    "docs/closure-evidence/SelectorOption-closure-05.json",
+    "docs/selector-option-port.md",
+    "examples/showcase/selector_option.rs",
+    "tests/fixtures/selector-option-closure/README.md",
+    "tests/fixtures/selector-option-closure/reference.html.gz",
+    "tests/fixtures/selector-option-closure/reference.tsx",
+    "tests/selector_option.browser.mjs",
+    "tests/selector_option.rs",
+    "tests/selector_option_closure.browser.mjs"
+  ],
+  "rust": ["selector_option"],
+  "browser": ["selector_option", "selector_option_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Component extraction staged whitespace check passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/selector_option.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on extracted component branch; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/selector_option_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on extracted component branch; raster comparison not executed."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Inline non-building check parsed both SelectorOption evidence JSON files and decompressed reference.html.gz, verifying uncompressed SHA-256 e686d705200209fc9b3b137d1feb63852e5e4b79aa79f282c299aba1f6f0e104."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "selector_option"],
+      "status": "not-run",
+      "detail": "Runtime Rust suite deferred to coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/selector_option.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser interaction/layout suite deferred to coordinator."
+    },
+    {
+      "command": ["node", "tests/selector_option_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Pinned-reference raster execution deferred to coordinator; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, example builds, formatting/lint and browser execution remain coordinator-owned.",
+    "QUEUE_TIP was ed7400980cbe0e206a0f740c1047a46c8d30c37d. Created component branch with git switch -c from the exact pinned base, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read recorded agent-08 source plan at the immutable saved tip: closure-01 and closure-05 were applied locally, not completed migrations. Preserve closure-01 recovery's previous failed worker exit 143 and held parent review requiring every requirement and prose/manual gate first.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned main to saved tip. These ten paths retain unapplied saved changes; this is not a no-change extraction. Files copied only after ownership review, with no queue integration commits merged or cherry-picked.",
+    "Selector implementation/context/runtime, relevant selector and fields-disclosures-navigation CSS, Icon implementation and card_metrics helper have no saved-tip differences from pinned main. Required imports/exports and SelectorOption showcase mount already exist on base. No missing extraction prerequisite identified; no production behavior, API or CSS changes made.",
+    "Excluded docs/selector-port.md and examples/showcase/selector.rs: their saved additions belong to Selector closure verification/content/policy fixtures, not SelectorOption. Existing base visibility-layout fixtures already satisfy the SelectorOption browser suite's cross-component references.",
+    "Manual published-example comparison, RTL placement/truncation and assistive-technology checks remain open. Raster evidence covers only row content in Neutral light/LTR; runtime pixel comparison remains unrun and does not establish Selector chrome, other themes, devices or speech parity. Held parent approval remains coordinator-owned.",
+    "Generated assets/astryx.css, plans, checklist and integration ledger are excluded. No implementation was redone and no assertion was weakened."
+  ],
+  "shared_changes": {
+    "docs/selector-option-port.md": "Retained only SelectorOption saved notes: row-only raster scope, closure-01 assertions, deferred runtime checks and open manual gates; no Selector closure notes imported.",
+    "examples/showcase/selector_option.rs": "Saved component-owned hunks use pinned Heroicons User artwork/semantic secondary color and add the disabled Admin owning-row fixture; existing mount is unchanged.",
+    "tests/selector_option.browser.mjs": "Saved owning-row disabled/selected separation, rejected disabled click, keyboard skip and enabled selection/focus assertions plus result message; existing assertions retained.",
+    "tests/selector_option.rs": "Saved default label-only/passive helper and explicit inline trigger/popup tests only; other tests unchanged.",
+    "tests/selector_option_closure.browser.mjs": "New SelectorOption-only reference hash validation and exact per-channel four-row raster comparison with slot paint checks; uses existing shared card_metrics helper without modifying it."
+  }
+}
