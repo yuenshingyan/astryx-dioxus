@@ -1,0 +1,10 @@
+{
+  "assignment": "ChatMessageMetadata-closure-05",
+  "requirements": {
+    "ChatMessageMetadata:05": "chat_message_metadata.browser compares the three pinned Showcase messages, senders, absolute times, error/Failed and read/Read rows, and separators. It checks the error Retry icon button, the final four named icon buttons and Claude Opus 4.6, then uses Enter to assert both Retry callbacks, both reaction messages, and Copy feedback and mock clipboard payload. BLOCKED for appearance: supply a reproducible screenshot or runnable build of the pinned Showcase template for a screenshot comparison.",
+    "ChatMessageMetadata:06": "chat_message_metadata.browser pairs each of the five pinned user messages with its expected ordered status, visible caption, title, decorative SVG, separator, and semantic 10:15 AM time (2026-04-29T10:15:00Z). It also checks that sending pulses unless reduced motion is requested. BLOCKED for appearance: supply a reproducible screenshot or runnable build of the pinned Status template for a screenshot comparison.",
+    "ChatMessageMetadata:07": "chat_message_metadata.browser checks the pinned user and assistant messages and semantic datetime/format pairs, with captions 2:30 PM and 2 hours ago under UTC, US English, and a fixed clock. Each row has only the timestamp slot with no dot, status, or footer action; only the relative Timestamp's own anchor-linked details are excluded. BLOCKED for appearance: supply a reproducible screenshot or runnable build of the pinned Timestamps template for a screenshot comparison."
+  },
+  "rust": [],
+  "browser": ["chat_message_metadata"]
+}
