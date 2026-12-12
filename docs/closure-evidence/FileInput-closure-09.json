@@ -1,0 +1,17 @@
+{
+  "assignment": "FileInput-closure-09",
+  "requirements": {
+    "FileInput:09": "Existing disabled_reason_is_described_without_native_disabling_or_form_submission asserts aria-disabled, disabled reason description, no native disabled/tabindex, and form exclusion. Extended file_input browser suite asserts reason hidden without hover/focus, visible on hover without focus, hidden after pointer exit, and visible on focus; asserts active element, aria-disabled, accessible description, canceled click/drop/Enter/Space, preserved Tab, and empty native selection. Component unchanged. Behavioral suites await coordinator execution; no OS picker, device, or spoken-output claim. BLOCKED for pinned appearance: reproducible pinned disabled hover/focus captures and executable raster comparison against matching Dioxus captures are missing.",
+    "FileInput:10": "Added width_and_container_overrides_target_the_field_not_the_control_or_native_input: asserts width:350px and container overrides on Field div, control overrides on visible entry div, neither override on native input. Extended compound_layouts_ignore_container_overrides_but_keep_control_overrides asserts container class/style absent in InputGroup and horizontal-labels FormLayout, control class/style retained on entry div, and no native styles. file_input browser suite asserts measured Basic field/control width 350, label containment, field inline width and no control/native inline width. Not run here. BLOCKED for pinned appearance: no reproducible pinned layout/style-targeting captures and matching raster comparison; geometry is not paint parity.",
+    "FileInput:11": "Reviewed pinned FileInputBasic.tsx and metadata: controlled Resume single selection, .pdf,.docx, 5 MiB max, helper text and 350px field are already implemented. file_input browser suite asserts heading FileInput — Basic, single-file attribute, accept/helper text/default placeholder, oversized PDF and wrong-type rejection, PDF selection/native reset/clear twice, accessible selected filename and focus restoration; added DOCX acceptance at exactly 5 MiB. No network upload inferred. Suite awaits coordinator execution. BLOCKED for pinned appearance: reproducible pinned Basic capture plus matching Dioxus capture and executable raster comparison required.",
+    "FileInput:12": "Reviewed pinned FileInputShowcase.tsx and metadata; metadata supplies no further description. file_input browser suite retains compact data-mode=input and literal Drag files here or click to browse placeholder assertions; added heading FileInput, single-file/default accept, controlled showcase.txt pick, native reset and clear restoring placeholder. No additional modes inferred or implemented. Suite awaits coordinator execution. BLOCKED for pinned appearance: reproducible pinned Showcase capture plus matching Dioxus capture and executable raster comparison required. Capture prerequisites for all assigned states: pinned revision 476a3153417dbf75c565f7df05b0784e94ddd59e, theme, viewport, device scale, fonts, state and reproducible procedure."
+  },
+  "rust": [
+    "file_input",
+    "file_input_closure"
+  ],
+  "browser": [
+    "file_input",
+    "file_input_closure"
+  ]
+}

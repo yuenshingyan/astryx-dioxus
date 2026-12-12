@@ -426,9 +426,111 @@ fn reset_picker(input: Option<&MountedEvent>, should_focus: bool) {
 
 #[cfg(test)]
 mod tests {
+    use dioxus::prelude::*;
+    use dioxus_ssr::render;
+
+    use crate::{FieldStatusInput, InputStatusType};
+
+    use super::FileInput;
     use super::{
         FieldStatusPlacement, FileInputMode, FileInputStatusPlacement, resolve_status_placement,
     };
+
+    #[test]
+    fn both_modes_render_idle_disabled_and_loading_states() {
+        for (mode, expected) in [
+            (FileInputMode::Input, "input"),
+            (FileInputMode::Dropzone, "dropzone"),
+        ] {
+            for (is_disabled, is_loading) in [(false, false), (true, false), (false, true)] {
+                let mut dom = VirtualDom::new_with_props(
+                    |element: Element| element,
+                    rsx! { FileInput { label: "Evidence", mode, is_disabled, is_loading } },
+                );
+                dom.rebuild_in_place();
+                let html = render(&dom);
+                let input = html
+                    .split('<')
+                    .find(|tag| tag.starts_with("input "))
+                    .unwrap();
+                assert!(
+                    html.contains(&format!("data-mode=\"{expected}\"")),
+                    "{html}"
+                );
+                assert_eq!(input.contains(" disabled"), is_disabled, "{input}");
+                assert_eq!(input.contains("aria-busy=\"true\""), is_loading, "{input}");
+                assert_eq!(html.contains("data-loading=\"true\""), is_loading, "{html}");
+                assert_eq!(
+                    html.contains("data-disabled=\"true\""),
+                    is_disabled,
+                    "{html}"
+                );
+                assert_eq!(html.contains("astryx-spinner"), is_loading, "{html}");
+                assert!(!html.contains("data-drag-over=\"true\""), "{html}");
+                if is_loading {
+                    assert!(html.contains("aria-hidden=\"true\""), "{html}");
+                    assert!(input.contains("aria-disabled=\"true\""), "{input}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn status_placement_renders_defaults_and_all_explicit_modes() {
+        for mode in [FileInputMode::Input, FileInputMode::Dropzone] {
+            for placement in [
+                None,
+                Some(FileInputStatusPlacement::Attached),
+                Some(FileInputStatusPlacement::Detached),
+                Some(FileInputStatusPlacement::Tooltip),
+            ] {
+                let mut dom = VirtualDom::new_with_props(
+                    |element: Element| element,
+                    rsx! {
+                        FileInput { label: "Evidence", mode, status_placement: placement,
+                            status: FieldStatusInput { status_type: InputStatusType::Error,
+                                message: Some("Review evidence".into()), message_id: Some("evidence-status".into()) },
+                        }
+                    },
+                );
+                dom.rebuild_in_place();
+                let html = render(&dom);
+                assert!(html.contains("aria-invalid=\"true\""), "{html}");
+                assert!(
+                    html.contains("aria-describedby=\"evidence-status\""),
+                    "{html}"
+                );
+                assert!(html.contains("Review evidence"), "{html}");
+                let resolved = placement.unwrap_or(if mode == FileInputMode::Input {
+                    FileInputStatusPlacement::Attached
+                } else {
+                    FileInputStatusPlacement::Detached
+                });
+                if resolved == FileInputStatusPlacement::Tooltip {
+                    assert!(html.contains("File selection status"), "{html}");
+                    let description = html
+                        .split('<')
+                        .find(|tag| {
+                            tag.starts_with("span ") && tag.contains("id=\"evidence-status\"")
+                        })
+                        .expect("tooltip status has a description element");
+                    assert!(description.contains(" hidden"), "{html}");
+                    assert!(!html.contains("astryx-field-status"), "{html}");
+                } else {
+                    let variant = if resolved == FileInputStatusPlacement::Attached {
+                        "attached"
+                    } else {
+                        "detached"
+                    };
+                    assert!(
+                        html.contains(&format!("data-variant=\"{variant}\"")),
+                        "{html}"
+                    );
+                    assert!(!html.contains("File selection status"), "{html}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn dropzone_defaults_to_detached_but_keeps_explicit_placements() {
