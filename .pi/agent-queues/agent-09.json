@@ -386,7 +386,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bc92d1d575d8674d848e6bdddc4486f5b544c770"
+    }
   },
   {
     "id": "prepare-useHotkeys",
