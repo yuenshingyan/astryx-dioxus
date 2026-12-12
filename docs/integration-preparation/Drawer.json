@@ -1,0 +1,68 @@
+{
+  "component": "Drawer",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Drawer",
+  "commit": "8057a364bfdab88e43c20c110fcf6126a710b39a",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Drawer-closure-01.json",
+    "docs/closure-evidence/Drawer-closure-05.json",
+    "docs/closure-evidence/Drawer-closure-09.json",
+    "docs/closure-evidence/Drawer-closure-13.json",
+    "docs/closure-evidence/Drawer-closure-17.json",
+    "docs/drawer-port.md",
+    "tests/drawer.browser.mjs",
+    "tests/drawer_closure.rs"
+  ],
+  "rust": ["drawer", "drawer_closure"],
+  "browser": ["drawer"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "8057a364bfdab88e43c20c110fcf6126a710b39a"],
+      "status": "passed",
+      "detail": "Exact component commit whitespace check; also enforced by the preparation validator."
+    },
+    {
+      "command": ["node", "--check", "tests/drawer.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, executed on the extracted component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('Drawer-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all five extracted Drawer closure evidence files on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "drawer", "--test", "drawer_closure"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suites deferred to coordinator; Cargo/builds prohibited for this preparation."
+    },
+    {
+      "command": ["node", "tests/drawer.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with rebuilt showcase/CSS and Chromium supporting experimental Emulation.setSafeAreaInsetsOverride; no Chrome, dx, or services started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Drawer.json"],
+      "status": "passed",
+      "detail": "Report schema, exact branch commit, changed-file scope, suite presence and commit whitespace validated; not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 081acdc3af35540c57d308e9ae71a429a7e427a7. Created prep/component-Drawer exactly from the pinned base in this assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report. No other worktree was created.",
+    "Preparation is NOT runtime verification or migration completion. No implementation, API, assertion weakening, generated CSS, checklist, ledger, or plan changes were made. Full Rust/browser/CI checks remain coordinator-owned and unrun here.",
+    "Reviewed Drawer source assignments with git show at the immutable source (.pi/agent-queues/agent-05.json). All five saved applied assignments retain prior failed worker-exit-143 recovery records; Drawer-parent-review remains held for coordinator review. Applied is not completion, and those plans were not changed.",
+    "Compared final saved diff against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. The eight extracted files still differ from pinned main, so this is not no-change. src/drawer, its existing Drawer exports, showcase Drawer modules, layout/modal CSS and tests/card_metrics.mjs need no saved changes; mounts already exist in examples/showcase.rs. Unrelated src/lib.rs additions were excluded.",
+    "DrawerHeader port notes and tests belong to separate DrawerHeader closure assignments, not Drawer despite overlapping scope candidates; excluded docs/drawer-header-port.md, tests/drawer_header.rs and tests/drawer_header.browser.mjs. No saved Drawer raster fixtures exist at the source tip.",
+    "Existing migration gates remain: required-label API compliance needs explicit approval to remove the compatibility Drawer label default; non-modal siblings above modal inertness need an approved shared hosting design. Neither is a missing prerequisite to extracting the existing tests, and neither was implemented or treated as complete.",
+    "Pinned reference captures with viewport/theme/font/direction metadata and an executable raster comparison remain missing. Saved notes acknowledge showcase adaptations are not visually identical. Physical touch/pen/hybrid and pinch-zoom, actual safe-area and iOS scroll locking, spoken AT, manual accessibility and parent review remain open; synthetic tests do not satisfy these gates."
+  ],
+  "shared_changes": {
+    "docs/drawer-port.md": "Extracted only the saved Drawer closure-01/05/09/13/17 sections inserted after the title. They document Drawer tests, zero-padding assertion repair, and unresolved approval/raster/manual gates; existing base notes are retained. No DrawerHeader documentation was imported.",
+    "tests/drawer.browser.mjs": "All saved hunks extend the existing Drawer-only suite: logical placement/transition offsets, native keyboard and pointer exits/focus, modal and non-modal traversal/purpose, form persistence, sibling retention, entry input/reduced-motion behavior, width budgets, padding/bleed and safe-area probes. Retained the exact final saved assertions including unsigned-zero margin repair; helper and showcase already exist on pinned base. No DrawerHeader browser hunks were extracted."
+  }
+}
