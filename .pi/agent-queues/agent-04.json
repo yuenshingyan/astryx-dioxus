@@ -530,7 +530,11 @@
       "examples/showcase.rs",
       "src/hooks/mod.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cd64e84a9f872ec60e5bc5339f8bb738cc601b29"
+    }
   },
   {
     "id": "prepare-TreeList",
