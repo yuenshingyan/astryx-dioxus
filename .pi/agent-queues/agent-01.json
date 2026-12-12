@@ -652,7 +652,11 @@
       "tests/timer.rs",
       "tests/timer_closure.rs",
       "tests/timer_scheduler.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "59930c8ff587e4292f5bd6b0fc5ee8fc50f82ae3"
+    }
   },
   {
     "id": "prepare-HoverCard",

@@ -1,0 +1,76 @@
+{
+  "component": "Timer",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Timer",
+  "commit": "be09bc5b3b6939f167fb88f427ec67bf294bbeb8",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Timer-closure-01.json",
+    "docs/closure-evidence/Timer-closure-05.json",
+    "docs/closure-evidence/Timer-closure-09.json",
+    "docs/closure-evidence/Timer-closure-13.json",
+    "docs/timer-port.md",
+    "tests/timer.browser.mjs",
+    "tests/timer.rs",
+    "tests/timer_closure.rs",
+    "tests/timer_scheduler.mjs"
+  ],
+  "rust": ["timer", "timer_closure"],
+  "browser": ["timer"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all nine staged extraction paths on the component branch before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/timer.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser script syntax only; no browser launched."
+    },
+    {
+      "command": ["node", "--check", "tests/timer_scheduler.mjs"],
+      "status": "passed",
+      "detail": "Saved deterministic scheduler suite syntax only; tests not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('Timer-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all four extracted Timer closure evidence JSON files successfully."
+    },
+    {
+      "command": ["git", "diff", "--exit-code", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/timer", "src/text", "examples/showcase/timer.rs", "tests/card_metrics.mjs", "assets/styles/components/timer-empty-state-metadata-list.css"],
+      "status": "passed",
+      "detail": "Runtime, Text implementation, showcase component, browser helper and component CSS are identical between pinned main base and saved source. Base src/lib.rs exports Timer and Text APIs; examples/showcase.rs imports and mounts TimerExamples. No fixture dependency is introduced."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "timer", "--test", "timer_closure"],
+      "status": "not-run",
+      "detail": "Focused Rust suites deferred to coordinator under bounded build resources; Cargo, dx, full Rust checks and WASM builds prohibited in this assignment."
+    },
+    {
+      "command": ["node", "tests/timer.browser.mjs"],
+      "status": "not-run",
+      "detail": "Live browser suite deferred to coordinator with mounted showcase; no Chrome or services started."
+    },
+    {
+      "command": ["node", "--test", "tests/timer_scheduler.mjs"],
+      "status": "not-run",
+      "detail": "Scheduler runtime execution deferred; this preparation ran syntax checks only, not the historical test results recorded in saved evidence."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No missing behavior implemented, assertions weakened, or APIs changed. Coordinator must run focused and full CI suites on the exact component head before publication.",
+    "QUEUE_TIP was 52a4a798cf2624546fad80d466a08047c4399e48. Created prep/component-Timer with git switch -c exactly from the pinned base in this assigned worktree, committed the extraction, then returned the same worktree to detached QUEUE_TIP before writing this report.",
+    "Reviewed Timer source assignments via git show at immutable saved-wave tip in .pi/agent-queues/agent-01.json. Closure-01/05/09/13 saved applied outcomes retain previous worker-exit-143 failures; applied is not completion. Timer-parent-review remains held for coordinator review and approval after every requirement and manual gate is resolved.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip: exactly these nine Timer paths changed. These saved deltas remain absent on pinned main, so this is not no-change. Extracted their final saved contents without queue merges or unrelated shared-file restoration.",
+    "Saved evidence and port notes preserve pinned-appearance blockers: reproducible upstream captures controlled for clock, fonts, theme, viewport and engine, plus executable actual rendered-output/raster comparisons are missing. DOM or computed-style checks do not establish visual parity. Cross-browser, manual-device, assistive-technology/spoken-output and parent approval gates remain unverified/open; they are not extraction dependencies.",
+    "Historical check results in the saved port notes/evidence are preserved as source records, not claimed as checks run by this preparation. The saved SSR fixture repair is retained with all assertions; coordinator must rerun timer and timer_closure.",
+    "No shared-file hunks were extracted. Generated assets/astryx.css, plans, checklist, integration ledger, runtime, CSS and showcase files are excluded; no captures or placeholder fixtures were fabricated."
+  ],
+  "shared_changes": {}
+}
