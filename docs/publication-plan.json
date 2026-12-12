@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "0c682c4c14519f679f197b3b19e83d03b86604a8",
+  "publication_checkpoint": "845664e1e85f82bfefc87cfa7bfc6cb3be23acef",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -546,7 +546,7 @@
     {
       "component": "CheckboxListItem",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CheckboxListItem.json",
       "prepared_commit": "1f291e0ec2b1c5945e0b1bbec5508685e6e0c70f",
       "receipt_id": "b1f9b5f81aeda57d87f0e00d2c177ea2c4bbdab1319bfc8a15a2060207742da1",
@@ -560,7 +560,10 @@
       "browser": [
         "checkbox_list_item",
         "checkbox_list_item_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/295",
+      "merge_commit": "845664e1e85f82bfefc87cfa7bfc6cb3be23acef",
+      "publication_head": "6d20db377d337978d2f0f3649d1ef8778a205d18"
     },
     {
       "component": "Citation",
