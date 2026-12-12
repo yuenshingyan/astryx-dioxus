@@ -1,0 +1,65 @@
+{
+  "component": "ChatComposerDrawer",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatComposerDrawer",
+  "commit": "60115aeaad6ec02bd54febaaf445d51e8e8468de",
+  "worktree": null,
+  "files": [
+    "docs/chat-composer-drawer-port.md",
+    "docs/closure-evidence/ChatComposerDrawer-closure-01.json",
+    "docs/closure-evidence/ChatComposerDrawer-closure-05.json",
+    "docs/closure-evidence/ChatComposerDrawer-closure-09.json",
+    "examples/showcase/chat_composer_drawer.rs",
+    "tests/chat_composer_drawer.browser.mjs",
+    "tests/chat_composer_drawer.rs"
+  ],
+  "rust": ["chat_composer_drawer"],
+  "browser": ["chat_composer_drawer"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extracted component changes passed whitespace validation before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_composer_drawer.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax validation only; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('ChatComposerDrawer-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted closure evidence JSON files."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_composer_drawer"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator; no Cargo, dx, or builds run."
+    },
+    {
+      "command": ["node", "tests/chat_composer_drawer.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 8ae6315f51094f5e75a7c8e9ee0d56593961cf2a. Created the component branch exactly at the pinned base in this assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, CSS generation and build/example checks remain coordinator-owned and were not run.",
+    "Read recorded assignments from .pi/agent-queues/agent-10.json using git show at the immutable source. Closure-01/05/09 saved applied results do not establish completion; each retains prior worker exit-143 failure recovery. Parent review remains held for coordinator review and all manual/prose gates.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base with saved tip: drawer production implementation is already on base, but these seven saved coverage/evidence paths differ. This is not a no-change result.",
+    "Reviewed imports/exports, drawer CSS, showcase mount, browser helper, and referenced assets. Base already exports ChatComposerDrawer and its props, mounts the showcase, supplies existing ChatComposer header/footer/send slots and dependencies, and includes all four thumbnail PNGs and building.jpg. No new fixtures or prerequisite ports are needed for this extraction.",
+    "Excluded src/chat/chat_composer.rs additions for unrelated input/send_button slots and all Item-only CSS additions. Drawer uses neither added slot. Excluded other chat component notes, tests, and examples despite overlapping ledger scopes; no shared export or mount changes are required.",
+    "Pinned appearance remains open: exact upstream artwork and reproducible raster captures with viewport/theme/font/browser settings, matching Dioxus captures and executable image comparisons are missing for the five patterns. Local replacement artwork and RadioList/action adaptations do not prove visual parity.",
+    "Manual narrow-width wrapping/scrolling and composer overlap, light/dark/RTL appearance, disclosure focus-ring visibility, screen-reader announcements, external collapse while focus is inside, device/spoken-output checks and coordinator parent approval remain open. No evidence or approval was fabricated."
+  ],
+  "shared_changes": {
+    "docs/chat-composer-drawer-port.md": "Only drawer closure-01/05/09 follow-ups, recorded selector repair, declared checks and existing raster/manual blockers; no other component notes extracted.",
+    "examples/showcase/chat_composer_drawer.rs": "Only FileDrawer callback history signal/handler and uncontrolled output, plus ControlledDrawer callback history signal/handler/output. These expose drawer disclosure requests to its saved assertions; existing patterns and mounts remain unchanged.",
+    "tests/chat_composer_drawer.browser.mjs": "Only drawer disclosure/callback and persistent action assertions, attachment/token removal and restoration, exclusive feedback choices, and header budget checks across collapse states, including full existing Thumbnail action naming. Assertions retained unchanged from saved tip.",
+    "tests/chat_composer_drawer.rs": "Only three saved SSR tests for arbitrary children, expanded default/custom label, and controlled collapsed precedence/custom summary. No unrelated chat tests or production API changes."
+  }
+}
