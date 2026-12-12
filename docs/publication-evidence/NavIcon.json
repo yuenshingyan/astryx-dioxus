@@ -1,0 +1,26 @@
+{
+  "component": "NavIcon",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/262",
+  "merge_commit": "e4bf97b35c502a96b0ed13d69ba96ec178917574",
+  "publication_head": "9627f4534fd8be36d3ef3635db271c0d718468ab",
+  "component_commit_on_current_main": "b24b9ea108518ef31e7e1922666a7a3623e442a4",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "36e75628ed978a267e7d789ff52c3e9a735fc3e3e1109861573c4c76a9660ef6",
+  "focused_checks": {
+    "rust": ["nav_icon"],
+    "browser": ["nav_icon", "nav_icon_closure"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Five Rust tests and both isolated Chrome browser suites passed on current main, including Neutral light/dark source-replay comparisons."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48977585010",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48977590019",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Source-derived replay captures are not independent full published-application screenshots.",
+    "Outstanding manual assistive-technology, spoken-output and parent-review gates remain open."
+  ]
+}

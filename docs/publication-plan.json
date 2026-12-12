@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "a8ae672ffe2c97bb1e24b380e74341ab0699cfa3",
+  "publication_checkpoint": "e4bf97b35c502a96b0ed13d69ba96ec178917574",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1423,7 +1423,10 @@
     {
       "component": "NavIcon",
       "agent": "agent-05",
-      "status": "pending-publication",
+      "status": "published",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/262",
+      "merge_commit": "e4bf97b35c502a96b0ed13d69ba96ec178917574",
+      "publication_head": "9627f4534fd8be36d3ef3635db271c0d718468ab",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/NavIcon.json",
       "prepared_commit": "11741072d5f1c07d0e545a14c83c187b8296dce5",
       "receipt_id": "36e75628ed978a267e7d789ff52c3e9a735fc3e3e1109861573c4c76a9660ef6",
