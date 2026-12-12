@@ -1,0 +1,32 @@
+{
+  "component": "CheckboxList",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/294",
+  "merge_commit": "0c682c4c14519f679f197b3b19e83d03b86604a8",
+  "publication_head": "a4ecb9491d7eb32a72f206e9bf22175775132eb9",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "c3bd971de7d3c383b1039df09b12210221285c39dbf0e3e4c35614df5c77ae10",
+  "focused_checks": {
+    "rust": [
+      "checkbox_list",
+      "checkbox_list_item",
+      "checkbox_list_closure"
+    ],
+    "browser": [
+      "checkbox_list",
+      "checkbox_list_item",
+      "checkbox_list_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49020947360",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49020952346",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CheckboxList.json. No migration closure is claimed."
+  ]
+}
