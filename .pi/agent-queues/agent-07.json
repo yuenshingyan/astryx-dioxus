@@ -485,7 +485,11 @@
       "docs/closure-evidence/Banner-closure-01.json",
       "tests/banner_closure.browser.mjs",
       "tests/banner_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6b14746c84f7803eb7dc687d7ae9139a4579bb96"
+    }
   },
   {
     "id": "prepare-ChatMessageList",
