@@ -101,7 +101,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "29543e0065d4eadc4aff33d4455dbc30a8c25c53"
+    }
   },
   {
     "id": "prepare-useDevWarning",
