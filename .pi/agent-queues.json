@@ -1,12 +1,20 @@
 {
   "version": 2,
   "checkConcurrency": 2,
-  "integrationBatchSize": 2,
+  "integrationBatchSize": 1,
   "checks": [
     [
       "python3",
       "-B",
-      "scripts/verify_component_preparation.py"
+      "scripts/verify_component_runtime.py"
+    ]
+  ],
+  "cleanup": [
+    [
+      "python3",
+      "-B",
+      "scripts/verify_component_runtime.py",
+      "--cleanup"
     ]
   ],
   "agents": [
@@ -35,5 +43,10 @@
       "scripts/test_verify_queue_contribution.py",
       "scripts/verify_queue_contribution.py"
     ]
+  },
+  "componentVerification": {
+    "mainBase": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+    "targetSeed": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/target",
+    "timeoutSeconds": 360
   }
 }
