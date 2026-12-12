@@ -724,7 +724,11 @@
       "examples/showcase/layer_provider.rs",
       "src/lib.rs",
       "tests/layer_provider.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "523a9201d72a06aa75ef251dfafd839a96b1f094"
+    }
   },
   {
     "id": "prepare-useMultiCombobox",
