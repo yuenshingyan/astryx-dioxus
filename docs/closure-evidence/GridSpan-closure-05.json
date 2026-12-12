@@ -1,0 +1,8 @@
+{
+  "assignment": "GridSpan-closure-05",
+  "requirements": {
+    "GridSpan:05": "named_showcase_patterns_render_the_pinned_compositions asserts the GridSpan heading, four tracks at 400px, spacing step 3, and the ordered six default Cards with their pinned spans, heights and secondary body Text; only the two-row Card has no fixed height. grid_span.browser asserts grid-auto-rows: auto and masonry edge, row and tall-span alignment in LTR and RTL. grid_span_closure.browser captures the full live GridSpan showcase and the original React GridSpanShowcase from 476a315 (template blob 6a6b245e1e02a5411e75d7373d88b33742083313), including the unsized two-row Card, and requires nonblank, exactly equal decoded RGBA pixels in both directions under matching Neutral light, Figtree, viewport and DPR settings. The reference reproduced byte-for-byte; the coordinator still needs to run the Cargo and Chrome suites."
+  },
+  "rust": ["grid_span"],
+  "browser": ["grid_span", "grid_span_closure"]
+}
