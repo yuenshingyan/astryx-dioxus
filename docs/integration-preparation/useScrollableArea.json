@@ -1,0 +1,61 @@
+{
+  "component": "useScrollableArea",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useScrollableArea",
+  "commit": "1f435b3149d40ad4b9374873b0a73462cf21875b",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useScrollableArea-closure-01.json",
+    "docs/closure-evidence/useScrollableArea-closure-05.json",
+    "docs/closure-evidence/useScrollableArea-closure-09.json",
+    "docs/use-scrollable-area-port.md",
+    "tests/use_scrollable_area.browser.mjs",
+    "tests/use_scrollable_area.rs",
+    "tests/use_scrollable_area_closure.rs"
+  ],
+  "rust": ["use_scrollable_area", "use_scrollable_area_closure"],
+  "browser": ["use_scrollable_area"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all seven staged extraction files before the component commit; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_scrollable_area.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax-only check on the extracted browser suite; no Chrome or runtime execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('useScrollableArea-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted closure evidence JSON documents with Python json.loads."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_scrollable_area", "--test", "use_scrollable_area_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks deferred to coordinator with bounded build resources; no Cargo invoked."
+    },
+    {
+      "command": ["node", "tests/use_scrollable_area.browser.mjs"],
+      "status": "not-run",
+      "detail": "Native keyboard, geometry, resize, cleanup and focus raster assertions require coordinator browser execution; optional USE_SCROLLABLE_AREA_SHOWCASE_URL additionally requires a mounted showcase."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: fb14b66553b470c6706c7124075f409a8af04527. Created the component branch exactly from the pinned main base in this assigned worktree and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI on the exact component head before publishing.",
+    "Read recorded assignments via git show at the immutable source, .pi/agent-queues/agent-03.json. Closure-01/05/09 saved applied results retain previous worker-exit-143 failures in their recovery records; those outcomes are not completion. Parent review remains held for coordinator review after all requirements and manual gates.",
+    "Reviewed original baseline 046f571c05c3401acfc76c446d79407c10f51181 versus source and pinned base versus source. All seven files have saved changes absent from the pinned base. Extracted their final source contents unchanged, including saved focus-strip raster and Mutation-import repairs; no implementation redo or assertion weakening.",
+    "Production hook Rust/JS, standalone API module, scroll owner registry, keyboard delegation, showcase fixture module, and tests/card_metrics.mjs compare unchanged between pinned base and saved source. Required exports already exist on the base. Tests use their existing APIs and real fixture module; browser fixtures are self-contained. No missing prerequisite for this test-only extraction was found.",
+    "No production, CSS, generated assets/astryx.css, imports/exports, shared files, showcase mounts, plans, checklist, or ledger changes were extracted. The seven paths are component-specific; shared_changes is empty.",
+    "The saved port notes preserve the missing shared showcase registration: optional live example probing needs examples/showcase.rs registration and a coordinator-provided showcase URL. This is not required by the isolated browser or SSR suites and is not implemented here.",
+    "Cross-engine/OS keyboard checks, screen reader spoken output, forced-colors/focus visibility, sticky positioning, actual wheel/touch chaining and rendered comparison remain manual gates. Focus-strip reference/control comparisons are saved assertions, not executed evidence or pinned component appearance approval. Parent/approval gates remain open; no manual or raster result is fabricated.",
+    "Full Cargo, Clippy, wasm/example, dx and browser runtime checks were not run; no services or concurrent builds were started. Existing shared-controller ScrollableArea/Table/AppShell regression checks remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}
