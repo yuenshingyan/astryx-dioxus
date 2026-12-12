@@ -1,0 +1,62 @@
+{
+  "component": "SideNavCollapseButton",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-SideNavCollapseButton",
+  "commit": "d5359b9cd30441a4a49cbb5b007deaadd103f415",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/SideNavCollapseButton-closure-03.json",
+    "docs/closure-evidence/SideNavCollapseButton-closure-05.json",
+    "docs/side-nav-collapse-button-port.md",
+    "tests/side_nav_collapse_button.browser.mjs",
+    "tests/side_nav_collapse_button.rs"
+  ],
+  "rust": ["side_nav_collapse_button"],
+  "browser": ["side_nav_collapse_button"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the extracted component changes before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/side_nav_collapse_button.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser runtime was launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path(\"docs/closure-evidence\").glob(\"SideNavCollapseButton-closure-*.json\")]; print(\"SideNavCollapseButton evidence JSON parsed\")"],
+      "status": "passed",
+      "detail": "Both extracted closure evidence files parsed as JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "side_nav_collapse_button"],
+      "status": "not-run",
+      "detail": "Coordinator must run the focused Rust suite with bounded build resources; Cargo and all build/full CI checks were deliberately not run."
+    },
+    {
+      "command": ["node", "tests/side_nav_collapse_button.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must supply a built showcase and browser environment; no dx, Chrome, service, or browser runtime checks were run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded as 403d7d2707c749309e2b996c7af161c4da81c75c before switching. Created the component branch with git switch -c from the exact pinned base, committed extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented and no assertions were weakened.",
+    "Read SideNavCollapseButton's assignments directly from .pi/agent-queues/agent-08.json at the immutable source. Closure-03 and closure-05 are saved applied results db00fbdf7dbf3ab4d39022b6f48e3ba5ae9549a2 and 5079a93192a2fc8d3be629d49d17c7c4c12b8793, not completion. No failed SideNavCollapseButton assignments are recorded there; parent-review remains held for coordinator review and all manual/prose gates.",
+    "Compared the original baseline and pinned base with the saved tip. The five extracted files retain the saved component diff, which is not already on the pinned base. Each final shared-path diff matches these two saved assignments; neighboring SideNav, SideNavItem, SideNavSection, and SideNavHeading work was excluded despite overlapping candidate scopes.",
+    "Dependency review found no saved changes to src/side_nav, the collapse-button showcase fixture, app-shell-mobile-nav.css, or nav-items-toggle-button.css relative to the pinned base. The navigation.css difference concerns TopNavItem only and is excluded. Existing showcase.rs already imports and mounts SideNavCollapseButtonExamples. tests/card_metrics.mjs is unchanged, and all fixture IDs and APIs used by the saved assertions exist on the pinned base.",
+    "The port notes' existing request for root exports of SideNavCollapsibleConfig, SideNavCollapsible, and optionally SideNavCollapseHandle remains unresolved, but this extraction requires none of those named imports: it uses the already exported SideNavControlledCollapsible and inferred options/handle types. No API or import/export changes were extracted.",
+    "Published-example visual/raster comparison, manual assistive-technology evidence, and coordinator parent approval remain open. Focus handoff after removal of a different focused element, collapsed heading menus, and the upstream touch cross-fade gap remain outside this assignment. Historical evidence summaries describe assertions, not newly observed runtime results.",
+    "Generated assets/astryx.css, .pi plans, checklist, integration ledger, other components' fixtures/showcase mounts, and publication metadata were excluded. No push, PR, merge, additional worktree, background service, or worker was created."
+  ],
+  "shared_changes": {
+    "docs/side-nav-collapse-button-port.md": "Only closure-03's label-versus-icon contract clarification and its SSR coverage description, plus closure-05's controlled-config and contextual-toggle coverage paragraph. Existing manual/visual gates and root-export caveat remain intact; no neighboring component notes were restored.",
+    "tests/side_nav_collapse_button.rs": "Only closure-03's replacement of the single custom-icon case with four independent label/children combinations and closure-05's added shared-config/rail-only-options test. Imports, remaining assertions, and existing showcase fixture use are unchanged.",
+    "tests/side_nav_collapse_button.browser.mjs": "Only closure-05's exact single-manual-toggle identity assertions in expanded/collapsed/restored states and its external controlled/legacy button placement assertion. The old count assertion is replaced by the stronger identity check; rail geometry, keyboard, focus, cancellation, RTL, and synchronization assertions remain."
+  }
+}

@@ -54,7 +54,11 @@
       "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "02e0aaddaf4c2f198ed2aa836b558502713a308e"
+    }
   },
   {
     "id": "prepare-useMergedRefs",
