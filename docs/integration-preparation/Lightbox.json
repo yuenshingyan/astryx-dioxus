@@ -1,0 +1,65 @@
+{
+  "component": "Lightbox",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["lightbox"],
+  "browser": ["lightbox", "lightbox_closure"],
+  "dependencies": [
+    "useLightbox must be integrated first: saved hook implementation src/lightbox/use_lightbox.rs, module/re-export wiring in src/lightbox/mod.rs, and root exports LightboxTriggerProps, UseLightbox, UseLightboxOptions, use_lightbox in src/lib.rs (saved implementation commit 62e35c42b0d42642a8f5ad76e9f17569f5731f96). None of this hook wiring exists on the pinned preparation base."
+  ],
+  "blockers": [
+    "The final saved examples/showcase/lightbox.rs imports LightboxTriggerProps, UseLightboxOptions and use_lightbox from the library root and uses them in Gallery Grid, Video/autoplay and Zoom. tests/lightbox_closure.browser.mjs requires the hook-owned #use-lightbox-autoplay mount. Extracting final saved examples without useLightbox fails the public import contract; importing the hook would port another component and require forbidden src/lib.rs changes. No implementation was extracted or rewritten."
+  ],
+  "checks": [
+    {
+      "command": ["node", "--check"],
+      "status": "failed",
+      "detail": "Initial stdin syntax checks of both saved browser suites used CommonJS input mode and rejected import syntax; this was a check invocation error, not a suite failure. Repeated with explicit module mode below."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Checked saved-source contents of tests/lightbox.browser.mjs and tests/lightbox_closure.browser.mjs via git show piped to Node; syntax only, no execution."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/lightbox-port.md", "examples/showcase/lightbox.rs", "src/lightbox/mod.rs", "src/lightbox/use_lightbox.rs", "tests/lightbox.rs", "tests/lightbox.browser.mjs", "tests/lightbox_closure.browser.mjs", "docs/closure-evidence/Lightbox-closure-01.json", "docs/closure-evidence/Lightbox-closure-05.json", "docs/closure-evidence/Lightbox-closure-09.json", "docs/closure-evidence/Lightbox-closure-13.json"],
+      "status": "passed",
+      "detail": "Saved candidate diff has no whitespace errors. Nonempty candidate changes remain against the pinned base; this is not a no-change case."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all four saved Lightbox closure evidence JSON files with json.loads after reading them via git show. Also read the recorded Lightbox assignments from saved .pi/agent-queues/agent-02.json."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "lightbox"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/lightbox.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator; no Chrome, dx or service started."
+    },
+    {
+      "command": ["node", "tests/lightbox_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Closure browser runtime suite deferred to coordinator after prerequisite integration."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI and focused Rust/browser execution remain coordinator-owned.",
+    "QUEUE_TIP was eead7b899dc1ed4e77b975058f32691a36fe239b. Created prep/component-Lightbox with git switch -c exactly at fdf5313b379dd8fd7b66fbbd2999417881c833a5 in the assigned worktree, made no component edits or placeholder commit, and returned the same worktree to detached QUEUE_TIP before writing this report. The unused component branch is retained at the base, not a prepared implementation.",
+    "Reviewed final candidate diff against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. Hook module additions are separate useLightbox work despite overlapping scope candidates. No shared-file hunks were extracted.",
+    "Existing Lightbox showcase mount, src/lightbox/component.rs, zoom-stage implementation, assets/styles/components/modal-and-popover.css, tests/fixtures/lightbox and browser helper tests/card_metrics.mjs have no saved differences against the pinned base. Candidate changes are evidence, port notes, showcase/state ownership, hook wiring and focused tests; generated CSS is excluded.",
+    "Saved Lightbox closure-01, -05, -09 and -13 are applied but each retains an earlier failed worker-exit-143 recovery result. These are not completion claims. Lightbox-parent-review remains held for coordinator review and all manual/prose gates.",
+    "Lightbox:02/:08 legacy LightboxMedia.caption Option<Element> permits interactive children. The recorded approval gate for a breaking plain-text API change or approved compatible policy remains unresolved; no API change or assertion weakening attempted.",
+    "No reproducible upstream raster comparisons are supplied. Physical-device checks, native selective-contact release, spoken-output verification and broader presentation parity remain unverified. Native Dialog adapter, caption geometry/band and animated pager/dismissal differences remain open. Synthetic selective pointerup coverage is not device evidence."
+  ],
+  "shared_changes": {}
+}
