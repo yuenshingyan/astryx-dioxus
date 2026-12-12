@@ -1,0 +1,50 @@
+{
+  "component": "useCombobox",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_typeahead"],
+  "browser": ["use_typeahead"],
+  "dependencies": [
+    "Standalone use_combobox hook and caller fixture: coordinator must review recovery 03224b9a367d603fc870c8cbe44fe472283a3b28 and resolve the failed :01/:05 Typeahead browser checks before integration; neither pinned base nor saved-wave tip supplies the standalone implementation.",
+    "TextInput combobox attribute and blur forwarding requires an approved compatible API decision in src/text_input/component.rs, with necessary exports/tests; Selector-owned useComboboxHookUsage registration requires examples/showcase/selector.rs. These prerequisites are outside this extraction allowlist."
+  ],
+  "blockers": [
+    "The only saved applied assignment, 62269f5797f4bdc2704223c49d6e73105fb6a048, adds a blocked audit and blocked evidence JSON, not implementation or executable use_combobox coverage. Extracting these as a component implementation would not resolve the documented missing prerequisites.",
+    "useCombobox-closure-01 (:01–:04) and useCombobox-closure-05 (:05–:08) remain failed; their saved plans record Typeahead browser failure after repair attempts. useCombobox-parent-review remains held for coordinator review."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component-base checkout; no component changes were made."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_typeahead"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator. This existing dependency suite does not verify the missing use_combobox hook; no standalone use_combobox suite exists on the pinned base."
+    },
+    {
+      "command": ["node", "tests/use_typeahead.browser.mjs"],
+      "status": "not-run",
+      "detail": "No Chrome, build, service, or browser runtime started. Dependency suite only; hook-specific suites must accompany prerequisite recovery."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useCombobox.json"],
+      "status": "passed",
+      "detail": "Report schema and pinned references validated; preparation only, not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was a27433fa73bcff02c241f7b77e4c710f53291f43. Created prep/component-useCombobox exactly at fdf5313b379dd8fd7b66fbbd2999417881c833a5 in the assigned worktree, made no component changes or placeholder commit, and returned to detached QUEUE_TIP before writing this report. The unused branch remains at the pinned base, not a prepared component tip.",
+    "Read the recorded .pi/agent-queues/agent-04.json assignments using git show at the immutable saved-wave tip. Preserved failures, recovery history, and parent hold; old applied status is not completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 with saved tip and inspected pinned-base paths and symbols. The two useCombobox audit files are new relative to the pinned base, so this is not no-change. Neither source nor base exports use_combobox. No component CSS or fixture change belongs to the saved applied audit.",
+    "Reviewed all shared candidates: typeahead-item port notes, grouped showcase fixture, Rust/browser assertions and raster suite belong to TypeaheadItem closure (bf374c4d1/b2e3c7833); typeahead port additions belong to Typeahead validation closure (75c7cb6a4/4004d4e3f/d107ee8fe). src/lib.rs changes export other hooks/components, not useCombobox. None was extracted; overlapping candidate scopes do not establish ownership. Raster suite requires its own TypeaheadItem reference fixture, not a useCombobox fixture.",
+    "Preparation is NOT runtime verification or migration completion. Full CI and Rust/browser runtime checks were not run. Existing dependency suites are declared only as in the saved audit. No manual device or spoken-output checks, raster/reference comparisons, appearance parity, API approval, or parent closure is claimed; these gates remain open where applicable."
+  ],
+  "shared_changes": {}
+}
