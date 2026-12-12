@@ -40,7 +40,11 @@
       "docs/link-provider-port.md",
       "tests/link.browser.mjs",
       "tests/link_provider.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "32c16886cfeae7a4451a9cee422a5fd214874b84"
+    }
   },
   {
     "id": "prepare-useTableColumnResize",
