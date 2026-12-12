@@ -245,7 +245,11 @@
       "src/theme/use_theme.js",
       "src/theme/use_theme.rs",
       "tests/theme.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b5a4f5e07f927ae2fed51eae00191cb617d74937"
+    }
   },
   {
     "id": "prepare-Dialog",

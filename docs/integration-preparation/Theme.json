@@ -1,0 +1,59 @@
+{
+  "component": "Theme",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["theme", "theme_closure"],
+  "browser": ["theme", "theme_closure"],
+  "dependencies": [
+    "Publish useTheme first: saved assignments useTheme-closure-01 (1635281ac793a5775b939d909e82f658a62c2525) and useTheme-closure-05 (aa61f96679d9e44f8f31cc0ab9d7e13d12536669) own the default-token resolver, programmatic hook changes, token defaults, module exports, and data-token showcase/browser changes. These are absent from the pinned main base. Review its src/lib.rs public re-exports as part of that prerequisite, not Theme extraction."
+  ],
+  "blockers": [
+    "The final saved Theme closure tests assert concrete default data-token SVG fills (#0171E3 and #8494A3/#8C939B). Pinned main's showcase instead paints the declared Ocean accent (#0077B6/#48CAE4), and its use_theme hook only selects declared runtime overrides. Extracting Theme tests without useTheme would retain incompatible assertions; copying overlapping production/showcase changes would improperly port a separate prerequisite. No assertions were changed and no prerequisite was ported."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/Theme-closure-01.json", "docs/closure-evidence/Theme-closure-05.json", "docs/closure-evidence/Theme-closure-09.json", "tests/fixtures/theme-closure/", "tests/theme_closure.browser.mjs", "tests/theme_closure.rs", "docs/theme-port.md", "examples/showcase/theme.rs", "src/theme/component.rs", "src/theme/mod.rs", "src/theme/token_defaults.tsv", "src/theme/tokens.rs", "src/theme/tokens/mix.rs", "src/theme/use_theme.js", "src/theme/use_theme.rs", "tests/theme.browser.mjs"],
+      "status": "passed",
+      "detail": "Whitespace check of the saved component candidate diff against pinned main; not an extraction or runtime result."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Ran twice with git show ec5ee244:tests/theme_closure.browser.mjs and git show ec5ee244:tests/theme.browser.mjs piped to stdin. Syntax only; no Chrome or services."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all three saved Theme closure evidence JSON files and the integration ledger; inspected recorded Theme and useTheme assignments using git show at the immutable saved-wave tip."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "theme", "--test", "theme_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks prohibited in preparation; coordinator must execute after prerequisite publication and extraction. Full Rust, Clippy, formatting and wasm/example checks were not run."
+    },
+    {
+      "command": ["node", "tests/theme.browser.mjs"],
+      "status": "not-run",
+      "detail": "Theme browser runtime deferred to coordinator; no browser or showcase service started."
+    },
+    {
+      "command": ["node", "tests/theme_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Theme closure browser runtime deferred to coordinator, including the saved custom-property accessor repair. Historical integration results are not verification of a prepared head."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 4c0003d754106e7464c5ccf94a4f8e89606aa43e. Created prep/component-Theme with git switch -c from exactly the pinned main base in the assigned worktree; no extraction commit was made because the prerequisite is missing. The unused branch remains at the base, not a prepared component tip. Returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main to the final saved candidate diff. This is not no-change: Theme closure evidence, fixtures and suites are missing on pinned main. Existing Theme implementation and showcase mount already exist there; examples/showcase.rs needs no new Theme mount. Fixture TSX/doc files are pinned source references, not executable visual evidence.",
+    "Shared candidate ownership was verified with saved commit diffs: src/theme/component.rs, mod.rs, token_defaults.tsv, tokens.rs, tokens/mix.rs, use_theme.js, use_theme.rs, examples/showcase/theme.rs and tests/theme.browser.mjs contain useTheme-owned changes. docs/theme-port.md mixes the useTheme resolution update, separate MediaTheme notes, and Theme closure handoffs. No shared hunks or generated CSS were extracted; scope overlap is not ownership.",
+    "Saved Theme-closure-01, Theme-closure-05 and Theme-closure-09 are applied at 60310df0036fca9067ceaa96c64df3d8dc9a9cd3, 758810c8a008ebeca6e7cfaf4d10a8a7b8c37b2b and 5da261f015c79e44abe8200455c179f549bf03ab. Each retains a prior worker-exit-143 failure in recovery metadata from 9126c77835f98ff8d38d367e00d346348a0a4882. Theme-parent-review remains held for coordinator review. Applied is not component completion.",
+    "Preserved remaining closure gates: shared root CSS color-scheme: light dark for an unconfigured page; approval of token_css() as the Rust adaptation of the upstream built-object/component-CSS pipeline or provision of that pipeline; root/portal synchronization limitations; reproducible full pinned-template light/dark raster captures with renderer/version, viewport/DPR, fonts and capture recipe, plus executable image comparisons. Simplified composition/native select and adapted chart colors are not approved appearance parity. Narrow-layout, keyboard, consuming-component motion/reduced-motion, manual-device and spoken-output checks are not claimed.",
+    "Preparation is NOT runtime verification or migration completion. No Cargo, dx, Chrome, builds, services, pushes or PR operations were run. Only this report is the queue contribution."
+  ],
+  "shared_changes": {}
+}
