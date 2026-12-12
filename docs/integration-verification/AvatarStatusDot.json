@@ -1,6 +1,6 @@
 {
   "component": "AvatarStatusDot",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "3ae473b970a3f8ee28e49e1fe8088c8cccf06181",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["avatar_status_dot"],
@@ -15,6 +15,8 @@
     "Live onmounted forwarding remains unverified. The existing class/style/native-attribute API adaptation and any future slot-contract change require applicable approval rather than an inferred equivalence to React xstyle/refs. The unmatched custom-variant FR6 safe-baseline gap still needs a theming decision; no fallback is invented. Caller-provided replacement artwork must remain distinguishable by status. Retain parent hold verbatim: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
     "Preparation recorded only whitespace, JavaScript syntax, JSON and source-comparison checks; Rust, DOM/AX/forced-color and raster execution were explicitly not run. This review ran only source inspection and git diff --check, not Cargo, dx, Chrome, builds or the runtime gate. All configured Rust and browser suites are retained unchanged for queue-owned runtime execution on the pinned base; known unchanged-main Avatar failures receive the ordinary gate outcome without repair. No runtime evidence or receipt is claimed. Full CI on the exact publication head, generated assets/publication metadata, manual/visual approval, parent closure and serial GitHub merges remain coordinator-owned; a focused gate pass is not component completion or publication approval."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Runtime verification blocked for AvatarStatusDot: CalledProcessError: Command '['node', 'tests/avatar_status_dot.browser.mjs']' returned non-zero exit status 1."
+  ],
+  "receipt": "4dc0ddb1517d68170d004750ea406e4d6c3cf83f35122a0b3bce7f4c9cf53fcb"
 }
