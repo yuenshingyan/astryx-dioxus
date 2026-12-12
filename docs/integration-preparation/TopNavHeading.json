@@ -1,0 +1,62 @@
+{
+  "component": "TopNavHeading",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TopNavHeading",
+  "commit": "581d9507a1bbe766b7afb42b47011d208000b299",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TopNavHeading-closure-01.json",
+    "docs/closure-evidence/TopNavHeading-closure-05.json",
+    "docs/top-nav-heading-port.md",
+    "tests/top_nav_heading.browser.mjs",
+    "tests/top_nav_heading.rs",
+    "tests/top_nav_heading_closure.rs"
+  ],
+  "rust": ["top_nav_heading", "top_nav_heading_closure"],
+  "browser": ["top_nav_heading"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/top_nav_heading.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check only on extracted component branch."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/TopNavHeading-closure-01.json', 'docs/closure-evidence/TopNavHeading-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence JSON files parsed on component branch."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "581d9507a1bbe766b7afb42b47011d208000b299"],
+      "status": "passed",
+      "detail": "Committed extraction whitespace checked; also enforced by report validator."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "top_nav_heading", "--test", "top_nav_heading_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/top_nav_heading.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome, dx, or services started. Full CI, formatting and wasm checks also not run."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 82b714da6a700f50f8449597078cd3e6a4ae3457; this same assigned worktree returned to detached QUEUE_TIP before writing this report.",
+    "Read saved .pi/agent-queues/agent-08.json at immutable source: closure-01 and closure-05 applied locally after previous worker exit-143 failures; parent-review remains held for coordinator. These historical outcomes are preserved, not converted into completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against saved tip. The six extracted files contain outstanding saved changes, so this is not no-change. No queue integration commits merged or cherry-picked.",
+    "Prerequisite review: src/top_nav, examples/showcase/top_nav_heading.rs, tests/card_metrics.mjs, src/nav_icon, src/nav_menu, src/link and src/popover match saved source on pinned base. Public imports are already exported by src/lib.rs and the actual heading showcase module is mounted by examples/showcase.rs. No missing extraction prerequisite identified.",
+    "No TopNavHeading closure raster fixture exists at saved tip. Closure-05 explicitly remains blocked for pinned appearance: reproducible pinned Basic/Showcase reference captures with viewport, DPR, browser, Neutral theme, font readiness and default/hover/focus states, plus actual coordinator-run raster comparisons, are still required. Manual device, touch and screen-reader spoken output checks are not claimed; parent approval remains held.",
+    "Broader hover hand-off, slide-to-select/dismiss and automatic close-on-selection remain outside assigned activation coverage; port notes preserve the future shared selection-close work in src/nav_menu/nav_heading_menu.rs and src/nav_menu/nav_heading_menu_item.rs. No missing behavior implemented.",
+    "Rejected overlapping candidates: navigation.css changes only TopNavItem disabled paint; sibling TopNav, item, mega-menu and featured-card tests/port notes belong to other components. No generated CSS, ledger, checklist, plans, fixtures or showcase changes extracted."
+  ],
+  "shared_changes": {
+    "docs/top-nav-heading-port.md": "Only two saved TopNavHeading closure sections are added: content/menu assertions and catalog-recipe assertions with explicit deferred runtime/raster/manual gates. Existing handoff and missing lifecycle behavior notes remain intact; no sibling port-note edits included.",
+    "tests/top_nav_heading.rs": "Only TopNavHeading coverage: NavIcon import and two saved tests for logo/content ordering and both menu modes' chevron/independent destinations. Existing assertions unchanged.",
+    "tests/top_nav_heading.browser.mjs": "Only saved heading pointer-boundary and catalog activation assertions, plus accurate final log text. Uses existing base fixtures/helper; no sibling suites or assertions weakened."
+  }
+}

@@ -113,7 +113,11 @@
       "tests/top_nav_mega_menu.browser.mjs",
       "tests/top_nav_mega_menu.rs",
       "tests/top_nav_mega_menu_item.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c5344a8515c2293a7597a1f9376d4265d3c7f5d2"
+    }
   },
   {
     "id": "prepare-LinkProvider",
