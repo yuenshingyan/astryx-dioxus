@@ -1,0 +1,49 @@
+{
+  "component": "List",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-List",
+  "commit": "bbf836021891a8271c142cb6d79b00f715a7d611",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/List-closure-01.json",
+    "docs/closure-evidence/List-closure-05.json",
+    "docs/closure-evidence/List-closure-09.json",
+    "docs/closure-evidence/List-closure-13.json",
+    "docs/closure-evidence/List-closure-17.json",
+    "docs/list-port.md",
+    "tests/list.browser.mjs",
+    "tests/list.rs",
+    "tests/list_closure.browser.mjs",
+    "tests/list_closure.rs"
+  ],
+  "rust": ["list", "list_closure", "list_item"],
+  "browser": ["list", "list_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["node", "--check", "tests/list.browser.mjs"], "status": "passed", "detail": "Syntax checked the extracted saved browser suite on the component branch; no browser launched."},
+    {"command": ["node", "--check", "tests/list_closure.browser.mjs"], "status": "passed", "detail": "Syntax checked the extracted closure suite on the component branch; no runtime verification."},
+    {"command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('List-closure-*.json')]"], "status": "passed", "detail": "Parsed all five extracted List closure evidence JSON files using the equivalent inline Python script."},
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Checked all ten staged component paths before the component commit."},
+    {"command": ["cargo", "test", "--locked", "--test", "list", "--test", "list_closure", "--test", "list_item"], "status": "not-run", "detail": "Rust runtime/build checks deferred to the coordinator as instructed; no Cargo or dx run."},
+    {"command": ["node", "tests/list.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to the coordinator; no Chrome or service started."},
+    {"command": ["node", "tests/list_closure.browser.mjs"], "status": "not-run", "detail": "Geometry/runtime assertions deferred to the coordinator; syntax success is not assertion success."}
+  ],
+  "notes": [
+    "QUEUE_TIP was c5c03adec9cf6be4eee63291fd93d72e5bf31d92. Created prep/component-List with git switch -c from exactly the pinned base in this assigned worktree; committed extraction and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime checks, format/build checks and shared generated CSS verification remain coordinator-owned and were not run here.",
+    "Read the List assignments from .pi/agent-queues/agent-06.json using git show at the immutable source. All five applied results retain previous failed recovery results (worker exit 143); List-parent-review remains held for coordinator review. Applied is not completion; no plans, checklist, or ledger changed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main against the final saved List changes. The ten extracted paths are not already on pinned main. List production modules, List exports and List/ListItem showcase files have no saved diff against pinned main; existing mounts, static APIs, SVG/avatar fixtures and card_metrics.mjs helper support these static assertions without importing another component.",
+    "Excluded shared CSS: its saved additions implement Item interaction states/native action and Item catalog document-strip styling, not List coverage. Excluded docs/list-item-port.md and tests/list_item.browser.mjs: their hunks are ListItem assignments, not List ownership. No List raster fixtures exist in the saved source; no captures were fabricated. Generated assets/astryx.css and publication metadata were excluded.",
+    "Missing behavior remains documented, not implemented: Item-owned actions/selected/disabled/delegation and ListItem touch-hit-area forwarding for List:01/:05/:12/:13/:16; shared animated layout owner/hooks/exports plus List identity integration for List:08; shared Reorderable factory/exports then List session/engine/handle/touch/hint for List:09-12; Swipe owner/runtime and Item/ListItem attachment for translated-row clipping. None is needed to compile the extracted static tests; positive behavior is not claimed.",
+    "List:07 compatibility alias remains held for approval of an omission-preserving public edge prop API. Pinned raster comparisons require reproducible upstream captures with viewport/DPR/theme/fonts/state/recipe metadata and executable actual-port/reference comparison. Actual host lifecycle/cross-engine geometry, manual device/assistive-technology and spoken-output gates remain open. DOM/CSS geometry is not pinned visual parity.",
+    "Saved evidence and notes refer to the separately owned list_item_closure suite for contextual static-update evidence; that suite is absent on pinned main and was not imported or declared as an executable suite for this branch. Existing list_item is available for focused inheritance coverage. Historical check claims in saved notes were preserved, not represented as checks run during preparation."
+  ],
+  "shared_changes": {
+    "docs/list-port.md": "Only List-closure-01/05/09/13/17 sections are added, preserving partial evidence and explicit missing behavior/approval/raster/manual gates; no ListItem-owned note additions imported.",
+    "tests/list.browser.mjs": "Both saved hunks belong to List assignments: exact ListOrderedSteps/ListShowcase static content/defaults/counter assertions and List Basic/Bulleted Features/Message List content/anatomy/geometry assertions against existing mounts. Original assertions remain intact.",
+    "tests/list.rs": "The sole saved hunk adds List:13 static child anatomy and caller-owned slot-button assertions, explicitly asserting absence of a row action; no ListItem-owned implementation or API changes."
+  }
+}
