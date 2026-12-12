@@ -822,6 +822,10 @@
       "examples/showcase/tokenizer.rs",
       "tests/tokenizer_closure.browser.mjs",
       "tests/tokenizer_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bd07e7fee1eba38fb7f0eaa81c48b19e85ff540e"
+    }
   }
 ]

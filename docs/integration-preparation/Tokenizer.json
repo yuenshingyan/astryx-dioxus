@@ -1,0 +1,67 @@
+{
+  "component": "Tokenizer",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Tokenizer",
+  "commit": "2941f6c840d35c699e96b821d980decad29572b2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Tokenizer-closure-01.json",
+    "docs/closure-evidence/Tokenizer-closure-05.json",
+    "docs/closure-evidence/Tokenizer-closure-09.json",
+    "docs/closure-evidence/Tokenizer-closure-17.json",
+    "docs/closure-evidence/Tokenizer-closure-21.json",
+    "docs/tokenizer-port.md",
+    "examples/showcase/tokenizer.rs",
+    "tests/tokenizer_closure.browser.mjs",
+    "tests/tokenizer_closure.rs"
+  ],
+  "rust": ["tokenizer", "tokenizer_clear", "tokenizer_closure"],
+  "browser": ["tokenizer", "tokenizer_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Tokenizer.json"],
+      "status": "passed",
+      "detail": "Validated prepared report, retained branch tip, exact changed files and pinned base ancestry; not runtime verification."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the staged nine-file component extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/tokenizer_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax passed on the component branch; no browser was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,glob; [json.load(open(p)) for p in glob.glob('docs/closure-evidence/Tokenizer-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed the five extracted evidence JSON files on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "tokenizer", "--test", "tokenizer_clear", "--test", "tokenizer_closure"],
+      "status": "not-run",
+      "detail": "All Rust runtime/build checks deferred to coordinator; no Cargo, dx or concurrent builds run."
+    },
+    {
+      "command": ["node", "tests/tokenizer_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Both tokenizer and tokenizer_closure browser runtime suites deferred to coordinator; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 44053c51e49ae83b763bab5596872c70b97137f2; created the component branch exactly from the pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read Tokenizer assignments from .pi/agent-queues/agent-06.json using git show at the immutable source. Applied closure-01/05/09/17/21 are saved integration outcomes only. Their prior recovery failures (worker exit 143) remain recorded; closure-13 remains failed after two repair attempts with tokenizer_closure.browser exiting 1, and parent-review remains held for coordinator review. Failed closure-13 work/evidence was not recovered or implemented.",
+    "Compared the final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. This is not no-change: the nine extracted files contain saved tests, notes, fixtures and evidence absent from the base. No production implementation or stylesheet changes are needed for extraction.",
+    "The pinned base already has identical src/tokenizer, Typeahead, Field, InputGroup, BottomSheet and Selector sources, Tokenizer CSS, existing tokenizer/tokenizer_clear Rust tests, tokenizer.browser and card_metrics.mjs helper. Required Tokenizer imports are exported by src/lib.rs; examples/showcase.rs already imports and mounts TokenizerExamples. New fixtures mount within TokenizerExamples, so no shared root mount hunk is necessary.",
+    "Excluded the independent src/token/component.rs remove-icon rendering change: the extracted assertions use labels, controls and token structure, not that raster. No prerequisite on that change was identified. No assets/astryx.css, plans, checklist, integration ledger, unrelated exports or root showcase edits were extracted. The ledger lists no shared candidate paths; shared_changes is empty.",
+    "Preserved the full component-owned showcase delta: controlled/status/overflow, deterministic local/async search and inline interaction fixtures, stable IDs, and named recipe data fixes. Preserved saved closure-05 stable-ID and closure-17 CDP Enter repairs without weakening assertions. Their runtime reruns remain required, not claimed passed.",
+    "Pinned appearance remains unverified: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/DPR/theme/fonts/state/capture recipes and executable port/reference raster comparison are missing. DOM and geometry checks do not prove visual parity. Manual mobile keyboard, real swipe/scrim/device behavior and spoken screen-reader output remain unverified; parent approval remains held.",
+    "Existing port-note API gates remain open, not prerequisites of these saved tests: first-class SearchableItem.action needs shared Typeahead result API coordination and exhaustive caller updates; theme-configurable compact thresholds need src/theme/types.rs and src/theme/component.rs support; exact hasClear spelling on original exhaustive TokenizerProps needs breaking-API approval. No API or missing behavior was implemented. Full CI, generated CSS validation and runtime suites remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}
