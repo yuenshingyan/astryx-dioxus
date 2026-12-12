@@ -1,0 +1,44 @@
+{
+  "component": "DialogHeader",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DialogHeader",
+  "commit": "03b909b26c11cd18e0a78fc307e775ff9c4a6cc1",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DialogHeader-closure-05.json",
+    "docs/closure-evidence/DialogHeader-closure-09.json",
+    "docs/dialog-header-port.md",
+    "examples/showcase/dialog_header.rs",
+    "tests/dialog_header.browser.mjs",
+    "tests/dialog_header_closure.browser.mjs",
+    "tests/dialog_header_closure.rs"
+  ],
+  "rust": ["dialog_header", "dialog_header_closure"],
+  "browser": ["dialog_header", "dialog_header_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Checked the complete staged component extraction, including new files, before committing."},
+    {"command": ["node", "--check", "tests/dialog_header_closure.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser execution."},
+    {"command": ["node", "--check", "tests/dialog_header.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser execution."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/DialogHeader-closure-05.json', 'docs/closure-evidence/DialogHeader-closure-09.json']]"], "status": "passed", "detail": "Both extracted evidence documents parsed as JSON; historical claims were not reverified."},
+    {"command": ["cargo", "test", "--locked", "--test", "dialog_header", "--test", "dialog_header_closure"], "status": "not-run", "detail": "Runtime/build checks deferred to coordinator under bounded build resources, as instructed."},
+    {"command": ["node", "tests/dialog_header.browser.mjs"], "status": "not-run", "detail": "Chrome and services prohibited; coordinator must execute against the built showcase."},
+    {"command": ["node", "tests/dialog_header_closure.browser.mjs"], "status": "not-run", "detail": "Repaired keyboard assertions retained unchanged; no runtime pass claimed."}
+  ],
+  "notes": [
+    "QUEUE_TIP was dfc8fd6694d34ffd1dcf805a3a1dcf222e61c186. Created the component branch exactly at the pinned base in the assigned worktree, committed extraction, and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust formatting/lint/build checks, browser execution and showcase compilation are not run here; coordinator owns verification before publication.",
+    "Read DialogHeader assignments from .pi/agent-queues/agent-03.json using git show at the immutable saved tip. Closure-01 (01–04) remains failed: its saved result reports dialog browser assertion failure after two repair attempts. No failed worker patch was recovered or reimplemented. Closure-05 and closure-09 saved applied commits signify local integration only; their earlier recovery failures (exit 143) remain recorded. Parent review remains held for coordinator review of every requirement and manual/prose gate.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned base against saved tip. These seven DialogHeader-owned paths contain saved changes absent from pinned base; this is not no-change. DialogHeader production code, Layout and imported Badge/Button/Card/Dialog/Icon/Link/Text APIs have no saved delta against base. Existing root exports and DialogHeaderExamples showcase mount already supply integration; no prerequisite implementation is imported.",
+    "Excluded Dialog-owned changes to docs/dialog-port.md, examples/showcase/dialog.rs, src/dialog/component.rs, src/dialog/dialog.js, tests/dialog.rs and tests/dialog.browser.mjs: positioning/padding, required Escape, confirmation, form, fullscreen, scroll and adaptive tests are not DialogHeader extraction ownership. CSS has no saved component delta; no generated CSS or metadata included. Closure browser imports existing card_metrics.mjs; no new fixture dependency is introduced.",
+    "Missing migration gates remain: reproducible pinned React raster references for inline recipes and both templates, viewport/DPR/theme/tokens/Figtree/renderer metadata, approved reference asset location and actual executed output-image comparison. No fixture captures exist in this extraction. Manual device and spoken screen-reader checks are not claimed. Parent naming/focus integration and automatic localization remain pending per retained notes; this extraction does not implement them or claim completion."
+  ],
+  "shared_changes": {
+    "docs/dialog-header-port.md": "Only saved appended DialogHeader closure-05/09 sections and keyboard-input repair notes; preserves partial evidence, raster prerequisites and coordinator runtime deferral without importing Dialog port notes.",
+    "examples/showcase/dialog_header.rs": "All saved hunks are header-owned: imports for existing APIs, inline Dialog/Layout catalog composition, exact four header recipes and observable caller-owned close requests. Existing standalone title-focus probe retained; no Dialog showcase edits.",
+    "tests/dialog_header.browser.mjs": "Only four additional expected inline headings, matching the extracted header recipes; original focus and accessibility assertions unchanged."
+  }
+}
