@@ -1,6 +1,6 @@
 {
   "component": "TopNavMegaMenuItem",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "dbce295e11796c2d590fa26660e5426145a4622b",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["top_nav_mega_menu_item", "top_nav_mega_menu_item_closure"],
@@ -14,6 +14,8 @@
     "Retained failure history: saved closure-01 was locally applied as b547258f8878228f4430fbbe039d52be82dc4f82 after recovery from worker exited with code 143. The referenced f8e2af3084dc5cf820d73b6f300644979d4c2bbb changes Stack Toast routing only. Saved notes document a callback-outside-runtime SSR failure and a later timeout waiting for Saved: 4; the extracted callback and input-order repairs are not proven by preparation. Pen/touch interference is an inference, not a reproduced diagnosis. Preparation recorded only whitespace, syntax and JSON/hash checks, with runtime suites not run. This review ran only non-building diff/provenance inspection, including git diff --check; no Cargo, dx, browser, build or runtime gate was run.",
     "No new API, dependency, suppression or ownership adaptation is introduced by this extraction; no approval is inferred for future API or structural changes. Real touch/pen devices, cross-browser modality, screen-reader spoken activation/focus announcements, published/Neutral visual comparison and parent chrome review remain required. TopNavMegaMenuItem-parent-review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. The request authorizes only the configured focused runtime gate on the pinned base; it is not completion, full CI, manual/accessibility/visual approval or publication. Exact-head full CI and serial GitHub merges remain coordinator-owned."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Runtime verification blocked for TopNavMegaMenuItem: CalledProcessError: Command '['node', 'tests/top_nav_mega_menu_item.browser.mjs']' returned non-zero exit status 1."
+  ],
+  "receipt": "8093f72bb720b0106e3228ca224cc26accc0af9d526b418544a6f0da58bad413"
 }
