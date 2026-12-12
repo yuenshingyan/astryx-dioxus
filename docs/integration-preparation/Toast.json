@@ -1,0 +1,72 @@
+{
+  "component": "Toast",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["toast", "toast_host", "toast_closure"],
+  "browser": ["toast", "toast_closure"],
+  "dependencies": [
+    "Toast:07 requires the shared Layer modal-outlet registry src/layer/modal_outlet.rs and registration/export in src/layer/mod.rs, a renderer-safe toast host, and native presentation integration in src/dialog/dialog.js (shared with AlertDialog), src/drawer/use_drawer_dialog_presence.js, src/bottom_sheet/host.js, and src/mobile_nav/mobile_nav.js. Merge the shared prerequisite before preparing Toast; do not build a Toast-only substitute."
+  ],
+  "blockers": [
+    "The pinned main base has no src/layer/modal_outlet.rs or module registration. Its toast_viewport.js only selects an identifiable native modal for the shared announcement writer; it does not rehost renderer-owned cards, and viewport controls outside the modal remain inert. Saved Toast-closure-05 evidence and port notes explicitly leave Toast:07 blocked on the shared registry and renderer-safe host. The saved wave supplies no prerequisite implementation."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "046f571c05c3401acfc76c446d79407c10f51181", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/Toast-closure-01.json", "docs/closure-evidence/Toast-closure-05.json", "docs/closure-evidence/Toast-closure-09.json", "docs/closure-evidence/Toast-closure-13.json", "tests/fixtures/toast-closure/behavior.mjs", "docs/toast-port.md", "tests/toast.browser.mjs", "tests/toast_closure.browser.mjs", "tests/toast_closure.rs"],
+      "status": "passed",
+      "detail": "Saved component candidate diff has no whitespace errors; no files were extracted."
+    },
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Ran separately with stdin from git show at the immutable source for tests/toast.browser.mjs, tests/toast_closure.browser.mjs, and tests/fixtures/toast-closure/behavior.mjs. Syntax only, not execution or module resolution."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all four saved Toast-closure evidence JSON files with json.loads over git show output. Read Toast assignments from the saved source plan and compared the ledger entry."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "046f571c", "fdf5313b", "--", "src/toast", "src/layer", "assets/styles/components/toast-demo.css", "examples/showcase/toast.rs"],
+      "status": "passed",
+      "detail": "These Toast production, Layer, CSS and showcase paths are unchanged between original baseline and preparation base; the saved-wave diff also has no changes to those paths. Candidate evidence/tests/notes remain different from the pinned base, so this is not no-change."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "toast", "--test", "toast_host", "--test", "toast_closure"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suites declared only. No Cargo, dx, builds, or full suite run; coordinator owns bounded runtime verification after prerequisites and extraction. toast_closure exists in the saved source, not this unmodified component branch."
+    },
+    {
+      "command": ["node", "tests/toast.browser.mjs"],
+      "status": "not-run",
+      "detail": "Both toast and toast_closure browser suites deferred to coordinator; no Chrome, services, or browser runtime started."
+    },
+    {
+      "command": ["node", "--test", "tests/fixtures/toast-closure/behavior.mjs"],
+      "status": "not-run",
+      "detail": "Saved deterministic timer/gesture fixture reviewed and syntax-checked only; no simulation runtime claimed."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Toast.json"],
+      "status": "passed",
+      "detail": "Blocked report schema and pinned source/base validated; this does not verify component runtime or migration completion."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No missing behavior, API changes, prerequisite ports, weakened assertions, evidence rewrites, or placeholder implementation were made.",
+    "QUEUE_TIP was recorded before switching as 1fb93be9c84274f5c36331dbcb96ab2887086b00. Created prep/component-Toast with git switch -c exactly at fdf5313b379dd8fd7b66fbbd2999417881c833a5 in this same assigned worktree. It remains an unmodified base-only branch, not a prepared extraction. Returned to detached QUEUE_TIP before writing this report; no component commit exists.",
+    "Read Toast assignments via git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:.pi/agent-queues/agent-03.json. Applied results: closure-01 48d488ab950bf839ea25562559a1564c96382cca, closure-05 8d5fe316bcf820ca4fda3c8b4d92371a1af60b2f, closure-09 00dc1876c2986839c7513f940fbd0e3f3c059ee1, closure-13 d72256cb81e621f0c03cc9a93c0c9227a12d93d8. Preserve closure-01/05 recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and prior failures (worker exited with code 143). Applied means saved integration only, not completion.",
+    "Toast-parent-review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. No parent closure recommendation or checklist change.",
+    "Reviewed final saved diff for all nine allowed candidates. Four evidence files record partial verification and open gates; behavior.mjs runs actual timer/gesture sources in simulated event targets; toast_closure.rs uses existing public Toast APIs for SSR/callback assertions; toast_closure.browser.mjs drives the existing public showcase; toast.browser.mjs adds seven lines for Toast:08. docs/toast-port.md appends focused follow-ups and explicitly preserves the missing shared prerequisite. No extraction or shared hunk was applied.",
+    "Checked existing src/toast/mod.rs, src/layer/mod.rs, src/lib.rs exports, toast_viewport.rs/js, and showcase mount. Public test imports are already exported. CSS, production Toast/Layer sources and showcase have no saved changes to extract. ToastExamples is already mounted; its shared use_toast showcase support exists on base. Overlapping scope candidates are not ownership proof; unrelated lib.rs exports and useToast saved changes were not imported.",
+    "Pinned public Toast reference captures with revision, viewport, theme, fonts and animation checkpoints, plus an executable rendered-output comparison, remain missing for entry/exit and all named recipes. Coordinator-provided captures or explicit capture-generation approval are still required. Private Stack Toast captures and DOM/style assertions do not prove public Toast visual parity.",
+    "Physical safe-area/device and spoken-output checks remain unverified. WCAG 2.2.1 requires caller-provided persistence or untimed access, not hover/focus pause alone. Existing persistent Settings Undo is a documented timing adaptation; providerless fallback, measured MediaTheme and pre-commit plain-text announcement differences remain as recorded, without claiming fidelity.",
+    "Only this blocked report is the queue contribution. Generated CSS, plans, checklist and integration ledger remain untouched. All build, full CI, Rust/browser runtime and manual/visual verification is deferred to the coordinator."
+  ],
+  "shared_changes": {}
+}
