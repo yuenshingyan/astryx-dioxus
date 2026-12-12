@@ -1,6 +1,6 @@
 {
   "component": "DropdownMenu",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "0bf73853c840480c7e346fb6fb5fd4ccee963e64",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["dropdown_menu", "dropdown_menu_closure"],
@@ -14,6 +14,8 @@
     "Retain all pinned appearance gates: reproducible React captures and executable raster comparisons are missing for matching light/dark themes, RTL/narrow viewports, fonts, pointer/hover policies and initial/nested open states. DOM, AX, scheduler and geometry assertions are not visual parity or physical-device timing evidence. Actions divider/destructive styling differs from the pin; preview openness is a local example choice; sheet chrome/title/motion and icon artwork differ. The separate examples/showcase/dropdown_sub_menu.rs omits pinned decorative icons and requires approval before appearance repair. Theme-defined adaptive breakpoint API wiring, shared Layer positioning fallback, entrance input hold and held-edge autoscroll remain unresolved parity gates, not prerequisites supplied by another branch.",
     "Retain manual real finger/pen scrolling, gesture arbitration, handoff/release and Back checks, assistive-technology menu/dialog announcements and spoken-output checks. Outstanding RTL/LTR edge placement, width/height bounds, rejected controlled transitions, custom chip/avatar/list-row triggers and compound/selectable/data-reordering checks remain migration review obligations beyond this focused suite. Any API or ownership adaptation still requires approval; this test-only request grants none. DropdownMenu-parent-review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. A successful focused gate cannot close those gates, establish migration completion, replace full CI on the exact publication head, or authorize publication; serial merges and parent closure remain coordinator-owned."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "CalledProcessError: Command '['node', 'tests/dropdown_menu_sub_menu.browser.mjs']' returned non-zero exit status 1."
+  ],
+  "receipt": "417ccef0274910dce9b9121da6c79a1d242840543a3cfa4275b757422f1acd61"
 }
