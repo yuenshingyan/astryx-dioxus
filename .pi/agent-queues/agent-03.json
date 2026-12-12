@@ -519,7 +519,11 @@
       "docs/toggle-button-port.md",
       "examples/showcase/toggle_button_group.rs",
       "tests/toggle_button_group.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ca941432a49225715ab1ef0de9d86c5f802b4e07"
+    }
   },
   {
     "id": "prepare-TableSelectionToolbar",

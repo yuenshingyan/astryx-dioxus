@@ -1,0 +1,74 @@
+{
+  "component": "ToggleButtonGroup",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ToggleButtonGroup",
+  "commit": "45ec501fb8ab230bf1b75d12634d16af8f1875d2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/ToggleButtonGroup-closure-01.json",
+    "docs/closure-evidence/ToggleButtonGroup-closure-05.json",
+    "docs/toggle-button-group-port.md",
+    "examples/showcase/toggle_button_group.rs",
+    "tests/toggle_button_group.browser.mjs",
+    "tests/toggle_button_group_closure.browser.mjs",
+    "tests/toggle_button_group_closure.rs"
+  ],
+  "rust": ["toggle_button_group", "toggle_button_group_closure"],
+  "browser": ["toggle_button_group", "toggle_button_group_closure", "toggle_button"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/ToggleButtonGroup.json"],
+      "status": "passed",
+      "detail": "Report validator confirmed branch tip, pinned ancestry, exact allowed paths, shared rationales, suite existence and whitespace. Preparation only."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all seven staged extraction paths before the component commit."
+    },
+    {
+      "command": ["node", "--check", "tests/toggle_button_group.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved extended browser suite parses; not browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/toggle_button_group_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved controlled-request suite parses; not browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/ToggleButtonGroup-closure-01.json', 'docs/closure-evidence/ToggleButtonGroup-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Parsed both extracted evidence files with json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "toggle_button_group", "--test", "toggle_button_group_closure"],
+      "status": "not-run",
+      "detail": "Coordinator-owned focused Rust runtime checks; no Cargo, dx, Chrome or builds run in preparation. Full CI and WASM showcase compilation also deferred."
+    },
+    {
+      "command": ["node", "tests/toggle_button_group.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute toggle_button_group, toggle_button_group_closure and toggle_button browser suites against the rebuilt showcase. No services started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration outcomes only.",
+    "QUEUE_TIP was f4dac540f0d596858d4aa37fe74f97d29f7288f6. Created the unique component branch directly from the pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report. No extra worktree, queue integration cherry-pick or merge was used.",
+    "Read ToggleButtonGroup assignments from .pi/agent-queues/agent-03.json using git show at the immutable source. Closure-01 and closure-05 retain previous failed worker-exit-143 recovery records; parent-review remains held for coordinator review. No assignment or hold was rewritten.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned base with the saved final tree. These seven saved changes are not already on the pinned base; their extracted contents exactly match the source. No production component or CSS changes exist for this extraction.",
+    "No extraction prerequisite is missing: ToggleButtonGroupSelection and member Action APIs, exports, named horizontal/vertical and ToggleButton family fixtures, showcase imports/mounts, card_metrics.mjs helper, and existing SSR suite are already on the base. src/toggle_button, the two toggle-related stylesheets, tests/toggle_button_group.rs and examples/showcase/toggle_button.rs are unchanged between base and source. No fixture captures were recovered or added.",
+    "Existing migration gap 04 remains open: saved notes identify missing shared touch tracking in src/hooks/use_press_feedback/press_feedback.js and absent src/hooks/use_group_press_tracking.js, plus saved target CSS in assets/styles/components/button-states-group-icon.css. Coordinator review of saved 9ffb263 shared hooks/styles or explicit authorization is needed before implementing that behavior and real touch slide/release/cancel/44px-half-gap checks. These are completion prerequisites, not dependencies of the extracted controlled-selection coverage; no missing behavior was implemented.",
+    "Pinned appearance for requirements 04-07 remains blocked pending reproducible pinned reference captures with viewport/DPR/theme/font/state metadata or a runnable pinned reference and approved capture procedure, followed by actual raster/output comparisons. Manual device and spoken assistive-technology checks are not claimed; parent approval remains held.",
+    "Excluded docs/toggle-button-port.md: its saved added section concerns ToggleButton closure-05 and ToggleButton-only tests, not ToggleButtonGroup ownership. Excluded generated assets/astryx.css, plans, checklist, integration ledger and unrelated shared imports/exports. Historical local-check statements in saved port notes are retained source statements, not newly executed runtime evidence."
+  ],
+  "shared_changes": {
+    "docs/toggle-button-group-port.md": "All added hunks belong to this component: closure-01 controlled-selection tests and fixture, touch/raster holds, closure-05 named-example assertions and raster holds, and the saved ControlledRequests Future return-type compile repair. Retains prior blockers without claiming closure; no other component prose imported.",
+    "examples/showcase/toggle_button_group.rs": "Only three component-owned hunks: Future/Pin imports required by the saved member Action probe; private ControlledRequests fixture with deferred caller application and member-event counter (including saved explicit dyn Future return type); and its mount within ToggleButtonGroupExamples. Existing shared APIs and showcase entry-point mounts need no changes.",
+    "tests/toggle_button_group.browser.mjs": "Saved test-only hunks extend both groups' orientation assertions, exercise selection and independence in existing horizontal/vertical recipes, and test the distinct ToggleButton family group required by ToggleButtonGroup:07. The family fixture already exists on base; assertions remain intact and no ToggleButton production or unrelated coverage is imported."
+  }
+}
