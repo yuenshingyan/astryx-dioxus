@@ -1,0 +1,11 @@
+{
+  "assignment": "Timer-closure-01",
+  "requirements": {
+    "Timer:01": "Existing timer_scheduler assertions compare exact labels, ISO durations, and scheduling delays at 59s/1m and 59m59s/1h boundaries; clock rollover asserts 1:00:00 then 1:00:01 while elapsed asserts 1h 00m with a 60000ms delay. All 5 scheduler tests passed. Existing timer native_time_owns_duration_and_receives_attributes asserts default 0s and explicit clock 0:00; Rust execution deferred to coordinator.",
+    "Timer:02": "Added timer_scheduler test 'Unix millisecond origins measure duration across calendar and timezone boundaries': two epoch-scale origins crossing DST/year boundaries compare 27h 02m/PT97320S and 27:02:03/PT97323S, then verify omitted origin returns to mount time (0:00 then 0:01/PT1S). Passed. Existing timer.browser asserts explicit-versus-mount origin changes on the same live node; browser execution deferred, not claimed.",
+    "Timer:03": "Strengthened timer typography_options_are_forwarded_to_the_text_wrapper to assert literal data-type names for all nine documented types, independent of enum as_str conversion. Existing default-wrapper assertion checks supporting; timer.browser checks inline computed typography inheritance. Rust/browser execution deferred. BLOCKED for pinned appearance: reproducible pinned Timer reference captures and an actual raster comparison test are absent; DOM assertions are not visual evidence.",
+    "Timer:04": "Strengthened timer typography_options_are_forwarded_to_the_text_wrapper to compare literal data-size names for all eleven sizes, data-color names for all six colors, and weight classes for all four weights. Existing native_time_owns_duration_and_receives_attributes checks secondary default and no explicit size/weight. Rust execution deferred. BLOCKED for pinned appearance: coordinator needs fixed-clock/font/theme/viewport/engine upstream captures and a rendered-output comparison test; no pixel parity, manual device checks, or spoken output is claimed. Production code unchanged."
+  },
+  "rust": ["timer"],
+  "browser": ["timer"]
+}
