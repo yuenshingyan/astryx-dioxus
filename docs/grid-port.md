@@ -34,4 +34,64 @@ The original port passed the five standard Rust checks, including the full Cargo
 
 ### Blocked verification
 
-- **Grid:06–10:** Rendered appearance comparison still needs upstream captures of all five pinned templates at matching viewport, theme, and font settings. The pinned source comparison is not a rendered baseline.
+- **Grid:06–08:** Rendered appearance comparison still needs upstream captures at matching viewport, theme, and font settings. The pinned source comparison is not a rendered baseline.
+- **Grid:09–10:** Reproducible upstream references and an executable decoded-pixel comparison are now available below; rendered parity remains unverified until the coordinator runs it.
+
+### Grid-closure-09: verification-only follow-up
+
+Reviewed the saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before editing. That tip changes Stack Toast suite routing,
+not Grid. The current `GridShowcase` and `GridWithGridSpan` already match the
+pinned templates, so no production Rust, showcase, or CSS changes were made.
+
+`tests/grid_closure.rs` mounts the actual `GridExamples` showcase. Its two tests
+assert the Grid heading, three fixed tracks, 400px width, gap-2, twelve direct
+unsized default Cards and ordered Item labels; and the Column Spanning heading,
+three tracks, gap-4, 500px cap, nine ordered Cards, two cyan featured surfaces,
+label/supporting text, two gap-1 vertical stacks, first two-row span, and final
+`1 / -1` column span. Neither composition adds a role or tab stop.
+
+`tests/grid.browser.mjs` already measures the featured item's two-row extent and
+the summary's full-grid width. New `tests/grid_closure.browser.mjs` captures both
+complete original React templates and actual Dioxus grids in LTR and RTL, checks
+equal geometry/content/variants, and requires nonblank captures and zero differing
+decoded RGBA pixels. The [offline reference and recipe](../tests/fixtures/grid-closure/README.md)
+pin the original templates, built Core/Neutral/reset styles, Figtree, viewport,
+DPR, theme, origin, and crop. No DOM assertion is counted as appearance parity.
+
+Locally verified: upstream Git blobs against the pinned GitHub tree, byte-identical
+repeat reference generation, direct rustfmt, JavaScript syntax, and diff whitespace.
+Cargo and Chrome were deliberately not run; the coordinator must run `grid_closure`
+and `grid` Rust suites, and `grid_closure` and `grid` browser suites. Pixel parity,
+manual device/AT checks, other engines, and parent Grid closure are not claimed.
+
+#### Integration repair
+
+At checkpoint `add6696760ab51932596643b9b68fdbff3162894`, the coordinator's
+`grid` (5 tests) and `grid_closure` (2 tests) Rust suites passed. The existing
+`grid` browser suite timed out waiting for the Auto-Fit grid to narrow after
+assigning the slider value and dispatching a synthetic input event; the raster
+suite was not reached. No production Grid changes were present at that checkpoint.
+
+The browser suite now focuses the native range and sends CDP Home/End key pairs
+for its 100px/480px endpoints. It asserts focus, the native slider value, the
+handler-updated panel style, and the measured panel width before checking the
+existing narrow single-track/full-card and wide two-track geometry. This avoids
+using a fabricated input event as evidence of user interaction and distinguishes
+a control/handler failure from a layout failure. No timeout or retry was added,
+and the original geometry assertions remain. JavaScript syntax and diff checks
+were run locally; Cargo and Chrome were not run. The coordinator must rerun both
+browser suites; neither the resize repair nor pixel parity is claimed passed.
+
+At checkpoint `8fa414417669e2a5f309d8daa39eb2dd1ac75586`, both focused Rust
+suites passed again. The native slider endpoint, handler style, and measured
+100px panel assertions also passed; the next wait required the grid to be
+**strictly** narrower than 100px and timed out. The repair replaces that
+unsupported strict boundary with an immediate, diagnostic assertion that the
+grid has positive width and fits the 100px endpoint (0.1px geometry tolerance),
+still below the configured 180px track minimum. The one-track and full-card
+assertions remain unchanged, as do the 480px endpoint and spanning assertions.
+No production code, retries, or timeouts were changed. JavaScript syntax and
+whitespace checks passed locally; Chrome and Cargo were not run as instructed.
+The coordinator must rerun `grid` and `grid_closure` browser suites; this is not
+a claimed browser or raster pass.
