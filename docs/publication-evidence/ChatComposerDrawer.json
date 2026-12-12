@@ -1,0 +1,28 @@
+{
+  "component": "ChatComposerDrawer",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/281",
+  "merge_commit": "8d99c4b65050edb4c25efb905ec1e4a4cb747b95",
+  "publication_head": "19784f9d7653d66b8af53fee3799668ee2befa03",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "ee574e2e81a22d74cf83293427a505215a8a342705a1abe8c056ec40a5a83cbf",
+  "focused_checks": {
+    "rust": [
+      "chat_composer_drawer"
+    ],
+    "browser": [
+      "chat_composer_drawer"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49004208966",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49004214754",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposerDrawer.json. No migration closure is claimed."
+  ]
+}
