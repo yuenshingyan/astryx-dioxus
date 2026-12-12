@@ -34,6 +34,19 @@ fn disabled_segments_keep_the_combined_contract_and_describe_the_reason() {
             assert!(tag.contains(attr), "{tag}");
         }
         assert!(!tag.contains(" disabled"), "{tag}");
+        assert!(!tag.contains("tabindex=\"-1\""), "{tag}");
+        assert!(!tag.contains("schedule-row"), "{tag}");
+        let described_by = tag
+            .split("aria-describedby=\"")
+            .nth(1)
+            .and_then(|tail| tail.split('"').next())
+            .unwrap_or_else(|| panic!("Missing disabled description: {tag}"));
+        assert!(
+            described_by.split_ascii_whitespace().any(|id| {
+                html.contains(&format!("id=\"{id}\"")) && id.ends_with("-disabled-reason-tooltip")
+            }),
+            "{tag}"
+        );
     }
     for attr in [
         "id=\"appointment\"",

@@ -1,0 +1,30 @@
+{
+  "component": "DateRangeInput",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/306",
+  "merge_commit": "57063f185bd9c2da9338794022f2e1e3d033a6f0",
+  "publication_head": "1bffba64f627d333ae0fc2ef5e8f94975b5336ce",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "8bb80b053f51eaff87aa3d6cdb3a3030310eadf00bae845b9d839af188389ed3",
+  "focused_checks": {
+    "rust": [
+      "date_range_input",
+      "date_range_input_closure"
+    ],
+    "browser": [
+      "date_range_input",
+      "date_range_input_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49039523663",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49039530425",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DateRangeInput.json. No migration closure is claimed."
+  ]
+}
