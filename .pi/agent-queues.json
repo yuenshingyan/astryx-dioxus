@@ -2,6 +2,13 @@
   "version": 2,
   "checkConcurrency": 2,
   "integrationBatchSize": 2,
+  "checks": [
+    [
+      "python3",
+      "-B",
+      "scripts/verify_component_preparation.py"
+    ]
+  ],
   "agents": [
     "agent-01",
     "agent-02",
@@ -14,52 +21,19 @@
     "agent-09",
     "agent-10"
   ],
-  "prepare": [
-    [
-      "python3",
-      "scripts/bundle_styles.py"
-    ]
-  ],
-  "generated": [
-    "assets/astryx.css"
-  ],
-  "checks": [
-    [
-      "python3",
-      "scripts/bundle_styles.py",
-      "--check"
-    ],
-    [
-      "cargo",
-      "fmt",
-      "--check"
-    ],
-    [
-      "env",
-      "CARGO_INCREMENTAL=0",
-      "CARGO_BUILD_JOBS=2",
-      "CARGO_PROFILE_DEV_DEBUG=0",
-      "cargo",
-      "check",
-      "--locked",
-      "--offline",
-      "--target-dir",
-      "target",
-      "--target",
-      "wasm32-unknown-unknown",
-      "--examples"
-    ],
-    [
-      "python3",
+  "componentPreparation": {
+    "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+    "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
+    "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+    "toolingPaths": [
+      "scripts/build_astryx_closure_queues.py",
+      "scripts/build_astryx_queues.py",
+      "scripts/index_astryx_tasks.py",
+      "scripts/recover_terminated_queue_tasks.py",
+      "scripts/test_build_astryx_closure_queues.py",
+      "scripts/test_recover_terminated_queue_tasks.py",
+      "scripts/test_verify_queue_contribution.py",
       "scripts/verify_queue_contribution.py"
     ]
-  ],
-  "cleanup": [
-    [
-      "cargo",
-      "clean",
-      "--target-dir",
-      "target"
-    ]
-  ]
+  }
 }
