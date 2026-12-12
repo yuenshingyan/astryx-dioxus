@@ -1,0 +1,11 @@
+{
+  "assignment": "TopNavItem-closure-01",
+  "requirements": {
+    "TopNavItem:01": "top_nav_item checks enabled anchors with no disabled or icon-only attributes by default, Dashboard alone with aria-current=page, and a disabled link with aria-disabled=true and no href or target. The browser checks that synthetic clicks are canceled and real primary/middle clicks, Enter, and Space leave the activation count and URL hash unchanged.",
+    "TopNavItem:02": "Rust tests content_modes_render_visible_text_or_an_icon_only_name and explicit_link_renderer_takes_precedence_over_provider check optional icons, replacement children, fallback text without an icon, the icon-only aria-label, and explicit renderer precedence. The browser checks empty icon-only text, square bounds, centered SVG, and Chrome accessibility-tree names for the named icon and replacement content.",
+    "TopNavItem:03": "The pinned English API exposes no independent finite horizontal size/color/variant (the implementation's size is drawer-only). top_nav_item_closure compares normal, ordinary-hover and selected-hover screenshots against the isolated pinned-source replay in Astryx light and dark, checking visible ordinary hover fill and retained selected fill.",
+    "TopNavItem:04": "top_nav_item asserts the exact title TopNavItem — Basic and ordered Dashboard/Projects/Reports links with Dashboard the only current page. top_nav_item_closure compares the actual Basic navigation bar (App heading and all three links) against 480 × 64 reference PNG captures, including text and paint, channel by channel. Browser execution is deferred to the coordinator."
+  },
+  "rust": ["top_nav_item"],
+  "browser": ["top_nav_item", "top_nav_item_closure"]
+}

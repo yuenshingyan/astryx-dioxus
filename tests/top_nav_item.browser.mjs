@@ -11,18 +11,40 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const showcase = '#top-nav-item-showcase';
   const fixture = '#top-nav-item-interactions';
   await waitFor(`!!${query(`${fixture} button`)}`);
+  await send('Page.bringToFront');
   assert.deepEqual(await evaluate(`(() => {
     const items = section => [...document.querySelectorAll(section + ' .astryx-top-nav__start > a')];
-    return [${query(`${basic} h3`)}.textContent, ${query(`${showcase} h3`)}.textContent,
-      items('${basic}').map(node => [node.textContent.trim(), node.getAttribute('aria-current')]),
-      items('${showcase}').map(node => [node.textContent.trim(), node.getAttribute('aria-current'),
-        !!node.querySelector('svg'), node.getAttribute('aria-disabled')])];
-  })()`), [
-    'TopNavItem — Basic', 'Top Nav Item',
-    [['Dashboard', 'page'], ['Projects', null], ['Reports', null]],
-    [['Dashboard', 'page', true, null], ['Projects', null, false, null],
-      ['Reports', null, false, null], ['Archived', null, false, 'true']],
-  ]);
+    const states = section => items(section).map(node => [node.textContent.trim(), node.getAttribute('aria-current'),
+      node.getAttribute('href'), node.getAttribute('aria-disabled'), node.getAttribute('data-icon-only')]);
+    const nav = ${query(`${showcase} nav`)};
+    const [dashboard, projects, reports, archived] = items('${showcase}');
+    const search = nav.querySelector('.astryx-top-nav__end svg');
+    return {
+      basicTitle: ${query(`${basic} h3`)}.textContent,
+      basicLinks: states('${basic}'),
+      showcaseTitles: [${query('#top-nav-item-examples > h2')}.textContent, ${query(`${showcase} h3`)}.textContent],
+      landmark: nav.getAttribute('aria-label'),
+      heading: nav.querySelector('.astryx-top-nav__heading').textContent.trim(),
+      showcaseLinks: states('${showcase}'),
+      iconsPerLink: [dashboard, projects, reports, archived].map(node => node.querySelectorAll('svg').length),
+      decorativeHome: !!dashboard.querySelector('svg')?.closest('[aria-hidden="true"]'),
+      decorativeEndSearch: !!search?.querySelector('circle') && !!search.closest('[aria-hidden="true"]'),
+      archivedLink: [archived.getAttribute('role'), archived.tabIndex],
+    };
+  })()`), {
+    basicTitle: 'TopNavItem — Basic',
+    basicLinks: [['Dashboard', 'page', basic, null, null], ['Projects', null, basic, null, null],
+      ['Reports', null, basic, null, null]],
+    showcaseTitles: ['TopNavItem', 'Top Nav Item'],
+    landmark: 'Navigation items demo',
+    heading: 'App',
+    showcaseLinks: [['Dashboard', 'page', showcase, null, null], ['Projects', null, showcase, null, null],
+      ['Reports', null, showcase, null, null], ['Archived', null, null, 'true', null]],
+    iconsPerLink: [1, 0, 0, 0],
+    decorativeHome: true,
+    decorativeEndSearch: true,
+    archivedLink: ['link', 0],
+  });
 
   const iconOnly = query(`${fixture} [aria-label="Open Basic example"]`);
   const replacement = query(`${fixture} a[href="${showcase}"]`);
@@ -69,6 +91,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const count = `${query('#top-nav-item-count')}.textContent.trim()`;
   assert.deepEqual(await evaluate(`[${disabled}.hasAttribute('href'), ${disabled}.hasAttribute('target'), ${disabled}.tabIndex]`), [false, false, 0]);
   assert.equal(await evaluate(`${disabled}.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))`), false);
+  const disabledCenter = await evaluate(`(() => {
+    const item = ${disabled};
+    item.scrollIntoView({block: 'center', behavior: 'instant'});
+    const box = item.getBoundingClientRect();
+    return {x: box.left + box.width / 2, y: box.top + box.height / 2};
+  })()`);
+  assert.ok(await evaluate(`${disabled}.contains(document.elementFromPoint(${disabledCenter.x}, ${disabledCenter.y}))`));
+  for (const [button, buttons] of [['left', 1], ['middle', 4]]) {
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', ...disabledCenter, button, buttons, clickCount: 1});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', ...disabledCenter, button, clickCount: 1});
+  }
   async function press(key, code, windowsVirtualKeyCode, text) {
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode, text});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});

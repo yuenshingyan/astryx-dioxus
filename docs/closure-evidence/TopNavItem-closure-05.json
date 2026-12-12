@@ -1,0 +1,8 @@
+{
+  "assignment": "TopNavItem-closure-05",
+  "requirements": {
+    "TopNavItem:05": "top_nav_item asserts the TopNavItem / Top Nav Item titles, App heading, Navigation items demo landmark, and ordered Dashboard (current, decorative home icon), Projects and Reports (enabled default links), and Archived (disabled link with no href and a retained Tab stop), plus the decorative end-slot search. top_nav_item_closure compares every pixel of the isolated pinned Core-theme Showcase reference PNGs against the mounted Rust Showcase (600 × 64, light and dark, rest, Projects hover, and Dashboard hover), checking selected fill, ordinary hover fill, and no disabled fill. The coordinator must regenerate assets/astryx.css from the changed navigation.css before running the deferred browser suites."
+  },
+  "rust": [],
+  "browser": ["top_nav_item", "top_nav_item_closure"]
+}
