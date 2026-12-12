@@ -1,0 +1,67 @@
+{
+  "component": "ChatSendButton",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatSendButton",
+  "commit": "121fef8e61ff338b082ae508d7b1c392ea2615f3",
+  "worktree": null,
+  "files": [
+    "docs/chat-send-button-port.md",
+    "docs/closure-evidence/ChatSendButton-closure-01.json",
+    "docs/closure-evidence/ChatSendButton-closure-05.json",
+    "examples/showcase/chat_send_button.rs",
+    "tests/chat_send_button.browser.mjs",
+    "tests/chat_send_button_closure.rs"
+  ],
+  "rust": ["chat_send_button", "chat_send_button_closure"],
+  "browser": ["chat_send_button"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Passed on the extracted component changes before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_send_button.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser runtime was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git', 'show', '121fef8e61ff338b082ae508d7b1c392ea2615f3:' + p], text=True)) for p in ['docs/closure-evidence/ChatSendButton-closure-01.json', 'docs/closure-evidence/ChatSendButton-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both retained closure-evidence files parse as JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_send_button", "--test", "chat_send_button_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime suites are coordinator-owned; no Cargo, dx, builds, Chrome, or services run during preparation. Full CI, formatting, lint, CSS generation, and wasm checks deferred."
+    },
+    {
+      "command": ["node", "tests/chat_send_button.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator with bounded build resources."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/ChatSendButton.json"],
+      "status": "passed",
+      "detail": "Report schema, retained branch, exact changed-file list, suite paths, ancestry, and patch whitespace validated; not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 1475e463fc6b6e51faef242129de236fcea1c3ef. Created the component branch with git switch -c from the exact pinned preparation base in this assigned worktree, committed the extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results mean local integration only. Read the ChatSendButton assignments at the immutable source in .pi/agent-queues/agent-02.json: closure-01 and closure-05 were applied; parent-review remains held for coordinator review. No failed ChatSendButton assignment is recorded in that source plan.",
+    "Compared the final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. The six extracted paths still differ from pinned main; this is not no-change. Their hunks correspond to saved commits 870b8f6e89b3925822a558f703379ca08adf72be and 22c56b4caeac9801b33dfd595469e145f02cd6e3, without importing those commits or queue history.",
+    "Inspected existing ChatSendButton, ChatComposer, Rust/browser suites, showcase imports and mount, and shared CSS diff. Existing base APIs support these explicit overrides through send_actions; no new input/send_button composer API is needed. Existing chat/mod.rs and lib.rs exports and showcase mount suffice. Shared CSS additions belong to Item, not ChatSendButton; other chat component notes/tests/examples and ChatComposer input/send_button changes were excluded. No saved chat-send-button-closure fixture tree exists at source and no extracted assertion requires one.",
+    "Preserved migration gates in port notes/evidence: :02 omitted-state inheritance needs approval for a public API distinguishing omission from explicit booleans; no API change was attempted. :05–:08 pinned appearance lacks reproducible upstream captures and an executable matching-settings pixel comparison; local outline glyphs differ from upstream solid Heroicons. These are existing migration holds, not prerequisites for extracting the saved coverage.",
+    "Manual assistive-technology/device checks and spoken output remain unverified. Parent closure stays held until all requirement, manual, raster, and approval gates are resolved. Generated CSS, checklist, plans, ledger, unrelated shared-file changes, and publication metadata are excluded."
+  ],
+  "shared_changes": {
+    "docs/chat-send-button-port.md": "Only the two saved ChatSendButton closure-review sections are appended: explicit override coverage, recipe coverage, and unresolved API/reference/parent gates. No other component notes are imported.",
+    "examples/showcase/chat_send_button.rs": "Only mounts ComposerActionOverrides and adds its saved streaming-composer example with explicit send/disabled-send/stop callbacks and output. Uses existing send_actions, not new ChatComposer APIs.",
+    "tests/chat_send_button.browser.mjs": "Only adds saved recipe artwork/state tuple assertions and streaming-composer override assertions, retaining existing behavior/accessibility checks and updating the result message. No assertions weakened.",
+    "tests/chat_send_button_closure.rs": "Entire new saved ChatSendButton-only SSR suite renders the real showcase and verifies arbitrary artwork, Custom Icon, Showcase, and both-size States recipes. Broad shared candidate classification does not imply other component ownership."
+  }
+}
