@@ -629,7 +629,11 @@
       "tests/checkbox_list.browser.mjs",
       "tests/checkbox_list_item.browser.mjs",
       "tests/checkbox_list_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "dec46e1d51c9393a40d6516311de480a02a29876"
+    }
   },
   {
     "id": "prepare-LayoutPanel",
