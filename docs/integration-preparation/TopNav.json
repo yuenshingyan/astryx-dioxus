@@ -1,0 +1,137 @@
+{
+  "component": "TopNav",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TopNav",
+  "commit": "d51322864607b7ebdb2303e41eecf7312d024c53",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TopNav-closure-01.json",
+    "docs/closure-evidence/TopNav-closure-05.json",
+    "docs/closure-evidence/TopNav-closure-09.json",
+    "docs/top-nav-port.md",
+    "tests/fixtures/top-nav-closure/TopNav.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNav.tsx",
+    "tests/fixtures/top-nav-closure/TopNavCenteredNavigation.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNavCenteredNavigation.tsx",
+    "tests/fixtures/top-nav-closure/TopNavEnterpriseDashboard.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNavEnterpriseDashboard.tsx",
+    "tests/fixtures/top-nav-closure/TopNavHoverMenu.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNavHoverMenu.tsx",
+    "tests/fixtures/top-nav-closure/TopNavMegaMenu.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNavMegaMenu.tsx",
+    "tests/fixtures/top-nav-closure/TopNavMultipleDropdowns.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNavMultipleDropdowns.tsx",
+    "tests/fixtures/top-nav-closure/TopNavShowcase.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNavShowcase.tsx",
+    "tests/fixtures/top-nav-closure/TopNavWithLogo.doc.mjs",
+    "tests/fixtures/top-nav-closure/TopNavWithLogo.tsx",
+    "tests/fixtures/top-nav-closure/container-reference.css",
+    "tests/fixtures/top-nav-closure/dropdowns-logo-provenance.json",
+    "tests/fixtures/top-nav-closure/provenance.json",
+    "tests/fixtures/top-nav-closure/recipes-provenance.json",
+    "tests/fixtures/top-nav-closure/tokens.stylex.ts",
+    "tests/top_nav.browser.mjs",
+    "tests/top_nav_closure.browser.mjs",
+    "tests/top_nav_closure.rs"
+  ],
+  "rust": [
+    "top_nav",
+    "top_nav_closure"
+  ],
+  "browser": [
+    "top_nav",
+    "top_nav_closure"
+  ],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TopNav.json"],
+      "status": "passed",
+      "detail": "Validated retained branch SHA, pinned base ancestry, exact allowed changed files, shared-path rationales and declared suite existence; preparation only."
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+        "d51322864607b7ebdb2303e41eecf7312d024c53"
+      ],
+      "status": "passed",
+      "detail": "Exact retained component diff passes whitespace/error-marker checks; staged diff also checked before commit."
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "tests/top_nav.browser.mjs"
+      ],
+      "status": "passed",
+      "detail": "Syntax only; saved browser assertions unchanged."
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "tests/top_nav_closure.browser.mjs"
+      ],
+      "status": "passed",
+      "detail": "Syntax only; no Chrome or capture execution."
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-"
+      ],
+      "status": "passed",
+      "detail": "Parsed extracted evidence/provenance JSON, verified every recorded fixture Git blob hash and available SHA-256, and invoked node --check on all eight fixture .doc.mjs files."
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "top_nav",
+        "--test",
+        "top_nav_closure"
+      ],
+      "status": "not-run",
+      "detail": "Runtime Rust execution prohibited in preparation; coordinator must run focused suites and full CI."
+    },
+    {
+      "command": [
+        "node",
+        "tests/top_nav.browser.mjs"
+      ],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with bounded showcase/Chrome resources; no service started."
+    },
+    {
+      "command": [
+        "node",
+        "tests/top_nav_closure.browser.mjs"
+      ],
+      "status": "not-run",
+      "detail": "Container-only RGBA/geometry comparison is unexecuted; coordinator owns browser execution."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No missing behavior implemented, APIs changed, assertions weakened, or integration commits cherry-picked.",
+    "QUEUE_TIP=e1164f4d481d0d0e0f66b3cb44d29abc02bb845f. Created prep/component-TopNav exactly from the pinned preparation base in this assigned worktree; committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read TopNav assignments from .pi/agent-queues/agent-01.json using git show at immutable saved-wave tip. TopNav-closure-01/05/09 are saved applied results only; all retain prior failed worker exit-143 recovery records. TopNav-parent-review remains held for coordinator review. No plans/checklist/evidence conclusions were rewritten.",
+    "Compared original baseline and pinned preparation base against saved tip: TopNav production source and showcase module have no differences. Existing public exports, seven recipe mounts, image fixture, card_metrics helper, relevant menu hover/press hooks, popover, Toast, Button, Icon and NavIcon are present without saved-wave differences; no missing extraction prerequisite identified. New closure coverage/fixtures and TopNav-specific port/browser updates are not on pinned base, so this is not no-change.",
+    "Candidate overlap is not ownership: excluded sibling TopNavHeading, TopNavItem, TopNavMegaMenu, TopNavMegaMenuItem and TopNavMegaMenuFeaturedCard notes/suites. navigation.css changes exclusively replace TopNavItem disabled opacity with its disabled text token and belong to TopNavItem, not this extraction. No CSS change is needed by these container/recipe tests.",
+    "Every extracted file is byte-for-byte the saved-tip version. Existing TopNav Rust/showcase APIs are used unchanged. assets/astryx.css, .pi plans, checklist and integration ledger are excluded; generated CSS/publication metadata remain coordinator-owned.",
+    "Missing migration gates remain: reproducible full pinned recipe captures with original artwork, Neutral theme, fonts, viewport/DPR/browser provenance and executable full-reference-versus-Rust image comparisons (or an approved complete independent source replay). Container-only comparisons hold leaf artwork/styles constant and cannot close full-recipe appearance. No manual device or spoken-output verification, raster pass, approval, or parent closure is claimed.",
+    "No Cargo, dx, Chrome, concurrent builds, full CI, formatting/lint/build checks or shared suite execution performed. Coordinator must run focused Rust/browser suites and existing CI before publication."
+  ],
+  "shared_changes": {
+    "docs/top-nav-port.md": "All saved hunks concern TopNav closure-01/05/09 only: clarify the existing composite visual boundary, append recipe assertion/provenance notes and missing raster prerequisites, and preserve the saved popup-lifecycle integration-repair account. No sibling component notes or completion claims imported.",
+    "tests/top_nav.browser.mjs": "All saved hunks extend the existing seven TopNav recipe checks: titles, ordered content, fresh utility feedback, peer popup exclusivity/focus, mega promotion and native logo/Profile activation. Includes saved popup-close and pointer hit-ownership repair hunks without weakening assertions; no sibling standalone component suite imported."
+  }
+}
