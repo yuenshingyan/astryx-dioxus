@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "4049bb81f2cd5ec8cb9668f1b4e9995b1e6a3070",
+  "main_checkpoint": "1af4fca2a26961b7f3816716fb4d23026e7f75e7",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -10780,8 +10780,10 @@
     },
     {
       "component": "SideNavHeading",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "not-needed-for-merged-extraction",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/255",
+      "verified_main_merge": "1af4fca2a26961b7f3816716fb4d23026e7f75e7",
       "candidate_paths": [
         "docs/closure-evidence/SideNavHeading-closure-02.json",
         "docs/closure-evidence/SideNavHeading-closure-05.json",
