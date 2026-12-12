@@ -1,0 +1,34 @@
+{
+  "component": "useThemeName",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_theme_name"],
+  "browser": ["use_theme_name"],
+  "dependencies": [
+    "Publish the separately owned useTheme documentation and unscoped default-theme behavior first: saved docs/use-theme-name-port.md links to docs/use-theme-port.md (absent on the pinned base) and explicitly says use_theme() has an unscoped default name fallback; base src/theme/use_theme.rs instead returns None without ThemeContext. Saved commit 1635281a introduces the default/token work."
+  ],
+  "blockers": [
+    "Cannot extract the saved useThemeName port notes unchanged onto this base without a broken documentation link and a false shared-API claim. Implementing useTheme prerequisites, changing APIs, or rewriting the saved behavior claims is outside this preparation assignment."
+  ],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Clean preparation branch at pinned base; no implementation was extracted."},
+    {"command": ["node", "--input-type=module", "--check"], "status": "passed", "detail": "Parsed saved tests/use_theme_name.browser.mjs supplied via git show on stdin; no browser execution."},
+    {"command": ["python3", "-B", "-c", "import json, subprocess; json.loads(subprocess.check_output(['git', 'show', 'ec5ee244:docs/closure-evidence/useThemeName-closure-01.json']))"], "status": "passed", "detail": "Saved closure evidence parses as JSON; evidence claims were not rerun."},
+    {"command": ["cargo", "test", "--locked", "--test", "use_theme_name"], "status": "not-run", "detail": "Runtime Rust checks reserved for coordinator; no Cargo or builds run."},
+    {"command": ["node", "tests/use_theme_name.browser.mjs"], "status": "not-run", "detail": "Browser runtime checks reserved for coordinator; no Chrome, showcase service, or builds started."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 655966b8161b052e25f5633a055c22e1b9a51e69. Created prep/component-useThemeName exactly at the pinned base in the assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch is base-only, with no component extraction commit; it is not a prepared artifact.",
+    "Read recorded .pi/agent-queues/agent-07.json at the immutable saved source. useThemeName-closure-01 was locally applied at b6c4db3c70e766a132615da9b38a52be9b466012; this is not completion. No failed assignment is recorded for this component. useThemeName-parent-review remains held for coordinator review of every requirement and manual/prose gates.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181, saved tip, and pinned base. The four component-owned saved paths (closure evidence, port notes, Rust suite, browser suite) still differ from base, so this is not no-change. The saved closure commit changes only these four paths.",
+    "Reviewed imports/exports and final shared diffs: theme component/default, token resolver/default TSV/mix, use_theme.rs/use_theme.js, src/lib.rs theme exports, chart/default readout in examples/showcase/theme.rs, tests/theme.browser.mjs, and docs/theme-port.md belong to separate theme/useTheme work and were not imported. The new Rust identity test uses existing scoped ThemeMode/define_theme/use_theme/token APIs; it does not itself require the new resolver.",
+    "Existing base showcase already mounts the harbor provider readout and unscoped SavedStatus glyph/root readout used by the saved browser assertions. No useThemeName fixture directory exists at the saved tip; no component CSS extraction is needed. Generated CSS, plans, checklist, and ledger were left untouched.",
+    "Preparation is NOT runtime verification or migration completion. Saved SVG markup checks prove identity-driven selection, not raster parity. Harbor card light/dark manual comparison and reproducible pinned raster comparisons remain separate Theme showcase gates; no manual-device, screen-reader, raster, or approval evidence is fabricated. Parent closure remains coordinator-owned."
+  ],
+  "shared_changes": {}
+}
