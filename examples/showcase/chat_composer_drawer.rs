@@ -126,6 +126,7 @@ fn FileDrawer(example: FileDrawerExample) -> Element {
     };
     let mut files = use_signal(|| FILES[..initial_count].to_vec());
     let mut status = use_signal(|| "");
+    let mut collapse_requests = use_signal(Vec::<bool>::new);
     let has_header = example != FileDrawerExample::Collapsible;
     let has_progress = example == FileDrawerExample::WithProgress;
     let style = if example == FileDrawerExample::Showcase {
@@ -138,7 +139,10 @@ fn FileDrawer(example: FileDrawerExample) -> Element {
         div { id,
             ChatComposer { on_submit: |_| {},
                 drawer: rsx! {
-                    ChatComposerDrawer { count, label, style, FileTokens { files } }
+                    ChatComposerDrawer { count, label, style,
+                        on_collapsed_change: move |next| collapse_requests.write().push(next),
+                        FileTokens { files }
+                    }
                 },
                 header_actions: has_header.then(|| rsx! {
                     if has_progress {
@@ -176,6 +180,8 @@ fn FileDrawer(example: FileDrawerExample) -> Element {
             }
             if has_header {
                 output { "{status}" }
+            } else {
+                output { id: "chat-drawer-uncontrolled-requests", "{collapse_requests:?}" }
             }
         }
     }
@@ -222,12 +228,16 @@ fn FeedbackDrawer() -> Element {
 fn ControlledDrawer() -> Element {
     let mut is_collapsed = use_signal(|| true);
     let mut request = use_signal(|| None::<bool>);
+    let mut collapse_requests = use_signal(Vec::<bool>::new);
     rsx! {
         div { id: "chat-drawer-controlled",
             ChatComposer { on_submit: |_| {},
                 drawer: rsx! {
                     ChatComposerDrawer { count: 1, label: "Context", is_collapsed: is_collapsed(),
-                        on_collapsed_change: move |next| request.set(Some(next)),
+                        on_collapsed_change: move |next| {
+                            collapse_requests.write().push(next);
+                            request.set(Some(next));
+                        },
                         // Deliberately use a focusable node to exercise the presentation-only boundary.
                         collapsed_summary: rsx! {
                             button { r#type: "button", style: "font:inherit;color:inherit;background:none;border:0;padding:0",
@@ -238,6 +248,7 @@ fn ControlledDrawer() -> Element {
                     }
                 },
                 footer_actions: rsx! {
+                    output { id: "chat-drawer-controlled-requests", "{collapse_requests:?}" }
                     Button { id: "apply-chat-drawer-request", label: "Apply drawer request",
                         is_disabled: request.read().is_none(), onclick: move |_| {
                         if let Some(next) = request.write().take() {

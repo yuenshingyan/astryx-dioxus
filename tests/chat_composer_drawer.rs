@@ -10,6 +10,75 @@ fn render_drawer(app: fn() -> Element) -> String {
 }
 
 #[test]
+fn arbitrary_attachment_context_and_preview_children_need_no_variant_or_size() {
+    let html = render_drawer(|| {
+        rsx! {
+            ChatComposerDrawer {
+                a { href: "/attachment.pdf", "Attachment" }
+                section { "aria-label": "Context", p { "Project notes" } }
+                figure { img { src: "/preview.png", alt: "Preview" } figcaption { "Preview caption" } }
+            }
+        }
+    });
+    for expected in [
+        "<a href=\"/attachment.pdf\">Attachment</a>",
+        "<section aria-label=\"Context\"><p>Project notes</p></section>",
+        "src=\"/preview.png\"",
+        "alt=\"Preview\"",
+        "<figcaption>Preview caption</figcaption>",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert!(!html.contains("aria-expanded"), "{html}");
+}
+
+#[test]
+fn count_without_initial_state_is_expanded_and_custom_label_names_disclosure() {
+    let html = render_drawer(|| {
+        rsx! { ChatComposerDrawer { count: 2, label: "Attachments", p { "Two files" } } }
+    });
+    assert!(html.contains("aria-expanded=\"true\""), "{html}");
+    assert!(
+        html.contains("aria-label=\"Collapse Attachments\""),
+        "{html}"
+    );
+    assert!(!html.contains("data-collapsed"), "{html}");
+    let (_, region) = html
+        .split_once("astryx-chat-composer-drawer__region")
+        .expect("region");
+    assert!(!region.contains(" inert"), "{html}");
+    assert!(region.contains("<p>Two files</p>"), "{html}");
+}
+
+#[test]
+fn controlled_collapsed_wins_over_expanded_default_with_custom_summary() {
+    let html = render_drawer(|| {
+        rsx! {
+            ChatComposerDrawer { count: 7, label: "Sources", is_collapsed: true,
+                default_is_collapsed: false,
+                collapsed_summary: rsx! { strong { "Ready to reference" } },
+                p { "Source preview" }
+            }
+        }
+    });
+    assert!(html.contains("data-collapsed=\"true\""), "{html}");
+    assert!(html.contains("aria-expanded=\"false\""), "{html}");
+    assert!(html.contains("aria-label=\"Expand Sources\""), "{html}");
+    assert_eq!(
+        html.matches("<strong>Ready to reference</strong>").count(),
+        1
+    );
+    assert!(!html.contains("astryx-badge"), "{html}");
+    assert!(!html.contains(">Sources</span>"), "{html}");
+    assert!(!html.contains("aria-label=\"Expand Ready"), "{html}");
+    let (_, region) = html
+        .split_once("astryx-chat-composer-drawer__region")
+        .expect("region");
+    assert!(region.contains(" inert"), "{html}");
+    assert!(region.contains("<p>Source preview</p>"), "{html}");
+}
+
+#[test]
 fn count_zero_enables_the_default_items_summary_and_disclosure() {
     let html = render_drawer(|| {
         rsx! { ChatComposerDrawer { count: 0, default_is_collapsed: true, p { "Notes" } } }

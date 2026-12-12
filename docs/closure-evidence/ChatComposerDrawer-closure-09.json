@@ -1,0 +1,8 @@
+{
+  "assignment": "ChatComposerDrawer-closure-09",
+  "requirements": {
+    "ChatComposerDrawer:09": "Existing production example already supplies the context-budget ProgressBar in header_context. Extended executable browser suite chat_composer_drawer uses assertHeaderBudget in expanded, collapsed, and reopened states to assert one progressbar, aria-valuemin/now/max/text exactly 0/42/100/42%, associated Context usage label, composer-header-row containment outside inert drawer content, positive layout dimensions, AX name, and co-located accessible/focusable Mention and Attach actions. It compares the initial and reopened three attachment token names with the pinned template, initial Badge count with 3, and disclosure name with Collapse Attachments. Reviewed pinned WithProgress .tsx/.doc.mjs and drawer source at 476a3153417dbf75c565f7df05b0784e94ddd59e, recovery notes, and saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb (queue-verifier changes only). Node syntax, JSON parsing, and git whitespace checks passed; Cargo and Chrome/browser execution intentionally unrun and delegated to coordinator. BLOCKED for pinned appearance: needs reproducible upstream With Progress expanded/collapsed raster captures with recorded viewport/theme/fonts/browser settings, corresponding Dioxus captures, and an executable output image comparison. DOM/AX assertions are behavioral evidence only, not visual parity. No manual device, spoken-output, or parent-closure claim."
+  },
+  "rust": ["chat_composer_drawer"],
+  "browser": ["chat_composer_drawer"]
+}
