@@ -644,7 +644,11 @@
       "tests/nav_heading_menu.browser.mjs",
       "tests/nav_heading_menu_closure.browser.mjs",
       "tests/nav_heading_menu_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ee8256eaab3bd6fbdaa089090066ee334856969b"
+    }
   },
   {
     "id": "prepare-useOverlay",
