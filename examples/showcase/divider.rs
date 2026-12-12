@@ -26,6 +26,20 @@ fn ExampleSurface(children: Element, #[props(default)] is_intrinsic: bool) -> El
     } }
 }
 
+fn mounted_root_name(event: MountedEvent) -> &'static str {
+    let Some(element) = event.try_as_web_event() else {
+        return "no DOM element";
+    };
+    let root = element
+        .owner_document()
+        .and_then(|document| document.get_element_by_id("dv-native"));
+    if root.is_some_and(|root| element.is_same_node(Some(&root))) {
+        "dv-native"
+    } else {
+        "wrong DOM element"
+    }
+}
+
 #[component]
 pub fn DividerExamples() -> Element {
     let mut is_dark = use_signal(|| false);
@@ -102,16 +116,12 @@ pub fn DividerExamples() -> Element {
             Divider {
                 id:"dv-native",label:"Native root",lang:"fr","data-testid":"divider-native","aria-describedby":"dv-native-note",
                 onmounted:move |event: MountedEvent| {
-                    if let Some(element) = event.try_as_web_event() {
-                        mounted_roots.write().push(format!("prop: {}", element.id()));
-                    }
+                    mounted_roots.write().push(format!("prop: {}", mounted_root_name(event)));
                     events+=1;
                 },
                 attributes:vec![
                     onmounted(move |event: MountedEvent| {
-                        if let Some(element) = event.try_as_web_event() {
-                            mounted_roots.write().push(format!("spread: {}", element.id()));
-                        }
+                        mounted_roots.write().push(format!("spread: {}", mounted_root_name(event)));
                     }),
                     onclick(move |_|events+=1),
                 ],
