@@ -1,0 +1,71 @@
+{
+  "component": "useClickableContainer",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useClickableContainer",
+  "commit": "bf146e7b88417d77b0c11071998f50d0b91599b1",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useClickableContainer-closure-01.json",
+    "docs/closure-evidence/useClickableContainer-closure-05.json",
+    "docs/use-clickable-container-port.md",
+    "examples/showcase.rs",
+    "examples/showcase/use_clickable_container.rs",
+    "src/hooks/use_clickable_container.rs",
+    "src/hooks/use_clickable_container/dom.rs",
+    "src/lib.rs",
+    "tests/use_clickable_container.browser.mjs",
+    "tests/use_clickable_container.rs"
+  ],
+  "rust": ["use_clickable_container"],
+  "browser": ["use_clickable_container"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged ten-file component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_clickable_container.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser or service was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(Path(p).read_text()) for p in ['docs/closure-evidence/useClickableContainer-closure-01.json', 'docs/closure-evidence/useClickableContainer-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Parsed both saved evidence JSON files during extraction without changing their claims."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_clickable_container"],
+      "status": "not-run",
+      "detail": "Focused Rust integration suite deferred to coordinator; no Cargo or builds permitted in preparation."
+    },
+    {
+      "command": ["node", "tests/use_clickable_container.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused CDP browser suite deferred to coordinator on the exact component head; no Chrome or runtime verification performed."
+    },
+    {
+      "command": ["cargo", "check", "--locked", "--example", "showcase", "--target", "wasm32-unknown-unknown"],
+      "status": "not-run",
+      "detail": "Showcase compilation and the full existing CI suite are coordinator-owned and unrun locally."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 60f3c4e5cb25c160af909a580ffef75ea7f7360e. Created the component branch with git switch -c from exactly the pinned preparation base in the assigned worktree, committed the extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied assignments do not establish completion or publication.",
+    "Read useClickableContainer assignments in .pi/agent-queues/agent-03.json using git show at the immutable source. Closure-01 and closure-05 have saved applied results but both retain prior worker-exit-143 failures in recovery records. The parent-review hold remains coordinator-only; no queue plans or checklist were changed.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and saved tip, and the pinned main base and saved tip. The public hook, DOM bindings, recipes, suites and notes are absent or changed relative to main, so this is not no-change. Extracted the eight dedicated candidate files byte-for-byte from source, with only component-specific additions to the two shared files; no queue integration commits were merged or cherry-picked.",
+    "Reviewed imports, exports, CSS, fixture mounts and suites. Existing base APIs provide use_press_feedback, INTERACTION_OVERLAY_CSS, Card onmounted/attributes, VisuallyHidden, text/layout/button types, safe URL checks and native event helpers. The three shared press-feedback files and tests/card_metrics.mjs have identical blob IDs at base and source. No prerequisite implementation was added.",
+    "The hook owns no finite UI CSS. Recipe CSS remains inline in the saved showcase and uses existing shared overlay/focus/spacing tokens. There are no separate saved use-clickable-container fixture assets to extract. Generated assets/astryx.css, stylesheet ordering, integration ledger, checklist and .pi plans are excluded.",
+    "Preserved the saved pinned-appearance blocker for requirements 03/04: matching upstream/port captures across viewport/theme/fonts and focus/hover/active/touch-release states plus executable image comparisons are still missing. DOM/computed-style assertions are not raster parity evidence. Manual physical-device and assistive-technology/spoken-output checks were not performed; parent approval remains held for coordinator review.",
+    "Saved notes record an earlier browser Enter-activation timeout and a subsequent CDP key-payload test repair. The repaired browser suite still requires coordinator execution; assertions and production behavior were not revised during preparation. No historical check claim was promoted to a fresh result."
+  ],
+  "shared_changes": {
+    "examples/showcase.rs": "Exactly three component-owned additions: declare showcase/use_clickable_container.rs, import UseClickableContainerExamples, and mount it immediately after ClickableCardExamples. These saved hunks make the existing browser fixture reachable; all other saved showcase changes are excluded.",
+    "src/lib.rs": "Add only the saved public re-export block for ClickableContainerRef, UseClickableContainer, UseClickableContainerOptions, use_clickable_container and use_clickable_container_ref. The hooks module already declares this module on the pinned base; unrelated saved exports are excluded."
+  }
+}

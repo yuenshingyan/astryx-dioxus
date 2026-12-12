@@ -472,7 +472,11 @@
       "tests/use_clickable_container.rs",
       "examples/showcase.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6c48f846f4fcf041793c149b9a770264f3ce17ec"
+    }
   },
   {
     "id": "prepare-useImageMode",
