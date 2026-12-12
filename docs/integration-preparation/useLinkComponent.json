@@ -1,0 +1,57 @@
+{
+  "component": "useLinkComponent",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useLinkComponent",
+  "commit": "151e176b03d6c60fb51edff867380da8f50218a2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useLinkComponent-closure-01.json",
+    "tests/link.browser.mjs",
+    "tests/use_link_component.rs"
+  ],
+  "rust": ["use_link_component", "link_provider", "link"],
+  "browser": ["link"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Checked the extracted component changes before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/link.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; no Chrome, service, or browser runtime started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useLinkComponent-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Parsed the saved closure evidence JSON using the equivalent inline Python check."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_link_component", "--test", "link_provider", "--test", "link"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suites deferred to the coordinator; no Cargo or builds run."
+    },
+    {
+      "command": ["node", "tests/link.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to the coordinator with a rebuilt showcase and bounded resources. Full CI, formatting, CSS generation, and example builds were not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 097e3e2aba8dc80a216bfb0ce4efa59daf6cb431. Created the component branch with git switch -c at the exact pinned base, committed extraction, and returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Read useLinkComponent assignments from .pi/agent-queues/agent-09.json with git show at the immutable source. Closure-01 saved applied commit 7a9fe5e9cf95d907f304887053a24ed2fca58e9d is not completion; useLinkComponent-parent-review remains held for coordinator review. No failed assignment for this component was recorded in that plan.",
+    "Compared the original baseline and pinned preparation base to the saved source. The three extracted files retain exactly this component's saved changes and are not already on the preparation base. Production src/link, public exports, ArticleCard showcase implementation/mounts, use-link-component port notes, and link-neutral-reference fixture are already present on the pinned base; no prerequisite implementation was imported.",
+    "Excluded navigation.css: its saved diff changes TopNavItem disabled colors, not this hook. Excluded docs/link-provider-port.md and tests/link_provider.browser.mjs: their saved changes belong to LinkProvider closure, not useLinkComponent. No CSS, generated stylesheet, plans, checklist, ledger, fixtures, or showcase changes were extracted.",
+    "Preparation is NOT runtime verification or migration completion. Saved assertions and evidence are preserved without claiming that the declared suites passed.",
+    "Existing compatibility gate remains: structured destinations need approval for an identity-preserving public Link/LinkRenderProps destination API and shared src/utils/safe_url.rs policy extension. This is outside the saved string-only test extraction; no API or missing behavior was implemented.",
+    "Real router integration, physical downloads and modified-click/new-tab behavior, non-Chromium/manual-device checks, screen-reader spoken output, and pinned visual/raster comparison remain open. DOM behavior is not visual parity; coordinator parent review and applicable approval gates remain required."
+  ],
+  "shared_changes": {
+    "tests/link.browser.mjs": "Only the saved two-line ArticleCard fallback hunk is extracted: click ln-article-fallback, require #release-notes, and assert the demo router location stays unchanged. The existing suite, fixtures, showcase mounts, and all unrelated Link assertions remain untouched."
+  }
+}
