@@ -248,7 +248,11 @@
       "tests/top_nav_mega_menu.browser.mjs",
       "tests/top_nav_mega_menu.rs",
       "tests/top_nav_mega_menu_item.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b4f2eed373927a1889096b6ab4bff4fd99fc3ba7"
+    }
   },
   {
     "id": "prepare-SelectorOption",

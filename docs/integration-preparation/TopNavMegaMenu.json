@@ -1,0 +1,62 @@
+{
+  "component": "TopNavMegaMenu",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TopNavMegaMenu",
+  "commit": "8e18081515611558b85003f49c32d35e61849e23",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TopNavMegaMenu-closure-01.json",
+    "docs/closure-evidence/TopNavMegaMenu-closure-05.json",
+    "docs/top-nav-mega-menu-port.md",
+    "tests/top_nav_mega_menu.browser.mjs",
+    "tests/top_nav_mega_menu.rs"
+  ],
+  "rust": ["top_nav_mega_menu"],
+  "browser": ["top_nav_mega_menu"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the complete staged five-file component extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/top_nav_mega_menu.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/TopNavMegaMenu-closure-01.json', 'docs/closure-evidence/TopNavMegaMenu-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Parsed both extracted evidence JSON files with Python json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "top_nav_mega_menu"],
+      "status": "not-run",
+      "detail": "All Rust runtime, build, formatting and lint checks deferred to the coordinator; Cargo prohibited for this preparation."
+    },
+    {
+      "command": ["node", "tests/top_nav_mega_menu.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser interactions and raster/runtime verification deferred to coordinator; no Chrome, dx, builds or services started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 6d54fd85247d2590dac2bc971ef6b9cf5b64e35b. Created the component branch exactly from the pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied outcomes are local integration history, not completion.",
+    "Read TopNavMegaMenu assignments from .pi/agent-queues/agent-08.json using git show at the immutable saved-wave tip. Both closure assignments retain previous failed worker exit 143 recovery records; parent-review remains held for coordinator review. Plans and checklist were not modified.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base with the saved tip. These five files still have saved changes absent from pinned main, so this is not no-change. No production behavior was implemented.",
+    "TopNav source, exports, render contexts, popover, menu hover/press controllers, MobileNav, card_metrics.mjs harness and the TopNavMegaMenu showcase module are already present and unchanged between pinned base and saved tip. The base showcase imports and mounts TopNavMegaMenuExamples. No new fixture is referenced by the extracted suites; no TopNavMegaMenu closure fixture changes exist.",
+    "Excluded navigation.css disabled TopNavItem token changes and sibling TopNav, Heading, Item, MegaMenuItem and FeaturedCard docs/tests: overlapping ledger scopes do not establish ownership. No generated CSS, shared showcase changes, integration metadata or queue commits were extracted.",
+    "Preserved visual closure blockers for :01, :04 and :05: reproducible upstream desktop/drawer/Basic/open-Showcase captures with viewport, theme, fonts, assets and capture procedure, corresponding port captures and an executable image comparison are missing. DOM geometry is not raster parity.",
+    "Controller cleanup runtime verification, manual device/spoken-output checks and parent coordinator approval remain open. Automatic responsive placement, safe-triangle hover, sibling exclusivity, focus/arrow navigation and panel transitions remain outside this saved assignment."
+  ],
+  "shared_changes": {
+    "docs/top-nav-mega-menu-port.md": "All saved-versus-base hunks concern TopNavMegaMenu only: updated verification bullets, closure-01 SSR callback repair and 300 ms hover-guard repair, closure-05 content assertions and explicit raster blockers. No sibling port notes restored.",
+    "tests/top_nav_mega_menu.browser.mjs": "All saved hunks are TopNavMegaMenu scoped: exact Showcase content/artwork/CTA navigation, Basic content and absent featured slot, and preview pinning/callback assertions with the saved 350 ms post-close guard wait. Existing assertions and harness imports retained without weakening.",
+    "tests/top_nav_mega_menu.rs": "Only the saved DelayOverrideFixture and desktop_delay_overrides_preserve_uncontrolled_initial_state test are added, ensuring callback creation inside Dioxus runtime and checking timing overrides, closed state, arbitrary content and absent featured slot. Existing three tests unchanged."
+  }
+}
