@@ -1,0 +1,75 @@
+{
+  "component": "TableHeaderCell",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TableHeaderCell",
+  "commit": "f50693636135281021a5537a19780f32e76f4c24",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TableHeaderCell-closure-01.json",
+    "docs/table-header-cell-port.md",
+    "tests/fixtures/table-header-cell-closure/reference.mjs",
+    "tests/table_header_cell_closure.browser.mjs"
+  ],
+  "rust": ["table_header_cell"],
+  "browser": ["table_header_cell", "table_header_cell_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the four-file extraction before committing on the component branch; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/table-header-cell-closure/reference.mjs"],
+      "status": "passed",
+      "detail": "Saved reference fixture parses; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/table_header_cell_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved raster suite parses; no browser execution."
+    },
+    {
+      "command": ["python3", "-c", "import json; json.load(open('docs/closure-evidence/TableHeaderCell-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Saved closure evidence is valid JSON. Its assertions describe saved tests, not results obtained during preparation."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table_header_cell"],
+      "status": "not-run",
+      "detail": "All Rust, Cargo, dx, format/build and full CI checks deferred to the coordinator per bounded-resource instructions."
+    },
+    {
+      "command": ["node", "tests/table_header_cell.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime browser checks deferred; no Chrome or showcase service started."
+    },
+    {
+      "command": ["node", "tests/table_header_cell_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Raster comparisons are unrun; coordinator must run against the prepared commit."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TableHeaderCell.json"],
+      "status": "passed",
+      "detail": "Preparation report validator passed after returning to detached QUEUE_TIP; does not verify runtime or migration completion."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 9c2a8c3553a1852717ff886304ae732d83ebdf49. Created the component branch exactly from the pinned main base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI before publication.",
+    "Read the saved agent-06 source plan at the immutable source. TableHeaderCell-closure-01 is saved applied at 4d8de85e2945e11973d93509afe6cf2e9726bfd4, not completed migration; TableHeaderCell-parent-review remains held for coordinator review after all requirements and manual gates. No failed TableHeaderCell assignment is recorded in that plan.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the final source. The four extracted files exactly reproduce the saved closure commit's final content and are not already on the preparation base. Existing SSR/browser assertions are unchanged on that base.",
+    "Reviewed production imports/exports, parent CSS and showcase mounts. Base already provides TableHeaderCell, TableCellScope, inherited density/divider styling, quarterly-table, project-hours-column, both showcase mounts, card_metrics.mjs withTarget, and local Figtree. No prerequisite needs extraction for this verification-only change.",
+    "Excluded saved filter_header integration in src/table/table_header_cell.rs, filtering CSS/exports, generated CSS, other Table plugins/body/footer/header changes, and unrelated showcase mounts: these belong to other assignments, not this saved verification commit. Scope candidates alone were not treated as ownership.",
+    "Published-catalog raster comparison and manual device/screen-reader checks remain open. Saved raster suite compares an offline pinned-source replay, not a published-catalog screenshot. No new source audit, manual result or approval is claimed.",
+    "Per-cell density reflection, container bleed/edge compensation, cut-heading tooltips and typed context-menu actions remain unimplemented/out of this extraction; saved port notes retain these limits. Parent review and closure approval remain held."
+  ],
+  "shared_changes": {
+    "docs/table-header-cell-port.md": "Extracted only this component's saved audit-tail hunk: documents the new offline raster suite, original source audit and unrun runtime/manual gates; retains explicit out-of-scope parity limits. The unchanged checkpoint and existing audit assertions are preserved.",
+    "tests/table_header_cell_closure.browser.mjs": "New file wholly owned by saved TableHeaderCell-closure-01 despite broad ledger overlap. Extracted unchanged: clones existing standalone/quarterly headers and compares RGBA captures across parent density/divider choices, light/dark and LTR/RTL to the dedicated reference fixture. No assertion weakened and no shared helper or showcase change."
+  }
+}
