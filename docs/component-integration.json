@@ -10211,8 +10211,10 @@
     },
     {
       "component": "Section",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "not-needed-for-merged-extraction",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/254",
+      "verified_main_merge": "7e3434a02249a5d88156b1145feaec389334ff7c",
       "candidate_paths": [
         "docs/closure-evidence/Section-closure-01.json",
         "docs/closure-evidence/Section-closure-06.json",

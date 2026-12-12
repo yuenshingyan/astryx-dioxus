@@ -1,0 +1,61 @@
+<!-- Static replay of Meta Astryx (MIT) at 476a3153417dbf75c565f7df05b0784e94ddd59e.
+     Layout: SideNavHeadingShowcase.tsx, HStack/Stack, SideNav.tsx and SideNavHeading.tsx.
+     Values: tokens.stylex.ts, Neutral theme and neutralPalettes.generated.ts at 16px root.
+     Only the resting, expanded, no-menu branches used by this recipe are replayed. -->
+<style>
+  .reference-heading-stack { display: flex; gap: 24px; }
+  .reference-heading-rail {
+    display: flex; flex-direction: column; height: 100%; width: 260px;
+    overflow: hidden; box-sizing: border-box; background-color: inherit;
+  }
+  .reference-heading-top {
+    display: flex; flex-direction: column; flex-shrink: 0; position: sticky;
+    top: 0; z-index: 1; background-color: inherit; padding: 8px;
+  }
+  .reference-heading-scroll { flex: 1; overflow: hidden auto; padding: 4px 8px 8px; }
+  .reference-heading-link {
+    display: flex; align-items: center; gap: 8px; min-height: 32px;
+    padding-inline: 8px; box-sizing: border-box; color: inherit; text-decoration: none;
+    font-family: inherit; font-size: inherit; font-weight: 400;
+  }
+  .reference-heading-logo { display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .reference-heading-logo svg { display: block; }
+  .reference-heading-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .reference-heading-title-row { display: flex; align-items: center; gap: 4px; }
+  .reference-heading-title, .reference-heading-secondary {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .reference-heading-title { font-size: 17px; line-height: 1.4118; font-weight: 600; }
+  .reference-heading-secondary { font-size: 12px; line-height: 1.6667; color: light-dark(#474747, #9e9e9e); }
+</style>
+<template id="reference-heading-artwork">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25a2.25 2.25 0 0 1-2.25-2.25v-2.25Z"/>
+  </svg>
+</template>
+<div class="reference-heading-stack">
+  <nav class="reference-heading-rail" aria-label="Side navigation with a heading">
+    <div class="reference-heading-top">
+      <a class="reference-heading-link" href="/">
+        <span class="reference-heading-logo"></span>
+        <span class="reference-heading-text">
+          <span class="reference-heading-title-row"><span class="reference-heading-title">Analytics</span></span>
+        </span>
+      </a>
+    </div>
+    <div class="reference-heading-scroll"></div>
+  </nav>
+  <nav class="reference-heading-rail" aria-label="Side navigation with a heading, superheading and subheading">
+    <div class="reference-heading-top">
+      <a class="reference-heading-link" href="/">
+        <span class="reference-heading-logo"></span>
+        <span class="reference-heading-text">
+          <span class="reference-heading-secondary">Acme Corp</span>
+          <span class="reference-heading-title-row"><span class="reference-heading-title">Analytics</span></span>
+          <span class="reference-heading-secondary">Production</span>
+        </span>
+      </a>
+    </div>
+    <div class="reference-heading-scroll"></div>
+  </nav>
+</div>
