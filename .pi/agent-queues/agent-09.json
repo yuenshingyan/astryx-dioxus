@@ -489,7 +489,11 @@
       "tests/token.rs",
       "tests/token_closure.browser.mjs",
       "tests/token_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6c151bc904eaef955f792d9dd2e2a8bdbe9aa17a"
+    }
   },
   {
     "id": "prepare-useResizable",
