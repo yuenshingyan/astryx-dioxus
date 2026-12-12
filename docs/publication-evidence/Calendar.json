@@ -1,0 +1,32 @@
+{
+  "component": "Calendar",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/279",
+  "merge_commit": "0f665119f98074c8f2b59abe8fd546b038cab3c6",
+  "publication_head": "e90629449527e7a2dbf816251906753f9dd5831a",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "2d9e79cf6092fff761031458fc22e0307484619e021af1b7fb94c2b3cf7f6328",
+  "focused_checks": {
+    "rust": [
+      "calendar",
+      "calendar_closure",
+      "use_calendar_navigation"
+    ],
+    "browser": [
+      "calendar",
+      "calendar_closure",
+      "use_calendar_days"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49001756357",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49001762146",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Calendar.json. No migration closure is claimed."
+  ]
+}
