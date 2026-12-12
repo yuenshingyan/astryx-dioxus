@@ -1,0 +1,61 @@
+{
+  "component": "Field",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["field", "field_closure", "field_label", "input_clear_button", "text_input"],
+  "browser": ["field", "field_closure", "field_label", "field_label_closure", "input_clear_button", "text_input"],
+  "dependencies": [
+    "FieldLabel closure extraction must land first: saved Field-closure-01 declares field_label_closure, whose tests/field_label_closure.browser.mjs imports tests/fixtures/field-label-closure/reference.html. Both paths are absent from the pinned preparation base; the fixture belongs to FieldLabel and is outside Field's allowed paths."
+  ],
+  "blockers": [
+    "Cannot preserve the saved Field evidence's declared browser coverage on this base without importing FieldLabel prerequisite work or changing evidence/assertions. No prerequisite was ported and no component extraction was committed."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313", "ec5ee244", "--", "docs/closure-evidence/Field-closure-01.json", "docs/closure-evidence/Field-closure-05.json", "docs/closure-evidence/Field-closure-13.json", "docs/closure-evidence/Field-closure-17.json", "docs/field-port.md", "tests/field.browser.mjs", "tests/field_closure.rs", "tests/field_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved Field-specific candidate diff has no whitespace errors; no files extracted."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee244:tests/field.browser.mjs | node --check; git show ec5ee244:tests/field_closure.browser.mjs | node --check"],
+      "status": "failed",
+      "detail": "Initial stdin syntax checks used Node's CommonJS default and rejected imports; corrected module-mode checks follow. This was a check invocation error, not a runtime result."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee244:tests/field.browser.mjs | node --input-type=module --check; git show ec5ee244:tests/field_closure.browser.mjs | node --input-type=module --check"],
+      "status": "passed",
+      "detail": "Both saved Field browser sources parse in ES module mode; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; [json.loads(subprocess.check_output(['git','show','ec5ee244:docs/closure-evidence/Field-closure-'+n+'.json'])) for n in ['01','05','13','17']]"],
+      "status": "passed",
+      "detail": "Parsed all four saved Field evidence JSON files."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "field", "--test", "field_closure", "--test", "field_label", "--test", "input_clear_button", "--test", "text_input"],
+      "status": "not-run",
+      "detail": "Coordinator-owned focused Rust execution; Cargo and builds prohibited during preparation. field_closure is saved source, not extracted on this blocked branch."
+    },
+    {
+      "command": ["node", "tests/field_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "All declared browser suites remain unrun; no Chrome, dx, service, or runtime verification. Coordinator must run focused suites after resolving prerequisites."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion.",
+    "QUEUE_TIP recorded before switching: 8adc76cf1fa5a25e63a14f2b9c8bfa8b8b822668. Created prep/component-Field with git switch -c from the exact pinned base in the assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch remains at fdf5313b379dd8fd7b66fbbd2999417881c833a5 with no extraction or placeholder commit; null branch/commit correctly indicate blocked preparation.",
+    "Read Field assignments from git show ec5ee244:.pi/agent-queues/agent-09.json. Field-closure-01/05/13/17 are saved applied results only. Preserve Field-closure-09 failed after two repairs: named_required_and_showcase_recipes_preserve_indicators_and_single_wrapper panicked at next recipe. Its failed worker patch was not recovered. Field-parent-review remains held for coordinator review; previous recovery worker exits with code 143 remain recorded.",
+    "Compared final saved changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. Field closure evidence/tests and 228 appended lines in docs/field-port.md are not on the base, so this is not no-change. Field production modules, Field CSS source, Field showcase module, TextInput showcase module, icon registry and FieldStatus modules have no saved/base diff; existing APIs/hosts are present. Root showcase already imports and mounts Field, FieldLabel, FieldStatus, TextInput and NumberInput examples.",
+    "Ownership review: Field-specific shared candidates are the two additions to tests/field.browser.mjs (recipe/AX assertions and sizing/single-shell assertions) and four appended Field closure sections in docs/field-port.md. No hunks extracted. docs/field-label-port.md, tests/field_label.rs, tests/field_label.browser.mjs and tests/field_label_closure.browser.mjs contain FieldLabel work; docs/field-status-port.md, tests/field_status.browser.mjs and tests/field_status_announcement.mjs contain FieldStatus work. Broad ledger scope does not justify copying these unrelated changes. FieldLabel's closure suite reads its missing reference fixture at module load.",
+    "Existing migration gates remain open, independent of extraction: Tooltip addition to exhaustive FieldStatusPlacement requires API approval and FieldStatus announcement-hook exposure in src/field_status/mod.rs and src/field_status/use_field_status_announcement.rs; bare semantic label_icon changes require approval; InfoTip outline versus solid glyph needs shared-owner permission. No APIs changed.",
+    "InputClearButton neighbor-clamped growth and popup keep-open require shared Button/press, Layer and Selector ownership work (src/hooks/use_press_feedback/press_feedback.js, src/button/button.rs, src/selector/with_options.rs). Public InputClearButton export/styling/data seams require API approval and src/lib.rs changes. Missing whole-Field/recipe/Clear matched raster references and executable comparisons, live tooltip checks, physical iOS keyboard/touch/scroll retention, sequential keyboard traversal and manual assistive-technology speech/focus gates remain open. No evidence fabricated.",
+    "No generated CSS, queue plans, checklist, integration ledger, or other component files changed. Report is the only queue contribution. Full CI, Rust/browser runtimes and migration closure remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}
