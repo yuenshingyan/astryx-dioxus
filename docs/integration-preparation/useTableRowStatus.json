@@ -1,0 +1,55 @@
+{
+  "component": "useTableRowStatus",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_table_row_status", "use_table_row_status_closure"],
+  "browser": ["use_table_row_status"],
+  "dependencies": [
+    "Shared Icon active-theme glyph registry: integrate the saved Icon work identified as 222bc1c by the port notes, owned by src/icon/global_icon_registry.rs, src/icon/icon.rs, src/theme/component.rs, and src/theme/mod.rs. Pinned-base resolve_named_icon consults only global overrides/factories and default_icon; ThemeName has no glyph registry.",
+    "Shared palette integration in assets/styles/theme/tokens.css: --color-icon-accent, --color-icon-green, --color-icon-red, --color-icon-orange, --color-icon-yellow, --color-icon-blue, and --color-icon-gray declarations are absent on the pinned base. Existing semantic success/warning/error aliases do not supply these named paints."
+  ],
+  "blockers": [
+    "Saved closure-01 evidence explicitly blocks useTableRowStatus:02 and :04 on active-theme artwork and shipped palette parity; the exact shared prerequisites remain missing from the pinned base and are outside this assignment. No prerequisite port, API change, assertion weakening, or replacement implementation was attempted.",
+    "Pinned appearance still needs reproducible reference captures and an executable output comparison; shared-SVG, DOM, injected-token, and geometry assertions do not establish shipped visual parity."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/useTableRowStatus-closure-01.json", "docs/closure-evidence/useTableRowStatus-closure-05.json", "docs/use-table-row-status-port.md", "tests/use_table_row_status.rs", "tests/use_table_row_status_closure.rs"],
+      "status": "passed",
+      "detail": "Saved component-specific diff has no whitespace errors; no extraction was committed."
+    },
+    {
+      "command": ["node", "--check", "tests/use_table_row_status.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check on the pinned preparation base only; browser suite is unchanged between that base and the saved tip."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_row_status", "--test", "use_table_row_status_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks are deferred to the coordinator; the closure suite exists only in the saved source pending extraction. No Cargo, dx, builds, or services were run."
+    },
+    {
+      "command": ["node", "tests/use_table_row_status.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime, Chrome, raster comparisons, and full CI are deferred to the coordinator."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useTableRowStatus.json"],
+      "status": "passed",
+      "detail": "Validated the blocked report schema and pinned source/base; this is not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: 72e0cdb6ce7f9361739392d4a6600bf7312bd489. Created prep/component-useTableRowStatus with git switch -c from exactly the pinned base in this assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch is unchanged at fdf5313b379dd8fd7b66fbbd2999417881c833a5; it is not a prepared component commit and no placeholder was committed.",
+    "Read AGENTS.md, integration instructions/inventory and validator, and the component's source-plan entries using git show at the immutable saved tip. Closure-01 and closure-05 each preserve a recovered previous failure (worker exited with code 143, recovery source 9126c77835f98ff8d38d367e00d346348a0a4882), followed by saved applied results 166ecd49f4936a8508855d4371ac34cff69b59e1 and 785616e0bf96b163dc0bf066880c09cc9ab55e59. Applied is local integration, not component completion. Parent review remains held for coordinator review after every requirement and manual gate.",
+    "Not no-change: the saved source adds two closure-evidence JSON files, closure notes, a new 228-line Rust closure suite, and shared-Icon SVG/label/tooltip assertions in tests/use_table_row_status.rs. These five component-specific paths differ from the pinned base; production row-status plugin, its showcase implementation and mount, and browser suite are already present. Row-status root/module exports already exist; unrelated export churn must not be restored.",
+    "Shared candidates are overlapping scopes, not ownership. Reviewed Table component/data/module, table.css and showcase diffs: generated headers, filtering controls/CSS, pagination mounts/exports, tree-selection integration and TableBody backgrounds belong to other assignments. None was extracted. No changed shared paths are claimed. No row-status closure fixture exists at the saved tip; no raster evidence was invented.",
+    "Preparation is NOT runtime verification or migration completion. Manual light/dark and forced-colors comparison, cross-engine tooltip behavior, VoiceOver table navigation/spoken output, reproducible pinned raster comparison, and coordinator parent approval remain open. Existing evidence and holds are preserved in the immutable source, not rewritten. Full CI, Rust, browser runtime, CSS bundle and example/build checks were not run."
+  ],
+  "shared_changes": {}
+}

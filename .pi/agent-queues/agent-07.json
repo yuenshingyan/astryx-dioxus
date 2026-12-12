@@ -442,7 +442,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6b38a9d59a06f432be994eb93d8d6497f5e31371"
+    }
   },
   {
     "id": "prepare-Overlay",
