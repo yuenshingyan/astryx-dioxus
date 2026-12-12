@@ -620,7 +620,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2cf09773e71d1d0d80ed602789bcb65b592c06dd"
+    }
   },
   {
     "id": "prepare-NavHeadingMenu",
