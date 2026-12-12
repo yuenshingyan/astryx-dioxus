@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "47cc2cbcd3d47a4781b67250dad34b63ec5add47",
+  "publication_checkpoint": "d4a7ef20ca5de3d2183f5add20bb0a3c3f99500e",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -589,7 +589,7 @@
     {
       "component": "Code",
       "agent": "agent-07",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Code.json",
       "prepared_commit": "9d094aa5b9c38a01d7487ec0c71ad986f28301f6",
       "receipt_id": "d37eb12e689c04eacc280fa837786eccdf2b58c401259684ef35ee2d131ec20f",
@@ -601,7 +601,10 @@
       ],
       "browser": [
         "code"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/297",
+      "merge_commit": "d4a7ef20ca5de3d2183f5add20bb0a3c3f99500e",
+      "publication_head": "ca49d2dc68bb9dd79a7967aadfb5247ccf074139"
     },
     {
       "component": "CodeBlock",
