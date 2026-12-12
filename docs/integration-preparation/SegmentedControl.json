@@ -1,0 +1,46 @@
+{
+  "component": "SegmentedControl",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-SegmentedControl",
+  "commit": "88f1937bfb8212696ebb9cc0fb707e4e63d1b432",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/SegmentedControl-closure-09.json",
+    "docs/closure-evidence/SegmentedControl-closure-13.json",
+    "docs/segmented-control-port.md",
+    "tests/segmented_control.browser.mjs",
+    "tests/segmented_control.rs",
+    "tests/segmented_control_closure.browser.mjs"
+  ],
+  "rust": ["segmented_control"],
+  "browser": ["segmented_control", "segmented_control_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Checked the complete staged six-file extraction before committing."},
+    {"command": ["node", "--check", "tests/segmented_control.browser.mjs"], "status": "passed", "detail": "Syntax only on the extracted group browser script."},
+    {"command": ["node", "--check", "tests/segmented_control_closure.browser.mjs"], "status": "passed", "detail": "Syntax only on the saved closure browser script."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/SegmentedControl-closure-09.json', 'docs/closure-evidence/SegmentedControl-closure-13.json']]"], "status": "passed", "detail": "Both extracted evidence manifests parse as JSON."},
+    {"command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/segmented_control", "examples/showcase/segmented_control.rs", "assets/styles/components/stepper-segmented-toggle-group.css", "tests/card_metrics.mjs"], "status": "passed", "detail": "Required implementation, showcase, source CSS and imported browser helper match the saved source on the pinned base. Inspected lib exports and showcase mounts already present there."},
+    {"command": ["cargo", "test", "--locked", "--test", "segmented_control"], "status": "not-run", "detail": "Runtime Rust verification deferred to the coordinator; no Cargo or builds permitted in preparation."},
+    {"command": ["node", "tests/segmented_control.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator with bounded showcase build and Chrome resources."},
+    {"command": ["node", "tests/segmented_control_closure.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred; historical closure failure is not repaired or claimed passing."}
+  ],
+  "notes": [
+    "QUEUE_TIP=4d10fed379a0299bba62b77baa2e3e0b48e01500. Created the component branch in this assigned worktree exactly from the pinned base, committed extraction, and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. The coordinator must run focused suites and full CI on the exact retained component commit before publication.",
+    "Read SegmentedControl assignments from .pi/agent-queues/agent-08.json using git show at the immutable source. Closure-01 remains failed after two repair attempts: the saved log reports segmented_control_closure assertion failure. Closure-05 remains failed with git merge-base exit 1. All four closure assignments retain recovery history of worker exit 143. No failed patch was recovered or implementation redone.",
+    "Closure-09 and closure-13 saved applied results mean local integration only, not component completion. Parent review remains held for the coordinator until every requirement and prose/manual gate is resolved.",
+    "Pinned raster evidence remains missing for arrangements 09–14: reproducible upstream 476a3153417dbf75c565f7df05b0784e94ddd59e captures with theme/font/viewport/device scale/selection metadata, matching port captures, and executable image comparisons. No fixture directory is present for these closure captures. DOM/AX/geometry assertions do not prove appearance parity.",
+    "No manual device testing or spoken screen-reader output is claimed. Existing strict upstream coarse-motion differences, contrast audits on arbitrary caller backgrounds/theme overrides, and coordinator approval/parent closure gates remain open in the port notes.",
+    "Compared saved-wave changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. Group port notes and group tests on that base equal the original baseline, so the extracted saved coverage is not already published there; this is not no-change.",
+    "Excluded SegmentedControlItem-specific port notes, Rust/browser changes, and the shared group's mouse/pen drag repairs documented under the item's assignments. Retained only the group-owned coarse-pointer setup repair from bc641f34, preserving its transition assertions. No API, production, CSS, showcase, generated stylesheet, queue plan, checklist, or ledger changes were extracted. Historical checks in saved notes are not new verification claims."
+  ],
+  "shared_changes": {
+    "docs/segmented-control-port.md": "Inserted only the saved group closure-09 evidence section, its coarse-pointer integration-repair section, closure-13 section, and evidence-manifest repair section. Existing implementation notes and remaining-differences text are unchanged; item-specific notes remain excluded.",
+    "tests/segmented_control.rs": "Inserted saved template_group/template_buttons helpers and the two group template SSR tests covering 09–14. Existing tests/imports stay unchanged; no item test matrix or item-template assertions were imported.",
+    "tests/segmented_control.browser.mjs": "Extracted only the nine-line coarse-pointer setup hunk from saved group commit bc641f34: two-frame media-reset barrier, initialized-lens wait, and prior-Timeline assertion before Reset. Existing transition assertions are retained. Excluded mouse/pen helper and drag instrumentation hunks originating in item work."
+  }
+}
