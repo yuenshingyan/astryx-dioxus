@@ -1,0 +1,9 @@
+{
+  "assignment": "SideNavHeading-closure-02",
+  "requirements": {
+    "SideNavHeading:02": "SSR asserts that an empty menu preserves the native whole-heading link and that a supplied menu renders one named menu without dialog semantics. Browser assertions check no nested controls, passive text hits opening the popover, badge hits not opening it, icon/title/suite links changing the URL without opening it, and pointer/Enter activation of the end action incrementing only its counter. The suite checks the sibling Close button, outside dismissal, and ArrowDown/Escape focus behavior.",
+    "SideNavHeading:03": "Browser bounding boxes put the badge and compact action between text and chevron. The built-in SideNav toggle removes their layout boxes on collapse, the hidden action cannot take focus, and expansion restores both slots and their order. SSR initially_collapsed_whole_link_excludes_the_end_action asserts that the named icon link survives without the end slot in a collapsed non-menu rail."
+  },
+  "rust": ["side_nav_heading"],
+  "browser": ["side_nav_heading"]
+}

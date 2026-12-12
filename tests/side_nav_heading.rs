@@ -1,7 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{LinkProvider, LinkRenderProps, NavHeadingMenuItem, SideNav, SideNavHeading};
+use astryx_dioxus::{
+    LinkProvider, LinkRenderProps, NavHeadingMenuItem, SideNav, SideNavControlledCollapsible,
+    SideNavHeading,
+};
 
 #[test]
 fn static_and_whole_link_use_native_roots() {
@@ -50,6 +53,38 @@ fn trailing_action_is_not_inside_the_link() {
             && html.contains("</a><span class=\"astryx-side-nav-heading__end\"><button"),
         "{html}"
     );
+}
+
+#[test]
+fn initially_collapsed_whole_link_excludes_the_end_action() {
+    let html = render_element(rsx! { CollapsedWholeLink {} });
+    let (rail, _) = html.split_once('>').unwrap();
+    assert!(rail.contains("data-collapsed=\"true\""), "{html}");
+    let (link, _) = html.split_once("</a>").unwrap();
+    assert!(link.contains("href=\"/analytics\""), "{html}");
+    assert!(link.contains("aria-label=\"Analytics\""), "{html}");
+    assert!(link.contains("Mark"), "{html}");
+    assert!(!html.contains("astryx-side-nav-heading__end"), "{html}");
+    assert!(!html.contains("Settings"), "{html}");
+}
+
+#[component]
+fn CollapsedWholeLink() -> Element {
+    let collapse = SideNavControlledCollapsible {
+        is_collapsed: true,
+        on_collapsed_change: EventHandler::new(|_| {}),
+    };
+    rsx! {
+        SideNav { collapsible: collapse,
+            header: rsx! {
+                SideNavHeading { heading: "Analytics", heading_href: "/analytics",
+                    icon: rsx! { span { "Mark" } },
+                    header_end_content: rsx! { button { "Settings" } },
+                }
+            },
+            children: VNode::empty(),
+        }
+    }
 }
 
 #[test]
