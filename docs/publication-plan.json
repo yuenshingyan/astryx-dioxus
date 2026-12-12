@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "9829d3a47d24a00562a62d60300e1937a80266da",
+  "publication_checkpoint": "1c1f21a49f01af52ac96fa815fd6dd7bc07da478",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -30,7 +30,7 @@
     {
       "component": "Avatar",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Avatar.json",
       "prepared_commit": "c58eedff54e1860edbcca519a3316c28adf116c4",
       "receipt_id": "2f011acd306327c9b37b5728c9b4126c4e193018f0599822fcaf713b5b4fe978",
@@ -46,7 +46,10 @@
         "avatar",
         "avatar_closure",
         "avatar_group"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/273",
+      "merge_commit": "1c1f21a49f01af52ac96fa815fd6dd7bc07da478",
+      "publication_head": "11448d21b513d2cd731f9a0452a41132198da5d3"
     },
     {
       "component": "AvatarGroup",
