@@ -32,7 +32,11 @@
       "tests/stack_item_closure.browser.mjs",
       "tests/stack_patterns.browser.mjs",
       "tests/stack_raster_residuals.py"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d534416d76838b872570ba8aab4c85e4f147f31c"
+    }
   },
   {
     "id": "prepare-VisuallyHidden",
