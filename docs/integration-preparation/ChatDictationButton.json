@@ -1,0 +1,60 @@
+{
+  "component": "ChatDictationButton",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatDictationButton",
+  "commit": "0aabcb1d1c9d711bd24e2b43fc2b01c0817a11a7",
+  "worktree": null,
+  "files": [
+    "docs/chat-dictation-button-port.md",
+    "docs/closure-evidence/ChatDictationButton-closure-01.json",
+    "docs/closure-evidence/ChatDictationButton-closure-05.json",
+    "tests/chat_dictation_button.browser.mjs",
+    "tests/chat_dictation_button_closure.rs"
+  ],
+  "rust": ["chat_dictation_button", "chat_dictation_button_closure"],
+  "browser": ["chat_dictation_button"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the five staged extraction files on the component branch before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_dictation_button.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser execution."
+    },
+    {
+      "command": ["python3", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/ChatDictationButton-closure-01.json', 'docs/closure-evidence/ChatDictationButton-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Parsed both extracted evidence JSON files with Python json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_dictation_button", "--test", "chat_dictation_button_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/chat_dictation_button.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime browser suite deferred to coordinator; no Chrome, dx, services, or builds started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 5cb68e58c07a68e33c2a8eca198dcd289361cdaa. Created the component branch exactly at the pinned base in this assigned worktree and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI before publication.",
+    "Read saved .pi/agent-queues/agent-05.json at source. Both closure assignments retain previous failed exit-143 recovery records despite later applied results; parent-review remains held for coordinator review. No failed work was retried or holds closed.",
+    "The pinned base lacks these saved closure additions, so this is not no-change. Dictation button, metered Rust/JS hooks, dictation showcase, and browser helper tests/card_metrics.mjs are identical between base and source. Base src/lib.rs already exports ChatDictationOptions and use_metered_chat_dictation; examples/showcase.rs already imports and mounts ChatDictationButtonExamples. No prerequisite extraction needed.",
+    "Shared candidate scope is broader than ownership. CSS changes concern Item, not dictation; composer input/send_button slot changes and other chat notes/tests/showcases belong to other components and were excluded. No saved dictation fixture directory exists; the extracted closure fixtures are inline Rust/browser mocks. Production APIs, CSS, and showcase code are unchanged.",
+    "Missing migration gates remain: reproducible pinned-upstream idle/listening captures for sm/md with theme, viewport and samples, plus executable raster comparison; authorized real microphone permission/service checks, audio cues, real speech, cleanup and manual/device/spoken-output checks. No approval or parent closure is claimed. Callback/textarea adaptation does not claim full upstream hook or inline ghost-text parity.",
+    "Generated assets/astryx.css, .pi plans, checklist, and integration ledger remain excluded."
+  ],
+  "shared_changes": {
+    "docs/chat-dictation-button-port.md": "Only dictation closure-01/05 follow-up notes, fixture repair history and preserved visual/live-service gates; the entire base-to-source diff is component-specific.",
+    "tests/chat_dictation_button.browser.mjs": "Only dictation analyser sample transitions, single-start assertions and standard SpeechRecognition scenario were added to the existing dictation suite; all assertions preserved and no unrelated component hunks."
+  }
+}

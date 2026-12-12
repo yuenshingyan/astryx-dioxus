@@ -434,7 +434,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5fd2a4721ed930cfbfc929bec01b06f9c613f2fe"
+    }
   },
   {
     "id": "prepare-RadioListItem",
