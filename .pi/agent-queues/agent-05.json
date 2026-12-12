@@ -96,7 +96,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "72db55a7d7698cea36288665e100665f790338ed"
+    }
   },
   {
     "id": "prepare-StackItem",
