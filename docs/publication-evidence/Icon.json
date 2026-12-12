@@ -1,0 +1,28 @@
+{
+  "component": "Icon",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/263",
+  "merge_commit": "dba5a3fffada4acf081b9f7ab495ef2289dc39e4",
+  "publication_head": "7bef0e760188501147dd43dd83a23cd07c0dcef0",
+  "component_commit_on_current_main": "fb5def37c2b37d1fd50e5226c53660351a310fa7",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "2ef00fc87602aa44b702324955678a76f42069fdc09927b462c1dca9af24415d",
+  "focused_checks": {
+    "rust": ["icon", "icon_closure"],
+    "browser": ["icon", "icon_closure"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Thirteen Rust tests and both isolated Chrome suites passed on current main, including controlled-paint glyph comparisons and live SVG-ref checks."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48978987282",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48978991657",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Theme-scoped registry and application-extensible variant APIs require approval at their existing upstream owners.",
+    "Missing icon palette tokens and controlled-paint fixture limits prevent a full theme-paint parity claim.",
+    "Full-row upstream comparison, manual hardware and actual spoken-output checks remain open.",
+    "The component parent review remains held; no migration closure is claimed."
+  ]
+}
