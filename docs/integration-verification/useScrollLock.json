@@ -1,6 +1,6 @@
 {
   "component": "useScrollLock",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "c7a93f3000238ec4133fbcb9b3ff35d7b11d0916",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["use_scroll_lock"],
@@ -14,6 +14,8 @@
     "Physical iOS Safari evidence remains open for recorded OS/browser versions, expanded/collapsed toolbar, scroll-offset/no-jump and bounce behavior, actual page pans, overlay boundaries, native range dragging, pinch zoom and already-zoomed panning. Android pull-to-refresh suppression also remains open. Synthetic Chromium TouchEvents cannot close native-device or accessibility gates. Native classic-scrollbar evidence with REQUIRE_CLASSIC_SCROLLBAR=1 remains required; an overlay-scrollbar focused run does not establish that guarantee. Applicable manual/visual review and coordinator parent approval are not closed by an automated suite.",
     "Preparation recorded diff whitespace, JavaScript syntax and evidence JSON parsing checks only; Rust, browser and native-classic-scrollbar execution were explicitly not run. This independent review ran no Cargo, dx, Chrome, builds or runtime gate and invents no runtime evidence. Scope permits requesting both unchanged configured use_scroll_lock suites on the pinned base only; full CI on the exact publication head and serial publication remain coordinator-owned, not component completion."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Configured runtime gate failed: node tests/use_scroll_lock.browser.mjs exited with status 1. AssertionError [ERR_ASSERTION] at tests/use_scroll_lock.browser.mjs:222:10: do not intercept touch with a fine primary pointer; actual true !== expected false. The gate also reported: Native overlay scrollbars: classic gutter geometry requires a classic-scrollbar run. No component repair or runtime rerun performed."
+  ],
+  "receipt": "da57a4271a57a333e8704674d4f1623c51631f3e5c54f82a61446290116ca7fa"
 }
