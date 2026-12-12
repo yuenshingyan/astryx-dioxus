@@ -1,0 +1,65 @@
+{
+  "component": "TableFooter",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TableFooter",
+  "commit": "423decd0bed2d35203abc25bdf4d60c169dab608",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TableFooter-closure-01.json",
+    "docs/table-footer-port.md",
+    "src/table/table_footer.rs",
+    "tests/table_footer.rs"
+  ],
+  "rust": ["table_footer"],
+  "browser": ["table_footer"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the four-file component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/table_footer.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax-only check of the unchanged browser suite on the component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/TableFooter-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Parsed the extracted saved evidence with json.load in a Python heredoc; historical evidence was not rerun."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table_footer"],
+      "status": "not-run",
+      "detail": "Coordinator must run the focused Rust suite on the retained component commit; Cargo/build execution prohibited during preparation."
+    },
+    {
+      "command": ["node", "tests/table_footer.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run the focused browser suite against a built showcase; Chrome, builds, and services prohibited during preparation."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TableFooter.json"],
+      "status": "passed",
+      "detail": "Validated report schema, retained branch/tip, exact files, base ancestry, suite presence, shared-path explanations, and whitespace; not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 8b8dd46fa34829e9f989fe5e31080ad737cedb78. Created prep/component-TableFooter with git switch -c exactly at the pinned base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read TableFooter assignments from .pi/agent-queues/agent-10.json using git show at the immutable source. TableFooter-closure-01 has saved applied result 157eadfcf49d195405604fbed64f6d20c9cd8abb; this is not component completion. TableFooter-parent-review remains held for coordinator review of all requirements and prose/manual gates. No failed TableFooter assignment was recorded in that source plan.",
+    "Compared final saved changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The four extracted paths have the same outstanding TableFooter diff in both comparisons; these changes are not already on the pinned base.",
+    "Reviewed table imports/exports, component/data rendering, CSS, showcase mounts, browser suite, and fixture paths. The base already exports TableFooter/props and supplies the children-mode Project hours footer and data-mode infinite-scroll-recovery mounts used by the unchanged browser suite. No TableFooter fixture tree is present at the saved tip. Existing data mode ignores footer children and existing section components support the tests; no missing API prerequisite was found by static review.",
+    "Excluded overlapping saved changes for Table generated columns, filtering, pagination, selection/tree, TableBody styling, and other components' tests/docs/showcase changes. Their scope candidates do not establish TableFooter ownership. No CSS, generated stylesheet, export, fixture, or showcase hunk is needed for this extraction.",
+    "Preparation is NOT runtime verification or migration completion. Live hydration, published raster/visual comparison, manual screen-reader spoken-output verification, and coordinator parent-review approval remain open. Preserved saved evidence describes historical assertions, not newly executed runtime results.",
+    "Full Rust, browser, formatting, lint, CSS bundle, WebAssembly/example, and CI checks are not run here; the coordinator must run required checks with bounded build resources before publication."
+  ],
+  "shared_changes": {
+    "docs/table-footer-port.md": "Only TableFooter port notes changed: describe saved class/style composition and data-mode contract, replace the prior styling blocker, and retain coordinator checks plus hydration/visual/spoken-output caveats. No other component's port notes restored.",
+    "src/table/table_footer.rs": "Only the TableFooter-owned file restored: adds AttributeValue import, composes explicit/forwarded classes and style declarations onto one native tfoot, and adds private append helpers. Public props unchanged; no shared Table/plugin implementation imported.",
+    "tests/table_footer.rs": "Only TableFooter-owned SSR suite restored: adds the one-class/one-style composition assertion and strengthens the existing data-mode test with footer children. Existing native semantics and exact header/body assertions retained unchanged."
+  }
+}
