@@ -1,0 +1,40 @@
+{
+  "component": "useAppShellMobile",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useAppShellMobile",
+  "commit": "d972ce192d302fb95ed2b68334afd4d1c3e850b1",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useAppShellMobile-closure-05.json",
+    "docs/use-app-shell-mobile-port.md",
+    "tests/app_shell.browser.mjs",
+    "tests/use_app_shell_mobile_closure.rs"
+  ],
+  "rust": ["use_app_shell_mobile_closure", "app_shell", "use_media_query"],
+  "browser": ["app_shell", "use_media_query"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Component extraction checked before commit; no whitespace errors."},
+    {"command": ["node", "--check", "tests/app_shell.browser.mjs"], "status": "passed", "detail": "Syntax only on extracted browser suite; no browser launched."},
+    {"command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useAppShellMobile-closure-05.json'))"], "status": "passed", "detail": "Saved evidence JSON parsed on component branch."},
+    {"command": ["cargo", "test", "--locked", "--test", "use_app_shell_mobile_closure", "--test", "app_shell", "--test", "use_media_query"], "status": "not-run", "detail": "Runtime/build verification deferred to coordinator with bounded build resources."},
+    {"command": ["node", "tests/app_shell.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; shared suite assertions retained except saved hook-owned repair."},
+    {"command": ["node", "tests/use_media_query.browser.mjs"], "status": "not-run", "detail": "Existing independent-query browser suite deferred to coordinator; no saved useMediaQuery changes extracted."}
+  ],
+  "notes": [
+    "QUEUE_TIP was c3c20c6900a544778f808d30b79bc4326aa6f297. Created component branch from exactly the pinned preparation base in this assigned worktree and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser execution and publication remain coordinator-owned; historical passing results in saved evidence are not new verification.",
+    "Read useAppShellMobile assignments from .pi/agent-queues/agent-09.json using git show at the immutable saved-wave tip. closure-01 (:01–04) remains held for recovery of its failed exit-143 assignment; no failed patch was recovered or implementation redone. closure-05 was saved applied after a previous worker exit 143, not completed migration. Parent review remains held for coordinator review.",
+    "The :06 approval/clarification gate remains: pinned AppShellMobileHookUsage.doc.mjs associates template metadata with useAppShellMobile despite the literal absence requirement. Coordinator must approve the scoped interpretation or correct the requirement before closure. Open/close/hasAutoToggle API parity remains outside this extraction; no APIs changed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and reviewed saved commits d30eff5d49afbbde24cea5d47a1d60db82f1f6cc and c95bf040d5d649b4a87690a3a4bfaea837c6f1ef. The three hook-owned files and browser repair are absent on pinned base, so this is not no-change.",
+    "Inspected imports/exports and base context: required AppShellMobileProvider/State, MobileNavToggle, use_app_shell_mobile and use_media_query are exported already. src/app_shell and mobile-nav CSS have no saved delta versus pinned base. Existing custom-trigger fixture and AppShellExamples mount are already present; no new fixture, CSS, export or showcase mount is needed.",
+    "Excluded all saved AppShell port-note additions, supplemental showcase fixtures/imports and custom-trigger browser assertions owned by AppShell, plus unrelated showcase.rs changes. Did not copy shared files wholesale or extract generated CSS, plans, checklist or ledger.",
+    "No manual device, spoken-output, raster/reference comparison or migration-closure approval was performed. Saved notes explicitly make no appearance claim; surrounding AppShell appearance/reference and manual gates remain open. No Cargo, dx, Chrome, service or concurrent build was run."
+  ],
+  "shared_changes": {
+    "tests/app_shell.browser.mjs": "Only the c95bf040 saved desktop custom-trigger repair is extracted: replace the obsolete native-disabled wait with aria-disabled, require absent drawer and disclosure attributes, click the unavailable trigger and assert it stays unavailable. This directly verifies hook fallback behavior against the existing Button contract. Earlier saved AppShell-owned custom-trigger label/context assertions are deliberately excluded; all other base assertions remain unchanged."
+  }
+}
