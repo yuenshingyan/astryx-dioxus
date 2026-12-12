@@ -1,0 +1,76 @@
+{
+  "component": "TableHeader",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TableHeader",
+  "commit": "e96f576842f950ede1aa6bc0439f91b0618a73fb",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TableHeader-closure-03.json",
+    "docs/table-header-port.md",
+    "docs/table-port.md",
+    "examples/showcase/table_header.rs",
+    "src/lib.rs",
+    "src/table/component.rs",
+    "src/table/data.rs",
+    "src/table/mod.rs",
+    "tests/table_header.browser.mjs",
+    "tests/table_header.rs"
+  ],
+  "rust": ["table_header", "table_body", "table", "table_header_cell"],
+  "browser": ["table_header"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extracted component patch passed whitespace validation before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/table_header.browser.mjs"],
+      "status": "passed",
+      "detail": "Extracted browser suite parsed; no browser execution."
+    },
+    {
+      "command": ["python3", "-c", "import json; json.load(open('docs/closure-evidence/TableHeader-closure-03.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence JSON parsed without changing assertions or evidence."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table_header", "--test", "table_body", "--test", "table", "--test", "table_header_cell"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks reserved for coordinator with bounded build resources."
+    },
+    {
+      "command": ["node", "tests/table_header.browser.mjs"],
+      "status": "not-run",
+      "detail": "Hydrated DOM and accessibility assertions require coordinator browser execution; no Chrome or services started."
+    },
+    {
+      "command": ["cargo", "check", "--locked", "--example", "showcase", "--target", "wasm32-unknown-unknown"],
+      "status": "not-run",
+      "detail": "Showcase compilation and remaining full CI checks deferred to coordinator; no Cargo or dx invoked."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: f35c18048874dc24828e05c9779d8002cf84c40d. Created the component branch at the exact pinned main base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied means local integration only. Read TableHeader assignments in .pi/agent-queues/agent-03.json at the immutable source: closure-03 applied at 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec; parent-review remains held for coordinator review of every requirement and manual/prose gate. No failed TableHeader assignment is recorded there; the historical blocked audit is superseded only for column generation, not parent completion.",
+    "Compared original baseline, pinned main base, saved assignment patch and final source diff. Main has the original Table data/primitives API and existing TableHeaderExamples module/import/mount, but not TableColumn or generated headers; this is not no-change. Extracted only the saved closure-03 implementation patch, not queue integration commits.",
+    "Final saved-wave additions for filtering, pagination, tree-selection composition, TableBody background styling, unrelated table tests and Table closure audits are not TableHeader ownership and are excluded. Existing data-mode dependencies are present on base; no prerequisite port or API redesign was performed.",
+    "No TableHeader CSS or fixture changes belong to this assignment: generated headers reuse existing table primitives/styles. Final table.css changes are filtering-owned. Existing browser helper and showcase mounts are already present. Generated CSS, queue plans, checklist and ledger remain coordinator-owned and excluded.",
+    "Column inference remains intentionally absent for positional Element rows as recorded in saved port notes. Pinned raster/appearance comparison, manual assistive technology/device/spoken-output checks and coordinator parent approval remain open; no evidence is fabricated and historical test results are not new verification."
+  ],
+  "shared_changes": {
+    "docs/table-header-port.md": "Only closure-03 hunks: distinguish caller children mode, document saved column generation and explicit-header precedence, and retain runtime/visual/manual caveats.",
+    "docs/table-port.md": "Only closure-03 paragraph for positional columns and the closing parity caveat; exclude all later Table closure audits from the final saved shared file.",
+    "examples/showcase/table_header.rs": "Only TableColumn/data imports and generated Project status table beside existing caller-composed example; exclude later TableBody background props. Existing top-level mount needs no change.",
+    "src/lib.rs": "Only add TableColumn to the existing public table re-export; no unrelated exports.",
+    "src/table/component.rs": "Only import TableColumn, add the saved optional columns prop, and pass it to data section generation; exclude filtering and selection follow-ups.",
+    "src/table/data.rs": "Only saved TableColumn definition/documentation, native-header imports, columns argument, explicit-header fallback and generate_header helper; retain baseline selection/tree ownership and behavior.",
+    "src/table/mod.rs": "Only re-export TableColumn from the data owner; exclude filtering and pagination exports.",
+    "tests/table_header.browser.mjs": "Only saved generated-header fixture wait, native THEAD/TBODY/body assertions and AX checks for both named tables, retaining existing checks unchanged.",
+    "tests/table_header.rs": "Only saved imports/helpers and generation, empty owned/shared data, explicit-header/children precedence, and blank/duplicate-key assertions; no assertion weakening."
+  }
+}

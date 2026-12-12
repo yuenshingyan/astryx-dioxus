@@ -71,7 +71,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8b31231f527838b052e7b5f2ac6e69c3f92fd807"
+    }
   },
   {
     "id": "prepare-GridSpan",
