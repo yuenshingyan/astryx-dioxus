@@ -13,7 +13,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const isCollapsed = (selector) => `${selector}.hasAttribute('data-collapsed')`;
   const width = () => evaluate(`${rail}.getBoundingClientRect().width`);
   const expandedWidth = await width();
-  assert.equal(await evaluate(`${rail}.querySelectorAll('button').length`), 1, 'manual footer suppresses the built-in control');
+  const assertOnlyManualToggle = async () => {
+    assert.deepEqual(await evaluate(`Array.from(${rail}.querySelectorAll('button'), btn => btn.id)`),
+      ['collapse-workspace'], 'has_button: false leaves only the manually placed footer control');
+  };
+  await assertOnlyManualToggle();
   const direction = () => evaluate(`(() => {
     const path = ${button}.querySelector('svg path');
     const matrix = path.getScreenCTM();
@@ -38,8 +42,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ${rail}.querySelector('a[aria-current="page"]').getAttribute('aria-label'),
     ${rail}.querySelector('.astryx-side-nav-item__label') === null,
     ${rail}.querySelector('.astryx-side-nav-heading') === null,
-    ${rail}.querySelectorAll('button').length,
-  ]`), ['Home', true, true, 1]);
+  ]`), ['Home', true, true]);
+  await assertOnlyManualToggle();
   assert.deepEqual(await evaluate(`(() => {
     const button = ${button};
     const mirror = button.querySelector('.astryx-side-nav-collapse-button__mirror');
@@ -56,6 +60,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${button}.click()`);
   await waitFor(`${action(button)} === 'Collapse sidebar' && !${isCollapsed(rail)}`);
   assert.equal(await width(), expandedWidth, 'expansion restores rail width');
+  await assertOnlyManualToggle();
   assert.equal(await direction(), 'right', 'RTL collapse points right');
 
   const external = `document.getElementById('collapse-external')`;
@@ -63,6 +68,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const externalRail = `document.getElementById('collapse-external-rail')`;
   const builtIn = `${externalRail}.querySelector('button')`;
   await waitFor(`${legacy} != null && ${action(external)} === 'Collapse sidebar'`);
+  assert.ok(await evaluate(`${external}.closest('nav') === null && ${legacy}.closest('nav') === null`),
+    'controlled and legacy buttons are outside the SideNav context');
   assert.equal(await evaluate(action(builtIn)), 'Toggle project navigation');
   await evaluate(`${external}.click()`);
   await waitFor(`${isCollapsed(externalRail)} && ${action(external)} === 'Expand sidebar'`);

@@ -1,0 +1,8 @@
+{
+  "assignment": "SideNavCollapseButton-closure-03",
+  "requirements": {
+    "SideNavCollapseButton:03": "The port notes resolve the conflicting upstream API doc in favor of the pinned implementation and spec FR3, FR5, and ORD2: label changes only the accessible name, and children replaces only the chevron. The SSR test label_and_children_override_name_and_icon_independently checks all four prop combinations for ghost and icon-only attributes, the expected default or explicit aria-label, no visible label markup or action text, and the presence of either the default chevron or the replacement glyph, never both."
+  },
+  "rust": ["side_nav_collapse_button"],
+  "browser": []
+}
