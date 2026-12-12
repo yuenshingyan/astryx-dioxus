@@ -67,6 +67,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const initials = await ax('avatar-fallback-initials');
   assert.equal(initials.role.value, 'image');
   assert.equal(initials.name.value, 'Test User');
+  await waitFor(`(() => {
+    const heading = [...document.querySelectorAll('#avatar-examples h3')]
+      .find(node => node.textContent === 'Fallback Chain');
+    return heading?.nextElementSibling.querySelector('img')?.naturalWidth > 0;
+  })()`);
+  const chain = await evaluate(`(() => {
+    const heading = [...document.querySelectorAll('#avatar-examples h3')]
+      .find(node => node.textContent === 'Fallback Chain');
+    return [...heading.nextElementSibling.children].map(row => {
+      const avatar = row.querySelector('.astryx-avatar--public');
+      const image = avatar.querySelector('img');
+      return [row.querySelector('.astryx-text').textContent, avatar.dataset.size,
+        avatar.getAttribute('aria-label'), image ? image.naturalWidth > 0 && image.alt === '' : false,
+        !!avatar.querySelector('.astryx-avatar-fallback'), !!avatar.querySelector('svg')];
+    });
+  })()`);
+  assert.deepEqual(chain, [
+    ['Valid src', 'lg', 'Daniela Gimenez', true, false, false],
+    ['Invalid src, valid fallbackSrc', 'lg', 'Invalid User', true, false, false],
+    ['Both invalid, has name', 'lg', 'Test User', false, true, false],
+    ['All invalid, no name', 'lg', null, false, true, true],
+  ]);
+  assert.equal(await evaluate(`document.querySelector('#avatar-fallback-image img').getAttribute('src').includes('missing-avatar')`), false);
+  const {nodes: initialNodes} = await send('Accessibility.getFullAXTree');
+  const initialTree = new Map(initialNodes.map(node => [node.nodeId, node]));
+  const rootImage = initialNodes.find(node => !node.ignored && node.role?.value === 'image' && node.name?.value === 'Test User');
+  assert.ok(rootImage);
+  const descendants = new Set(rootImage.childIds ?? []);
+  for (const id of descendants) {
+    const node = initialTree.get(id);
+    assert.ok(node?.ignored, 'initials must not expose separately announced letters');
+    for (const child of node.childIds ?? []) descendants.add(child);
+  }
 
   const name = byId('avatar-tooltip-name');
   const custom = byId('avatar-tooltip');
