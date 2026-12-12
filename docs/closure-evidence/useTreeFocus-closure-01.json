@@ -1,0 +1,15 @@
+{
+  "assignment": "useTreeFocus-closure-01",
+  "requirements": {
+    "useTreeFocus:01": "Existing use_tree_focus Rust default assertion checks [role=\"treeitem\"] and absent disabled/level overrides. use_tree_focus.browser asserts hidden/disabled skips; added live DOM reorder traversal with aria-disabled=false enabled, unchanged caller tabindex values, and missing-level root to explicit aria-level=2/3 child/parent navigation. Browser assertions await coordinator execution.",
+    "useTreeFocus:02": "Existing use_tree_focus asserts has_roving_tab_index=false. use_tree_focus.browser compares exact tabindex arrays preserving an initial enabled 0 seed, repairing disabled/removed/hidden stops and leaving no 0 when none is enabled; CDP mouse click asserts active first item, sole 0 stop, and no active-change notification. Added reordered default-off fixture verifies multiple caller-owned 0 stops remain unchanged. Browser execution deferred.",
+    "useTreeFocus:03": "Existing use_tree_focus asserts typeahead=true. Extended use_tree_focus.browser checks both label/input directions for stroked letters and Turkish i with English/Turkish locale overrides, and compares E/c/o focus results to short/short/long (Éclair/Éclair/École). Disabled typeahead asserts an unconsumed e and unchanged Start focus in each locale. Direct Node production-matcher execution passed 22 folded pairs and three refinement assertions; browser locale/focus assertions are not yet run.",
+    "useTreeFocus:04": "Existing use_tree_focus.browser checkKey assertions cover clamped Up/Down/Home/End over visible enabled items; Right expands then reaches enabled child, Left returns to parent then collapses, with explicit hidden-state comparisons. Added three-level first-child/nearest-parent assertions and level-1 leaf horizontal no-op assertions. Browser execution deferred to coordinator."
+  },
+  "rust": [
+    "use_tree_focus"
+  ],
+  "browser": [
+    "use_tree_focus"
+  ]
+}
