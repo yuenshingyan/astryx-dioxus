@@ -335,7 +335,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2f7cc62b65979c20000bafbf61b1c8d5598908fd"
+    }
   },
   {
     "id": "prepare-FieldLabel",
