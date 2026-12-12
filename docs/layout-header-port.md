@@ -26,6 +26,27 @@ Both patterns use real `Layout` fill and `LayoutContent` scroll slots in 400px-w
 - **Blocked implementation:** None identified within these items.
 - **Not run in this pass:** Rust/wasm checks, CSS bundle verification, and browser execution are coordinator-owned. Matched visuals for both exact-pin templates (including narrow frames, theme/mode, font, and direction), another browser engine, and manual landmark, keyboard, and screen-reader checks remain open.
 
+## LayoutHeader-closure-02 verification
+
+The recovery notes and requested saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` were reviewed. That tip changes Stack Toast verification only; its tree already contains the Header work from `a2781b21`. The current Header implementation and showcase retain that work. No production changes were needed for :02–:04.
+
+For :04, [`showcase-reference.html`](../tests/fixtures/layout-header-closure/showcase-reference.html) independently replays the settled `LayoutHeaderShowcase` tree from the pin above. It inlines just the relevant Center, Layout/region, Stack, Heading, Button, and Card declarations from the pinned `packages/core/src` implementations and `theme/tokens.stylex.ts`. The colors, type settings, radii, and Card inset come from `packages/themes/neutral/src/{neutralTheme.ts,neutralPaletteRefs.generated.ts}`. The replay does not import the port stylesheet or copy its markup. Both captures use the same bundled Figtree and a 16px root. The 16:9 frame comes from the pinned template descriptor; catalog chrome is excluded.
+
+With the coordinator's browser and showcase already running, run:
+
+```sh
+CDP_URL=http://127.0.0.1:9222 SHOWCASE_URL=http://127.0.0.1:8124 \
+  node tests/layout_header_closure.browser.mjs
+```
+
+The suite captures the source replay and the full rendered Rust recipe in matching 400×225 and 320×180 frames at DPR 1, in Neutral light/dark and LTR/RTL. It rejects a flat reference and requires exact decoded RGBA equality, reporting the first changed pixel on failure. This is a pinned-source replay, not a capture of the published catalog or a built upstream React/StyleX bundle. Keyboard actions and scroll pinning remain covered by `layout_header.browser.mjs`; the replay only compares resting appearance. Cargo and browser execution were deferred to the coordinator. No manual device or spoken-output checks are claimed.
+
+## LayoutHeader-closure-05 verification
+
+The saved tree and recovery notes confirm that `LayoutHeaderWithActions` already renders the divided Dashboard header with a single direct primary New Item button, above a muted Card in `LayoutContent`. No production changes were needed. `layout_header.browser.mjs` checks the named recipe, exact action count and variant, direct title/action adjacency, accessible names, and that overflow scrolls the content below the stationary header. It also checks the keyboard-activated toast message, F6 dismissal navigation, and focus return.
+
+`layout_header_closure.browser.mjs` now also captures the With Actions frame. Its independent shadow-DOM replay uses the shared pinned declarations from `showcase-reference.html`, but its own header-and-content slot tree from `LayoutHeaderWithActions.tsx` and the 16:9 aspect ratio from `LayoutHeaderWithActions.doc.mjs` (blobs above). The same command compares the replay and the mounted Dioxus recipe at 400×225 and 320×180 in Neutral light/dark and LTR/RTL, with bundled Figtree at DPR 1. The test rejects a flat reference and requires zero differing decoded RGBA pixels in each pair. This verifies resting appearance against a pinned-source replay, not the published catalog or toast appearance. Browser execution is deferred to the coordinator.
+
 ## Earlier integrator verification (before this pass)
 
 The previous Chrome checkpoint verified the earlier mock arrangements and one action, plus computed inset, cap, bleed, and logical-border values. It did not verify current slot composition, AX, or raster parity. Focused Rust coverage exercises default markup, native label and reflected-divider precedence, actual Layout divider defaults and layer isolation, padding inputs, height serialization, and virtual DOM listener targets. All seven focused Rust tests passed and the native showcase test target compiled through `cargo-slot test --locked --test layout_header --example showcase`. Formatting, the CSS bundle check, and the browser script's syntax check passed. These checks do not prove live mounting, paint, or speech.
