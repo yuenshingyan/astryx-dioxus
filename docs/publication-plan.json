@@ -1,0 +1,3646 @@
+{
+  "version": 1,
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "publication_checkpoint": "d1c1b9526b21bac693f55fef47bbe2616a709789",
+  "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
+  "candidates": [
+    {
+      "component": "AppShell",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AppShell.json",
+      "prepared_commit": "21e238c124eb49c418fa5531b21e11a5ef00a3b0",
+      "receipt_id": "d3cc31fc164a6709dd8411fc356de5a440807850edc81898c4ff07c73f7e8869",
+      "checked_local_ref": "verified/AppShell-d3cc31fc164a",
+      "checked_commit": "3a4dbd65a6d6b6b3399997c1f854b7a20fbc0386",
+      "checked_tree": "b10136cb3083bf2c7e2306bea36555be9a3ecd51",
+      "rust": [
+        "app_shell",
+        "app_shell_closure"
+      ],
+      "browser": [
+        "app_shell",
+        "app_shell_closure"
+      ]
+    },
+    {
+      "component": "Avatar",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Avatar.json",
+      "prepared_commit": "c58eedff54e1860edbcca519a3316c28adf116c4",
+      "receipt_id": "2f011acd306327c9b37b5728c9b4126c4e193018f0599822fcaf713b5b4fe978",
+      "checked_local_ref": "verified/Avatar-2f011acd3063",
+      "checked_commit": "5c8ffd2f691a9bba0ee6fb858885d5d837f856d8",
+      "checked_tree": "be4a934c8935749129ab3b763eb29c011610fcaa",
+      "rust": [
+        "avatar",
+        "avatar_closure",
+        "avatar_group"
+      ],
+      "browser": [
+        "avatar",
+        "avatar_closure",
+        "avatar_group"
+      ]
+    },
+    {
+      "component": "AvatarGroup",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AvatarGroup.json",
+      "prepared_commit": "8ad5ef2e893ccadff9121077354ea2ba9039b2dd",
+      "receipt_id": "a15fecb40f6703ce4b935609ee55069bad18bba922643ac5b97c98a1efbe0bfc",
+      "checked_local_ref": "verified/AvatarGroup-a15fecb40f67",
+      "checked_commit": "dfd2f4b8064b46386b62af5c6536867d7014c58f",
+      "checked_tree": "f079666602536dc2ba9409e9452f6b72effd3c9a",
+      "rust": [
+        "avatar_group"
+      ],
+      "browser": [
+        "avatar_group"
+      ]
+    },
+    {
+      "component": "AvatarGroupOverflow",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AvatarGroupOverflow.json",
+      "prepared_commit": "a336a63017e962ca5f35380402ac88ce28034a08",
+      "receipt_id": "f1b4af482987e03bbd260888fb98a56a3ee34c751819273feb02ca391e87c264",
+      "checked_local_ref": "verified/AvatarGroupOverflow-f1b4af482987",
+      "checked_commit": "edff9c674f9fc83c28537adcc00d481a437033f5",
+      "checked_tree": "2a30650c62a9288643352ad5957c4fffc6c40145",
+      "rust": [
+        "avatar_group_overflow",
+        "avatar_group_overflow_closure"
+      ],
+      "browser": [
+        "avatar_group_overflow",
+        "avatar_group"
+      ]
+    },
+    {
+      "component": "Banner",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Banner.json",
+      "prepared_commit": "8dfcf46707cc30341e15db3c873a958ac570a855",
+      "receipt_id": "4af7587c6753ccc61774b066ef6b3c5173bd47e8b08ae6af2b47d8166247b407",
+      "checked_local_ref": "verified/Banner-4af7587c6753",
+      "checked_commit": "60c90705612fc79df9cf95e35a8f048765033b96",
+      "checked_tree": "c3ffb289529a98a70840e1da8efc0a2b39d07b78",
+      "rust": [
+        "banner",
+        "banner_closure"
+      ],
+      "browser": [
+        "banner",
+        "banner_closure"
+      ]
+    },
+    {
+      "component": "BaseTypeahead",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BaseTypeahead.json",
+      "prepared_commit": "150a16156c78328ce2c053572acd4cde43c902e0",
+      "receipt_id": "84f971251df4214176689200d1f35b2f5a585948ec3dc8c6f365b0b702a93966",
+      "checked_local_ref": "verified/BaseTypeahead-84f971251df4",
+      "checked_commit": "8bdb585e6d8ef060a443e17e648cec2f92760a3a",
+      "checked_tree": "eb333f435adca2cd95bf1f05b497e0f23316be5d",
+      "rust": [
+        "base_typeahead_closure",
+        "typeahead"
+      ],
+      "browser": [
+        "base_typeahead",
+        "base_typeahead_closure"
+      ]
+    },
+    {
+      "component": "BreadcrumbItem",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BreadcrumbItem.json",
+      "prepared_commit": "694f946d76f1936e01f1a1aa8b2043591ddebb50",
+      "receipt_id": "80162f7ae543d29b6d76541d1d9404969c98b140c55cc17814a2f4ea20d0b033",
+      "checked_local_ref": "verified/BreadcrumbItem-80162f7ae543",
+      "checked_commit": "1981c6ab3c9bc698a2cd527d3e990f27d60972af",
+      "checked_tree": "f3aec6dc41c64b6e62d595bc0e3a335dfaf3c42b",
+      "rust": [
+        "breadcrumb_item",
+        "breadcrumb_item_closure",
+        "breadcrumbs"
+      ],
+      "browser": [
+        "breadcrumb_item",
+        "breadcrumbs"
+      ]
+    },
+    {
+      "component": "Breadcrumbs",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Breadcrumbs.json",
+      "prepared_commit": "2b21a624ac71a8a37f0395e6b6c506278a1aeb5f",
+      "receipt_id": "bc724921cfc89599e5c389e9405424d5fda6acc35cb9c977ece661f6a679d5dd",
+      "checked_local_ref": "verified/Breadcrumbs-bc724921cfc8",
+      "checked_commit": "9beec737e6bfb12f3ed7296ade17ced1ea008623",
+      "checked_tree": "ba0347f20231723890137a60d22b42c9a5f451a1",
+      "rust": [
+        "breadcrumbs",
+        "breadcrumbs_closure"
+      ],
+      "browser": [
+        "breadcrumbs"
+      ]
+    },
+    {
+      "component": "Calendar",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Calendar.json",
+      "prepared_commit": "c875e3c2c65f22259c71338cdfc8f39af4270b88",
+      "receipt_id": "2d9e79cf6092fff761031458fc22e0307484619e021af1b7fb94c2b3cf7f6328",
+      "checked_local_ref": "verified/Calendar-2d9e79cf6092",
+      "checked_commit": "c2dbecc52b3c147c1ac3de31aa1bc0d64d88da68",
+      "checked_tree": "3ad377c696e42d14d3e3dc425211c48fe109d43d",
+      "rust": [
+        "calendar",
+        "calendar_closure",
+        "use_calendar_navigation"
+      ],
+      "browser": [
+        "calendar",
+        "calendar_closure",
+        "use_calendar_days"
+      ]
+    },
+    {
+      "component": "Carousel",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Carousel.json",
+      "prepared_commit": "338ba8cb28e61a05913ecd5542ceea7e56f86b61",
+      "receipt_id": "d90cd33eb4e043845cba1a8d6375a687afc765b7b44d09b11b14b66d847706da",
+      "checked_local_ref": "verified/Carousel-d90cd33eb4e0",
+      "checked_commit": "b82166a719bd664e7353e19ee9901ffcfa7db5b0",
+      "checked_tree": "c1a2e39f8fde5f82152f7684798f3e219294de44",
+      "rust": [
+        "carousel",
+        "carousel_closure"
+      ],
+      "browser": [
+        "carousel",
+        "carousel_closure"
+      ]
+    },
+    {
+      "component": "Center",
+      "agent": "agent-03",
+      "status": "published",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Center.json",
+      "prepared_commit": "cfcab075e7eed6b70fd189fb42b450e8839c3e33",
+      "receipt_id": "f4741d998c5ef47cc8f1d33bf88a84c92aed6ae1e5a2dea0e6c647a5acce2b51",
+      "checked_local_ref": "verified/Center-f4741d998c5e",
+      "checked_commit": "dc414a4657418550ed21bbf15a14fea75479aeb2",
+      "checked_tree": "180eaf8c83c3a9a2d5e69e6fa44d1425a383d4ec",
+      "rust": [
+        "center"
+      ],
+      "browser": [
+        "center"
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/257",
+      "merge_commit": "439bf13186c2c135b835ef5928d168d77741d766",
+      "publication_head": "dc414a4657418550ed21bbf15a14fea75479aeb2"
+    },
+    {
+      "component": "ChatComposer",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposer.json",
+      "prepared_commit": "579a407848f88815df090fe6d1d049c564052b48",
+      "receipt_id": "2986a6ff883eb043ffe6e20a2f631734ee70155329f78e84137cb56188790e95",
+      "checked_local_ref": "verified/ChatComposer-2986a6ff883e",
+      "checked_commit": "e461983e6c5627785315702e9440661e1e232a8c",
+      "checked_tree": "6c261e9779530f152e05e4975f0d7cdc34f74200",
+      "rust": [
+        "chat_composer_closure",
+        "chat_send_button"
+      ],
+      "browser": [
+        "chat_composer_closure",
+        "chat_composer",
+        "chat_composer_drawer"
+      ]
+    },
+    {
+      "component": "ChatComposerDrawer",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposerDrawer.json",
+      "prepared_commit": "60115aeaad6ec02bd54febaaf445d51e8e8468de",
+      "receipt_id": "ee574e2e81a22d74cf83293427a505215a8a342705a1abe8c056ec40a5a83cbf",
+      "checked_local_ref": "verified/ChatComposerDrawer-ee574e2e81a2",
+      "checked_commit": "7ec797e734818b750f489a89bc5796dd86caf52f",
+      "checked_tree": "503cd50e2288c50c4ec5e63b28085f309e62bca2",
+      "rust": [
+        "chat_composer_drawer"
+      ],
+      "browser": [
+        "chat_composer_drawer"
+      ]
+    },
+    {
+      "component": "ChatDictationButton",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatDictationButton.json",
+      "prepared_commit": "0aabcb1d1c9d711bd24e2b43fc2b01c0817a11a7",
+      "receipt_id": "6970ba63035e896521510e4d8be6dd1743d8eba6b7e5ad5640e3c4a18aac45da",
+      "checked_local_ref": "verified/ChatDictationButton-6970ba63035e",
+      "checked_commit": "c138aa7b167b8101a8e91c9299aaf32ff5f84211",
+      "checked_tree": "d481f0fc03080862e5f7a3115215e19619fdbc66",
+      "rust": [
+        "chat_dictation_button",
+        "chat_dictation_button_closure"
+      ],
+      "browser": [
+        "chat_dictation_button"
+      ]
+    },
+    {
+      "component": "ChatLayout",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatLayout.json",
+      "prepared_commit": "51783d963b666eec7328616904c07f27f6fb1422",
+      "receipt_id": "4926cb39aa406cbf394daf6947b2fa0b4ad8dc311a2f93fcd184be480bcf70ab",
+      "checked_local_ref": "verified/ChatLayout-4926cb39aa40",
+      "checked_commit": "1e45c5e6589b05460d10b83c45c2f77e5558effb",
+      "checked_tree": "196b913d52965827e27758908c0341439af1f543",
+      "rust": [
+        "chat_layout",
+        "chat_layout_closure"
+      ],
+      "browser": [
+        "chat_layout",
+        "chat_layout_closure"
+      ]
+    },
+    {
+      "component": "ChatLayoutScrollButton",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatLayoutScrollButton.json",
+      "prepared_commit": "a075f6d73d56961313dd8dc4f4fb007f3d4c5d76",
+      "receipt_id": "378b0e276f76d851a0f9706f6aee743cc6ca309665441c43d2fe729a45083392",
+      "checked_local_ref": "verified/ChatLayoutScrollButton-378b0e276f76",
+      "checked_commit": "288726d0362fd7ec8e023167aa6e19e980e436e4",
+      "checked_tree": "e94d0efa7f426471781546c5045e462c0f1ee1c6",
+      "rust": [
+        "chat_layout_scroll_button",
+        "chat_layout"
+      ],
+      "browser": [
+        "chat_layout_scroll_button",
+        "chat_layout"
+      ]
+    },
+    {
+      "component": "ChatMessage",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatMessage.json",
+      "prepared_commit": "3754676640070cb3596d3869b2f626f27dccf435",
+      "receipt_id": "94e8171420eed38974c72e44deeb8e86add4db964e141b852db46481e7eb7369",
+      "checked_local_ref": "verified/ChatMessage-94e8171420ee",
+      "checked_commit": "f170089743bfdb3e7d985ee9496069e6b9277fa3",
+      "checked_tree": "e9974ea4e62dd6e74b5fd0283be3faa42d2a561d",
+      "rust": [
+        "chat_message",
+        "chat_message_closure"
+      ],
+      "browser": [
+        "chat_message"
+      ]
+    },
+    {
+      "component": "ChatMessageBubble",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatMessageBubble.json",
+      "prepared_commit": "6c53da735c059a3ba24f74d3e567cb80e2e3a30f",
+      "receipt_id": "d6e3e63d4f3b84bd7f9e496fb3a15ccafe8a85c7e3b55a2f8e93dc118a2447db",
+      "checked_local_ref": "verified/ChatMessageBubble-d6e3e63d4f3b",
+      "checked_commit": "07dcff15e12d00d2d603eeae3d7a772d0d02f542",
+      "checked_tree": "003b68a604a3c504c0c1f7a4da793be5cad73645",
+      "rust": [
+        "chat_message_bubble",
+        "chat_message_bubble_closure"
+      ],
+      "browser": [
+        "chat_message_bubble"
+      ]
+    },
+    {
+      "component": "ChatMessageMetadata",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatMessageMetadata.json",
+      "prepared_commit": "ef9b6de091e7e5f72527ad5e689674ec0a63feef",
+      "receipt_id": "59f9350b46cc6b0bb99cb864d647c75da7d9abc3cc44f776b3daed45911580c1",
+      "checked_local_ref": "verified/ChatMessageMetadata-59f9350b46cc",
+      "checked_commit": "42057f61999b5c776323bd64e7aeb47ae325d279",
+      "checked_tree": "10460262a98142f69568bdf189efd1b29ab029e1",
+      "rust": [
+        "chat_message_metadata"
+      ],
+      "browser": [
+        "chat_message_metadata"
+      ]
+    },
+    {
+      "component": "ChatSendButton",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatSendButton.json",
+      "prepared_commit": "121fef8e61ff338b082ae508d7b1c392ea2615f3",
+      "receipt_id": "655773ed4afd0f7a9537d0ff0aec650fcc02b32a563c4b606de89fe9dc2812f1",
+      "checked_local_ref": "verified/ChatSendButton-655773ed4afd",
+      "checked_commit": "22b9e8201d226bb200e83cec14df04a7651e127d",
+      "checked_tree": "f9de5ef2b2e9c88c0fd7e652f5de941c9abaa825",
+      "rust": [
+        "chat_send_button",
+        "chat_send_button_closure"
+      ],
+      "browser": [
+        "chat_send_button"
+      ]
+    },
+    {
+      "component": "ChatTokenizedText",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatTokenizedText.json",
+      "prepared_commit": "c4fe11e692deb774d617f567d7e8d29f5366c79d",
+      "receipt_id": "20313fa9ad788bd49c5db49d1ec37da46df47af38de6d28d7e248488b6f55d72",
+      "checked_local_ref": "verified/ChatTokenizedText-20313fa9ad78",
+      "checked_commit": "4eec7f1c930d43a0153f31071305ae54df495601",
+      "checked_tree": "eba92cca532e8adaf55760a5a039f8555ff67789",
+      "rust": [
+        "chat_tokenized_text"
+      ],
+      "browser": [
+        "chat_tokenized_text"
+      ]
+    },
+    {
+      "component": "ChatToolCalls",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatToolCalls.json",
+      "prepared_commit": "fda286635b2e43c92b13fbd8444f9b1905c66d7a",
+      "receipt_id": "11f4512c0bacc0924c726704f99c6e1cb4a7761ff184fa281ac10dc5fccc1212",
+      "checked_local_ref": "verified/ChatToolCalls-11f4512c0bac",
+      "checked_commit": "3238477853535cccafa1a52c511c65baef7edde2",
+      "checked_tree": "acad975708e37165b155579e1d6be4435683750f",
+      "rust": [
+        "chat_tool_calls",
+        "chat_tool_calls_closure"
+      ],
+      "browser": [
+        "chat_tool_calls"
+      ]
+    },
+    {
+      "component": "CheckboxIndicator",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CheckboxIndicator.json",
+      "prepared_commit": "7a39a7d5d9478f7e9a505436f81e72e95f4b1904",
+      "receipt_id": "fbc667937dc4152357c79d89a804e6650da940a92e1552ffc25ad060fa2148f1",
+      "checked_local_ref": "verified/CheckboxIndicator-fbc667937dc4",
+      "checked_commit": "6757d53429bea709cb6cf1562800bb473520e009",
+      "checked_tree": "a267af6e3ed8700062a8acdb5554d019fba065fe",
+      "rust": [
+        "checkbox_indicator"
+      ],
+      "browser": [
+        "checkbox_indicator",
+        "checkbox_indicator_closure"
+      ]
+    },
+    {
+      "component": "CheckboxInput",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CheckboxInput.json",
+      "prepared_commit": "015107fd736eec9dec82e4a5f546f9bbfd638e8f",
+      "receipt_id": "24387d406f285f027e93b219eebcdae04e4d36159475dd91b71f2372ef5840ed",
+      "checked_local_ref": "verified/CheckboxInput-24387d406f28",
+      "checked_commit": "1ae70c53bc8f4dc5ec47b5f9230339fe2514d261",
+      "checked_tree": "f4030e3ba3db4cb93d7feebfd2d84ce5b90089a4",
+      "rust": [
+        "checkbox_input",
+        "checkbox_input_closure"
+      ],
+      "browser": [
+        "checkbox_input",
+        "checkbox_input_closure"
+      ]
+    },
+    {
+      "component": "CheckboxList",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CheckboxList.json",
+      "prepared_commit": "3e73ec5334e166b739367c065eb14d2c2e92e02e",
+      "receipt_id": "c3bd971de7d3c383b1039df09b12210221285c39dbf0e3e4c35614df5c77ae10",
+      "checked_local_ref": "verified/CheckboxList-c3bd971de7d3",
+      "checked_commit": "13767e662ef0940be70b1a39ba4b734c6ac96720",
+      "checked_tree": "fe96c6d965335b392622a1a1ee4368bb59137b4c",
+      "rust": [
+        "checkbox_list",
+        "checkbox_list_item",
+        "checkbox_list_closure"
+      ],
+      "browser": [
+        "checkbox_list",
+        "checkbox_list_item",
+        "checkbox_list_closure"
+      ]
+    },
+    {
+      "component": "CheckboxListItem",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CheckboxListItem.json",
+      "prepared_commit": "1f291e0ec2b1c5945e0b1bbec5508685e6e0c70f",
+      "receipt_id": "b1f9b5f81aeda57d87f0e00d2c177ea2c4bbdab1319bfc8a15a2060207742da1",
+      "checked_local_ref": "verified/CheckboxListItem-b1f9b5f81aed",
+      "checked_commit": "0e07d557f5a1ef3c9e2471b816193b0b474e1a5f",
+      "checked_tree": "d9719287650de72cf12401a3b9b4e15e5c257b72",
+      "rust": [
+        "checkbox_list_item",
+        "checkbox_list_item_closure"
+      ],
+      "browser": [
+        "checkbox_list_item",
+        "checkbox_list_item_closure"
+      ]
+    },
+    {
+      "component": "Citation",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Citation.json",
+      "prepared_commit": "0fdffbdadc431da54cdb6c3644dbe19643121afd",
+      "receipt_id": "ade6f067a175efea0b4d31e28c8a7a69fee2d6970433398ba157cde117717b50",
+      "checked_local_ref": "verified/Citation-ade6f067a175",
+      "checked_commit": "c69e3cdc57c81a2d7f8c6a7c02865fa00ae7fcab",
+      "checked_tree": "c8fb1265a9995437ceed18c4d302eca554315204",
+      "rust": [
+        "citation",
+        "citation_closure"
+      ],
+      "browser": [
+        "citation"
+      ]
+    },
+    {
+      "component": "Code",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Code.json",
+      "prepared_commit": "9d094aa5b9c38a01d7487ec0c71ad986f28301f6",
+      "receipt_id": "d37eb12e689c04eacc280fa837786eccdf2b58c401259684ef35ee2d131ec20f",
+      "checked_local_ref": "verified/Code-d37eb12e689c",
+      "checked_commit": "48cde2f48e89faf74d46d3385ee2f5473c537be0",
+      "checked_tree": "b78c372c9772b3c3373bba9568f36362c77a94f7",
+      "rust": [
+        "code"
+      ],
+      "browser": [
+        "code"
+      ]
+    },
+    {
+      "component": "CodeBlock",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CodeBlock.json",
+      "prepared_commit": "c3f809e91416e1f08877437ca9c3c5a0504dd1b7",
+      "receipt_id": "5fc39d5f0f57eab923590f51afd6424bc60f4d6aaeac6a2c4f94c2744985490f",
+      "checked_local_ref": "verified/CodeBlock-5fc39d5f0f57",
+      "checked_commit": "d6eca754df1b41aa73724798916a7f87837ec24f",
+      "checked_tree": "b94bc9be8d1acec234c920679a61f8580c3e87a9",
+      "rust": [
+        "code_block",
+        "code_block_closure"
+      ],
+      "browser": [
+        "code_block",
+        "code_block_closure",
+        "syntax_theme"
+      ]
+    },
+    {
+      "component": "Collapsible",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Collapsible.json",
+      "prepared_commit": "7b30325c96058bb443ec7209c429ed441a6fb1e4",
+      "receipt_id": "b89bfbada443903caecfeb7bbf40c24f523050c6a30df8dde3765d923569b365",
+      "checked_local_ref": "verified/Collapsible-b89bfbada443",
+      "checked_commit": "c4744c8e08572ead38cf3efd46f27e0f46415c44",
+      "checked_tree": "6ee2c89e26eaf7591a54e88582b213ba24da6b17",
+      "rust": [
+        "collapsible",
+        "use_collapsible",
+        "collapsible_group"
+      ],
+      "browser": [
+        "collapsible",
+        "collapsible_closure"
+      ]
+    },
+    {
+      "component": "CollapsibleGroup",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CollapsibleGroup.json",
+      "prepared_commit": "6c6fb7bc134a3df77a44e3bcd49f81eb0524b4c9",
+      "receipt_id": "26c0f92c5a2a7284e4d97b505a8c675804687b960f356c95139889cf58336487",
+      "checked_local_ref": "verified/CollapsibleGroup-26c0f92c5a2a",
+      "checked_commit": "35b453f4a4b869350dd07cfad11ea0ceb520d7b4",
+      "checked_tree": "534183bc8cf85058e2ddc26aa16f6996a4b39a1a",
+      "rust": [
+        "collapsible_group",
+        "collapsible"
+      ],
+      "browser": [
+        "collapsible_group",
+        "collapsible"
+      ]
+    },
+    {
+      "component": "CommandPalette",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CommandPalette.json",
+      "prepared_commit": "3b9927c2d008aff475c48d0bead09817494b3666",
+      "receipt_id": "40298952d38996c074b81644ad413a04eb15db7f8913508eca4b66dea33f64bf",
+      "checked_local_ref": "verified/CommandPalette-40298952d389",
+      "checked_commit": "5aadc64cefc5eddf2c69f527efa511e570290c32",
+      "checked_tree": "fc17c4f1af130a5829dd444802bcd58aefb2f7da",
+      "rust": [
+        "command_palette",
+        "command_palette_closure",
+        "command_palette_input",
+        "command_palette_footer"
+      ],
+      "browser": [
+        "command_palette",
+        "command_palette_empty"
+      ]
+    },
+    {
+      "component": "CommandPaletteEmpty",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CommandPaletteEmpty.json",
+      "prepared_commit": "175bf89a60b7f92001c7e37609eba472d88b60ef",
+      "receipt_id": "cdd955efc49b4a0fcfbcc1a409e6897ccdd09416fe97690d6be65764f977d392",
+      "checked_local_ref": "verified/CommandPaletteEmpty-cdd955efc49b",
+      "checked_commit": "cf0b99a8f0f0cb094403db1e6ae1502fb32afa7a",
+      "checked_tree": "7a6e448f75f83cce9e085273716103585b92b434",
+      "rust": [
+        "command_palette_empty"
+      ],
+      "browser": [
+        "command_palette_empty",
+        "command_palette_empty_closure"
+      ]
+    },
+    {
+      "component": "CommandPaletteInput",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CommandPaletteInput.json",
+      "prepared_commit": "e9540bd8dcc570ae27c7f7138bfe3a45b515a64a",
+      "receipt_id": "ce1bdd0bac3da1596dac3054a6518dc7dd66fce7af6e1b5f997bf7a8b9a7eed2",
+      "checked_local_ref": "verified/CommandPaletteInput-ce1bdd0bac3d",
+      "checked_commit": "66aedb118f346723efe2cf60a8c920e49d65b1ff",
+      "checked_tree": "589bc7ce6672c2d1fed0b3df750d242364980eb3",
+      "rust": [
+        "command_palette_input",
+        "command_palette_input_closure"
+      ],
+      "browser": [
+        "command_palette_input",
+        "command_palette"
+      ]
+    },
+    {
+      "component": "CommandPaletteList",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CommandPaletteList.json",
+      "prepared_commit": "2ece9fd417bd3a03ab8a83d72fe0c384efd2a98e",
+      "receipt_id": "55f785bdd0d6925152290938943ee7cbb7a740da0aa941774520f9a961c816f9",
+      "checked_local_ref": "verified/CommandPaletteList-55f785bdd0d6",
+      "checked_commit": "cb8691fdc854581dd14f1198fb0827f4cfcc0e38",
+      "checked_tree": "00b0569460b8b2bdcd511d3d356566623d42134f",
+      "rust": [
+        "command_palette_list",
+        "command_palette"
+      ],
+      "browser": [
+        "command_palette_list",
+        "command_palette",
+        "command_palette_list_closure"
+      ]
+    },
+    {
+      "component": "ComplexSelector",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ComplexSelector.json",
+      "prepared_commit": "19dbabdf4f4cce01f6c6677b48d38c32e3f0637c",
+      "receipt_id": "df0d800a56410e7b2927a536cca09b438c63f1a936e8fc0fabdfff7c176c85d5",
+      "checked_local_ref": "verified/ComplexSelector-df0d800a5641",
+      "checked_commit": "1294de7a7f3fc9272e31ebae1bb120aac0364236",
+      "checked_tree": "b6597a74022a73af447d3cbc0e0c9f5490b355a1",
+      "rust": [
+        "complex_selector",
+        "complex_selector_closure"
+      ],
+      "browser": [
+        "complex_selector"
+      ]
+    },
+    {
+      "component": "ContextMenuItem",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ContextMenuItem.json",
+      "prepared_commit": "6cd0d16e0f106ce5517fff337fc300cc602b0c9a",
+      "receipt_id": "ff006c7c23bb4500c079629a6d8798c8ee273630dd4c0d156ee56edb220fbb1b",
+      "checked_local_ref": "verified/ContextMenuItem-ff006c7c23bb",
+      "checked_commit": "24a3b84b08668c1cd150afa3de64ad5f52efb946",
+      "checked_tree": "f1395cae807d830b81a313adc48bca5c1b889085",
+      "rust": [
+        "context_menu_item"
+      ],
+      "browser": [
+        "context_menu_item"
+      ]
+    },
+    {
+      "component": "DateRangeInput",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DateRangeInput.json",
+      "prepared_commit": "dff6f2823172a9a5db116c0efe239093a6ac24fb",
+      "receipt_id": "8bb80b053f51eaff87aa3d6cdb3a3030310eadf00bae845b9d839af188389ed3",
+      "checked_local_ref": "verified/DateRangeInput-8bb80b053f51",
+      "checked_commit": "b7187ab6ed37c118fc71fe5b97b2152f6ba11e6d",
+      "checked_tree": "81dd779d4cf14c1876816cc82bca736ff0292fbb",
+      "rust": [
+        "date_range_input",
+        "date_range_input_closure"
+      ],
+      "browser": [
+        "date_range_input",
+        "date_range_input_closure"
+      ]
+    },
+    {
+      "component": "DateTimeInput",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DateTimeInput.json",
+      "prepared_commit": "49da20452178997a98b9ed87b7985c5598fee144",
+      "receipt_id": "384c2e9b369a1af1703a281224b20d5947903ad84e7d57a851265c6528bd500e",
+      "checked_local_ref": "verified/DateTimeInput-384c2e9b369a",
+      "checked_commit": "633da35819ba43e0ec75feb1157dfc0ef9aa1aae",
+      "checked_tree": "81bb0554fecbefbc826ee291dd5b993693cfd05a",
+      "rust": [
+        "date_time_input",
+        "date_time_input_closure"
+      ],
+      "browser": [
+        "date_time_input",
+        "date_time_input_closure"
+      ]
+    },
+    {
+      "component": "Dialog",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Dialog.json",
+      "prepared_commit": "94790209a2d6e0dfa530b84c256ce59cc314c921",
+      "receipt_id": "df56728ab4fc2ac085cd978e4fe01e66d2e1392dd7d4d6c1744b98f02d0bfb9f",
+      "checked_local_ref": "verified/Dialog-df56728ab4fc",
+      "checked_commit": "70e1853daa03228361c385c5d9f560d1d026ed18",
+      "checked_tree": "5f46a4255479e49215b92a8cdc0438948c1bb6f5",
+      "rust": [
+        "dialog",
+        "dialog_closure"
+      ],
+      "browser": [
+        "dialog"
+      ]
+    },
+    {
+      "component": "DialogHeader",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DialogHeader.json",
+      "prepared_commit": "03b909b26c11cd18e0a78fc307e775ff9c4a6cc1",
+      "receipt_id": "dca7130d89de1c6741e50ac85745359bd9038ab11c62fb3b798193c8303babfc",
+      "checked_local_ref": "verified/DialogHeader-dca7130d89de",
+      "checked_commit": "3a801e7ba42dcb2649d7ddf138e988feca12a45b",
+      "checked_tree": "74563937cabae92d1f891b87e7a96609e2fbcf0f",
+      "rust": [
+        "dialog_header",
+        "dialog_header_closure"
+      ],
+      "browser": [
+        "dialog_header",
+        "dialog_header_closure"
+      ]
+    },
+    {
+      "component": "Drawer",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Drawer.json",
+      "prepared_commit": "8057a364bfdab88e43c20c110fcf6126a710b39a",
+      "receipt_id": "b3e8d0c121101730ca6a5cf81154a14ef28646e3f3450d6d5d2ed0cada74ed92",
+      "checked_local_ref": "verified/Drawer-b3e8d0c12110",
+      "checked_commit": "eb9619fd933c3eb96bbb9f02b6396c9a498c513c",
+      "checked_tree": "23db434269542dffd72c73a6cab71474dd8d1bf8",
+      "rust": [
+        "drawer",
+        "drawer_closure"
+      ],
+      "browser": [
+        "drawer"
+      ]
+    },
+    {
+      "component": "DrawerHeader",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DrawerHeader.json",
+      "prepared_commit": "7e8e2863eb9a7bcb9eb948f635aa83da94c12772",
+      "receipt_id": "603e07d9f160dee360ad222b0753dc4b177260b69e2e7b3bc1e9261e91cab775",
+      "checked_local_ref": "verified/DrawerHeader-603e07d9f160",
+      "checked_commit": "337b03947f59185d3ef5711090dfcdb34fd637bd",
+      "checked_tree": "8399d47008c86951f232afa2926de9b57d452ecb",
+      "rust": [
+        "drawer_header",
+        "drawer_header_closure"
+      ],
+      "browser": [
+        "drawer_header"
+      ]
+    },
+    {
+      "component": "DropdownMenuCheckboxItem",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuCheckboxItem.json",
+      "prepared_commit": "7c343a6a639647e994bb1dc8ffdceb0f9c489b59",
+      "receipt_id": "5b3f1aa76c0ff6fa06491469dc45784c1bad85f3437af6cc8e0ed2f4d3022a9a",
+      "checked_local_ref": "verified/DropdownMenuCheckboxItem-5b3f1aa76c0f",
+      "checked_commit": "30a55f71f2ee49af69439961ecd4759df06a6c4b",
+      "checked_tree": "557ecfe7bf4c5ce25dec938a4bb004eb31133152",
+      "rust": [
+        "dropdown_menu_checkbox_item"
+      ],
+      "browser": [
+        "dropdown_menu_checkbox_item"
+      ]
+    },
+    {
+      "component": "DropdownMenuDivider",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuDivider.json",
+      "prepared_commit": "3f37c424e2a01cfff1d726b158c2e1479faee81c",
+      "receipt_id": "373a4fe6bb4b5bc5afd8edc18e1e375f1316e573860065a8b23c910d44a4ceba",
+      "checked_local_ref": "verified/DropdownMenuDivider-373a4fe6bb4b",
+      "checked_commit": "8a5f4b94a6cccccc8259c330e2f046db1ed7dffd",
+      "checked_tree": "997649d86029fc33c5e0050b371200f3d49b1fef",
+      "rust": [
+        "dropdown_menu_divider"
+      ],
+      "browser": [
+        "dropdown_menu",
+        "dropdown_menu_divider"
+      ]
+    },
+    {
+      "component": "DropdownMenuItem",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuItem.json",
+      "prepared_commit": "87e5539e92db74fde1b132cdc3976e8235fdb13e",
+      "receipt_id": "2f04facfdcddc21826105e17f1240ba284cbf21f3fae5743441ac1b10b1a48ab",
+      "checked_local_ref": "verified/DropdownMenuItem-2f04facfdcdd",
+      "checked_commit": "ce88e34cfe3196821acaa740ebfafcb19e953bba",
+      "checked_tree": "ed8abe639d69f94b054dc00fb18fafa630f63f2d",
+      "rust": [
+        "dropdown_menu_item",
+        "dropdown_menu_item_closure"
+      ],
+      "browser": [
+        "dropdown_menu_item",
+        "dropdown_menu_link_rows"
+      ]
+    },
+    {
+      "component": "DropdownMenuRadioGroup",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuRadioGroup.json",
+      "prepared_commit": "ddf3e411f059989a0abda5acd6e4ee8a42a00a60",
+      "receipt_id": "0a7d54efdcad5ccf8ae7a218c0f9105674786a79e06b614fb6957c3a14c44ae3",
+      "checked_local_ref": "verified/DropdownMenuRadioGroup-0a7d54efdcad",
+      "checked_commit": "15d9556e502a0e59ccd4f70090e837a709d919ee",
+      "checked_tree": "403d46b7597f65bfd1ca01ef7d69d958156af993",
+      "rust": [
+        "dropdown_menu_radio_group"
+      ],
+      "browser": [
+        "dropdown_menu_radio_group"
+      ]
+    },
+    {
+      "component": "DropdownMenuRadioItem",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuRadioItem.json",
+      "prepared_commit": "5ec93f06e66e0e3457e856a2c73940c31fe7182f",
+      "receipt_id": "6e3d4d9ae69aed642f812868981a9e291e2f3560a6be178d3fed43f26bd6992e",
+      "checked_local_ref": "verified/DropdownMenuRadioItem-6e3d4d9ae69a",
+      "checked_commit": "88020ed525063f37bd1b4e29e94f523a244681aa",
+      "checked_tree": "c98c80bcb4e967d46e8f9d531c4ba104b2c8d43e",
+      "rust": [
+        "dropdown_menu_radio_item"
+      ],
+      "browser": [
+        "dropdown_menu_radio_item",
+        "dropdown_menu_radio_group"
+      ]
+    },
+    {
+      "component": "DropdownMenuSubMenu",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuSubMenu.json",
+      "prepared_commit": "b6789636c879ed1a8eaccb9f99666550c3d911f6",
+      "receipt_id": "398e7de090b7407bbb5d9f3d99185e8a924c29114a1154cd2849f2fa977edbda",
+      "checked_local_ref": "verified/DropdownMenuSubMenu-398e7de090b7",
+      "checked_commit": "5979b9ca7012403271e30b2b341adb5a2d8d96aa",
+      "checked_tree": "873de03974763d9817796a6765cc102b61561f91",
+      "rust": [
+        "dropdown_menu_sub_menu",
+        "dropdown_menu_sub_menu_closure"
+      ],
+      "browser": [
+        "dropdown_menu_sub_menu",
+        "dropdown_menu_sub_menu_closure"
+      ]
+    },
+    {
+      "component": "EmptyState",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/EmptyState.json",
+      "prepared_commit": "54f474d60857834975d1d18cd9230ed333f6207b",
+      "receipt_id": "84625a5d4d08a00946b464d5517bdb407b59d32eda39694c321d8c28667384eb",
+      "checked_local_ref": "verified/EmptyState-84625a5d4d08",
+      "checked_commit": "72ccae47297b8f5875d6bd92c867ad4c9f72cbed",
+      "checked_tree": "59fb0ca1487f841a644d6e4e915db1b27050a30d",
+      "rust": [
+        "empty_state",
+        "empty_state_closure"
+      ],
+      "browser": [
+        "empty_state"
+      ]
+    },
+    {
+      "component": "FieldLabel",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/FieldLabel.json",
+      "prepared_commit": "1a23584a68731b103eaea2cf956f7f588d7e541d",
+      "receipt_id": "6cdd54abd8a6d21ee3ca428dbd64ca891ddbd67d8b1321b614a1897ff5e0ce1f",
+      "checked_local_ref": "verified/FieldLabel-6cdd54abd8a6",
+      "checked_commit": "af897bfb893bb71f9c04d8aab77d93475c4642c1",
+      "checked_tree": "5a666f3a905eb123c3494d641ebc1cc84e2c9c7f",
+      "rust": [
+        "field_label"
+      ],
+      "browser": [
+        "field_label",
+        "field_label_closure"
+      ]
+    },
+    {
+      "component": "FieldStatus",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/FieldStatus.json",
+      "prepared_commit": "a7356302fd949aab5e963db3a41489fcce999c98",
+      "receipt_id": "f4846b7ff66d57b0f3a28503ced7101cde19701d6dbda926ee0ad2f52c743d3b",
+      "checked_local_ref": "verified/FieldStatus-f4846b7ff66d",
+      "checked_commit": "30ac82767d93b79814c5260dfaa18f41064f3028",
+      "checked_tree": "06dadf921aa381ae5caa232fd468c93d33971aba",
+      "rust": [
+        "field_status",
+        "field_status_closure"
+      ],
+      "browser": [
+        "field_status"
+      ]
+    },
+    {
+      "component": "FileInput",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/FileInput.json",
+      "prepared_commit": "dbb16fd5ae5f8602cf7514f65efe0486bcc24f4d",
+      "receipt_id": "535af506cb48f4502b13af2d160d3d66b82f19c04f94109ce70e847b34310b17",
+      "checked_local_ref": "verified/FileInput-535af506cb48",
+      "checked_commit": "74559405947d12f4c4ecec62f1aa67cf9b0ee6dc",
+      "checked_tree": "736673f4f10f3693d487f0ae82753a70607523a0",
+      "rust": [
+        "file_input",
+        "file_input_closure"
+      ],
+      "browser": [
+        "file_input",
+        "file_input_closure"
+      ]
+    },
+    {
+      "component": "FormLayout",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/FormLayout.json",
+      "prepared_commit": "177a67d4ddfe716e5885ac7a5526afe38956476a",
+      "receipt_id": "2c0e68f897887a94bd5872346b23991c8911cc8d4ee7aa9ea23f93d6ef7feda3",
+      "checked_local_ref": "verified/FormLayout-2c0e68f89788",
+      "checked_commit": "38caa6f67f7cbf66f4ea46fcb281860931b22116",
+      "checked_tree": "dabec03f8518bc6152ac8b5433164c9248f33a37",
+      "rust": [
+        "form_layout"
+      ],
+      "browser": [
+        "form_layout"
+      ]
+    },
+    {
+      "component": "Grid",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Grid.json",
+      "prepared_commit": "631e3a0b0a0f1c284a6ce940c6598ac0bfea7d2f",
+      "receipt_id": "54901ca18bbe0b220bb10791f32abac4ff2ad9d9cea594e38513d0449ec5fff2",
+      "checked_local_ref": "verified/Grid-54901ca18bbe",
+      "checked_commit": "76491756ec647ba61ad50206bfeb0f24d4ad903d",
+      "checked_tree": "50836d373e93533cee0ea860f740e817315d601d",
+      "rust": [
+        "grid",
+        "grid_closure"
+      ],
+      "browser": [
+        "grid",
+        "grid_closure"
+      ]
+    },
+    {
+      "component": "GridSpan",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/GridSpan.json",
+      "prepared_commit": "ed5dc24dcdc0f1ada1dcb97dad20812284fca997",
+      "receipt_id": "4d68432117fc3e7655d2cc548c54f7aee698dbda29e5b2109d7492a726a8aee2",
+      "checked_local_ref": "verified/GridSpan-4d68432117fc",
+      "checked_commit": "7c3dd1365efa7d8071bc5768e33dbe850a5a9aa9",
+      "checked_tree": "6e46a3f44dccd53df41c7fc7abb7a146f15055ed",
+      "rust": [
+        "grid_span"
+      ],
+      "browser": [
+        "grid_span",
+        "grid_span_closure"
+      ]
+    },
+    {
+      "component": "HStack",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/HStack.json",
+      "prepared_commit": "785a40a60400e507d59854340092f50d9ce21838",
+      "receipt_id": "d721abbe13e9664747e1891cf6d14a779a9e776c55b034590481539803ada755",
+      "checked_local_ref": "verified/HStack-d721abbe13e9",
+      "checked_commit": "13bd5d7e9a9687db06075c395fa0e41bfd894a4b",
+      "checked_tree": "d404ec9d3fd2224e286dd46750315406f20a6cbe",
+      "rust": [
+        "h_stack",
+        "h_stack_closure"
+      ],
+      "browser": [
+        "h_stack",
+        "h_stack_closure"
+      ]
+    },
+    {
+      "component": "Heading",
+      "agent": "agent-02",
+      "status": "published",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Heading.json",
+      "prepared_commit": "fa1d35067fc7c6e2d3ce8863df54b44e7f008134",
+      "receipt_id": "5f56b577de2b53f6d5ea09cd514e3cec13419a37da37cc325de0b5509d882940",
+      "checked_local_ref": "verified/Heading-5f56b577de2b",
+      "checked_commit": "d29f252f66abd145fac98792e62b6a4eab90a961",
+      "checked_tree": "96535692e6a8394c3ccd09bcfa0c8db436896932",
+      "rust": [
+        "heading",
+        "heading_closure"
+      ],
+      "browser": [
+        "heading",
+        "heading_closure"
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/259",
+      "merge_commit": "d1c1b9526b21bac693f55fef47bbe2616a709789",
+      "publication_head": "f2fa34f4210b3310d4a629365b3a7ee506a8a524"
+    },
+    {
+      "component": "HoverCard",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/HoverCard.json",
+      "prepared_commit": "5eae61fa2be6ac0cbd3f817a422f8625def6fe5b",
+      "receipt_id": "522e2f2b7b45eab3f3d4d0a13996290aee2c4752ac826a6c866a846fd94d24b1",
+      "checked_local_ref": "verified/HoverCard-522e2f2b7b45",
+      "checked_commit": "e0b99327a1d6726b6e9808e1c82be5108ecb4823",
+      "checked_tree": "25fa867ad0221e5494c6cd71ab08350cd9f6b067",
+      "rust": [
+        "hover_card",
+        "hover_card_closure"
+      ],
+      "browser": [
+        "hover_card",
+        "hover_card_closure"
+      ]
+    },
+    {
+      "component": "Icon",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Icon.json",
+      "prepared_commit": "e559de12c5be166f2ce473a1f0cb945da4f2267e",
+      "receipt_id": "2ef00fc87602aa44b702324955678a76f42069fdc09927b462c1dca9af24415d",
+      "checked_local_ref": "verified/Icon-2ef00fc87602",
+      "checked_commit": "35fff91cfeb46dfbec4f2895c96e7a8f8509e539",
+      "checked_tree": "7419dbe4f1d10a9287ef31469ddcc45806e48894",
+      "rust": [
+        "icon",
+        "icon_closure"
+      ],
+      "browser": [
+        "icon",
+        "icon_closure"
+      ]
+    },
+    {
+      "component": "InfoTip",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/InfoTip.json",
+      "prepared_commit": "cf4ad247e44473d66c4f952fb71798edbe35aaeb",
+      "receipt_id": "93d334ac9f26499ba9a85f69d847be19e2f5b0fcf177c8a51e039d552a8e1600",
+      "checked_local_ref": "verified/InfoTip-93d334ac9f26",
+      "checked_commit": "006fed3285cfe341557118e3060f804081d879c0",
+      "checked_tree": "bbc198e5f340e9029b7ec5e6f6e5e8874c6cd20e",
+      "rust": [
+        "info_tip"
+      ],
+      "browser": [
+        "info_tip"
+      ]
+    },
+    {
+      "component": "InputGroupText",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/InputGroupText.json",
+      "prepared_commit": "b3576727ccd9cc0a1dc811f89227467775c4e5fd",
+      "receipt_id": "59d7b2e73973b19222c6c3442c952ef51a4ceefb0fd55bd629a5d261af51e4e8",
+      "checked_local_ref": "verified/InputGroupText-59d7b2e73973",
+      "checked_commit": "d48fdd90624a4c99df558d4b27ed7b443f948719",
+      "checked_tree": "13db886d29e4505a7c9b1102e6d425b7a010a3d3",
+      "rust": [
+        "input_group_text"
+      ],
+      "browser": [
+        "input_group_text",
+        "input_group_text_closure"
+      ]
+    },
+    {
+      "component": "InternationalizationProvider",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/InternationalizationProvider.json",
+      "prepared_commit": "f8641ebd49ea94504fc1a86f6b54958e0391edf2",
+      "receipt_id": "16bd1a2bfd43a4d528dae4d43f083972971216b8e3072cf69a8d2abcaccc4d9c",
+      "checked_local_ref": "verified/InternationalizationProvider-16bd1a2bfd43",
+      "checked_commit": "dab86f959f09a93a6cbf1f6164547b71341f66f2",
+      "checked_tree": "eb24da089b8ffa2f2e825f65dc83f4177b0a09ee",
+      "rust": [
+        "internationalization_provider",
+        "internationalization_provider_closure"
+      ],
+      "browser": [
+        "internationalization_provider"
+      ]
+    },
+    {
+      "component": "LayerProvider",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/LayerProvider.json",
+      "prepared_commit": "7ef559e929fa4a41678aef150e8b138b23091b4f",
+      "receipt_id": "1beb43c6b0da216ac6642498f92df7677680552e097544b6f1103b7c7dd040a4",
+      "checked_local_ref": "verified/LayerProvider-1beb43c6b0da",
+      "checked_commit": "05667b395fbec25116672dce897bd5088698d403",
+      "checked_tree": "c9bcba18feadba0c67c567600c665ceb3d5a4dfc",
+      "rust": [
+        "layer_provider_closure",
+        "layer_provider",
+        "toast_host"
+      ],
+      "browser": [
+        "layer_provider"
+      ]
+    },
+    {
+      "component": "Layout",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Layout.json",
+      "prepared_commit": "8ec90e79f53fb5c564c262e2f604e86d6f037e82",
+      "receipt_id": "2a7da09f8763a9af49dab5b010db9dc81be5f6b3603ff70372991a3950ae6036",
+      "checked_local_ref": "verified/Layout-2a7da09f8763",
+      "checked_commit": "569eaa88c435bb398126ff5946c7aaab5024a5bd",
+      "checked_tree": "191b3894bb71e1c51704127815658262950c75f1",
+      "rust": [
+        "layout",
+        "layout_closure"
+      ],
+      "browser": [
+        "layout",
+        "layout_closure"
+      ]
+    },
+    {
+      "component": "LayoutContent",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/LayoutContent.json",
+      "prepared_commit": "ee0bc22202c6043df0aef8fe57ebfcb6af6aa7b4",
+      "receipt_id": "4269075885c7e0eac45c97907eec2806f84f7bfde6b7354daf1207d9e368879b",
+      "checked_local_ref": "verified/LayoutContent-4269075885c7",
+      "checked_commit": "071f937db8486b05c769c88346343a826a515d35",
+      "checked_tree": "5ad9cfc4dbfd36a720afe3d18a68baee0d9fa514",
+      "rust": [
+        "layout_content"
+      ],
+      "browser": [
+        "layout_content"
+      ]
+    },
+    {
+      "component": "LayoutFooter",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/LayoutFooter.json",
+      "prepared_commit": "118c1e968f25d30950c8cecacef2b1e3081a4fe5",
+      "receipt_id": "82206bf566cef8a3b79e691e7beb70937a2b606c4c0cb2b95ed761a31aa74bb3",
+      "checked_local_ref": "verified/LayoutFooter-82206bf566ce",
+      "checked_commit": "bc7759c20ac7df6d0fff29c66e22ed4f773b0caf",
+      "checked_tree": "0c2e3151317f9527ca4bcd55e364af3b5f472801",
+      "rust": [
+        "layout_footer",
+        "layout"
+      ],
+      "browser": [
+        "layout_footer",
+        "layout_footer_closure"
+      ]
+    },
+    {
+      "component": "LayoutHeader",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/LayoutHeader.json",
+      "prepared_commit": "d1376a6271a31bb5baf9c4773e01b89c71f4b1e5",
+      "receipt_id": "e6a4164445ff541b884ae0c248b6a4648a3a98a499c837750e0ea9bcd5bad869",
+      "checked_local_ref": "verified/LayoutHeader-e6a4164445ff",
+      "checked_commit": "9bd3ecf2e1af2f95972c40e89965145b83bc232e",
+      "checked_tree": "8a9875125dc021d21c7372c61b8ced68fc392649",
+      "rust": [
+        "layout_header"
+      ],
+      "browser": [
+        "layout_header",
+        "layout_header_closure"
+      ]
+    },
+    {
+      "component": "List",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/List.json",
+      "prepared_commit": "bbf836021891a8271c142cb6d79b00f715a7d611",
+      "receipt_id": "65962d71970e597fee3b1a25392a5f60e9258cf3f85cce9530407186edd0878d",
+      "checked_local_ref": "verified/List-65962d71970e",
+      "checked_commit": "8d0586939eec13859f0009610ffe98c1a033390e",
+      "checked_tree": "47e7b50063b18607c85954d01c93655a281b6f46",
+      "rust": [
+        "list",
+        "list_closure",
+        "list_item"
+      ],
+      "browser": [
+        "list",
+        "list_closure"
+      ]
+    },
+    {
+      "component": "Markdown",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Markdown.json",
+      "prepared_commit": "d34aac4ef5cc7dc7c886094473ede9275b931f9f",
+      "receipt_id": "521b7c02d00d5c46a7d2753247af3f14864405e48168ed507bd2f000ee624460",
+      "checked_local_ref": "verified/Markdown-521b7c02d00d",
+      "checked_commit": "cd5dbab9f9556c436cf05d66a075817906ee27eb",
+      "checked_tree": "eacb92ecb92ef0b40d5c12a6ab1b6d5e6033b6b1",
+      "rust": [
+        "markdown",
+        "markdown_closure"
+      ],
+      "browser": []
+    },
+    {
+      "component": "MediaTheme",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MediaTheme.json",
+      "prepared_commit": "ee88eca29b38c78b53f44a3a841436d79b0f55a5",
+      "receipt_id": "93556e57acde3586471fc0e2c3df0e958d6e8e9606842724dc5632b2c602f954",
+      "checked_local_ref": "verified/MediaTheme-93556e57acde",
+      "checked_commit": "b3dbfd001b54323e3a3f89fff92f2765c7ea6fae",
+      "checked_tree": "bbccdb2138dbc079133b50a7bea9d3220d856d79",
+      "rust": [
+        "media_theme",
+        "media_theme_closure"
+      ],
+      "browser": [
+        "media_theme"
+      ]
+    },
+    {
+      "component": "MetadataList",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MetadataList.json",
+      "prepared_commit": "c4aabf04ba09f7bcaccec35afe092bea0fd53f2f",
+      "receipt_id": "9268c3c912cf16e1450d8e69bff9ee1df3c673fb043654351e0e81f89090ab77",
+      "checked_local_ref": "verified/MetadataList-9268c3c912cf",
+      "checked_commit": "050ed1336e989b375c503574f6373d6590796b1a",
+      "checked_tree": "6c73460e640c1a1334f1e91733cfcbda3d29c9cf",
+      "rust": [
+        "metadata_list",
+        "metadata_list_closure"
+      ],
+      "browser": [
+        "metadata_list",
+        "metadata_list_closure"
+      ]
+    },
+    {
+      "component": "MetadataListItem",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MetadataListItem.json",
+      "prepared_commit": "c1a90be6e8b956513cbfaebd469a5c9d6e95dd5c",
+      "receipt_id": "16021f6f1ef716c73497a232d166a595f4f0d7ba23c9dc82bca8f6efc7509aa5",
+      "checked_local_ref": "verified/MetadataListItem-16021f6f1ef7",
+      "checked_commit": "434e443ae2f884eaed1e40f3acc1824768118b04",
+      "checked_tree": "7c5be809364efc043f81af87c7b64be886229d33",
+      "rust": [
+        "metadata_list_item",
+        "metadata_list"
+      ],
+      "browser": [
+        "metadata_list_item",
+        "metadata_list_item_closure"
+      ]
+    },
+    {
+      "component": "MobileNavToggle",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MobileNavToggle.json",
+      "prepared_commit": "1157593078807a7f187b75a4046ec6ddb3ed725b",
+      "receipt_id": "7fdd3d8e9bb840c941bed518e4dbd9096e55f36aa34abcd844d811a82faf2d60",
+      "checked_local_ref": "verified/MobileNavToggle-7fdd3d8e9bb8",
+      "checked_commit": "e971d6315098c0cb00c51ae7b704f6e9f8e58544",
+      "checked_tree": "89a7acd8c045828f006837d4d416a93662cc939d",
+      "rust": [
+        "mobile_nav_toggle",
+        "mobile_nav_toggle_closure"
+      ],
+      "browser": [
+        "mobile_nav_toggle",
+        "mobile_nav"
+      ]
+    },
+    {
+      "component": "MoreMenu",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MoreMenu.json",
+      "prepared_commit": "8a54d59eacf2722cfd7a7e73a66c544dea567867",
+      "receipt_id": "caff9d8b7713b042ac5fefae4c2b9d880207577fee20cb601e9ea67254c954ad",
+      "checked_local_ref": "verified/MoreMenu-caff9d8b7713",
+      "checked_commit": "3968cadfd85c5256d440333ec1e6f88a2724e398",
+      "checked_tree": "9b4231ee49598b00d1897116dad40c9da2384cc6",
+      "rust": [
+        "more_menu",
+        "more_menu_closure"
+      ],
+      "browser": [
+        "more_menu",
+        "more_menu_closure"
+      ]
+    },
+    {
+      "component": "MultiSelector",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MultiSelector.json",
+      "prepared_commit": "5d11fc80b5ce626d2f9620c01d8e2e6be30bec24",
+      "receipt_id": "7c7ce618ba64f7edd760b1b38269e54170b80d8d00919dea7ab55d16003cb572",
+      "checked_local_ref": "verified/MultiSelector-7c7ce618ba64",
+      "checked_commit": "1354f1a303ef7560a518355fbc03a10cd9ec590d",
+      "checked_tree": "fa371f9e0d8e92202ed6dfe610fd77c1cb9db448",
+      "rust": [
+        "multi_selector_closure"
+      ],
+      "browser": [
+        "multi_selector"
+      ]
+    },
+    {
+      "component": "NavIcon",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/NavIcon.json",
+      "prepared_commit": "11741072d5f1c07d0e545a14c83c187b8296dce5",
+      "receipt_id": "36e75628ed978a267e7d789ff52c3e9a735fc3e3e1109861573c4c76a9660ef6",
+      "checked_local_ref": "verified/NavIcon-36e75628ed97",
+      "checked_commit": "711f2d0fd7dde6aa6c1d8f32899d426efdaedcb1",
+      "checked_tree": "235a0debd877e4156d1a29d7c402b6a786819d6d",
+      "rust": [
+        "nav_icon"
+      ],
+      "browser": [
+        "nav_icon",
+        "nav_icon_closure"
+      ]
+    },
+    {
+      "component": "NumberInput",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/NumberInput.json",
+      "prepared_commit": "9dc2aeba6e80ec68a34c4c65b1196474a20fe867",
+      "receipt_id": "d13f42f2bba27a5de26cab8838508d5f78cf9c6d7960309c484fd28b6bc19713",
+      "checked_local_ref": "verified/NumberInput-d13f42f2bba2",
+      "checked_commit": "182c7315d211cd568e65e8455c9be8183dcad278",
+      "checked_tree": "4d40d79d8271fd63ddf7efd703001bfab9f2c3fd",
+      "rust": [
+        "number_input",
+        "number_input_closure"
+      ],
+      "browser": [
+        "number_input",
+        "number_input_closure"
+      ]
+    },
+    {
+      "component": "OverflowList",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/OverflowList.json",
+      "prepared_commit": "f203de6af322f0c33aed9a4ac6925df64f6e17b2",
+      "receipt_id": "e1f04a707d1362baf15fceb1f4e160edfea71b6cbb323c427fef7d75f361b95a",
+      "checked_local_ref": "verified/OverflowList-e1f04a707d13",
+      "checked_commit": "1efa6fa8d8c27a0b12168e4bdc97dbe464fae2dc",
+      "checked_tree": "4a9aebc78aac0ac649d55a051bf6966106272611",
+      "rust": [
+        "overflow_list"
+      ],
+      "browser": [
+        "overflow_list"
+      ]
+    },
+    {
+      "component": "Overlay",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Overlay.json",
+      "prepared_commit": "d8660ec1e96b6e3552d39e8ee30d257d8dbd9b34",
+      "receipt_id": "aeb95b6759c6d0c59bcc9164f4eb0337887682b305c2c6e392d555f39736c073",
+      "checked_local_ref": "verified/Overlay-aeb95b6759c6",
+      "checked_commit": "8136cebb621f5f603aeb2a3408472dfed6a529c1",
+      "checked_tree": "8c672721ddab3c025b332b450fd36e78eebbd29a",
+      "rust": [
+        "overlay",
+        "overlay_closure"
+      ],
+      "browser": [
+        "overlay",
+        "overlay_closure"
+      ]
+    },
+    {
+      "component": "Pagination",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Pagination.json",
+      "prepared_commit": "858f91a8fb1c69ecdf63a01bce549a7f7984fa15",
+      "receipt_id": "3acd5e866e0226ee0ce1e095f4cfa2f204bdadf164de5670f4802bde8d508725",
+      "checked_local_ref": "verified/Pagination-3acd5e866e02",
+      "checked_commit": "d3fce717cc53bcb38287ecc22bce2e23d004c4d4",
+      "checked_tree": "df4c58459627684ee03f956bfefab08a955abd9f",
+      "rust": [
+        "pagination",
+        "pagination_closure"
+      ],
+      "browser": [
+        "pagination",
+        "pagination_closure"
+      ]
+    },
+    {
+      "component": "RadioIndicator",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RadioIndicator.json",
+      "prepared_commit": "01083be6d5029b58acd92136f75dad6c898ec58d",
+      "receipt_id": "b63a75fc26888a6c2133edd74406429a6f5c5b55d899815a7a55759e815817ab",
+      "checked_local_ref": "verified/RadioIndicator-b63a75fc2688",
+      "checked_commit": "4cf93c6c3cdb3fe4e392a75bfe3fa4808cd4184f",
+      "checked_tree": "e4567f8c9209e7f597965a3a021bf3a7205ac385",
+      "rust": [
+        "radio_indicator",
+        "radio_indicator_closure"
+      ],
+      "browser": [
+        "radio_indicator"
+      ]
+    },
+    {
+      "component": "RadioList",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RadioList.json",
+      "prepared_commit": "57abc126205c900f1300cf69a3847fd4eea8af2f",
+      "receipt_id": "410ae7b08455915c6f0a48b56b31c4028125488d8db2d53fed345390d43f7815",
+      "checked_local_ref": "verified/RadioList-410ae7b08455",
+      "checked_commit": "b9f302312f1fc8f73f3cb3252e7476f4f36cb1bd",
+      "checked_tree": "2c4e62003c8036feaa4fcfe899647849977c0c4a",
+      "rust": [
+        "radio_list",
+        "radio_list_closure"
+      ],
+      "browser": [
+        "radio_list"
+      ]
+    },
+    {
+      "component": "RadioListItem",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RadioListItem.json",
+      "prepared_commit": "272041efd98337f66e1aa4cda49aa93d5fbde0bd",
+      "receipt_id": "b8476e1b6d6fd868da20e9aefd1359eef3004eae3a41f0fa92d7b4f39bd898cf",
+      "checked_local_ref": "verified/RadioListItem-b8476e1b6d6f",
+      "checked_commit": "fcf4b4e440422974c4c14e4fcdb757dcd3dc9289",
+      "checked_tree": "25143ecfca0e68fd7a3c8ecf60b3c906ddae02ac",
+      "rust": [
+        "radio_list_item",
+        "radio_list_item_closure"
+      ],
+      "browser": [
+        "radio_list_item"
+      ]
+    },
+    {
+      "component": "RichTextView",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RichTextView.json",
+      "prepared_commit": "aab2a741d1a8c7ac4bd53557b5517da3d261a606",
+      "receipt_id": "1d37828bd185e5bb9c63cf3ba807395592fb4f52f4c11c206cc11e3374dabbd7",
+      "checked_local_ref": "verified/RichTextView-1d37828bd185",
+      "checked_commit": "a9a64346f0d018897ecfe1278a6fe83c1c46a548",
+      "checked_tree": "5995a0b2ec1207b86b951de6f2865b68a9506bf5",
+      "rust": [
+        "rich_text_view"
+      ],
+      "browser": []
+    },
+    {
+      "component": "ScrollableArea",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ScrollableArea.json",
+      "prepared_commit": "97cd72550a2ef3073db03473e5bda27319647d65",
+      "receipt_id": "4665ed73da8ff3408a7ed43d81368984da8c7abf19a1b2b91a068df87e264d31",
+      "checked_local_ref": "verified/ScrollableArea-4665ed73da8f",
+      "checked_commit": "66a01fe1b149bb96a9cca10d503308198301c65e",
+      "checked_tree": "519e1736430068ab417cd9c8403c3623588c0eed",
+      "rust": [
+        "scrollable_area",
+        "scrollable_area_closure"
+      ],
+      "browser": [
+        "scrollable_area",
+        "scrollable_area_closure"
+      ]
+    },
+    {
+      "component": "SelectorOption",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SelectorOption.json",
+      "prepared_commit": "67f19782a00296ada95737b685de355fdda0ad14",
+      "receipt_id": "09ec670478d1a3767c5c8fa826543c2e64f6d98d1a4c4bdcd29ca05b49c5631e",
+      "checked_local_ref": "verified/SelectorOption-09ec670478d1",
+      "checked_commit": "ae46d496dc7fad145dc1464f4556637cf7464bcf",
+      "checked_tree": "d906b760d9e7d5879f3f39084e4e23769df3243d",
+      "rust": [
+        "selector_option"
+      ],
+      "browser": [
+        "selector_option",
+        "selector_option_closure"
+      ]
+    },
+    {
+      "component": "SideNav",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SideNav.json",
+      "prepared_commit": "30ce85b54b6ae1fa30caffc93276758a9f189695",
+      "receipt_id": "94a8f807a0e8932325ba6af9efe42a5458f0f1bddccee7c6fee211b112398609",
+      "checked_local_ref": "verified/SideNav-94a8f807a0e8",
+      "checked_commit": "f098ae82074e1a3b320d4863d12d3e456806e197",
+      "checked_tree": "0c978100c964b1d6a1cdb4788d34827b49a6619e",
+      "rust": [
+        "side_nav",
+        "side_nav_closure",
+        "side_nav_collapse_button"
+      ],
+      "browser": [
+        "side_nav",
+        "side_nav_collapse_button"
+      ]
+    },
+    {
+      "component": "SideNavCollapseButton",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SideNavCollapseButton.json",
+      "prepared_commit": "d5359b9cd30441a4a49cbb5b007deaadd103f415",
+      "receipt_id": "4602cc8152288a2d84681e57ac7f710204e70ee1bb8e85abbf0e5c1ffdc24109",
+      "checked_local_ref": "verified/SideNavCollapseButton-4602cc815228",
+      "checked_commit": "fd6f0ede93fa63db180cd192354a45f5b2e37928",
+      "checked_tree": "46fd2e3c03b2078ba6209533b8ea3391d1f98ef3",
+      "rust": [
+        "side_nav_collapse_button"
+      ],
+      "browser": [
+        "side_nav_collapse_button"
+      ]
+    },
+    {
+      "component": "SideNavSection",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SideNavSection.json",
+      "prepared_commit": "af1206c073bbcca17a438fcf9b7330f46199fadc",
+      "receipt_id": "dd1e131d58e6f0fbb2d2ea5a275690551f8095be54dbe8e0a7c315d13af5adc0",
+      "checked_local_ref": "verified/SideNavSection-dd1e131d58e6",
+      "checked_commit": "68b10f06225466a28c2f3ff9c5a6325edb269256",
+      "checked_tree": "ae1991c6a33a181bf4343480c0bd3d5714bb2412",
+      "rust": [
+        "side_nav_section"
+      ],
+      "browser": [
+        "side_nav_section",
+        "side_nav_section_closure"
+      ]
+    },
+    {
+      "component": "Slider",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Slider.json",
+      "prepared_commit": "e602d8b10890426e5e4605006d9d0adb03134e2c",
+      "receipt_id": "31b85b4079304c5c05ab68edd0cdd7f3b2f55f6a15ddd655102a2ce7f5a884ac",
+      "checked_local_ref": "verified/Slider-31b85b407930",
+      "checked_commit": "e14d756fc5e66a21f5452a8625f1d6d35c404e30",
+      "checked_tree": "53eb50990054cacc84dc3757ebf6ff7c2723f7fb",
+      "rust": [
+        "slider",
+        "slider_closure"
+      ],
+      "browser": [
+        "slider",
+        "slider_closure"
+      ]
+    },
+    {
+      "component": "Stack",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Stack.json",
+      "prepared_commit": "fe6a695a625048cd8c364416cbeeb174367eaff2",
+      "receipt_id": "83313eb04dc015df50ea55a10ff8079e368a4d3734e4dfc0143ac9c18d7ca7c2",
+      "checked_local_ref": "verified/Stack-83313eb04dc0",
+      "checked_commit": "ec33b990cd5a277aa469226f563e9ea895139470",
+      "checked_tree": "08d38aecd35516420c6b93484e423294da02cbd8",
+      "rust": [
+        "stack_patterns"
+      ],
+      "browser": [
+        "stack_patterns"
+      ]
+    },
+    {
+      "component": "StackItem",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/StackItem.json",
+      "prepared_commit": "5e6b7c6e44be17eb225f7b63d543c316e5835ba0",
+      "receipt_id": "1408b145a010628534bed2f476f0afa4b3bea3c12be861d0f048712cceec8afc",
+      "checked_local_ref": "verified/StackItem-1408b145a010",
+      "checked_commit": "933453f934f87b1ca73c3033cc6d0014c123498c",
+      "checked_tree": "52eb60642503e45eb7861d7cb95aea4c97830e2f",
+      "rust": [
+        "stack_item"
+      ],
+      "browser": [
+        "stack_item",
+        "stack_item_closure"
+      ]
+    },
+    {
+      "component": "Step",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Step.json",
+      "prepared_commit": "a78d608c46ba91b6e11c5c09f3a8129856ed6fd0",
+      "receipt_id": "bd846466a666a88b1e8b22ce8bd0d68a93cd15c802a74ce05a68528467e65e56",
+      "checked_local_ref": "verified/Step-bd846466a666",
+      "checked_commit": "25a94eafc235a2f08cc0eb57b3a95fade304dc52",
+      "checked_tree": "861f290bd3c500b198cc2ca86b276ec9523757d7",
+      "rust": [
+        "step",
+        "step_closure"
+      ],
+      "browser": [
+        "step"
+      ]
+    },
+    {
+      "component": "Stepper",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Stepper.json",
+      "prepared_commit": "99352112995806e494d92326fb8ca1627bf53b7c",
+      "receipt_id": "b44ea331be197346154176fdbbcd891324adeafe0b8d8ae33c6a03b764c651c9",
+      "checked_local_ref": "verified/Stepper-b44ea331be19",
+      "checked_commit": "bade453a1a24d2e6452236b7a785fb4490067b82",
+      "checked_tree": "01bab8cf6325e97942ca54b9b4e74d8d3268f823",
+      "rust": [
+        "stepper",
+        "stepper_closure"
+      ],
+      "browser": [
+        "stepper",
+        "stepper_closure"
+      ]
+    },
+    {
+      "component": "SyntaxTheme",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SyntaxTheme.json",
+      "prepared_commit": "66d99db813ba802f9ea3ce9967d240a1b2e6d6aa",
+      "receipt_id": "872e2d0d6538f49365c13969791ebc4704668ea77f2b2a776c0d35c3be4c70e9",
+      "checked_local_ref": "verified/SyntaxTheme-872e2d0d6538",
+      "checked_commit": "4fdb4c3166200ae2dda0dd774b91961a7dade2a1",
+      "checked_tree": "21c9b27117d1279af2da3ed6ad6c9e7b6fcbff66",
+      "rust": [
+        "syntax_theme",
+        "syntax_theme_closure",
+        "theme"
+      ],
+      "browser": [
+        "syntax_theme",
+        "syntax_theme_closure"
+      ]
+    },
+    {
+      "component": "Tab",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Tab.json",
+      "prepared_commit": "17224e623ba13179efa38cc1963a2f55082cf4c2",
+      "receipt_id": "4ce930994ab07c29393d840b5522645d3d29d26e6c621c4b65f09f12f2c16326",
+      "checked_local_ref": "verified/Tab-4ce930994ab0",
+      "checked_commit": "4e3b4834704155a5528f29094e56399f55af995e",
+      "checked_tree": "640f44ed5feff2d18119f4f70edf8ea02a8436ef",
+      "rust": [
+        "tab"
+      ],
+      "browser": [
+        "tab",
+        "tab_closure"
+      ]
+    },
+    {
+      "component": "TabMenu",
+      "agent": "agent-09",
+      "status": "published",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TabMenu.json",
+      "prepared_commit": "e3a0132aa00e08dec27ec857e75b19c988c4c872",
+      "receipt_id": "8c60e4d18ba40bbf888065a5d0557e960ffebd6051ea08b48e803d32502c8e2e",
+      "checked_local_ref": "verified/TabMenu-8c60e4d18ba4",
+      "checked_commit": "1e449265bde34f2eea68d6cfe157c69e17769fe6",
+      "checked_tree": "641e341d8021cafc498e637d35d9cca1c81ba149",
+      "rust": [
+        "tab_menu"
+      ],
+      "browser": [
+        "tab_menu"
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/258",
+      "merge_commit": "b9d7f5bbac95db3734e8813d333c54cbc18a8238",
+      "publication_head": "1b4855de99e67891809ba5a323c7969feb3d6843"
+    },
+    {
+      "component": "TableBody",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableBody.json",
+      "prepared_commit": "fbdd10e59638bc6cc4a4f4589c7ff94543a43819",
+      "receipt_id": "57a85a7a07faa921a3affdac21bd5bfe83e07e79bb0ecd961d219dd239e945ea",
+      "checked_local_ref": "verified/TableBody-57a85a7a07fa",
+      "checked_commit": "29cef6fc331d6abd0fa72c039381217b6b1cf5c2",
+      "checked_tree": "e8f4ce11752e50dc17f1f51a6b8fd9f07d47fb02",
+      "rust": [
+        "table_body"
+      ],
+      "browser": [
+        "table_body"
+      ]
+    },
+    {
+      "component": "TableCell",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableCell.json",
+      "prepared_commit": "80549e0836d5c0c4ab053cc936c7d12e77fa44d1",
+      "receipt_id": "dc157002f97d02efb1d34ed19ed08bc0ccf0e28f794d78e2342021d5f619842f",
+      "checked_local_ref": "verified/TableCell-dc157002f97d",
+      "checked_commit": "dc6dafff49744c680e98577fffd7cec3b0b47cf9",
+      "checked_tree": "e73e18ebdbc79315134ea03c49244555c3144271",
+      "rust": [
+        "table_cell"
+      ],
+      "browser": [
+        "table_cell",
+        "table_cell_closure"
+      ]
+    },
+    {
+      "component": "TableFooter",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableFooter.json",
+      "prepared_commit": "423decd0bed2d35203abc25bdf4d60c169dab608",
+      "receipt_id": "f1fe0b8886c48542b4fb9939b7cee8fee283a6f6700707ba7ff9743e8a4897cc",
+      "checked_local_ref": "verified/TableFooter-f1fe0b8886c4",
+      "checked_commit": "99191ca26d2a0bbed5cdaa220e6fee804527cf60",
+      "checked_tree": "f5e9f4a22fd89a0a4f39301323046b8f1a332dfb",
+      "rust": [
+        "table_footer"
+      ],
+      "browser": [
+        "table_footer"
+      ]
+    },
+    {
+      "component": "TableHeader",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeader.json",
+      "prepared_commit": "e96f576842f950ede1aa6bc0439f91b0618a73fb",
+      "receipt_id": "d2d146ed1d2ea6d5b2746089abd8133391823725abf17e0ba9550ec9084b3140",
+      "checked_local_ref": "verified/TableHeader-d2d146ed1d2e",
+      "checked_commit": "19c8822a0c9cec0e868fec321e59053352846850",
+      "checked_tree": "a05e3ee97fb763f8dd707030d56fbbaa5b18e4ef",
+      "rust": [
+        "table_header",
+        "table_body",
+        "table",
+        "table_header_cell"
+      ],
+      "browser": [
+        "table_header"
+      ]
+    },
+    {
+      "component": "TableRow",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableRow.json",
+      "prepared_commit": "adf07b0142a08db8bedd6a25e652dc3d564a1b88",
+      "receipt_id": "bcbf81edcfcc22502a2baa68ead62e5d31923f57d748e9061af48d5e9c5c43ba",
+      "checked_local_ref": "verified/TableRow-bcbf81edcfcc",
+      "checked_commit": "02ef845237a9cebe2da73b9c4b481a648420e5a6",
+      "checked_tree": "4f8441b8cb14bc1e00c28f12e757f0c93c781529",
+      "rust": [
+        "table_row"
+      ],
+      "browser": [
+        "table_row",
+        "table_row_closure"
+      ]
+    },
+    {
+      "component": "TableSelectionToolbar",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableSelectionToolbar.json",
+      "prepared_commit": "2caa90b2fe2a9c21997b61df67ed7b8aa6a28f75",
+      "receipt_id": "c5c997153a295d72a8c11f88450aa12a93d035bc28b148f45703fbffb993669d",
+      "checked_local_ref": "verified/TableSelectionToolbar-c5c997153a29",
+      "checked_commit": "56482b5b7e190f8a924a1d99e437aacdc640ab2e",
+      "checked_tree": "9f7008cb7817d6b21ae183abc647ed995ef68ae1",
+      "rust": [
+        "table_selection_toolbar",
+        "table_selection_toolbar_closure"
+      ],
+      "browser": [
+        "table_selection_toolbar"
+      ]
+    },
+    {
+      "component": "Text",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Text.json",
+      "prepared_commit": "95b0767b52a270cca7bb3e027fa15cd195abb497",
+      "receipt_id": "78fd46ea613084f51fd4763532a8db08e1bab28f3b52f4f87133fe91b669f421",
+      "checked_local_ref": "verified/Text-78fd46ea6130",
+      "checked_commit": "15f1ff236378a7e3f358c21ee3f248e235d55b30",
+      "checked_tree": "163196210c75c26dba4733d95271adf91bc5b2af",
+      "rust": [
+        "text",
+        "text_closure",
+        "text_complete"
+      ],
+      "browser": [
+        "text",
+        "text_truncation",
+        "text_tooltip",
+        "heading"
+      ]
+    },
+    {
+      "component": "TextArea",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TextArea.json",
+      "prepared_commit": "132c0084e908ff44fa02108b0cacd69ccd965370",
+      "receipt_id": "61e3039d92441dc1c7d4ae6a456f8e49ed47acb91ee6909a14d57339cd4feed9",
+      "checked_local_ref": "verified/TextArea-61e3039d9244",
+      "checked_commit": "fad9208bcbad71c122c922ceb319a1a2b7019622",
+      "checked_tree": "b0957548e30bb280fc23eb0b44f3f041994f10a9",
+      "rust": [
+        "text_area",
+        "text_area_closure"
+      ],
+      "browser": [
+        "text_area",
+        "text_area_closure"
+      ]
+    },
+    {
+      "component": "TextInput",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TextInput.json",
+      "prepared_commit": "6aa87f2dd2caecefcf4c7c0ee5064f35313251ea",
+      "receipt_id": "fb84eb648dc6204eaa5ba8276bc469f9195232082d94c4c6c6fc4142b1c35e72",
+      "checked_local_ref": "verified/TextInput-fb84eb648dc6",
+      "checked_commit": "28bb6d7b36c2181c685315aca4c6a815be325643",
+      "checked_tree": "40b653f401e446d2b8b6d8d6d495ef02b89bd2ce",
+      "rust": [
+        "text_input",
+        "text_input_closure"
+      ],
+      "browser": [
+        "text_input",
+        "text_input_closure"
+      ]
+    },
+    {
+      "component": "Thumbnail",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Thumbnail.json",
+      "prepared_commit": "9a1eb2822c981e7d79cd2e94267f77869a9cfc28",
+      "receipt_id": "ebdcd32e12fe868c77342d78028e415ac82b5311a6c24241e9bf0de5ed6924eb",
+      "checked_local_ref": "verified/Thumbnail-ebdcd32e12fe",
+      "checked_commit": "8ccbb1a48c5dafc249d7ffae46b360e74e7036bd",
+      "checked_tree": "f6309a04b7dfdd69eb47789e81091873a5a86036",
+      "rust": [
+        "thumbnail",
+        "thumbnail_closure"
+      ],
+      "browser": [
+        "thumbnail"
+      ]
+    },
+    {
+      "component": "TimeInput",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TimeInput.json",
+      "prepared_commit": "2f8c4c5fd6815053cc9f054e37d83d6adc4f34f4",
+      "receipt_id": "aabdde858b5855c09a2dcc788d3a65e79863ad5c008832044715f9dabe4833b6",
+      "checked_local_ref": "verified/TimeInput-aabdde858b58",
+      "checked_commit": "caa6d196a05278c8c2d3d0e24a34fce65d8956a1",
+      "checked_tree": "d6ef7b22bd532fcc117c6159c9092a8a7329e502",
+      "rust": [
+        "time_input",
+        "time_input_closure"
+      ],
+      "browser": [
+        "time_input",
+        "time_input_closure"
+      ]
+    },
+    {
+      "component": "Timer",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Timer.json",
+      "prepared_commit": "be09bc5b3b6939f167fb88f427ec67bf294bbeb8",
+      "receipt_id": "c80e96c9cc39567e337a32d43fb05ef4119189f4a007a8ea3db1857e356e3ebe",
+      "checked_local_ref": "verified/Timer-c80e96c9cc39",
+      "checked_commit": "97f3065ec36c90fcf9d52fb508c390e4d2502f39",
+      "checked_tree": "3c46f86f0addaed2cf334551886f1a0be4e09c42",
+      "rust": [
+        "timer",
+        "timer_closure"
+      ],
+      "browser": [
+        "timer"
+      ]
+    },
+    {
+      "component": "Timestamp",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Timestamp.json",
+      "prepared_commit": "6f7d2911b12cc402b6c49299f5b4da847f5ded64",
+      "receipt_id": "fc1ade794a30fea6b89d8906fd2236d3cf64e0791e9b89eaa82342d08b2f4674",
+      "checked_local_ref": "verified/Timestamp-fc1ade794a30",
+      "checked_commit": "61735d1001d47421d2da53eb9add90dc042ddc73",
+      "checked_tree": "83cd9e9be26e7c745ec82fe6ee034f9f4f558822",
+      "rust": [
+        "timestamp",
+        "timestamp_closure"
+      ],
+      "browser": [
+        "timestamp"
+      ]
+    },
+    {
+      "component": "ToggleButton",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ToggleButton.json",
+      "prepared_commit": "284b06a3060e110826c580153b35db3681b69e65",
+      "receipt_id": "702c967f97a3f2144bb8549e224c93e42a6bd42a88afb5940cf11c5017a8412f",
+      "checked_local_ref": "verified/ToggleButton-702c967f97a3",
+      "checked_commit": "cd43bca959dbfc4b4106a307871fd3a723766b39",
+      "checked_tree": "c61a580b2b47da3cd61908766cfe58d980b608bf",
+      "rust": [
+        "toggle_button",
+        "toggle_button_closure"
+      ],
+      "browser": [
+        "toggle_button",
+        "toggle_button_closure"
+      ]
+    },
+    {
+      "component": "ToggleButtonGroup",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ToggleButtonGroup.json",
+      "prepared_commit": "45ec501fb8ab230bf1b75d12634d16af8f1875d2",
+      "receipt_id": "ba07cc92a5983ac01b1f176fe3be0ec2a4f8bf4af40aaba9ea6f6b209b6de6d4",
+      "checked_local_ref": "verified/ToggleButtonGroup-ba07cc92a598",
+      "checked_commit": "3418e17b9605b4206f5812e1c704970d12604f6b",
+      "checked_tree": "41f2566baa75ad1ee7e85874ffcd65414f1638ca",
+      "rust": [
+        "toggle_button_group",
+        "toggle_button_group_closure"
+      ],
+      "browser": [
+        "toggle_button_group",
+        "toggle_button_group_closure",
+        "toggle_button"
+      ]
+    },
+    {
+      "component": "Token",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Token.json",
+      "prepared_commit": "91966845246250564f9ac48444ec116f07b247e7",
+      "receipt_id": "c1051dcbf8099b05c5d7e724fcf824c38889ffd55e445b4612c1393306de81a7",
+      "checked_local_ref": "verified/Token-c1051dcbf809",
+      "checked_commit": "ac33c0a8477a1d8b4a6ac45db5dc2f9eec7057ff",
+      "checked_tree": "6556eaa939deee62655751a48b788678f07ba1f2",
+      "rust": [
+        "token",
+        "token_closure"
+      ],
+      "browser": [
+        "token",
+        "token_closure"
+      ]
+    },
+    {
+      "component": "Tokenizer",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Tokenizer.json",
+      "prepared_commit": "2941f6c840d35c699e96b821d980decad29572b2",
+      "receipt_id": "88eb1ee1ca8b6351933eb8f309637dc591619f03dce075c6dcd9515a0ba71a50",
+      "checked_local_ref": "verified/Tokenizer-88eb1ee1ca8b",
+      "checked_commit": "e5f08d83ab7290c6e743f1f2b8af2eb84528c1b3",
+      "checked_tree": "d3793720254fd18f1b6e2f296bf50ee1e8089b30",
+      "rust": [
+        "tokenizer",
+        "tokenizer_clear",
+        "tokenizer_closure"
+      ],
+      "browser": [
+        "tokenizer",
+        "tokenizer_closure"
+      ]
+    },
+    {
+      "component": "TopNav",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNav.json",
+      "prepared_commit": "d51322864607b7ebdb2303e41eecf7312d024c53",
+      "receipt_id": "fce46abb25fe70805fe846c44096b5e9b097e35e4f6dc3c15cd06f63ca521847",
+      "checked_local_ref": "verified/TopNav-fce46abb25fe",
+      "checked_commit": "22cca9ef516eb7c4f3cb19eacb02a5c6b8d21dfe",
+      "checked_tree": "451642955f6b6bf3af9fe44430d304f4fedfef14",
+      "rust": [
+        "top_nav",
+        "top_nav_closure"
+      ],
+      "browser": [
+        "top_nav",
+        "top_nav_closure"
+      ]
+    },
+    {
+      "component": "TopNavHeading",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavHeading.json",
+      "prepared_commit": "581d9507a1bbe766b7afb42b47011d208000b299",
+      "receipt_id": "501938d95d03a566bef333cbffec955e9d7fd2cbc457ff269a06c8521f4b3c07",
+      "checked_local_ref": "verified/TopNavHeading-501938d95d03",
+      "checked_commit": "1cf82029826eaceb51cfa5842493c83e85523405",
+      "checked_tree": "ff9189a440caa2558c80b615a4721469ae03d84b",
+      "rust": [
+        "top_nav_heading",
+        "top_nav_heading_closure"
+      ],
+      "browser": [
+        "top_nav_heading"
+      ]
+    },
+    {
+      "component": "TopNavItem",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavItem.json",
+      "prepared_commit": "2ec621544bd6b5f765893cb4d123306b3c179872",
+      "receipt_id": "9995462567c0272675436fcc86baf7f1a5e0423438f81d07ec58da0b48807a1c",
+      "checked_local_ref": "verified/TopNavItem-9995462567c0",
+      "checked_commit": "59e8ec7c68d2961845d974c50e58cdad21784634",
+      "checked_tree": "a513b391cbdc048771f43a24b40e0e94d7d8f053",
+      "rust": [
+        "top_nav_item"
+      ],
+      "browser": [
+        "top_nav_item",
+        "top_nav_item_closure"
+      ]
+    },
+    {
+      "component": "TopNavMegaMenu",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenu.json",
+      "prepared_commit": "8e18081515611558b85003f49c32d35e61849e23",
+      "receipt_id": "de9f64253a7867dc5a15739814f05759a45d04762660543774649e42e91d1c04",
+      "checked_local_ref": "verified/TopNavMegaMenu-de9f64253a78",
+      "checked_commit": "afcbead6e3cd0ad53456ca797f162a7d25f7e00b",
+      "checked_tree": "974a1ebaa1d87d0f6370113232c876e7880e05d1",
+      "rust": [
+        "top_nav_mega_menu"
+      ],
+      "browser": [
+        "top_nav_mega_menu"
+      ]
+    },
+    {
+      "component": "TopNavMegaMenuFeaturedCard",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuFeaturedCard.json",
+      "prepared_commit": "1a24f1483ab84f1801ed718f5531bc559ae94919",
+      "receipt_id": "1163a97d5b079e15bc295163be0c40a86cc6e7e57a8d4abf19655793c872d4af",
+      "checked_local_ref": "verified/TopNavMegaMenuFeaturedCard-1163a97d5b07",
+      "checked_commit": "885a6ad80e5f93328eac0351fccf3ad4e14ea789",
+      "checked_tree": "2289748ea2512b726e79fef2f656186fe778a1fc",
+      "rust": [
+        "top_nav_featured_card"
+      ],
+      "browser": [
+        "top_nav_featured_card"
+      ]
+    },
+    {
+      "component": "TreeList",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TreeList.json",
+      "prepared_commit": "08e35642444e30521195bd536c4284c9e581a80d",
+      "receipt_id": "9f88d54502ebed9ddf7a8914f3378359e504de091ccbf3f6e5844c810ba3fbb0",
+      "checked_local_ref": "verified/TreeList-9f88d54502eb",
+      "checked_commit": "89759e42b829f2a88dec7e6bcf252462e4a2e2a4",
+      "checked_tree": "065c219a5e1b59f3c344c4755afffa019f7d904b",
+      "rust": [
+        "tree_list",
+        "tree_list_closure"
+      ],
+      "browser": [
+        "tree_list",
+        "tree_list_closure"
+      ]
+    },
+    {
+      "component": "TypeaheadItem",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TypeaheadItem.json",
+      "prepared_commit": "3cf8da88eb13a451863ff25a58fb814d955f881f",
+      "receipt_id": "b56c171b0b1464612da31b42584d5c147eac1a5d77aa48d1b4e8a0b820b85183",
+      "checked_local_ref": "verified/TypeaheadItem-b56c171b0b14",
+      "checked_commit": "55b6f3e041eb5051b7ce3395765ed6b48481385b",
+      "checked_tree": "7460f5542e46d305b77b8ecc6ca55ad49ba63cb5",
+      "rust": [
+        "typeahead_item"
+      ],
+      "browser": [
+        "typeahead_item",
+        "typeahead_item_closure"
+      ]
+    },
+    {
+      "component": "VStack",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/VStack.json",
+      "prepared_commit": "3a08bf936c3cd41a401b9c4d0b84fc74951346b2",
+      "receipt_id": "c118e74a88133bcf5e414149001082320fa3a7f0a0749cb453062fec5abf0783",
+      "checked_local_ref": "verified/VStack-c118e74a8813",
+      "checked_commit": "af524fc9a8e3bff4af39e1a3944c1ebf50d9cc44",
+      "checked_tree": "510792ef080a87f5ab852615948e838445d50cb8",
+      "rust": [
+        "v_stack",
+        "v_stack_closure"
+      ],
+      "browser": [
+        "v_stack"
+      ]
+    },
+    {
+      "component": "VisuallyHidden",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/VisuallyHidden.json",
+      "prepared_commit": "d0de3295eff2a98e7583432ee3ede4aaa1368658",
+      "receipt_id": "5e66f5fffc2c70d881135657597ddd6c4dfa0a27aa7a55a872980e9f72ac8031",
+      "checked_local_ref": "verified/VisuallyHidden-5e66f5fffc2c",
+      "checked_commit": "0dc957af8dcde146c6d4f81a041af53646d49cf1",
+      "checked_tree": "25d708c471d2446fe70d2e1fcfd97eacaf26a17e",
+      "rust": [
+        "visually_hidden"
+      ],
+      "browser": [
+        "visually_hidden"
+      ]
+    },
+    {
+      "component": "useAnnounce",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useAnnounce.json",
+      "prepared_commit": "72804152119e944da7c6dc7b992fbd175a0c54e2",
+      "receipt_id": "0020713a9945a492152971f7f2e1031c82b3c36c9780b473284ddbfbf94a1daf",
+      "checked_local_ref": "verified/useAnnounce-0020713a9945",
+      "checked_commit": "d639791f779a4e50a1b7000cba364821b2bb783c",
+      "checked_tree": "16541047f021aea8f03816e5ccebe7fd85a053be",
+      "rust": [],
+      "browser": [
+        "use_announce",
+        "use_announce_closure",
+        "announcement"
+      ]
+    },
+    {
+      "component": "useAppShellMobile",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useAppShellMobile.json",
+      "prepared_commit": "d972ce192d302fb95ed2b68334afd4d1c3e850b1",
+      "receipt_id": "77d48cd60c19f95c47313b492ef20caf1f860a79d66497b67f7ab9f14fdbc466",
+      "checked_local_ref": "verified/useAppShellMobile-77d48cd60c19",
+      "checked_commit": "1c459c73c57314b33974c17e48d6b9c5e425f627",
+      "checked_tree": "c7ed57e3c5ee90dfad09b3366770d6359842405d",
+      "rust": [
+        "use_app_shell_mobile_closure",
+        "app_shell",
+        "use_media_query"
+      ],
+      "browser": [
+        "app_shell",
+        "use_media_query"
+      ]
+    },
+    {
+      "component": "useCalendarConstraints",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useCalendarConstraints.json",
+      "prepared_commit": "6f91fd41c8fa2fa93487a953ea7f3d92ab567a93",
+      "receipt_id": "ba2ed875c90176789fc3df9177b405efbe29fd6a2111dbb491b95c793ab0acca",
+      "checked_local_ref": "verified/useCalendarConstraints-ba2ed875c901",
+      "checked_commit": "7d18b8d9a84023c644ebcb616edab91a415dc60b",
+      "checked_tree": "25c8d32f97ba5f4e6eec1612d295c6735987de46",
+      "rust": [
+        "use_calendar_constraints",
+        "use_calendar_constraints_closure"
+      ],
+      "browser": [
+        "use_calendar_constraints_closure"
+      ]
+    },
+    {
+      "component": "useCalendarDays",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useCalendarDays.json",
+      "prepared_commit": "db638b09e73033e918c625e9b4b4def09fb4e765",
+      "receipt_id": "6af496f7e090b6c53106d9d2be2cb0a7ec646b053587eb9215415ea746aef5be",
+      "checked_local_ref": "verified/useCalendarDays-6af496f7e090",
+      "checked_commit": "9d15e85d77e1db46f3da3a43b983a8fc98dc083a",
+      "checked_tree": "942a4682d87332a7fdf15ef2a167856c7133ecf3",
+      "rust": [
+        "use_calendar_days",
+        "use_calendar_days_closure"
+      ],
+      "browser": [
+        "use_calendar_days",
+        "use_calendar_days_closure"
+      ]
+    },
+    {
+      "component": "useCalendarNavigation",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useCalendarNavigation.json",
+      "prepared_commit": "54721062133dfc7cec69d32c778e527b3dd4a9e3",
+      "receipt_id": "07ba5514a187e14d07200b5474b91d237a66e95c27deeed93ee85921d3784600",
+      "checked_local_ref": "verified/useCalendarNavigation-07ba5514a187",
+      "checked_commit": "4d686f510c9704a2dea086cdd8c5817d9fb09c64",
+      "checked_tree": "4328b3bff3cb401b11dc9e7316c401d79db205eb",
+      "rust": [
+        "use_calendar_navigation"
+      ],
+      "browser": [
+        "use_calendar_navigation"
+      ]
+    },
+    {
+      "component": "useClickableContainer",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useClickableContainer.json",
+      "prepared_commit": "bf146e7b88417d77b0c11071998f50d0b91599b1",
+      "receipt_id": "263b4ea1b303642154615a67552104b8be6740bd0560eea59b7c5d2d8d5b4c1f",
+      "checked_local_ref": "verified/useClickableContainer-263b4ea1b303",
+      "checked_commit": "2f1dea43c1d878efbfbe0d8930dfcc495e1487a4",
+      "checked_tree": "fd00dfb427b5ccc44b93030052e1307f705daf0a",
+      "rust": [
+        "use_clickable_container"
+      ],
+      "browser": [
+        "use_clickable_container"
+      ]
+    },
+    {
+      "component": "useClipboard",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useClipboard.json",
+      "prepared_commit": "7bdb19949214356fe70f99be072ef9d104dba6d6",
+      "receipt_id": "a0ceae6cbefe7174edf2e9d054035f2e82dfa66600d98b4d5a7ef977ea5471ce",
+      "checked_local_ref": "verified/useClipboard-a0ceae6cbefe",
+      "checked_commit": "6fd42cf9b5d718c64350cdfd12964b4d22527edf",
+      "checked_tree": "ff86fb36b8c6304de23c17273ca2ced818a8259b",
+      "rust": [
+        "use_clipboard",
+        "use_clipboard_closure"
+      ],
+      "browser": [
+        "use_clipboard",
+        "use_clipboard_closure"
+      ]
+    },
+    {
+      "component": "useCollapsible",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useCollapsible.json",
+      "prepared_commit": "73fdc0e50ac746cc4a6db6331b6978376f92feb3",
+      "receipt_id": "9e6d3ab3cc263ef00216956a8eec78b110f990d7d9b2ad38a6c84d5f38b84325",
+      "checked_local_ref": "verified/useCollapsible-9e6d3ab3cc26",
+      "checked_commit": "4d4af6a180d6a1c99a45f1f6aa1f86085207c456",
+      "checked_tree": "c5e6691cba304df6c3d52e0c7437769c5a4cb818",
+      "rust": [
+        "use_collapsible"
+      ],
+      "browser": [
+        "use_collapsible",
+        "collapsible"
+      ]
+    },
+    {
+      "component": "useCollator",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useCollator.json",
+      "prepared_commit": "304dab4a83df1cce9c317b14cf05faf9eaef44ea",
+      "receipt_id": "4ef40347abd5bd47ecf4965219002e608251bca931f1db21cfb543996455ffda",
+      "checked_local_ref": "verified/useCollator-4ef40347abd5",
+      "checked_commit": "3b5dfc16849bc8e5d45535a1fedbc5191056a7c3",
+      "checked_tree": "65805d50475f0a146cf89cc764c014307140d7d8",
+      "rust": [
+        "use_collator"
+      ],
+      "browser": [
+        "use_collator",
+        "use_collator_closure"
+      ]
+    },
+    {
+      "component": "useDirection",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useDirection.json",
+      "prepared_commit": "d0a83c5c7d29d07f8e46bbd404966d1c7c7ade20",
+      "receipt_id": "bda30cfb6d8b5caf4f85d7e9af8a03f6fcfacef4ec06780122c358b57a06d293",
+      "checked_local_ref": "verified/useDirection-bda30cfb6d8b",
+      "checked_commit": "fea88a132a7fd24cfe0f0b38d833a173c7a9a249",
+      "checked_tree": "20fa7531f1a81a8aa35a97f793f8e15661ce2b7d",
+      "rust": [
+        "use_direction"
+      ],
+      "browser": [
+        "use_direction_closure"
+      ]
+    },
+    {
+      "component": "useEntryAnimation",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useEntryAnimation.json",
+      "prepared_commit": "1d887bc463241fd047d8702f382bc6ba1ce5fcd3",
+      "receipt_id": "9f941bf84fb7afddf59527e5ffc269d56c15995a79eb4df317f87ecf4ece892d",
+      "checked_local_ref": "verified/useEntryAnimation-9f941bf84fb7",
+      "checked_commit": "b773addc56f64197b6002bb70a505353ab9a7497",
+      "checked_tree": "896124ca19ce4f727415b3c1e4aed738a142dc30",
+      "rust": [
+        "use_entry_animation"
+      ],
+      "browser": [
+        "use_entry_animation",
+        "use_entry_animation_closure"
+      ]
+    },
+    {
+      "component": "useFocusTrap",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useFocusTrap.json",
+      "prepared_commit": "413d930665be15902553152ab0c2379a8378ba21",
+      "receipt_id": "3cd3b758bb6ee836a00ec1572b06dd30365166a2c1d9d1a166d7247641f46705",
+      "checked_local_ref": "verified/useFocusTrap-3cd3b758bb6e",
+      "checked_commit": "a3682e642dfd8ecf4f3d20834967f794e06028c2",
+      "checked_tree": "3b0d4be4d3ba0fa9e90bdc7536a96b9795e001b0",
+      "rust": [
+        "use_focus_trap"
+      ],
+      "browser": [
+        "use_focus_trap"
+      ]
+    },
+    {
+      "component": "useHotkeys",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useHotkeys.json",
+      "prepared_commit": "0def126e7434c0d1e8440c88392b2e2304883d60",
+      "receipt_id": "423089e8f61d8d9ca15372a655d762a8a1edcea71ccfc8375abf19b30560b1a0",
+      "checked_local_ref": "verified/useHotkeys-423089e8f61d",
+      "checked_commit": "aca65af6f2f5adac21f5966de5e5a91673ed2327",
+      "checked_tree": "7ad3d85cf4587a86d4840f5acb6704716c9b58bb",
+      "rust": [
+        "use_hotkeys"
+      ],
+      "browser": [
+        "use_hotkeys"
+      ]
+    },
+    {
+      "component": "useHoverCard",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useHoverCard.json",
+      "prepared_commit": "4dbd4cca45e8efc822cd6b3016abfee4447de92d",
+      "receipt_id": "50106b9ad0ea906543f74509388ae275495c8dbc24491c5bec3c7917eae4774f",
+      "checked_local_ref": "verified/useHoverCard-50106b9ad0ea",
+      "checked_commit": "cd27f98b50becb02596efc5b9d75b00f7aa57d15",
+      "checked_tree": "c4be725851f9fa06917ee542593383eea3b9968a",
+      "rust": [
+        "use_hover_card",
+        "use_hover_card_closure"
+      ],
+      "browser": [
+        "use_hover_card",
+        "use_hover_card_closure",
+        "hover_card"
+      ]
+    },
+    {
+      "component": "useImperativeAlertDialog",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useImperativeAlertDialog.json",
+      "prepared_commit": "c9f442ed79d6902ca0eb32ed31ef2a227bbd0d91",
+      "receipt_id": "515b46c1ffceeede0f5db6d47d179d283d73a7a559718df62e7d1d46af0f5dc3",
+      "checked_local_ref": "verified/useImperativeAlertDialog-515b46c1ffce",
+      "checked_commit": "bfd5a08f578d5afbb1e3cffd098b35f32dc59418",
+      "checked_tree": "d3ab3b7d21c26cdc1778d6d6dfcef6c3f01fb030",
+      "rust": [
+        "alert_dialog",
+        "use_imperative_alert_dialog_closure"
+      ],
+      "browser": [
+        "alert_dialog",
+        "use_imperative_alert_dialog_closure"
+      ]
+    },
+    {
+      "component": "useInputContainer",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useInputContainer.json",
+      "prepared_commit": "c8dc8d445b801d058024f706c6567ebd9fc36321",
+      "receipt_id": "8b241ee039f44a1af7e4a997e01f96914a6b2a6883f3bb011ba649ec1bf66b87",
+      "checked_local_ref": "verified/useInputContainer-8b241ee039f4",
+      "checked_commit": "8f645a231163d8f599ad9e44be57de7a5dc9d0c9",
+      "checked_tree": "bd9485bed0df7ded80709176b88bc18fb2f16233",
+      "rust": [
+        "use_input_container"
+      ],
+      "browser": [
+        "use_input_container",
+        "field_label"
+      ]
+    },
+    {
+      "component": "useInputStatusIcon",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useInputStatusIcon.json",
+      "prepared_commit": "d518130e1166c6a981a445b57d67d6231d2cdbfd",
+      "receipt_id": "d9f8daa4a9c3bdccdd08069263be35ae989330d9dcd611935eca256adc9167ed",
+      "checked_local_ref": "verified/useInputStatusIcon-d9f8daa4a9c3",
+      "checked_commit": "fe40bd75c7f998e41d3566c9757c1829d541f800",
+      "checked_tree": "1831d176baaa0cb99e3823b8b30a91173fdf9063",
+      "rust": [
+        "use_input_status_icon"
+      ],
+      "browser": [
+        "use_input_status_icon"
+      ]
+    },
+    {
+      "component": "useInteractiveRole",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useInteractiveRole.json",
+      "prepared_commit": "d0334bc04f470f945f30f1fee4b0dc5720338b03",
+      "receipt_id": "d9789a5c98ecbaaf678943b05d700486ee1777aef86f4c570b7db97379338a06",
+      "checked_local_ref": "verified/useInteractiveRole-d9789a5c98ec",
+      "checked_commit": "989bd91f866b01fd4a77fcb9e979e33306e40bc7",
+      "checked_tree": "484bde105c6e79f10fd298f360c35c8d465c4d66",
+      "rust": [
+        "use_interactive_role",
+        "token"
+      ],
+      "browser": [
+        "use_interactive_role"
+      ]
+    },
+    {
+      "component": "useLightbox",
+      "agent": "agent-10",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useLightbox.json",
+      "prepared_commit": "b33915236509bf78ef73c8a7c2756b9a41fa2fc3",
+      "receipt_id": "b61108210a71c1ab974efb3cb94826d32ca146f0e67753ed2eb6163097ba8b3d",
+      "checked_local_ref": "verified/useLightbox-b61108210a71",
+      "checked_commit": "b7a7d3727e37b15792ee6c1a1d02af37c9f24dc9",
+      "checked_tree": "b3b11639354be0399557deae9522994eee105782",
+      "rust": [
+        "use_lightbox",
+        "lightbox"
+      ],
+      "browser": [
+        "use_lightbox",
+        "use_lightbox_closure",
+        "lightbox"
+      ]
+    },
+    {
+      "component": "useLinkComponent",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useLinkComponent.json",
+      "prepared_commit": "151e176b03d6c60fb51edff867380da8f50218a2",
+      "receipt_id": "2e08d0fff4b82dee71ea228f6c129dd7b0161d4cf3b237993067327227d686c5",
+      "checked_local_ref": "verified/useLinkComponent-2e08d0fff4b8",
+      "checked_commit": "9cdd580c9860bd2e42f4e314918b7fad9b9e4f05",
+      "checked_tree": "24864c65b68d43c60bb9f33f7957cb463272e04f",
+      "rust": [
+        "use_link_component",
+        "link_provider",
+        "link"
+      ],
+      "browser": [
+        "link"
+      ]
+    },
+    {
+      "component": "useLinkify",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useLinkify.json",
+      "prepared_commit": "22ab8815d85d3f4b08c491b87e5d5e77e6826e96",
+      "receipt_id": "47a9b774c305033807cd4fe33a3e0039189378bd5ad7e7be03c10ddbc70f98ad",
+      "checked_local_ref": "verified/useLinkify-47a9b774c305",
+      "checked_commit": "56ae8391abd26206a68f5343b6780e023b0e2c57",
+      "checked_tree": "58f61e89a6ea34849af65df9e12446ac9076cc3a",
+      "rust": [
+        "use_linkify",
+        "use_linkify_closure",
+        "linkify"
+      ],
+      "browser": [
+        "use_linkify"
+      ]
+    },
+    {
+      "component": "useListFocus",
+      "agent": "agent-01",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useListFocus.json",
+      "prepared_commit": "9680364a568a70d120ce23a9e0e43c5abecba299",
+      "receipt_id": "6c43fc8182a795adeee1768ea7854bdcdd64bdcc07d04b958dfcaea48f559a37",
+      "checked_local_ref": "verified/useListFocus-6c43fc8182a7",
+      "checked_commit": "ec0c957b66d7010da9c99acf6daf66039c90dead",
+      "checked_tree": "b5fef9b175195e71a4b9684552c080203f9fe90a",
+      "rust": [
+        "use_list_focus"
+      ],
+      "browser": [
+        "use_list_focus"
+      ]
+    },
+    {
+      "component": "useLongPress",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useLongPress.json",
+      "prepared_commit": "9b6e29cb9e781c0289514c561fd57dc31fd246e0",
+      "receipt_id": "db31c47c5a15749ec3f406a2756a1f3498f36cbccceef74a4872f1564a29e797",
+      "checked_local_ref": "verified/useLongPress-db31c47c5a15",
+      "checked_commit": "cdbf0d7512006be45cad4850258be64ef7af089a",
+      "checked_tree": "3006ba3d1534c74005574e86972a5f188e816f61",
+      "rust": [
+        "use_long_press"
+      ],
+      "browser": [
+        "use_long_press",
+        "use_long_press_closure"
+      ]
+    },
+    {
+      "component": "useMenuPress",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useMenuPress.json",
+      "prepared_commit": "dc6240cbb8603bdfc3da93dbd7d2f73b7a889ef1",
+      "receipt_id": "51dc07c7828d956040abba7992f9fcde4e056c91f5cd5ed9863e0c05e4c5f37f",
+      "checked_local_ref": "verified/useMenuPress-51dc07c7828d",
+      "checked_commit": "a634d0b7598b95b21092139a29976d8955530556",
+      "checked_tree": "cf499f813706e975eb1be6f7497b83df96d89b75",
+      "rust": [
+        "use_menu_press"
+      ],
+      "browser": [
+        "use_menu_press"
+      ]
+    },
+    {
+      "component": "useMultiCombobox",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useMultiCombobox.json",
+      "prepared_commit": "96382777b57e77cfd6048cab9d1c9893c110b7b2",
+      "receipt_id": "05c0f3df30e8e32aa6b9c56ee42e75070fed73d5ae5412206e3f91c42d5e96f7",
+      "checked_local_ref": "verified/useMultiCombobox-05c0f3df30e8",
+      "checked_commit": "5538ab90e798975f69b90bd7d4b88a85d5f3d5c0",
+      "checked_tree": "217a9bebf9695e6284dbb431006ae2594619d3cd",
+      "rust": [
+        "use_multi_combobox"
+      ],
+      "browser": [
+        "use_multi_combobox",
+        "multi_selector"
+      ]
+    },
+    {
+      "component": "useOutlineFromDOM",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useOutlineFromDOM.json",
+      "prepared_commit": "3d96a266c66b1bb271a8c9ff0b0a36ff830d2cb0",
+      "receipt_id": "30dc88cfc412a114809fa5da230f3657997dd7428431cf6c3621c7782717a303",
+      "checked_local_ref": "verified/useOutlineFromDOM-30dc88cfc412",
+      "checked_commit": "9cd2ef1cecb7d19fb5f1a5d3e39e5482595957ea",
+      "checked_tree": "83651db5a3399b0f0aef85a33396ed1a2d5bc39c",
+      "rust": [
+        "use_outline_from_dom"
+      ],
+      "browser": [
+        "use_outline_from_dom"
+      ]
+    },
+    {
+      "component": "useOverlay",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useOverlay.json",
+      "prepared_commit": "33c090a4d4b58c6ba67d5b21ee3b0df599f8fe14",
+      "receipt_id": "0612d19a1a2698ac165d4b36b087aca9572cfc69116935723e650c5af1b1d81f",
+      "checked_local_ref": "verified/useOverlay-0612d19a1a26",
+      "checked_commit": "87ab04f6a1c171a4bc1b7fd48aac93fbf4f0c750",
+      "checked_tree": "d67815b2f84ae48e247905509509db62c42e5f6b",
+      "rust": [
+        "use_overlay_closure",
+        "overlay"
+      ],
+      "browser": [
+        "overlay",
+        "use_overlay_closure"
+      ]
+    },
+    {
+      "component": "usePressFeedback",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/usePressFeedback.json",
+      "prepared_commit": "6058bfdfad3efe4a71d20695a53c2ccdcca0097b",
+      "receipt_id": "f5f631298ff9178d52944b3d1a5d5ba7e93e5ab7bc4bd051026de9494ca4d377",
+      "checked_local_ref": "verified/usePressFeedback-f5f631298ff9",
+      "checked_commit": "86ad0fbbbcc27dccf5c6145a2529ba7c9758783d",
+      "checked_tree": "a6fd715d68781b2dd44c54e60e909ea9e50475a9",
+      "rust": [
+        "use_press_feedback"
+      ],
+      "browser": [
+        "use_press_feedback"
+      ]
+    },
+    {
+      "component": "useScrollOverflow",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollOverflow.json",
+      "prepared_commit": "1cfefbccff37292086e5065173d63f30c964b8aa",
+      "receipt_id": "b45eb99e3367d0a0f0610d0649a9870f06b78c2a01cbed4d5640553efa6f4ad5",
+      "checked_local_ref": "verified/useScrollOverflow-b45eb99e3367",
+      "checked_commit": "cd22fd9f6ed5193ff936cd5ae6150916adccf9cd",
+      "checked_tree": "151cec6adde07320b9d89ea4d0d1484e58461a12",
+      "rust": [
+        "use_scroll_overflow"
+      ],
+      "browser": [
+        "use_scroll_overflow"
+      ]
+    },
+    {
+      "component": "useScrollableArea",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollableArea.json",
+      "prepared_commit": "1f435b3149d40ad4b9374873b0a73462cf21875b",
+      "receipt_id": "3d06b07450147c8ad5d204957893f3ef31679e4be426ab680700a903a89dac38",
+      "checked_local_ref": "verified/useScrollableArea-3d06b0745014",
+      "checked_commit": "50aebc387f29e16e960c886176cc9eef911303a1",
+      "checked_tree": "fc5206f6cf4beac6cbd862557bbd52e427009348",
+      "rust": [
+        "use_scrollable_area",
+        "use_scrollable_area_closure"
+      ],
+      "browser": [
+        "use_scrollable_area"
+      ]
+    },
+    {
+      "component": "useSnapPaging",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useSnapPaging.json",
+      "prepared_commit": "6d7e0c8652568a5dede4d902f264372f2647bb2e",
+      "receipt_id": "b9b641255db3452951f9928f1b6102e49bea0ddc2e6e8abff87aa634c6da7c78",
+      "checked_local_ref": "verified/useSnapPaging-b9b641255db3",
+      "checked_commit": "87415047504ae466fcc0369b44f4f91fe3fa6c7d",
+      "checked_tree": "fd72df899a1ae2878a550a256e48baa9fa42d2a8",
+      "rust": [
+        "use_snap_paging"
+      ],
+      "browser": [
+        "use_snap_paging"
+      ]
+    },
+    {
+      "component": "useTableColumnResize",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableColumnResize.json",
+      "prepared_commit": "b236ff70e9ea99bbcd117138ce982f848192039a",
+      "receipt_id": "0089561197308796801de4fa597ae2219f4cc21d1c842cffe1625ab13bfeb15e",
+      "checked_local_ref": "verified/useTableColumnResize-008956119730",
+      "checked_commit": "ac10ebdd0b18190bef8ae95325e92e156620d904",
+      "checked_tree": "6ea4f4acf0bc2334326c324c9217b181b7518455",
+      "rust": [
+        "use_table_column_resize"
+      ],
+      "browser": [
+        "use_table_column_resize"
+      ]
+    },
+    {
+      "component": "useTableColumnSettings",
+      "agent": "agent-03",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableColumnSettings.json",
+      "prepared_commit": "0ba6cb8d75c168b9507b735c522e9f0af64316ba",
+      "receipt_id": "acdfaeb2245e1ec572f8f47c60e00355748ed342ec7f3d3e1b3c6bed8eaf974a",
+      "checked_local_ref": "verified/useTableColumnSettings-acdfaeb2245e",
+      "checked_commit": "40128d7f3c00dba902834656c50f7e37ceafcba9",
+      "checked_tree": "1dc1d8e46788841cda201880e80fcc67a83a6604",
+      "rust": [
+        "use_table_column_settings"
+      ],
+      "browser": [
+        "use_table_column_settings"
+      ]
+    },
+    {
+      "component": "useTableColumnSettingsState",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableColumnSettingsState.json",
+      "prepared_commit": "25b9ea00921d79aa345c67baeabace0c5955074e",
+      "receipt_id": "eaf34c9b539c61eacea9dd989ee6a7f6fe25ae973ad41ae6bd71bdc1e7ddeb1c",
+      "checked_local_ref": "verified/useTableColumnSettingsState-eaf34c9b539c",
+      "checked_commit": "741d53d6c0544d022370106580b887e11bcb4778",
+      "checked_tree": "5b08ae19417a51a3b1ed827e0828303c7071675e",
+      "rust": [
+        "use_table_column_settings_state"
+      ],
+      "browser": [
+        "use_table_column_settings_state"
+      ]
+    },
+    {
+      "component": "useTableGroupedRows",
+      "agent": "agent-08",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableGroupedRows.json",
+      "prepared_commit": "6af306f2e4739cef70546a1c1eb1e452b3d6dfef",
+      "receipt_id": "0d880e198dd99f5a6f631767d7a0ed96b25b57e10367d047caa89e36b3b1d10e",
+      "checked_local_ref": "verified/useTableGroupedRows-0d880e198dd9",
+      "checked_commit": "6c60f8e428e4b8c584c9e4dfdf4dd0177c2cd209",
+      "checked_tree": "32ae7552d2912e7c81bd028f5f284e8778db6138",
+      "rust": [
+        "use_table_grouped_rows"
+      ],
+      "browser": [
+        "use_table_grouped_rows"
+      ]
+    },
+    {
+      "component": "useTableRowIndex",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableRowIndex.json",
+      "prepared_commit": "b1b7504220e931a6c5e938d778d159da32e0802d",
+      "receipt_id": "be52a6b78c1e2d446b777011976e15257e24ddf441fb08bb4ec309af60efbd05",
+      "checked_local_ref": "verified/useTableRowIndex-be52a6b78c1e",
+      "checked_commit": "45a94a54d011555b61f1f79093c1cdf4eb7af030",
+      "checked_tree": "922226698c20322867d428f4e63d3fe8114f97d1",
+      "rust": [
+        "use_table_row_index"
+      ],
+      "browser": [
+        "use_table_row_index",
+        "use_table_row_index_closure"
+      ]
+    },
+    {
+      "component": "useTableSelection",
+      "agent": "agent-02",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableSelection.json",
+      "prepared_commit": "1a33c037843626f6d87f29208ea91435ef06fb4d",
+      "receipt_id": "c0a78532e5ce098cce89af5823a0c50187de2d95ea156920f6ca168cc316e3ec",
+      "checked_local_ref": "verified/useTableSelection-c0a78532e5ce",
+      "checked_commit": "91be0731777e52b2e9ccf87e81bddbdaed5eef1f",
+      "checked_tree": "093a907f700a7d03251303ab6d4b5b602a1ffb9c",
+      "rust": [
+        "use_table_selection",
+        "use_table_selection_closure"
+      ],
+      "browser": [
+        "use_table_selection"
+      ]
+    },
+    {
+      "component": "useTableSelectionState",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableSelectionState.json",
+      "prepared_commit": "2b1f187fb3a8e24a2f62f12afbc794e3fe492be6",
+      "receipt_id": "8694217a0c10c11f44e1e8ac8c6ee9cb660bfc6542d2909f19cfe1c374de7d63",
+      "checked_local_ref": "verified/useTableSelectionState-8694217a0c10",
+      "checked_commit": "223013a6ecf4c98cbb9ec140f9f3e0fda1a5cf61",
+      "checked_tree": "5f53104459af910b896afc3716b6a67f1183ab9f",
+      "rust": [
+        "use_table_selection_state",
+        "use_table_selection"
+      ],
+      "browser": [
+        "use_table_selection_state"
+      ]
+    },
+    {
+      "component": "useTableSortable",
+      "agent": "agent-04",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableSortable.json",
+      "prepared_commit": "35f434eab8a812b20f0aa0a71066848c1d77b66d",
+      "receipt_id": "4b7d013cf57bb939e991c2697731a544d3398855b3b52c5d015887bec501fe19",
+      "checked_local_ref": "verified/useTableSortable-4b7d013cf57b",
+      "checked_commit": "026ea56359576f8c72f17c1160a0343f54eaa7a6",
+      "checked_tree": "5c1c8c9d943904c1f98480a01a37e3ccf6327c47",
+      "rust": [
+        "use_table_sortable_closure",
+        "use_table_sortable_state"
+      ],
+      "browser": [
+        "use_table_sortable_state"
+      ]
+    },
+    {
+      "component": "useTableSortableState",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableSortableState.json",
+      "prepared_commit": "d6ee3a8ddb53049bf717ec2e72a6ce44797cf253",
+      "receipt_id": "1b21d1d0632038b06ba5a7c8be247dee46b570b499449963cdfe8ac52633bf44",
+      "checked_local_ref": "verified/useTableSortableState-1b21d1d06320",
+      "checked_commit": "a8baf7364f0454d50a27eaefecd7ecf453992f4e",
+      "checked_tree": "e0618f60beaf20982b52bc026cc3035e4893ac32",
+      "rust": [
+        "use_table_sortable_state",
+        "use_table_sortable_state_closure"
+      ],
+      "browser": [
+        "use_table_sortable_state"
+      ]
+    },
+    {
+      "component": "useTableTreeData",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableTreeData.json",
+      "prepared_commit": "2c5a033f3d8f3982434163bca281498ae8b40ece",
+      "receipt_id": "7ebb37e93627428901755ff2ba6752249e9ebb4d179ef3ca9d94a2e644e41e8e",
+      "checked_local_ref": "verified/useTableTreeData-7ebb37e93627",
+      "checked_commit": "34a622cc403bec3501a97770dc360d4c07a2b0b5",
+      "checked_tree": "4ac6ca2a2bb549c68b3ca314761621e1de60a75c",
+      "rust": [
+        "use_table_tree_data",
+        "use_table_tree_data_closure",
+        "use_table_tree_state",
+        "use_table_selection"
+      ],
+      "browser": [
+        "use_table_tree_data",
+        "use_table_selection"
+      ]
+    },
+    {
+      "component": "useTableTreeState",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableTreeState.json",
+      "prepared_commit": "3b6ffeb478c618a034be724084ba338934a32828",
+      "receipt_id": "6ec6c6fcaa710d0a74869505f070f84d7647e60075fd22d0ca6dad9a30600fe2",
+      "checked_local_ref": "verified/useTableTreeState-6ec6c6fcaa71",
+      "checked_commit": "6bb43f2c75aaf8042614577cc7b28d4d65c4f817",
+      "checked_tree": "2b52551c71dd56838d1329fe778eadfa435105d2",
+      "rust": [
+        "use_table_tree_state"
+      ],
+      "browser": [
+        "use_table_tree_state"
+      ]
+    },
+    {
+      "component": "useTheme",
+      "agent": "agent-09",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTheme.json",
+      "prepared_commit": "e1e5ce5cbcf6d4620c30b15a54b5f37bab9eff17",
+      "receipt_id": "f60c590c699709c17ef9c906c91a35fbf6cf9d8f312e47d67cf8dd868e21fa12",
+      "checked_local_ref": "verified/useTheme-f60c590c6997",
+      "checked_commit": "9ecb70b5cf9c4a92f543bdf826bbf689a136ede6",
+      "checked_tree": "eaab1e9d2425a261b7698635d1943b0080597b26",
+      "rust": [
+        "use_theme_closure",
+        "theme",
+        "use_theme_name"
+      ],
+      "browser": [
+        "use_theme_closure",
+        "theme",
+        "use_theme_name"
+      ]
+    },
+    {
+      "component": "useTreeFocus",
+      "agent": "agent-05",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTreeFocus.json",
+      "prepared_commit": "7954403dc295f51041be36343ccdc9a97a194bae",
+      "receipt_id": "8c403eaf0bdf243ff4b725c63b555468f9ce529dd4ae665445a69cda447c62bc",
+      "checked_local_ref": "verified/useTreeFocus-8c403eaf0bdf",
+      "checked_commit": "3100d67351009d2a0855f27ffe251d3b3a41de69",
+      "checked_tree": "7e6307a5d14c4dd219613daf81610710ed539b55",
+      "rust": [
+        "use_tree_focus"
+      ],
+      "browser": [
+        "use_tree_focus"
+      ]
+    },
+    {
+      "component": "useTruncation",
+      "agent": "agent-07",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTruncation.json",
+      "prepared_commit": "15c79f1f697f4d43509a87396f38a0cd86f1ac88",
+      "receipt_id": "45872edb203f2e2b07a2d46139aafd7cc32300e4dde8053744802dd09293f989",
+      "checked_local_ref": "verified/useTruncation-45872edb203f",
+      "checked_commit": "e16efb9a6aff5b3971b4d6e657b3ec160c58956a",
+      "checked_tree": "32d09327888328365da96f69eab0654c80691ebf",
+      "rust": [
+        "use_truncation"
+      ],
+      "browser": [
+        "use_truncation",
+        "use_truncation_closure",
+        "text",
+        "text_truncation",
+        "heading"
+      ]
+    },
+    {
+      "component": "useTypeahead",
+      "agent": "agent-06",
+      "status": "pending-publication",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTypeahead.json",
+      "prepared_commit": "aceb681d4d90f6e0a64425d828baff354f11592c",
+      "receipt_id": "4aa959c3355b5c474448792c80815ab0c722770bc9c6d85afe7e52f8058fffc5",
+      "checked_local_ref": "verified/useTypeahead-4aa959c3355b",
+      "checked_commit": "a31701fcfd24c579837df0f45928f757581e5799",
+      "checked_tree": "4ef470bf171db6dc5c784e1e37140de6dc0094f4",
+      "rust": [
+        "use_typeahead"
+      ],
+      "browser": [
+        "use_typeahead"
+      ]
+    }
+  ],
+  "blocked": [
+    {
+      "component": "AvatarStatusDot",
+      "agent": "agent-01",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AvatarStatusDot.json",
+      "runtime_receipt_id": "4dc0ddb1517d68170d004750ea406e4d6c3cf83f35122a0b3bce7f4c9cf53fcb"
+    },
+    {
+      "component": "BottomSheet",
+      "agent": "agent-09",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BottomSheet.json",
+      "runtime_receipt_id": "534af4db8905d86b4175023916158fd88a32ba353d82fd7e4765ce7651dcff27"
+    },
+    {
+      "component": "ChatComposerInput",
+      "agent": "agent-08",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposerInput.json",
+      "runtime_receipt_id": "3c6dadd8746155f6db8dbd7a25fb863c94fa716c0de3829e560268e7820bf300"
+    },
+    {
+      "component": "DropdownMenu",
+      "agent": "agent-02",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenu.json",
+      "runtime_receipt_id": "417ccef0274910dce9b9121da6c79a1d242840543a3cfa4275b757422f1acd61"
+    },
+    {
+      "component": "IntegrationTooling",
+      "agent": "agent-10",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/IntegrationTooling.json",
+      "runtime_receipt_id": null
+    },
+    {
+      "component": "SegmentedControl",
+      "agent": "agent-08",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControl.json",
+      "runtime_receipt_id": "aafa6443aa7396db5a8836da617064d65712ec361f4605fefbcf63d6abeebffc"
+    },
+    {
+      "component": "SegmentedControlItem",
+      "agent": "agent-02",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControlItem.json",
+      "runtime_receipt_id": "6220a80dfe23c933ef0a7b9351a11a0152df06dbb18efa0272c42eeae2e8fa30"
+    },
+    {
+      "component": "TableHeaderCell",
+      "agent": "agent-06",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeaderCell.json",
+      "runtime_receipt_id": "e26aac3721c5c792aec49ddae08b00861559e2d8c1b0d6705bd0796d35c35473"
+    },
+    {
+      "component": "TopNavMegaMenuItem",
+      "agent": "agent-10",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuItem.json",
+      "runtime_receipt_id": "8093f72bb720b0106e3228ca224cc26accc0af9d526b418544a6f0da58bad413"
+    },
+    {
+      "component": "Typeahead",
+      "agent": "agent-04",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Typeahead.json",
+      "runtime_receipt_id": "80955f4a5bd74f34114dff5c6f07fed9f3e5b801f29b6e7aabd3c5980c16ef61"
+    },
+    {
+      "component": "useScrollLock",
+      "agent": "agent-05",
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollLock.json",
+      "runtime_receipt_id": "da57a4271a57a333e8704674d4f1623c51631f3e5c54f82a61446290116ca7fa"
+    }
+  ],
+  "held": [
+    {
+      "component": "AlertDialog",
+      "agent": "agent-01",
+      "task": "verify-AlertDialog",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "BottomSheetSwitcher",
+      "agent": "agent-08",
+      "task": "verify-BottomSheetSwitcher",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "ChatComposerTokenElement",
+      "agent": "agent-01",
+      "task": "verify-ChatComposerTokenElement",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "ChatMessageList",
+      "agent": "agent-07",
+      "task": "verify-ChatMessageList",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "CheckIndicator",
+      "agent": "agent-05",
+      "task": "verify-CheckIndicator",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-05.json"
+    },
+    {
+      "component": "CommandPaletteGroup",
+      "agent": "agent-06",
+      "task": "verify-CommandPaletteGroup",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-06.json"
+    },
+    {
+      "component": "CommandPaletteItem",
+      "agent": "agent-07",
+      "task": "verify-CommandPaletteItem",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "ContextMenu",
+      "agent": "agent-08",
+      "task": "verify-ContextMenu",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "DateInput",
+      "agent": "agent-02",
+      "task": "verify-DateInput",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-02.json"
+    },
+    {
+      "component": "DropdownMenuGroup",
+      "agent": "agent-10",
+      "task": "verify-DropdownMenuGroup",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "Field",
+      "agent": "agent-09",
+      "task": "verify-Field",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-09.json"
+    },
+    {
+      "component": "InputGroup",
+      "agent": "agent-08",
+      "task": "verify-InputGroup",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "Item",
+      "agent": "agent-07",
+      "task": "verify-Item",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "LayoutPanel",
+      "agent": "agent-03",
+      "task": "verify-LayoutPanel",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "Lightbox",
+      "agent": "agent-02",
+      "task": "verify-Lightbox",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-02.json"
+    },
+    {
+      "component": "LinkProvider",
+      "agent": "agent-08",
+      "task": "verify-LinkProvider",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "ListItem",
+      "agent": "agent-01",
+      "task": "verify-ListItem",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "MobileNav",
+      "agent": "agent-04",
+      "task": "verify-MobileNav",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "NavHeadingMenu",
+      "agent": "agent-02",
+      "task": "verify-NavHeadingMenu",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-02.json"
+    },
+    {
+      "component": "Outline",
+      "agent": "agent-07",
+      "task": "verify-Outline",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "Popover",
+      "agent": "agent-09",
+      "task": "verify-Popover",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-09.json"
+    },
+    {
+      "component": "PowerSearch",
+      "agent": "agent-01",
+      "task": "verify-PowerSearch",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "ResizeHandle",
+      "agent": "agent-05",
+      "task": "verify-ResizeHandle",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-05.json"
+    },
+    {
+      "component": "RichTextEditor",
+      "agent": "agent-09",
+      "task": "verify-RichTextEditor",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-09.json"
+    },
+    {
+      "component": "RichTextEditorAutoLinkPlugin",
+      "agent": "agent-02",
+      "task": "verify-RichTextEditorAutoLinkPlugin",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-02.json"
+    },
+    {
+      "component": "RichTextEditorToolbar",
+      "agent": "agent-07",
+      "task": "verify-RichTextEditorToolbar",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "Selector",
+      "agent": "agent-05",
+      "task": "verify-Selector",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-05.json"
+    },
+    {
+      "component": "SideNavItem",
+      "agent": "agent-03",
+      "task": "verify-SideNavItem",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "Switch",
+      "agent": "agent-03",
+      "task": "verify-Switch",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "TabList",
+      "agent": "agent-10",
+      "task": "verify-TabList",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "Table",
+      "agent": "agent-04",
+      "task": "verify-Table",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "Theme",
+      "agent": "agent-03",
+      "task": "verify-Theme",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "Toast",
+      "agent": "agent-03",
+      "task": "verify-Toast",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "Tooltip",
+      "agent": "agent-10",
+      "task": "verify-Tooltip",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "TopNavMenu",
+      "agent": "agent-02",
+      "task": "verify-TopNavMenu",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-02.json"
+    },
+    {
+      "component": "createAnimator",
+      "agent": "agent-07",
+      "task": "verify-createAnimator",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "createDragToSnapPoints",
+      "agent": "agent-10",
+      "task": "verify-createDragToSnapPoints",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "createPanGesture",
+      "agent": "agent-01",
+      "task": "verify-createPanGesture",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "createReorderable",
+      "agent": "agent-02",
+      "task": "verify-createReorderable",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-02.json"
+    },
+    {
+      "component": "useAnimatedLayout",
+      "agent": "agent-03",
+      "task": "verify-useAnimatedLayout",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "useAnimator",
+      "agent": "agent-04",
+      "task": "verify-useAnimator",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "useCombobox",
+      "agent": "agent-04",
+      "task": "verify-useCombobox",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "useContainerReveal",
+      "agent": "agent-10",
+      "task": "verify-useContainerReveal",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "useDevWarning",
+      "agent": "agent-04",
+      "task": "verify-useDevWarning",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "useDragToSnapPoints",
+      "agent": "agent-01",
+      "task": "verify-useDragToSnapPoints",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "useGridFocus",
+      "agent": "agent-08",
+      "task": "verify-useGridFocus",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "useIcon",
+      "agent": "agent-07",
+      "task": "verify-useIcon",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "useImageMode",
+      "agent": "agent-03",
+      "task": "verify-useImageMode",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "useImperativeDialog",
+      "agent": "agent-06",
+      "task": "verify-useImperativeDialog",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-06.json"
+    },
+    {
+      "component": "useIndicatorFocusRing",
+      "agent": "agent-04",
+      "task": "verify-useIndicatorFocusRing",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "useKeyboardHint",
+      "agent": "agent-10",
+      "task": "verify-useKeyboardHint",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "useLayer",
+      "agent": "agent-06",
+      "task": "verify-useLayer",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-06.json"
+    },
+    {
+      "component": "useLocale",
+      "agent": "agent-04",
+      "task": "verify-useLocale",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "useMediaQuery",
+      "agent": "agent-03",
+      "task": "verify-useMediaQuery",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "useMergedRefs",
+      "agent": "agent-08",
+      "task": "verify-useMergedRefs",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "useOutlineFromMarkdown",
+      "agent": "agent-07",
+      "task": "verify-useOutlineFromMarkdown",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "useOverflow",
+      "agent": "agent-09",
+      "task": "verify-useOverflow",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-09.json"
+    },
+    {
+      "component": "usePanGesture",
+      "agent": "agent-04",
+      "task": "verify-usePanGesture",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "usePopover",
+      "agent": "agent-03",
+      "task": "verify-usePopover",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "usePowerSearchConfig",
+      "agent": "agent-08",
+      "task": "verify-usePowerSearchConfig",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "useResizable",
+      "agent": "agent-09",
+      "task": "verify-useResizable",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-09.json"
+    },
+    {
+      "component": "useStreamingText",
+      "agent": "agent-10",
+      "task": "verify-useStreamingText",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "useTableColumnsVirtualization",
+      "agent": "agent-04",
+      "task": "verify-useTableColumnsVirtualization",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-04.json"
+    },
+    {
+      "component": "useTableFiltering",
+      "agent": "agent-10",
+      "task": "verify-useTableFiltering",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "useTableInfiniteScroll",
+      "agent": "agent-01",
+      "task": "verify-useTableInfiniteScroll",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "useTablePagination",
+      "agent": "agent-09",
+      "task": "verify-useTablePagination",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-09.json"
+    },
+    {
+      "component": "useTableRowExpansion",
+      "agent": "agent-03",
+      "task": "verify-useTableRowExpansion",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-03.json"
+    },
+    {
+      "component": "useTableRowStatus",
+      "agent": "agent-07",
+      "task": "verify-useTableRowStatus",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "useTableRowsVirtualization",
+      "agent": "agent-10",
+      "task": "verify-useTableRowsVirtualization",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-10.json"
+    },
+    {
+      "component": "useTableStickyColumns",
+      "agent": "agent-08",
+      "task": "verify-useTableStickyColumns",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-08.json"
+    },
+    {
+      "component": "useThemeName",
+      "agent": "agent-07",
+      "task": "verify-useThemeName",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-07.json"
+    },
+    {
+      "component": "useToast",
+      "agent": "agent-05",
+      "task": "verify-useToast",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-05.json"
+    },
+    {
+      "component": "useTooltip",
+      "agent": "agent-01",
+      "task": "verify-useTooltip",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    },
+    {
+      "component": "useTranslator",
+      "agent": "agent-01",
+      "task": "verify-useTranslator",
+      "source_plan": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/.pi/agent-queues/agent-01.json"
+    }
+  ]
+}
