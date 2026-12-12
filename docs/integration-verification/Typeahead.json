@@ -1,6 +1,6 @@
 {
   "component": "Typeahead",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "7a20abc543fb51c2320987d5d88e76c90bfa51c4",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["typeahead_closure", "typeahead"],
@@ -14,6 +14,8 @@
     "Saved closure-01, closure-05, closure-09 and closure-13 results remain failed after broad browser integration failures, with prior exit-143 recovery failures preserved. Saved closure-17 applied and its historical Rust success are integration history only, not current verification. Its isolated Office suite does not fix the broad Fruit token Enter/selection-range regression. Both required suites remain requested unchanged in each language and in the required order; no assertions, retries or suite omissions are introduced. Preparation recorded only whitespace, JavaScript syntax and JSON parsing passes, with runtime explicitly not run; this independent review ran only Git inspection and diff --check, not Cargo, dx, Chrome, builds or the runtime gate.",
     "With Validation visual closure still requires a pinned capture or reproducible upstream rendering fixture with viewport/theme/font/state metadata and an actual Rust-output raster comparison. DOM visibility and description assertions do not establish appearance parity, manual device accessibility or spoken-output evidence. Browser and visual verification remain open for the other documented Typeahead behaviors, including incremental updates and rendered-text announcements. Typeahead-parent-review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. The configured runtime gate can verify focused suites on this pinned base only; full CI on the exact publication head, manual/visual/accessibility approval, parent closure and serial publication remain coordinator-owned."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Runtime verification blocked for Typeahead: CalledProcessError: Command '['node', 'tests/typeahead.browser.mjs']' returned non-zero exit status 1.. Classify the report as blocked; do not repair component code."
+  ],
+  "receipt": "80955f4a5bd74f34114dff5c6f07fed9f3e5b801f29b6e7aabd3c5980c16ef61"
 }
