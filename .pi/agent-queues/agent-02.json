@@ -327,7 +327,11 @@
       "tests/checkbox_indicator_closure.browser.mjs",
       "tests/fixtures/checkbox-indicator-closure/README.md",
       "tests/fixtures/checkbox-indicator-closure/reference.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0a66308701a1ff909dec89f6c283b5f895753d3f"
+    }
   },
   {
     "id": "prepare-useTableColumnSettingsState",

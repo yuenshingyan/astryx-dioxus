@@ -1,0 +1,68 @@
+{
+  "component": "CheckboxIndicator",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CheckboxIndicator",
+  "commit": "7a39a7d5d9478f7e9a505436f81e72e95f4b1904",
+  "worktree": null,
+  "files": [
+    "docs/checkbox-indicator-port.md",
+    "docs/closure-evidence/CheckboxIndicator-closure-05.json",
+    "tests/checkbox_indicator_closure.browser.mjs",
+    "tests/fixtures/checkbox-indicator-closure/README.md",
+    "tests/fixtures/checkbox-indicator-closure/reference.mjs"
+  ],
+  "rust": ["checkbox_indicator"],
+  "browser": ["checkbox_indicator", "checkbox_indicator_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all five staged extraction files on the component branch before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/checkbox_indicator_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser was started."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/checkbox-indicator-closure/reference.mjs"],
+      "status": "passed",
+      "detail": "Reference generator parses; upstream build and execution were not run."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open(\"docs/closure-evidence/CheckboxIndicator-closure-05.json\"))"],
+      "status": "passed",
+      "detail": "Saved closure evidence is valid JSON, not newly verified runtime evidence."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "checkbox_indicator"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator, along with full CI and showcase build checks; no Cargo or dx commands run."
+    },
+    {
+      "command": ["node", "tests/checkbox_indicator.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing focused browser suite deferred to coordinator; no Chrome or services started."
+    },
+    {
+      "command": ["node", "tests/checkbox_indicator_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Saved closure suite deferred to coordinator. Full pinned comparison requires CHECKBOX_INDICATOR_REFERENCE_HTML from the locked upstream build; absent reference logs BLOCKED and skips that comparison."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied means local integration only.",
+    "QUEUE_TIP was b85d01b01e9d02a15c9334cfe9887ed3d325c5b6. Created the component branch exactly at the pinned main base in this assigned worktree, committed extraction, then returned this worktree to detached QUEUE_TIP before writing this report.",
+    "Read CheckboxIndicator assignments at saved-wave .pi/agent-queues/agent-02.json: closure-05 applied at 193a225f0ee53ad26b7120e1403e88f9afc1b6df; closure-04 manual accessibility hold and coordinator-only parent-review hold remain. No failed CheckboxIndicator assignment was recorded there.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned main to saved tip. These five saved changes are absent from pinned main; extracted their final saved contents unchanged, without queue commits. No production code, API, CSS, exports, or showcase mounts changed.",
+    "Dependency inspection found the existing indicator modules and public exports, CheckIndicator/RadioIndicator, Spinner, CheckboxInput, RadioList, branded showcase cases and CheckboxIndicatorExamples mount already on pinned main. Existing checkbox_indicator Rust/browser suites and card_metrics.mjs withTarget helper are present. Relevant implementation, showcase, tests, and stylesheet sources match saved-wave versions. Unrelated src/theme/component.rs saved changes are not needed by this direct-composition coverage and were excluded.",
+    "All changed paths are component-specific, not shared-file hunks. Generated assets/astryx.css, plans, checklist and integration ledger were excluded.",
+    "Missing migration gates remain: manual screen-reader speech including mixed/busy owners; pinned upstream raster reference and zero-pixel comparisons; replacement-root outline comparison; forced-color raster runtime checks and non-Chromium/device coverage. No captures or manual evidence were fabricated.",
+    "Existing implementation limitations remain, not extraction prerequisites: coarse-pointer press cleanup in src/checkbox_input/sync_checkbox.js; indicators.checkbox registry/theme scope and CheckboxInput resolver wiring in src/theme/component.rs and src/checkbox_input/component.rs, plus dropdown_menu_checkbox_item.rs and tokenizer/bottom_sheet.rs consumers; indicators.check registration and every-row selected/unselected resolver in src/selector/with_options.rs. Direct composition is not theme installation. Any compatible API/ownership approval remains unresolved; no APIs were changed or prerequisites ported."
+  ],
+  "shared_changes": {}
+}
