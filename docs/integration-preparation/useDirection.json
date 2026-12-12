@@ -1,0 +1,57 @@
+{
+  "component": "useDirection",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useDirection",
+  "commit": "d0a83c5c7d29d07f8e46bbd404966d1c7c7ade20",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useDirection-closure-01.json",
+    "docs/use-direction-port.md",
+    "tests/use_direction.rs",
+    "tests/use_direction_closure.browser.mjs"
+  ],
+  "rust": ["use_direction"],
+  "browser": ["use_direction_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_direction_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useDirection-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Extracted closure evidence is valid JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_direction"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo, dx, or builds run."
+    },
+    {
+      "command": ["node", "tests/use_direction_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator; no Chrome or services started. Full CI and showcase build also not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 3b83a8b279a83a0bff03dfb250cc91363bd372d0. Created the component branch with git switch -c from exactly the immutable preparation base in this assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied assignments mean local integration only.",
+    "Read the useDirection assignments in .pi/agent-queues/agent-07.json using git show at the immutable saved-wave tip. useDirection-closure-01 is applied at e262efb8e66ab29340a8ea2615009a36056ea1af; useDirection-parent-review remains held for coordinator review. No failed useDirection assignment is recorded in that plan.",
+    "Reviewed baseline-to-source and pinned-base-to-source diffs. All four extracted files exactly match the saved-wave tip; they differ from the pinned preparation base, so this is not no-change. No implementation or assertions were rewritten, and the saved 15% ink comparison tolerance was retained unchanged.",
+    "The pinned base already contains the public use_direction and TextDirection exports, reactive provider/context implementation, hook Rustdoc, provider-owned canvas fixture and showcase mount, and tests/card_metrics.mjs helper. No missing extraction prerequisites were found.",
+    "Shared candidate changes in examples/showcase.rs and src/i18n belong to other hooks/translators and are not needed here; none were extracted. No component CSS changes or new standalone fixtures/mounts are present in the saved useDirection diff. Generated CSS, plans, checklist, and ledger are excluded.",
+    "Preserved useDirection:03 blocked verification: the pinned provider-owned template explicitly sets exampleFor: 'useDirection', contradicting the metadata-absence requirement. Coordinator requirement clarification/approval and parent review remain open, not component-extraction dependencies.",
+    "Pinned/manual visual comparison remains open. The local sparkline has insets and lacks the pinned template border/radius; alpha comparisons establish coordinate behavior, not pinned raster fidelity. Saved notes record an earlier strict PNG comparison failure and defer runtime checks of the saved repair; these historical statements were not reverified here. No manual accessibility, raster, or approval evidence was fabricated."
+  ],
+  "shared_changes": {}
+}
