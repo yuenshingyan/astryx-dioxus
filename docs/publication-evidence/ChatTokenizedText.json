@@ -1,0 +1,28 @@
+{
+  "component": "ChatTokenizedText",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/290",
+  "merge_commit": "4b9636815f7eb774318911fbde9cde81dd673c4a",
+  "publication_head": "267bf314eaef56929165e587b68b9656aae734b1",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "20313fa9ad788bd49c5db49d1ec37da46df47af38de6d28d7e248488b6f55d72",
+  "focused_checks": {
+    "rust": [
+      "chat_tokenized_text"
+    ],
+    "browser": [
+      "chat_tokenized_text"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49016291415",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49016296961",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatTokenizedText.json. No migration closure is claimed."
+  ]
+}
