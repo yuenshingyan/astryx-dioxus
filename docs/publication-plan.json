@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "63a883315549556b2aee058f05d90805e1ad46e1",
+  "publication_checkpoint": "587a3e82b00f212669a8befebcf759af13e51b73",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1834,7 +1834,10 @@
     {
       "component": "TableBody",
       "agent": "agent-04",
-      "status": "pending-publication",
+      "status": "published",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/269",
+      "merge_commit": "587a3e82b00f212669a8befebcf759af13e51b73",
+      "publication_head": "d917d5afe66b0de215761e82d19ced43dd626265",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableBody.json",
       "prepared_commit": "fbdd10e59638bc6cc4a4f4589c7ff94543a43819",
       "receipt_id": "57a85a7a07faa921a3affdac21bd5bfe83e07e79bb0ecd961d219dd239e945ea",

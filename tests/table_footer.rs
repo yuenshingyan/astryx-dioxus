@@ -26,7 +26,43 @@ fn children_mode_keeps_the_native_footer_after_the_body_and_forwards_attributes(
 }
 
 #[test]
-fn data_mode_renders_header_and_body_without_generating_a_footer() {
+fn caller_styles_compose_on_one_native_footer() {
+    let html = render_element(rsx! {
+        Table {
+            TableFooter {
+                class: "summary",
+                style: "background-color:white",
+                attributes: vec![
+                    Attribute::new("class", "custom", None, false),
+                    Attribute::new("style", "color:inherit", None, false),
+                    Attribute::new("background-color", "silver", Some("style"), false),
+                ],
+                tr { th { scope: "row", "Total" } td { "8" } }
+            }
+        }
+    });
+    let (footer, contents) = html
+        .split_once("<tfoot ")
+        .and_then(|(_, footer)| footer.split_once('>'))
+        .expect("native footer opening tag");
+    assert_eq!(footer.matches("class=").count(), 1, "{footer}");
+    assert_eq!(footer.matches("style=").count(), 1, "{footer}");
+    assert!(
+        footer.contains("class=\"astryx-table-footer summary custom\""),
+        "{footer}"
+    );
+    assert!(
+        footer.contains("style=\"background-color:white;color:inherit;background-color:silver\""),
+        "{footer}"
+    );
+    assert!(
+        contents.starts_with("<tr><th scope=\"row\">Total</th><td>8</td></tr></tfoot></table>"),
+        "{contents}"
+    );
+}
+
+#[test]
+fn data_mode_renders_header_and_body_without_a_footer_even_with_footer_children() {
     let html = render_element(rsx! {
         Table {
             data: TableData {
@@ -34,6 +70,7 @@ fn data_mode_renders_header_and_body_without_generating_a_footer() {
                 rows: vec![TableDataRow { id: "docs".into(), cells: vec![rsx! { "8" }] }],
                 ..TableData::default()
             },
+            TableFooter { tr { td { "Not rendered in data mode" } } }
         }
     });
     let sections = html
