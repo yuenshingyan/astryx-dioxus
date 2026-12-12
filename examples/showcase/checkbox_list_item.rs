@@ -15,6 +15,7 @@ pub(super) fn CheckboxListItemExamples() -> Element {
             h3 { "CheckboxListItem" }
             EmailPreferences { id: "checkbox-list-item-showcase", has_dividers: true }
             CheckboxListItemInteractions {}
+            CheckboxListItemClosureExample {}
         }
     }
 }
@@ -109,5 +110,34 @@ fn CheckboxListItemInteractions() -> Element {
             "Save preferences"
         }
         output { id: "checkbox-list-item-change-requests", "{change_requests}" }
+    }
+}
+
+#[component]
+fn CheckboxListItemClosureExample() -> Element {
+    let mut state = use_signal(|| CheckboxIndicatorState::Indeterminate);
+    let mut requests = use_signal(Vec::<bool>::new);
+    let mut previews = use_signal(|| 0);
+    let requests_text = format!("{:?}", requests());
+    rsx! {
+        h3 { "Standalone rich label controls" }
+        CheckboxList { id: "checkbox-list-item-closure", label: "Standalone delivery",
+            CheckboxListItem {
+                label: rsx! { span {
+                    "Delivery "
+                    button { r#type: "button", onclick: move |_| previews += 1, "Preview" }
+                } },
+                "aria-label": "Delivery Preview option",
+                description: Some("Choose delivery updates".into()),
+                end_content: rsx! { span { "Optional" } },
+                is_checked: state(),
+                on_check: move |checked| {
+                    requests.write().push(checked);
+                    state.set(if checked { CheckboxIndicatorState::Checked } else { CheckboxIndicatorState::Unchecked });
+                },
+            }
+        }
+        output { id: "checkbox-list-item-closure-requests", "{requests_text}" }
+        output { id: "checkbox-list-item-closure-previews", "{previews}" }
     }
 }

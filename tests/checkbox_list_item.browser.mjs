@@ -59,6 +59,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ['Beta program', false, 'true', 'Currently closed to new members'],
     ]],
   ]);
+  // Scope AX checks to the actual example inputs; names elsewhere are not identities.
+  const {root: documentRoot} = await send('DOM.getDocument');
+  const checkboxAX = async selector => {
+    const {nodeId} = await send('DOM.querySelector', {nodeId: documentRoot.nodeId, selector});
+    assert.ok(nodeId, selector);
+    const {nodes} = await send('Accessibility.getPartialAXTree', {nodeId});
+    const checkbox = nodes.find(node => !node.ignored && node.role?.value === 'checkbox');
+    assert.ok(checkbox, selector);
+    return checkbox;
+  };
+  const expectedOptions = [
+    ['Product updates', 'New features and improvements'],
+    ['Security alerts', 'Important account security notifications'],
+    ['Marketing', 'Tips, offers, and promotions'],
+    ['Beta program', 'Currently closed to new members'],
+  ];
+  for (const example of ['basic', 'showcase']) {
+    const isShowcase = example === 'showcase';
+    for (const [index, [name, description]] of expectedOptions.slice(0, isShowcase ? 4 : 3).entries()) {
+      const checkbox = await checkboxAX(`${id(example)} li:nth-child(${index + 1}) input`);
+      assert.equal(checkbox.name?.value, name);
+      assert.equal(checkbox.description?.value, description);
+      assert.equal(checkbox.properties?.find(prop => prop.name === 'checked')?.value?.value,
+        index === 0 || (isShowcase && index === 1) ? 'true' : 'false');
+      assert.equal(checkbox.properties?.find(prop => prop.name === 'disabled')?.value?.value ?? false,
+        isShowcase && index === 3);
+    }
+  }
+  const proRow = '#checkbox-list-item-states li:nth-child(3)';
+  const proAX = await checkboxAX(`${proRow} input`);
+  assert.equal(proAX.name?.value, 'Pro plan Recommended option');
+  const proLabel = await evaluate(`(() => {
+    const label = ${query(label(proRow))};
+    return {words: label.textContent.trim().split(/\\s+/), badge: label.querySelector('.astryx-badge')?.textContent.trim()};
+  })()`);
+  assert.equal(proLabel.badge, 'Recommended');
+  for (const word of proLabel.words) assert.ok(proAX.name.value.includes(word), word);
+  assert.equal(await evaluate(`${query(proRow)}.hasAttribute('aria-label')`), false);
+
   const valueLessItem = '#checkbox-list-select-all li:nth-child(3)';
   assert.equal(await evaluate(checked(`${valueLessItem} input`)), false);
   await click(label(valueLessItem));
@@ -71,8 +110,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await space(`${product} input`);
   await waitFor(`!${checked(`${product} input`)} && ${checked(`${security} input`)}`);
   const beta = `${id('showcase')} li:last-child`;
-  await click(label(beta));
-  assert.equal(await evaluate(checked(`${beta} input`)), false);
+  const showcaseMarketing = `${id('showcase')} li:nth-child(3)`;
+  await click(description(showcaseMarketing));
+  await waitFor(checked(`${showcaseMarketing} input`));
+  await space(`${showcaseMarketing} input`);
+  await waitFor(`!${checked(`${showcaseMarketing} input`)}`);
+  for (const target of [label(beta), description(beta), `${beta} input`]) {
+    await click(target);
+    assert.equal(await evaluate(checked(`${beta} input`)), false);
+  }
+  await space(`${beta} input`);
+  await afterPaint();
+  assert.deepEqual(await evaluate(`[...${query(id('showcase'))}.querySelectorAll('input')].map(input => input.checked)`),
+    [true, true, false, false]);
 
   const rich = id('rich');
   const richInput = `${rich} input`;
@@ -80,7 +130,6 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   const ax = name => nodes.find(node => !node.ignored && node.role?.value === 'checkbox' && node.name?.value === name);
   assert.equal(ax('Policy updates Learn more')?.description?.value, 'Notifications Details');
-  assert.ok(ax('Pro plan Recommended option'));
   await click(`${rich} a`);
   assert.ok(await evaluate(`location.hash === ${JSON.stringify(id('standalone'))} && ${query(richInput)}.indeterminate`));
   await click(`${description(rich)} button`);
