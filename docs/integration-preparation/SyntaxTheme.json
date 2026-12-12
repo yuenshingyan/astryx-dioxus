@@ -1,0 +1,66 @@
+{
+  "component": "SyntaxTheme",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-SyntaxTheme",
+  "commit": "66d99db813ba802f9ea3ce9967d240a1b2e6d6aa",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/SyntaxTheme-closure-01.json",
+    "docs/closure-evidence/SyntaxTheme-closure-05.json",
+    "docs/closure-evidence/SyntaxTheme-closure-09.json",
+    "docs/syntax-theme-port.md",
+    "examples/showcase/syntax_theme.rs",
+    "tests/syntax_theme.browser.mjs",
+    "tests/syntax_theme_closure.browser.mjs",
+    "tests/syntax_theme_closure.rs"
+  ],
+  "rust": ["syntax_theme", "syntax_theme_closure", "theme"],
+  "browser": ["syntax_theme", "syntax_theme_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/syntax_theme.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax-only check on the extracted component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/syntax_theme_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax-only check on the extracted component branch."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the complete staged eight-file extraction before committing."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/SyntaxTheme-closure-' + n + '.json')) for n in ['01', '05', '09']]"],
+      "status": "passed",
+      "detail": "Equivalent Python loop parsed all three extracted saved evidence JSON files. Historical evidence claims were preserved, not rerun."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "syntax_theme", "--test", "syntax_theme_closure", "--test", "theme"],
+      "status": "not-run",
+      "detail": "All Rust runtime/build checks deferred to the coordinator, as instructed; formatting, Clippy, full CI and WASM checks also not run."
+    },
+    {
+      "command": ["node", "tests/syntax_theme.browser.mjs"],
+      "status": "not-run",
+      "detail": "Both declared browser suites require coordinator execution; no Chrome, dx, services or runtime checks started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was b08f240c2b5d2c22a3331a6707f2980920479d17. Created the component branch exactly at the pinned main base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results do not close requirements or parent review.",
+    "Read SyntaxTheme assignments at source .pi/agent-queues/agent-06.json. Closure-01, closure-05 and closure-09 retain their recovered previous failures (worker exited with code 143); their saved applied commits are 9b2689f4a2796217bad7dc59d911af4b73fd76d6, 8dd43bc7c836bfbfeefb1a98079b456121334dbb and 21fe3b32cfe6c6a6cc8dcce88743112df033bee3. Parent review remains held for coordinator review of every requirement and prose/manual gate.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181, pinned base and saved source. These eight files contain unapplied saved SyntaxTheme changes, not a no-change result. Retained final saved browser newline repair and original assertions without implementing behavior.",
+    "Reviewed imports, exports, syntax implementation, CodeBlock implementation, browser helper and showcase mount. Required SyntaxTheme APIs and mount already exist on base; syntax implementation, CodeBlock, tests/syntax_theme.rs, tests/theme.rs and tests/card_metrics.mjs have no saved-wave delta against base. Existing CSS covers the syntax roles; no CSS extraction or generated stylesheet change is needed.",
+    "Excluded all ten overlapping shared candidates: docs/theme-port.md, examples/showcase/theme.rs, src/theme/component.rs, src/theme/mod.rs, src/theme/token_defaults.tsv, src/theme/tokens.rs, src/theme/tokens/mix.rs, src/theme/use_theme.js, src/theme/use_theme.rs and tests/theme.browser.mjs. Their Theme/useTheme token-resolution, default-hook and chart changes are not SyntaxTheme requirements or prerequisites. No shared-file hunks were extracted.",
+    "The custom-token showcase fixture and existing mount serve the closure browser suite. No new raster fixtures exist in this slice. Missing reproducible pinned-upstream captures with scheme, viewport/DPR, browser/font metadata and an executable comparison against matching Rust output remain appearance gates for SyntaxTheme:02 and :05–08. DOM/color assertions do not establish visual parity.",
+    "No manual device, spoken-output or approval gate is claimed satisfied. Existing port-note API/export limitations and coordinator-owned parent closure remain unchanged. Historical check descriptions in saved evidence are not new verification results."
+  ],
+  "shared_changes": {}
+}
