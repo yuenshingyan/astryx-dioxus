@@ -1,0 +1,9 @@
+{
+  "assignment": "useTruncation-closure-05",
+  "requirements": {
+    "useTruncation:05": "use_truncation checks computed nowrap/ellipsis and actual width overflow for build, a vertical two-line clamp and Range overflow for bundle, and no Tooltip or description for the fitting README. It asserts the Tooltip matches the full text and follows a DOM-only path edit and its removal with the Rust text prop unchanged. caller_supplies_clamp_but_no_tooltip_before_layout asserts the caller styles and no eager Tooltip in SSR.",
+    "useTruncation:06": "text asserts Tab reveals the full built-in clipped Text Tooltip; heading asserts hover reveals the full clipped Heading Tooltip and checks the multiline Heading's measured clipping. use_truncation exercises the Text showcase's direct-hook table and same-size live status swaps, including Tooltip removal when the status fits again. caller_supplies_clamp_but_no_tooltip_before_layout checks off, single-line, and arbitrary multiline counts of 4 and 17 rather than named or fixed presets."
+  },
+  "rust": ["use_truncation"],
+  "browser": ["use_truncation", "text", "heading"]
+}
