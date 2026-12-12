@@ -18,7 +18,11 @@
       "tests/tab_list.browser.mjs",
       "tests/tab_menu.browser.mjs",
       "tests/tab_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "13eb3f64409ed1e87bcbf682496350a5dd507172"
+    }
   },
   {
     "id": "prepare-useLinkComponent",
