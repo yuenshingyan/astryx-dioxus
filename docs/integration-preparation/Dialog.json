@@ -1,0 +1,74 @@
+{
+  "component": "Dialog",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Dialog",
+  "commit": "94790209a2d6e0dfa530b84c256ce59cc314c921",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Dialog-closure-05.json",
+    "docs/closure-evidence/Dialog-closure-09.json",
+    "docs/closure-evidence/Dialog-closure-13.json",
+    "docs/dialog-port.md",
+    "examples/showcase/dialog.rs",
+    "src/dialog/component.rs",
+    "src/dialog/dialog.js",
+    "tests/dialog.browser.mjs",
+    "tests/dialog.rs",
+    "tests/dialog_closure.rs"
+  ],
+  "rust": ["dialog", "dialog_closure"],
+  "browser": ["dialog"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "94790209a2d6e0dfa530b84c256ce59cc314c921"],
+      "status": "passed",
+      "detail": "Extraction whitespace check passed; validator also checks the committed range."
+    },
+    {
+      "command": ["node", "--check", "tests/dialog.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "failed",
+      "detail": "Initial direct stdin check of src/dialog/dialog.js rejected its top-level return. This embedded async-eval body is not a standalone ES module; no source change was made."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Wrapped src/dialog/dialog.js in an async function and passed it to node --check, matching its eval execution context. Separately parsed all three extracted Dialog closure-evidence JSON files."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "dialog", "--test", "dialog_closure"],
+      "status": "not-run",
+      "detail": "Coordinator must execute focused Rust suites with bounded build resources. Also run library tests for the added private positioning-render test. Cargo, dx, format/build/lint and full CI checks were not run by assignment instruction."
+    },
+    {
+      "command": ["node", "tests/dialog.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime browser verification deferred to coordinator; no Chrome, services or concurrent builds started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was a38a583e7bd8a8e89bae95ed2317b56138ea2c08; the same assigned worktree returned to detached QUEUE_TIP before writing this report.",
+    "Read the Dialog assignments from .pi/agent-queues/agent-03.json using git show at the immutable source. Dialog-closure-01 remains failed (browser dialog failed at card_metrics.mjs:35 after two repairs); its recovery records worker exit 143. Closure-05/09/13 saved applied results are only local integration, not completion; their earlier exit-143 failures remain in recovery. Dialog-parent-review remains held for coordinator review.",
+    "Compared saved source to both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The ten extracted paths still differ from pinned main; this is not a no-change result. No failed worker patch was recovered or implementation redone.",
+    "Excluded docs/dialog-header-port.md, examples/showcase/dialog_header.rs and tests/dialog_header.browser.mjs: their saved hunks belong to DialogHeader assignments, not Dialog. No source-plan, checklist, ledger, generated stylesheet or publication metadata was extracted.",
+    "Reviewed imports/exports, CSS, fixtures and mounts: pinned main already contains the Dialog showcase module/mount, its existing imported APIs and unchanged layout/modal CSS. No Dialog fixture files exist at the saved source. No shared export, CSS or showcase-root change is needed for this extraction.",
+    "Public positioning remains a migration gate, not a newly introduced extraction prerequisite: DialogPosition is not re-exported through src/dialog/mod.rs or src/lib.rs. Saved evidence requires coordinator approval for those public exports, a consumer fixture and executed LTR/RTL geometry assertions. The extracted positioning test intentionally uses the existing private type; no API change was made.",
+    "Missing pinned React raster captures with viewport/DPR/theme/tokens/Figtree/renderer metadata, approved reference-asset locations and executable actual-output image comparisons remain open. Controlled-template appearance differences, manual device and spoken-output checks, and parent approval remain unresolved. DOM/AX/motion assertions do not establish raster parity; no evidence was fabricated or assertions weakened."
+  ],
+  "shared_changes": {
+    "docs/dialog-port.md": "Only Dialog closure-05/09/13 notes and their saved integration-repair explanations were appended. Preserve their explicit public-export, raster and runtime limitations; no DialogHeader notes included.",
+    "examples/showcase/dialog.rs": "Only names the existing confirmation result dialog-deletion-status so Dialog assertions distinguish it from unrelated input status regions; all existing recipes and APIs retained.",
+    "src/dialog/component.rs": "Only extends the private Dialog unit-test imports and adds the saved positioning-render test; no DialogHeader implementation or public API changes.",
+    "src/dialog/dialog.js": "Only the saved required-purpose Escape default-prevention handler, with the existing AbortSignal cleanup; preserves other purposes and unrelated runtimes.",
+    "tests/dialog.browser.mjs": "Saved Dialog-only input, form, confirmation, fullscreen, scrollable, required, focus and adaptive regression assertions; uses the existing shared card_metrics helper unchanged. Does not import DialogHeader closure changes.",
+    "tests/dialog.rs": "Only adds saved exact spacing-token assertions for all documented Dialog padding steps; existing tests unchanged."
+  }
+}
