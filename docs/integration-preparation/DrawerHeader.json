@@ -1,0 +1,63 @@
+{
+  "component": "DrawerHeader",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DrawerHeader",
+  "commit": "7e8e2863eb9a7bcb9eb948f635aa83da94c12772",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DrawerHeader-closure-03.json",
+    "docs/closure-evidence/DrawerHeader-closure-05.json",
+    "docs/closure-evidence/DrawerHeader-closure-09.json",
+    "docs/drawer-header-port.md",
+    "tests/drawer_header.browser.mjs",
+    "tests/drawer_header.rs",
+    "tests/drawer_header_closure.rs"
+  ],
+  "rust": ["drawer_header", "drawer_header_closure"],
+  "browser": ["drawer_header"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged seven-file extraction before committing on the component branch."
+    },
+    {
+      "command": ["node", "--check", "tests/drawer_header.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run against the extracted component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('DrawerHeader-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all three saved DrawerHeader closure evidence files on the component branch using equivalent inline Python."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "drawer_header", "--test", "drawer_header_closure"],
+      "status": "not-run",
+      "detail": "Rust execution deferred to coordinator with bounded build resources; no Cargo, dx, or builds run."
+    },
+    {
+      "command": ["node", "tests/drawer_header.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with a built showcase and bounded Chrome resources; no services started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 372a12756ebe7efb1da69460ada13c7144ba948c. Created the component branch exactly from the pinned preparation base in this assigned worktree, committed the extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, focused Rust/browser execution, formatting, and example build checks remain coordinator-owned and were not run here.",
+    "Read the DrawerHeader entries in saved .pi/agent-queues/agent-06.json using git show at the immutable source. Closure-03, closure-05 and closure-09 have saved applied results, but each preserves a recovered previous failure (worker exited with code 143). These applied results are not component completion. DrawerHeader-parent-review remains held for coordinator review after every requirement and manual/prose gate is resolved.",
+    "Compared final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The source differs from the preparation base in all seven extracted files; this is not no-change. Drawer implementation, Layout/modal stylesheet sources, DrawerHeader showcase module and its exports/mounts already exist on the base and have no saved differences requiring extraction. Browser helper tests/card_metrics.mjs is identical between base and source. No DrawerHeader fixture directory exists at the source; no raster fixtures were fabricated.",
+    "Excluded docs/drawer-port.md and tests/drawer.browser.mjs: their saved additions belong to Drawer assignments, not DrawerHeader. No generated CSS, plans, checklist, integration ledger, production code, APIs, showcase changes, or queue integration commits were imported.",
+    "Existing closure gate DrawerHeader:03 remains unresolved: the requirement contrasts DialogHeader's alleged explicit-true divider default, but the saved source review says both pinned headers forward the optional divider. A corrected requirement or approved alternative upstream pin is needed; no API or implementation was changed to manufacture compliance.",
+    "Pinned visual parity remains unverified. Reproducible pinned example captures with viewport/theme/font/direction metadata and an executable raster comparison are missing. Narrow/RTL rendered comparison and manual device/spoken assistive-technology checks remain open; no manual checks or approval are claimed. These are migration closure gates, not missing prerequisites for extracting the saved tests."
+  ],
+  "shared_changes": {
+    "docs/drawer-header-port.md": "Only DrawerHeader-owned additions: closure-09 review and visibility/pointer evidence; closure-05 showcase verification and missing raster gate; closure-03 recovery, compensation/divider evidence, suite-name repair and requirement-contradiction gate. All 106 added lines concern DrawerHeader; existing base notes and blockers retained unchanged.",
+    "tests/drawer_header.browser.mjs": "Only the three saved DrawerHeader assertion hunks: structured preview adjacency/body/square geometry and inert sample Close; visible status-before-Close geometry; reopen each controlled example and pointer-activate its visible Close with state dismissal and focus return. Existing assertions retained; no Drawer suite changes included.",
+    "tests/drawer_header.rs": "Only the saved compensation matrix test: all explicit/automatic modes with no caller end content, checking no empty slot without Close and correct compensation with exactly one named Close. Existing imports, tests, and assertions retained unchanged."
+  }
+}
