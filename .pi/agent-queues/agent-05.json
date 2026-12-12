@@ -567,7 +567,11 @@
       "tests/checkbox_list.browser.mjs",
       "tests/checkbox_list_item.browser.mjs",
       "tests/checkbox_list_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2b3928abdb9a7c7a32c5cdfdd298dbeaa669ba19"
+    }
   },
   {
     "id": "prepare-useToast",

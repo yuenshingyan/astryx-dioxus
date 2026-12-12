@@ -1,0 +1,82 @@
+{
+  "component": "CheckboxList",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CheckboxList",
+  "commit": "3e73ec5334e166b739367c065eb14d2c2e92e02e",
+  "worktree": null,
+  "files": [
+    "docs/checkbox-list-port.md",
+    "docs/closure-evidence/CheckboxList-closure-01.json",
+    "docs/closure-evidence/CheckboxList-closure-05.json",
+    "docs/closure-evidence/CheckboxList-closure-09.json",
+    "examples/showcase/checkbox_list.rs",
+    "tests/checkbox_list.browser.mjs",
+    "tests/checkbox_list_closure.browser.mjs",
+    "tests/checkbox_list_closure.rs",
+    "tests/checkbox_list_item.browser.mjs"
+  ],
+  "rust": ["checkbox_list", "checkbox_list_item", "checkbox_list_closure"],
+  "browser": ["checkbox_list", "checkbox_list_item", "checkbox_list_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/CheckboxList.json"],
+      "status": "passed",
+      "detail": "Validated report schema, exact retained branch tip, base ancestry, nine changed paths, shared-file rationales, suite existence and component diff whitespace after returning to detached QUEUE_TIP."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the complete staged component extraction, including new closure suites and evidence, before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/checkbox_list.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the extracted component branch; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/checkbox_list_item.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only after extracting the saved per-item pending-action block."
+    },
+    {
+      "command": ["node", "--check", "tests/checkbox_list_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; runtime checks deferred."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/CheckboxList-closure-' + n + '.json')) for n in ('01', '05', '09')]"],
+      "status": "passed",
+      "detail": "Parsed all three saved evidence JSON files during extraction. Also compared eight complete extracted files byte-for-byte with saved source and the shared item browser block with its saved counterpart."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "checkbox_list", "--test", "checkbox_list_item", "--test", "checkbox_list_closure"],
+      "status": "not-run",
+      "detail": "No Cargo, dx, builds, or runtime suites run; coordinator must execute the focused Rust suites with bounded build resources."
+    },
+    {
+      "command": ["node", "tests/checkbox_list.browser.mjs"],
+      "status": "not-run",
+      "detail": "All three declared browser suites require coordinator execution against the built showcase; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was a859a52e34225f68b8dbf0dbe0074cd92481deb1. Created the unique component branch with git switch -c at the exact pinned main base in this assigned worktree. After committing extraction, returned the same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. An applied saved result is local integration only. The coordinator must run focused suites, formatting/style/example checks and full CI on the actual publication head.",
+    "Read the CheckboxList assignments from .pi/agent-queues/agent-05.json using git show at the immutable saved tip: closure-01, closure-05 and closure-09 are applied; each retains recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and previous failed worker exit 143. Parent review remains held for coordinator review after all requirements and manual gates; no failure or hold was reset.",
+    "Compared final saved changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. These closure tests, evidence, notes and fixture additions are not already on pinned main. CheckboxList/CheckboxListItem production source, CheckboxInput and CheckboxIndicator source already match saved tip; existing exports, showcase mounts, helpers and pending-action controls are on the base, so no prerequisite extraction is needed for these saved tests.",
+    "No CheckboxList-specific CSS change or raster fixture was present in the saved delta. Inspected shared CSS and export/mount changes; unrelated Item, navigation, table and showcase changes were excluded. Generated assets/astryx.css, .pi plans, checklist and integration ledger remain excluded.",
+    "Missing completion gates remain: reproducible upstream raster captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with fixed browser/version, viewport, scale, fonts, theme and states, plus an executable reference-versus-port image comparison. DOM, AX, variants and geometry do not establish visual parity. Physical touch-device and screen-reader spoken-output checks remain unperformed.",
+    "Requirement 07 retains legacy class/style aliases pending explicit breaking-API removal approval. The pre-existing overlay context reset follow-up belongs to src/layer/layer_scoped_context.rs. Neither is implemented or claimed resolved by preparation; saved port notes and evidence retain these gates.",
+    "Excluded CheckboxListItem-owned port-note additions, standalone-rich-label showcase fixture, AX/Badge/example-interaction assertions and item Rust test changes. Only CheckboxList closure-05's saved pending-action test block was taken from the shared item browser file. No assertions were weakened, missing behavior implemented, or unrelated shared file restored wholesale."
+  ],
+  "shared_changes": {
+    "docs/checkbox-list-port.md": "All added hunks belong to CheckboxList closure-01/05/09: saved evidence summaries, assertion-repair history, suite declarations and unresolved appearance/API gates. Retained the exact saved text and existing follow-up section; no CheckboxListItem port-note additions included.",
+    "examples/showcase/checkbox_list.rs": "Only the saved StandaloneRequiredClosureExample function and its mount inside the existing CheckboxListExamples were added. It supplies the three-option standalone required/optional validation fixture used by checkbox_list_closure; existing root showcase mounts need no change.",
+    "tests/checkbox_list.browser.mjs": "All saved hunks concern CheckboxList: notification option tuples and AX checks, select-all initial/mixed states, add-on trailing badge tuples and exact-input AX identity plus reversible selection, and read-only click/tooltip guards. Kept saved integration assertion repairs unchanged.",
+    "tests/checkbox_list_item.browser.mjs": "Extracted only the saved 14-line closure-05 block after accepted persistence: activate backup while sync is pending, assert optimistic values and independent busy/spinners, settle sync while backup remains pending, then accept backup. Existing fixture and helper bindings are already on pinned main. Excluded every CheckboxListItem-owned AX/name/Badge and named-example interaction hunk."
+  }
+}
