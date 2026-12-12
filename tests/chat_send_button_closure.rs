@@ -102,7 +102,7 @@ fn states_recipe_has_disabled_ready_streaming_at_both_sizes() {
     let html = showcase_html();
     let actions = buttons(recipe(&html, "ChatSendButton — States"));
     assert_eq!(actions.len(), 6);
-    for (row, size) in actions.chunks_exact(3).zip(["sm", "md"]) {
+    for (row, size) in actions.as_chunks::<3>().0.iter().zip(["sm", "md"]) {
         assert_state(row[0], "Send", "primary", size, true);
         assert_state(row[1], "Send", "primary", size, false);
         assert_state(row[2], "Stop", "secondary", size, false);
