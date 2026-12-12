@@ -861,7 +861,11 @@
       "examples/showcase/tab_list.rs",
       "src/tab_list/tab_menu.rs",
       "tests/tab_list.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c09862fcb6138936e62e2d0e54d2b3a82bade774"
+    }
   },
   {
     "id": "prepare-Slider",
