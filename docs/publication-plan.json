@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "e49724b185b37b2111f809800a34aedb20457b25",
+  "publication_checkpoint": "70a793fd77a12b62ff47bc93b5d0fbd95ac7f03a",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -867,7 +867,7 @@
     {
       "component": "DialogHeader",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DialogHeader.json",
       "prepared_commit": "03b909b26c11cd18e0a78fc307e775ff9c4a6cc1",
       "receipt_id": "dca7130d89de1c6741e50ac85745359bd9038ab11c62fb3b798193c8303babfc",
@@ -881,7 +881,10 @@
       "browser": [
         "dialog_header",
         "dialog_header_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/308",
+      "merge_commit": "70a793fd77a12b62ff47bc93b5d0fbd95ac7f03a",
+      "publication_head": "b12483b67ba5c1391b748c63c0e3974f969a5fcc"
     },
     {
       "component": "Drawer",
