@@ -307,7 +307,11 @@
       "src/lib.rs",
       "tests/outline.browser.mjs",
       "tests/outline.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "217078afb590dfa360ab8d3a330035d44350d306"
+    }
   },
   {
     "id": "prepare-useTruncation",
