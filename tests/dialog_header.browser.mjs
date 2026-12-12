@@ -9,6 +9,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#dialog-header-examples .astryx-dialog-header h2'), node => [node.textContent, node.tabIndex, node.hasAttribute('data-autofocus'), node === document.activeElement])`), [
     ['Invite teammates', -1, false, false],
     ['Edit Profile', -1, false, false],
+    ['Delete file?', -1, false, false],
+    ['Settings', -1, false, false],
+    ['Share conversation', -1, false, false],
+    ['Notifications', -1, false, false],
   ]);
   await evaluate(`document.getElementById('dialog-header-open').click()`);
   await waitFor(`document.activeElement.id === 'dialog-header-test-title'`);
