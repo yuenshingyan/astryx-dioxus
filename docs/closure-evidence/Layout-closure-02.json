@@ -1,0 +1,10 @@
+{
+  "assignment": "Layout-closure-02",
+  "requirements": {
+    "Layout:02": "Existing layout Rust suite: slot_order_and_owned_root_metadata asserts explicit content beats shorthand; explicit_empty_content_suppresses_shorthand_and_empty_regions_open_all_edges asserts an explicit empty Element suppresses children. Added omitted_and_conditional_regions_have_identical_open_edges checks all four absent/conditional regions, including end, emit no region roots and give content all four open-edge classes. Rust Option::None/omission represents JS null/undefined; a false conditional is an empty Element. Existing layout browser suite removes header/start/footer live and asserts edge geometry, outer insets, and preservation of the content node marker.",
+    "Layout:03": "Existing layout Rust assertions check default data-height=fill and explicit auto. Existing layout browser height probes use a height-constrained 180px Section: assert fill height equals 180 with internal overflow, auto exceeds 300 without internal overflow, four escaped margins, and zero published container padding. These are geometry assertions, not visual parity evidence.",
+    "Layout:04": "Existing outer_padding_uses_the_full_public_spacing_scale asserts all eleven public enum values map to both own-outer token variables. Extended layout browser suite resolves each token and compares seven header/footer/panel outer-edge insets to 0/2/4/6/8/12/16/20/24/32/40px while five internal gaps remain 16px. Existing nested Section assertion checks outer padding=0 and nested enclosing inset=24px. New nested Layout fixture/assertion checks all four content insets default to 16px under parent padding=0 with no padding container. No production component or CSS changes. Runtime suites await coordinator; no pinned appearance or manual device/spoken-output claim."
+  },
+  "rust": ["layout"],
+  "browser": ["layout"]
+}
