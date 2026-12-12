@@ -1,0 +1,58 @@
+{
+  "component": "Typeahead",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Typeahead",
+  "commit": "7a20abc543fb51c2320987d5d88e76c90bfa51c4",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Typeahead-closure-17.json",
+    "docs/typeahead-port.md",
+    "tests/typeahead_closure.browser.mjs",
+    "tests/typeahead_closure.rs"
+  ],
+  "rust": ["typeahead_closure", "typeahead"],
+  "browser": ["typeahead_closure", "typeahead"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "7a20abc543fb51c2320987d5d88e76c90bfa51c4"],
+      "status": "passed",
+      "detail": "Exact committed extraction has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/typeahead_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/Typeahead-closure-17.json'))"],
+      "status": "passed",
+      "detail": "Parsed the saved evidence JSON on the component branch; historical claims are not new verification."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "typeahead_closure", "--test", "typeahead"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo, builds, format suite, Clippy, or wasm checks run."
+    },
+    {
+      "command": ["node", "tests/typeahead_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime check deferred to coordinator; broad typeahead browser suite also not run. No Chrome, dx, services, or raster execution."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 190e0df27cb128e34e4536f63e7acd2b87688edc. Created prep/component-Typeahead exactly from the pinned base in this assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Read the Typeahead assignments directly from saved .pi/agent-queues/agent-04.json. closure-01, closure-05, closure-09, and closure-13 remain failed after browser integration failures; their recovery records include prior exit 143 failures. closure-17 applied is saved integration only, with its prior failed recovery preserved. Parent review remains held for coordinator closure.",
+    "Compared original baseline to saved tip and pinned base to saved tip. Typeahead production directory, component CSS, and examples/showcase/typeahead.rs have no remaining saved diff against pinned base. Required APIs are already exported by src/lib.rs, and examples/showcase.rs already mounts TypeaheadExamples including Office validation. No missing prerequisite was found for this semantic-test extraction.",
+    "Excluded all TypeaheadItem-owned hunks: docs/typeahead-item-port.md, examples/showcase/typeahead_item.rs, tests/typeahead_item.rs, tests/typeahead_item.browser.mjs, and tests/typeahead_item_closure.browser.mjs. Its raster suite depends on tests/fixtures/typeahead-item-closure/reference.html.gz and related fixture metadata, outside this assignment. Overlapping ledger candidates do not establish Typeahead ownership. No shared exports, mounts, CSS, generated bundle, plans, checklist, or ledger changes extracted.",
+    "The separate src/utils/use_typeahead.js saved matcher fix belongs to useTypeahead, not this component; Typeahead production code is unchanged and does not import that standalone hook. No prerequisite port or API change performed.",
+    "With Validation visual closure still requires a pinned capture or reproducible upstream rendering fixture with viewport/theme/font/state metadata and an actual raster comparison. No manual device or spoken-output evidence is claimed. Existing popup Layer presenter/API approval limits remain documented, as do document-eval renderer limits; preparation does not resolve them.",
+    "Saved broad typeahead browser failures at Fruit token Enter/selection-range precede Office checks. Retained the isolated Office initial/filter/select/clear assertions unchanged; no retries, assertion weakening, or behavior repair. Coordinator must run focused suites and full CI before publication."
+  ],
+  "shared_changes": {
+    "docs/typeahead-port.md": "Only the saved 41-line Typeahead-closure-17 With Validation section is added between Checklist follow-up and Blocked parity. It documents existing Office recipe semantic assertions, historical integration repairs, deferred execution, and missing visual evidence. All other sections match the pinned base; no TypeaheadItem or BaseTypeahead-owned edits imported."
+  }
+}

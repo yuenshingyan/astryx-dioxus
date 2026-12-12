@@ -185,7 +185,11 @@
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs",
       "tests/typeahead_item_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ce47b377e3ab7ac3f3d9c02baceb398f9f5d2fce"
+    }
   },
   {
     "id": "prepare-useOutlineFromDOM",
