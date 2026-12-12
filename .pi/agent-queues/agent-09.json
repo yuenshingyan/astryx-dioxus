@@ -327,7 +327,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0a6c0a2d5ee7172ded4572d83c35b1551ecf5505"
+    }
   },
   {
     "id": "prepare-useTableTreeState",
