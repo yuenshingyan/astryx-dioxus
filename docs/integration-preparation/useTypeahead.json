@@ -1,0 +1,73 @@
+{
+  "component": "useTypeahead",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useTypeahead",
+  "commit": "aceb681d4d90f6e0a64425d828baff354f11592c",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useTypeahead-closure-01.json",
+    "docs/closure-evidence/useTypeahead-closure-05.json",
+    "docs/use-typeahead-port.md",
+    "src/utils/use_typeahead.js",
+    "tests/use_typeahead.browser.mjs"
+  ],
+  "rust": ["use_typeahead"],
+  "browser": ["use_typeahead"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Component working diff and staged extraction passed whitespace checks before commit."
+    },
+    {
+      "command": ["node", "--check", "src/utils/use_typeahead.js"],
+      "status": "passed",
+      "detail": "Extracted controller passed syntax checking only."
+    },
+    {
+      "command": ["node", "--check", "tests/use_typeahead.browser.mjs"],
+      "status": "passed",
+      "detail": "Extracted suite passed syntax checking only; assertions were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useTypeahead-closure-01.json', 'docs/closure-evidence/useTypeahead-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence files parsed as JSON; their historical claims were not reverified."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/utils/typeahead_match.js", "src/hooks/list_focus_dom.js", "tests/card_metrics.mjs", "src/utils/use_typeahead.rs", "src/utils/use_typeahead/web.rs", "tests/use_typeahead.rs", "examples/showcase/use_typeahead.rs"],
+      "status": "passed",
+      "detail": "Existing hook bridge, matcher, focus manager, browser harness, Rust suite and standalone example are identical on the pinned base and saved tip; no prerequisite extraction needed."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_typeahead"],
+      "status": "not-run",
+      "detail": "Focused Rust/SSR runtime check deferred to coordinator; no Cargo commands run."
+    },
+    {
+      "command": ["node", "tests/use_typeahead.browser.mjs", "--logic-only"],
+      "status": "not-run",
+      "detail": "Logic assertions deferred; preparation performed syntax and JSON checks only."
+    },
+    {
+      "command": ["node", "tests/use_typeahead.browser.mjs"],
+      "status": "not-run",
+      "detail": "Native browser/focus assertions deferred to coordinator; no Chrome, services, dx or builds started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, Wasm/example and focused runtime checks remain coordinator-owned.",
+    "QUEUE_TIP was 2cfc6faba1942b4fbe452996497a48c482241ce5. Created the component branch from exactly the pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read saved .pi/agent-queues/agent-06.json at the immutable source: closure-01 and closure-05 are applied at e7f53078298066a6f88d9ee4ad60af148a226659 and a9d3ebba353e12889f63dd5886b2e4ad5314817b. Applied is historical integration, not completion. The parent-review hold remains coordinator-only; no failed useTypeahead assignment was recorded in that plan.",
+    "Reviewed saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned base. The five extracted files retain the complete hook-specific saved diff, including one-based internal matcher positions with unchanged zero-based public callbacks. They are not already on the pinned base.",
+    "No shared-file hunks extracted. All six overlapping shared candidates were reviewed and excluded: TypeaheadItem grouping/showcase/SSR/browser/raster work belongs to TypeaheadItem; docs/typeahead-port.md contains Typeahead validation work. No CSS, fixtures, imports, exports, showcase mounts, APIs or assertions were changed.",
+    "The pinned base already registers and re-exports the Rust hook in src/lib.rs. The existing standalone country example is not mounted in examples/showcase.rs; the optional USE_TYPEAHEAD_SHOWCASE_URL bridge check still requires separate registration. The self-contained browser fixture does not require that mount. No missing behavior or mount was implemented.",
+    "Preserved port-note gates: Firefox/Safari native dead-key/Option and IME checks, screen-reader focus versus pressed announcements, and country example focus-ring/layout comparison with the pinned template remain open. No manual or raster evidence fabricated; parent approval remains held.",
+    "Existing ownership/adaptation and CSP limitations remain in port notes: hook lives under utils rather than upstream hooks; moving ownership requires approval. Dynamic static-matcher compilation and shared TreeList CSP coordination were not changed. The headless hook has no style variants; country-template appearance is not claimed verified."
+  ],
+  "shared_changes": {}
+}

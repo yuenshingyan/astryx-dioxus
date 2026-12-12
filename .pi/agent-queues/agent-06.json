@@ -390,7 +390,11 @@
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs",
       "tests/typeahead_item_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "17230f9e6da96a126d1b7237eb1424c56bd7d424"
+    }
   },
   {
     "id": "prepare-ChatMessageMetadata",
