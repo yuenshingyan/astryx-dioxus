@@ -1,13 +1,13 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{CommandPaletteEmpty, CommandPaletteList};
+use astryx_dioxus::{CommandPaletteEmpty, CommandPaletteItem, CommandPaletteList};
 
 #[test]
 fn standalone_list_owns_its_role_and_label() {
     let html = render_element(rsx! {
         CommandPaletteList { label: "Files", id: "results", class: "custom", role: "group", "aria-label": "Not the name",
-            div { role: "option", "aria-selected": "false", "README" }
+            CommandPaletteItem { value: "readme", "README" }
         }
     });
     for expected in [
@@ -16,6 +16,8 @@ fn standalone_list_owns_its_role_and_label() {
         "id=\"results\"",
         "astryx-command-palette-list custom",
         "role=\"option\"",
+        "data-value=\"readme\"",
+        "README",
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
