@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Button, Grid, GridColumns, Lightbox, LightboxItem, LightboxMedia, LightboxMediaType,
-    LightboxWithOptions, SizeValue, SpacingStep, Thumbnail,
+    LightboxTriggerProps, LightboxWithOptions, SizeValue, SpacingStep, Thumbnail,
+    UseLightboxOptions, use_lightbox,
 };
 
 const COAST: Asset = asset!("/tests/fixtures/lightbox/lightbox.png");
@@ -113,68 +114,8 @@ fn LightboxGallery() -> Element {
     }
 }
 
-#[derive(Clone, Copy)]
-struct GalleryHandle {
-    index: Signal<usize>,
-    is_open: Signal<bool>,
-}
-
-#[derive(Clone, PartialEq)]
-struct GalleryTrigger {
-    role: &'static str,
-    tab_index: i32,
-    has_popup: &'static str,
-    is_expanded: bool,
-    onclick: EventHandler<MouseEvent>,
-    onkeydown: EventHandler<KeyboardEvent>,
-}
-
-impl GalleryHandle {
-    fn trigger_props(mut self, index: usize) -> GalleryTrigger {
-        let onclick = Callback::new(move |_| self.open(index));
-        let onkeydown = Callback::new(move |event: KeyboardEvent| {
-            if event.key() == Key::Enter || event.key() == Key::Character(" ".into()) {
-                event.prevent_default();
-                self.open(index);
-            }
-        });
-        GalleryTrigger {
-            role: "button",
-            tab_index: 0,
-            has_popup: "dialog",
-            is_expanded: (self.is_open)() && (self.index)() == index,
-            onclick,
-            onkeydown,
-        }
-    }
-
-    fn open(&mut self, index: usize) {
-        self.index.set(index);
-        self.is_open.set(true);
-    }
-
-    fn render(mut self, photos: Vec<LightboxItem>) -> Element {
-        rsx! {
-            LightboxWithOptions {
-                media: photos, is_open: (self.is_open)(), index: (self.index)(),
-                on_open_change: move |next| self.is_open.set(next),
-                on_index_change: move |next| self.index.set(next),
-            }
-        }
-    }
-}
-
-// Showcase-local adapter; the standalone public hook has a separate migration entry.
-fn use_gallery_lightbox() -> GalleryHandle {
-    GalleryHandle {
-        index: use_signal(|| 0),
-        is_open: use_signal(|| false),
-    }
-}
-
 #[component]
 fn LightboxHookUsage() -> Element {
-    let gallery = use_gallery_lightbox();
     let photos = vec![
         photo(BACKPACK, "Backpack", "Backpack on a neutral background"),
         photo(BLANKET, "Blanket", "Cozy blanket on a neutral background"),
@@ -191,25 +132,40 @@ fn LightboxHookUsage() -> Element {
         photo(WALLET, "Wallet", "Leather wallet on a neutral background"),
         photo(WATCH, "Watch", "Wristwatch on a neutral background"),
     ];
-    let viewer = gallery.render(photos.clone());
+    let gallery = use_lightbox(UseLightboxOptions::new(photos.clone()));
+    let viewer = gallery.element.clone();
+    let first = photos[0].clone();
     rsx! {
+        div { id: "use-lightbox-default-trigger",
+            GalleryImage { item: first, trigger: gallery.trigger_props(),
+                is_expanded: gallery.is_open && gallery.index == 0,
+            }
+        }
         Grid { id: "lightbox-hook-grid", columns: GridColumns::Fixed(3), gap: SpacingStep::Two,
             width: SizeValue::from(304), max_width: SizeValue::from("100%"),
             for (i, item) in photos.into_iter().enumerate() {
-                GalleryImage { key: "{item.alt}", item, trigger: gallery.trigger_props(i) }
+                GalleryImage { key: "{item.alt}", item, trigger: gallery.get_trigger_props(i),
+                    is_expanded: gallery.is_open && gallery.index == i,
+                }
             }
+        }
+        Button { id: "use-lightbox-open-default", label: "Open gallery at start",
+            onclick: { let gallery = gallery.clone(); move |_| gallery.open(None) },
+        }
+        Button { id: "use-lightbox-close", label: "Close gallery",
+            onclick: move |_| gallery.close(),
         }
         {viewer}
     }
 }
 
 #[component]
-fn GalleryImage(item: LightboxItem, trigger: GalleryTrigger) -> Element {
+fn GalleryImage(item: LightboxItem, trigger: LightboxTriggerProps, is_expanded: bool) -> Element {
     rsx! {
         img { src: item.src, alt: item.alt, width: 96, height: 96,
             style: "max-width:100%;object-fit:cover;cursor:pointer",
             role: trigger.role, tabindex: trigger.tab_index,
-            "aria-haspopup": trigger.has_popup, "aria-expanded": trigger.is_expanded.to_string(),
+            "aria-haspopup": trigger.has_popup, "aria-expanded": is_expanded.to_string(),
             onclick: trigger.onclick, onkeydown: trigger.onkeydown,
         }
     }
@@ -217,30 +173,43 @@ fn GalleryImage(item: LightboxItem, trigger: GalleryTrigger) -> Element {
 
 #[component]
 fn LightboxVideo() -> Element {
-    let mut is_open = use_signal(|| false);
+    let media = LightboxItem {
+        src: FLOWER.to_string(),
+        alt: "Flower blooming in time-lapse".into(),
+        caption: Some("A flower blooming in time-lapse".into()),
+        media_type: LightboxMediaType::Video,
+    };
+    let video = use_lightbox(UseLightboxOptions::new(media.clone()));
+    let autoplay = use_lightbox(UseLightboxOptions {
+        has_auto_play: true,
+        has_zoom: true,
+        ..UseLightboxOptions::new(media)
+    });
+    let video_element = video.element.clone();
+    let autoplay_element = autoplay.element.clone();
     rsx! {
-        Button { id: "lightbox-video-trigger", label: "Play video", onclick: move |_| is_open.set(true) }
-        LightboxWithOptions { is_open: is_open(), on_open_change: move |next| is_open.set(next),
-            media: LightboxItem {
-                src: FLOWER.to_string(),
-                alt: "Flower blooming in time-lapse".into(),
-                caption: Some("A flower blooming in time-lapse".into()),
-                media_type: LightboxMediaType::Video,
-            },
-        }
+        Button { id: "lightbox-video-trigger", label: "Play video", onclick: move |_| video.open(None) }
+        Button { id: "use-lightbox-autoplay", label: "Open autoplay video", onclick: move |_| autoplay.open(None) }
+        {video_element}
+        {autoplay_element}
     }
 }
 
 #[component]
 fn LightboxZoom() -> Element {
-    let mut is_open = use_signal(|| false);
+    let zoom = use_lightbox(UseLightboxOptions {
+        has_zoom: true,
+        ..UseLightboxOptions::new(photo(
+            COAST,
+            COAST_ALT,
+            "A scenic coastline. Double-click to zoom in and drag to pan.",
+        ))
+    });
+    let viewer = zoom.element.clone();
     rsx! {
         Thumbnail { id: "lightbox-zoom-thumbnail", src: COAST.to_string(), alt: COAST_ALT.to_owned(),
-            on_click: move |_| is_open.set(true),
+            on_click: move |_| zoom.open(None),
         }
-        LightboxWithOptions { is_open: is_open(), on_open_change: move |next| is_open.set(next),
-            media: photo(COAST, COAST_ALT, "A scenic coastline. Double-click to zoom in and drag to pan."),
-            has_zoom: true,
-        }
+        {viewer}
     }
 }
