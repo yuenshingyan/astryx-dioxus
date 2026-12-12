@@ -5,6 +5,7 @@ use dioxus::prelude::*;
 
 use super::use_table_selection_state::TableSelectionPredicate;
 use crate::i18n::use_message;
+use crate::table::plugins::tree::TreeRowProps;
 use crate::{
     CheckboxIndicatorState, CheckboxInput, IndicatorSize, TableCell, TableCellScope, TableDataRow,
     TableHeaderCell, TableRow,
@@ -51,7 +52,7 @@ pub struct TableSelectionCallbacks<T> {
     pub has_row_highlight: Option<bool>,
 }
 
-/// Controlled selection for the `selection` prop of a flat data-mode Table.
+/// Controlled selection for the `selection` prop of a flat or tree data-mode Table.
 #[derive(Clone, Copy, PartialEq)]
 pub struct TableSelectionPlugin(Signal<Rc<TableSelectionCallbacks<TableDataRow>>>);
 
@@ -146,6 +147,7 @@ struct RowCheckbox {
 pub(in crate::table) fn SelectionRow(
     selection: TableSelectionPlugin,
     item: Rc<TableDataRow>,
+    #[props(default)] tree_row: Option<TreeRowProps>,
     children: Element,
 ) -> Element {
     let snapshot = use_memo(use_reactive((&selection, &item), |(selection, item)| {
@@ -173,14 +175,29 @@ pub(in crate::table) fn SelectionRow(
     // Sticky cells paint on top of their row and need to replay the same wash.
     let style = snapshot.has_wash.then(|| "background-color:var(--color-accent-muted);--_table-sticky-overlay:var(--color-accent-muted)".to_owned());
     let checkbox = snapshot.checkbox.clone();
-    rsx! {
-        TableRow { style, "aria-selected": is_selected.then_some("true"), "data-selected": is_selected.then_some("selected"),
-            TableCell { class: "astryx-table-selection",
-                if let Some(checkbox) = checkbox {
-                    SelectRowCheckbox { selection, item, checkbox, is_selected }
-                }
+    let cells = rsx! {
+        TableCell { class: "astryx-table-selection",
+            if let Some(checkbox) = checkbox {
+                SelectRowCheckbox { selection, item, checkbox, is_selected }
             }
-            {children}
+        }
+        {children}
+    };
+    if let Some(tree_row) = tree_row {
+        let mut attributes = Vec::new();
+        if let Some(style) = style {
+            attributes.push(Attribute::new("style", style, None, false));
+        }
+        if is_selected {
+            attributes.push(Attribute::new("aria-selected", "true", None, false));
+            attributes.push(Attribute::new("data-selected", "selected", None, false));
+        }
+        tree_row.render("tree".to_owned(), cells, attributes)
+    } else {
+        rsx! {
+            TableRow { style, "aria-selected": is_selected.then_some("true"), "data-selected": is_selected.then_some("selected"),
+                {cells}
+            }
         }
     }
 }

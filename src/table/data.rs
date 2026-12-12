@@ -114,7 +114,7 @@ impl TableData {
         grouped: Option<&TableGroupedRows>,
         selection: Option<TableSelectionPlugin>,
     ) -> Element {
-        let selection = selection.filter(|_| tree.is_none() && grouped.is_none() && self.is_flat());
+        let selection = selection.filter(|_| grouped.is_none() && self.is_flat());
         let header = self.header.or_else(|| generate_header(columns));
         let header = header.map(|header| {
             let header = match &row_index {
@@ -139,11 +139,13 @@ impl TableData {
                 format!("id:{}", row.id)
             };
             let status_cell = row_status.map(|plugin| plugin.cell(&row));
+            // Selection queries and callbacks receive the caller's original cells, not
+            // the tree decoration. Its utility cell is prepended after decoration.
+            let selection_row = selection.map(|plugin| (plugin, Rc::new(row.clone())));
             let tree_row = tree
                 .as_mut()
                 .and_then(|tree| tree.decorate(index, &mut row));
             let index_cell = row_index.as_ref().map(|row_index| row_index.cell(index));
-            let selection_row = selection.map(|plugin| (plugin, Rc::new(row.clone())));
             let cells = rsx! {
                 {status_cell}
                 {index_cell}
@@ -152,9 +154,9 @@ impl TableData {
                 }
             };
             if let Some((selection, item)) = selection_row {
-                rsx! { SelectionRow { key: "{key}", selection, item, {cells} } }
+                rsx! { SelectionRow { key: "{key}", selection, item, tree_row, {cells} } }
             } else if let Some(tree_row) = tree_row {
-                tree_row.render(key, cells)
+                tree_row.render(key, cells, Vec::new())
             } else {
                 rsx! { TableRow { key: "{key}", {cells} } }
             }

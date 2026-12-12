@@ -1,0 +1,9 @@
+{
+  "assignment": "useTableTreeData-closure-09",
+  "requirements": {
+    "useTableTreeData:09": "Existing production behavior preserved. truncate_tree_wrappers_do_not_add_tooltips_or_replace_disclosure_names asserts data-text-overflow=truncate, retained tree wrappers/content, no title, aria-describedby, data-tooltip or role=tooltip, and retained named/generic disclosure labels. This verifies the documented limitation, not general Table tooltip support. Rust suite execution deferred to coordinator.",
+    "useTableTreeData:10": "file_tree_showcase_passes_initial_visible_data_and_named_tree_plugin_to_table renders the actual nested-file showcase and asserts four initial visible rows, initially expanded src, collapsed components, hidden grandchildren, human-readable disclosure names, path-derived idKey identity and tree-decorated Table cells. use_table_tree_data.browser compares exact filename arrays across individual components expansion/collapse, child-control targets, human names and stable folder DOM ID. Existing local flattening already passes visible_data and tree to Table; production code unchanged. Execution deferred to coordinator. No visual parity claim."
+  },
+  "rust": ["use_table_tree_data", "use_table_tree_data_closure"],
+  "browser": ["use_table_tree_data"]
+}

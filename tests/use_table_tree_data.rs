@@ -115,6 +115,28 @@ fn row_id(row: &str) -> &str {
 }
 
 #[test]
+fn truncate_tree_wrappers_do_not_add_tooltips_or_replace_disclosure_names() {
+    let html = render_element(rsx! {
+        TreeFixture { mode: FixtureMode::Tree, use_row_labels: true }
+    });
+    assert!(html.contains("data-text-overflow=\"truncate\""));
+    for name in ["Root", "Nested", "Grandchild", "Leaf", "Unloaded"] {
+        let row = row_containing(&html, &format!("Select {name}"));
+        assert!(row.contains("astryx-table-tree__cell"));
+        assert!(
+            row.contains(&format!("Kind: {name}")),
+            "cell content is retained"
+        );
+        assert!(!row.contains("title=\""), "no native truncate tooltip");
+        assert!(!row.contains("aria-describedby="), "no tooltip description");
+        assert!(!row.contains("data-tooltip"), "no tooltip trigger");
+        assert!(!row.contains("role=\"tooltip\""), "no tooltip presentation");
+    }
+    assert!(row_containing(&html, "Select Root").contains("aria-label=\"Collapse Accounts\""));
+    assert!(row_containing(&html, "Select Unloaded").contains("aria-label=\"Expand row\""));
+}
+
+#[test]
 fn disabled_tree_is_an_exact_no_op_even_with_options() {
     let flat = render_element(rsx! { TreeFixture { mode: FixtureMode::Flat } });
     let disabled = render_element(rsx! { TreeFixture { mode: FixtureMode::Disabled } });
@@ -143,6 +165,19 @@ fn controls_reference_only_direct_visible_children_on_native_disclosures() {
     );
     assert!(root.contains("aria-label=\"Collapse row\""));
     assert!(root.contains("aria-expanded=\"true\""));
+    let root_attributes = root.split_once('>').unwrap().0;
+    assert!(!root_attributes.contains("aria-expanded"));
+    assert!(!root_attributes.contains("aria-controls"));
+    let disclosure_attributes = root
+        .split_once("<button")
+        .unwrap()
+        .1
+        .split_once('>')
+        .unwrap()
+        .0;
+    assert!(disclosure_attributes.contains("type=\"button\""));
+    assert!(disclosure_attributes.contains("aria-expanded=\"true\""));
+    assert!(disclosure_attributes.contains("aria-controls="));
     assert!(unloaded.contains("aria-label=\"Expand row\""));
     assert!(unloaded.contains("aria-expanded=\"false\""));
     assert!(!unloaded.contains("aria-controls"));
