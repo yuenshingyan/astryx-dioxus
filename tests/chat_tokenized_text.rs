@@ -81,6 +81,38 @@ fn structured_tokens_forward_badge_variants_and_default_to_neutral() {
 }
 
 #[test]
+fn example_taxonomy_is_caller_chosen() {
+    let mut dom = VirtualDom::new(|| {
+        let tokens = [
+            ("@cindy", "@Cindy", BadgeVariant::GREEN),
+            ("#bug", "#bug", BadgeVariant::BLUE),
+            ("#feat", "#feature", BadgeVariant::RED),
+        ]
+        .into_iter()
+        .map(|(value, label, variant)| ChatComposerToken::badge(value, label, Some(variant), None))
+        .collect();
+        rsx! { ChatTokenizedText { tokens, text: "@cindy filed #bug and #feat for the sprint" } }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let badges: Vec<_> = html
+        .split("data-variant=\"")
+        .skip(1)
+        .map(|part| {
+            let (variant, rest) = part.split_once('"').unwrap();
+            let (_, label_span) = rest.split_once("class=\"astryx-badge__label\"").unwrap();
+            let (_, label) = label_span.split_once('>').unwrap();
+            (label.split_once("</span>").unwrap().0, variant)
+        })
+        .collect();
+    assert_eq!(
+        badges,
+        [("@Cindy", "green"), ("#bug", "blue"), ("#feature", "red")],
+        "{html}"
+    );
+}
+
+#[test]
 fn unmatched_text_is_preserved_with_or_without_definitions() {
     const TEXT: &str = "  @Alice\t🙂\n\nNext line.  ";
     let mut dom = VirtualDom::new(|| {
@@ -100,19 +132,30 @@ fn unmatched_text_is_preserved_with_or_without_definitions() {
 }
 
 #[test]
-fn repeated_custom_tokens_preserve_surrounding_text() {
+fn plain_text_projects_badge_and_repeated_custom_tokens_in_order() {
     let mut dom = VirtualDom::new(|| {
-        let tokens = vec![ChatComposerToken::Custom {
-            value: "猫".into(),
-            render: Callback::new(|()| rsx! { em { "Cat" } }),
-        }];
-        rsx! { ChatTokenizedText { tokens, text: "猫 & 猫" } }
+        let tokens = vec![
+            badge("@ada", "@Ada"),
+            ChatComposerToken::Custom {
+                value: "猫".into(),
+                render: Callback::new(|()| rsx! { em { "Cat" } }),
+            },
+        ];
+        rsx! { ChatTokenizedText { tokens, text: "猫 & @ada & 猫" } }
     });
     dom.rebuild_in_place();
     let html = render(&dom);
-    assert_eq!(html.matches("<em>Cat</em>").count(), 2);
-    assert!(
-        html.contains(" &#38; ") || html.contains(" &amp; "),
+    let (before_badge, after_badge) = html.split_once("class=\"astryx-badge ").unwrap();
+    assert_eq!(html.matches("<em>Cat</em>").count(), 2, "{html}");
+    assert_eq!(html.matches("class=\"astryx-badge ").count(), 1, "{html}");
+    assert!(before_badge.contains("<em>Cat</em>"), "{html}");
+    let (badge, trailing) = after_badge.split_once("@Ada</span>").unwrap();
+    assert!(badge.contains("data-variant=\"blue\""), "{html}");
+    assert!(trailing.contains("<em>Cat</em>"), "{html}");
+    assert!(!html.contains("@ada") && !html.contains('猫'), "{html}");
+    assert_eq!(
+        html.matches(" &#38; ").count() + html.matches(" &amp; ").count(),
+        2,
         "{html}"
     );
 }
