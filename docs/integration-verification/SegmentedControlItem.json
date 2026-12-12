@@ -1,6 +1,6 @@
 {
   "component": "SegmentedControlItem",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "85d76a5137d2dffecba404e9afecd5a30ed285d1",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["segmented_control_item", "segmented_control"],
@@ -14,6 +14,8 @@
     "Pinned appearance remains open: no item raster fixtures exist on the pinned base or in the prepared contribution. Require reproducible upstream 476a3153417dbf75c565f7df05b0784e94ddd59e reference captures for both actual templates with theme/font/viewport/scale/selected-disabled-state metadata, corresponding port captures and executable raster comparisons. DOM, geometry, computed contrast and accessibility-tree assertions do not establish visual parity or spoken output. Manual screen-reader, spoken-output, device, focus-indicator and forced-colors checks remain open. Existing documented group palette/motion differences also remain coordinator review concerns. This patch makes no API or ownership adaptation; any later API/structural change still requires approval and cannot be authorized by this request.",
     "Preparation declares no code dependencies or runtime-request blockers. Its whitespace, JavaScript syntax and JSON checks are static evidence only; its Cargo, browser and showcase-build checks were not run. Historical SSR passes and repeated Table-face browser timeouts are retained, and the saved drag repair is not presumed successful. This review ran only Git/static comparisons and a clean prepared-diff whitespace check; no Cargo, dx, Chrome, build, service or runtime gate was run. Request both declared Rust and browser suites in their exact recorded order on the pinned base. Any gate result is focused runtime evidence only: full CI on the exact publication head, manual/raster/accessibility and approval gates, parent closure and serial publication remain coordinator-owned."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Runtime verification blocked for SegmentedControlItem: CalledProcessError: Command '['node', 'tests/segmented_control.browser.mjs']' returned non-zero exit status 1."
+  ],
+  "receipt": "6220a80dfe23c933ef0a7b9351a11a0152df06dbb18efa0272c42eeae2e8fa30"
 }
