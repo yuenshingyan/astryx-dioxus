@@ -728,7 +728,11 @@
       "docs/code-block-port.md",
       "examples/showcase/code_block.rs",
       "tests/code_block.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "692f6a323367dd667b09580f64f9daa153612130"
+    }
   },
   {
     "id": "prepare-MultiSelector",
