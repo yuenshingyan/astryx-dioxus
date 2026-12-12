@@ -764,7 +764,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8555b0a426af18ec9a3b1a6942da7c204d867377"
+    }
   },
   {
     "id": "prepare-DialogHeader",

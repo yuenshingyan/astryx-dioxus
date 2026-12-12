@@ -1,0 +1,38 @@
+{
+  "component": "useTableRowExpansion",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_table_row_expansion_closure", "use_table_tree_state", "use_table_tree_data_closure", "table"],
+  "browser": ["use_table_tree_data", "use_table_tree_state", "table"],
+  "dependencies": [
+    "TableHeader saved commit 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec: TableColumn, Table.columns, generated keyed headers and re-exports must land first. The saved migration test imports TableColumn and passes columns; none exists on the pinned base.",
+    "useTableTreeData saved closure suite tests/use_table_tree_data_closure.rs (d50d361e and 3e027a7f) is declared by closure-09 but absent from the pinned base; integrate its separately owned changes before declaring that suite executable.",
+    "Saved closure-05 audit requires recovery/reconciliation of the base row-expansion plugin/Table/export wiring from 6d55b667, listener fix 27c8dffa and SSR fix 6895a336, plus examples/showcase/use_table_row_expansion.rs and its Table showcase registration for requirements 05, 06 and 08.",
+    "Requirement 07 requires separately owned shared AnimatedLayout handle/runtime (src/utils/use_animated_layout.rs), absent from the pinned base and saved audit. Do not implement it in this extraction."
+  ],
+  "blockers": [
+    "Cannot extract the final saved migration test unchanged against the pinned base: TableColumn and Table.columns are missing shared APIs owned by TableHeader. Importing those shared-file hunks here would port a prerequisite; rewriting the test would redo saved work.",
+    "The saved applied closure-05 is a blocked audit, not a recovered detail-panel implementation. Its missing-plugin, motion and fixture prerequisites remain unresolved; no placeholder implementation or evidence-only completion commit was made."
+  ],
+  "checks": [
+    {"command": ["git", "diff", "--check", "fdf5313b", "ec5ee244", "--", "docs/closure-evidence/useTableRowExpansion-closure-05.json", "docs/closure-evidence/useTableRowExpansion-closure-09.json", "docs/use-table-row-expansion-port.md", "tests/use_table_row_expansion_closure.rs"], "status": "passed", "detail": "Saved component-specific diff has no whitespace errors; no code extracted."},
+    {"command": ["python3", "-B", "-"], "status": "passed", "detail": "Parsed both saved closure evidence JSON files from git show at ec5ee244; inspected this component's ledger entry and original agent-03 source-plan assignments."},
+    {"command": ["node", "--check", "tests/use_table_tree_data.browser.mjs"], "status": "passed", "detail": "Syntax only on pinned preparation base; no browser runtime executed."},
+    {"command": ["node", "--check", "tests/use_table_tree_state.browser.mjs"], "status": "passed", "detail": "Syntax only on pinned preparation base; no browser runtime executed."},
+    {"command": ["cargo", "test", "--locked", "--test", "use_table_row_expansion_closure", "--test", "use_table_tree_state", "--test", "use_table_tree_data_closure", "--test", "table"], "status": "not-run", "detail": "Coordinator-only bounded runtime checks after prerequisites; two declared saved suites are not installed on the pinned base. No Cargo, dx or builds run."},
+    {"command": ["node", "tests/use_table_tree_data.browser.mjs"], "status": "not-run", "detail": "Coordinator must execute tree-data, tree-state and table browser suites against the eventual component head and matching showcase; no Chrome or service started."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: a9edae49847d9fe90f2b40cc0f8611ff3f9a1251. Created prep/component-useTableRowExpansion exactly at fdf5313b379dd8fd7b66fbbd2999417881c833a5 in the assigned worktree, then returned that SAME worktree to detached QUEUE_TIP before writing this report. The retained branch is unchanged at the base, not a prepared component commit.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main with saved-wave source. The four component-specific files are additions in saved-wave and absent on pinned main: this is blocked, not no-change. Saved 33ba2b604375a4a8eb43e331d34ada40de66efdb adds the blocked audit; 93594d28201171473824d94f50e3887ca87432a4 adds migration notes/tests. Neither changes production code.",
+    "Preserved source-plan outcomes: closure-01 remains held for recovery of its prior exit-143 failure; closures 05 and 09 are saved applied results with prior exit-143 failures, not completion; parent review remains coordinator-held pending every requirement and manual/prose gate.",
+    "Reviewed shared imports/exports, Table data construction, CSS and showcase mounts: generated headers belong to TableHeader; filtering CSS/exports and pagination/filtering showcase mounts are unrelated; tree/selection composition belongs to separate work. No row-expansion plugin, mount or new raster fixture is present. No shared hunk was extracted, and generated CSS, plans, checklist and ledger remain untouched.",
+    "Preparation is NOT runtime verification or migration completion. Missing reproducible pinned raster references/comparisons, manual device or spoken-output evidence, shared motion integration, compatible API approvals and parent closure remain open. Existing DOM/geometry assertions do not close those gates. Full CI and focused runtime checks remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}
