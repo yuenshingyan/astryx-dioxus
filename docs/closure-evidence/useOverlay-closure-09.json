@@ -1,0 +1,13 @@
+{
+  "assignment": "useOverlay-closure-09",
+  "requirements": {
+    "useOverlay:09": "Existing production behavior retained after reviewing saved Git f8e2af3084dc5cf820d73b6f300644979d4c2bbb, recovery notes, and upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. use_overlay_closure.browser asserts revealed fill/top/bottom scrim ownership via elementFromPoint and unchanged underlying trusted-click counts after native covered clicks; asserts uncovered top/bottom regions target and activate the base button; asserts the external control remains reachable and outside the Overlay, opens/closes it by native clicks, and restores base interaction on dismissal. Existing showcase uses Overlay when no existing container is supplied; existing Rust defaults_mount_base_and_dark_scrim_in_order asserts base-before-scrim order. docs/use-overlay-port.md documents control placement and component guidance. Browser runtime and Rust execution deferred to coordinator; only JavaScript syntax checked locally. No appearance parity, manual device, or spoken-output claim."
+  },
+  "rust": [
+    "overlay"
+  ],
+  "browser": [
+    "overlay",
+    "use_overlay_closure"
+  ]
+}
