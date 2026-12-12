@@ -1,0 +1,54 @@
+{
+  "component": "useStreamingText",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_streaming_text", "use_streaming_text_closure"],
+  "browser": ["use_streaming_text", "use_streaming_text_closure"],
+  "dependencies": [
+    "Publish/review useTheme default-token resolution first: saved commits 1635281ac793a5775b939d909e82f658a62c2525 and aa61f96679d9e44f8f31cc0ab9d7e13d12536669 provide the default/outside-provider token behavior referenced by this component's final saved documentation and closure evidence. Relevant owners are src/theme/use_theme.rs, src/theme/use_theme.js, src/theme/tokens.rs, src/theme/tokens/mix.rs, src/theme/token_defaults.tsv and Theme exports; do not extract those prerequisite commits wholesale as useStreamingText work."
+  ],
+  "blockers": [
+    "docs/use-streaming-text-port.md requirement 04 and docs/closure-evidence/useStreamingText-closure-01.json requirement useStreamingText:04 explicitly assert default tokens resolve outside a provider. On the pinned base ThemeName::use_theme instead returns None at context?, and ResolvedTheme::token only reads declared provider tokens. The saved claims cannot be carried unchanged until the useTheme prerequisite is integrated; changing claims or porting Theme is outside this preparation assignment."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component branch at the pinned base; no extraction performed after dependency review."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/utils/use_streaming_text.rs", "src/utils/use_streaming_text.js", "src/utils/use_streaming_text", "examples/showcase/use_streaming_text.rs", "examples/markdown_patterns.rs", "assets/styles/components/markdown.css", "tests/use_streaming_text.rs", "tests/use_streaming_text.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing hook, controller, examples, CSS and original suites match saved source exactly; this does not include the missing shared Theme changes or new closure suites."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_streaming_text", "--test", "use_streaming_text_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo/build commands run. Closure suite exists in saved source, not in a prepared extraction."
+    },
+    {
+      "command": ["node", "--test", "tests/use_streaming_text_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Saved deterministic controller runtime suite not rerun; only bounded non-runtime preparation checks are authorized."
+    },
+    {
+      "command": ["node", "tests/use_streaming_text.browser.mjs"],
+      "status": "not-run",
+      "detail": "No Chrome, services or browser runtime checks started. Coordinator must serve markdown_patterns and set USE_STREAMING_TEXT_EXAMPLE_URL to exercise Dioxus/Markdown and reduced-motion integration rather than skip it."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 838fef02678c7c681a34fe3fb30c0edaba04076a. Created prep/component-useStreamingText with git switch -c from the exact pinned base in this same assigned worktree; retained it unchanged at fdf5313b379dd8fd7b66fbbd2999417881c833a5 for inspection only, not as a prepared component commit. Returned to detached QUEUE_TIP before writing this report.",
+    "Read saved .pi/agent-queues/agent-10.json via git show. useStreamingText-closure-01 is saved applied at e853f9087bda24e969e65828b95cc6053f5a002f, not completion; useStreamingText-parent-review remains held for coordinator review after every requirement and prose/manual gate. There is no failed useStreamingText assignment in that recorded plan; no failed work was recovered or overwritten.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and final saved source, then reviewed pinned-base differences. The actual closure commit adds two test suites and evidence and updates only the dedicated port notes. Those four changes are not already on the pinned base, so this is blocked rather than no-change.",
+    "Reviewed imports/exports: the public hook, options and speed exports already exist in src/lib.rs; the JS closure suite imports the existing controller directly with only RAF mocked. Existing showcase mounts are in standalone markdown_patterns, unchanged from saved source. No new fixture or CSS is required by the saved closure tests, and generated assets/astryx.css is excluded.",
+    "Shared candidate review: src/markdown/parser.rs and tests/markdown.rs final diffs change Markdown emphasis nesting/delimiter behavior, not hook pacing; docs/markdown-port.md adds Markdown closure evidence including missing incremental streaming prerequisites. They are not owned by this hook extraction. No shared hunk was extracted and no Markdown prerequisite was ported.",
+    "Preparation is NOT runtime verification or migration completion. Historical Node/rustfmt success in the saved notes is not a check performed here. Live provider timing, Dioxus/media-query execution, other browser engines, manual device checks and spoken output remain unverified. Pinned visual closure needs reproducible upstream theme/viewport/font/browser captures and rendered-output comparison; no raster evidence or approval is fabricated. Parent closure stays held."
+  ],
+  "shared_changes": {}
+}
