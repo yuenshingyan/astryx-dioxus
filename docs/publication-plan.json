@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "778e763359ba9b77d7f9c04d8b6c81a4cf41b9ec",
+  "publication_checkpoint": "0f665119f98074c8f2b59abe8fd546b038cab3c6",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -184,7 +184,7 @@
     {
       "component": "Calendar",
       "agent": "agent-02",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Calendar.json",
       "prepared_commit": "c875e3c2c65f22259c71338cdfc8f39af4270b88",
       "receipt_id": "2d9e79cf6092fff761031458fc22e0307484619e021af1b7fb94c2b3cf7f6328",
@@ -200,7 +200,10 @@
         "calendar",
         "calendar_closure",
         "use_calendar_days"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/279",
+      "merge_commit": "0f665119f98074c8f2b59abe8fd546b038cab3c6",
+      "publication_head": "e90629449527e7a2dbf816251906753f9dd5831a"
     },
     {
       "component": "Carousel",
