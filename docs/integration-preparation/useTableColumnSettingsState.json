@@ -1,0 +1,53 @@
+{
+  "component": "useTableColumnSettingsState",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useTableColumnSettingsState",
+  "commit": "25b9ea00921d79aa345c67baeabace0c5955074e",
+  "worktree": null,
+  "files": ["docs/closure-evidence/useTableColumnSettingsState-closure-01.json"],
+  "rust": ["use_table_column_settings_state"],
+  "browser": ["use_table_column_settings_state"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged evidence-only extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/use_table_column_settings_state.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed the extracted evidence JSON and asserted byte equality with the immutable saved-wave file."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_column_settings_state"],
+      "status": "not-run",
+      "detail": "Runtime verification deferred to the coordinator under the bounded-build restriction."
+    },
+    {
+      "command": ["node", "tests/use_table_column_settings_state.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser execution deferred to the coordinator; no Chrome, services, dx, or builds started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 324cf21fa9124bdad8af7716248281250c9ee892. Created the component branch exactly at the pinned base in this assigned worktree, committed the extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. The retained branch contains saved evidence, not a new implementation or a claim that its described assertions passed during preparation.",
+    "Read the saved .pi/agent-queues/agent-02.json at the immutable source. closure-01 was applied as b48334965e0769a7fd6e32fd9f1a8c00b676beb7 and changed only this evidence file. The final saved file is identical to that assignment's evidence.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main with the saved tip: the state hook implementation, port notes, Rust/browser suites, and picker showcase file have no saved-wave changes. The evidence file is absent from the pinned base, so this is not no-change.",
+    "Reviewed hook commands, metadata, named Rust assertions, browser assertions, imports/exports through column_settings, table and lib, and the existing ColumnVisibilityPicker mount in examples/showcase/table.rs. Required APIs and test/showcase infrastructure already exist on the pinned base. No missing prerequisite for this evidence-only extraction was identified.",
+    "Overlapping table CSS, plugin, fixture/test, table documentation and showcase candidates are not ownership evidence. Saved production table changes are separate filtering, pagination, tree/selection, header, body/footer and infinite-scroll assignments; none are required by this evidence-only change. No shared-file hunks, CSS, generated assets, fixtures, plans, checklist or publication ledger were extracted.",
+    "Preserve closure-05's held recovery: previous result failed when env CARGO_INCREMENTAL=0 exited 143 and repair worker exited 143; recovery source 9126c77835f98ff8d38d367e00d346348a0a4882, saved worktree /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-02-useTableColumnSettingsState-closure-05. No failed patch recovered or behavior redone.",
+    "Parent review remains held for coordinator review after all requirements and prose/manual gates. Port notes retain the pending repaired browser rerun, manual pinned-picker appearance comparison (spacing, widths, alignment), and assistive-technology review. No new raster, manual, spoken-output or approval evidence is claimed. The headless hook has no visual variants.",
+    "Full Rust, browser, format, Clippy, CSS bundle and WebAssembly checks were not run; coordinator must run focused suites and full CI before publication."
+  ],
+  "shared_changes": {}
+}
