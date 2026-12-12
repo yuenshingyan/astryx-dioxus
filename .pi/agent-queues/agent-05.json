@@ -539,7 +539,11 @@
       "tests/table_selection_toolbar.rs",
       "tests/use_table_sortable_state.browser.mjs",
       "tests/use_table_sortable_state.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "263007fcdc51258fa80539e119ac2fa740a52874"
+    }
   },
   {
     "id": "prepare-CheckboxList",

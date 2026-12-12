@@ -1,0 +1,63 @@
+{
+  "component": "useTableSortableState",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useTableSortableState",
+  "commit": "d6ee3a8ddb53049bf717ec2e72a6ce44797cf253",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useTableSortableState-closure-01.json",
+    "docs/closure-evidence/useTableSortableState-closure-05.json",
+    "docs/closure-evidence/useTableSortableState-closure-09.json",
+    "docs/use-table-sortable-state-port.md",
+    "tests/use_table_sortable_state.browser.mjs",
+    "tests/use_table_sortable_state.rs",
+    "tests/use_table_sortable_state_closure.rs"
+  ],
+  "rust": ["use_table_sortable_state", "use_table_sortable_state_closure"],
+  "browser": ["use_table_sortable_state"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extracted tracked diff passed; staged diff including new evidence and closure suite also passed git diff --cached --check before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/use_table_sortable_state.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the extracted browser suite; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all three extracted useTableSortableState closure evidence JSON files with json.loads."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_sortable_state", "--test", "use_table_sortable_state_closure"],
+      "status": "not-run",
+      "detail": "Runtime verification delegated to coordinator; no Cargo, dx, builds, or services run. Full CI, formatting, lint, CSS bundle, and wasm checks also not run."
+    },
+    {
+      "command": ["node", "tests/use_table_sortable_state.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite requires coordinator-owned bounded build and Chrome resources."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 3adfdbe71cfeed9244a3a99e52fd069ba171ffb4. Created the component branch exactly from the pinned preparation base in the assigned worktree, committed extraction, and returned that same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No implementation behavior was added or redone.",
+    "Read recorded assignments at saved-wave .pi/agent-queues/agent-05.json: closure-01, closure-05, and closure-09 are saved applied results, each preserving previous failed recovery (worker exit 143); parent-review remains held for coordinator review. Applied results do not close requirements.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main against saved source. Production sortable modules, exports needed by these tests, and sortable showcase fixtures/mounts already exist on pinned main; saved test/evidence follow-ups do not. This is not no-change.",
+    "Inspected candidate shared production, CSS, and showcase diffs: filtering, pagination, generated TableColumn headers, tree/selection, body/footer, and other table closures are not sortable-state ownership and were excluded. No CSS changes, generated assets/astryx.css, plans, checklist, or ledger included.",
+    "Preserved requirement 06 native locale parity blocker: approved native collation backend plus permission for Cargo.toml/Cargo.lock changes is still needed for migration, not for extracting existing tests. Native fallback remains locale-independent; no dependency or API changes attempted.",
+    "Preserved missing reference comparisons at narrow widths, RTL, Neutral light/dark, glyph alignment and focus; manual screen-reader priority/direction announcements and manual device checks remain unverified. Parent closure and approvals remain coordinator-owned. Historical check claims in saved notes were preserved, not treated as current verification."
+  ],
+  "shared_changes": {
+    "docs/use-table-sortable-state-port.md": "Only three saved closure follow-up sections for this state hook were added (01–04 ownership/cycles, 05–08 copy/comparator/apply_sort checks and native collation blocker, 09 local/server ownership). Original implementation and limits remain unchanged; no other table port notes imported.",
+    "tests/use_table_sortable_state.rs": "Saved state-hook probe gains controlled initial ownership setup; assertions cover cycles, multi-sort priority, copy/cache/immutability, Missing/NaN, comparator ranks, and independent apply_sort sources. Every hunk belongs to this existing focused suite; no other table behavior imported or assertion weakened.",
+    "tests/use_table_sortable_state.browser.mjs": "Only the saved 13-line locale tail extension: exact German ascending/descending, Swedish descending after live locale switch, aria-sort direction, and original input order after clearing. Existing fixture and mounts on pinned main are sufficient."
+  }
+}
