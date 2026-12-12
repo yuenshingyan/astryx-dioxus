@@ -1,0 +1,51 @@
+{
+  "component": "usePanGesture",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["bottom_sheet"],
+  "browser": [],
+  "dependencies": [
+    "Completed upstream-owned createPanGesture factory and shared src/gestures infrastructure: PanGestureRecognizer, GestureHost, GestureRecognizer, geometry, VelocityTracker, motion constants, and module registration. Neither the pinned base nor saved tip provides the public pan implementation.",
+    "The hook adapter must exist before PanDraggableBox and PanPlayingCard consumers and focused behavior suites can run."
+  ],
+  "blockers": [
+    "All ten requirements in the three saved closure records are explicitly BLOCKED; saved applied results integrate documentation audits only, not component implementation. No component code is available to extract.",
+    "The shared gestures prerequisite remains unresolved. Implementing it or relocating ownership into hooks/utils would exceed this preparation assignment and require explicit ownership/allowlist approval; no replacement engine or placeholder was added."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/usePanGesture-closure-01.json", "docs/closure-evidence/usePanGesture-closure-05.json", "docs/closure-evidence/usePanGesture-closure-09.json", "docs/use-pan-gesture-port.md"],
+      "status": "passed",
+      "detail": "Saved component documentation diff has no whitespace errors. No component extraction was made."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed the three immutable saved evidence JSON records and asserted every requirement starts BLOCKED. Inspected base and source trees for pan implementation, tests, fixtures, CSS and showcase paths; none exist. Read matching assignments from saved agent-04 plan using git show."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "bottom_sheet"],
+      "status": "not-run",
+      "detail": "Runtime/build checks are reserved for the coordinator. bottom_sheet is the existing regression suite declared by saved evidence, not a focused pan suite and proves no pan requirement. No focused Rust or browser pan suite exists to declare."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/usePanGesture.json"],
+      "status": "passed",
+      "detail": "Blocked report validated; preparation only, not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching as 8ae6315f51094f5e75a7c8e9ee0d56593961cf2a. Created prep/component-usePanGesture with git switch -c exactly at the pinned base, made no component changes or placeholder commit, then returned this same assigned worktree to detached QUEUE_TIP before writing this report. The unused component branch is retained at the pinned base; null report branch/commit intentionally makes no prepared claim.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to immutable source and source to pinned main base. The four component-owned saved files are new blocked audits absent from the base; this is blocked, not no-change or an already-published implementation.",
+    "Reviewed all shared-file diff hunks: examples/showcase.rs adds other hook examples only; src/hooks/mod.rs registers use_dev_warning, use_hotkeys and use_merged_refs only; src/lib.rs changes other hooks, i18n, lightbox, table and theme exports. No usePanGesture import/export or showcase mount exists. None of these overlapping candidate hunks belongs to this component, and none was extracted. No pan CSS or fixtures exist; generated CSS was untouched.",
+    "Saved agent-04 closure-01, closure-05 and closure-09 results are applied documentation commits dd2878428b82af7b55b060eeb8a0017cf524e45d, 9417585514567ffef5a919aeb7ba8ff9053e136b and ca9d7ce8ebe6526112e7b2a79abbd6f08e956f04. Each preserves prior recovery failure worker exited with code 143 from source 9126c77835f98ff8d38d367e00d346348a0a4882. Those failures remain unresolved; no failed work was retried.",
+    "The parent-review assignment remains held for coordinator review after every requirement and prose/manual gate is resolved. Named examples lack reproducible pinned reference captures and actual raster comparisons; ownership approval, manual device/accessibility and spoken-output evidence are not supplied or fabricated.",
+    "Preparation is NOT runtime verification or migration completion. No Cargo, dx, Chrome, services, or builds ran. Browser/runtime verification and full CI remain not-run and coordinator-owned."
+  ],
+  "shared_changes": {}
+}
