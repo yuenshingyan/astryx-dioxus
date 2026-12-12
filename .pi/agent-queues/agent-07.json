@@ -110,7 +110,11 @@
       "src/i18n/use_collator.rs",
       "src/i18n/use_locale.rs",
       "src/i18n/use_translator.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2eb83f42cfe39d6a39190fcb1c14702a91353d3f"
+    }
   },
   {
     "id": "prepare-useInputStatusIcon",
