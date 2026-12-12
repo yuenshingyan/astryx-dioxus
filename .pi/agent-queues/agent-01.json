@@ -176,7 +176,11 @@
       "examples/showcase.rs",
       "src/markdown/parser.rs",
       "tests/markdown.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "34a45ae1b1b697c0a4c86b2fa67170d98ed6d682"
+    }
   },
   {
     "id": "prepare-AlertDialog",
