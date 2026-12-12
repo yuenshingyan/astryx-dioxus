@@ -52,7 +52,11 @@
       "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "744416ba92d857dbffe6d8d826f93e7b2f0532c0"
+    }
   },
   {
     "id": "prepare-DropdownMenuRadioItem",
