@@ -1,0 +1,52 @@
+{
+  "component": "useKeyboardHint",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["kbd"],
+  "browser": [],
+  "dependencies": [
+    "Supply the upstream-owned context-layer render/show/hide/ref controller and document-scoped dismissal stack/depth under src/layer/; pinned base src/layer/use_layer.rs defines only LayerPlacement and src/layer/mod.rs exports no corresponding controller or dismissal registration API.",
+    "Supply the shared anchored-hint renderer under src/hooks/anchored_hint.rs (or its own directory), with assets/styles/ rules and order registration as needed; no renderer exists in the pinned base or saved hook work.",
+    "Hook implementation, focused Rust/browser suites, a mounted fixture wired through examples/showcase.rs, and integration by src/toolbar/component.rs, src/tab_list/component.rs, and src/segmented_control/ remain prerequisite work owned by separate assignments, not extraction work."
+  ],
+  "blockers": [
+    "Saved closure-01 and closure-05 changes are blocked audit documents only: every requirement 01–08 explicitly remains BLOCKED. No use_keyboard_hint implementation, tests, fixture, or showcase exists at either pinned source or base. Extracting these audits cannot produce a component implementation PR.",
+    "Porting prerequisites, substituting private rendering/Escape handling, or changing upstream ownership requires approval and separate path access; this preparation assignment cannot implement missing behavior."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component branch at the exact pinned base; no implementation extracted or placeholder committed."
+    },
+    {
+      "command": ["python3", "-c", "import json,subprocess; source='ec5ee2441d4a69e1abf40c443bc815e0a19dfb33'; paths=['docs/closure-evidence/useKeyboardHint-closure-01.json','docs/closure-evidence/useKeyboardHint-closure-05.json']; [json.loads(subprocess.check_output(['git','show',source+':'+p],text=True)) for p in paths]"],
+      "status": "passed",
+      "detail": "Parsed both immutable saved evidence JSON documents and confirmed every requirement summary begins BLOCKED; these are historical audits, not passing runtime evidence."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "kbd"],
+      "status": "not-run",
+      "detail": "Coordinator-only runtime check. kbd is an existing prerequisite glyph/semantics suite, not a hook closure suite. No focused hook browser suite exists to declare; no Cargo, dx, Chrome, builds, or services were run."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useKeyboardHint.json"],
+      "status": "passed",
+      "detail": "Preparation report schema validation only; not component runtime verification."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No implementation was redone and no assertions or APIs were changed.",
+    "QUEUE_TIP was recorded as c64643857c3b649e9cdad8b15d9310166e773707 before switching. Created prep/component-useKeyboardHint with git switch -c from exactly fdf5313b379dd8fd7b66fbbd2999417881c833a5 in this assigned worktree, inspected dependencies, then returned to detached QUEUE_TIP before writing this report. The unused branch remains at the base, not a prepared component commit.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to source and pinned base to source. Three audit documents are new saved changes, not changes already published on the base; therefore blocked, not no-change. No component code, CSS, fixture, or mount is recoverable from these saved changes.",
+    "Read the recorded assignments from saved .pi/agent-queues/agent-10.json. Closure-01 applied 7cfca8943e59734547e262c142965dffaae36cd2 and closure-05 applied 92e444f77e54a6a30f8e3f02ae1ea168516a8558 are local audit applications, not completion. Both retain prior worker exit 143 failures; the earlier f8e2af3084dc5cf820d73b6f300644979d4c2bbb failure has no implementation tip. Parent review remains held for the coordinator.",
+    "Reviewed shared src/hooks/mod.rs and src/lib.rs diff: candidate hunks declare/export other hooks and component APIs, none declares or exports useKeyboardHint. No shared hunk was extracted; candidate overlap is not ownership.",
+    "Manual device/spoken-output checks are unperformed. Pinned-source reference captures and executable raster comparisons remain missing; DOM assertions cannot establish visual parity. Ownership/adaptation approval remains missing and parent/manual/visual closure gates stay open. Full Rust/browser and CI checks are not run here and remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}
