@@ -1,0 +1,70 @@
+{
+  "component": "DropdownMenu",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DropdownMenu",
+  "commit": "0bf73853c840480c7e346fb6fb5fd4ccee963e64",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DropdownMenu-closure-09.json",
+    "docs/closure-evidence/DropdownMenu-closure-13.json",
+    "docs/closure-evidence/DropdownMenu-closure-17.json",
+    "docs/dropdown-menu-port.md",
+    "tests/dropdown_menu.browser.mjs",
+    "tests/dropdown_menu.rs",
+    "tests/dropdown_menu_closure.browser.mjs",
+    "tests/dropdown_menu_closure.rs"
+  ],
+  "rust": ["dropdown_menu", "dropdown_menu_closure"],
+  "browser": ["dropdown_menu", "dropdown_menu_link_rows", "dropdown_menu_closure", "dropdown_menu_sub_menu"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all eight staged extraction files before the component commit; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/dropdown_menu_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved closure browser suite parses; no browser was launched."
+    },
+    {
+      "command": ["node", "--check", "tests/dropdown_menu.browser.mjs"],
+      "status": "passed",
+      "detail": "Modified root browser suite parses; no browser was launched."
+    },
+    {
+      "command": ["python3", "-c", "import json; [json.load(open('docs/closure-evidence/DropdownMenu-closure-' + n + '.json')) for n in ['09', '13', '17']]"],
+      "status": "passed",
+      "detail": "Parsed the three extracted evidence documents with Python json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "dropdown_menu", "--test", "dropdown_menu_closure"],
+      "status": "not-run",
+      "detail": "Rust execution deferred to coordinator; no Cargo, dx, or builds run during preparation. Full CI, formatting, lint, generated CSS and wasm checks are also unrun."
+    },
+    {
+      "command": ["node", "tests/dropdown_menu_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "All four declared focused browser suites require coordinator execution with bounded build resources. No Chrome or service started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was f5b5c0b3fafe689d6d86b248e2f0b127f2253064. Created the component branch with git switch -c from exactly the pinned base, committed extraction, and returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are not component completion; coordinator must run focused suites and CI on the exact component head before publishing.",
+    "Read the recorded .pi/agent-queues/agent-02.json using git show at the immutable source. DropdownMenu-closure-01 and closure-05 remain failed: their saved verifier results include dropdown_menu_closure browser assertion failures after two repair attempts. Recovery previous results record worker exit 143. Failed patches were not recovered or repeated. DropdownMenu-parent-review remains held for coordinator review after requirements and manual gates are resolved.",
+    "Extracted only the final eight-file root DropdownMenu changes attributable to saved assignments 695baa8c09d2225493152d231155cc83916f4840, b6dde2147fd1d1978361a9bcc982f49d2013af71, and 9f59745516e50bec220346aa55efc56186d07787. Reviewed original baseline 046f571c05c3401acfc76c446d79407c10f51181 against source and pinned base against source; these root changes are not already on base. No queue integration commit was merged or cherry-picked.",
+    "Reviewed Rust imports/exports, browser helper and mounts: tested public DropdownMenu APIs, tests/card_metrics.mjs, root recipes in examples/showcase/dropdown_menu.rs and named submenu in examples/showcase/dropdown_sub_menu.rs are already present on base; examples/showcase.rs already mounts DropdownMenuExamples, DropdownSubMenuExamples and DropdownSubMenuStates. Root implementation, root recipe files and dropdown-menu.css have no saved delta. No new dependency, export, CSS, fixture or mount extraction is needed for these tests.",
+    "Overlapping child-component candidates are not root ownership: left child port notes, checkbox/radio/group/divider/item tests, submenu-state fixture changes and dropdown_submenus.js modal-name/native-dismiss repairs out. The root diff changes only tests and notes; it does not assert those child modal-repair contracts or require their new fixtures. Existing link-row and submenu suites remain declared regression coverage, unchanged on this branch.",
+    "Saved notes/evidence retain missing reproducible pinned React captures and executable raster comparisons with matching themes, fonts, viewports, pointer policies and open states. DOM/AX/geometry assertions are not visual parity. Physical-device gesture arbitration, spoken-output checks and manual accessibility gates remain unverified. Pinned decorative-icon and sheet chrome/motion/title differences remain; editing the separate dropdown_sub_menu.rs appearance fixture requires approval and is not attempted.",
+    "Theme-defined adaptive breakpoint wiring, shared Layer positioning fallback, entrance input hold and held-edge autoscroll remain documented parity gaps, not resolved features. These migration-completion gates are not extraction prerequisites for the saved test-only change. Generated assets/astryx.css, checklist, plans and integration ledger remain coordinator-owned and untouched."
+  ],
+  "shared_changes": {
+    "docs/dropdown-menu-port.md": "Only root DropdownMenu closure-09/17/13 sections are added: contract assertions, deferred checks and unresolved appearance gates. Entire saved delta is attributable to the three root assignments; no child notes were restored.",
+    "tests/dropdown_menu.browser.mjs": "Root closure-09 hunks assert header/footer containment and Escape focus restoration. Root closure-17 hunks assert the named submenu recipe heading/destinations and parent-expanded state after Escape/Left. These are root recipe regression assertions; no child-component suite changes imported.",
+    "tests/dropdown_menu.rs": "Root closure-13 strengthens sheet dialog/menu trigger naming and adds adaptive two-level data disclosure/Back-row assertions. Existing public APIs and renderer are already on base; no implementation or export changes are included."
+  }
+}
