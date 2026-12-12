@@ -23,7 +23,11 @@
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs",
       "assets/styles/components/item-list-toolbar-chat.css"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0fa103a6d74e9a475e14be5f90913ef8bdc33803"
+    }
   },
   {
     "id": "prepare-TableCell",
