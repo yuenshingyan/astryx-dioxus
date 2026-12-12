@@ -75,6 +75,118 @@ fn number_input_inherits_size_and_requiredness_without_changing_native_validatio
 }
 
 #[test]
+fn number_input_fractional_step_showcase_exposes_bounds_units_and_placeholder() {
+    let html = render_element(rsx! { NumberInputExamples {} });
+    let precision = html.split_once("id=\"number-input-precision\"").unwrap().1;
+    let precision = precision.split_once("</h3>").unwrap().1;
+    let control = input_tags(precision).next().unwrap();
+    for attribute in [
+        "value=\"0\"",
+        "aria-valuenow=\"0\"",
+        "aria-valuemin=\"-0.25\"",
+        "aria-valuemax=\"1.125\"",
+        "placeholder=\"Enter weight\"",
+    ] {
+        assert!(control.contains(attribute), "{control}");
+    }
+    let precision = precision.split("</output>").next().unwrap();
+    assert!(precision.contains(">kg</span>"), "{precision}");
+    assert!(
+        precision.contains("aria-label=\"Clear Weight\""),
+        "{precision}"
+    );
+    assert!(precision.contains("id=\"number-input-precision-changes\""));
+}
+
+#[test]
+fn number_input_showcase_status_controls_preserve_values_and_error_only_invalidity() {
+    let html = render_element(rsx! { NumberInputExamples {} });
+    let statuses = html.split_once("id=\"number-input-statuses\"").unwrap().1;
+    let statuses = statuses
+        .split_once("id=\"number-input-with-units\"")
+        .unwrap()
+        .0;
+    let controls: Vec<_> = input_tags(statuses).collect();
+    assert_eq!(controls.len(), 3, "{statuses}");
+    for (control, (value, is_invalid)) in
+        controls
+            .iter()
+            .zip([("-5", true), ("150", false), ("25", false)])
+    {
+        assert!(control.contains(&format!("value=\"{value}\"")), "{control}");
+        assert!(
+            control.contains(&format!("aria-valuenow=\"{value}\"")),
+            "{control}"
+        );
+        assert_eq!(control.contains("aria-invalid=\"true\""), is_invalid);
+        let description = control.split_once("aria-describedby=\"").unwrap().1;
+        let description = description.split_once('"').unwrap().0;
+        for id in description.split_whitespace() {
+            assert!(statuses.contains(&format!("id=\"{id}\"")), "{statuses}");
+        }
+    }
+    assert_eq!(
+        statuses.matches("astryx-number-input__status-icon").count(),
+        3
+    );
+    assert_eq!(statuses.matches("data-variant=\"attached\"").count(), 3);
+}
+
+#[test]
+fn number_input_with_units_preserves_discount_suffix_and_range() {
+    let html = render_element(rsx! { NumberInputExamples {} });
+    let recipe = html.split_once("id=\"number-input-with-units\"").unwrap().1;
+    let recipe = recipe
+        .split_once("id=\"number-input-precision\"")
+        .unwrap()
+        .0;
+    let controls: Vec<_> = input_tags(recipe).collect();
+    assert_eq!(controls.len(), 1, "{recipe}");
+    let control = controls[0];
+    for attribute in [
+        "role=\"spinbutton\"",
+        "placeholder=\"Enter discount\"",
+        "value=\"50\"",
+        "aria-valuenow=\"50\"",
+        "aria-valuemin=\"0\"",
+        "aria-valuemax=\"100\"",
+    ] {
+        assert!(control.contains(attribute), "{control}");
+    }
+    let id = control
+        .split_once("id=\"")
+        .unwrap()
+        .1
+        .split_once('"')
+        .unwrap()
+        .0;
+    assert!(recipe.contains(&format!("for=\"{id}\"")), "{recipe}");
+    assert!(recipe.contains(">Discount</label>"), "{recipe}");
+    let units_id = control
+        .split_once("aria-describedby=\"")
+        .unwrap()
+        .1
+        .split_once('"')
+        .unwrap()
+        .0;
+    assert_eq!(units_id.split_whitespace().count(), 1, "{control}");
+    let suffix = recipe
+        .split("<span ")
+        .find(|span| {
+            span.split_once('>')
+                .is_some_and(|(attributes, _)| attributes.contains("astryx-number-input__units"))
+        })
+        .unwrap()
+        .split_once("</span>")
+        .unwrap()
+        .0;
+    assert!(suffix.contains(&format!("id=\"{units_id}\"")), "{suffix}");
+    assert!(suffix.ends_with(">%"), "{suffix}");
+    assert!(!control.contains("aria-invalid"), "{control}");
+    assert!(!recipe.contains("astryx-input-clear-button"), "{recipe}");
+}
+
+#[test]
 fn number_input_showcase_renders_the_named_patterns() {
     let html = render_element(rsx! { NumberInputExamples {} });
     assert!(html.contains("<h2>NumberInput</h2>"));
@@ -99,6 +211,7 @@ fn number_input_showcase_renders_the_named_patterns() {
             &[
                 "NumberInput — Range Constrained",
                 "Team Size",
+                "placeholder=\"1–50\"",
                 "Number of people on the team",
                 "value=\"3\"",
                 "aria-valuemin=\"1\"",
