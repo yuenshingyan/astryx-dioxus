@@ -1,0 +1,66 @@
+{
+  "component": "Calendar",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Calendar",
+  "commit": "c875e3c2c65f22259c71338cdfc8f39af4270b88",
+  "worktree": null,
+  "files": [
+    "docs/calendar-port.md",
+    "docs/closure-evidence/Calendar-closure-01.json",
+    "docs/closure-evidence/Calendar-closure-06.json",
+    "docs/closure-evidence/Calendar-closure-09.json",
+    "docs/closure-evidence/Calendar-closure-13.json",
+    "docs/closure-evidence/Calendar-closure-17.json",
+    "examples/showcase/calendar.rs",
+    "tests/calendar_closure.browser.mjs",
+    "tests/calendar_closure.rs"
+  ],
+  "rust": ["calendar", "calendar_closure", "use_calendar_navigation"],
+  "browser": ["calendar", "calendar_closure", "use_calendar_days"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "c875e3c2c65f22259c71338cdfc8f39af4270b88"],
+      "status": "passed",
+      "detail": "Committed component-only extraction has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/calendar_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; browser not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('Calendar-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed the five extracted Calendar evidence records on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "calendar", "--test", "calendar_closure", "--test", "use_calendar_navigation"],
+      "status": "not-run",
+      "detail": "All Rust runtime/build checks deferred to coordinator; no Cargo or dx invoked."
+    },
+    {
+      "command": ["node", "tests/calendar_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "All declared browser runtime suites deferred to coordinator; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, formatting, showcase Wasm build and focused runtime checks remain coordinator-owned.",
+    "QUEUE_TIP was 3afbe23ccf69ccbb17dbb316b07bb4f379e63dd9. Created the component branch with git switch -c at the exact pinned main base, committed extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Read Calendar assignments from .pi/agent-queues/agent-02.json using git show at the immutable saved-wave tip. Preserved five applied results and their previous failed worker-exit-143 recovery history; applied is not completion. Calendar-closure-05 remains held for approved compatible first-weekday API; Calendar-parent-review remains coordinator-only and held pending all requirements/manual gates.",
+    "Comparison to original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main found the Calendar closure tests/evidence and showcase fixtures still absent on main, so this is not no-change. Existing public component behavior was not reimplemented.",
+    "Reviewed imports/exports: the pinned base already exports PlainDate, CalendarConstraintDate, constraints/days/navigation APIs and required Button/Text/layout types. Existing CalendarExamples mount, Month Grid and Month Pager are already present. Existing card_metrics.mjs supplies the browser helper. Calendar CSS and production component have no saved changes requiring extraction; no calendar-closure raster fixtures exist. Generated CSS and publication metadata were excluded.",
+    "Excluded src/calendar/hooks/use_calendar_days.rs: its sole saved diff is the short-month unit test from fcac6b1da5b22d1360d30ebd89456cb0cc2ff266 (useCalendarDays closure), not Calendar-owned work. Also excluded CalendarNavigationBrowserProbes import/mount from the shared showcase: its implementation is separately owned useCalendarNavigation work absent on the pinned base and is not used by calendar_closure. No assertions were removed or weakened.",
+    "Saved port notes/evidence retain migration blockers: approved compatible public APIs for mode/range, month count, uncontrolled/default versus controlled-empty values, controlled focus/handle, outside-day/row/week-number options, first weekday, calendar overrides and predicates; Persian shared engine or compatible navigation fallback; matching server/client Temporal or specified fallback for alternate calendars. These are missing migration behaviors, not prerequisites for extracting the existing single-date tests and Gregorian hotel composition.",
+    "Pinned appearance remains unverified: reproducible upstream raster captures with viewport/theme/font/runtime metadata and executable Rust-output comparisons are missing. Manual device checks and spoken output are not claimed. Parent closure and API/dependency approvals remain open.",
+    "The saved notes mention use_calendar_navigation.browser including separate provider probes; that full saved suite requires separately prepared useCalendarNavigation probe work and is not a declared browser suite for this extraction. Calendar's mounted pager assertions remain intact in calendar_closure.browser. Historical check claims in saved evidence are not new verification of this commit."
+  ],
+  "shared_changes": {
+    "docs/calendar-port.md": "Append only the saved Calendar closure-01/06/09/13/17 reviews and readiness/callback repair records. All describe Calendar evidence and preserve explicit holds and missing behavior; no other component documentation was imported.",
+    "examples/showcase/calendar.rs": "Extract the Calendar-owned imports for constraints/days and hotel controls, the controlled-empty and Hotel Booking mounts, and their two saved implementations/helper. Preserve existing Single, Month Grid and Month Pager. Omit the unrelated useCalendarNavigation browser-probe import and mount, whose separate implementation is not on pinned main."
+  }
+}
