@@ -1,0 +1,42 @@
+{
+  "component": "DropdownMenuRadioGroup",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DropdownMenuRadioGroup",
+  "commit": "ddf3e411f059989a0abda5acd6e4ee8a42a00a60",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DropdownMenuRadioGroup-closure-01.json",
+    "docs/closure-evidence/DropdownMenuRadioGroup-closure-05.json",
+    "docs/dropdown-menu-radio-group-port.md",
+    "tests/dropdown_menu_radio_group.browser.mjs",
+    "tests/dropdown_menu_radio_group.rs"
+  ],
+  "rust": ["dropdown_menu_radio_group"],
+  "browser": ["dropdown_menu_radio_group"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Extracted component working diff passed before committing."},
+    {"command": ["node", "--check", "tests/dropdown_menu_radio_group.browser.mjs"], "status": "passed", "detail": "Syntax check on extracted saved browser suite; no browser started."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/DropdownMenuRadioGroup-closure-' + n + '.json')) for n in ['01', '05']]"], "status": "passed", "detail": "Both extracted closure evidence files parsed as JSON."},
+    {"command": ["cargo", "test", "--locked", "--test", "dropdown_menu_radio_group"], "status": "not-run", "detail": "Runtime Rust verification deferred to coordinator; no Cargo or builds run."},
+    {"command": ["node", "tests/dropdown_menu_radio_group.browser.mjs"], "status": "not-run", "detail": "Browser runtime verification deferred to coordinator; no Chrome, dx, or service started."}
+  ],
+  "notes": [
+    "QUEUE_TIP was 67727d23e2da3b1b16985a20bc144574603f8bae. Created the component branch exactly at the pinned base in this assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI before publication.",
+    "Read the recorded assignments from .pi/agent-queues/agent-02.json at the immutable source. closure-01 and closure-05 were saved applied results (333c9bd91ed79e2ece23ba1e8f6f85a09b08ad54 and 118e4880b280f7a302b6e7eef0dd96d8f430b326), not completion. No failed assignment is recorded for this component; parent-review remains held for coordinator review.",
+    "Preserved the evidence's explicit-value API limitation: making omission fail at compile time requires approval to break DropdownMenuRadioGroupProps builder compatibility. No API changed. Manual screen-reader announcements, focus checks, matched raster/visual comparison including themes and RTL, and parent approval remain open.",
+    "Compared the five owned files against both the original baseline and pinned preparation base. Saved test/evidence changes are absent from the pinned base, so this is not no-change. Final history for the three shared owned paths contains only the two recorded radio-group assignments.",
+    "Reviewed imports/exports, radio group context/item ownership, parent keep-open handling, sort root mount marker and heading fixture, and selectable family showcase mount. Required APIs and fixtures are already on the pinned base, including checkbox keep-open-by-default behavior. Relevant production radio/context/checkbox files, showcase fixtures, and dropdown CSS have no base-to-source changes requiring extraction.",
+    "The existing radio-group style in assets/styles/components/item-list-toolbar-chat.css uses shared spacing-0-5. No CSS or generated bundle extracted. No raster fixture belongs to these saved assignments; their evidence explicitly disclaims pinned visual parity.",
+    "Other dropdown family candidate paths belong to overlapping scopes, not these assignments. Excluded sibling port notes/tests, submenu showcase and dropdown_submenus.js; no queue integration commits, ledger, checklist, plans, or generated CSS were imported. All five extracted files match their final saved-source contents."
+  ],
+  "shared_changes": {
+    "docs/dropdown-menu-radio-group-port.md": "Only radio-group-owned saved documentation hunks: correct stale checkbox dismissal prose, describe new controlled callback/naming assertions and selectable-family verification, and retain pending execution and existing API approval gate.",
+    "tests/dropdown_menu_radio_group.rs": "Only saved radio-group imports and controlled callback test: emits the item's value without selecting it when the caller declines to commit; existing assertions retained.",
+    "tests/dropdown_menu_radio_group.browser.mjs": "Only saved radio-group suite hunks: exact group AX naming fallback, measured row spacing, and selectable family radio/checkbox independence, persistence and keep-open assertions using existing base fixtures. No sibling suite or implementation extracted."
+  }
+}
