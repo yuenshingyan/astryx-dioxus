@@ -1,0 +1,10 @@
+{
+  "assignment": "CollapsibleGroup-closure-05",
+  "requirements": {
+    "CollapsibleGroup:05": "catalog_arrangements_render_cards_and_three_independent_density_groups asserts omitted positions render end and the controlled group fixture's explicit item position renders start. The browser suite compares chevron and label centers in LTR/RTL for those positions and checks the leading SVG mirrors only in RTL. Shared group defaults and child precedence are BLOCKED pending approval to distinguish omitted child positions from explicit End in the public CollapsibleProps API. Pinned visual comparison is also blocked as described in docs/collapsible-group-port.md.",
+    "CollapsibleGroup:06": "catalog_arrangements_render_cards_and_three_independent_density_groups asserts all three density groups, their divided rows, and one open row per group. The browser suite compares computed trigger padding and panel block-end padding to 0.25/0.5/0.75rem for compact/balanced/spacious, including balanced with only has_dividers, and switches Region to Audit log independently in each group. These are layout and state assertions; pinned raster comparison is BLOCKED pending original reference captures or a runnable pinned build.",
+    "CollapsibleGroup:07": "catalog_arrangements_render_cards_and_three_independent_density_groups asserts three Cards and initial Shipping-only expansion. The browser suite checks exact one-to-one direct Card/disclosure placement for Shipping, Returns, and Payment, absence of the group wrapper, and linked panel visibility as the uncontrolled group switches to Returns, clears, and opens Payment. Pinned raster comparison is BLOCKED pending original reference captures or a runnable pinned build."
+  },
+  "rust": ["collapsible_group"],
+  "browser": ["collapsible_group"]
+}
