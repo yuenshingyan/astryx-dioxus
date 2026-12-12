@@ -750,7 +750,11 @@
       "tests/use_multi_combobox.rs",
       "docs/multi-selector-port.md",
       "tests/multi_selector.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a47e445398d036100460e5fecd26c6cd9f5e03a5"
+    }
   },
   {
     "id": "prepare-DateRangeInput",

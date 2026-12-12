@@ -1,0 +1,77 @@
+{
+  "component": "useMultiCombobox",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useMultiCombobox",
+  "commit": "96382777b57e77cfd6048cab9d1c9893c110b7b2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useMultiCombobox-closure-01.json",
+    "docs/closure-evidence/useMultiCombobox-closure-05.json",
+    "docs/closure-evidence/useMultiCombobox-closure-09.json",
+    "docs/closure-evidence/useMultiCombobox-closure-13.json",
+    "docs/use-multi-combobox-port.md",
+    "examples/showcase/use_multi_combobox.rs",
+    "tests/use_multi_combobox.browser.mjs",
+    "tests/use_multi_combobox.rs"
+  ],
+  "rust": ["use_multi_combobox"],
+  "browser": ["use_multi_combobox", "multi_selector"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "96382777b57e77cfd6048cab9d1c9893c110b7b2"],
+      "status": "passed",
+      "detail": "Component extraction has no whitespace errors; working-tree diff check also passed before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/use_multi_combobox.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked the extracted browser suite on the component branch; no browser executed."
+    },
+    {
+      "command": ["node", "--check", "tests/multi_selector.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked the unchanged pinned-base regression suite on the component branch; no browser executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('useMultiCombobox-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all four extracted closure-evidence JSON files."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_multi_combobox"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator with bounded build resources; preparation did not run Cargo, dx, Chrome, services, or builds."
+    },
+    {
+      "command": ["node", "tests/use_multi_combobox.browser.mjs"],
+      "status": "not-run",
+      "detail": "Requires coordinator-built showcase and browser; focused browser behavior has not been verified by this preparation."
+    },
+    {
+      "command": ["node", "tests/multi_selector.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing Issue Labels pointer/token and native-selector regression suite is declared, not executed."
+    },
+    {
+      "command": ["cargo", "check", "--locked", "--example", "showcase", "--target", "wasm32-unknown-unknown"],
+      "status": "not-run",
+      "detail": "Showcase WASM and full CI, formatting/lint and CSS checks remain for coordinator; no shared build suite was run."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Existing evidence describes saved assertions and historical coordinator results, not newly executed results.",
+    "Recorded assigned worktree starting HEAD as QUEUE_TIP=a9edae49847d9fe90f2b40cc0f8611ff3f9a1251. Created the component branch with git switch -c directly from the immutable preparation base, committed only saved component files, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read the useMultiCombobox assignments from .pi/agent-queues/agent-06.json using git show at the immutable saved-wave tip. All four closure assignments retain recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and previous failed worker exit 143 in the source plan; later applied results are not completion. The parent-review coordinator hold remains unchanged.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned main base to saved tip. The eight extracted paths still differ on pinned main, so this is not no-change. Extracted their final saved contents without merging or cherry-picking queue integration commits.",
+    "Inspected imports/exports, hook options and caller fixtures. src/multi_selector (including public hook, navigation and DOM modules), announcer implementation, browser helper tests/card_metrics.mjs and examples/showcase/multi_selector.rs have no saved-tip diff from pinned base. Public hook exports and the MultiSelectorExamples mount already exist on pinned base. No new API, prerequisite port, CSS or mount extraction is needed.",
+    "The showcase hunk is only the saved Enter guard repair: closed Enter reaches the existing hook; open/unhighlighted Enter retains submission behavior. Rust/browser suite additions and all assertions are preserved without implementing new behavior.",
+    "Excluded both shared candidates: docs/multi-selector-port.md additions are MultiSelector-closure-25 verification and MultiSelector-closure-01 through -21 audits; tests/multi_selector.browser.mjs additions belong to MultiSelector-closure-25. Their overlapping Issue Labels scope is not ownership evidence. Existing pinned-base multi_selector already checks pointer removal/open-state/focus and token removal used by useMultiCombobox evidence; no saved MultiSelector assertions were imported or weakened.",
+    "No shared files changed; generated assets/astryx.css, plans, checklist, integration ledger, rich MultiSelector recovery and unrelated shared CSS/import/mount changes remain excluded.",
+    "Manual spoken result/action/selection feedback with assistive technology, real-pointer cross-engine checks, and pinned Issue Labels visual comparison remain open. Reproducible upstream raster references and an executed comparison are not supplied by this preparation; DOM checks are not visual evidence. Accent/stroked-letter typeahead parity remains a documented scope limit. Parent closure and any required approval remain coordinator-owned, not satisfied here."
+  ],
+  "shared_changes": {}
+}
