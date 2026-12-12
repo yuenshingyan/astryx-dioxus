@@ -30,6 +30,41 @@ fn one_native_inline_root_preserves_rich_content_and_escapes_text() {
 }
 
 #[test]
+fn technical_content_is_plain_children_not_a_style_or_action() {
+    for content in [
+        "useState",
+        "useEffect",
+        "useContext",
+        "npm install @astryxdesign/core",
+        "variant",
+        "primary",
+        "secondary",
+        "ghost",
+        "const count = 0",
+        "yarn build --watch",
+        "border-radius: 8px",
+        "packages/core/src/CodeBlock/Code.tsx",
+        "Ctrl+Shift+P",
+    ] {
+        let html = render_element(rsx! { Code { "{content}" } });
+        assert!(html.starts_with("<code "), "{html}");
+        assert!(html.ends_with(&format!(">{content}</code>")), "{html}");
+        assert!(html.contains("data-color=\"primary\""), "{html}");
+        for absent in [
+            "data-size",
+            "<button",
+            "<a ",
+            "<kbd",
+            "<pre",
+            "role=",
+            "tabindex=",
+        ] {
+            assert!(!html.contains(absent), "{absent}: {html}");
+        }
+    }
+}
+
+#[test]
 fn optional_direction_keeps_the_ltr_default_until_a_caller_supplies_a_value() {
     for (direction, expected) in [(None, "ltr"), (Some("rtl"), "rtl"), (Some("auto"), "auto")] {
         let html = render_element(rsx! {
@@ -99,6 +134,47 @@ fn every_closed_visual_axis_is_reflected() {
         let html = render_element(rsx! { Code { color, size: CodeSize::Inherit, "code" } });
         assert!(html.contains(&format!("data-color=\"{name}\"")), "{html}");
         assert!(html.contains("data-size=\"inherit\""), "{html}");
+    }
+}
+
+#[test]
+fn color_and_size_axes_are_independent_and_never_add_actions() {
+    for (color, name) in [
+        (CodeColor::Primary, "primary"),
+        (CodeColor::Secondary, "secondary"),
+        (CodeColor::Inherit, "inherit"),
+    ] {
+        for size in [None, Some(CodeSize::Inherit)] {
+            let html = render_element(rsx! {
+                Code { color, size, "npm install" strong { " package" } }
+            });
+            assert!(html.starts_with("<code "), "{html}");
+            assert!(html.ends_with("</code>"), "{html}");
+            assert_eq!(html.matches("<code ").count(), 1, "{html}");
+            assert!(html.contains(&format!("data-color=\"{name}\"")), "{html}");
+            assert_eq!(
+                html.contains("data-size=\"inherit\""),
+                size.is_some(),
+                "{html}"
+            );
+            assert!(
+                html.contains("npm install<strong> package</strong>"),
+                "{html}"
+            );
+            for absent in [
+                "<button",
+                "<a ",
+                "href=",
+                "role=",
+                "tabindex=",
+                "aria-label=",
+                "<pre",
+                "<textarea",
+                "<input",
+            ] {
+                assert!(!html.contains(absent), "{absent}: {html}");
+            }
+        }
     }
 }
 
