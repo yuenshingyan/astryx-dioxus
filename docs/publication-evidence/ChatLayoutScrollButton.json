@@ -1,0 +1,30 @@
+{
+  "component": "ChatLayoutScrollButton",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/284",
+  "merge_commit": "de75e02089b14d0b76e66f3ebe83f4b21b9521ff",
+  "publication_head": "9a8401a5275d163c870e1d9cdca4587c8be7fe95",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "378b0e276f76d851a0f9706f6aee743cc6ca309665441c43d2fe729a45083392",
+  "focused_checks": {
+    "rust": [
+      "chat_layout_scroll_button",
+      "chat_layout"
+    ],
+    "browser": [
+      "chat_layout_scroll_button",
+      "chat_layout"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49007590271",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49007596414",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatLayoutScrollButton.json. No migration closure is claimed."
+  ]
+}
