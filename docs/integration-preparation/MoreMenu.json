@@ -1,0 +1,82 @@
+{
+  "component": "MoreMenu",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-MoreMenu",
+  "commit": "8a54d59eacf2722cfd7a7e73a66c544dea567867",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/MoreMenu-closure-01.json",
+    "docs/closure-evidence/MoreMenu-closure-05.json",
+    "docs/closure-evidence/MoreMenu-closure-09.json",
+    "docs/more-menu-port.md",
+    "examples/showcase/more_menu.rs",
+    "tests/more_menu.browser.mjs",
+    "tests/more_menu_closure.browser.mjs",
+    "tests/more_menu_closure.rs"
+  ],
+  "rust": ["more_menu", "more_menu_closure"],
+  "browser": ["more_menu", "more_menu_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/MoreMenu.json"],
+      "status": "passed",
+      "detail": "Validated report schema, retained branch/tip, pinned ancestry, exact file scope, suite paths and whitespace. Preparation only, not runtime verification."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "8a54d59eacf2722cfd7a7e73a66c544dea567867"],
+      "status": "passed",
+      "detail": "Committed extraction has no whitespace errors; staged diff was also checked."
+    },
+    {
+      "command": ["node", "--check", "tests/more_menu.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/more_menu_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('MoreMenu-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all three saved MoreMenu closure evidence files on the component branch."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--quiet", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/MoreMenu-closure-01.json", "docs/closure-evidence/MoreMenu-closure-05.json", "docs/closure-evidence/MoreMenu-closure-09.json", "docs/more-menu-port.md", "examples/showcase/more_menu.rs", "tests/more_menu.browser.mjs", "tests/more_menu_closure.browser.mjs", "tests/more_menu_closure.rs"],
+      "status": "passed",
+      "detail": "Before committing, all eight staged files matched the immutable saved source exactly."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "more_menu", "--test", "more_menu_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; Cargo/builds prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/more_menu.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/more_menu_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator, including the saved whole-document RTL geometry repair."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser execution, formatting/build checks and example verification remain coordinator-owned and were not run here.",
+    "QUEUE_TIP was recorded before switching as 9929fd6ca565120493c64e15911fbcd52c172b6b. Created the component branch with git switch -c from the exact pinned main base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report. No other worktree was created.",
+    "Reviewed MoreMenu assignments using git show at the saved source: closure-01/05/09 have applied results but each preserves recovery from worker exit 143; MoreMenu-parent-review remains held for coordinator review. Applied is not completion. Saved evidence and port notes are unchanged.",
+    "Both original baseline-to-source and pinned-main-to-source comparisons contain the same eight-file MoreMenu diff (571 insertions, 2 deletions); this is not no-change. No production wrapper changes were saved in this wave.",
+    "Reviewed imports/exports, size contexts, shared DropdownMenu API, CSS, showcase mount and browser helper on the pinned base. Required APIs and mount already exist. No saved more-menu-closure fixture directory exists. No shared file, CSS bundle, plan, checklist or integration ledger was extracted.",
+    "The saved source also changes shared dropdown_submenus.js for modal naming and native root dismissal. Those changes belong to DropdownMenuSubMenu, are not needed by the added nonmodal flyout selection scenario, and were not imported. Coordinator must verify the focused suites against this exact component head.",
+    "Existing migration gates remain: shared DropdownMenu adaptive policy needs authorized controller/theme work for coarse primary pointer with active-theme md width or height below 500px; local-direction embedding needs shared dropdown-menu.css repair/regression coverage; Layer fallback and sheet chrome/motion fidelity remain shared work. These are preserved completion holds, not implemented by this test/docs extraction.",
+    "Pinned appearance remains blocked on reproducible upstream revision 476a3153417dbf75c565f7df05b0784e94ddd59e reference captures, matching Rust theme/font/viewport/scale/state captures, approved fixture/comparator paths and executable raster comparisons with agreed tolerances. Local destructive styling/icon artwork differences remain documented; DOM/geometry assertions are not visual evidence.",
+    "Manual touch-device timing, screen-reader/spoken output, approvals and parent closure remain unverified. Saved repair histories, failed RTL run and coordinator-rerun requirements remain in the unchanged notes/evidence; no assertions were weakened or missing behavior implemented."
+  ],
+  "shared_changes": {}
+}
