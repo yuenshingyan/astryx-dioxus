@@ -541,7 +541,11 @@
       "tests/scrollable_area_closure.browser.mjs",
       "tests/scrollable_area_closure.rs",
       "assets/styles/components/table.css"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ded5fe2669d32943f99022ab3e82a6438f0a1610"
+    }
   },
   {
     "id": "prepare-VStack",

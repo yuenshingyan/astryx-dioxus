@@ -1,0 +1,72 @@
+{
+  "component": "ScrollableArea",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ScrollableArea",
+  "commit": "97cd72550a2ef3073db03473e5bda27319647d65",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/ScrollableArea-closure-01.json",
+    "docs/closure-evidence/ScrollableArea-closure-05.json",
+    "docs/closure-evidence/ScrollableArea-closure-09.json",
+    "docs/closure-evidence/ScrollableArea-closure-13.json",
+    "docs/scrollable-area-port.md",
+    "tests/scrollable_area.browser.mjs",
+    "tests/scrollable_area.rs",
+    "tests/scrollable_area_closure.browser.mjs",
+    "tests/scrollable_area_closure.rs"
+  ],
+  "rust": ["scrollable_area", "scrollable_area_closure"],
+  "browser": ["scrollable_area", "scrollable_area_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extraction working diff and staged diff passed whitespace checks before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/scrollable_area.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on component extraction; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/scrollable_area_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on component extraction; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('ScrollableArea-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all four extracted closure evidence JSON files using this equivalent inline Python check."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "scrollable_area", "--test", "scrollable_area_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks are coordinator-owned under bounded build resources; Cargo, dx and full CI were not run."
+    },
+    {
+      "command": ["node", "tests/scrollable_area.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/scrollable_area_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator, including rerun of saved computed-inset repair."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 33406c3a5750475234099477e04b3f6d23abbe3c. Created component branch exactly from pinned preparation base in this assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration history only.",
+    "Read ScrollableArea assignments in .pi/agent-queues/agent-09.json using git show at the immutable source. Closure-01/05/09/13 retain prior failed recovery results (worker exited with code 143); parent-review remains held for coordinator review after every requirement and manual/prose gate is resolved.",
+    "Compared original baseline to saved tip and pinned main to saved tip. ScrollableArea production source, component CSS and showcase module are already identical on pinned main; ScrollableArea imports/exports and showcase mount exist there. Tests import existing public props/types, showcase fixture and unchanged tests/card_metrics.mjs helper. No missing extraction prerequisite identified. New tests/evidence and port-note additions are not on pinned main, so this is not no-change.",
+    "Extracted only nine component-owned saved files verbatim. No implementation changes, assertion weakening, API changes, generated CSS, plans, checklist or integration ledger included. No scrollable-area-closure fixture files exist at the saved tip; no reference fixtures fabricated.",
+    "Excluded assets/styles/components/table.css: its saved diff adds table-filter labels, spacers, trigger, panel and actions rules only, not ScrollableArea ownership. No shared-file hunks were extracted.",
+    "Pinned appearance remains open: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with matching viewport/theme/fonts/platform/pointer/scroll states and executable raster comparison are missing. Geometry assertions are not visual parity.",
+    "Manual device/touch chaining, platform scrollbar operability, spoken assistive-technology output and cross-engine checks remain unverified. Parent closure/approval remains coordinator-owned. Historical check claims in saved evidence were preserved, not rerun or adopted as current verification."
+  ],
+  "shared_changes": {}
+}
