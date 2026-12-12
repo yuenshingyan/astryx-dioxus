@@ -673,7 +673,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/command_palette_list_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5fa0c5ca4f375bff66714a2dc4b533a21fa36199"
+    }
   },
   {
     "id": "prepare-Timestamp",
