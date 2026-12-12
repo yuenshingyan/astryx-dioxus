@@ -553,7 +553,11 @@
       "tests/tree_list.browser.mjs",
       "tests/tree_list_closure.browser.mjs",
       "tests/tree_list_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6b0f352916df4e916abacbbf6f3677147a027e12"
+    }
   },
   {
     "id": "prepare-MobileNav",

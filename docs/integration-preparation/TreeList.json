@@ -1,0 +1,69 @@
+{
+  "component": "TreeList",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TreeList",
+  "commit": "08e35642444e30521195bd536c4284c9e581a80d",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TreeList-closure-01.json",
+    "docs/closure-evidence/TreeList-closure-05.json",
+    "docs/closure-evidence/TreeList-closure-09.json",
+    "docs/tree-list-port.md",
+    "tests/tree_list.browser.mjs",
+    "tests/tree_list_closure.browser.mjs",
+    "tests/tree_list_closure.rs"
+  ],
+  "rust": ["tree_list", "tree_list_closure"],
+  "browser": ["tree_list", "tree_list_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "08e35642444e30521195bd536c4284c9e581a80d"],
+      "status": "passed",
+      "detail": "Component extraction has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/tree_list.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/tree_list_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git','show','08e35642444e30521195bd536c4284c9e581a80d:docs/closure-evidence/TreeList-closure-'+s+'.json'])) for s in ['01','05','09']]"],
+      "status": "passed",
+      "detail": "All three retained evidence documents parse as JSON. Historical evidence was preserved, not reverified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "tree_list", "--test", "tree_list_closure"],
+      "status": "not-run",
+      "detail": "Runtime and compilation deferred to coordinator; no Cargo, dx, Chrome, services, or builds started. Full CI and WebAssembly/example checks also not run."
+    },
+    {
+      "command": ["node", "tests/tree_list.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute against its bounded showcase build and browser."
+    },
+    {
+      "command": ["node", "tests/tree_list_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute against its bounded showcase build and browser."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: 6fbae2df01eb34aec41f7d34de1354e476879446. Created the component branch exactly from the pinned base in this assigned worktree, committed only saved component changes, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration outcomes only. Read TreeList assignments from .pi/agent-queues/agent-04.json using git show at the immutable source: closure-01, closure-05 and closure-09 are applied, each preserving previous failed worker exit 143; parent-review remains held for coordinator review. No plans or checklist were changed.",
+    "The original baseline-to-source final TreeList diff contains exactly these seven files. They are not already on the pinned main base. Extracted each file verbatim from the saved source, without merge/cherry-pick, implementation changes, API changes, or assertion weakening.",
+    "Reviewed imports, exports, CSS, showcase mounts, helpers and fixtures. src/tree_list/, both showcase modules, tests/tree_list.rs, and assets/styles/components/code-and-native-controls.css have no source-to-base differences; src/lib.rs already exports the tested TreeList APIs. examples/showcase.rs already imports and mounts both TreeList examples; its saved differences concern unrelated hooks and were excluded. tests/card_metrics.mjs is unchanged. No tree-list-closure fixtures exist in the saved source and no raster fixtures were fabricated. No shared-file hunks were extracted.",
+    "Existing TreeList:05 completion gate remains: separately owned src/hooks/use_animated_layout.rs, src/hooks/mod.rs registration, src/motion/animated_layout.js, src/lib.rs exports, and approval to integrate a public handle. This is not required by the saved verification-only extraction, which tests existing tree-local behavior and explicitly preserves the missing container-boundary behavior.",
+    "Pinned appearance gates remain open: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e, matching fixtures, viewport, scale, fonts, theme/tokens, pointer/motion settings and commands, matching Rust captures, and executed pixel comparisons. DOM/AX/geometry assertions are not raster evidence. Real touch, rapid interruption, manual assistive-technology/spoken-output checks and parent approval remain unverified; no missing gates are closed.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger were excluded. Coordinator owns runtime checks, generated CSS, CI and publication metadata."
+  ],
+  "shared_changes": {}
+}
