@@ -1,0 +1,39 @@
+{
+  "component": "TopNavMegaMenuFeaturedCard",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TopNavMegaMenuFeaturedCard",
+  "commit": "1a24f1483ab84f1801ed718f5531bc559ae94919",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TopNavMegaMenuFeaturedCard-closure-01.json",
+    "docs/top-nav-featured-card-port.md",
+    "tests/top_nav_featured_card.browser.mjs",
+    "tests/top_nav_featured_card.rs"
+  ],
+  "rust": ["top_nav_featured_card"],
+  "browser": ["top_nav_featured_card"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Extracted component changes passed whitespace validation on the component branch."},
+    {"command": ["node", "--check", "tests/top_nav_featured_card.browser.mjs"], "status": "passed", "detail": "Saved extracted browser suite parses; no browser execution."},
+    {"command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/TopNavMegaMenuFeaturedCard-closure-01.json'))"], "status": "passed", "detail": "Extracted saved evidence parses as JSON."},
+    {"command": ["cargo", "test", "--locked", "--test", "top_nav_featured_card"], "status": "not-run", "detail": "Runtime Rust verification deferred to coordinator; Cargo prohibited for preparation."},
+    {"command": ["node", "tests/top_nav_featured_card.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; no Chrome, services, dx, or builds started."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: dc19de07d3abd82a102c1d33bc16ea40d9b04d58. Created component branch directly from pinned base in this same assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser execution, generated CSS and publication metadata remain coordinator-owned.",
+    "Read recorded .pi/agent-queues/agent-03.json at immutable saved-wave tip. closure-01 applied result 46bb7dca0fcee5ca57f06abd00d1f8a0b60feed3 preserves recovery previous_result failed (worker exited with code 143); parent-review remains held for coordinator review. Applied does not mean completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source, then pinned main base to saved source. Four extracted files still differ from base; this is not no-change. Card implementation and src/top_nav contents, card showcase module, offline media fixture, browser helper and link owner have no saved-source difference from pinned base. Existing lib/mod exports, showcase navigation and mounts supply the required public APIs and examples.",
+    "Excluded navigation.css changes: only TopNavItem disabled styling differs, not card ownership. Excluded examples/showcase.rs changes: unrelated hook imports, modules and mounts. Other top-nav notes and suites belong to neighboring assignments, not this extraction. No shared source file was restored wholesale with another component's changes.",
+    "Saved evidence and port notes explicitly retain missing reproducible upstream Basic/open-menu reference captures and actual raster comparison, plus manual assistive-technology/device/spoken-output checks. DOM/AX assertions are not visual or spoken evidence; parent review remains held. Parent-menu dismissal and keyboard/touch/pen focus return remain outside this saved assignment. No approval gates are closed by preparation."
+  ],
+  "shared_changes": {
+    "docs/top-nav-featured-card-port.md": "Only this card's saved closure follow-up and remaining-verification/out-of-scope paragraphs differ from pinned base; retain visual blockers, unrun suites, and upstream Showcase adaptation explanation without changing neighboring port notes.",
+    "tests/top_nav_featured_card.browser.mjs": "Only saved cardContent/standardOrder assertions, Basic headings/standalone placement, informative child content and release copy assertions added; existing AX, navigation, RTL and menu assertions preserved unchanged.",
+    "tests/top_nav_featured_card.rs": "Only saved explicit_empty_and_whitespace_alt_are_decorative and empty_optional_values_do_not_create_image_description_or_cta tests added; existing public-contract assertions preserved."
+  }
+}
