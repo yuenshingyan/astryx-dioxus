@@ -8,6 +8,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const field = "document.querySelector('#chat-composer-input-examples textarea')";
   const output = "document.querySelector('#chat-composer-input-examples output').textContent";
   await waitFor(field);
+  const root = "document.querySelector('#chat-composer-input-examples')";
+  const sendButton = `${root}.querySelector('.astryx-chat-send-button')`;
+  assert.equal(await evaluate(`${root}.querySelector('h2').textContent`), 'Chat Composer Input');
+  assert.equal(await evaluate(`${field}.placeholder`), 'Ask me anything about Astryx...');
+  assert.equal(await evaluate(`${root}.querySelectorAll('.astryx-chat-composer').length`), 1,
+    'named showcase includes the upstream composer shell, not a standalone input');
+  assert.equal(await evaluate(`${sendButton}.getAttribute('aria-disabled')`), 'true');
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   const {nodes} = await send('Accessibility.getFullAXTree');
@@ -29,6 +36,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await enter();
   await waitFor(`${output} === 'First\\nSecond' && ${field}.value === ''`);
   assert.equal(await evaluate(`document.activeElement === ${field}`), true);
+  await send('Input.insertText', {text:'  Button submission  '});
+  await waitFor(`${sendButton}.getAttribute('aria-disabled') !== 'true'`);
+  await evaluate(`${sendButton}.click()`);
+  await waitFor(`${output} === 'Button submission' && ${field}.value === ''`);
+  await waitFor(`${sendButton}.getAttribute('aria-disabled') === 'true'`);
   assert.deepEqual(exceptions, []);
-  console.log('ChatComposerInput: textbox name, blank guard, Shift+Enter, composition guard and submit/clear passed');
+  console.log('ChatComposerInput: named showcase shell/placeholder, textbox name, blank guard, Shift+Enter, composition guard, keyboard and button submit/clear passed');
 });

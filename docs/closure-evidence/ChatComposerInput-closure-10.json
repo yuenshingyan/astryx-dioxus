@@ -1,0 +1,14 @@
+{
+  "assignment": "ChatComposerInput-closure-10",
+  "requirements": {
+    "ChatComposerInput:10": "BLOCKED: pinned MentionTrigger source selects users into blue inline tokens (Cindy Zhang label, @cindy serialized value). Inspection confirms the current textarea/bridge has no trigger or token API. No selection-to-token assertion can execute yet. Prerequisite: requirement-01 rich-editor/token foundation plus upstream-owned useTriggerMenu/search-source selection and serialization integration; then verify keyboard/pointer selection, label and serialized value.",
+    "ChatComposerInput:11": "BLOCKED: pinned MultipleTriggers source requires @ users and / commands with blue/yellow tokens. Neither trigger exists in the current editor. Prerequisite: the same rich-editor/trigger foundation, then executable assertions selecting both token types in one draft, checking independent colors and serialized values. No token-color comparison or visual parity is claimed.",
+    "ChatComposerInput:12": "Partial: the actual named showcase now uses the existing ChatComposer shell with the upstream placeholder and 450px/max-100% constraint. Rust test named_showcase_renders_composer_shell_placeholder_and_disabled_empty_send asserts the actual showcase name, wrapper, composer body, one textarea, placeholder, Message/Send names and disabled empty Send. chat_composer_input.browser asserts the shell/placeholder and keyboard/button trimmed submission, clearing and Send readiness. Suites are declared but unexecuted here. Pinned appearance remains BLOCKED pending reproducible upstream captures with theme/font/viewport/state metadata and an executable comparison against rendered Rust output; DOM assertions are not visual evidence. No manual device or spoken-output claims."
+  },
+  "rust": [
+    "chat_composer_input"
+  ],
+  "browser": [
+    "chat_composer_input"
+  ]
+}
