@@ -528,7 +528,11 @@
       "docs/stepper-port.md",
       "examples/showcase/stepper.rs",
       "tests/stepper.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "774fcb8054e20b82e74c456178824d51ca1385d4"
+    }
   },
   {
     "id": "prepare-useListFocus",
