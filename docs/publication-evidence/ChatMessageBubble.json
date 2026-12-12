@@ -1,0 +1,29 @@
+{
+  "component": "ChatMessageBubble",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/286",
+  "merge_commit": "398c5231760a118dad10da70f4b05db2c1b86608",
+  "publication_head": "e559f3603834912b55870800fce1a83ebf8566c1",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "d6e3e63d4f3b84bd7f9e496fb3a15ccafe8a85c7e3b55a2f8e93dc118a2447db",
+  "focused_checks": {
+    "rust": [
+      "chat_message_bubble",
+      "chat_message_bubble_closure"
+    ],
+    "browser": [
+      "chat_message_bubble"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49010048700",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49010054044",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatMessageBubble.json. No migration closure is claimed."
+  ]
+}
