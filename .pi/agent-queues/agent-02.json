@@ -849,7 +849,11 @@
       "tests/date_input.browser.mjs",
       "tests/date_input_closure.browser.mjs",
       "tests/date_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "96338788a788c60633ac1e56e5b0e3d45c11fa8f"
+    }
   },
   {
     "id": "prepare-RichTextEditorAutoLinkPlugin",

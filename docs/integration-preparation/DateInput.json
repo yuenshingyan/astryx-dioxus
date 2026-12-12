@@ -1,0 +1,59 @@
+{
+  "component": "DateInput",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["date_input", "date_input_closure"],
+  "browser": ["date_input", "date_input_closure"],
+  "dependencies": [
+    "Shared Calendar in src/calendar/component.rs and src/calendar/calendar_focus.js: approved calendar-aware grid, one/two months, numeric/named week starts, and predicate-disabled cells; then separately approved DateInput calendar/provider/parser/formatter/presentation wiring. Do not duplicate the shared grid in DateInput.",
+    "Shared Field/FieldStatus API: approved tooltip placement support in FieldStatusPlacement (src/field/component.rs) and FieldStatus rendering; do not replace DateInput's public status prop type."
+  ],
+  "blockers": [
+    "Saved DateInput:01 tooltip placement prerequisite is absent on the pinned base: FieldStatusPlacement has only Attached and Detached.",
+    "Saved DateInput:05/:06/:14/:15 shared Calendar prerequisite remains absent on the pinned base: the single-date Calendar exposes one Gregorian month, fixed Sunday-first headers, and no calendar/month-count/week-start or predicate API. DateInput remains Gregorian and lacks the corresponding props. Saved applied assignments do not resolve these holds."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/date-input-port.md", "examples/showcase/date_input.rs", "src/date_input", "tests/date_input*", "docs/closure-evidence/DateInput*"],
+      "status": "passed",
+      "detail": "Scoped saved-versus-base whitespace review passed (shell expanded existing test/evidence paths at the pinned-base checkout)."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Each saved blob was supplied on stdin: src/date_input/locale.js, tests/date_input.browser.mjs, tests/date_input_closure.browser.mjs. Syntax only."
+    },
+    {
+      "command": ["python3", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git', 'show', 'ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/DateInput-closure-' + n + '.json'])) for n in ['01','05','09','13','17','21']]"],
+      "status": "passed",
+      "detail": "All six immutable saved evidence JSON files parsed; evidence claims were not independently runtime-verified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "date_input", "--test", "date_input_closure"],
+      "status": "not-run",
+      "detail": "Coordinator-only bounded runtime verification. Library date_input::component::tests routing tests also require coordinator execution; no Cargo/dx/build commands ran."
+    },
+    {
+      "command": ["node", "tests/date_input.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; date_input_closure.browser.mjs also not run. No Chrome, services, manual devices, or spoken-output checks."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: 39278dccf622aa93085439ee563d93db0e933063. Created prep/component-DateInput with git switch -c exactly at the pinned base in this same assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch is unchanged at the base, not a prepared extraction; no placeholder implementation commit exists.",
+    "Read the DateInput assignments from .pi/agent-queues/agent-02.json using git show at the immutable source. All six closure assignments retain recovery.previous_result failed (worker exit 143), later applied results, and the held DateInput-parent-review requiring all requirements and manual/prose gates first. No saved applied result is treated as completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main against the saved tip. This is not no-change: eleven candidate paths differ from pinned main (six evidence JSON files, port notes, showcase, component tests, locale adapter, primary browser suite). tests/date_input.rs and both date_input_closure suites already match pinned main; do not re-extract them as new work.",
+    "Reviewed component imports/exports and showcase mounts: existing DateInput, EntryErrorBehavior, FormLayout and status exports are present on pinned main; DateInputExamples is already imported and mounted. No DateInput hunk is needed in src/lib.rs or examples/showcase.rs. Their other saved differences belong to unrelated components and were not extracted.",
+    "The saved DateInput component diff adds only routing unit tests; locale.js adds year-first separator recognition; the showcase adds readable custom, policy, async action, rejection and event-order fixtures. Primary browser-suite additions retain boundary, focus, independent-status and accessibility assertions. No assertions were weakened or implementation redone.",
+    "CSS source assets/styles/components/code-and-native-controls.css has no saved-versus-base difference. No date-input-closure reference fixture files exist at the saved tip. Generated assets/astryx.css, .pi plans, checklist and integration ledger were not changed.",
+    "Calendar provider absence is not the blocker: saved closure-05/13 notes explicitly recognize existing CalendarSystem/use_calendar_system and Temporal fallback; DateInput integration and shared single-date grid capabilities are missing.",
+    "Preserve the styling API approval gate: control_class/control_style currently target the semantic input, not upstream's bordered visual control. A target change or additive API requires approval. Preserve missing reproducible pinned upstream raster captures, matched fixtures/fonts/theme/viewport/browser settings, executable image comparison, real OS-picker/touch-wheel checks and spoken-output/manual-device gates. No reference or approval evidence was fabricated.",
+    "Preparation is NOT runtime verification or migration completion. No component code was extracted because prerequisites remain unresolved; coordinator must resolve dependencies before publication and run focused suites plus CI on the eventual exact head."
+  ],
+  "shared_changes": {}
+}
