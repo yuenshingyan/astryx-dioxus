@@ -1,0 +1,9 @@
+{
+  "assignment": "useTypeahead-closure-05",
+  "requirements": {
+    "useTypeahead:05": "use_typeahead asserts that a printable React-shaped event returns true and reports index 0, while nativeEvent.isComposing returns false without a match. In the browser menu, native 'o' and unmatched 'z' return true and never reach navigation; ArrowDown returns false before navigation runs and focuses the next item. Bare Space returns false and is not canceled.",
+    "useTypeahead:06": "In use_typeahead, native 'o' reports index 3 with focus on Open and unchanged menu markup when onMatch only records; wiring onMatch to ListFocusController.focusItem moves focus to Outline, then Other and Open. The sibling editable input's keydown is uncanceled and invokes neither handler. The public hook and port notes document menu/listbox/select/tree use with caller-owned list/grid focus and no style variants; there is no hook UI to compare. The Rust country_example_keeps_dom_order_and_separates_focus_from_selection test asserts a named button collection with no initially pressed item."
+  },
+  "rust": ["use_typeahead"],
+  "browser": ["use_typeahead"]
+}
