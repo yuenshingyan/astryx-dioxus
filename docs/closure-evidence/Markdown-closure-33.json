@@ -1,0 +1,13 @@
+{
+  "assignment": "Markdown-closure-33",
+  "requirements": {
+    "Markdown:33": "Existing Data Table example and renderer left unchanged. Pinned input matches existing DATA_TABLE byte-for-byte. Added pinned_data_table_preserves_comparison_cells_column_alignment_and_scroll_owner in markdown_closure: four ordered scoped headers, sixteen exact cells by row/column, five start/ten center/five end alignment attributes, grid/wrap attributes and one scroll viewport. Runtime suite unrun. BLOCKED for pinned appearance: provide reproducible pinned upstream captures with fixture, viewport, browser, fonts, theme, pointer and motion settings and an executable pixel comparison against actual Rust output; DOM assertions do not prove visual parity.",
+    "Markdown:34": "Existing Rich Content input matches pinned template byte-for-byte and production code is unchanged. Added pinned_rich_content_preserves_headings_inline_styles_fence_and_read_only_tasks: h1/h2, strong/emphasis/inline code, external link safety, copyable fence, and two ordered read-only true/false checkbox inputs. rich_content_catalog_vocabulary_adds_table_and_quote_without_losing_tasks_or_code asserts table/quote output alongside tasks/code and exact TypeScript fence callback language/payload. Pinned template lacks tables/quotes despite catalog description; supplemental input is explicitly not a pinned reference. Runtime suite unrun. BLOCKED for pinned appearance pending reproducible reference captures and an actual Rust-versus-reference pixel comparison with recorded environment settings.",
+    "Markdown:35": "Existing Showcase input matches pinned template byte-for-byte and production code is unchanged. Added pinned_showcase_preserves_rich_prose_list_order_link_safety_and_quote: headings, strong/emphasis/deletion, three list items in authored order, exact external href/new-tab safety attributes, quote content inside blockquote, and absent table/task/fence output. Runtime suite unrun. BLOCKED for pinned appearance pending reproducible pinned captures with viewport/browser/font/theme/pointer/motion metadata and an executable actual-output pixel comparison. No manual device or spoken-output claims."
+  },
+  "rust": [
+    "markdown",
+    "markdown_closure"
+  ],
+  "browser": []
+}

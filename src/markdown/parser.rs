@@ -544,7 +544,20 @@ struct Delimiter {
     index: usize,
     marker: u8,
     count: usize,
+    original_count: usize,
     can_close: bool,
+}
+
+fn emphasis_depth(nodes: &[Inline]) -> usize {
+    nodes
+        .iter()
+        .map(|node| match node {
+            Inline::Emphasis(children) | Inline::Strong(children) => 1 + emphasis_depth(children),
+            Inline::Delete(children) | Inline::Link(_, children) => emphasis_depth(children),
+            _ => 0,
+        })
+        .max()
+        .unwrap_or(0)
 }
 
 fn push_text(nodes: &mut Vec<Inline>, text: &str) {
@@ -572,6 +585,7 @@ fn inline(
     let bytes = source.as_bytes();
     let mut nodes = Vec::new();
     let mut openers = Vec::<Delimiter>::new();
+    let mut last_strong_pair = None;
     let mut offset = 0;
     while let Some(&byte) = bytes.get(offset) {
         let tail = &source[offset..];
@@ -654,12 +668,13 @@ fn inline(
                 let right = tail[length..].chars().next();
                 let (can_open, can_close) = flanking(byte, left, right);
                 let mut remaining = length;
-                while can_close && remaining > 0 && length <= 3 {
+                while can_close && remaining > 0 {
                     let Some(at) = openers.iter().rposition(|opener| {
                         opener.marker == byte
                             && (!(can_open || opener.can_close)
-                                || !(opener.count + remaining).is_multiple_of(3)
-                                || (opener.count.is_multiple_of(3) && remaining.is_multiple_of(3)))
+                                || !(opener.original_count + length).is_multiple_of(3)
+                                || (opener.original_count.is_multiple_of(3)
+                                    && length.is_multiple_of(3)))
                     }) else {
                         break;
                     };
@@ -667,6 +682,13 @@ fn inline(
                     let Some(opener) = openers.last_mut() else {
                         break;
                     };
+                    // Count the tree actually being wrapped, not outstanding opener runs.
+                    // At the cap both delimiters stay literal, as in the pinned resolver.
+                    if emphasis_depth(&nodes[opener.index + 1..]) >= MAX_DEPTH {
+                        openers.pop();
+                        break;
+                    }
+                    let pair = (opener.index, offset);
                     let used = opener.count.min(remaining).min(2);
                     let children = nodes.split_off(opener.index + 1);
                     opener.count -= used;
@@ -678,18 +700,30 @@ fn inline(
                         nodes[opener.index] =
                             Inline::Delimiter(char::from(byte).to_string().repeat(opener.count));
                     }
-                    nodes.push(if used == 2 {
+                    let wrapper = if used == 2 {
+                        last_strong_pair = Some(pair);
                         Inline::Strong(children)
+                    } else if last_strong_pair == Some(pair) && children.len() == 1 {
+                        // Astryx keeps strong outside emphasis for a shared triple run.
+                        match children.into_iter().next() {
+                            Some(Inline::Strong(children)) => {
+                                Inline::Strong(vec![Inline::Emphasis(children)])
+                            }
+                            Some(child) => Inline::Emphasis(vec![child]),
+                            None => Inline::Emphasis(Vec::new()),
+                        }
                     } else {
                         Inline::Emphasis(children)
-                    });
+                    };
+                    nodes.push(wrapper);
                 }
                 if remaining > 0 {
-                    if can_open && length <= 3 && depth + openers.len() < MAX_DEPTH {
+                    if can_open {
                         openers.push(Delimiter {
                             index: nodes.len(),
                             marker: byte,
                             count: remaining,
+                            original_count: length,
                             can_close,
                         });
                         nodes.push(Inline::Delimiter(tail[..remaining].to_owned()));

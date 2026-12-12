@@ -1,0 +1,11 @@
+{
+  "assignment": "Markdown-closure-25",
+  "requirements": {
+    "Markdown:25": "BLOCKED: canonical plugin/owned extension renderer plus toText and claimed-fence fallback infrastructure is absent; parser discards fence meta. pinned_semantic_fence_input_reaches_only_the_ordinary_code_override asserts exact Mermaid language/code payload, one ordinary override, escaped output, no default CodeBlock and no retained Checkout flow label. This is baseline coverage, not semantic helper conformance.",
+    "Markdown:26": "BLOCKED: no parser-authored UTF-16 positions, immutable node data, ordered transform context or final/settled state. Requires branded deterministic range annotations and later-transform readback plus decorated/undecorated output comparison; no such comparison is possible through the current API. No decoration or visual invariance assertion is claimed.",
+    "Markdown:27": "BLOCKED: positioned canonical AST/root metadata and final-state transform pipeline are missing. pinned_frontmatter_input_is_not_removed_without_a_plugin asserts two thematic breaks, visible title/draft fields and Shipped h1 for the pinned input; this is opt-out behavior, not typed metadata/removal evidence. Requires typed namespaced metadata readback, contentStart filtering and incomplete-stream withholding.",
+    "Markdown:28": "BLOCKED: canonical AST validation, diagnostic/last-valid-tree recovery and approved cross-language Remark adapter contract are prerequisites. Coordinator must approve JS attacher execution versus constrained native Rust compatibility before implementation; no runtime dependency is approved. pinned_remark_rename_input_keeps_authored_text_without_a_plugin asserts the authored heading and absence of Astryx Design, not adapter conformance. No synchronous adapter test is claimed."
+  },
+  "rust": ["markdown", "markdown_closure"],
+  "browser": []
+}
