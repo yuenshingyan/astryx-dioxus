@@ -1,0 +1,64 @@
+{
+  "component": "FormLayout",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-FormLayout",
+  "commit": "177a67d4ddfe716e5885ac7a5526afe38956476a",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/FormLayout-closure-05.json",
+    "docs/closure-evidence/FormLayout-closure-09.json",
+    "docs/form-layout-port.md",
+    "examples/showcase/form_layout.rs",
+    "tests/form_layout.browser.mjs",
+    "tests/form_layout.rs"
+  ],
+  "rust": ["form_layout"],
+  "browser": ["form_layout"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Checked the extracted component changes before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/form_layout.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(Path(p).read_text()) for p in ['docs/closure-evidence/FormLayout-closure-05.json', 'docs/closure-evidence/FormLayout-closure-09.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence files parsed as JSON on the component branch using an equivalent stdin script. Historical evidence was preserved, not regenerated."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "form_layout"],
+      "status": "not-run",
+      "detail": "Focused Rust suite deferred to coordinator; no Cargo, compilation, formatting or lint checks were run."
+    },
+    {
+      "command": ["node", "tests/form_layout.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser suite requires coordinator-built showcase, SHOWCASE_URL and CDP_URL. No Chrome, dx, service or browser runtime was started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/FormLayout.json"],
+      "status": "passed",
+      "detail": "Preparation report validation only; does not establish Rust/browser execution or migration completion."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was dfbcd749f7f837f11a65b69e218345ed7ee4d171 in the assigned agent-08 worktree. Created prep/component-FormLayout with git switch -c directly from the immutable preparation base, committed the six-file extraction, then returned this same worktree to detached QUEUE_TIP before writing this report. No other worktree was created or changed.",
+    "Preparation is NOT runtime verification or migration completion. Full shared checks and CI remain coordinator-owned and unrun here; saved applied assignments are not completion evidence.",
+    "Reviewed FormLayout entries in .pi/agent-queues/agent-08.json via git show at the immutable source. FormLayout-closure-01 remains failed: its saved verification failed after two repairs, with a form_layout browser assertion failure in card_metrics.mjs. Its failed worker changes, form_layout_closure suites and closure-01 evidence were not recovered or substituted. FormLayout-closure-05 and -09 retain their saved applied states and prior exit-143 recovery history. FormLayout-parent-review remains held for coordinator review after all requirements and manual gates.",
+    "Compared the final six candidate paths against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. These saved changes are absent from the pinned base, so this is not no-change. All six paths are FormLayout-owned after content review; the ledger declares no shared candidates for this entry. No queue commits were merged or cherry-picked.",
+    "Reviewed imports/exports, existing FormLayoutExamples showcase module/import/mount, policy fixtures, browser helper and source CSS. NumberInput and all existing TimeInput/FormLayout APIs are exported on the pinned base. Relevant production owners and tests/card_metrics.mjs already match the saved source; the TimeInput typed_time.rs difference is an unrelated added unit test, not a required API or behavior change. Existing form-layout CSS and tokens are retained. No shared-file extraction, CSS edit, generated CSS, integration ledger, checklist or .pi files are included. No form-layout-closure raster fixtures exist at the saved tip.",
+    "Preserved saved tests and their explicit Dialog clipped-description assertions without weakening or repairing them. Missing visible Dialog feedback remains an owner-side gate requiring approval for src/layer/layer_scoped_context.rs and/or src/time_input/component.rs; no missing behavior was implemented here.",
+    "Migration gates remain open for required/optional consumer APIs and semantics in DateInput, DateTimeInput, Selector, MultiSelector, ComplexSelector and NumberInput; rich Selector required resolution; DateTimeInput typed feedback/reporting; NumberInput field policy/reporting; and context resets/audits in Popover, HoverCard, Lightbox, ContextMenu and DropdownMenu owners, as recorded in the port notes. These are not prerequisites to extracting the existing verification-only diff.",
+    "Pinned appearance remains blocked for all five patterns: provide reproducible upstream captures with viewport/theme/fonts/assets/scale/rendering recipe and executable matching Rust-output raster comparisons. DOM, geometry, border colors and Chrome AX are not raster parity or spoken evidence. No manual device or screen-reader checks were performed; approval, manual accessibility, design and parent-review gates remain open. The tighter collapsed label/control gap remains an unresolved design decision."
+  ],
+  "shared_changes": {}
+}

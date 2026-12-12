@@ -583,7 +583,11 @@
       "examples/showcase/form_layout.rs",
       "tests/form_layout.browser.mjs",
       "tests/form_layout.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "32c70054941759e5d42970ee69d120e135def508"
+    }
   },
   {
     "id": "prepare-ChatComposerInput",
