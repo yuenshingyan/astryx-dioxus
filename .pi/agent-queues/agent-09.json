@@ -413,7 +413,11 @@
       "examples/showcase.rs",
       "src/hooks/mod.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b757f70b0f28d431201d2ff09f5c72a4f3733071"
+    }
   },
   {
     "id": "prepare-DropdownMenuSubMenu",
