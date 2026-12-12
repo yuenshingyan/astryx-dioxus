@@ -276,7 +276,11 @@
       "tests/selector_option.browser.mjs",
       "tests/selector_option.rs",
       "tests/selector_option_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "801e8a1455f3a8e048f721f0f7f05cf3003ce5a7"
+    }
   },
   {
     "id": "prepare-useCalendarConstraints",
