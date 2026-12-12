@@ -301,7 +301,11 @@
       "examples/showcase.rs",
       "examples/showcase/calendar.rs",
       "src/calendar/hooks/use_calendar_days.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c2fc822b3580d7671e71d207e5b574d81f9da8d0"
+    }
   },
   {
     "id": "prepare-useAnnounce",

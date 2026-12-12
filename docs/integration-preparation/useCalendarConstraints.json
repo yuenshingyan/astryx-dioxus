@@ -1,0 +1,56 @@
+{
+  "component": "useCalendarConstraints",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useCalendarConstraints",
+  "commit": "6f91fd41c8fa2fa93487a953ea7f3d92ab567a93",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useCalendarConstraints-closure-01.json",
+    "docs/closure-evidence/useCalendarConstraints-closure-05.json",
+    "docs/use-calendar-constraints-port.md",
+    "tests/use_calendar_constraints_closure.browser.mjs",
+    "tests/use_calendar_constraints_closure.rs"
+  ],
+  "rust": ["use_calendar_constraints", "use_calendar_constraints_closure"],
+  "browser": ["use_calendar_constraints_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "6f91fd41c8fa2fa93487a953ea7f3d92ab567a93"],
+      "status": "passed",
+      "detail": "Component extraction whitespace check passed."
+    },
+    {
+      "command": ["node", "--check", "tests/use_calendar_constraints_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved Node-executable adapter suite syntax checked on component branch; no suite execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useCalendarConstraints-closure-01.json', 'docs/closure-evidence/useCalendarConstraints-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence documents parsed as JSON. Historical runtime statements preserved, not reverified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_calendar_constraints", "--test", "use_calendar_constraints_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; no Cargo, dx, Chrome, builds or services started. Full CI and Wasm binding verification also not run."
+    },
+    {
+      "command": ["env", "TZ=UTC", "node", "--test", "tests/use_calendar_constraints_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator should execute the adapter suite in UTC and America/Los_Angeles. It tests production JavaScript Dates, not DOM or Rust/Wasm binding."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: 62eec2141ec4bd091857be22bfbddbcf94252eb3. Created the component branch in the assigned worktree directly from the pinned base, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied assignments closure-01 (b4b756ec5984d71733796718d36055f9d94cf850) and closure-05 (c99f50681a7be8f751d87e796a41cce536d41329) were read from .pi/agent-queues/agent-08.json at the immutable source. Parent-review remains held for coordinator review; no failed assignment was recorded for this component and no hold was cleared.",
+    "Compared final source with original baseline and pinned preparation base. Production src/calendar/hooks/use_calendar_constraints.rs, src/utils/use_calendar_constraints.js, and tests/use_calendar_constraints.rs have identical base/source blob IDs; required hook exports and PlainDate already exist on base. The new closure suites/evidence and 67 port-note lines are not already on base, so this is not no-change.",
+    "Only five component-owned files were extracted byte-for-byte from source. No shared-file hunks were extracted. docs/calendar-port.md and the Hotel Booking showcase composition belong to Calendar closure assignments, not this stateless hook coverage. examples/showcase.rs adds unrelated hooks; src/calendar/hooks/use_calendar_days.rs adds short-month layout coverage for another hook. These overlapping candidates were intentionally excluded.",
+    "Reviewed adapter imports and public Rust imports; no missing fixture or showcase mount is required by either closure suite. The Node suite loads the existing production adapter directly. No hook-specific styles or raster fixtures exist or are required for this UI-free hook; generated CSS, plans, checklist and integration ledger were excluded.",
+    "Retained saved caveats: native civil-date fallback is not browser timezone behavior; end-to-end Rust/Wasm binding remains unverified. No manual-device, spoken-output or raster evidence was fabricated. Hotel Booking template ownership and its metadata/checklist discrepancy remain documented; this extraction does not close Calendar rendering, raster-reference or public-API approval gates. Coordinator parent review remains required."
+  ],
+  "shared_changes": {}
+}
