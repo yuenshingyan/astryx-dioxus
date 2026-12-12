@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "2584e0a7c4919d90e51caf2ddf6b394a492497e8",
+  "main_checkpoint": "58634637aaeb672571a2bda77d1682eb498e2b74",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -12119,8 +12119,8 @@
     },
     {
       "component": "TableHeader",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/TableHeader-closure-03.json"
       ],
@@ -12185,7 +12185,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/271",
+      "verified_main_merge": "58634637aaeb672571a2bda77d1682eb498e2b74"
     },
     {
       "component": "TableHeaderCell",

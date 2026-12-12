@@ -90,15 +90,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const hookDrawer = `${hookShell}.querySelector('dialog')`;
   await waitFor(`${hookTrigger}`);
   assert.equal(await evaluate(`${hookShell}.querySelector('[data-testid="mobile-nav-toggle"]') === null`), true);
+  assert.equal(await evaluate(`${hookTrigger}.textContent.trim()`), 'Open navigation');
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-controls') === ${hookDrawer}.id`), true);
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'false');
   await evaluate(`${hookTrigger}.click()`);
   await waitFor(`${hookDrawer}.open`);
+  assert.equal(await evaluate(`${hookTrigger}.textContent.trim()`), 'Close navigation');
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'true');
+  assert.equal(await evaluate(`${hookShell}.querySelector('[role="main"] p').textContent`), 'Mobile nav is open.');
+  assert.equal(await evaluate(`${hookShell}.querySelectorAll('.astryx-app-shell').length`), 0, 'context consumer does not create a nested shell');
   await evaluate(`${hookDrawer}.querySelector('button').click()`);
   await waitFor(`!${hookDrawer}.open && document.activeElement === ${hookTrigger}`);
+  assert.equal(await evaluate(`${hookTrigger}.textContent.trim()`), 'Open navigation');
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'false');
+  assert.equal(await evaluate(`${hookShell}.querySelector('[role="main"] p').textContent`), 'Mobile nav is closed.');
 
   await resize(768);
   await waitFor(`${shell}.querySelector('.astryx-app-shell-side') && !${drawer}`);
   assert.equal(await evaluate(`${toggle} === null`), true);
-  await waitFor(`${hookShell}.querySelector('button:disabled') && !${hookDrawer}`);
+  // Button uses aria-disabled so unavailable controls remain focusable.
+  const unavailableHookTrigger = `${hookShell}.querySelector('button[aria-disabled="true"]')`;
+  await waitFor(`${unavailableHookTrigger} && !${hookDrawer}`);
+  assert.equal(await evaluate(`${unavailableHookTrigger}.hasAttribute('aria-controls')`), false);
+  assert.equal(await evaluate(`${unavailableHookTrigger}.hasAttribute('aria-expanded')`), false);
+  await evaluate(`${unavailableHookTrigger}.click()`);
+  assert.equal(await evaluate(`${hookDrawer} === null`), true);
+  assert.equal(await evaluate(`${unavailableHookTrigger}.getAttribute('aria-disabled')`), 'true');
 
   const bannerShell = `Array.from(document.querySelectorAll('#app-shell-examples .astryx-app-shell')).find(shell => shell.previousElementSibling?.textContent === 'AppShell — With Banner')`;
   const dismiss = `(${bannerShell}).querySelector('button[aria-label="Dismiss System maintenance scheduled"]')`;

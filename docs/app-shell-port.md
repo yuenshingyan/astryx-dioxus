@@ -39,3 +39,171 @@ Compared against the English AppShell API, `AppShell.tsx`, `observeMainOverflow.
 - **AppShell:09:** Setting `viewport-fit=cover` for the shared showcase belongs to its document root in `examples/showcase.rs`, not to the embedded AppShell.
 
 Checked targeted Rust formatting, browser test syntax, and the Git diff. No Rust build, browser run, or stylesheet bundle regeneration was performed; those are delegated to the coordinator.
+
+## AppShell-closure-05 evidence follow-up
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md`. The pinned AppShell source and spec were available
+locally; their Git blob hashes match `f8ae9cb26415e6dbd6969625cc5b81683d05774a`
+and `faccadbd7c0646639f36d92e6fe4cc858de58793` above. The existing production
+implementation already supplies the assigned built-in behavior, so this follow-up
+changes only fixtures, tests, and evidence documentation.
+
+Declared suites for coordinator execution:
+
+- Rust `app_shell`: existing disabled/custom/configured content, `None`, skip
+  target uniqueness, caller heading and landmark assertions.
+- Rust `app_shell_closure`: `all_breakpoints_preserve_ssr_hint_except_none`
+  checks both hint values against all six choices, emitted cutoff metadata,
+  generated toggle/drawer versus inline rail, default `Md`, one main and no
+  injected h1. `configured_drawer_root_is_not_wrapped_in_a_second_dialog`
+  verifies the replacement root and absence of the default destinations/dialog.
+- Browser `app_shell`: existing native link forward/reverse Tab, skip activation,
+  automatic drawer, controlled custom trigger without an automatic toggle, and
+  focus restoration.
+- Browser `app_shell_closure`: actual viewport transitions below/at/above each
+  built-in cutoff (in both directions); `None` despite its true SSR hint;
+  disabled/custom modes at phone and desktop widths; controlled requests rejected
+  then accepted by the caller; replacement content; forward/reverse native modal
+  boundaries and inert underlying controls; Escape return to toggle; first
+  focusable skip activation; single main/banner and caller h1; distinct named
+  navigation nodes in the accessibility tree; native button Tab delegation,
+  earlier input/nested-scroller exclusion, and overflow-driven tabindex removal
+  and restoration. Native dialogs may permit browser chrome, but never an
+  underlying page control, during boundary traversal.
+
+The supplemental cases are in `ClosureMobileExamples`, outside the seven pinned
+catalog arrangements. This is behavioral coverage, not a screenshot comparison
+or a claim of pinned appearance, manual device testing, or spoken output.
+Only standalone rustfmt, Node syntax checks and `git diff --check` were run.
+Cargo and browser execution are deliberately unrun, delegated to the coordinator.
+
+The previously recorded upstream fidelity prerequisites remain: Theme-resolved
+breakpoint metadata must be exposed by `src/theme/component.rs` and consumed by
+the shell before theme override parity can be tested; full arbitrary mobile slot
+composition needs the upstream-owned render modes in `src/side_nav/component.rs`
+and `src/top_nav/component.rs`. Those owners are outside this assignment's
+allowlist. The new tests cover built-in cutoffs and standard nav composition,
+not those blocked capabilities. Parent closure remains with the coordinator.
+
+## AppShell-closure-09: safe-area and catalog contracts
+
+Reviewed the saved AppShell implementation, examples and notes at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, and current follow-up
+work before extending tests. Read the original `AppShell.tsx`, safe-area unit
+and Chromium contract tests, and `AppShellContentOnly`, `AppShellMobileHookUsage`
+and `AppShellShowcase` templates and metadata directly at pinned upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No production behavior changes were
+needed for this assignment.
+
+Declared executable suites (coordinator runs them):
+
+- Rust `app_shell` and `app_shell_closure`. New
+  `content_only_preserves_full_bleed_and_catalog_padding_without_navigation`
+  checks spacing zero/six under both SSR hints, one main, the caller heading,
+  and absence of navigation, header, drawer, toggle, rail and elevated corner.
+- Browser `app_shell`. The existing custom-trigger interaction now additionally
+  asserts its surrounding drawer id, expanded state, changing labels and context
+  status text, no nested shell, and focus restoration after close.
+- Browser `app_shell_closure`. The actual Content Only and App Shell catalog
+  examples are checked at 402/874px for navigation ownership, 24px main padding,
+  caller heading, desktop destination order and Home selection. New safe-area
+  geometry cases use the same Chromium
+  `Emulation.setSafeAreaInsetsOverride` command as the pinned upstream contract:
+  portrait (62px top/34px bottom), landscape (62px sides/21px bottom), asymmetric
+  sides in LTR/RTL, and zero-inset control. Assertions compare header padding and
+  item bounds with injected insets, main end padding with 16px plus bottom inset,
+  published bleed padding with 16px only, and inline rail sides with zero.
+  Test-local document viewport metadata is restored afterwards. A Chromium
+  version exposing this protocol command is required; no fallback silently
+  substitutes CSS variables for real environment insets.
+
+These are behavioral/geometry contracts, **not pinned appearance proof**.
+No reference images were available, and none were fabricated from the port.
+For AppShell:10–12 appearance closure, the coordinator must supply reproducible
+captures of the original pin (including the surrounding context shell for the
+hook example), fixed viewport/DPR/theme/fonts and assets, then run an actual
+image comparison of the port against them. Existing differences include local
+links, caller h1 rather than template h3, text-only rail destinations and the
+adapted product mark. No claim is made that those reproduce original artwork.
+For AppShell:09 the shared showcase still needs consumer-owned
+`viewport-fit=cover` in `examples/showcase.rs` (outside this allowlist).
+Landscape main and inline SideNav side protection remains explicitly
+consumer-owned. No physical-device checks or spoken output were performed.
+
+Ran standalone rustfmt on the changed Rust test, Node syntax checks on both
+browser suites, evidence JSON parsing and `git diff --check`. Cargo, browser
+execution, reference captures and stylesheet generation were deliberately not
+run. Parent closure and shared-suite execution remain with the coordinator.
+
+### Integration assertion repair
+
+The coordinator's focused run reported eight passing `app_shell` tests and two
+failing `app_shell_closure` tests. The failures were test assumptions, not missing
+production behavior: Dioxus SSR emits the numeric cutoff as `data-mobile-width=640`
+(without quotes), and a side-nav-only mobile header reuses SideNav as its identity
+even when drawer content is replaced. The matrix now checks the actual numeric
+attribute serialization. The replacement fixture supplies a separate TopNav so
+it can assert that the header survives while the default SideNav destinations,
+inline rail, and generated dialog are absent and the replacement root remains.
+Production code is unchanged. Standalone rustfmt, Node syntax checks, evidence
+JSON parsing, and `git diff --check` were run for the repair; Cargo and browser
+execution remain delegated to the coordinator.
+
+### Native modal boundary assertion repair
+
+At integration checkpoint `ab77f164fd8bd287f020e588a01c246d48bff722`,
+the coordinator reported all eight `app_shell` and both `app_shell_closure`
+Rust tests passing, and the existing `app_shell` browser suite passing. The
+closure browser suite reached the forward-Tab modal boundary and failed its
+`dialog.contains(activeElement) || !document.hasFocus()` assumption. Native
+Chromium traversal can expose `body` as its browser-chrome focus sentinel without
+making `hasFocus()` false under CDP. The assertion now permits only that sentinel
+outside the modal (never an underlying page control), then dispatches the next
+Tab in the same direction and requires focus inside the modal. Both forward and
+reverse boundaries use this comparison; inert-control rejection and Escape
+restoration assertions remain. No production change or automatic retry was
+added. The repaired browser suite is unrun locally, as requested; the coordinator
+must execute it. Node syntax, evidence JSON parsing and `git diff --check` were
+run locally. The previously documented fidelity blockers remain unchanged.
+
+## AppShell-closure-13: four navigation catalog contracts
+
+Reviewed `AGENTS.md`, recovery notes, and the saved AppShell source, showcase and
+browser tests at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before comparing the
+current implementation. Read all four assigned `.doc.mjs` files and their `.tsx`
+templates directly from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`, under
+`packages/cli/assets/templates/blocks/components/AppShell/`:
+
+| Template | TSX Git blob |
+| --- | --- |
+| `AppShellSideNavOnly` | `261aaab5331f11211e75d95f02ea8a49b17e4fd5` |
+| `AppShellTopNavOnly` | `32c258dd192120cba6f33a692d2bdfce743cb6c3` |
+| `AppShellTopNavWithSideNav` | `7b95410061d1a59c15e16816cc3455e7e2e621b4` |
+| `AppShellWithBanner` | `fb8422958028169cdf75d7eac408d9e1742b3fe9` |
+
+All four arrangements already exist, so no production or showcase changes were
+needed. Extended executable browser suite `app_shell_closure` targets these actual
+catalog nodes at 874px and 402px. Assertions check visible identity ownership,
+absence of SideNav in Top Nav Only (including its dialog), exact desktop/drawer
+destination order, desktop selected links, SideNav-only's absent desktop header,
+one main/caller heading and 24px content padding. Native Enter opens each phone
+drawer and Escape restores the trigger. With Banner additionally checks info
+status, section container, exact maintenance title/description, header placement,
+keyboard Enter dismissal, reduced header height, and survival of both navs and
+page heading. Existing Rust suite `app_shell` remains declared; this assignment
+adds no redundant SSR fixtures.
+
+**BLOCKED for pinned appearance (AppShell:13–16):** no reproducible reference
+captures of these four originals were supplied. The exact prerequisite is a
+runnable original-pin capture fixture or original captures with viewport, DPR,
+theme, fonts, assets and crop metadata, followed by a test that compares port
+captures against those references. The current local product mark, missing rail
+icons, caller h1, local links and bounded preview frame remain known adaptations.
+No image comparison was added or claimed without those references; DOM/geometry
+assertions are only behavioral evidence. Parent closure remains with the
+coordinator. No manual device checks or spoken-output claims are made.
+
+Ran Node syntax validation, evidence JSON parsing and `git diff --check`. Cargo,
+browser execution and reference captures were not run, per assignment; the
+coordinator must execute the declared suites on the combined commit.

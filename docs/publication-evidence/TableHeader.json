@@ -1,0 +1,31 @@
+{
+  "component": "TableHeader",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/271",
+  "merge_commit": "58634637aaeb672571a2bda77d1682eb498e2b74",
+  "publication_head": "46a4165b4e2da826c737eb14583d62179b977dcc",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "d2d146ed1d2ea6d5b2746089abd8133391823725abf17e0ba9550ec9084b3140",
+  "focused_checks": {
+    "rust": [
+      "table_header",
+      "table_body",
+      "table",
+      "table_header_cell"
+    ],
+    "browser": [
+      "table_header"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Twenty focused Table/Header/Body/HeaderCell Rust tests and the isolated Chrome header suite passed after reapplication on main."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48990456234",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48990463282",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeader.json. No migration closure is claimed."
+  ]
+}
