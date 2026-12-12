@@ -270,7 +270,11 @@
       "docs/closure-evidence/useFocusTrap-closure-05.json",
       "docs/use-focus-trap-port.md",
       "tests/use_focus_trap.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fa52a99ead02e70cc457746e5dbd35ea170ec058"
+    }
   },
   {
     "id": "prepare-ChatTokenizedText",

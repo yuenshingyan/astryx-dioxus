@@ -1,0 +1,61 @@
+{
+  "component": "useFocusTrap",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useFocusTrap",
+  "commit": "413d930665be15902553152ab0c2379a8378ba21",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useFocusTrap-closure-01.json",
+    "docs/closure-evidence/useFocusTrap-closure-05.json",
+    "docs/use-focus-trap-port.md",
+    "tests/use_focus_trap.browser.mjs"
+  ],
+  "rust": ["use_focus_trap"],
+  "browser": ["use_focus_trap"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/use_focus_trap.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check on the extracted component branch; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useFocusTrap-closure-01.json', 'docs/closure-evidence/useFocusTrap-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence files parsed as JSON."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "413d930665be15902553152ab0c2379a8378ba21"],
+      "status": "passed",
+      "detail": "Component commit has no whitespace errors."
+    },
+    {
+      "command": ["git", "diff", "--exit-code", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "413d930665be15902553152ab0c2379a8378ba21", "--", "docs/closure-evidence/useFocusTrap-closure-01.json", "docs/closure-evidence/useFocusTrap-closure-05.json", "docs/use-focus-trap-port.md", "tests/use_focus_trap.browser.mjs"],
+      "status": "passed",
+      "detail": "All four extracted files exactly match the immutable saved-wave tip. No implementation or assertions were rewritten."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_focus_trap"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator; no Cargo, dx, or builds run. Full CI and WebAssembly checks also remain unrun."
+    },
+    {
+      "command": ["node", "tests/use_focus_trap.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator; no Chrome or services started. The optional live Dioxus path also requires showcase registration and USE_FOCUS_TRAP_SHOWCASE_URL."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 6cce6f9308deb6828824d38f325145de6db85454. Created the component branch exactly from the pinned base in this assigned worktree and returned to detached QUEUE_TIP before writing this report; the component commit remains reachable through its retained branch.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration outcomes, not completion evidence.",
+    "Read the useFocusTrap assignments via git show at the saved-wave tip in .pi/agent-queues/agent-06.json: closure-01 applied c4baf85eb7fc6f015e8882fc97852f7fe3c7689d and closure-05 applied 0e0e2abcc98ed0599ad01db3aac8cd56abf1bf57. Neither assignment was recorded failed. Parent review remains held for coordinator review after all requirements and manual gates resolve.",
+    "Compared saved-wave changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. The four candidate files still differ from pinned main, so this is not no-change. Hook implementation, Rust/DOM bridge, Rust tests, and Quick Edit example source are already identical between pinned base and saved tip; existing module declaration and public exports are present on base.",
+    "Browser imports node built-ins, existing tests/card_metrics.mjs withTarget, and existing src/hooks/use_focus_trap/dom.js. The harness is unchanged between base and source. Fixtures are inline and component-specific. No shared-file hunks, CSS, generated assets, dependencies, API changes, or showcase mounts were extracted; the hook has no styles or tokens.",
+    "Pre-existing completion gate: examples/showcase/use_focus_trap.rs is not registered in examples/showcase.rs. The optional live bridge assertions for focus, Escape, Save and Cancel require that separate registration and USE_FOCUS_TRAP_SHOWCASE_URL. Direct controller and SSR suites do not require the mount. Controller removal cleanup is not verification of the live Dioxus drop bridge.",
+    "Manual Safari/Firefox focus indicators and focus return, device and screen-reader checks, pinned Quick Edit visual/raster comparison, and coordinator approval/parent review remain outstanding. No manual, raster, spoken-output, or runtime evidence is claimed."
+  ],
+  "shared_changes": {}
+}
