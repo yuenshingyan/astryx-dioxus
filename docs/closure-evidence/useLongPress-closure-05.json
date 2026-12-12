@@ -1,0 +1,13 @@
+{
+  "assignment": "useLongPress-closure-05",
+  "requirements": {
+    "useLongPress:05": "Production behavior already exists; unchanged. Executed Node test touch_supplements_contextmenu_without_synthesizing_it_or_replacing_visible_action asserts original touch anchor [81,93] with zero contextmenu events, no callbacks/timers/default prevention from non-touch input, and independent pointer anchor [140,160] plus visible action with touch disabled. Extended executable use_long_press.browser suite compares touch log [[81,93],'lift'] and zero contextmenu events, then pointer coordinates [[140,160]], button log [140,'button'], and unprevented contextmenu default with touch disabled. Existing Rust example_has_a_visible_alternative_and_starts_with_details_closed asserts a native visible Show note details button. Inspected showcase caller: touch and contextmenu write Point coordinates, button writes Button origin; fixed marker uses those viewport coordinates. Eight deterministic Node tests passed; real DOM and Rust suites are declared but intentionally unrun per coordinator instruction. This verifies the hook/caller boundary, not actual ContextMenu rendering or physical iOS Safari gesture arbitration. No pinned appearance, manual-device, or spoken-output claim."
+  },
+  "rust": [
+    "use_long_press"
+  ],
+  "browser": [
+    "use_long_press",
+    "use_long_press_closure"
+  ]
+}

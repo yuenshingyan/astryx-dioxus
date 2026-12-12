@@ -132,6 +132,35 @@ await withTarget(async ({evaluate, waitFor, exceptions}) => {
     return log;
   })()`), ['lift'], 'disabling and disconnecting drop the pending timer; disconnect also unbinds listeners');
 
+  assert.deepEqual(await evaluate(`(() => {
+    log.length = 0;
+    detector = bind();
+    configure();
+    const anchors = [];
+    let contextMenus = 0;
+    const onContextMenu = event => {
+      contextMenus++;
+      anchors.push([event.clientX, event.clientY]);
+    };
+    child.addEventListener('contextmenu', onContextMenu);
+    try {
+      const start = performance.now() + 1;
+      dispatchTouch('touchstart', start, [[81, 93]]);
+      dispatchTouch('touchend', start + 500, [[85, 97]]);
+      const touchOnly = [log.slice(), contextMenus];
+      log.length = 0;
+      configure(true);
+      const menu = new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 140, clientY: 160});
+      const defaultAllowed = child.dispatchEvent(menu);
+      document.querySelector('#alternative').click();
+      return [touchOnly, anchors, log, defaultAllowed];
+    } finally {
+      child.removeEventListener('contextmenu', onContextMenu);
+      detector.disconnect();
+    }
+  })()`), [[[[81, 93], 'lift'], 0], [[140, 160]], [140, 'button'], true],
+  'touch opens at its start without contextmenu; pointer coordinates and visible button remain independent with touch disabled');
+
   assert.deepEqual(exceptions, []);
 });
 console.log('useLongPress DOM behavior verified');
