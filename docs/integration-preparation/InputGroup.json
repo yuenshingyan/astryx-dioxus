@@ -1,0 +1,49 @@
+{
+  "component": "InputGroup",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["input_group", "input_group_closure", "input_group_text"],
+  "browser": ["input_group", "input_group_closure", "input_group_text", "input_group_text_closure"],
+  "dependencies": [
+    "Integrate InputGroupText's saved tests/input_group_text_closure.browser.mjs and tests/fixtures/input-group-text-closure/reference.html first. Neither exists on the pinned preparation base; InputGroup-closure-05 declares that browser suite. The fixture is outside this assignment's allowed paths."
+  ],
+  "blockers": [
+    "Cannot prepare the saved declared suite set on the pinned base without importing another component's reference fixture or weakening the evidence declarations. No implementation was extracted."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b", "ec5ee244", "--", "docs/closure-evidence/InputGroup-closure-01.json", "docs/closure-evidence/InputGroup-closure-05.json", "docs/closure-evidence/InputGroup-closure-09.json", "tests/input_group_closure.browser.mjs", "tests/input_group_closure.rs", "docs/input-group-port.md", "examples/showcase/input_group.rs", "tests/input_group.browser.mjs"],
+      "status": "passed",
+      "detail": "Bounded whitespace check of InputGroup-owned saved candidates; no code extracted."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all three InputGroup closure evidence JSON blobs using git show at the full immutable source SHA. Sent saved input_group, input_group_closure, input_group_text and input_group_text_closure browser source to node --input-type=module --check; all four syntax checks passed. No browser execution."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "input_group", "--test", "input_group_closure", "--test", "input_group_text"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks and all builds deferred to coordinator as instructed; new closure suite remains only in saved source."
+    },
+    {
+      "command": ["node", "tests/input_group_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "All four declared browser runtime suites deferred to coordinator. No Chrome, dx, service, or runtime test was started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was d7a10642d265baeb6426215914e9fa86c1d76643. Created prep/component-InputGroup exactly at the pinned base in the assigned worktree, inspected without extracting files, and returned to detached QUEUE_TIP before writing this report. The retained branch still points to the base and contains no component commit; it is not a prepared extraction.",
+    "Read InputGroup assignments from .pi/agent-queues/agent-08.json using git show at the immutable source. Closure-01, closure-05 and closure-09 saved applied commits do not mean completion. Their preserved recovery records each report worker exit 143; InputGroup-parent-review remains held for coordinator review.",
+    "Compared pinned base to saved tip and original baseline. Saved additions are not already on the base: three evidence files, closure Rust/browser suites, InputGroup prop-matrix showcase and browser assertions, and port-note additions remain different. Production src/input_group and citation-input-group.css have no saved diff against the base. Required public exports and InputGroup showcase mount already exist on the base; unrelated src/lib.rs and showcase root changes were not imported.",
+    "Shared-path ownership review: docs/input-group-port.md adds the three InputGroup follow-up sections and preserves blockers; examples/showcase/input_group.rs adds TextInput import, matrix mount and matrix component; tests/input_group.browser.mjs adds independent native-input values/static-cell assertions and focused Button stacking/outline assertions. These are InputGroup hunks, but none were extracted because of the prerequisite. docs/input-group-text-port.md, tests/input_group_text.browser.mjs and tests/input_group_text_closure.browser.mjs are InputGroupText-owned follow-ups, not permission to import that component or its fixture.",
+    "Saved 06-07 blockers remain: grouped rendering and child name/helper/status composition across src/text_input/component.rs, src/number_input/component.rs, src/date_input/component.rs, src/time_input/component.rs, src/typeahead/component.rs, src/selector/component.rs, src/selector/with_options.rs, src/tokenizer/component.rs, src/tokenizer/with_options.rs, assets/styles/components/tokenizer.css, src/multi_selector/component.rs, and src/layer/layer_scoped_context.rs require coordinated owner approval. Tokenizer/MultiSelector compact single-line summaries remain missing. No prerequisite was ported or API changed.",
+    "Saved 09-10 examples retain native-input stand-ins pending grouped TextInput/context owner approval. Full-row and Button-focus pinned reference captures and raster comparisons remain missing. InputGroupText replay covers static RTL addons with inert spacers only, not production TextInput or full InputGroup appearance. Manual device checks and actual screen-reader spoken order remain unverified. Parent closure and approval gates remain open."
+  ],
+  "shared_changes": {}
+}

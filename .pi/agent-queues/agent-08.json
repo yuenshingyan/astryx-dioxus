@@ -561,7 +561,11 @@
       "tests/input_group.browser.mjs",
       "tests/input_group_text.browser.mjs",
       "tests/input_group_text_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "229e6176fe2cbe4aee0066293ba9eb6ba24ba646"
+    }
   },
   {
     "id": "prepare-FormLayout",
