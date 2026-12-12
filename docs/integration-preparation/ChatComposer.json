@@ -1,0 +1,47 @@
+{
+  "component": "ChatComposer",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatComposer",
+  "commit": "579a407848f88815df090fe6d1d049c564052b48",
+  "worktree": null,
+  "files": [
+    "docs/chat-composer-port.md",
+    "docs/closure-evidence/ChatComposer-closure-01.json",
+    "docs/closure-evidence/ChatComposer-closure-05.json",
+    "docs/closure-evidence/ChatComposer-closure-09.json",
+    "docs/closure-evidence/ChatComposer-closure-13.json",
+    "examples/showcase/chat_composer.rs",
+    "src/chat/chat_composer.rs",
+    "tests/chat_composer_closure.browser.mjs",
+    "tests/chat_composer_closure.rs"
+  ],
+  "rust": ["chat_composer_closure", "chat_send_button"],
+  "browser": ["chat_composer_closure", "chat_composer", "chat_composer_drawer"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/ChatComposer.json"], "status": "passed", "detail": "Corrected report validated against retained branch, exact files, shared-path rationale and existing suite paths."},
+    {"command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/ChatComposer.json"], "status": "failed", "detail": "Initial report incorrectly declared nonexistent Rust suite chat_composer; removed that declaration (browser suite remains). No component changes were needed."},
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Checked the component extraction before commit; no whitespace errors."},
+    {"command": ["node", "--check", "tests/chat_composer_closure.browser.mjs"], "status": "passed", "detail": "Saved browser suite syntax only; no browser execution."},
+    {"command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('ChatComposer-closure-*.json')]"], "status": "passed", "detail": "Parsed all four extracted evidence files as JSON."},
+    {"command": ["cargo", "test", "--locked", "--test", "chat_composer_closure", "--test", "chat_send_button"], "status": "not-run", "detail": "Rust runtime/build checks explicitly deferred to the coordinator; no Cargo or dx run."},
+    {"command": ["node", "tests/chat_composer_closure.browser.mjs"], "status": "not-run", "detail": "All declared browser runtime suites deferred to coordinator; no Chrome, services, or builds started."}
+  ],
+  "notes": [
+    "QUEUE_TIP was d7d7546323ef7a8a5a91357d0bcb1a4a95c64eab. Created the unique component branch exactly from the pinned preparation base in the assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Source plan .pi/agent-queues/agent-05.json was read with git show at the immutable saved tip. All four applied closure assignments retain recovery previous_result failed (worker exit 143); ChatComposer-parent-review remains held for coordinator review. Applied is not completion.",
+    "Compared the final saved changes with both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main: the nine extracted files contain saved changes absent from main. No implementation was redone and no assertions were weakened.",
+    "Reviewed imports/exports and showcase mounts: the pinned base already exports ChatComposer and its props, mounts ChatComposerExamples, and supplies the used DropdownMenuButton, IconSource conversions, ProgressBarState, Drawer, Token, Input and Send APIs. Composer input/drawer/send production files match saved source; no additional prerequisite port is needed for this saved extraction.",
+    "Overlapping chat candidate paths belong to other component audits and were not imported. The only shared stylesheet delta is Item interaction/demo styling, not composer ownership, so no CSS was extracted. No saved tests/fixtures/chat-composer-closure files exist. Generated CSS, plans, checklist and integration ledger remain excluded.",
+    "Preserved all saved completion gaps: density/elevation and keyboard-only focus treatment, public custom-input context/focus registration, token-capable rich input, status/position API and announcement semantics remain unfinished. Re-export/API approvals described by the saved notes remain required for future implementation; this preparation does not implement them.",
+    "Pinned manual/raster/appearance gates remain open: reproducible upstream captures with theme/font/viewport/state metadata, fixture-storage approval and actual pixel comparisons are missing. Manual device and spoken-output checks are not claimed. Recipes retain documented caller-owned explicit Stop and output adaptations, native textarea and omitted menu artwork. Full CI and focused Rust/browser execution remain coordinator-owned."
+  ],
+  "shared_changes": {
+    "docs/chat-composer-port.md": "Extracted only the composer-owned audit history and integration repair notes, preserving unfinished requirements, approvals and visual gates; excluded other chat components' port notes.",
+    "examples/showcase/chat_composer.rs": "Extracted only composer-owned recipes and controlled/slot fixtures, stable fixture ID, menu/mic helpers, and local attachment/streaming state. Existing showcase mount needs no shared entry-point change; other component showcase files excluded.",
+    "src/chat/chat_composer.rs": "Both saved hunks belong to composer composition: add optional input/send_button props and independently render replacements with existing defaults. No context, input, drawer, send-button or other component implementation changes included."
+  }
+}

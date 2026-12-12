@@ -660,7 +660,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "142257fc025b2fab87f4831bc2fef7a0ff68995c"
+    }
   },
   {
     "id": "prepare-TextArea",
