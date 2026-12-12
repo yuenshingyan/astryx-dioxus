@@ -126,7 +126,11 @@
       "tests/collapsible.rs",
       "tests/collapsible_group.browser.mjs",
       "tests/collapsible_group.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ba4930bca0641410061ffa4f5b6078e5f9b1c48e"
+    }
   },
   {
     "id": "prepare-useCollator",
