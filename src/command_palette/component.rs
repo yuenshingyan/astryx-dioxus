@@ -25,6 +25,12 @@ pub fn CommandPalette(
     on_select: EventHandler<String>,
     #[props(default)] is_inline: bool,
     #[props(default = "Command palette".to_owned())] label: String,
+    /// Dialog width in pixels or an open-ended CSS dimension, validated by `Dialog`.
+    #[props(default = SizeValue::from(640))]
+    width: SizeValue,
+    /// Maximum dialog height in pixels or an open-ended CSS dimension.
+    #[props(default = SizeValue::from(480))]
+    max_height: SizeValue,
     /// Overrides the accessible name of the default input.
     #[props(default)]
     input_label: String,
@@ -118,7 +124,7 @@ pub fn CommandPalette(
     let input = input.unwrap_or_else(|| rsx! { CommandPaletteInput { label: input_label } });
     let footer = footer.unwrap_or_else(|| rsx! { CommandPaletteFooter {} });
     rsx! {
-        Dialog { is_open, on_open_change, is_inline, label, width: SizeValue::from(640), max_height: SizeValue::from(480), padding: SpacingStep::Zero,
+        Dialog { is_open, on_open_change, is_inline, label, width, max_height, padding: SpacingStep::Zero,
             {input}
             CommandPaletteListSurface { id: id.clone(), label: has_results.then(|| DEFAULT_LIST_LABEL.to_owned()),
                 attributes: vec![onmounted(move |event: MountedEvent| on_results_mounted.call(event))],
