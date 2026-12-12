@@ -12,9 +12,9 @@ pub(super) fn TableRowIndexTable() -> Element {
         header: Some(rsx! {
             TableHeader {
                 TableRow {
-                    TableHeaderCell { scope: TableCellScope::Column, style: "width:50%", "Title" }
-                    TableHeaderCell { scope: TableCellScope::Column, "Artist" }
-                    TableHeaderCell { scope: TableCellScope::Column, style: "width:90px;text-align:end", "Plays" }
+                    TableHeaderCell { scope: TableCellScope::Column, style: "width:50%;min-width:120px", "Title" }
+                    TableHeaderCell { scope: TableCellScope::Column, style: "width:50%;min-width:120px", "Artist" }
+                    TableHeaderCell { scope: TableCellScope::Column, style: "width:90px;min-width:90px;text-align:end", "Plays" }
                 }
             }
         }),
@@ -39,6 +39,15 @@ pub(super) fn TableRowIndexTable() -> Element {
     };
     rsx! {
         h3 { "useTableRowIndex — Numbered Rows" }
-        Table { id: "table-row-index-tracks", label: "Tracks", data, row_index, has_hover: true }
+        // Use the pinned recipe's column widths so adjacent text doesn't wrap
+        // under auto layout and stretch the index column's rows.
+        Table {
+            id: "table-row-index-tracks",
+            label: "Tracks",
+            style: "table-layout:fixed;min-width:378px",
+            data,
+            row_index,
+            has_hover: true,
+        }
     }
 }

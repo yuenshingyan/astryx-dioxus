@@ -40,7 +40,11 @@ fn assert_number(html: &str, name: &str, number: Option<&str>) {
 
 #[component]
 fn DisplayOrder(is_reversed: bool) -> Element {
-    let row_index = use_table_row_index(UseTableRowIndexConfig::default());
+    let unused_key: TableRowIndexKey = Rc::new(|_| panic!("no source data to match against"));
+    let row_index = use_table_row_index(UseTableRowIndexConfig {
+        get_row_key: Some(unused_key),
+        ..UseTableRowIndexConfig::default()
+    });
     let mut rows = [row("a", "Alice"), row("b", "Bob")];
     if is_reversed {
         rows.reverse();
@@ -70,11 +74,24 @@ fn prepends_the_default_header_and_follows_table_positions() {
 
 #[component]
 fn SourceOrder(has_key: bool) -> Element {
-    let alice = Rc::new(row("a", "Alice (source)"));
+    let alice = Rc::new(row("a-source", "Alice"));
     let bob = Rc::new(row("b", "Bob"));
-    let fresh_alice = Rc::new(row("a", "Alice (fresh)"));
+    // Reference matching must reject a value-equal allocation; keyed matching
+    // must accept a fresh row even when its Table ID differs from the source ID.
+    let fresh_alice = Rc::new(if has_key {
+        row("a-fresh", "Alice")
+    } else {
+        (*alice).clone()
+    });
     let extra = Rc::new(row("x", "Extra"));
-    let key = use_hook(|| -> TableRowIndexKey { Rc::new(|row| row.id.clone()) });
+    let key = use_hook(|| -> TableRowIndexKey {
+        Rc::new(|row| {
+            row.id
+                .split_once('-')
+                .map_or(row.id.as_str(), |(key, _)| key)
+                .to_owned()
+        })
+    });
     let row_index = use_table_row_index(UseTableRowIndexConfig {
         data: Some([alice, Rc::clone(&bob)].into()),
         get_row_key: has_key.then_some(key),
@@ -103,12 +120,14 @@ fn SourceOrder(has_key: bool) -> Element {
 fn uses_source_order_and_requires_shared_identity_without_a_key() {
     let html = render_element(rsx! { SourceOrder { has_key: false } });
     let header = row_containing(&html, "Name");
+    let leading_header = header.split_once("</th>").expect("leading header cell").0;
     assert!(
-        header.contains("<abbr title=\"Ordinal\">No.</abbr>"),
+        leading_header.contains("astryx-table-row-index"),
         "{header}"
     );
+    assert!(leading_header.contains("<abbr title=\"Ordinal\">No.</abbr>"));
     assert_number(&html, "Bob", Some("0.5"));
-    assert_number(&html, "Alice (fresh)", None);
+    assert_number(&html, "Alice", None);
     assert_number(&html, "Extra", None);
 }
 
@@ -116,7 +135,7 @@ fn uses_source_order_and_requires_shared_identity_without_a_key() {
 fn a_string_key_matches_fresh_rows_but_not_unknown_keys() {
     let html = render_element(rsx! { SourceOrder { has_key: true } });
     assert_number(&html, "Bob", Some("0.5"));
-    assert_number(&html, "Alice (fresh)", Some("-0.5"));
+    assert_number(&html, "Alice", Some("-0.5"));
     assert_number(&html, "Extra", None);
 }
 

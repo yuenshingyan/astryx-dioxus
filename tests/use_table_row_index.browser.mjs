@@ -34,5 +34,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     numericStyle: true,
   });
   assert.deepEqual(exceptions, []);
-  console.log('useTableRowIndex: leading native column, numbered tracks, and end-aligned monospace paint passed');
+  console.log('useTableRowIndex: native column, numbered tracks, alignment, and computed typography passed');
 });
