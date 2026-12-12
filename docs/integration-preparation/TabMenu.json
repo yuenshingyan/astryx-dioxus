@@ -1,0 +1,70 @@
+{
+  "component": "TabMenu",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TabMenu",
+  "commit": "e3a0132aa00e08dec27ec857e75b19c988c4c872",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TabMenu-closure-01.json",
+    "docs/tab-menu-port.md",
+    "examples/showcase/tab_menu.rs",
+    "src/tab_list/tab_menu.rs",
+    "tests/tab_menu.browser.mjs",
+    "tests/tab_menu.rs"
+  ],
+  "rust": ["tab_menu"],
+  "browser": ["tab_menu"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TabMenu.json"],
+      "status": "passed",
+      "detail": "Validated prepared branch SHA, pinned-base ancestry, exact changed paths, shared-path rationales, suite file existence and whitespace. This validates preparation only, not runtime behavior."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the exact six-file component extraction before its commit. No assertions or production behavior were rewritten."
+    },
+    {
+      "command": ["node", "--check", "tests/tab_menu.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax-only check on the extracted saved browser suite; no browser was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; j=json.load(open('docs/closure-evidence/TabMenu-closure-01.json')); assert j['assignment']=='TabMenu-closure-01'; assert j['rust']==['tab_menu'] and j['browser']==['tab_menu']"],
+      "status": "passed",
+      "detail": "Equivalent inline Python parsed the saved evidence JSON and checked its assignment and declared suite identifiers on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "tab_menu"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks are coordinator-owned; Cargo and all builds were prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/tab_menu.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator with a built showcase and bounded browser resources. No Chrome, dx, service or concurrent build was started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. The coordinator must run focused suites, example checks and the full existing CI suite before publication.",
+    "QUEUE_TIP was be034264ee43f32e50ec8e7c2ed1db023a699508. Created prep/component-TabMenu with git switch -c from exactly the pinned main base in this same assigned worktree; committed the extraction, then returned to detached QUEUE_TIP before writing this report. No other worktree or queue integration commit was used as the component base.",
+    "Read TabMenu assignments from .pi/agent-queues/agent-09.json using git show at the immutable source. TabMenu-closure-01 was saved applied at 3ccd075549c6fd0c925417ea60cc5b44922bc2a9, not completed; TabMenu-parent-review remains held for coordinator review after all requirements and manual gates. No failed assignment or hold was reset. Saved port notes retain the historical failing browser result at 9408f8b9; that result is not evidence of success on this extraction.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to the source and pinned main to the source. The six extracted paths retain saved differences absent from pinned main; they are byte-identical to the source. Unrelated TabList additions in docs/tab-list-port.md, examples/showcase/tab_list.rs and tests/tab_list.browser.mjs were excluded despite overlapping ledger scopes.",
+    "Reviewed imports/exports and mounts: pinned main already exports TabMenu, TabMenuProps and TabMenuOption through src/tab_list/mod.rs and src/lib.rs; CheckIndicator, NavHeadingMenu, use_size, TabList context and use_popover are present. examples/showcase.rs already declares, imports and mounts TabMenuExamples, which now internally mounts Basic. No separate shared entry-point edit is needed.",
+    "CSS ownership review found no saved differences in the relevant fields-disclosures-navigation.css or modal-and-popover.css files; pinned main already has the tab/menu styles. No generated CSS, plans, checklist or integration ledger was extracted. No saved tab-menu-closure reference fixtures were present to extract; tests use the existing card_metrics.mjs harness.",
+    "Completion gate retained: TabMenu:02 caller-owned ID forwarding requires authorization and a shared src/popover/use_popover.js anchor lookup/API change. Its current lookup is exclusively the generated popup ID plus -trigger. The saved component intentionally reserves ID, so this is an unresolved completion prerequisite, not a missing extraction dependency. No shared controller/API change was implemented.",
+    "Completion gates retained: reproducible closed/open upstream TabMenuBasic and TabMenuShowcase captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with recorded environment and an executable raster comparison are missing. DOM/geometry assertions do not prove paint parity. Manual device and spoken-output checks remain unperformed; shared menu option roving tab stop, panel-mode integration and touch press-drag selection remain open. Parent closure/approval stays coordinator-owned."
+  ],
+  "shared_changes": {
+    "docs/tab-menu-port.md": "Only TabMenu-owned saved notes: replaces the final open-items paragraph with closure-01 provenance, suite descriptions, caller-ID/controller authorization prerequisite and raster/manual limitations, while retaining the existing open behavior gates. No TabList closure notes were copied.",
+    "examples/showcase/tab_menu.rs": "All three saved hunks belong to TabMenu: trigger event counters; source recipe icon removal and trigger-only ARIA/data/callback probes; and the internally mounted Basic recipe. Existing main showcase registration suffices. No separate TabList controlled probe was extracted.",
+    "src/tab_list/tab_menu.rs": "All saved hunks affect only TabMenu: Dioxus event imports, additive saved host/event props, trigger class/attribute filtering and composed callbacks, plus trigger data marker and attribute spread. Existing popup/radio rendering and shared controller are untouched; no new implementation beyond the saved source was added.",
+    "tests/tab_menu.browser.mjs": "All saved hunks are TabMenu-specific: safe readiness discovery, trigger-only host/event forwarding and disclosure checks, callback counts, selected-label behavior, and Basic recipe flow. Retained original assertions and saved focus setup; no TabList suite additions or assertion weakening.",
+    "tests/tab_menu.rs": "All saved hunks are TabMenu-specific: host-attribute fixture, trigger discovery robust to merged class, menu-local radio count, and protected-semantics/trigger-only forwarding assertions. Extracted the final saved test verbatim without repairs or assertion changes."
+  }
+}
