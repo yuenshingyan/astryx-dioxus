@@ -602,7 +602,11 @@
       "tests/toast.browser.mjs",
       "tests/toast_closure.browser.mjs",
       "tests/toast_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5b50992f1a19982f521865b577c940e594980888"
+    }
   },
   {
     "id": "prepare-CheckboxListItem",
