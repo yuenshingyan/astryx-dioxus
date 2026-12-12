@@ -1,0 +1,11 @@
+{
+  "assignment": "ChatToolCalls-closure-05",
+  "requirements": {
+    "ChatToolCalls:05": "Existing implementation verified by inspection; chat_tool_calls_closure::arbitrary_names_and_rich_stats_are_content_not_style_variants asserts escaped open-ended names in the standard name class, rich strong statistics, and default complete status. Existing result_detail_is_lazy_and_zero_stats_remain_renderable_caller_content asserts lazy details and zero counts. chat_tool_calls.browser checks diff and command results. Execution deferred to coordinator.",
+    "ChatToolCalls:06": "chat_tool_calls.browser asserts no initial detail panels, click-revealed added and removed diff lines plus Intl.DateTimeFormat text, command output with 14 passed and Test Suites: 2 passed, 2 total, and independent closing/removal. BLOCKED for pinned appearance: requires reproducible pinned upstream captures with viewport/theme/fonts/state recorded and an executable raster comparison against Rust output; no visual comparison claimed.",
+    "ChatToolCalls:07": "chat_tool_calls_closure::named_showcase_and_statuses_render_the_existing_examples_together asserts the ChatToolCalls heading, git diff --stat, formatDate.ts, duration and diff counts before the Expandable recipe. chat_tool_calls.browser asserts the named showcase heading, row content and expanded group. BLOCKED for pinned appearance pending reproducible upstream captures and output-to-reference raster comparison.",
+    "ChatToolCalls:08": "named_showcase_and_statuses_render_the_existing_examples_together isolates the Statuses recipe and asserts four tool calls, expanded state, exactly one pending/running/complete/error mark and all four targets. chat_tool_calls.browser asserts exact four-state order in that recipe and displayed marks without a hidden ancestor. BLOCKED for pinned appearance pending reproducible upstream captures and output-to-reference raster comparison. No manual device or spoken-output checks claimed."
+  },
+  "rust": ["chat_tool_calls", "chat_tool_calls_closure"],
+  "browser": ["chat_tool_calls"]
+}
