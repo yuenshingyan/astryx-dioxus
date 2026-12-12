@@ -1,0 +1,38 @@
+{
+  "component": "useListFocus",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useListFocus",
+  "commit": "9680364a568a70d120ce23a9e0e43c5abecba299",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useListFocus-closure-01.json",
+    "docs/closure-evidence/useListFocus-closure-05.json",
+    "docs/closure-evidence/useListFocus-closure-09.json",
+    "docs/use-list-focus-port.md",
+    "tests/use_list_focus.browser.mjs"
+  ],
+  "rust": ["use_list_focus"],
+  "browser": ["use_list_focus"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Component extraction whitespace check before commit."},
+    {"command": ["node", "--check", "tests/use_list_focus.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser or service started."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(f'docs/closure-evidence/useListFocus-closure-{s}.json')) for s in ('01', '05', '09')]"], "status": "passed", "detail": "Parsed all three extracted evidence documents with json.load."},
+    {"command": ["cargo", "test", "--locked", "--test", "use_list_focus"], "status": "not-run", "detail": "Focused Rust suite deferred to coordinator; Cargo and all builds prohibited for preparation."},
+    {"command": ["node", "tests/use_list_focus.browser.mjs"], "status": "not-run", "detail": "Controller browser suite deferred to coordinator with bounded CDP resources. Optional USE_LIST_FOCUS_SHOWCASE_URL bridge additionally needs showcase registration."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI before publishing; no Cargo, dx, Chrome, builds, services, manual device checks or raster comparisons were run.",
+    "QUEUE_TIP recorded before switching: 32234b5a0e3771507cc128537d91564819de9c05. Created the component branch with git switch -c from the exact pinned main base, committed the extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Read the useListFocus assignments via git show of .pi/agent-queues/agent-01.json at the immutable source. Closure 01, 05 and 09 have saved applied results abc4e7781d7729f7edb56d91c787f35a1c49b83e, 251415037e32d6eee1a82696ef5b5274c88e67b8 and c2c6d056b1a8858c3b7dd2890a08908ac6ca151a. Applied is local integration, not completion. Parent review remains held for coordinator review after all requirements and manual gates; no failed useListFocus assignment was recorded in that source plan.",
+    "Compared final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. Three evidence files are absent on pinned main; browser coverage and the 96-line closure-notes addition are not on pinned main. Extracted exactly the five allowed component-owned files from the source without weakening assertions or changing production behavior.",
+    "Pinned main already contains unchanged production hook, DOM controller/bridge, public exports, tests/use_list_focus.rs, five-pattern showcase fixture and tests/card_metrics.mjs with withTarget. No missing prerequisite for the standalone controller suite or SSR suite was identified. The hook has no own CSS/tokens. No generated CSS, plans, checklist or integration ledger was extracted.",
+    "Reviewed shared imports/exports and showcase diff: unrelated saved additions to src/lib.rs, src/hooks/mod.rs and examples/showcase.rs were excluded. No shared-file hunks were extracted.",
+    "Preserved existing blocked-integration notes: optional Dioxus/Wasm browser bridge needs examples/showcase.rs module declaration, UseListFocusExamples import and mount. This registration is absent on pinned main and saved source; controller cases need no showcase server and SSR imports the fixture directly. No missing mount was implemented or claimed verified.",
+    "Preserved manual gates for keyboard focus visibility, screen-reader roles/announcements, Safari/Firefox native Tab/paging, physical multiline/RTL caret behavior, and visual readability/focus-ring/reflow review after showcase registration. No visual/raster parity or spoken-output evidence is claimed. Parent approval remains coordinator-owned. Saved closure-09 selector-helper repair was preserved; browser rerun remains unverified."
+  ],
+  "shared_changes": {}
+}

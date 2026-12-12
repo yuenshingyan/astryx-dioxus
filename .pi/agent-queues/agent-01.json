@@ -549,7 +549,11 @@
       "docs/closure-evidence/useListFocus-closure-09.json",
       "docs/use-list-focus-port.md",
       "tests/use_list_focus.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "dfd289cd7919559881154966a0a9413ead309568"
+    }
   },
   {
     "id": "prepare-ChatMessageBubble",
