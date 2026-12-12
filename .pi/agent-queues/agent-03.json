@@ -793,7 +793,11 @@
       "tests/dialog.browser.mjs",
       "tests/dialog.rs",
       "tests/dialog_header.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2876cfd9ca0cacc4506d4304d8e97f2f739c8704"
+    }
   },
   {
     "id": "prepare-useScrollableArea",
