@@ -207,7 +207,11 @@
       "docs/outline-port.md",
       "tests/outline.browser.mjs",
       "tests/outline.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "55beb051fa90d3d7f5266079c7944b583bc1664d"
+    }
   },
   {
     "id": "prepare-useTableSortable",
