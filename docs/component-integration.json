@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "8d99c4b65050edb4c25efb905ec1e4a4cb747b95",
+  "main_checkpoint": "a51875789f45fb6ad51a099db5028cde76886dd2",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -1656,8 +1656,8 @@
     },
     {
       "component": "ChatDictationButton",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/ChatDictationButton-closure-01.json",
         "docs/closure-evidence/ChatDictationButton-closure-05.json",
@@ -1757,7 +1757,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/282",
+      "verified_main_merge": "a51875789f45fb6ad51a099db5028cde76886dd2"
     },
     {
       "component": "ChatLayout",

@@ -1,0 +1,29 @@
+{
+  "component": "ChatDictationButton",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/282",
+  "merge_commit": "a51875789f45fb6ad51a099db5028cde76886dd2",
+  "publication_head": "e00757167d83279e2e22e2ed851b07046e497065",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "6970ba63035e896521510e4d8be6dd1743d8eba6b7e5ad5640e3c4a18aac45da",
+  "focused_checks": {
+    "rust": [
+      "chat_dictation_button",
+      "chat_dictation_button_closure"
+    ],
+    "browser": [
+      "chat_dictation_button"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49005357046",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49005363176",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatDictationButton.json. No migration closure is claimed."
+  ]
+}
