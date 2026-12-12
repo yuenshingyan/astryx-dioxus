@@ -5,8 +5,9 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    InvalidTableSelectionData, TableSelectionIdKey, TableSelectionProperties, TableSelectionUpdate,
-    UseTableSelectionStateConfig, UseTableSelectionStateResult, use_table_selection_state,
+    InvalidTableSelectionData, TableSelectAll, TableSelectionCallbacks, TableSelectionIdKey,
+    TableSelectionProperties, TableSelectionUpdate, UseTableSelectionStateConfig,
+    UseTableSelectionStateResult, use_table_selection_state,
 };
 
 #[derive(Clone, Copy)]
@@ -151,6 +152,37 @@ fn bulk_updates_only_actionable_rows_and_complete_clear_removes_every_key() {
     state.clear_selection();
     probe.apply_pending();
     assert!(probe.selected_keys.borrow().is_empty());
+}
+
+#[test]
+fn plugin_callbacks_only_bulk_toggle_actionable_keys_in_the_supplied_view() {
+    let (probe, _dom) = Probe::mount(&DATA[1..], Some("id"), true, keys(["a", "locked"]));
+    let UseTableSelectionStateResult {
+        selection_config,
+        selection_state,
+    } = probe.result.take().unwrap().unwrap();
+    let callbacks = TableSelectionCallbacks::from(selection_config);
+    let is_enabled = callbacks.get_is_item_enabled.as_ref().unwrap();
+    let is_selectable = callbacks.get_is_item_selectable.as_ref().unwrap();
+    assert!(!(callbacks.get_is_all_selected)());
+    assert!((callbacks.get_is_item_selected)(&DATA[2]));
+    assert!(!is_enabled(&DATA[2]));
+    assert!(!is_selectable(&DATA[4]));
+
+    (callbacks.on_select_all)(TableSelectAll {
+        is_all_selected: true,
+    });
+    assert_eq!(probe.pending.borrow().len(), 1);
+    assert_eq!(*probe.selected_keys.borrow(), keys(["a", "locked"]));
+    probe.apply_pending();
+    assert_eq!(*probe.selected_keys.borrow(), keys(["a", "b", "locked"]));
+    assert_eq!(selection_state.selected_keys(), &keys(["a", "locked"]));
+
+    (callbacks.on_select_all)(TableSelectAll {
+        is_all_selected: false,
+    });
+    probe.apply_pending();
+    assert_eq!(*probe.selected_keys.borrow(), keys(["a", "locked"]));
 }
 
 #[test]
