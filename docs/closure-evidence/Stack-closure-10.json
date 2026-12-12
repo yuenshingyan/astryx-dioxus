@@ -1,0 +1,9 @@
+{
+  "assignment": "Stack-closure-10",
+  "requirements": {
+    "Stack:10": "Pinned TSX review confirms the HStack/HStack/VStack composition, label-only Tokens rather than Badges, and omitted wrap. directions_has_three_noninteractive_tokens_per_axis checks three default medium labels per axis without links, buttons or tab stops. stack_patterns asserts the rendered directions, gaps and omitted wrap and compares actual owner geometry and paint; its fresh PNG comparison requires equal clip and dimensions and zero RGB channel difference against the recorded Neutral-dark published capture. This is not an executed pinned React capture; the deployment has wrap enabled. Current-render results are pending the coordinator.",
+    "Stack:11": "Pinned TSX and Rust source review confirm name-keyed rows using public Avatar and static/fill/static StackItems. fill_item_has_named_focusable_avatars_without_redundant_descriptions checks names, tab stops, tooltip markup and no redundant descriptions or image elements. stack_patterns asserts 36px Avatars, name/role/View order, middle-only growth up to the 300px cap, each Avatar's AX image name, Tab and pointer tooltips, Escape retaining focus, visible outline and tooltip removal on unmount. It compares actual owner geometry and paint and requires equal clip and PNG dimensions and at most one RGB channel level of difference against the recorded Neutral-dark published capture, not exact Fill identity. Current-render results are pending the coordinator; StackItem AR2 and full published Toast presentation are not certified here."
+  },
+  "rust": ["stack_patterns"],
+  "browser": ["stack_patterns"]
+}
