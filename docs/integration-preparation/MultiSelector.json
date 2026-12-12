@@ -1,0 +1,46 @@
+{
+  "component": "MultiSelector",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-MultiSelector",
+  "commit": "5d11fc80b5ce626d2f9620c01d8e2e6be30bec24",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/MultiSelector-closure-01.json",
+    "docs/closure-evidence/MultiSelector-closure-05.json",
+    "docs/closure-evidence/MultiSelector-closure-09.json",
+    "docs/closure-evidence/MultiSelector-closure-13.json",
+    "docs/closure-evidence/MultiSelector-closure-17.json",
+    "docs/closure-evidence/MultiSelector-closure-21.json",
+    "docs/closure-evidence/MultiSelector-closure-25.json",
+    "docs/multi-selector-port.md",
+    "tests/multi_selector.browser.mjs",
+    "tests/multi_selector_closure.rs"
+  ],
+  "rust": ["multi_selector_closure"],
+  "browser": ["multi_selector"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Checked the extracted component patch before committing."},
+    {"command": ["node", "--check", "tests/multi_selector.browser.mjs"], "status": "passed", "detail": "Saved browser suite parses; no browser execution."},
+    {"command": ["python3", "-c", "import json, pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('MultiSelector-closure-*.json')]"], "status": "passed", "detail": "Equivalent extraction-script JSON parsing succeeded for all seven saved evidence files."},
+    {"command": ["cargo", "test", "--locked", "--test", "multi_selector_closure"], "status": "not-run", "detail": "Runtime checks deferred to coordinator; no Cargo, dx, Chrome, services or builds run."},
+    {"command": ["node", "tests/multi_selector.browser.mjs"], "status": "not-run", "detail": "Coordinator must run focused browser suite with a built showcase and bounded browser resources."}
+  ],
+  "notes": [
+    "QUEUE_TIP was 1cd3764d10c9c6adaa291c0324cb90545f4f8169. Created component branch in this same assigned worktree directly from the pinned base, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. This PR contains saved tests and audit evidence only; no missing behavior was implemented.",
+    "Read MultiSelector assignments in .pi/agent-queues/agent-08.json using git show at the immutable source. All seven closure assignments have saved applied results, each retaining a previous worker-exit-143 failure. MultiSelector-parent-review remains held for coordinator review; applied does not close requirements.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181, saved tip, and pinned main. Shared candidate files on base match the original baseline; saved additions are not already on base. Component implementation and MultiSelector showcase mount have no saved-wave diff. Existing exports supply FieldStatusInput, FieldStatusPlacement, InputStatusType, MultiSelector, SelectorChoice and SizeValue; native and public-hook mounts already exist on base.",
+    "No MultiSelector fixture directory or rich CSS is present in the saved final tree. No production/CSS/import/export hunk is required for the extracted native regression tests. The separate saved useMultiCombobox showcase change only forwards closed Enter; these added assertions open with ArrowDown and do not require that unrelated hunk.",
+    "Preserved missing migration gates in saved evidence: rich recovery 2381ce6afcfa68722da829eb782728f1a8a61a3c needs separate review/integration of with_options.rs, types.rs, popup_runtime.js, src/lib.rs exports, assets/styles/components/multi-selector.css, assets/styles/order.txt and coordinator-generated bundle plus rich recipes, preserving native API. These are completion prerequisites, not prerequisites for this native test/audit extraction. Recorded formatting/status-icon/disabled-form/create/grouped-style discrepancies remain unresolved.",
+    "Pinned appearance still requires reproducible upstream reference captures with theme/font/viewport/DPR/pointer metadata and executed raster comparisons. Manual device and spoken-output gates are unverified; no approval or parent closure is claimed. Coordinator must run focused suites and full CI before publication.",
+    "Generated CSS, .pi plans, checklist, integration ledger and unrelated hook changes were excluded. No queue integration commits were merged or cherry-picked."
+  ],
+  "shared_changes": {
+    "docs/multi-selector-port.md": "Single saved insertion adds MultiSelector closure-01/05/09/13/17/21 audits, native SSR repair history and closure-25 verification scope. Existing historical notes remain unchanged; all missing-contract and visual/manual gates are preserved. Base matched original baseline, so no other component hunk was imported.",
+    "tests/multi_selector.browser.mjs": "Only saved Issue Labels assertions from MultiSelector:25: initial state, ArrowDown/Up active descendant and focus, Enter and real-pointer toggle retention, and token-removal query/selection retention. Existing native selector assertions remain intact. The public hook/showcase is already on base; no independent hook implementation changes were imported."
+  }
+}

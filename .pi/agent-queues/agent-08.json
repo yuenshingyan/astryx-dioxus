@@ -754,7 +754,11 @@
       "tests/multi_selector_closure.rs",
       "docs/multi-selector-port.md",
       "tests/multi_selector.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "97359ca4652b9727d15ad6d453f8c00a7d9c2f67"
+    }
   },
   {
     "id": "prepare-BottomSheetSwitcher",
