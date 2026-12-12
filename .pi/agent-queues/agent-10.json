@@ -589,7 +589,11 @@
       "tests/mobile_nav.rs",
       "tests/mobile_nav_controller.mjs",
       "tests/mobile_nav_toggle.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "53a0162415d8d3adbd85b275d8d45d40c51d88c6"
+    }
   },
   {
     "id": "prepare-TimeInput",
