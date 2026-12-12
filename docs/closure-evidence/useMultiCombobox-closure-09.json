@@ -1,0 +1,15 @@
+{
+  "assignment": "useMultiCombobox-closure-09",
+  "requirements": {
+    "useMultiCombobox:09": "clearing_requires_callback_value_closed_and_nonsearch_for_both_keys asserts Delete and Backspace default prevention and exact clear callback counts across all 16 combinations of callback presence, hasValue, visibility and search mode; also asserts no open, close or toggle callbacks. Existing browser suite checks open Delete is inert and closed Backspace clears Name. Production behavior already exists; execution deferred to coordinator.",
+    "useMultiCombobox:10": "use_multi_combobox.browser asserts LTR Right selects the action ID and Left returns to option; RTL Left selects action and Right returns. Enter on LTR and RTL actions updates the details status without changing Name selection, closing, or moving control focus. A row without an action retains its option ID. Browser syntax checked only; execution deferred to coordinator.",
+    "useMultiCombobox:11": "hover_selects_option_or_action_ids_without_adding_dom_attributes asserts default/explicit option hover and action hover select the expected index, cell and generated ID, including an action on a disabled option, without invoking selection/action callbacks. use_multi_combobox.browser compares scrollTop before and after enabled option and disabled-row action hover, asserts focus remains on control, and verifies disabled option hover is ignored. Execution deferred to coordinator.",
+    "useMultiCombobox:12": "hover_selects_option_or_action_ids_without_adding_dom_attributes compares the unwired caller's complete SSR HTML before opening and after each option/action highlight, and compares activeDescendantId with getItemId/getActionCellId. Existing opening_refusal_preserves_highlight_and_hook_close_resets_it asserts unwired output has no ARIA attributes. use_multi_combobox.browser resolves caller-rendered aria-activedescendant to option/action IDs, asserts gridcell roles and control focus, and asserts the attribute is absent after dismissal. These are headless behavior assertions, not visual parity or spoken-output evidence. Execution deferred to coordinator."
+  },
+  "rust": [
+    "use_multi_combobox"
+  ],
+  "browser": [
+    "use_multi_combobox"
+  ]
+}
