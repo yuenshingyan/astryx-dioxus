@@ -1,0 +1,60 @@
+{
+  "component": "MobileNav",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["mobile_nav", "mobile_nav_toggle", "mobile_nav_toggle_closure"],
+  "browser": ["mobile_nav"],
+  "dependencies": [
+    "MobileNavToggle: integrate its saved tests/mobile_nav_toggle_closure.rs suite first (saved commits a8c7d2c29, 035f33e0a, 125bab0bc); the suite is absent from the pinned preparation base."
+  ],
+  "blockers": [
+    "Saved docs/closure-evidence/MobileNav-closure-05.json declares mobile_nav_toggle_closure and cites its callback-order and AppShell gating assertions for MobileNav:07. Extracting the evidence now would reference a missing executable prerequisite; importing the MobileNavToggle suite is outside this assignment's allowed paths."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b", "ec5ee244", "--", "docs/closure-evidence/MobileNav-closure-01.json", "docs/closure-evidence/MobileNav-closure-05.json", "docs/closure-evidence/MobileNav-closure-09.json", "docs/mobile-nav-port.md", "tests/mobile_nav.rs", "tests/mobile_nav.browser.mjs", "tests/mobile_nav_controller.mjs"],
+      "status": "passed",
+      "detail": "Saved MobileNav-owned candidate diff has no whitespace errors; no extraction committed."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Run separately with git show ec5ee244:tests/mobile_nav.browser.mjs and git show ec5ee244:tests/mobile_nav_controller.mjs piped to stdin; both saved suites parse."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all three saved MobileNav closure evidence files with json.loads via git show."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "mobile_nav", "--test", "mobile_nav_toggle", "--test", "mobile_nav_toggle_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks are coordinator-owned; mobile_nav_toggle_closure is missing on the pinned base."
+    },
+    {
+      "command": ["node", "tests/mobile_nav.browser.mjs"],
+      "status": "not-run",
+      "detail": "No Chrome, dx, service, or browser runtime started. Coordinator must run the focused browser suite after prerequisites are integrated."
+    },
+    {
+      "command": ["node", "tests/mobile_nav_controller.mjs"],
+      "status": "not-run",
+      "detail": "Only syntax checked; saved historical Node success is not a current runtime result."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: 07a49ddac9dc4554f8b009585af6a906f4d60671. Created prep/component-MobileNav with git switch -c exactly at the pinned base, then returned this same worktree to detached QUEUE_TIP before writing this report. The retained branch is base-only, not a prepared component commit; no placeholder implementation was committed.",
+    "Preparation is NOT runtime verification or migration completion. Full Cargo/Clippy/wasm/CSS/browser checks were not run; coordinator owns bounded runtime verification and publication.",
+    "Reviewed MobileNav assignments using git show at the saved tip in .pi/agent-queues/agent-04.json. Closure-01/05/09 retain prior failed worker-exit-143 recovery records despite later applied results. MobileNav-parent-review remains held for coordinator review; applied is not completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned base to saved tip. MobileNav production, AppShell/SideNav production, MobileNav showcase and mobile-nav source CSS match the pinned base; imports/exports and showcase mounts exist. Saved MobileNav tests, port-note additions and evidence are not already on that base, so this is not no-change.",
+    "Ownership review: docs/mobile-nav-port.md and tests/mobile_nav.rs, tests/mobile_nav.browser.mjs, tests/mobile_nav_controller.mjs contain MobileNav closure additions. docs/mobile-nav-toggle-port.md and tests/mobile_nav_toggle.browser.mjs contain MobileNavToggle-owned additions and must not be restored wholesale for MobileNav. No shared-file hunks were extracted because preparation is blocked.",
+    "No MobileNav raster fixtures were saved. Pinned appearance remains blocked on reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/theme/direction/state/fonts/provenance and a runnable pixel-output comparison fixture. DOM, geometry and glyph assertions are not visual parity. Manual device/iOS, assistive-technology/spoken-output and published light/dark/LTR/RTL visual review remain open; parent approval remains coordinator-owned.",
+    "Do not remove the missing-suite declaration or redo implementation to bypass this dependency. Generated CSS, plans, checklist and integration ledger were untouched."
+  ],
+  "shared_changes": {}
+}

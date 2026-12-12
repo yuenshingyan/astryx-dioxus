@@ -578,7 +578,11 @@
       "tests/mobile_nav.rs",
       "tests/mobile_nav_controller.mjs",
       "tests/mobile_nav_toggle.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d3ff1188e7d0b9bf34cb5d2aec1261bf8a31c0ad"
+    }
   },
   {
     "id": "prepare-useCombobox",
