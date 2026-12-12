@@ -1,0 +1,10 @@
+{
+  "assignment": "TableHeaderCell-closure-01",
+  "requirements": {
+    "TableHeaderCell:01": "Pinned TableHeaderCellProps and the Rust component expose no independent visual variants. standalone_header_cell_adds_only_its_theme_target asserts exact native th markup; parent_appearance_choices_preserve_native_header_content asserts the span child and native column scope with no explicit role. table_header_cell checks columnheader and rowheader names in the accessibility tree and compares the standalone cell to its plain th sibling. table_header_cell_closure compares standalone and Table-styled header pixels against the pinned source replay, including semibold secondary text and the unconditional bottom rule.",
+    "TableHeaderCell:02": "parent_appearance_choices_preserve_native_header_content asserts all 12 density/divider pairs on the parent Table. table_header_cell checks block/inline padding, semibold weight, secondary color, bottom border in every mode, and the inline-end border only under Columns or Grid and never on the final cell. table_header_cell_closure compares clipped RGBA pixels for all 12 pairs in Neutral light and dark, LTR and RTL.",
+    "TableHeaderCell:03": "Pinned source audit: TableHeaderCell.doc.mjs declares no named inline examples; TableHeaderCell.tsx has only an unnamed snippet. The pinned template tree has no TableHeaderCell path and none of its 795 .doc.mjs files contains the standalone name TableHeaderCell. TableGridDividersTable.doc.mjs associates that example with Table, not its cell."
+  },
+  "rust": ["table_header_cell"],
+  "browser": ["table_header_cell", "table_header_cell_closure"]
+}
