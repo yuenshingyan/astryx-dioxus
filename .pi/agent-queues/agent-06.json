@@ -772,7 +772,11 @@
       "tests/date_range_input.browser.mjs",
       "tests/date_range_input_closure.browser.mjs",
       "tests/date_range_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4ef720bc8c41caf3cf149f7ac8bfd7723557b7c0"
+    }
   },
   {
     "id": "prepare-Stepper",

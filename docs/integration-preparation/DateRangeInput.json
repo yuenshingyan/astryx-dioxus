@@ -1,0 +1,68 @@
+{
+  "component": "DateRangeInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DateRangeInput",
+  "commit": "dff6f2823172a9a5db116c0efe239093a6ac24fb",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DateRangeInput-closure-09.json",
+    "docs/closure-evidence/DateRangeInput-closure-13.json",
+    "docs/date-range-input-port.md",
+    "tests/date_range_input.browser.mjs",
+    "tests/date_range_input_closure.browser.mjs",
+    "tests/date_range_input_closure.rs"
+  ],
+  "rust": ["date_range_input", "date_range_input_closure"],
+  "browser": ["date_range_input", "date_range_input_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Component extraction staged diff passed whitespace checks before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/date_range_input.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on extracted component branch."
+    },
+    {
+      "command": ["node", "--check", "tests/date_range_input_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on extracted component branch."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/DateRangeInput-closure-09.json', 'docs/closure-evidence/DateRangeInput-closure-13.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence files parsed successfully with Python json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "date_range_input", "--test", "date_range_input_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime/build checks are coordinator-owned; no Cargo, dx, or builds run."
+    },
+    {
+      "command": ["node", "tests/date_range_input.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/date_range_input_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded as 79bf804d6c4d8f52cf8ed7917e55f814336125fa before switching; this same assigned worktree returned to detached QUEUE_TIP before writing the report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full shared checks before publication.",
+    "Reviewed DateRangeInput assignments using git show at the immutable saved-wave tip for .pi/agent-queues/agent-06.json. Closure-01 and closure-05 remain failed (browser date_range_input verification failed after repair attempts); prior exit-143 recovery failures remain recorded. Closure-09 and closure-13 applied states mean saved local integration only; parent review remains held for coordinator review of every requirement and manual/prose gate.",
+    "Compared baseline-to-source and pinned-base-to-source final diffs: all six candidate files still need extraction (364 added lines). Component source, CSS source, date_range_input.rs regression suite, card_metrics.mjs helper, and showcase/date_range_input.rs are unchanged between pinned base and source. Existing lib exports and showcase.rs mount already supply the tested APIs and fixtures. Unrelated Calendar/i18n/lib changes were not imported; no extraction prerequisite was identified.",
+    "Extracted only existing saved tests, evidence and port-note additions, including the named unit-return callback compile repair and documented preset-date adaptation. No production behavior, APIs, assertions, showcase mounts, CSS, generated bundle, plans, checklist, or ledger changed. No saved raster fixture exists under tests/fixtures/date-range-input-closure.",
+    "Migration gates remain: requirements 03/10 need approved shared Calendar/i18n/calendar-system support, Gregorian value/localized display policy, shared SSR/client Chinese/Dangi implementation and missing-Temporal development warning. Port notes name range_calendar.rs/.js, proposed utils/calendar_system.rs and utils/mod.rs, i18n provider/context/mod.rs and lib.rs export; these are not prerequisites for this Gregorian test-only extraction and were not ported.",
+    "Pinned appearance for 12/13/14 remains blocked pending reproducible upstream reference captures or an approved pinned render harness, fixed clock/timezone/locale/theme/viewport/fonts, matched Rust captures and actual raster comparison. Preset windows retain the documented one-day adaptation, not exact upstream output. No visual parity, manual device, screen-reader spoken-output or approval evidence is fabricated; parent closure stays held."
+  ],
+  "shared_changes": {}
+}
