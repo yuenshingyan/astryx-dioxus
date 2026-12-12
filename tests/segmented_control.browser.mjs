@@ -91,7 +91,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`);
   const mouse = (type, point, pointerType = 'mouse') => send('Input.dispatchMouseEvent', {
     type, ...point, pointerType,
-    // These moves are held drags: CDP also needs the held button to retain capture.
+    // This helper only dispatches held drags, never unpressed hover. Keep
+    // Chromium's changed button and button mask consistent during movement.
     button: 'left',
     buttons: type === 'mouseReleased' ? 0 : 1,
     clickCount: 1,
@@ -161,13 +162,43 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const viewItem = value => option('View mode', value);
   await evaluate(`${view}.scrollIntoView({block: 'center'}); ${viewItem('grid')}.click()`);
   await waitFor(checked('View mode', 'grid'));
-  const grid = await center(viewItem('grid'));
-  const table = await center(viewItem('table'));
   for (const pointerType of ['mouse', 'pen']) {
+    // Establish the active pointer and focus before measuring. In particular,
+    // switching from mouse to pen must not reuse the previous pointer's hover
+    // position or coordinates captured before native button focus scrolled.
+    await evaluate(`${viewItem('grid')}.focus({preventScroll:true}); ${view}.scrollIntoView({block: 'center', behavior: 'instant'})`);
+    const grid = await center(viewItem('grid'));
+    const table = await center(viewItem('table'));
+    await send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved', ...grid, pointerType, button: 'none', buttons: 0,
+    });
+    assert.ok(await evaluate(`document.elementFromPoint(${grid.x}, ${grid.y})?.closest('[role=radio]') === ${viewItem('grid')}`), `${pointerType} drag starts on Grid`);
+    await evaluate(`(() => {
+      const track = ${view};
+      window.segmentedDragEvents = [];
+      const record = event => window.segmentedDragEvents.push({
+        type: event.type, pointerId: event.pointerId, pointerType: event.pointerType,
+        buttons: event.buttons, x: event.clientX, y: event.clientY,
+      });
+      track.addEventListener('pointerdown', record, {once:true});
+      track.addEventListener('pointermove', record, {once:true});
+    })()`);
     await mouse('mousePressed', grid, pointerType);
+    await waitFor(`${view}.hasAttribute('data-segmented-tracking')`);
+    assert.ok(await evaluate(`${view}.hasAttribute('data-segmented-carry')`), `${pointerType} press carries the checked Grid surface`);
     await mouse('mouseMoved', table, pointerType);
+    const events = await evaluate('window.segmentedDragEvents');
+    assert.equal(events.length, 2, `${pointerType} delivers down and captured move`);
+    assert.equal(events[0].type, 'pointerdown');
+    assert.equal(events[1].type, 'pointermove');
+    assert.equal(events[1].pointerId, events[0].pointerId, 'movement belongs to the held pointer');
+    assert.equal(events[1].pointerType, pointerType);
+    assert.equal(events[1].buttons, 1, 'movement retains the primary button');
+    assert.ok(Math.abs(events[1].x - table.x) < 1 && Math.abs(events[1].y - table.y) < 1,
+      `${pointerType} captured movement reaches Table`);
     assert.ok(await evaluate(checked('View mode', 'grid')), 'a held drag does not commit');
-    assert.equal(await evaluate(`${view}.querySelector('[data-segmented-face]').dataset.value`), 'table');
+    await waitFor(`${view}.querySelector('[data-segmented-face]')?.dataset.value === 'table'`);
+    assert.equal(await evaluate(`${view}.querySelector('[data-segmented-face]')?.dataset.value`), 'table');
     await press('Escape', 27);
     await mouse('mouseReleased', table, pointerType);
     assert.ok(await evaluate(checked('View mode', 'grid')), 'Escape cancels even if release hits another option');
