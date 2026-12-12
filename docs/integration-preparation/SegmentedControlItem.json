@@ -1,0 +1,45 @@
+{
+  "component": "SegmentedControlItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-SegmentedControlItem",
+  "commit": "85d76a5137d2dffecba404e9afecd5a30ed285d1",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/SegmentedControlItem-closure-01.json",
+    "docs/closure-evidence/SegmentedControlItem-closure-05.json",
+    "docs/segmented-control-item-port.md",
+    "tests/segmented_control.browser.mjs",
+    "tests/segmented_control_item.browser.mjs",
+    "tests/segmented_control_item.rs"
+  ],
+  "rust": ["segmented_control_item", "segmented_control"],
+  "browser": ["segmented_control_item", "segmented_control"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Checked the staged component extraction before committing; no whitespace errors."},
+    {"command": ["node", "--check", "tests/segmented_control.browser.mjs"], "status": "passed", "detail": "Syntax only on the extracted shared drag repair; no browser execution."},
+    {"command": ["node", "--check", "tests/segmented_control_item.browser.mjs"], "status": "passed", "detail": "Syntax only on the extracted item suite."},
+    {"command": ["python3", "-B", "-"], "status": "passed", "detail": "Parsed both extracted SegmentedControlItem closure evidence JSON files using json.load."},
+    {"command": ["cargo", "test", "--locked", "--test", "segmented_control_item", "--test", "segmented_control"], "status": "not-run", "detail": "Runtime/build checks reserved for coordinator with bounded build resources."},
+    {"command": ["node", "tests/segmented_control_item.browser.mjs"], "status": "not-run", "detail": "Requires coordinator-built showcase and browser; no Chrome or services started."},
+    {"command": ["node", "tests/segmented_control.browser.mjs"], "status": "not-run", "detail": "Shared drag assertions and their saved repair require coordinator rerun; successful repair is not inferred."},
+    {"command": ["cargo", "check", "--locked", "--example", "showcase", "--target", "wasm32-unknown-unknown"], "status": "not-run", "detail": "Coordinator owns example builds and the full shared check suite, including CSS generation/verification, formatting and Clippy."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was f9c0bcc40ef1e8c4c4e414fa97afc87823ddfff3; the same assigned worktree returned to detached QUEUE_TIP before writing this report. The retained branch was created exactly at the pinned preparation base.",
+    "Reviewed SegmentedControlItem assignments in .pi/agent-queues/agent-02.json via git show at the immutable source. Closure-01 and closure-05 saved applied results do not establish completion; both retain previous worker-exit-143 failure histories. Parent review remains held for coordinator review and all listed/manual gates.",
+    "Compared final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. Required production src/segmented_control files, both showcase modules, and component CSS match the saved source already on the base. Existing exports include SegmentedControl, SegmentedControlItem, SegmentedControlLayout and ElementSize; both showcase example mounts exist. Browser card_metrics and contrast helpers match the saved source. No missing code prerequisite was found by static review; runtime compatibility is unverified.",
+    "No-change does not apply: item closure evidence and test extensions are absent from pinned main. Extracted only saved item-owned changes, not queue commits or new behavior. Excluded docs/segmented-control-port.md and tests/segmented_control.rs changes because their final saved hunks belong to SegmentedControl assignments. Excluded the coarse-pointer media-reset hunk from the shared browser suite for the same reason.",
+    "Pinned appearance remains blocked on reproducible upstream 476a3153417dbf75c565f7df05b0784e94ddd59e captures with theme/font/viewport/scale/state metadata, matching port captures and executable raster comparison. No item raster fixtures were present in the saved contribution; DOM/geometry assertions are not raster evidence. Manual screen-reader, spoken-output, focus-indicator and forced-colors gates remain open; parent approval stays with coordinator.",
+    "Saved notes preserve historical coordinator SSR passes and browser failures, including the Table-face timeout; these are not new verification. No assertions were weakened. No Cargo, dx, Chrome, builds, services, generated CSS, plans, checklist or ledger changes were made. Coordinator must run focused suites and full CI before publication."
+  ],
+  "shared_changes": {
+    "docs/segmented-control-item-port.md": "All added sections document Item closure-01/05 and their shared drag-test repair, including unresolved failures and raster gates. Retained saved text without importing group-owned port-note sections.",
+    "tests/segmented_control.browser.mjs": "Only Item closure-01's held-drag helper and mouse/pen-loop hunks: consistent held button payload, focus/hover/coordinate setup, hit target, tracking/carry and event delivery checks, and null-safe mandatory Table-face wait. Kept unchanged-Grid/Table-face assertions. Omitted the separate group coarse-pointer setup hunk.",
+    "tests/segmented_control_item.browser.mjs": "Only saved Item closure-05 additions cycling all enabled Basic/Showcase values, checking parent isolation, unique Tab stops and disabled Chart rejection; no unrelated component changes.",
+    "tests/segmented_control_item.rs": "Saved Item closure-01 imports and label/icon/default-enabled and parent size/layout matrix tests, plus closure-05 assertions for actual named showcase template content and initial state. All final additions are Item-owned; production and showcase source remain unchanged."
+  }
+}

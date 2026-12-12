@@ -407,7 +407,11 @@
       "tests/segmented_control.rs",
       "tests/segmented_control_item.browser.mjs",
       "tests/segmented_control_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6a239aa283a84ea1d6d7a4465e8dc37bb7884051"
+    }
   },
   {
     "id": "prepare-Layout",
