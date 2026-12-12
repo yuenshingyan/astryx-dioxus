@@ -1,0 +1,66 @@
+{
+  "component": "useCollapsible",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useCollapsible",
+  "commit": "73fdc0e50ac746cc4a6db6331b6978376f92feb3",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useCollapsible-closure-01.json",
+    "docs/use-collapsible-port.md",
+    "tests/use_collapsible.rs"
+  ],
+  "rust": ["use_collapsible"],
+  "browser": ["use_collapsible", "collapsible"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Component extraction had no whitespace errors before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/use_collapsible.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing pinned-base custom disclosure browser suite parses; not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/collapsible.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing pinned-base Collapsible browser suite parses; not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useCollapsible-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence manifest is valid JSON. Evidence statements are preserved, not newly verified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_collapsible"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to the coordinator; no Cargo or builds run."
+    },
+    {
+      "command": ["node", "tests/use_collapsible.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator with bounded build resources and a running showcase."
+    },
+    {
+      "command": ["node", "tests/collapsible.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred; Chrome and services were not started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 2a9e732d0be039a9460ee1d8d22a48df64490dbc. Created the component branch directly from the immutable pinned main base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser execution, example checks, formatting, and shared checks remain coordinator-owned and were not run here.",
+    "Read useCollapsible assignments in .pi/agent-queues/agent-07.json via git show at the saved-wave tip: closure-01 is saved applied at 11cc28c885be4561ed13e196fe1bf8bf09615947; parent-review remains held for coordinator review. No failed useCollapsible assignment is recorded in that source plan. Applied does not mean completion.",
+    "The original-baseline-to-source and pinned-main-to-source diffs for the three extracted files match the saved closure-01 changes. They are not already on pinned main: its test and notes blobs differ and the evidence manifest is new.",
+    "Reviewed hook production ownership, imports/exports, styles, fixtures, and showcase mounts. src/collapsible, disclosure CSS, and tests/use_collapsible.browser.mjs are unchanged between pinned main and saved source. Pinned main already exports the hook/config/options/return types and mounts CollapsibleExamples with the custom disclosure fixture. No prerequisite extraction or API change is required.",
+    "Shared scope candidates belong to Collapsible/CollapsibleGroup closure work, not this hook assignment. Excluded their notes, tests, showcase changes and all unrelated src/lib.rs hunks; no shared-file hunk was extracted. No production or CSS changes, generated assets, plans, checklist, or ledger included.",
+    "Preserved requirement-04 BLOCKED evidence: pinned Card/Section compose disclosures rather than directly calling the hook, and CollapsibleHookUsage.doc.mjs explicitly associates the template with useCollapsible. Coordinator must reconcile this source/requirement ambiguity before closure. This is a migration gate, not a missing prerequisite for extracting the saved test-only changes.",
+    "Parent review remains held. Manual device/accessibility and spoken-output checks are not claimed; template raster parity remains unverified and needs reproducible pinned references and actual comparison. No hook-owned visual styles were added and no API/ownership approval gate was bypassed."
+  ],
+  "shared_changes": {}
+}
