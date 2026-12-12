@@ -454,7 +454,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0191b02c6c9917f23f4409081e2d080eb271dbda"
+    }
   },
   {
     "id": "prepare-CollapsibleGroup",
