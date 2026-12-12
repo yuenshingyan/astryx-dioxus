@@ -1,0 +1,42 @@
+{
+  "component": "ChatTokenizedText",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatTokenizedText",
+  "commit": "c4fe11e692deb774d617f567d7e8d29f5366c79d",
+  "worktree": null,
+  "files": [
+    "docs/chat-tokenized-text-port.md",
+    "docs/closure-evidence/ChatTokenizedText-closure-01.json",
+    "docs/closure-evidence/ChatTokenizedText-closure-05.json",
+    "tests/chat_tokenized_text.browser.mjs",
+    "tests/chat_tokenized_text.rs",
+    "tests/fixtures/chat-tokenized-text-closure/inline-reference.html"
+  ],
+  "rust": ["chat_tokenized_text"],
+  "browser": ["chat_tokenized_text"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Extracted component working diff and staged diff passed whitespace checks before commit."},
+    {"command": ["node", "--check", "tests/chat_tokenized_text.browser.mjs"], "status": "passed", "detail": "Saved browser suite syntax checked without browser execution."},
+    {"command": ["python3", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('ChatTokenizedText-closure-*.json')]"], "status": "passed", "detail": "Both extracted closure evidence files were parsed with Python json.load; this command is the equivalent bounded parsing check."},
+    {"command": ["cargo", "test", "--locked", "--test", "chat_tokenized_text"], "status": "not-run", "detail": "Rust runtime/build verification is reserved for the coordinator; no Cargo commands run."},
+    {"command": ["node", "tests/chat_tokenized_text.browser.mjs"], "status": "not-run", "detail": "Browser, light/dark pixel comparisons and font loading remain unverified; no Chrome, dx or services started."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: fd6c517feef4b52e334565f6279d3380423fd71b. Created the component branch exactly at the pinned base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, focused Rust/browser execution and coordinator publication checks remain unrun.",
+    "Read the saved agent-06 plan at the immutable source: closure-01 and closure-05 are applied local assignments, not completion; parent-review remains held for coordinator review after all requirements and manual/prose gates. No failed assignment is recorded for this component.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and pinned base to saved source. The six extracted paths contain the final component-specific changes from ab11c91f745a25d577658ce7e21991a362065c26 and 9f82424fb8b2d1543d6057d27b39ae926ebfb569; these additions are not already on the pinned base.",
+    "Dependency review found ChatTokenizedText, ChatComposerToken::badge, Badge variants, transcript components, token alignment CSS, browser helper, Figtree-dependent showcase and showcase mount already on the pinned base. Token implementation, token API, message/list/bubble implementations, badge CSS and browser helper have no saved-source delta against that base. Existing imports/exports and showcase mount need no extraction.",
+    "The shared CSS delta belongs to Item, not ChatTokenizedText; ChatComposer input/send_button changes and other chat components' docs/tests/examples are unrelated overlapping scope candidates and were excluded. No production behavior, API or assertions were rewritten. Generated assets/astryx.css, plans, checklist and integration ledger remain excluded.",
+    "Saved evidence describes assertions rather than new execution evidence. Light/dark inline replay raster comparisons remain not-run, do not cover the surrounding transcript or published page, and do not establish published-page parity. Manual assistive technology, published-page visual parity and coordinator parent approval remain outstanding. No closure or approval is claimed."
+  ],
+  "shared_changes": {
+    "docs/chat-tokenized-text-port.md": "Only this component's saved verification section: taxonomy/raster suite descriptions, replay provenance and deferred/manual limitations. No other component notes imported.",
+    "tests/chat_tokenized_text.rs": "Only this component's saved caller-chosen taxonomy test and strengthened mixed Badge/custom projection ordering and escaping assertions; pre-existing tests remain intact.",
+    "tests/chat_tokenized_text.browser.mjs": "Only this component's saved Basic direct-Badge assertion, metadata assertions and strict light/dark inline PNG comparisons against its own fixture; retains original assertions and shared helper import without modifying the helper."
+  }
+}
