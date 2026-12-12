@@ -14,6 +14,7 @@ pub(super) fn OverflowListExamples() -> Element {
         section { id: "overflow-list-examples",
             h2 { "Overflow List" }
             OverflowListShowcase {}
+            OverflowListStandingMenu {}
             OverflowListCappedToolbar {}
             OverflowListCollapseFromStartList {}
             OverflowListOverflowBadges {}
@@ -88,6 +89,61 @@ fn OverflowListShowcase() -> Element {
                 onclick: move |_| uses_alternate_callback.toggle(),
             }
             output { id: "overflow-list-report", "data-handler": last_handler(), "Reports: {reports}. Hidden: {hidden}" }
+        }
+    }
+}
+
+// Exercise caller-owned menu integration without an overflow renderer/second anchor.
+#[component]
+fn OverflowListStandingMenu() -> Element {
+    let mut has_replacement = use_signal(|| false);
+    let mut unrelated = use_signal(|| 0);
+    let mut hidden = use_signal(Vec::<usize>::new);
+    let mut reports = use_signal(|| 0);
+    let labels = [
+        "Item A",
+        "Item B",
+        "Item C",
+        if has_replacement() {
+            "Item E"
+        } else {
+            "Item D"
+        },
+    ];
+    let list = OverflowListProps {
+        items: action_buttons(&labels, false),
+        gap: SpacingStep::Two,
+        min_visible_items: 0,
+        max_visible_items: None,
+        collapse_from: OverflowCollapseFrom::End,
+        overflow_renderer: None,
+    };
+    let menu_items = std::iter::once(DropdownMenuOption::Item(DropdownMenuItemData::new(
+        "Always available",
+    )))
+    .chain(
+        hidden
+            .read()
+            .iter()
+            .map(|&index| DropdownMenuOption::Item(DropdownMenuItemData::new(labels[index]))),
+    )
+    .collect::<Vec<_>>();
+    rsx! {
+        section { id: "overflow-list-standing-menu",
+            h3 { "OverflowList — Existing Menu" }
+            div { id: "overflow-list-standing-frame", style: "width:600px;max-width:100%",
+                OverflowListWithNotifications {
+                    list,
+                    on_overflow_change: move |items: Vec<OverflowItem>| {
+                        hidden.set(items.iter().map(|item| item.index).collect());
+                        reports += 1;
+                    },
+                }
+            }
+            DropdownMenu { label: "More actions", items: menu_items }
+            Button { id: "overflow-list-replace-item", label: "Replace last item", onclick: move |_| has_replacement.toggle() }
+            Button { id: "overflow-list-unrelated", label: "Unrelated render {unrelated}", onclick: move |_| unrelated += 1 }
+            output { id: "overflow-list-standing-report", "Reports: {reports}" }
         }
     }
 }
