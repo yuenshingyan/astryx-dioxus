@@ -210,7 +210,11 @@
       "examples/showcase/carousel.rs",
       "tests/carousel.browser.mjs",
       "tests/carousel_wheel.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ad01fd82ae4203e97a597f29ada377568f4a5e75"
+    }
   },
   {
     "id": "prepare-useEntryAnimation",
