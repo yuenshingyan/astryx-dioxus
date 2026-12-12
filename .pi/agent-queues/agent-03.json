@@ -903,7 +903,11 @@
       "tests/avatar_group.rs",
       "tests/avatar_group_overflow.rs",
       "tests/avatar_status_dot_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fced5bc727061b0fccfcc3c343548596fd738fab"
+    }
   },
   {
     "id": "prepare-AppShell",

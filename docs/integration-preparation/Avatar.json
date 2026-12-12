@@ -1,0 +1,83 @@
+{
+  "component": "Avatar",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Avatar",
+  "commit": "c58eedff54e1860edbcca519a3316c28adf116c4",
+  "worktree": null,
+  "files": [
+    "docs/avatar-port.md",
+    "docs/closure-evidence/Avatar-closure-01.json",
+    "docs/closure-evidence/Avatar-closure-05.json",
+    "docs/closure-evidence/Avatar-closure-09.json",
+    "docs/closure-evidence/Avatar-closure-13.json",
+    "tests/avatar.browser.mjs",
+    "tests/avatar.rs",
+    "tests/avatar_closure.browser.mjs",
+    "tests/avatar_closure.rs",
+    "tests/avatar_group.browser.mjs"
+  ],
+  "rust": ["avatar", "avatar_closure", "avatar_group"],
+  "browser": ["avatar", "avatar_closure", "avatar_group"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the complete staged component extraction, including new files, before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/avatar.browser.mjs"],
+      "status": "passed",
+      "detail": "JavaScript syntax only; browser assertions were not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/avatar_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "JavaScript syntax only; browser assertions were not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/avatar_group.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked with only the Avatar-owned Tab/Shift+Tab hunk extracted."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all four Avatar closure evidence JSON files; compared all nine whole-file extractions byte-for-byte with the immutable saved source. Reviewed the remaining shared browser hunk against f3694b05784a2dd0f3f3ff74bcfac8224149d9f4."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "avatar", "--test", "avatar_closure", "--test", "avatar_group"],
+      "status": "not-run",
+      "detail": "Focused Rust execution is coordinator-owned; no Cargo, dx, or builds were run."
+    },
+    {
+      "command": ["node", "tests/avatar.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime suites avatar, avatar_closure, and avatar_group require coordinator-managed browser/showcase resources. No Chrome, services, or browser runtime checks were started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Avatar.json"],
+      "status": "passed",
+      "detail": "Validated report schema, retained component branch/tip, exact changed paths, suite existence, shared-path rationales, ancestry, and whitespace; not runtime verification."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied results describe local integration only. No behavior, public APIs, assertions, or approval policies were changed.",
+    "QUEUE_TIP was bf56724d47e0eba887e35da87bd242d2d201a047. Created prep/component-Avatar with git switch -c at the exact pinned base in this same assigned worktree; committed extraction and returned to detached QUEUE_TIP before writing this report. No additional worktree, queue integration merge, or cherry-pick was used.",
+    "Read Avatar's recorded assignments from .pi/agent-queues/agent-03.json using git show at the immutable source. All four closure assignments are saved applied; Avatar-parent-review remains held for coordinator review. No recorded failure or hold was reset.",
+    "Compared original baseline, pinned base, and saved tip: src/avatar, src/avatar_group, token-avatar.css, Avatar showcase, and offline portrait fixtures already exist unchanged on the pinned base. Existing exports, stylesheet order, showcase mount, Tooltip wrapper API, Toast/Stack dependencies, and card_metrics browser helper were inspected. New saved closure suites/evidence and Avatar test additions are absent from the base, so this is not no-change.",
+    "Excluded independent AvatarGroup Tooltip preview changes in examples/showcase/avatar_group.rs, tests/avatar_group.rs, docs/avatar-group-port.md, and the later preview section of tests/avatar_group.browser.mjs. Excluded AvatarGroupOverflow tests/notes and AvatarStatusDot raster suite/notes. Ledger overlap is not ownership. Historical Avatar evidence references the separately owned Tooltip wrapper test; that test is not introduced or claimed verified by this extraction.",
+    "Retained migration gates: full Unicode category/grapheme fidelity needs approved dependency/Cargo-file access or an approved complete dependency-free implementation. Automatic first-render/before-paint status naming without parent rerender still needs approved slot metadata/renderer adaptation or an explicit status_label contract decision. No implementation was attempted.",
+    "Pinned executed upstream recipe/size/shape reference captures with viewport, DPR, fonts, theme and state metadata and actual port/reference raster comparisons remain missing. Portrait fixtures and DOM/geometry assertions are not raster parity. Manual device, other-browser, screen-reader/spoken-output checks, full Tooltip parity, and coordinator parent closure remain open.",
+    "Generated assets/astryx.css, .pi plans, checklist, and integration ledger are excluded. Full CI, Rust/browser runtime checks, formatting, Clippy, WebAssembly, and CSS bundle checks were not run; coordinator must perform bounded verification before publication."
+  ],
+  "shared_changes": {
+    "docs/avatar-port.md": "Only the four Avatar closure assignment sections and their saved SSR quote-entity repair are added; preserves recorded Unicode, status-timing, and reference-capture gates. No other family notes are restored.",
+    "tests/avatar.rs": "Avatar-owned native target/rel/button href assertions, decorative initials coverage for the three Avatar roots, and isolated development-warning fixture from Avatar-closure-05; existing assertions remain intact.",
+    "tests/avatar.browser.mjs": "Avatar-closure-05 adds settled Fallback Chain row/source assertions and AX descendant checks for decorative initials. No unrelated family changes occur in this saved diff.",
+    "tests/avatar_group.browser.mjs": "Extracted exactly the seven-line Avatar-closure-05 addition: await document focus, verify Tab exits the interactive avatar group, Shift+Tab reenters, and check sole tab-stop focus. Left the separate AvatarGroup Tooltip-preview geometry/navigation diff out."
+  }
+}
