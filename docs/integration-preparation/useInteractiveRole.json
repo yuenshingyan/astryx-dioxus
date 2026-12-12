@@ -1,0 +1,61 @@
+{
+  "component": "useInteractiveRole",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useInteractiveRole",
+  "commit": "d0334bc04f470f945f30f1fee4b0dc5720338b03",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useInteractiveRole-closure-03.json",
+    "docs/use-interactive-role-port.md",
+    "tests/use_interactive_role.rs"
+  ],
+  "rust": ["use_interactive_role", "token"],
+  "browser": ["use_interactive_role"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Passed on the extracted component changes before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/use_interactive_role.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; no browser, service, or build started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; x=json.load(open('docs/closure-evidence/useInteractiveRole-closure-03.json')); assert x['assignment']=='useInteractiveRole-closure-03'; assert set(x['requirements'])=={'useInteractiveRole:03','useInteractiveRole:04'}"],
+      "status": "passed",
+      "detail": "Equivalent inline Python parsed the extracted saved evidence and asserted its assignment and requirement IDs."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_interactive_role", "--test", "token"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; Cargo and builds prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/use_interactive_role.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with CDP and SHOWCASE_URL; no Chrome or service started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useInteractiveRole.json"],
+      "status": "passed",
+      "detail": "Report validator passed after returning to detached QUEUE_TIP; checks preparation metadata, branch, files, suites, and whitespace only."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Historical passing claims in saved port notes are preserved source statements, not checks performed here; full CI and Rust/browser/example checks remain unrun by this worker.",
+    "QUEUE_TIP was recorded before switching as 879ccaf78a9806f5ac57a3337b3f40d83feec88c. Created the component branch exactly from the pinned base in this same assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Read the recorded source plan .pi/agent-queues/agent-02.json using git show at the immutable saved tip. closure-03 was applied as ecff6ec1262740a86b732a1c18de3f9aaf266940; applied does not imply completion. The parent-review assignment remains held for coordinator review of all requirements and manual/prose gates. No failed assignment is recorded for this component; no queue outcomes were changed.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved tip for all three candidate paths: both comparisons show the same 46 insertions and 3 deletions, so these saved changes are not already published on the pinned base. Extracted exactly those final saved file versions, not queue commits.",
+    "Reviewed imports/exports and existing dependencies: InteractiveRole, InteractiveRoleProvider, use_interactive_role, and Token exports, Token destination/handler resolution, showcase module and mount, automatic Popover fixture, browser helper, and relevant token suite assertions are already present on the pinned base. The unrelated saved Token remove-icon and token matrix changes are excluded and are not prerequisites for this test.",
+    "No CSS, generated stylesheet, fixture, showcase mount, shared-file hunk, checklist, plan, or integration ledger change belongs to this extraction. Existing native-control showcase and browser fixtures are unchanged between pinned base and saved tip.",
+    "useInteractiveRole:04 remains blocked for migration closure: coordinator must confirm that pinned DropdownMenu explicit renderTrigger/render_trigger bindings satisfy the context requirement, or approve a departure from the pin and expand scope to the DropdownMenu owner. No automatic context or missing behavior was implemented. This approval gate does not prevent extracting the existing verification-only patch.",
+    "Manual tile-layout/light-dark focus comparison against upstream, browser/platform coverage and screen-reader behavior beyond Chrome assertions remain open. DOM/keyboard checks do not establish raster parity; no manual, raster, spoken-output, or approval evidence was fabricated."
+  ],
+  "shared_changes": {}
+}

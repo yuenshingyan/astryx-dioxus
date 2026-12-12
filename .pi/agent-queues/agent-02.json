@@ -40,7 +40,11 @@
       "docs/closure-evidence/useInteractiveRole-closure-03.json",
       "docs/use-interactive-role-port.md",
       "tests/use_interactive_role.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f0cc9f8c26dd7b6221d99c4467598237f5456023"
+    }
   },
   {
     "id": "prepare-RichTextView",

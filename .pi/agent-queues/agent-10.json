@@ -52,7 +52,11 @@
       "docs/closure-evidence/VisuallyHidden-closure-06.json",
       "docs/visually-hidden-port.md",
       "tests/visually_hidden.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "950c46437c56c042e0b9328b3094da17c2fe0b08"
+    }
   },
   {
     "id": "prepare-CommandPaletteEmpty",
