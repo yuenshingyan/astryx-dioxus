@@ -686,7 +686,11 @@
       "examples/showcase/text_area.rs",
       "tests/text_area.browser.mjs",
       "tests/text_area.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "045e745278a35ac76c0c4ad701930a70d6d2a82c"
+    }
   },
   {
     "id": "prepare-ResizeHandle",
