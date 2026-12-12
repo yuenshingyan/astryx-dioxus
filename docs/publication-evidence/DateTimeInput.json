@@ -1,0 +1,30 @@
+{
+  "component": "DateTimeInput",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/307",
+  "merge_commit": "e49724b185b37b2111f809800a34aedb20457b25",
+  "publication_head": "79099eaf6faa3570934f938206241f676d968c09",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "384c2e9b369a1af1703a281224b20d5947903ad84e7d57a851265c6528bd500e",
+  "focused_checks": {
+    "rust": [
+      "date_time_input",
+      "date_time_input_closure"
+    ],
+    "browser": [
+      "date_time_input",
+      "date_time_input_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49040658444",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49040663365",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DateTimeInput.json. No migration closure is claimed."
+  ]
+}

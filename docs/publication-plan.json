@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "57063f185bd9c2da9338794022f2e1e3d033a6f0",
+  "publication_checkpoint": "e49724b185b37b2111f809800a34aedb20457b25",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -827,7 +827,7 @@
     {
       "component": "DateTimeInput",
       "agent": "agent-07",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DateTimeInput.json",
       "prepared_commit": "49da20452178997a98b9ed87b7985c5598fee144",
       "receipt_id": "384c2e9b369a1af1703a281224b20d5947903ad84e7d57a851265c6528bd500e",
@@ -841,7 +841,10 @@
       "browser": [
         "date_time_input",
         "date_time_input_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/307",
+      "merge_commit": "e49724b185b37b2111f809800a34aedb20457b25",
+      "publication_head": "79099eaf6faa3570934f938206241f676d968c09"
     },
     {
       "component": "Dialog",

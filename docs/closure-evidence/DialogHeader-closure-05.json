@@ -1,0 +1,17 @@
+{
+  "assignment": "DialogHeader-closure-05",
+  "requirements": {
+    "DialogHeader:05": "PARTIAL/BLOCKED (appearance): existing component retained; showcase adds exact Basic inline recipe. inline_basic_recipe_has_title_subtitle_and_no_close_control asserts Delete file?, supporting sentence, h2, no button and no autofocus. dialog_header_closure browser asserts mounted text, no callback-generated button and inline focus suppression. Coordinator checkpoint 3dce93d55cdd45f4eb403ce79e6e3201cee01b66 passed both four-test Rust suites and dialog_header browser. The closure browser passed these Basic assertions before failing at the later close Enter activation. Repaired browser runtime execution deferred to coordinator. Pinned appearance requires reproducible upstream React raster captures with viewport/device scale/theme/font/renderer metadata, an approved reference-asset location, and an executed output-image comparison; no such comparison is claimed.",
+    "DialogHeader:06": "PARTIAL/BLOCKED (appearance): showcase adds Settings with observable caller-owned close request count/value. inline_close_recipe_keeps_settings_and_a_named_non_submit_button asserts one named type=button close control and no inline autofocus. dialog_header_closure browser asserts exactly one false callback per real pointer, Enter and Space activation and that the header remains mounted. Coordinator checkpoint passed this Rust test and browser pointer/count=1/false assertions, then timed out at Enter/count=2. Repair adds Page.bringToFront, activeElement assertions and character text on keyDown (Enter carriage return, Space space), retaining exact count=2/3 and false checks. Repaired runtime execution deferred; no keyboard pass claimed. Same missing pinned raster references and actual output-image comparison as requirement 05.",
+    "DialogHeader:07": "PARTIAL/BLOCKED (appearance): showcase adds Share conversation with the full original sentence and sharing policy link. inline_link_recipe_preserves_policy_fragment_and_surrounding_sentence asserts href=#sharing-policy and surrounding copy; dialog_header_closure browser asserts exact mounted sentence/link text/destination and Enter activation changing location.hash to #sharing-policy. Coordinator checkpoint passed this Rust test and browser sentence/link checks but stopped before link activation. Repair asserts activeElement and supplies carriage-return text to Enter keyDown. Repaired runtime execution deferred. Same missing pinned raster references and actual output-image comparison as requirement 05.",
+    "DialogHeader:08": "PARTIAL/BLOCKED (appearance): showcase adds Notifications with small chevronLeft and neutral Badge 3. inline_slots_recipe_orders_small_chevron_title_and_badge_without_close asserts slot/title/badge order, sm size, decorative aria-hidden, exact chevron path, badge title 3, no close and no compensation. dialog_header_closure browser asserts actual slot order, exact SVG path, small decorative icon, Badge text 3 and no compensation. Coordinator checkpoint passed this Rust test and browser slot/icon/Badge assertions before the later keyboard timeout. Repaired full browser execution deferred. Same missing pinned raster references and actual output-image comparison as requirement 05. No manual device or spoken-output evidence is claimed."
+  },
+  "rust": [
+    "dialog_header",
+    "dialog_header_closure"
+  ],
+  "browser": [
+    "dialog_header",
+    "dialog_header_closure"
+  ]
+}
