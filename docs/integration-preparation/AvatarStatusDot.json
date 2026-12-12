@@ -1,0 +1,72 @@
+{
+  "component": "AvatarStatusDot",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-AvatarStatusDot",
+  "commit": "3ae473b970a3f8ee28e49e1fe8088c8cccf06181",
+  "worktree": null,
+  "files": [
+    "docs/avatar-status-dot-port.md",
+    "docs/closure-evidence/AvatarStatusDot-closure-01.json",
+    "tests/avatar_status_dot_closure.browser.mjs"
+  ],
+  "rust": ["avatar_status_dot"],
+  "browser": ["avatar_status_dot", "avatar_status_dot_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Component extraction passed whitespace validation before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/avatar_status_dot_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved raster suite parsed; browser assertions were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/AvatarStatusDot-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence JSON parsed on the component branch."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b", "ec5ee244", "--", "src/avatar", "assets/styles/components/indicators.css", "assets/styles/components/token-avatar.css", "examples/showcase/avatar_status_dot.rs", "tests/avatar_status_dot.rs", "tests/avatar_status_dot.browser.mjs", "tests/card_metrics.mjs"],
+      "status": "passed",
+      "detail": "Production implementation, CSS, showcase fixture/mount content, SSR suite, existing browser suite and imported CDP helper are identical on pinned main and saved source; no missing extraction prerequisite found. Public exports and showcase entry-point mount were also inspected on the base."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "c5711fba", "ec5ee244", "--", "docs/avatar-status-dot-port.md", "docs/closure-evidence/AvatarStatusDot-closure-01.json", "tests/avatar_status_dot_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Final saved files match the recorded applied assignment; its patch is not already on pinned main. Other Avatar-family candidate hunks belong to separate assignments and were excluded."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "avatar_status_dot"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime check deferred to coordinator; no Cargo or builds run during preparation."
+    },
+    {
+      "command": ["node", "tests/avatar_status_dot.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing DOM/AX/forced-colors suite requires coordinator-owned showcase and Chrome."
+    },
+    {
+      "command": ["node", "tests/avatar_status_dot_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Normal-theme raster comparison and forced-color legibility assertions require coordinator-owned showcase and Chrome; no captures or runtime evidence generated here."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: be034264ee43f32e50ec8e7c2ed1db023a699508. Created the component branch exactly at the pinned main base in the assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI before publication; generated assets/astryx.css and all publication metadata remain excluded.",
+    "Read recorded source assignments using git show at the immutable saved-wave tip (.pi/agent-queues/agent-01.json). AvatarStatusDot-closure-01 is saved applied, not completed; AvatarStatusDot-closure-03 remains held for actual manual accessibility output, and parent review remains coordinator-held. No failed AvatarStatusDot assignment is recorded in that plan.",
+    "Preserved open gates: automatic first-render and wrapped before-paint Avatar status naming need an approved slot-contract or renderer adaptation; manual screen-reader checks including revisiting after label changes remain open. Existing explicit status_label and mounted naming are not proof of that timing contract.",
+    "Raster suite uses an isolated source-derived HTML/CSS/SVG reference for Neutral light/dark variant paint, not a full upstream application capture or Avatar placement comparison. Raster execution remains unrun; full composition parity, live onmounted forwarding and the unmatched custom-variant theming decision remain open as documented. No missing manual/raster/approval gate was closed.",
+    "No production APIs, behavior, CSS, fixtures or showcase mounts were changed. Overlapping Avatar/AvatarGroup/AvatarGroupOverflow notes, tests and Tooltip preview changes were reviewed and excluded as unrelated ownership."
+  ],
+  "shared_changes": {
+    "docs/avatar-status-dot-port.md": "Extracted only the saved AvatarStatusDot:01 hunk: replaces the obsolete no-normal-theme-comparison note and adds the raster methodology, pinned token blobs, comparison limits and deferred execution command. All other existing port-note content is unchanged; no Avatar-family assignment notes were imported.",
+    "tests/avatar_status_dot_closure.browser.mjs": "New file is entirely owned by saved AvatarStatusDot-closure-01 despite shared-candidate classification. Preserved all 171 saved lines, including independent reference declarations, exact RGBA comparisons, forced-color assertions and existing card_metrics.mjs import; no unrelated component logic or assertion changes."
+  }
+}
