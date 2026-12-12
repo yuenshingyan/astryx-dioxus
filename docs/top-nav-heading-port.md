@@ -10,6 +10,77 @@ At the earlier checkpoint, all five standard Rust checks and the SideNavHeading,
 
 The focused SSR suite now also checks the native link boundaries, non-heading identity inside TopNav, label markup, renderer precedence, and rejected destinations. The updated Chrome suite checks the named examples inside the heading slot, DOM and AX semantics, and Tab and Enter on the product link and trailing button. It was syntax-checked only. Both templates still need a live comparison for paint, geometry and focus behavior before checking them off; no screen-reader speech check was run. The new constrained Workspace navigation example gives the integrator a real TopNav slot with all three linked lines and a trailing Badge to check FR1: fixed logo width, independently wrapping links that keep their longest word, and region wrapping before link clipping. Also check that plain text truncates first in a crowded bar.
 
+## Closure assignment TopNavHeading-closure-01 (:01, :04)
+
+Reviewed saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before adding tests. The saved heading implementation,
+SSR suite and browser suite are unchanged in the starting tree; the saved tip's
+own diff concerns Stack Toast verification, not TopNavHeading. Re-downloaded the
+pinned component and spec; their Git blob hashes match the source hashes above.
+No production changes were needed for the assigned content and click/keyboard
+activation contracts. There is no finite style-variant prop in the pinned API.
+
+Extended `top_nav_heading` SSR coverage with
+`logo_slot_accepts_image_nav_icon_and_arbitrary_node_with_ordered_identity`
+(image/NavIcon/arbitrary artwork, ordered suite/product/account/status, no menu)
+and
+`both_menu_modes_add_one_named_chevron_and_only_supplied_inline_destinations`
+(no-href and three-href menu configurations, exactly one named SVG button and
+only the supplied inline links). Existing assertions retain logo links, separate
+line destinations and trailing Badge coverage.
+
+Extended `top_nav_heading` browser coverage with physical pointer hits on the
+no-href logo, both supporting lines and chevron, each followed by an open-state
+assertion and Escape/focus restoration. A physical hit on the mixed row's end
+padding verifies the non-link remainder opens the menu. Existing assertions check
+title and badge hits, all four independent link destinations without opening,
+28px automatic chevrons and keyboard menu opening.
+
+Local checks: direct rustfmt (edition 2024), `node --check` and `git diff --check`.
+Cargo and Chrome were not run, per assignment; executable suites are declared in
+`docs/closure-evidence/TopNavHeading-closure-01.json` for the coordinator. No raster
+comparison, manual device check or spoken-output verification is claimed. These
+contract assertions do not establish pinned visual parity; earlier visual and
+broader menu lifecycle boundaries below remain open for the parent closure.
+
+## Closure assignment TopNavHeading-closure-05 (:05, :06)
+
+Agent-08 reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and the recovery
+notes before repeating work. That commit changes Stack Toast verification, not
+these recipes. Re-read the pinned component, spec, both `.doc.mjs` files and both
+`.tsx` templates from GitHub at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The current showcase already matches their composition; production code is
+unchanged.
+
+`tests/top_nav_heading_closure.rs` imports the actual showcase module and renders
+it with a VirtualDom (needed for its signal). The Basic assertion checks one `/`
+link enclosing the Columns artwork, NavIcon and product name inside the real
+TopNav heading slot. The Showcase assertion checks plain-before-linked order,
+no plain anchors/buttons, one linked home anchor, NavIcon only on the plain row,
+and AppIcon SVG attributes/path plus text inside the link. These are content and
+structure assertions, **not visual comparisons**.
+
+The existing `top_nav_heading` browser suite now checks the three catalog roots,
+link destinations, text, artwork and lack of nested focus targets; real Tab skips
+the plain recipe, Enter activates the linked recipe, and pointer hits on Basic's
+artwork and title activate its home anchor. A test-only click listener records
+the destination and uncancelled default before cancelling navigation to keep the
+showcase mounted. This verifies activation, not a destination page load.
+
+Local verification: direct rustfmt (edition 2024), `node --check`, JSON parsing
+and `git diff --check` only. Cargo and Chrome were not run, as instructed.
+Coordinator suites: Rust `top_nav_heading_closure`, existing Rust
+`top_nav_heading`, existing browser `top_nav_heading`.
+
+**BLOCKED for pinned appearance (:05 and :06):** no reproducible upstream raster
+captures for these two recipes are present in the worktree. Required prerequisite:
+reference captures of both pinned templates with recorded viewport, DPR, browser,
+Neutral theme, font readiness and default/hover/keyboard-focus states, plus a
+coordinator-run browser capture/comparison of the corresponding Rust examples.
+No raster comparison test or visual-parity claim is supplied without those
+references. No manual device or spoken-output checks are claimed. Parent closure
+remains with the coordinator.
+
 ## Queue agent-08 handoff
 
 **Implemented (:04).** `menu` accepts renderable rows (normally `NavHeadingMenuItem` without a wrapper). Both modes add a 28px native chevron button. Its hit area covers passive row content, including a trailing badge; independent links and controls stay above that hit area. A lone product href stays inline when a menu is present, rather than enclosing the row. The shared `Popover` anchors to the row; it is nonmodal and delegates semantics and keyboard movement to `NavHeadingMenu`. Both menu modes have showcase examples. The trigger has a caller-overridable accessible name; the default includes the visible heading when present.
