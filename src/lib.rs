@@ -512,8 +512,9 @@ pub use text_area::{TextArea, TextAreaProps};
 pub use text_input::{TextInput, TextInputChangeAction, TextInputProps, TextInputType};
 pub use theme::{
     InvalidSyntaxColor, InvalidThemeName, MediaTheme, MediaThemeFallback, MediaThemeMode,
-    MediaThemeProps, SyntaxColor, SyntaxTheme, SyntaxThemeDefinition, SyntaxThemePreset,
-    SyntaxThemeProps, SyntaxTokenValue, Theme, ThemeMode, ThemeName, ThemeProps,
+    MediaThemeProps, ResolvedTheme, ResolvedThemeMode, SyntaxColor, SyntaxTheme,
+    SyntaxThemeDefinition, SyntaxThemePreset, SyntaxThemeProps, SyntaxTokenValue, Theme, ThemeMode,
+    ThemeName, ThemeProps, resolve_theme_tokens,
 };
 pub use theme::{
     InvalidTextName, TextColor, TextDisplay, TextJustify, TextSize, TextType, TextWeight, TextWrap,
