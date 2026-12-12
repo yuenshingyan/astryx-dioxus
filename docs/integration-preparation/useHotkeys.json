@@ -1,0 +1,72 @@
+{
+  "component": "useHotkeys",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useHotkeys",
+  "commit": "0def126e7434c0d1e8440c88392b2e2304883d60",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useHotkeys-closure-01.json",
+    "docs/closure-evidence/useHotkeys-closure-05.json",
+    "docs/use-hotkeys-port.md",
+    "examples/showcase.rs",
+    "examples/showcase/use_hotkeys.rs",
+    "src/hooks/mod.rs",
+    "src/hooks/use_hotkeys/browser.rs",
+    "src/hooks/use_hotkeys/mod.rs",
+    "src/lib.rs",
+    "tests/use_hotkeys.browser.mjs",
+    "tests/use_hotkeys.rs"
+  ],
+  "rust": ["use_hotkeys"],
+  "browser": ["use_hotkeys"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/use_hotkeys.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useHotkeys-closure-01.json', 'docs/closure-evidence/useHotkeys-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence files parsed with json.load during extraction. Evidence text was preserved, not reverified."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "All eleven staged extraction paths passed whitespace validation before the component commit."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_hotkeys"],
+      "status": "not-run",
+      "detail": "Focused Rust suite declared for coordinator execution; Cargo/builds prohibited in this preparation."
+    },
+    {
+      "command": ["node", "tests/use_hotkeys.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must supply SHOWCASE_URL and CDP_URL and run against the mounted showcase. No Chrome, dx, service, or browser runtime started."
+    },
+    {
+      "command": ["cargo", "check", "--locked", "--example", "showcase", "--target", "wasm32-unknown-unknown"],
+      "status": "not-run",
+      "detail": "WebAssembly/example and full shared checks remain coordinator-owned; no build or runtime verification claimed."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 29098df336f633f249d3247b0380fdc80ea496a3. Created prep/component-useHotkeys in this same assigned worktree with git switch -c at the exact pinned preparation base; returned to detached QUEUE_TIP after committing extraction. No other worktree or queue integration history was used as the component base.",
+    "Read the recorded useHotkeys assignments via git show ec5ee244:.pi/agent-queues/agent-09.json. Closure-01 and closure-05 were saved applied, each retaining recovery.previous_result failed (worker exit 143); these are not completion or passing runtime evidence. Parent review remains held for coordinator review and all requirement/manual gates.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base to the saved tip. The eight component-owned paths are additions absent from the pinned base, so this is not no-change. Extracted their final saved contents unchanged, not queue merge commits.",
+    "Reviewed imports, exports, browser fixture setup, showcase mount and port notes. NativeListener is an inline native module in src/hooks/use_clickable_container.rs, not a standalone native.rs file. Its struct/implementation/Drop are identical in the pinned base and saved wave. IS_APPLE_PLATFORM and the showcase component APIs already exist on the pinned base; no prerequisite port or API change was needed.",
+    "The hook has no CSS, rendered output, or visual variants. No useHotkeys fixture directory exists in the final saved diff. No stylesheet, generated assets/astryx.css, plans, checklist or ledger changes were extracted.",
+    "Preparation is NOT runtime verification or migration completion. Saved notes retain historical browser focus-order failures and pending repaired assertions. No assertions were weakened or behavior implemented. Full CI and focused Rust/browser checks remain unrun here.",
+    "No raster/visual parity, physical keyboard/device checks, focus-restoration audit or spoken-output evidence is claimed. Manual/accessibility and applicable approval gates remain with coordinator parent review; saved DOM/behavior assertions are not screenshot evidence."
+  ],
+  "shared_changes": {
+    "examples/showcase.rs": "Extracted only the use_hotkeys module declaration, UseHotkeysExamples import and its mount following TextInputExamples. Omitted every neighboring component declaration/import/mount, navigation link and useCollator routing change.",
+    "src/hooks/mod.rs": "Added only pub(crate) mod use_hotkeys in the saved hook ordering; omitted useDevWarning/useMergedRefs and all unrelated modules.",
+    "src/lib.rs": "Added only the saved public re-export of Hotkey, HotkeyEvent and use_hotkeys. Omitted all neighboring hook exports and unrelated API changes."
+  }
+}
