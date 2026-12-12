@@ -603,7 +603,11 @@
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs",
       "tests/typeahead_item_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f5b5b35e04d9216c4868792215f46f1845dda1ef"
+    }
   },
   {
     "id": "prepare-RadioList",
