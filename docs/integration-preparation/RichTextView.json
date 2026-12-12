@@ -1,0 +1,50 @@
+{
+  "component": "RichTextView",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-RichTextView",
+  "commit": "aab2a741d1a8c7ac4bd53557b5517da3d261a606",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/RichTextView-closure-02.json",
+    "docs/rich-text-view-port.md",
+    "tests/rich_text_view.rs"
+  ],
+  "rust": ["rich_text_view"],
+  "browser": [],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the extracted component changes before committing; no whitespace errors."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/RichTextView-closure-02.json'))"],
+      "status": "passed",
+      "detail": "Parsed the saved closure evidence JSON on the component branch using the equivalent inline Python check."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/rich_text", "assets/styles/components/rich-text.css", "examples/rich_text_view.rs", "examples/showcase/rich_text_view.rs", "tests/rich_text_view.browser.mjs"],
+      "status": "passed",
+      "detail": "These prerequisite and fixture paths have no saved-tip versus pinned-base difference. Reviewed existing exports and HoverCard props; the test's APIs are present."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "rich_text_view"],
+      "status": "not-run",
+      "detail": "Focused SSR suite deferred to the coordinator; no Cargo, dx, Chrome, services, or builds run. No saved RichTextView browser suite exists to declare. Browser hover/keyboard, copy geometry, and accessibility runtime verification remain unrun."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust checks, example checks, and browser verification remain coordinator-owned and not-run here.",
+    "QUEUE_TIP was b11270a4415e5fc502a39765bdb5b377eea419b7. Created the component branch exactly at the pinned preparation base in the assigned worktree, committed the extraction, and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read RichTextView assignments from .pi/agent-queues/agent-02.json at the immutable source. RichTextView-closure-02 was saved applied at 964f93d5084efc61a45a0e7f6be25452d2021556; RichTextView-parent-review remains held for coordinator review. Applied is not completion; no failed assignment or hold was reset.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 to the saved tip and reviewed the final pinned-base diff. Only the three dedicated files were extracted unchanged from the saved tip. Existing RichTextView code, CSS, examples, and fixture paths have no saved changes to extract. Shared src/lib.rs and examples/showcase.rs diff hunks belong to other APIs/components and were excluded; no RichTextView export or showcase mount change was required.",
+    "Existing migration gates remain open, not extraction prerequisites: reusable CodeBlock tokenizer entry point in src/code_block/mod.rs backed by tokenizer.rs and grammar.rs needs coordinator approval; Markdown shared language-list support and public extension registry/parser APIs remain absent; no Dioxus RichTextEditor exists for read/edit round-trip comparison. No missing behavior was implemented.",
+    "Pinned React editor/view reference captures and a real raster comparison are missing. Native-versus-Lexical table measurement/task overlay parity, hover/keyboard interaction, assistive-technology/manual checks, and applicable approval gates remain open as recorded in the port notes. The extracted evidence explicitly describes partial coverage.",
+    "No generated stylesheet, plans, checklist, integration ledger, shared-file changes, queue integration commits, or publication metadata were included in the component commit."
+  ],
+  "shared_changes": {}
+}
