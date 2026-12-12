@@ -12,8 +12,14 @@ Against the pinned spec's default-variant wrapping requirement, the Rust port gr
 
 ## Verification-only
 
-- **ChatSystemMessage:01:** Both variants and all four named examples already match the pinned contract in source; no rendering changes were needed. The expanded SSR checks cover variant reflection and the divider's horizontal role and two rule segments. `tests/chat_system_message.browser.mjs` checks centering, narrow LTR/RTL reflow with prose and an unbroken token in rich inline content, icon size, and visible separator rule geometry and naming. Run it against the current showcase to confirm browser behavior; it was not run in this assignment.
+- **ChatSystemMessage:01:** No production changes were needed. The existing SSR checks cover the omitted variant selecting `default` and the explicit `divider` reflecting its variant and exposing a horizontal separator with two rule segments. `tests/chat_system_message.browser.mjs` checks centering, narrow LTR/RTL reflow, visible side rules and the separator's accessible name. `tests/chat_system_message_closure.browser.mjs` adds an offline raster comparison for the plain-text notice and labelled divider. Cargo and browser suites were left for the coordinator.
 - **ChatSystemMessage:03 (DOM):** The existing SSR coverage verifies that the enclosing ChatMessageList owns the polite log and neither notice variant adds a live region. The browser check also asserts that each notice in the showcase inherits its live region from an ancestor log.
+
+### Reproduce the variant raster comparison
+
+Serve the `showcase` example and run `SHOWCASE_URL=<preview-url> node tests/chat_system_message_closure.browser.mjs` with the coordinator's Chromium CDP endpoint (`CDP_URL`). The test captures both the reference replay and the mounted showcase rows at the same page origin, at 1×, in light and dark, with 320px and 128px row widths. It rejects a blank reference and compares decoded RGBA pixels with zero differing pixels. The narrow default sample is ordinary wrapping prose; the separate behavior suite checks rich and RTL reflow.
+
+The offline reference replays the plain-text branches of upstream `Chat/ChatSystemMessage.tsx` and `Divider/Divider.tsx` (blob `0a16240711df301852d2085e21e3a6fd924826b5`) with core values from `theme/tokens.stylex.ts` (blob `ec6ecd40da08501602ad730274d028d79640a1c9`) and text from the `ChatSystemMessageVariants.tsx` template (blob `7647b60a2fc62699d20fb1c74cb7e4799cc67f6a`). Both renders use the fixture's common backdrop and inherited font context. This is an isolated source-derived pixel comparison, not a capture of the full published catalog.
 
 ## Blocked verification
 
