@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "8d3b4ec62b14a20974858cc942cec4b4d2a38af7",
+  "publication_checkpoint": "8d2f578a6f77dc5816809452cf08415786d24402",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -3144,7 +3144,7 @@
     {
       "component": "useOutlineFromDOM",
       "agent": "agent-04",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useOutlineFromDOM.json",
       "prepared_commit": "3d96a266c66b1bb271a8c9ff0b0a36ff830d2cb0",
       "receipt_id": "30dc88cfc412a114809fa5da230f3657997dd7428431cf6c3621c7782717a303",
@@ -3156,7 +3156,10 @@
       ],
       "browser": [
         "use_outline_from_dom"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/402",
+      "merge_commit": "8d2f578a6f77dc5816809452cf08415786d24402",
+      "publication_head": "9c3b88a4b02f7d63bdd5c441efb7b8d2b75b2a7f"
     },
     {
       "component": "useOverlay",

@@ -1,0 +1,33 @@
+{
+  "component": "useOutlineFromDOM",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/402",
+  "merge_commit": "8d2f578a6f77dc5816809452cf08415786d24402",
+  "publication_head": "9c3b88a4b02f7d63bdd5c441efb7b8d2b75b2a7f",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "30dc88cfc412a114809fa5da230f3657997dd7428431cf6c3621c7782717a303",
+  "focused_checks": {
+    "rust": [
+      "use_outline_from_dom"
+    ],
+    "browser": [
+      "use_outline_from_dom"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49070783836",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49070788526",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useOutlineFromDOM.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "b206d631448065e0edb167db01843790db05b4aa"
+  }
+}
