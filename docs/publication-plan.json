@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "7dc6ee6bf42ba9b4226bcaf129dd3c93ee64c95d",
+  "publication_checkpoint": "be41237df00f3828e05546b7ba71766d6fc49bf5",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1878,7 +1878,7 @@
     {
       "component": "SideNavCollapseButton",
       "agent": "agent-08",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SideNavCollapseButton.json",
       "prepared_commit": "d5359b9cd30441a4a49cbb5b007deaadd103f415",
       "receipt_id": "4602cc8152288a2d84681e57ac7f710204e70ee1bb8e85abbf0e5c1ffdc24109",
@@ -1890,7 +1890,10 @@
       ],
       "browser": [
         "side_nav_collapse_button"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/353",
+      "merge_commit": "be41237df00f3828e05546b7ba71766d6fc49bf5",
+      "publication_head": "41b5e4e3be117fe4ce6d233d04eb742a5f36eda1"
     },
     {
       "component": "SideNavSection",
