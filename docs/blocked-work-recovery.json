@@ -138,7 +138,7 @@
     },
     {
       "component": "SegmentedControlItem",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "85d76a5137d2dffecba404e9afecd5a30ed285d1",
       "rust": [
         "segmented_control_item",
@@ -152,7 +152,20 @@
       "historical_blockers": [
         "Runtime verification blocked for SegmentedControlItem: CalledProcessError: Command '['node', 'tests/segmented_control.browser.mjs']' returned non-zero exit status 1."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControlItem.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControlItem.json",
+      "diagnosis": "Preserve the saved native-pointer diagnostics, fresh focus/geometry, all strong assertions and held-button correction. Its historical shared segmented_control failure is resolved by the preceding native CDP fix. Only the overlapping explanatory comment required cherry-pick conflict resolution; all saved assertions remain. No production change.",
+      "focused_checks": {
+        "rust": [
+          "segmented_control_item",
+          "segmented_control"
+        ],
+        "browser": [
+          "segmented_control_item",
+          "segmented_control",
+          "segmented_control_closure"
+        ],
+        "status": "passed"
+      }
     },
     {
       "component": "TableHeaderCell",
