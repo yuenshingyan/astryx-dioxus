@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    RichTextMarkdownExtension, RichTextMarkdownSource, RichTextNode, RichTextNodeValue,
+    HoverCard, RichTextMarkdownExtension, RichTextMarkdownSource, RichTextNode, RichTextNodeValue,
     RichTextView, RichTextViewError, TextDisplay, create_code_language,
     use_rich_text_view_namespace,
 };
@@ -166,40 +166,53 @@ fn ViewPlugin() -> Element {
 fn extensions_render_matching_schema_and_preserve_unclaimed_source() {
     let value = document(
         r#"{"type":"paragraph","children":[
-            {"type":"badge","version":2,"label":"Approved"},
-            {"type":"astryx-markdown-extension","plugin":"mentions","name":"mention","apiVersion":1,"source":"@Ada","format":5},
-            {"type":"astryx-markdown-extension","plugin":"other","name":"mention","apiVersion":1,"source":"@Lin"}
+            {"type":"badge","version":2,"label":"Approved","children":[{"type":"text","text":" draft","format":1}]},
+            {"type":"astryx-markdown-extension","plugin":"mentions","name":"mention","apiVersion":1,"source":"@Ada","data":{"label":"Stale payload"},"format":5},
+            {"type":"astryx-markdown-extension","plugin":"mentions","name":"mention","apiVersion":2,"source":"@Lin"},
+            {"type":"astryx-markdown-extension","plugin":"mentions","name":"different-node","apiVersion":1,"source":"@Sam"},
+            {"type":"astryx-markdown-extension","plugin":"other","name":"mention","apiVersion":1,"source":"@Lee"}
         ]}"#,
     );
-    let mut dom = VirtualDom::new_with_props(
-        |value: String| {
-            rsx! {
-                RichTextView {
-                    value,
-                    nodes: vec![RichTextNode {
-                        kind: "badge".to_owned(), version: 2, children_display: TextDisplay::Inline, render: render_badge,
-                    }],
-                    markdown_extensions: vec![RichTextMarkdownExtension {
-                        plugin: "mentions".to_owned(), api_version: 1, render: render_mention,
-                    }],
-                    plugins: rsx! { ViewPlugin {} },
-                }
+    let app = |(value, has_extensions): (String, bool)| {
+        let markdown_extensions = if has_extensions {
+            vec![RichTextMarkdownExtension {
+                plugin: "mentions".to_owned(),
+                api_version: 1,
+                render: render_mention,
+            }]
+        } else {
+            Vec::new()
+        };
+        rsx! {
+            RichTextView {
+                value, markdown_extensions,
+                nodes: vec![RichTextNode {
+                    kind: "badge".to_owned(), version: 2, children_display: TextDisplay::Inline, render: render_badge,
+                }],
+                plugins: rsx! { ViewPlugin {} },
             }
-        },
-        value,
-    );
+        }
+    };
+    let mut dom = VirtualDom::new_with_props(app, (value.clone(), true));
     dom.rebuild_in_place();
     let html = render(&dom);
-    assert!(html.contains("<mark>Approved</mark>"), "{html}");
+    assert!(
+        html.contains("<mark>Approved<strong> draft</strong></mark>"),
+        "{html}"
+    );
     assert!(
         html.contains("<del><strong><mark>Ada</mark></strong></del>"),
         "{html}"
     );
     assert!(html.contains("<span>@Lin</span>"), "{html}");
-    let without_extensions = view(document(
-        r#"{"type":"paragraph","children":[{"type":"astryx-markdown-extension","plugin":"mentions","name":"mention","apiVersion":1,"source":"@Ada","format":5}]}"#,
-    ));
+    assert!(html.contains("<span>@Sam</span>"), "{html}");
+    assert!(html.contains("<span>@Lee</span>"), "{html}");
+    assert!(!html.contains("Stale payload"), "{html}");
+    let mut without_extensions_dom = VirtualDom::new_with_props(app, (value, false));
+    without_extensions_dom.rebuild_in_place();
+    let without_extensions = render(&without_extensions_dom);
     assert!(without_extensions.contains("<span><del><strong>@Ada</strong></del></span>"));
+    assert!(!without_extensions.contains("<mark>Ada</mark>"));
     assert!(
         html.contains("</p></div><aside>Namespace: astryx-view</aside>"),
         "{html}"
@@ -212,8 +225,9 @@ fn mismatched_custom_schema_selects_fallback() {
         r#"{"type":"badge","version":1,"label":"Should not render"}"#,
         r#"{"type":"badge","version":2,"label":false}"#,
     ] {
+        let errors = Rc::new(RefCell::new(Vec::new()));
         let mut dom = VirtualDom::new_with_props(
-            |value: String| {
+            |(value, reported): (String, Rc<RefCell<Vec<RichTextViewError>>>)| {
                 rsx! {
                     RichTextView {
                         value,
@@ -221,29 +235,64 @@ fn mismatched_custom_schema_selects_fallback() {
                             kind: "badge".to_owned(), version: 2, children_display: TextDisplay::Inline, render: render_badge,
                         }],
                         error_fallback: rsx! { "Unsupported schema" },
+                        on_parse_error: move |error| reported.borrow_mut().push(error),
                     }
                 }
             },
-            document(node),
+            (document(node), Rc::clone(&errors)),
         );
         dom.rebuild_in_place();
+        assert!(errors.borrow().is_empty());
+        dom.render_immediate_to_vec();
         let html = render(&dom);
         assert!(html.contains("Unsupported schema"), "{html}");
         assert!(!html.contains("contenteditable"), "{html}");
+        assert_eq!(&*errors.borrow(), &[RichTextViewError::InvalidDocument]);
+    }
+}
+
+#[component]
+fn PreviewPlugin() -> Element {
+    let namespace = use_rich_text_view_namespace().unwrap_or_default();
+    rsx! {
+        HoverCard { content: rsx! { strong { "Preview for {namespace}" } },
+            button { "Preview saved code" }
+        }
     }
 }
 
 #[test]
-fn plugin_uses_the_supplied_namespace() {
+fn plugins_mount_after_copy_controls_with_the_supplied_namespace() {
     let mut dom = VirtualDom::new(|| {
+        let value = document(
+            r#"{"type":"code","language":"plaintext","children":[{"type":"text","text":"Saved code"}]}"#,
+        );
         rsx! {
             RichTextView {
-                value: document(""), namespace: "reference".to_owned(), plugins: rsx! { ViewPlugin {} },
+                value, namespace: "reference".to_owned(),
+                plugins: rsx! { ViewPlugin {} PreviewPlugin {} },
             }
         }
     });
     dom.rebuild_in_place();
-    assert!(render(&dom).contains("<aside>Namespace: reference</aside>"));
+    let html = render(&dom);
+    let (content, plugins) = html
+        .split_once("<aside>Namespace: reference</aside>")
+        .expect("decorator mounted in the supplied namespace");
+    assert!(
+        content.contains("<pre><code>Saved code</code></pre>"),
+        "{html}"
+    );
+    assert!(content.contains("aria-label=\"Copy code\""), "{html}");
+    assert!(plugins.contains("astryx-hover-card"), "{html}");
+    assert!(
+        plugins.contains("<button>Preview saved code</button>"),
+        "{html}"
+    );
+    assert!(
+        plugins.contains("<strong>Preview for reference</strong>"),
+        "{html}"
+    );
 }
 
 #[component]
@@ -357,14 +406,53 @@ fn fallback_is_atomic_reports_once_after_commit_and_recovers() {
 }
 
 #[test]
-fn invalid_input_without_fallback_shows_no_document() {
-    for value in [
-        "# Markdown",
-        "null",
-        "{}",
-        r#"{"root":{"type":"root","children":null}}"#,
+fn failures_without_fallback_leave_an_empty_view_and_keep_the_host() {
+    for (value, plugins_fail) in [
+        ("# Markdown".to_owned(), false),
+        ("null".to_owned(), false),
+        ("{}".to_owned(), false),
+        (
+            r#"{"root":{"type":"root","children":null}}"#.to_owned(),
+            false,
+        ),
+        (document(r#"{"type":"foreign","version":1}"#), false),
+        (
+            document(
+                r#"{"type":"paragraph","children":[{"type":"text","text":"Hidden by render failure"}]}"#,
+            ),
+            true,
+        ),
     ] {
-        let html = view(value.to_owned());
-        assert!(!html.contains("contenteditable"), "{html}");
+        let mut dom = VirtualDom::new_with_props(
+            |(value, plugins_fail): (String, bool)| {
+                let plugins = if plugins_fail {
+                    rsx! { BrokenPlugin {} }
+                } else {
+                    rsx! {}
+                };
+                rsx! {
+                    RichTextView { id: "default-fallback", value, plugins }
+                    p { "Host still mounted" }
+                }
+            },
+            (value, plugins_fail),
+        );
+        dom.rebuild_in_place();
+        dom.render_immediate_to_vec();
+        let html = render(&dom);
+        let (view, host) = html
+            .split_once("</div>")
+            .expect("view root remains mounted");
+        assert!(view.contains("id=\"default-fallback\""), "{html}");
+        assert_eq!(
+            view.strip_prefix("<div ")
+                .unwrap()
+                .split_once('>')
+                .unwrap()
+                .1,
+            "",
+            "{html}"
+        );
+        assert_eq!(host, "<p>Host still mounted</p>");
     }
 }
