@@ -42,7 +42,13 @@
           "Native activation repair still required coordinator browser confirmation.",
           "Actual AT/device input, rapid reopen, fallback backdrop behavior across engines, published-example visual comparison and parent review remain open."
         ],
-        "approval_question": null
+        "approval_question": null,
+        "subsequent_recovery": {
+          "status": "merged",
+          "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/479",
+          "evidence": "docs/saved-contribution-evidence/AlertDialog.json",
+          "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+        }
       },
       {
         "component": "Popover",
@@ -117,7 +123,13 @@
           "Seven historical exit-143 worker terminations remain recorded.",
           "Theme breakpoint adaptation, differing demo data/sizing, reproducible upstream captures, actual raster comparison, manual and parent review remain unresolved."
         ],
-        "approval_question": null
+        "approval_question": null,
+        "subsequent_recovery": {
+          "status": "merged",
+          "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/481",
+          "evidence": "docs/saved-contribution-evidence/PowerSearch.json",
+          "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+        }
       },
       {
         "component": "Switch",
@@ -155,7 +167,13 @@
           "Historical Spinner style-recalculation failure was also reported on the unchanged baseline; preserve that separate historical result.",
           "Four exit-143 terminations, pinned raster/reference blocker, physical-device/spoken-output and parent gates remain."
         ],
-        "approval_question": null
+        "approval_question": null,
+        "subsequent_recovery": {
+          "status": "merged",
+          "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/480",
+          "evidence": "docs/saved-contribution-evidence/Switch.json",
+          "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+        }
       },
       {
         "component": "Tooltip",
@@ -392,7 +410,13 @@
           "Synthetic detail=0 click/light-dismiss interaction is the saved diagnosis, not a newly verified resolution.",
           "Manual comparison and parent closure remain open."
         ],
-        "approval_question": null
+        "approval_question": null,
+        "subsequent_recovery": {
+          "status": "merged",
+          "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/482",
+          "evidence": "docs/saved-contribution-evidence/usePowerSearchConfig.json",
+          "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+        }
       },
       {
         "component": "useTableColumnsVirtualization",

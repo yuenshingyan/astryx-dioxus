@@ -42,7 +42,13 @@
         "Native activation, rapid reopen, cross-engine fallback backdrop behavior, physical input/AT, pinned visual comparison and parent review remain open.",
         "Read-only Git-object review only; no runtime verification performed."
       ],
-      "approval_question": null
+      "approval_question": null,
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/479",
+        "evidence": "docs/saved-contribution-evidence/AlertDialog.json",
+        "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+      }
     },
     {
       "component": "Switch",
@@ -90,7 +96,13 @@
         "Pinned raster evidence, physical-device/spoken-output checks and parent review remain open.",
         "Read-only Git-object review only; no runtime verification performed."
       ],
-      "approval_question": null
+      "approval_question": null,
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/480",
+        "evidence": "docs/saved-contribution-evidence/Switch.json",
+        "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+      }
     },
     {
       "component": "useImperativeDialog",
@@ -193,7 +205,13 @@
         "Theme breakpoint adaptation, differing demo data/sizing, reproducible upstream captures, raster comparison, manual and parent review remain unresolved.",
         "No retry loops, synthetic fallback activation or reduced assertions."
       ],
-      "approval_question": null
+      "approval_question": null,
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/481",
+        "evidence": "docs/saved-contribution-evidence/PowerSearch.json",
+        "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+      }
     },
     {
       "component": "usePowerSearchConfig",
@@ -239,7 +257,13 @@
         "Keyboard coverage must supplement, not erase, pointer coverage.",
         "Manual comparison and parent closure remain open; no shadow configuration/context owner."
       ],
-      "approval_question": null
+      "approval_question": null,
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/482",
+        "evidence": "docs/saved-contribution-evidence/usePowerSearchConfig.json",
+        "scope": "Verified recovery supplements static review and historical outcomes; no parent or independent gate closes automatically."
+      }
     },
     {
       "component": "Tooltip",

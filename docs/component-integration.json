@@ -2,13 +2,13 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+  "main_checkpoint": "6c00c4ec915bbf82366f8cbb3ee423b1cc75058a",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
       "component": "AlertDialog",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [],
       "shared_candidate_paths": [
         "examples/showcase/alert_dialog.rs",
@@ -60,7 +60,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/479",
+      "verified_main_merge": "40d919fd9d1fae625ce8d88144ff0362a1906295",
+      "recovery_evidence": "docs/saved-contribution-evidence/AlertDialog.json"
     },
     {
       "component": "AppShell",
@@ -9639,8 +9642,8 @@
     },
     {
       "component": "PowerSearch",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [],
       "shared_candidate_paths": [],
       "assignments": [
@@ -9776,7 +9779,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/481",
+      "verified_main_merge": "093a871642a495b320a70041b09897670ac4b23e",
+      "recovery_evidence": "docs/saved-contribution-evidence/PowerSearch.json"
     },
     {
       "component": "RadioIndicator",
@@ -11535,8 +11541,8 @@
     },
     {
       "component": "Switch",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [],
       "shared_candidate_paths": [],
       "assignments": [
@@ -11618,7 +11624,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/480",
+      "verified_main_merge": "1213e210afbdc999e35af929a55762e9025acd76",
+      "recovery_evidence": "docs/saved-contribution-evidence/Switch.json"
     },
     {
       "component": "SyntaxTheme",
@@ -17988,8 +17997,8 @@
     },
     {
       "component": "usePowerSearchConfig",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [],
       "shared_candidate_paths": [
         "src/lib.rs"
@@ -18039,7 +18048,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/482",
+      "verified_main_merge": "6c00c4ec915bbf82366f8cbb3ee423b1cc75058a",
+      "recovery_evidence": "docs/saved-contribution-evidence/usePowerSearchConfig.json"
     },
     {
       "component": "usePressFeedback",

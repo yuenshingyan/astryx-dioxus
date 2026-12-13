@@ -1,0 +1,80 @@
+{
+  "component": "AlertDialog",
+  "status": "merged",
+  "source_review": {
+    "component": "AlertDialog",
+    "verdict": "safe-extraction-proposal; native Enter delta already covered",
+    "source_refs": {
+      "review_and_comparison_base": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+      "saved": [
+        "f2eafc52e0eef1d7f6860612579b858513a967aa",
+        "73ac1f5fa8ba9c36c27106e58d07aafc1015224f"
+      ]
+    },
+    "exact_paths": [
+      "tests/alert_dialog.browser.mjs",
+      "docs/alert-dialog-port.md",
+      "docs/closure-evidence/AlertDialog-closure-05.json",
+      "docs/closure-evidence/AlertDialog-closure-09.json"
+    ],
+    "shared_hunks": [
+      "Extract missing expectOpenWithCount, exact AX description, animation settlement before backdrop input, action ordering, exact 300px cap, token gutters, asymmetric-padding/body-scroll/footer-stability checks, short coarse viewport sizing and expanded pointer/request-count coverage.",
+      "Retain current sizing assertions rather than replacing them with the saved block.",
+      "73ac1f5f's Enter keyDown carriage return already exists; do not duplicate or replace the current keyboard helper.",
+      "No production implementation replacement is indicated."
+    ],
+    "declared_suites": {
+      "rust": [
+        "alert_dialog"
+      ],
+      "browser": [
+        "alert_dialog"
+      ]
+    },
+    "historical_failures": [
+      "78595e7c timed out waiting for Requests: 2; native Enter repair remained pending coordinator browser confirmation.",
+      "Historical integration and repair terminated with exit 143 during library checking; neither establishes an assertion failure or success."
+    ],
+    "retained_gates": [
+      "Preserve production motion and browser repairs, exact assertions and existing coverage; no retries or comparator changes.",
+      "Native activation, rapid reopen, cross-engine fallback backdrop behavior, physical input/AT, pinned visual comparison and parent review remain open.",
+      "Read-only Git-object review only; no runtime verification performed."
+    ],
+    "approval_question": null
+  },
+  "scope_review": "Recover saved sizing, dismissal and input assertions from f2eafc52 while retaining the current native Enter helper and every existing sizing/pen/cancel-watcher/exit guard. Run the additional three confirmation types and touch-Cancel in a separate session, preserving the original six-request phase. Exact AX description, 300px cap, gutters, asymmetric padding, stable footer and short coarse viewport passed. No production change or relaxed assertion. Initial outer coordinator deadline interrupted preview/browser startup; only owned orphan groups were stopped and the interrupted browser execution completed under adequate outer allowance with its original suite budget. Source/device/speech/raster/parent gates remain open.",
+  "focused_checks": {
+    "rust": [
+      "alert_dialog"
+    ],
+    "browser": [
+      "alert_dialog"
+    ],
+    "strict_focused_clippy": "passed",
+    "status": "passed",
+    "execution_note": "The first outer coordinator limit expired after native checks and preview build, before a complete browser result. Identified and stopped only its owned preview/Chrome groups. Reran the interrupted browser execution with an adequate outer coordinator allowance; suite budgets, assertions and product thresholds unchanged."
+  },
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/479",
+  "publication_head": "684ecc3e648797f706e2820dc48d1322c50ecd8d",
+  "merge_commit": "40d919fd9d1fae625ce8d88144ff0362a1906295",
+  "checked_tree": "9be9be691305ff70e88c5fca631715c5583ef2e4",
+  "ancestry_checkpoint": "6c00c4ec915bbf82366f8cbb3ee423b1cc75058a",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49142889592",
+      "head": "684ecc3e648797f706e2820dc48d1322c50ecd8d",
+      "conclusion": "success",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49142889592"
+    },
+    {
+      "event": "push",
+      "run_id": "49142884572",
+      "head": "684ecc3e648797f706e2820dc48d1322c50ecd8d",
+      "conclusion": "success",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49142884572"
+    }
+  ],
+  "merge_verification": "Clean unchanged exact head; both full CI events passed; checked/proposed/actual trees equal; GitHub MERGED and fetched-main ancestry confirmed.",
+  "remaining_gates": "Historical outcomes and parent holds remain unchanged. Port-note source/subset limits, independent upstream appearance, physical-device and actual screen-reader speech checks remain open. Full local suite not rerun; full existing checks passed in exact-head CI."
+}

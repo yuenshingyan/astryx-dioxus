@@ -109,6 +109,11 @@ are documented in [Heading verification](docs/heading-port.md).
 listed under Layout with a Gregorian calendar popover, controlled range selection,
 and caller-supplied presets. Calendar-system selection and source parity verification
 remain open.
+The [integration ledger](docs/component-integration.md) records verified recovery
+of preserved changes for 209 of 261 inventory entries; 52 remain outside integration.
+This is not migration completion. Independent appearance, device, speech and parent
+review gates remain separate, including for integrated entries.
+
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.
 
@@ -193,7 +198,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/drawer/`: [Drawer](docs/drawer-port.md) and [DrawerHeader](docs/drawer-header-port.md), with controlled modal and non-modal panels, responsive width budgets, and caller-owned close actions. Browser verification and compatibility limits are documented in the port notes.
 - `src/nav_menu/`: [NavHeadingMenu](docs/nav-heading-menu-port.md) and [NavHeadingMenuItem](docs/nav-heading-menu-item-port.md), with inline keyboard navigation and link and action rows. Heading popover integration remains pending.
 - `src/overlay/`: [Overlay](docs/overlay-port.md), with desktop reveal and controlled scrim visibility. Touch and OverlayRegion integration remain pending.
-- `src/power_search/`: [Power Search](docs/power-search-port.md), with a backward-compatible filter form and a configured token field, typed local editors, and a staged bottom-sheet workflow. Dates, async search, and full presentation parity remain open.
+- `src/power_search/`: [Power Search](docs/power-search-port.md), with a backward-compatible filter form, configured token field, typed local editors, staged bottom-sheet workflow, and controlled/preset/full-featured/table recipes. The additive [typed configuration hook](docs/use-power-search-config-port.md) now powers the Directory without replacing legacy helpers. Full date/time/entity/item-list editor, async-source and presentation parity remain open.
 - `src/tokenizer/`: [Tokenizer](docs/tokenizer-port.md), with local search and removable tokens. Async sources and touch-sheet presentation remain open.
 - `src/typeahead/`: [TypeaheadItem](docs/typeahead-item-port.md), the standalone result presentation, and [BaseTypeahead](docs/base-typeahead-port.md), a local-search combobox. [Typeahead](docs/typeahead-port.md) adds Field and InputGroup integration; `TypeaheadWithOptions` supports incremental sources, custom results, and listbox or dialog menus. Browser verification and Layer anchoring remain open.
 - `src/command_palette/`: [CommandPaletteEmpty](docs/command-palette-empty-port.md), [CommandPaletteGroup](docs/command-palette-group-port.md), [CommandPaletteInput](docs/command-palette-input-port.md), [CommandPaletteFooter](docs/command-palette-footer-port.md), [CommandPaletteList](docs/command-palette-list-port.md), and [CommandPaletteItem](docs/command-palette-item-port.md), with standalone result surfaces and keyboard guidance. [Command Palette](docs/command-palette-port.md) integrates local search and keyboard selection; async sources and shortcut integration remain open.
@@ -228,7 +233,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/checkbox_input/`: [CheckboxInput](docs/checkbox-input-port.md), a controlled native checkbox with mixed state, a decorative indicator, and detached validation status.
 - `src/banner/`: [Banner](docs/banner-port.md), with status messages, actions, dismissal focus restoration, and supplementary disclosure. The showcase includes caller-announced async save outcomes; browser and visual verification remain open.
 - `src/slider/`: [Slider](docs/slider-port.md), a controlled native single-thumb range input. Dual-thumb range and custom presentation remain open.
-- `src/switch/`: [Switch](docs/switch-port.md), a controlled native on/off switch with optimistic async actions, disabled-reason help, and touch dragging. Contrast and browser verification remain open.
+- `src/switch/`: [Switch](docs/switch-port.md), a controlled native on/off switch with optimistic async actions, disabled-reason help, and touch dragging. Focused Chrome interaction/contrast/touch suites passed; independent reference appearance, device, speech and parent checks remain open.
 - `src/checkbox_list/`: [CheckboxList](docs/checkbox-list-port.md) and [CheckboxListItem](docs/checkbox-list-item-port.md), a named group and individually controlled checkbox rows. Collection mode remains open.
 - `src/radio_list/`: [RadioList](docs/radio-list-port.md), a named group for caller-owned radios or controlled [RadioListItem](docs/radio-list-item-port.md) rows. Row-surface clicks delegate to the native radio; focusable disabled options and disabled-reason help remain open.
 - `src/field_status/`: [FieldStatus](docs/field-status-port.md), with attached and detached validation messages and shared live announcements. Field control integration remains pending.
