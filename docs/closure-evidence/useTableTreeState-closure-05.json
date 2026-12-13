@@ -1,0 +1,14 @@
+{
+  "assignment": "useTableTreeState-closure-05",
+  "requirements": {
+    "useTableTreeState:05": "sortable_state_only_reorders_siblings_and_indent_reaches_the_selected_column asserts depth-two spacing-3/4/6 and the configured column's cell text. default_tree_presentation_uses_medium_indent_and_first_column asserts default spacing-4 at depths one/two, five first-column decorators, no second-column decorators, and no spacing-3/6.",
+    "useTableTreeState:06": "default_is_read_once_and_all_commands_aggregate_hidden_branches asserts exact visible depth-first rows, expanded IDs, notification sets, and Indeterminate/All/None after expand_all/collapse_all, including hidden branches and unrelated IDs. flat_data_produces_no_tree_markup asserts None for flat rows. All fixtures consume the returned tree_config through use_table_tree_data and Table.",
+    "useTableTreeState:07": "collapsed_subtrees_are_absent_from_rendered_rows_not_css_hidden asserts two/five tr elements and absent/present descendant cell content over repeated collapse/expand cycles. use_table_tree_state browser suite asserts oldDraft.isConnected is false, reopened input identity differs, value resets to empty, and data-has-draft resets to false. Port notes explain lifting persistent state above visible rows. No new visual variants or pinned appearance parity claim."
+  },
+  "rust": [
+    "use_table_tree_state"
+  ],
+  "browser": [
+    "use_table_tree_state"
+  ]
+}
