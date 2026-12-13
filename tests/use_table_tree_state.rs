@@ -327,7 +327,7 @@ fn default_tree_presentation_uses_medium_indent_and_first_column() {
     let html = dioxus_ssr::render(&dom);
     let cells: Vec<_> = html.split("</td>").collect();
     assert_eq!(html.matches("astryx-table-tree__cell").count(), 5);
-    for pair in cells[..10].chunks_exact(2) {
+    for pair in cells[..10].as_chunks::<2>().0 {
         assert!(pair[0].contains("astryx-table-tree__cell"));
         assert!(!pair[1].contains("astryx-table-tree__cell"));
     }
