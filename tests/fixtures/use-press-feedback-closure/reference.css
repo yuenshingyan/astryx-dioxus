@@ -1,0 +1,43 @@
+/* Independent CSS transcription of interactionOverlay.stylex.ts at
+ * 476a3153417dbf75c565f7df05b0784e94ddd59e (MIT, Meta Platforms, Inc.).
+ * Source SHA-256: 0f6d6d1413e3e15cbbd9292e2c433f4581e82110179d76f4ec78bb5b95c8a8f8
+ * Only the three public local-surface compositions are represented here.
+ * No production stylesheet is imported into these reference selectors.
+ */
+.ref-color { background-color: transparent; }
+.ref-color:active, .ref-custom:active { background-color: var(--color-overlay-pressed); }
+.ref-image:active {
+  background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed));
+}
+@media (pointer: coarse) {
+  .ref-color:active, .ref-custom:active { background-color: transparent; }
+  .ref-image:active { background-image: none; }
+}
+@media (hover: hover) {
+  .ref-color:hover { background-color: var(--color-overlay-hover); }
+  .ref-image:hover {
+    background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover));
+  }
+  .ref-color:active { background-color: var(--color-overlay-pressed); }
+  .ref-image:active {
+    background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed));
+  }
+}
+.ref[data-astryx-press] {
+  --reference-press-alpha: 1;
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--color-overlay-pressed) calc(var(--reference-press-alpha) * 100%), transparent),
+    color-mix(in srgb, var(--color-overlay-pressed) calc(var(--reference-press-alpha) * 100%), transparent)
+  );
+}
+.ref-color[data-astryx-press], .ref-custom[data-astryx-press] { background-color: transparent; }
+.ref[data-astryx-press="fading"] {
+  animation: reference-release var(--duration-exit) var(--ease-exit) both;
+}
+@keyframes reference-release {
+  from { --reference-press-alpha: 1; }
+  to { --reference-press-alpha: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ref[data-astryx-press="fading"] { animation-duration: min(var(--duration-exit), 200ms); }
+}
