@@ -1,0 +1,10 @@
+{
+  "assignment": "SideNavSection-closure-02",
+  "requirements": {
+    "SideNavSection:02": "side_nav_section SSR checks omitted is_header_hidden renders normal headers and true clips the header without losing its title reference or items. The browser suite asserts visible/absolute-clipped/visible computed styles, stable title reference and link identity, and the Workspace group name, title, subtitle, and links in that group's Chromium accessibility subtree at each step.",
+    "SideNavSection:03": "catalog_examples_nest_titled_groups_and_icon_links_in_the_rail asserts the Basic heading and Overview (Dashboard, Analytics) and Account (Profile) clusters, with only Dashboard current and decorative SVGs. side_nav_section_closure compares the full Basic rail's screenshot pixel-for-pixel with an independent replay of the pinned Basic template and StyleX/Neutral values, in light and dark.",
+    "SideNavSection:04": "catalog_examples_nest_titled_groups_and_icon_links_in_the_rail asserts the Side Nav Section heading and Overview (Dashboard, Analytics) and Account (Profile, Settings) clusters, with only Dashboard current and decorative SVGs. side_nav_section_closure compares the full Showcase rail's screenshot pixel-for-pixel with an independent replay of the pinned Showcase template and StyleX/Neutral values, in light and dark."
+  },
+  "rust": ["side_nav_section"],
+  "browser": ["side_nav_section", "side_nav_section_closure"]
+}

@@ -6,11 +6,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8151'});
   await waitFor(`!!document.getElementById('side-nav-section-probe')`);
+  const {root} = await send('DOM.getDocument');
+  const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: '#side-nav-section-probe'});
+  const {node: {backendNodeId}} = await send('DOM.describeNode', {nodeId});
   const assertHeaderAccessibility = async () => {
     const {nodes} = await send('Accessibility.getFullAXTree');
-    for (const [role, name] of [['group', 'Workspace'], ['StaticText', 'Workspace'], ['StaticText', 'Production']]) {
-      assert.ok(nodes.some(node => !node.ignored && node.role?.value === role && node.name?.value === name),
-        `Missing ${role} named ${name} in the accessibility tree`);
+    const group = nodes.find(node => node.backendDOMNodeId === backendNodeId && !node.ignored);
+    assert.equal(group?.role?.value, 'group', 'probe is a non-ignored accessibility group');
+    assert.equal(group.name?.value, 'Workspace', 'the title names the probe group');
+    const byId = new Map(nodes.map(node => [node.nodeId, node]));
+    const descendants = node => (node?.childIds ?? []).flatMap(id => [byId.get(id), ...descendants(byId.get(id))]);
+    const groupNodes = descendants(group);
+    for (const [role, name] of [['StaticText', 'Workspace'], ['StaticText', 'Production'], ['link', 'Projects'], ['link', 'Reports']]) {
+      assert.ok(groupNodes.some(node => node && !node.ignored && node.role?.value === role && node.name?.value === name),
+        `Missing ${role} named ${name} in the probe accessibility subtree`);
     }
   };
   await assertHeaderAccessibility();
