@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "23e2f297202ee8c76c739d49f1cb103b4b7ce8a1",
+  "publication_checkpoint": "058bfc98acafddcab4555fa28722e557a0e830f1",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2450,7 +2450,7 @@
     {
       "component": "TopNav",
       "agent": "agent-01",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNav.json",
       "prepared_commit": "d51322864607b7ebdb2303e41eecf7312d024c53",
       "receipt_id": "fce46abb25fe70805fe846c44096b5e9b097e35e4f6dc3c15cd06f63ca521847",
@@ -2464,7 +2464,10 @@
       "browser": [
         "top_nav",
         "top_nav_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/374",
+      "merge_commit": "058bfc98acafddcab4555fa28722e557a0e830f1",
+      "publication_head": "69791f42e9e202c9beb1f9bbcb9b74ce82f41cfa"
     },
     {
       "component": "TopNavHeading",
