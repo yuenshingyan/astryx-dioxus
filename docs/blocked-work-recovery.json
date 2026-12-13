@@ -93,7 +93,7 @@
           "internationalization_context: 3 passed"
         ],
         "status": "passed",
-        "execution_note": "The combined coordinator command reached its outer 260-second limit after all browser success messages. Its two owned orphan process groups were identified and stopped. Timestamp was then rerun to completion with normal owned-process cleanup; no assertions or per-suite budgets changed."
+        "execution_note": "The combined coordinator reached its outer 260-second limit during the multi-section Timestamp suite, after its first success message. Earlier suites had completed. The two owned orphan process groups were identified and stopped, then the complete Timestamp suite was rerun successfully with normal cleanup. No assertions or per-suite budgets changed."
       }
     },
     {
@@ -272,7 +272,7 @@
     },
     {
       "component": "Typeahead",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "7a20abc543fb51c2320987d5d88e76c90bfa51c4",
       "rust": [
         "typeahead_closure",
@@ -286,7 +286,21 @@
       "historical_blockers": [
         "Runtime verification blocked for Typeahead: CalledProcessError: Command '['node', 'tests/typeahead.browser.mjs']' returned non-zero exit status 1.. Classify the report as blocked; do not repair component code."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Typeahead.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Typeahead.json",
+      "diagnosis": "Two distinct failures were preserved and repaired. Raw Enter lacked character text, so Chromium never activated the native token button; supply Enter text without changing any selection assertion. Next, focus departure from an already closed token sent an async outside message that could close a later explicit dialog open. The owner-local bridge now ignores closed-token departures (no draft or popup exists), while preserving open-popup and draft dismissal. All original focus, six-character selection, veto, custom-dialog opener return and outside-press assertions, plus available BaseTypeahead regressions, pass. No API or ownership change.",
+      "focused_checks": {
+        "rust": [
+          "typeahead_closure",
+          "typeahead",
+          "base_typeahead_closure"
+        ],
+        "browser": [
+          "typeahead_closure",
+          "typeahead",
+          "base_typeahead"
+        ],
+        "status": "passed"
+      }
     },
     {
       "component": "useScrollLock",
