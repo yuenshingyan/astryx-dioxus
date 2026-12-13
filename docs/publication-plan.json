@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "d6ec79a7f75b51ecc7c87d09c3bf6a6ffb199192",
+  "publication_checkpoint": "b182512f872a5388ea98ac45a5c539436633130c",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1834,7 +1834,7 @@
     {
       "component": "SelectorOption",
       "agent": "agent-08",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SelectorOption.json",
       "prepared_commit": "67f19782a00296ada95737b685de355fdda0ad14",
       "receipt_id": "09ec670478d1a3767c5c8fa826543c2e64f6d98d1a4c4bdcd29ca05b49c5631e",
@@ -1847,7 +1847,10 @@
       "browser": [
         "selector_option",
         "selector_option_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/351",
+      "merge_commit": "b182512f872a5388ea98ac45a5c539436633130c",
+      "publication_head": "7ab2929559e18280a28f85c585b14fb8d013cdc7"
     },
     {
       "component": "SideNav",
