@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "8e36fd50c215b8b1aaf91e802f58f35cb09a1f51",
+  "publication_checkpoint": "665276aae1ffd58fb42b1d6c8ad5b23777a3fef3",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1979,7 +1979,7 @@
     {
       "component": "Step",
       "agent": "agent-01",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Step.json",
       "prepared_commit": "a78d608c46ba91b6e11c5c09f3a8129856ed6fd0",
       "receipt_id": "bd846466a666a88b1e8b22ce8bd0d68a93cd15c802a74ce05a68528467e65e56",
@@ -1992,7 +1992,10 @@
       ],
       "browser": [
         "step"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/357",
+      "merge_commit": "665276aae1ffd58fb42b1d6c8ad5b23777a3fef3",
+      "publication_head": "1fce33a8b4765503725c1d4a2c173fe5ea6e9a57"
     },
     {
       "component": "Stepper",
