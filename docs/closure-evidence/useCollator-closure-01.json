@@ -1,0 +1,11 @@
+{
+  "assignment": "useCollator-closure-01",
+  "requirements": {
+    "useCollator:01": "use_collator.browser asserts numeric versus lexical order, locale extension and explicit false precedence, base versus accent sensitivity, ignored versus retained punctuation, and upper-first versus lower-first order. It compares resolvedOptions against native Intl.Collator. The Wasm probe also asserts numeric option forwarding and restored lexical order after omission. The pinned API declares optional Intl.CollatorOptions without Astryx sort styles or defaults.",
+    "useCollator:02": "uses_the_nearest_provider_or_english_without_one checks nested locales and the en fallback. memo_is_invalidated_only_by_locale_or_options_identity checks full locale tags, options identity, omission, and unchanged identity on direction changes with only the Intl boundary substituted. The closure browser suite asserts real hook identity generations 1 through 5 across unrelated rerenders, a provider change, enabling numeric order, replacing equal-valued options, and omitting options.",
+    "useCollator:03": "The Wasm probe registers the hook's collator.compare as the custom TableSortComparator. The closure browser suite asserts rendered Table rows put ä after z in Swedish and before z in German, and item10 before item2 only when numeric is omitted. The native integration test asserts Unavailable instead of silently substituting ordering.",
+    "useCollator:04": "Pinned source review: useCollator.doc.mjs has no named inline examples or UI variants, but useCollatorHookUsage.doc.mjs declares exampleFor: 'useCollator' and names 'useCollator — Locale-aware Name Sort'; its TSX switches between English and Swedish. BLOCKED: confirm inline-doc-only scope or correct the requirement to include the associated template and its pinned visual comparison. The test probe is not a named recipe or visual comparison."
+  },
+  "rust": ["use_collator"],
+  "browser": ["use_collator", "use_collator_closure"]
+}

@@ -368,6 +368,8 @@ mod typeahead;
 mod typeahead_item;
 #[path = "showcase/typography_animation.rs"]
 mod typography_animation;
+#[path = "showcase/use_collator.rs"]
+mod use_collator;
 #[path = "showcase/use_input_status_icon.rs"]
 mod use_input_status_icon;
 #[path = "showcase/use_interactive_role.rs"]
@@ -574,6 +576,9 @@ fn main() {
 fn App() -> Element {
     if typography_animation::is_requested() {
         return rsx! { typography_animation::TypographyAnimation {} };
+    }
+    if use_collator::is_requested() {
+        return rsx! { use_collator::CollatorProbe {} };
     }
     let mut count = use_signal(|| 0);
     let mut ancestor_count = use_signal(|| 0);
