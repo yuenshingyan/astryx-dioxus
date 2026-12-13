@@ -198,6 +198,7 @@
     {
       "component": "usePowerSearchConfig",
       "verdict": "Test extraction is reviewable, but saved review understates the missing actual-hook showcase prerequisite. Configuration implementation is already covered.",
+      "coordinator_correction": "The final sentence of the static verdict was incorrect. Direct source comparison found only legacy table helpers; typed field definitions, row projection, the pure generator/memoized hook and their root exports were absent. Recovery adds those actual prerequisites under the pinned PowerSearch owner while retaining the legacy API and both existing enclosing suites. Runtime proof is recorded separately in saved-contribution-recovery.json.",
       "source_refs": [
         "f6071ed12b46467c0123be1056da420c42121cad",
         "3916ffb8013a23a0027f9d0cdfbca49798adf49d"

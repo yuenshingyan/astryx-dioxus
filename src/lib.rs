@@ -416,11 +416,14 @@ pub use popover::{PopoverAlignment, PopoverRole};
 pub use power_search::{
     PowerSearch, PowerSearchChange, PowerSearchChangeType, PowerSearchChoice, PowerSearchClause,
     PowerSearchConfig, PowerSearchConfiguredField, PowerSearchConfiguredOperator,
-    PowerSearchCustomEditorProps, PowerSearchEditorKind, PowerSearchEntity, PowerSearchField,
-    PowerSearchFilter, PowerSearchFilterValue, PowerSearchHandle, PowerSearchNumberOptions,
-    PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchProps,
-    PowerSearchResultCount, PowerSearchStartIcon, PowerSearchStringSource, PowerSearchValue,
-    PowerSearchValueKind, PowerSearchWithConfig, PowerSearchWithConfigProps,
+    PowerSearchCustomEditorProps, PowerSearchDateRange, PowerSearchEditorKind, PowerSearchEntity,
+    PowerSearchField, PowerSearchFieldDefinition, PowerSearchFieldType, PowerSearchFilter,
+    PowerSearchFilterValue, PowerSearchHandle, PowerSearchNumberOptions, PowerSearchOperator,
+    PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchProps, PowerSearchRangePart,
+    PowerSearchRelativeUnit, PowerSearchResultCount, PowerSearchRow, PowerSearchRowValue,
+    PowerSearchStartIcon, PowerSearchStringSource, PowerSearchValue, PowerSearchValueKind,
+    PowerSearchWithConfig, PowerSearchWithConfigProps, UsePowerSearchConfig,
+    create_power_search_config, use_power_search_config,
 };
 pub use progress_bar::{
     InvalidProgressBarVariant, ProgressBar, ProgressBarError, ProgressBarMark, ProgressBarState,

@@ -1,11 +1,15 @@
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
     PowerSearch, PowerSearchChange, PowerSearchChangeType, PowerSearchChoice, PowerSearchClause,
     PowerSearchConfig, PowerSearchConfiguredField, PowerSearchConfiguredOperator,
-    PowerSearchEditorKind, PowerSearchEntity, PowerSearchField, PowerSearchFilter,
-    PowerSearchFilterValue, PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation,
-    PowerSearchResultCount, PowerSearchValue, PowerSearchValueKind, PowerSearchWithConfig, Table,
+    PowerSearchEditorKind, PowerSearchEntity, PowerSearchField, PowerSearchFieldDefinition,
+    PowerSearchFieldType, PowerSearchFilter, PowerSearchFilterValue, PowerSearchOperator,
+    PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchResultCount, PowerSearchRow,
+    PowerSearchRowValue, PowerSearchValue, PowerSearchValueKind, PowerSearchWithConfig, Table,
+    use_power_search_config,
 };
 
 #[component]
@@ -426,6 +430,17 @@ struct Person {
     start_label: &'static str,
 }
 
+impl PowerSearchRow for Person {
+    fn power_search_value(&self, key: &str) -> Option<PowerSearchRowValue<'_>> {
+        Some(match key {
+            "name" => PowerSearchRowValue::String(self.name),
+            "status" => PowerSearchRowValue::Enum(self.status),
+            "startDate" => PowerSearchRowValue::Date(self.start_seconds),
+            _ => return None,
+        })
+    }
+}
+
 const PEOPLE: [Person; 5] = [
     Person {
         id: "1",
@@ -472,30 +487,30 @@ const DIRECTORY_STATUSES: [(&str, &str); 3] = [
 #[component]
 fn UsePowerSearchConfigHookUsage() -> Element {
     let mut filters = use_signal(Vec::new);
-    let config = use_hook(|| {
-        PowerSearchConfig::for_table(
-            "PeopleDirectory",
-            [
-                PowerSearchConfiguredField::table_text("name", "Name"),
-                PowerSearchConfiguredField::table_enum(
-                    "status",
-                    "Status",
-                    choices(&DIRECTORY_STATUSES),
-                ),
-                PowerSearchConfiguredField::table_date("startDate", "Start date"),
-            ],
-        )
-    });
-    let visible = config.apply_filters(&filters.read(), &PEOPLE, |person, key| {
-        Some(match key {
-            "name" => PowerSearchFilterValue::String(person.name.into()),
-            "status" => PowerSearchFilterValue::Enum(person.status.into()),
-            "startDate" => PowerSearchFilterValue::DateAbsolute {
-                unix_seconds: person.start_seconds,
+    let definitions = use_hook(|| {
+        Rc::new([
+            PowerSearchFieldDefinition {
+                key: "name".into(),
+                label: Some("Name".into()),
+                field_type: PowerSearchFieldType::String,
             },
-            _ => return None,
-        })
+            PowerSearchFieldDefinition {
+                key: "status".into(),
+                label: Some("Status".into()),
+                field_type: PowerSearchFieldType::Enum {
+                    enum_values: choices(&DIRECTORY_STATUSES),
+                },
+            },
+            PowerSearchFieldDefinition {
+                key: "startDate".into(),
+                label: Some("Start date".into()),
+                field_type: PowerSearchFieldType::Date,
+            },
+        ])
     });
+    let search = use_power_search_config(definitions.as_slice(), Some("PeopleDirectory"));
+    let visible = search.apply_filters(&filters.read(), &PEOPLE);
+    let config = (*search.config).clone();
     let count = visible.len();
     rsx! {
         div { id: "power-search-directory",

@@ -15,6 +15,11 @@ pub use configured::{
     PowerSearchWithConfig, PowerSearchWithConfigProps,
 };
 
+pub use use_power_search_config::{
+    PowerSearchFieldDefinition, PowerSearchFieldType, PowerSearchRow, PowerSearchRowValue,
+    UsePowerSearchConfig, create_power_search_config, use_power_search_config,
+};
+
 mod component;
 mod config;
 mod configured;
