@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "9ace11a469c12af88ec921a67ea10fea9083cdd3",
+  "publication_checkpoint": "cee4eb69a3059b10bb9b3d783365b1b7b548dc29",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1178,7 +1178,7 @@
     {
       "component": "GridSpan",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/GridSpan.json",
       "prepared_commit": "ed5dc24dcdc0f1ada1dcb97dad20812284fca997",
       "receipt_id": "4d68432117fc3e7655d2cc548c54f7aee698dbda29e5b2109d7492a726a8aee2",
@@ -1191,12 +1191,15 @@
       "browser": [
         "grid_span",
         "grid_span_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/322",
+      "merge_commit": "34dd413adfe2ffa91cc6d17a2f90cad7580b67a9",
+      "publication_head": "7ec8f88b28ea51f7f2f8b568d8528bca7b4b9ce4"
     },
     {
       "component": "HStack",
       "agent": "agent-06",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/HStack.json",
       "prepared_commit": "785a40a60400e507d59854340092f50d9ce21838",
       "receipt_id": "d721abbe13e9664747e1891cf6d14a779a9e776c55b034590481539803ada755",
@@ -1210,7 +1213,10 @@
       "browser": [
         "h_stack",
         "h_stack_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/323",
+      "merge_commit": "cc3d9eee0ccbcd1bd89dff6f907bd7f0f3f4589c",
+      "publication_head": "43afd283efef84a74ac411db3ec862c16119514b"
     },
     {
       "component": "Heading",
@@ -1237,7 +1243,7 @@
     {
       "component": "HoverCard",
       "agent": "agent-01",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/HoverCard.json",
       "prepared_commit": "5eae61fa2be6ac0cbd3f817a422f8625def6fe5b",
       "receipt_id": "522e2f2b7b45eab3f3d4d0a13996290aee2c4752ac826a6c866a846fd94d24b1",
@@ -1251,7 +1257,10 @@
       "browser": [
         "hover_card",
         "hover_card_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/324",
+      "merge_commit": "6933470dce04b5539789b608ed1cf5c731b8de03",
+      "publication_head": "87c8ab55dc28e7996a51411c4c8c7b0e753d8b6a"
     },
     {
       "component": "Icon",
@@ -1278,7 +1287,7 @@
     {
       "component": "InfoTip",
       "agent": "agent-08",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/InfoTip.json",
       "prepared_commit": "cf4ad247e44473d66c4f952fb71798edbe35aaeb",
       "receipt_id": "93d334ac9f26499ba9a85f69d847be19e2f5b0fcf177c8a51e039d552a8e1600",
@@ -1290,12 +1299,15 @@
       ],
       "browser": [
         "info_tip"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/325",
+      "merge_commit": "b4061970843fd098e0e7909b0c7c8474eeb330e6",
+      "publication_head": "cc36872866b2ee56b34ef474de7e82f40b7abfd5"
     },
     {
       "component": "InputGroupText",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/InputGroupText.json",
       "prepared_commit": "b3576727ccd9cc0a1dc811f89227467775c4e5fd",
       "receipt_id": "59d7b2e73973b19222c6c3442c952ef51a4ceefb0fd55bd629a5d261af51e4e8",
@@ -1308,7 +1320,10 @@
       "browser": [
         "input_group_text",
         "input_group_text_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/326",
+      "merge_commit": "cee4eb69a3059b10bb9b3d783365b1b7b548dc29",
+      "publication_head": "97096a297bcc033861b665e48c3ba99414ae8f04"
     },
     {
       "component": "InternationalizationProvider",
