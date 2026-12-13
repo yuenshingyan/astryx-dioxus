@@ -1,0 +1,47 @@
+{
+  "component": "useLocale",
+  "status": "merged",
+  "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useLocale.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "scope_review": "Add the public i18n-owned locale hook and explicit root export without replacing the internal compatibility alias or deleting its fallback tests. Preserve existing en-US defaults for absent/empty provider tags in old consumers; public hook exposes en outside a provider and exact provider tags, including empty. Collator delegates to the new hook without changing its own existing semantics. Keep the single context owner and earlier fr-FR case repair. Saved exact-tag/reactive TimeInput assertions plus empty-tag coverage, shared i18n/collator/TimeInput/speech regressions and all library units passed. No other i18n APIs are restored.",
+  "checks": {
+    "rust": [
+      "use_locale_closure",
+      "internationalization_provider",
+      "use_collator",
+      "time_input",
+      "time_input_closure"
+    ],
+    "browser": [
+      "use_collator",
+      "time_input",
+      "chat_composer_input_closure"
+    ],
+    "status": "passed",
+    "library_units": "passed, including all retained private locale fallback tests",
+    "behavior_preserved": "Existing internal consumers still use en-US for absent/empty provider tags; public hook and existing collator preserve en/verbatim-empty semantics."
+  },
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/475",
+  "publication_head": "3556aab826286e9e21b75f3a9d9762b8d2a9bbdc",
+  "merge_commit": "b589de9d8770f1d1d97d28645da41422c60ef29e",
+  "checked_tree": "8e54929dd31a3b5c4c03390f5696011d6106e626",
+  "ancestry_checkpoint": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49137861866",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49137861866",
+      "head": "3556aab826286e9e21b75f3a9d9762b8d2a9bbdc",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "run_id": "49137856513",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49137856513",
+      "head": "3556aab826286e9e21b75f3a9d9762b8d2a9bbdc",
+      "conclusion": "success"
+    }
+  ],
+  "merge_verification": "Clean checkout, unchanged exact head, passing push/PR CI, checked/proposed/actual tree equality, GitHub MERGED and fetched-main ancestry verified.",
+  "remaining_gates": "Source/subset limits in the port notes, independent device/appearance/actual-speech checks where applicable, original outcomes and parent review remain open. Full local suite not rerun; full existing checks passed in exact-head CI."
+}

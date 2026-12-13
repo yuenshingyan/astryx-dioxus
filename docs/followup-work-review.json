@@ -533,7 +533,13 @@
         "Coordinator parent review and applicable migration gates remain open; extractable does not mean runtime verified or migration complete."
       ],
       "approval_question": null,
-      "coordinator_disposition": "Review the proposed crate-root path alias before extraction. Preserve the utility under its existing utils owner when wiring it; a worker path restriction is not authority to change module ownership."
+      "coordinator_disposition": "Review the proposed crate-root path alias before extraction. Preserve the utility under its existing utils owner when wiring it; a worker path restriction is not authority to change module ownership.",
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/474",
+        "evidence": "docs/shared-wiring-evidence/useDevWarning.json",
+        "scope": "Verified additive recovery supplements the original static review; no historical outcome or parent gate rewritten."
+      }
     },
     {
       "component": "useLocale",
@@ -580,7 +586,13 @@
         "Keep internationalization_context::use_locale and all current en-US/empty-tag fallback assertions for existing consumers.",
         "Make only the collator import use the public module hook; preserve other consumer imports and behavior.",
         "Run all new locale, current private fallback, provider, collator and locale-consumer regressions before any integration."
-      ]
+      ],
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/475",
+        "evidence": "docs/shared-wiring-evidence/useLocale.json",
+        "scope": "Verified additive recovery supplements the original static review; no historical outcome or parent gate rewritten."
+      }
     },
     {
       "component": "useMergedRefs",
@@ -620,7 +632,13 @@
         "Saved assertions cover six slots, stable identity, replacement, cleanup, SSR and browser forwarding/auto-grow behavior; none executed here.",
         "Showcase compilation, mounted browser verification and coordinator parent review remain open. No raster, speech or independent upstream rendering verification claimed."
       ],
-      "approval_question": null
+      "approval_question": null,
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/476",
+        "evidence": "docs/shared-wiring-evidence/useMergedRefs.json",
+        "scope": "Verified additive recovery supplements the original static review; no historical outcome or parent gate rewritten."
+      }
     },
     {
       "component": "useOverflow",
@@ -662,7 +680,13 @@
         "Saved suites cover defaults, SSR, fit boundaries, observation and resize transitions; no checks executed here.",
         "Rust-to-WASM end-to-end behavior, first-paint timing, applicable appearance evidence and coordinator parent review remain open. Historical fit comparisons are not newly reproduced evidence."
       ],
-      "approval_question": null
+      "approval_question": null,
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/477",
+        "evidence": "docs/shared-wiring-evidence/useOverflow.json",
+        "scope": "Verified additive recovery supplements the original static review; no historical outcome or parent gate rewritten."
+      }
     },
     {
       "component": "useTableFiltering",

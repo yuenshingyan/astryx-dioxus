@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "2e43b2d1217e5709e46427e7167fb1fb0ffe7316",
+  "main_checkpoint": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -15961,8 +15961,8 @@
     },
     {
       "component": "useDevWarning",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useDevWarning-closure-01.json",
         "docs/use-dev-warning-port.md",
@@ -15994,7 +15994,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/474",
+      "verified_main_merge": "78a387655c75d2788e83e8c63672fbfaccf3b8e4",
+      "recovery_evidence": "docs/shared-wiring-evidence/useDevWarning.json"
     },
     {
       "component": "useDirection",
@@ -17209,8 +17212,8 @@
     },
     {
       "component": "useLocale",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useLocale-closure-01.json",
         "docs/use-locale-port.md",
@@ -17247,7 +17250,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/475",
+      "verified_main_merge": "b589de9d8770f1d1d97d28645da41422c60ef29e",
+      "recovery_evidence": "docs/shared-wiring-evidence/useLocale.json"
     },
     {
       "component": "useLongPress",
@@ -17446,8 +17452,8 @@
     },
     {
       "component": "useMergedRefs",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useMergedRefs-closure-01.json",
         "docs/use-merged-refs-port.md",
@@ -17480,7 +17486,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/476",
+      "verified_main_merge": "ffdf34e861d61648183a57e32fafaa7579243138",
+      "recovery_evidence": "docs/shared-wiring-evidence/useMergedRefs.json"
     },
     {
       "component": "useMultiCombobox",
@@ -17677,8 +17686,8 @@
     },
     {
       "component": "useOverflow",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useOverflow-closure-01.json",
         "docs/closure-evidence/useOverflow-closure-05.json",
@@ -17722,7 +17731,10 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/477",
+      "verified_main_merge": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+      "recovery_evidence": "docs/shared-wiring-evidence/useOverflow.json"
     },
     {
       "component": "useOverlay",

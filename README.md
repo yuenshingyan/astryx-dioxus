@@ -241,12 +241,12 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/size_context/`: Astryx's shared size context/provider.
 - `src/link/`: Link, [LinkProvider](docs/link-provider-port.md), shared renderer types, target/rel handling, and linkification.
 - `src/text/`, `src/theme/`: Text typography and truncation support, upstream-owned type definitions, [MediaTheme](docs/media-theme-port.md), and [SyntaxTheme](docs/syntax-theme-port.md) for scoped syntax palettes. [Theme](docs/theme-port.md) provides stylesheet-backed scopes; root and portal synchronization remain open.
-- `src/hooks/`, `src/tooltip/`: shared press/tooltip renderer bridges under their source owners, plus [Tooltip’s inline-text path](docs/tooltip-inline-port.md).
+- `src/hooks/`, `src/tooltip/`: shared press/tooltip renderer bridges under their source owners, plus [Tooltip’s inline-text path](docs/tooltip-inline-port.md), [development warnings](docs/use-dev-warning-port.md), [merged refs](docs/use-merged-refs-port.md), and the standalone [single-row overflow hook](docs/use-overflow-port.md). Hook and utility owners remain separate; documented subset and independent verification gates remain open.
 - `src/info_tip/`: [InfoTip](docs/info-tip-port.md), a native button that previews and pins plain-text help.
 - `src/motion/`: shared internal timing tables, not a public Motion migration.
 - `src/visually_hidden/`: [VisuallyHidden](docs/visually-hidden-port.md), with fixed clipping, custom roots, and the four original patterns.
 - `src/interactive_role_context/`, `src/utils/`: inherited role, shared navigation policy, text-direction and platform-detection adapters; no combined control environment.
-- `src/i18n/`: the server-safe strong-RTL predicate and [InternationalizationProvider](docs/internationalization-provider-port.md) for scoped plain-text catalogs. Rich catalogs, direction and calendar context remain open.
+- `src/i18n/`: the server-safe strong-RTL predicate and [InternationalizationProvider](docs/internationalization-provider-port.md) for scoped plain-text catalogs, plus the public [locale accessor](docs/use-locale-port.md). Existing consumer fallback behavior is preserved. Rich catalogs, direction and calendar context remain open.
 - `src/input_group/`: the input-owned internal state contract used by existing controls; not a completed InputGroup component.
 - `src/compatibility/`: adapters for provisional public APIs only. Core components resolve independent upstream-owned contexts instead of a combined Button environment.
 - `src/lib.rs`: selected public re-exports; existing root imports remain available.

@@ -6,7 +6,7 @@
   "candidates": [
     {
       "component": "useDevWarning",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "use_dev_warning_closure"
@@ -19,11 +19,15 @@
         "release_status": "passed"
       },
       "scope_review": "Recover default and conditional once-per-mount warning hooks plus the imperative dev_warn helper. Register the utility under its upstream utils owner as dev_warning.rs; preserve hook ownership. Native exact-stderr/render/SSR assertions pass in both debug and actual optimized release profiles. No source assertion changes, dependencies or suppressions. WASM console execution, internal per-message behavior, extra utility APIs and parent review remain separate gates.",
-      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useDevWarning.json"
+      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useDevWarning.json",
+      "evidence": "docs/shared-wiring-evidence/useDevWarning.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/474",
+      "publication_head": "a71a2624a4cfedba8661c56510354e38132612f3",
+      "merge_commit": "78a387655c75d2788e83e8c63672fbfaccf3b8e4"
     },
     {
       "component": "useLocale",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "use_locale_closure",
@@ -42,11 +46,15 @@
         "behavior_preserved": "Existing internal consumers still use en-US for absent/empty provider tags; public hook and existing collator preserve en/verbatim-empty semantics."
       },
       "scope_review": "Add the public i18n-owned locale hook and explicit root export without replacing the internal compatibility alias or deleting its fallback tests. Preserve existing en-US defaults for absent/empty provider tags in old consumers; public hook exposes en outside a provider and exact provider tags, including empty. Collator delegates to the new hook without changing its own existing semantics. Keep the single context owner and earlier fr-FR case repair. Saved exact-tag/reactive TimeInput assertions plus empty-tag coverage, shared i18n/collator/TimeInput/speech regressions and all library units passed. No other i18n APIs are restored.",
-      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useLocale.json"
+      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useLocale.json",
+      "evidence": "docs/shared-wiring-evidence/useLocale.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/475",
+      "publication_head": "3556aab826286e9e21b75f3a9d9762b8d2a9bbdc",
+      "merge_commit": "b589de9d8770f1d1d97d28645da41422c60ef29e"
     },
     {
       "component": "useMergedRefs",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "use_merged_refs"
@@ -59,11 +67,15 @@
         "additional_assertion": "Obsolete mount callbacks cannot replace current refs."
       },
       "scope_review": "Recover six-slot stable merged refs and the mounted AutoGrowTextArea showcase. Inspect pinned hook and mergeRefs utility; preserve separate owners by placing ref storage/fan-out in utils/merge_refs.rs and lifetime/identity in hooks. Root API names and all saved assertions remain unchanged. Add stale-callback rejection coverage; native and actual mounted browser focus/grow/shrink/ref-swap/unmount checks passed. Callbacks clean up through None; React returned-cleanup and general variadic utility API are not claimed. No dependencies or suppressions.",
-      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useMergedRefs.json"
+      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useMergedRefs.json",
+      "evidence": "docs/shared-wiring-evidence/useMergedRefs.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/476",
+      "publication_head": "bf589e781d6abbcd83800f44c30d057c378385d5",
+      "merge_commit": "ffdf34e861d61648183a57e32fafaa7579243138"
     },
     {
       "component": "useOverflow",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "use_overflow",
@@ -80,7 +92,20 @@
         "live_bridge": "Real Rust/WASM bindings, shared single-row computation, resize and owner unmount/remount passed."
       },
       "scope_review": "Recover the public single-row hook without changing the existing OverflowList controller. Inspect pinned useOverflow and computeOverflow; keep pure fit math in hooks/compute_overflow.js and observation in the hook-owned DOM bridge. Explicitly register both WASM modules without adding a dependency. Preserve all saved fit/observer/transition assertions and add a real mounted Rust/WASM showcase fixture testing measured widths, resize and owner unmount/remount, plus SSR coverage. Declared and mounted browsers, OverflowList regressions, strict focused Clippy, doc tests and no-default-feature library check passed. Bounded rows, caps, row height, shared pre-paint batching and independent device/appearance/parent gates remain open.",
-      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useOverflow.json"
+      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useOverflow.json",
+      "evidence": "docs/shared-wiring-evidence/useOverflow.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/477",
+      "publication_head": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+      "merge_commit": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6"
     }
-  ]
+  ],
+  "integration_checkpoint": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+  "summary": {
+    "merged": 4,
+    "pending": 0,
+    "integrated_inventory_entries": 205,
+    "remaining_with_saved_applied_assignments": 38,
+    "remaining_without_saved_applied_assignments": 18,
+    "migration_completion": false
+  }
 }
