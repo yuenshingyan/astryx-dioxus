@@ -1058,7 +1058,8 @@
       "browser": [
         "dropdown_menu_sub_menu",
         "dropdown_menu_sub_menu_closure"
-      ]
+      ],
+      "publication_blocker": "docs/integration-blockers/DropdownMenuSubMenu.json"
     },
     {
       "component": "EmptyState",
@@ -3518,7 +3519,8 @@
         "use_theme_closure",
         "theme",
         "use_theme_name"
-      ]
+      ],
+      "publication_blocker": "docs/integration-blockers/useTheme.json"
     },
     {
       "component": "useTreeFocus",

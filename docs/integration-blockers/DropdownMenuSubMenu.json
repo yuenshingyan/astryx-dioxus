@@ -1,0 +1,16 @@
+{
+  "component": "DropdownMenuSubMenu",
+  "status": "integration-check-failed",
+  "checked_commit": "5979b9ca7012403271e30b2b341adb5a2d8d96aa",
+  "attempt_branch": "stack/425-DropdownMenuSubMenu",
+  "attempt_head": "1c29f83aeaf86b513610abdc0967221b3cb2199c",
+  "checks": {
+    "rust": "dropdown_menu_sub_menu and dropdown_menu_sub_menu_closure passed: eight tests",
+    "browser": "dropdown_menu_sub_menu passed; dropdown_menu_sub_menu_closure failed at its unchanged touch-latency assertion",
+    "formatting_css_whitespace": "passed",
+    "full_ci": "not run: focused browser gate failed before PR creation"
+  },
+  "failure": "tests/dropdown_menu_sub_menu_closure.browser.mjs:116: touch opens within 2s despite a 60s hover delay",
+  "diagnosis": "The submenu eventually satisfied the open-state wait, but the Node wall-clock latency assertion failed. The exact elapsed time and cause were not recorded. Do not attribute this to the implementation without further diagnosis.",
+  "preservation": "The failed extraction branch is preserved locally. The immutable source wave and original verification receipt remain unchanged. No assertion, threshold, implementation or recorded queue outcome was changed to bypass this failure."
+}
