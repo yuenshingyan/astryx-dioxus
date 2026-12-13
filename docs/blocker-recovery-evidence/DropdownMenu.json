@@ -1,0 +1,53 @@
+{
+  "component": "DropdownMenu",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenu.json",
+  "historical_prepared_commit": "0bf73853c840480c7e346fb6fb5fd4ccee963e64",
+  "historical_failed_receipt": "417ccef0274910dce9b9121da6c79a1d242840543a3cfa4275b757422f1acd61",
+  "declared_suites": {
+    "rust": [
+      "dropdown_menu",
+      "dropdown_menu_closure"
+    ],
+    "browser": [
+      "dropdown_menu",
+      "dropdown_menu_link_rows",
+      "dropdown_menu_closure",
+      "dropdown_menu_sub_menu"
+    ]
+  },
+  "focused_checks": {
+    "rust": "6 passed",
+    "browser": [
+      "dropdown_menu: passed",
+      "dropdown_menu_link_rows: passed",
+      "dropdown_menu_closure: passed",
+      "dropdown_menu_sub_menu: passed"
+    ],
+    "formatting_css_whitespace": "passed"
+  },
+  "diagnosis": "Historical failure was in the shared submenu regression. The newly integrated shared controller changes are already on current main; the saved parent coverage now passes all four original browser suites without further assertion or production changes.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/447",
+  "publication_head": "375503cd0f9fe3be5796134e2b7c9cfa227dbbe4",
+  "merge_commit": "b6581ec92c98566116040ba8066dddf0cd60f821",
+  "checked_tree": "4f033e4f1e8e45400b87a0c466ac98a03e9a2fe9",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49093683956",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49093683956",
+      "conclusion": "success",
+      "head": "375503cd0f9fe3be5796134e2b7c9cfa227dbbe4"
+    },
+    {
+      "event": "push",
+      "run_id": "49093678879",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49093678879",
+      "conclusion": "success",
+      "head": "375503cd0f9fe3be5796134e2b7c9cfa227dbbe4"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

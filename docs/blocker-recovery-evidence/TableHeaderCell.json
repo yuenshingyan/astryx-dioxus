@@ -1,0 +1,53 @@
+{
+  "component": "TableHeaderCell",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeaderCell.json",
+  "historical_prepared_commit": "f50693636135281021a5537a19780f32e76f4c24",
+  "historical_failed_receipt": "e26aac3721c5c792aec49ddae08b00861559e2d8c1b0d6705bd0796d35c35473",
+  "declared_suites": {
+    "rust": [
+      "table_header_cell"
+    ],
+    "browser": [
+      "table_header_cell",
+      "table_header_cell_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "table_header_cell"
+    ],
+    "browser": [
+      "table_header_cell",
+      "table_header_cell_closure"
+    ],
+    "status": "passed",
+    "python": [
+      "test_verify_queue_contribution: passed"
+    ]
+  },
+  "diagnosis": "Instrumented all 52 cases: every exact pixel passed, but its 104 sequential compositor readbacks took about 76 seconds before setup, exceeding the 75-second process resource budget. Give only this static matrix a bounded 120-second process allowance; other suites remain 75 seconds, with a unit regression asserting both budgets and one invocation. Every font, same-origin capture, RGBA/bounds/nonblank assertion and product behavior timing threshold is unchanged. Rejected viewport, fixture-isolation and side-by-side optimizations are not retained. Source replay is not independently executed upstream rendering.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/451",
+  "publication_head": "8342e4d8a3c93d21ad0c7e8900788d5b761ae1e4",
+  "merge_commit": "e098d903863838d82aa8eadf9ae0f77453432afc",
+  "checked_tree": "f827cbd40cb56d6bf47c0085b62309fda437591c",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49098234744",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49098234744",
+      "conclusion": "success",
+      "head": "8342e4d8a3c93d21ad0c7e8900788d5b761ae1e4"
+    },
+    {
+      "event": "push",
+      "run_id": "49098228712",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49098228712",
+      "conclusion": "success",
+      "head": "8342e4d8a3c93d21ad0c7e8900788d5b761ae1e4"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

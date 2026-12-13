@@ -1,0 +1,53 @@
+{
+  "component": "SegmentedControlItem",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControlItem.json",
+  "historical_prepared_commit": "85d76a5137d2dffecba404e9afecd5a30ed285d1",
+  "historical_failed_receipt": "6220a80dfe23c933ef0a7b9351a11a0152df06dbb18efa0272c42eeae2e8fa30",
+  "declared_suites": {
+    "rust": [
+      "segmented_control_item",
+      "segmented_control"
+    ],
+    "browser": [
+      "segmented_control_item",
+      "segmented_control"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "segmented_control_item",
+      "segmented_control"
+    ],
+    "browser": [
+      "segmented_control_item",
+      "segmented_control",
+      "segmented_control_closure"
+    ],
+    "status": "passed"
+  },
+  "diagnosis": "Preserve the saved native-pointer diagnostics, fresh focus/geometry, all strong assertions and held-button correction. Its historical shared segmented_control failure is resolved by the preceding native CDP fix. Only the overlapping explanatory comment required cherry-pick conflict resolution; all saved assertions remain. No production change.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/449",
+  "publication_head": "930337760c48625818f7a1b28fcc093324c71a9c",
+  "merge_commit": "f7eff807433b67963ae2623719cf644e230facd0",
+  "checked_tree": "80d468e60d2c51c34f0a0c1adefee583d316059d",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49095124869",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49095124869",
+      "conclusion": "success",
+      "head": "930337760c48625818f7a1b28fcc093324c71a9c"
+    },
+    {
+      "event": "push",
+      "run_id": "49095120250",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49095120250",
+      "conclusion": "success",
+      "head": "930337760c48625818f7a1b28fcc093324c71a9c"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

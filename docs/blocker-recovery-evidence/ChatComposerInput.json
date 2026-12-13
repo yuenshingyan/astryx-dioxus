@@ -1,0 +1,70 @@
+{
+  "component": "ChatComposerInput",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposerInput.json",
+  "historical_prepared_commit": "7c8733d5c6f3190232c8ccbc6843da382dbfbb06",
+  "historical_failed_receipt": "3c6dadd8746155f6db8dbd7a25fb863c94fa716c0de3829e560268e7820bf300",
+  "declared_suites": {
+    "rust": [
+      "chat_composer_input"
+    ],
+    "browser": [
+      "chat_composer_input",
+      "chat_composer_input_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "chat_composer_input",
+      "internationalization_provider",
+      "use_collator",
+      "calendar",
+      "use_calendar_days",
+      "use_calendar_navigation",
+      "date_input",
+      "date_time_input",
+      "number_input",
+      "time_input",
+      "timestamp",
+      "power_search"
+    ],
+    "browser": [
+      "chat_composer_input",
+      "chat_composer_input_closure",
+      "internationalization_provider",
+      "number_input",
+      "date_input",
+      "time_input",
+      "timestamp"
+    ],
+    "private_unit": [
+      "internationalization_context: 3 passed"
+    ],
+    "status": "passed",
+    "execution_note": "The combined coordinator reached its outer 260-second limit during the multi-section Timestamp suite, after its first success message. Earlier suites had completed. The two owned orphan process groups were identified and stopped, then the complete Timestamp suite was rerun successfully with normal cleanup. No assertions or per-suite budgets changed."
+  },
+  "diagnosis": "Reproduced the exact fr-fr versus fr-FR assertion. Shared private use_locale read the lowercased catalog-lookup candidate instead of the already-retained configured locale. Return the configured tag while keeping empty/outside-provider en-US fallback and case-insensitive catalog lookup. Three private hook regressions and shared locale-consumer checks pass. Retain the exact fr-FR speech assertion and every paste/file/dictation assertion. No API, dependency or ownership change.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/453",
+  "publication_head": "e967de4786139e9260c44ee8006025561353a74f",
+  "merge_commit": "e47f71ee98acad3fe4cb61a66825fbddfd6b5c9c",
+  "checked_tree": "f5cfb26de480d04010f0f823e38bc4c325cca95f",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49099611766",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49099611766",
+      "conclusion": "success",
+      "head": "e967de4786139e9260c44ee8006025561353a74f"
+    },
+    {
+      "event": "push",
+      "run_id": "49099606712",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49099606712",
+      "conclusion": "success",
+      "head": "e967de4786139e9260c44ee8006025561353a74f"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}
