@@ -1,0 +1,15 @@
+{
+  "assignment": "TopNavMegaMenuFeaturedCard-closure-01",
+  "requirements": {
+    "TopNavMegaMenuFeaturedCard:01": "Pinned component has no finite variants. Existing title_only_omits_optional_content, destination_without_label_does_not_render_a_link, decorative_image_and_label_without_destination and informative_image_and_complete_link_follow_content_order assert optional fields, paired CTA and image/title/description/CTA/custom-child order. New empty_optional_values_do_not_create_image_description_or_cta asserts empty/blank boundary values and retained trailing children. Browser cardContent deepEqual assertions cover ordered body content. Suites await coordinator execution. BLOCKED for pinned appearance: reproducible upstream captures and an actual output comparison are missing.",
+    "TopNavMegaMenuFeaturedCard:02": "informative_image_and_complete_link_follow_content_order asserts informative alt and absence of presentation/aria-hidden on the image; decorative_image_and_label_without_destination asserts omitted-alt decoration. New explicit_empty_and_whitespace_alt_are_decorative asserts alt-empty, role=presentation and aria-hidden=true on each image while title/description remain. Existing browser assertAccessible checks informative image name and axNode(decorativeImage).ignored checks decorative exclusion. No spoken-output or device checks claimed; suites not run here.",
+    "TopNavMegaMenuFeaturedCard:03": "Reviewed pinned Basic doc and TSX. Browser cardContent('#featured-card-basic') deepEqual asserts exact What's New title, Q2 description, Read the changelog label, #changelog href, no image and standard child order. Heading deepEqual asserts the Basic catalog name, closest-menu assertion verifies standalone placement, existing accessible-link and hash/:target assertions verify navigation. BLOCKED for visual parity: upstream reference capture and raster comparison are unavailable; DOM checks are not visual evidence.",
+    "TopNavMegaMenuFeaturedCard:04": "Reviewed pinned Showcase doc and TSX; doc describes a menu while TSX renders standalone. Existing showcase intentionally mounts release card in Products. Browser direct featured-slot query after :popover-open asserts inside-menu placement. New cardContent('#featured-card-release') deepEqual asserts exact Introducing v2.0 title, release description, Explore the release label and #release href; heading assertion covers both catalog/display names. Existing AX link-name and hash/:target assertions cover navigation. BLOCKED for pinned visual closure pending reproducible open-menu upstream capture and actual output comparison. Browser suite not run here."
+  },
+  "rust": [
+    "top_nav_featured_card"
+  ],
+  "browser": [
+    "top_nav_featured_card"
+  ]
+}
