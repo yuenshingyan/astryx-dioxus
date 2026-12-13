@@ -8,6 +8,23 @@ const source = (await Promise.all(sources.map(name =>
   readFile(new URL(`../src/hooks/${name}.js`, import.meta.url), 'utf8')))).join('\n');
 
 await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
+  const setTouchMode = async isEnabled => {
+    // Synthetic pans must follow the queued media-change listeners, not only
+    // the immediately updated matches property.
+    await evaluate(`(() => {
+      window.scrollLockPointerReady = new Promise(resolve => {
+        const pointer = matchMedia('(pointer: coarse)');
+        if (pointer.matches === ${isEnabled}) return resolve();
+        pointer.addEventListener('change', () => requestAnimationFrame(resolve), {once:true});
+      });
+    })()`);
+    await send('Emulation.setTouchEmulationEnabled', isEnabled
+      ? {enabled:true, maxTouchPoints:2} : {enabled:false});
+    await evaluate('window.scrollLockPointerReady');
+    await waitFor(`matchMedia('(pointer: coarse)').matches === ${isEnabled}`);
+  };
   await evaluate(`(() => {
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
     window.acquire = () => {
@@ -125,8 +142,7 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   }
 
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
-  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
-  await waitFor(`matchMedia('(pointer: coarse)').matches`);
+  await setTouchMode(true);
   await evaluate(`(() => {
     root.removeAttribute('style');
     document.body.removeAttribute('style');
@@ -217,19 +233,15 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await send('Emulation.setPageScaleFactor', {pageScaleFactor: 1});
   await waitFor('visualViewport.scale === 1');
   assert.equal(await evaluate(`pan('#scrim')`), true, 'guard page pans again at normal zoom');
-  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
-  await waitFor(`!matchMedia('(pointer: coarse)').matches`);
+  await setTouchMode(false);
   assert.equal(await evaluate(`pan('#scrim')`), false, 'do not intercept touch with a fine primary pointer');
   assert.equal(await evaluate('getComputedStyle(root).overflowY'), 'hidden', 'fine pointer still keeps the page locked');
-  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
-  await waitFor(`matchMedia('(pointer: coarse)').matches`);
+  await setTouchMode(true);
   assert.equal(await evaluate(`pan('#scrim')`), true, 'resume coarse-pointer interception during the same lock');
   await evaluate('releaseTouch()');
   assert.equal(await evaluate(`pan('#scrim')`), false, 'remove touch interception after the last release');
-  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
-  await waitFor(`!matchMedia('(pointer: coarse)').matches`);
-  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
-  await waitFor(`matchMedia('(pointer: coarse)').matches`);
+  await setTouchMode(false);
+  await setTouchMode(true);
   assert.equal(await evaluate(`pan('#scrim')`), false, 'a pointer change after release must not resurrect the guard');
   assert.deepEqual(exceptions, []);
 });
