@@ -1,0 +1,16 @@
+{
+  "component": "Slider",
+  "status": "integration-check-failed",
+  "checked_commit": "e14d756fc5e66a21f5452a8625f1d6d35c404e30",
+  "attempt_branch": "stack/428-Slider",
+  "attempt_head": "17e55a4e13b46af3185e5c2f02971bc4fd4b059e",
+  "checks": {
+    "rust": "slider and slider_closure passed: seven tests",
+    "browser": "slider failed; slider_closure was not reached",
+    "formatting_css_whitespace": "passed",
+    "full_ci": "not run: focused browser gate failed before PR creation"
+  },
+  "failure": "tests/slider.browser.mjs:194 timed out waiting for the first range control in #slider-examples form to report dataset.value greater than 50",
+  "diagnosis": "Cause not established. This current-prefix failure does not reset the original pinned-base focused receipt or prove a baseline implementation regression.",
+  "preservation": "The failed extraction branch is preserved locally. The immutable source wave and original verification report remain unchanged. No retry, assertion removal, threshold change or implementation repair was used to bypass this failure."
+}

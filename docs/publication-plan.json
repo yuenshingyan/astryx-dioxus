@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "faf89b6a21f1abc77af39fbf69d847e6cbb1c124",
+  "publication_checkpoint": "23cda0b32c30805a5b2b8cf1798620bfce3ffc2d",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1127,7 +1127,7 @@
     {
       "component": "FileInput",
       "agent": "agent-07",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/FileInput.json",
       "prepared_commit": "dbb16fd5ae5f8602cf7514f65efe0486bcc24f4d",
       "receipt_id": "535af506cb48f4502b13af2d160d3d66b82f19c04f94109ce70e847b34310b17",
@@ -1141,7 +1141,10 @@
       "browser": [
         "file_input",
         "file_input_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/427",
+      "merge_commit": "d0fa343284a37555a314b43b545fafea9c47e639",
+      "publication_head": "06e354a4ef27870ac4ab3c9565c94ece2a921734"
     },
     {
       "component": "FormLayout",
@@ -1489,7 +1492,7 @@
     {
       "component": "Markdown",
       "agent": "agent-01",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Markdown.json",
       "prepared_commit": "d34aac4ef5cc7dc7c886094473ede9275b931f9f",
       "receipt_id": "521b7c02d00d5c46a7d2753247af3f14864405e48168ed507bd2f000ee624460",
@@ -1500,7 +1503,10 @@
         "markdown",
         "markdown_closure"
       ],
-      "browser": []
+      "browser": [],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/428",
+      "merge_commit": "23cda0b32c30805a5b2b8cf1798620bfce3ffc2d",
+      "publication_head": "028a9c3da9178957b05fb899c7ff78272bfdee9a"
     },
     {
       "component": "MediaTheme",
@@ -1943,7 +1949,8 @@
       "browser": [
         "slider",
         "slider_closure"
-      ]
+      ],
+      "publication_blocker": "docs/integration-blockers/Slider.json"
     },
     {
       "component": "Stack",
