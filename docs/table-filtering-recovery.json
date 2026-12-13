@@ -1,0 +1,88 @@
+{
+  "component": "useTableFiltering",
+  "status": "focused-passed-awaiting-ci",
+  "main_base": "4615907dab510caa49131028a2751630d5c828aa",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "historical_preparation_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useTableFiltering.json",
+  "approval": {
+    "user_reply": "approve.",
+    "approved_change": "Optional filtering prop on Table/TableProps; RSX omission remains compatible; exhaustive props literals may require updates.",
+    "not_approved_by_implication": "No new dependency, suppression, ownership change, unrelated API change or migration/parent closure."
+  },
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "upstream_sources": [
+    "packages/core/src/Table/plugins/filtering/useTableFiltering.tsx",
+    "packages/core/src/Table/useTableFiltering.doc.mjs"
+  ],
+  "scope_review": [
+    "Extract only filtering-owned implementation, exports, Table prop/provider, header composition, CSS block, showcase and suites. Do not restore pagination, infinite-scroll lifecycle, selection or tree deltas.",
+    "Preserve separate upstream FilterStoreContext and FilterVariantContext. Each Table masks outer filtering; children mode does not admit it.",
+    "Reuse current generated headers and keep the tree-inside-filter-inside-resize wrapper order.",
+    "Keep caller-owned filter values and row filtering; no TableColumn or TablePlugins field changes.",
+    "Retain all saved assertions and add shared-data, nested-scope, reactive-variant and removal regressions. No tolerance, comparator, process-budget or retry changes."
+  ],
+  "focused_checks": {
+    "rust": [
+      "use_table_filtering_closure",
+      "table",
+      "table_body",
+      "table_cell",
+      "table_footer",
+      "table_header",
+      "table_header_cell",
+      "table_row",
+      "table_selection_toolbar",
+      "table_selection_toolbar_closure",
+      "use_table_column_resize",
+      "use_table_column_settings",
+      "use_table_column_settings_state",
+      "use_table_filter_state",
+      "use_table_grouped_rows",
+      "use_table_infinite_scroll",
+      "use_table_row_index",
+      "use_table_row_status",
+      "use_table_selection",
+      "use_table_selection_closure",
+      "use_table_selection_state",
+      "use_table_sortable_closure",
+      "use_table_sortable_state",
+      "use_table_sortable_state_closure",
+      "use_table_tree_data",
+      "use_table_tree_data_closure",
+      "use_table_tree_state"
+    ],
+    "browser": [
+      "use_table_filtering_closure",
+      "table",
+      "table_header",
+      "table_header_cell",
+      "table_header_cell_closure",
+      "use_table_filter_state",
+      "use_table_column_resize",
+      "use_table_tree_data",
+      "use_table_tree_state",
+      "use_table_selection",
+      "use_table_selection_state",
+      "use_table_sticky_columns",
+      "use_table_infinite_scroll",
+      "use_table_grouped_rows",
+      "use_table_sortable_state"
+    ],
+    "status": "passed",
+    "rust_filtering_tests": 5,
+    "no_default_features_lib": "passed",
+    "coordinator_regressions": [
+      "shared-data generated headers",
+      "nested data/children-mode isolation",
+      "reactive presentation and plugin removal"
+    ],
+    "scope_review": "Pinned upstream store and variant contexts kept separate under filtering; existing header tree/resize composition and TableColumn/TablePlugins remain intact. No dependency, suppression or cascade-order changes."
+  },
+  "migration_status": "partial-not-complete",
+  "remaining_gates": [
+    "Independent upstream rendering/raster for all three variants, including open popover.",
+    "Actual device and assistive-technology checks; no screen-reader speech claim.",
+    "Source parity for unsupported Time/token/entity-list editors, toSearchFilters, proportional column transforms, header-derived names and live numeric drafts.",
+    "Historical preparation outcome and parent review remain unchanged. Full local check suite was not rerun; full exact-head CI is required before merge."
+  ]
+}

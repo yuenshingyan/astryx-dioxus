@@ -6,6 +6,7 @@ use super::plugins::TablePlugins;
 use super::plugins::column_resize::{
     ColumnResizeSurface, TableColumnResize, provide_column_resize,
 };
+use super::plugins::filtering::{TableFilteringPlugin, provide_filtering};
 use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::infinite_scroll::{AdmissionFailure, InfiniteScrollSurface};
 use super::plugins::row_index::{TableRowIndex, provide_row_index_header};
@@ -92,6 +93,9 @@ pub fn Table(
     /// Optional controlled resize plugin for keyed column headers.
     #[props(default)]
     column_resize: Option<TableColumnResize>,
+    /// Optional controlled filter controls for keyed data-mode headers.
+    #[props(default)]
+    filtering: Option<TableFilteringPlugin>,
     /// Accessible label for the table and, when `labelled_by` is absent, its scroll region.
     #[props(default)]
     label: Option<String>,
@@ -162,6 +166,11 @@ pub fn Table(
     let mounted = use_scrollable_area(viewport_id.clone(), ("inline", false, true));
     let mount_sticky_columns = use_sticky_columns_controller(viewport_id.clone(), sticky_columns);
     provide_column_resize(column_resize.clone());
+    provide_filtering(
+        (data.is_some() || shared_data.is_some())
+            .then_some(filtering)
+            .flatten(),
+    );
     let has_column_resize = column_resize.is_some();
     // A nested Table must not inherit an outer data header's generated cells.
     provide_row_index_header(None);

@@ -67,6 +67,30 @@
   .astryx-table:is([data-dividers="columns"], [data-dividers="grid"]) > :is(thead, tbody, tfoot) > tr > :is(.astryx-table-cell, .astryx-table-header-cell):not(:last-child) {
     border-inline-end: var(--border-width) solid var(--color-border);
   }
+  .astryx-table-filter__label-row { display: flex; align-items: center; gap: var(--spacing-1); }
+  .astryx-table-filter__below { display: flex; flex-direction: column; margin-block-start: var(--spacing-1); min-inline-size: 0; }
+  .astryx-table-filter__spacer { block-size: var(--size-element-md); }
+  .astryx-table-filter__below[data-filter-variant="inline-compact"] > .astryx-table-filter__spacer { block-size: var(--size-element-sm); }
+  .astryx-table > thead > tr > .astryx-table-header-cell:has(> .astryx-table-filter__below) { vertical-align: top; }
+  .astryx-table > thead > tr > .astryx-table-header-cell:has(> .astryx-table-filter__below):not([data-astryx-resize-column]) { max-inline-size: none; }
+  .astryx-table-filter__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-element);
+    background: transparent;
+    cursor: pointer;
+  }
+  .astryx-table-filter__trigger:not([data-active]) { opacity: 0.35; }
+  th:hover .astryx-table-filter__trigger, .astryx-table-filter__trigger:focus-visible { opacity: 1; }
+  @media (pointer: coarse) {
+    .astryx-table-filter__trigger { min-inline-size: 44px; min-block-size: 44px; }
+  }
+  .astryx-table-filter__panel { inline-size: 240px; }
+  .astryx-table-filter__actions { display: flex; justify-content: space-between; gap: var(--spacing-2); margin-block-start: var(--spacing-2); }
   .astryx-table-scroll-wrapper {
     --_table-sticky-start-shadow: 0;
     --_table-sticky-end-shadow: 0;

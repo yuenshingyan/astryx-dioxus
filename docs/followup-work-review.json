@@ -714,7 +714,13 @@
         "All three visual variants, including open popover, still require applicable pinned appearance comparison. Manual accessibility and coordinator parent review remain open; DOM assertions do not establish raster parity or spoken output."
       ],
       "approval_question": "May Table/TableProps add the defaulted filtering prop, preserving RSX defaults but potentially breaking exhaustive TableProps struct construction?",
-      "coordinator_disposition": "Routine internal exports are not an approval gate. Hold the public TableProps addition pending compatibility approval or an approved compatible adaptation."
+      "coordinator_disposition": "The user approved the optional filtering prop and its exhaustive TableProps literal compatibility impact. Recovery preserves the existing header composition and TableColumn/TablePlugins fields. Other API, appearance and parent gates remain open.",
+      "approval": {
+        "status": "approved-by-user",
+        "user_reply": "approve.",
+        "scope": "Add optional filtering to Table/TableProps; preserve omitted-prop RSX defaults; accept required updates to exhaustive props literals.",
+        "recovery_record": "docs/table-filtering-recovery.json"
+      }
     }
   ],
   "limits": "These are static proposals. No follow-up candidate was built, tested, approved or published by this review. Retain all historical failures and independent manual/API/parent gates."
