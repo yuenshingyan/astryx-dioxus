@@ -52,6 +52,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(parseFloat(rail.blockStart) > 0 && parseFloat(rail.blockStart) < parseFloat(rail.blockEnd));
   assert.equal(rail.blockEnd, rail.inlineEnd);
   assert.ok(rail.overflow > 0);
+  assert.deepEqual(await evaluate(`(() => {
+    const viewport = ${get('inline')};
+    const content = viewport.querySelector('[data-scroll-content]');
+    const padding = () => {
+      const css = getComputedStyle(content);
+      return [css.paddingInlineStart, css.paddingInlineEnd, css.paddingBlockStart, css.paddingBlockEnd];
+    };
+    const bleedPadding = padding();
+    const bleedWidth = viewport.getBoundingClientRect().width;
+    viewport.classList.remove('astryx-scrollable-area--full-bleed');
+    const insetPadding = padding();
+    const insetWidth = viewport.getBoundingClientRect().width;
+    viewport.classList.add('astryx-scrollable-area--full-bleed');
+    return [JSON.stringify(bleedPadding) === JSON.stringify(insetPadding), bleedWidth > insetWidth];
+  })()`), [true, true], 'bleed expands only the viewport, preserving all four content padding edges');
   await evaluate(`document.querySelector('#scroll-area-rail-card a').focus()`);
   const pressKey = async (key, code) => {
     const event = {key, code: key, windowsVirtualKeyCode: code};
