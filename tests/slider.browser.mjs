@@ -181,12 +181,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await mouse('mouseReleased', railMiddle);
   await waitFor(`${committed} === '50'`);
   // Mouse tracks past its hysteresis and commits immediately on release.
-  const center = await point(thumb);
+  let center = await point(thumb);
   await mouse('mouseMoved', shift(center, 30));
   await verifyContrast('rest');
   await mouse('mouseMoved', center);
   await verifyContrast('hover');
+  // Contrast probes change form styles; use the resulting layout for the drag.
+  center = await point(thumb);
+  await mouse('mouseMoved', center);
+  assert.ok(await evaluate(`document.elementFromPoint(${center.x}, ${center.y}) === ${volume}`),
+    'Volume drag must start on its native input');
   await mouse('mousePressed', center, true);
+  await waitFor(`${volume}.dataset.pressed === 'mouse'`);
   await verifyContrast('pressed');
   await mouse('mouseMoved', shift(center, 9), true);
   assert.equal(await value(), 50);
