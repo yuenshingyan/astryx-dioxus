@@ -109,7 +109,9 @@ fn FooterPaddingProbe() -> Element {
             summary { "Footer padding steps" }
             Layout { height: LayoutHeight::Auto, padding: SpacingStep::Six,
                 footer: rsx! {
-                    LayoutFooter { "data-padding-step": "inherited", "Inherited inset" }
+                    LayoutFooter { "data-padding-step": "inherited", height: SizeValue::from("3.5rem"),
+                        output { "All changes saved" }
+                    }
                     for (step, padding) in steps {
                         LayoutFooter { key: "{step}", padding, "data-padding-step": step,
                             nav { "aria-label": "Pagination at padding {step}",
