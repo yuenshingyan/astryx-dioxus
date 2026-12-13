@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "dd7d10a0d6a2f20323802bfad2b2c2e12fb55ab9",
+  "publication_checkpoint": "c11da77fe5f6da3894d507808d84c7ce8ce72481",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -250,7 +250,7 @@
     {
       "component": "ChatComposer",
       "agent": "agent-05",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposer.json",
       "prepared_commit": "579a407848f88815df090fe6d1d049c564052b48",
       "receipt_id": "2986a6ff883eb043ffe6e20a2f631734ee70155329f78e84137cb56188790e95",
@@ -265,7 +265,10 @@
         "chat_composer_closure",
         "chat_composer",
         "chat_composer_drawer"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/423",
+      "merge_commit": "c11da77fe5f6da3894d507808d84c7ce8ce72481",
+      "publication_head": "1404bd3feb73c2093f75f36bbb2a58a57063d8bb"
     },
     {
       "component": "ChatComposerDrawer",
