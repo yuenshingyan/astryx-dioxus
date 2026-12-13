@@ -1,0 +1,29 @@
+{
+  "component": "Drawer",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/309",
+  "merge_commit": "575d795fbb7b178af7a40ee2e8d21ff8bbf6c882",
+  "publication_head": "0a52078c8da29cff5bd8bb859b7418885bcca39d",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "b3e8d0c121101730ca6a5cf81154a14ef28646e3f3450d6d5d2ed0cada74ed92",
+  "focused_checks": {
+    "rust": [
+      "drawer",
+      "drawer_closure"
+    ],
+    "browser": [
+      "drawer"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49042799795",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49042806485",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Drawer.json. No migration closure is claimed."
+  ]
+}
