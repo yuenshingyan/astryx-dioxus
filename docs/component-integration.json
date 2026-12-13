@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "9abfd1c4267ab3993e3646162e5db94f3930fef9",
+  "main_checkpoint": "fd5828797eb0897a692e1b9509602c1aee86a027",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -9256,8 +9256,8 @@
     },
     {
       "component": "OverflowList",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/OverflowList-closure-01.json",
         "docs/closure-evidence/OverflowList-closure-05.json",
@@ -9335,7 +9335,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/342",
+      "verified_main_merge": "fd5828797eb0897a692e1b9509602c1aee86a027"
     },
     {
       "component": "Overlay",

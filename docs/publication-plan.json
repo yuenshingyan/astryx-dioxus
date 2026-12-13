@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "9abfd1c4267ab3993e3646162e5db94f3930fef9",
+  "publication_checkpoint": "fd5828797eb0897a692e1b9509602c1aee86a027",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1667,7 +1667,7 @@
     {
       "component": "OverflowList",
       "agent": "agent-07",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/OverflowList.json",
       "prepared_commit": "f203de6af322f0c33aed9a4ac6925df64f6e17b2",
       "receipt_id": "e1f04a707d1362baf15fceb1f4e160edfea71b6cbb323c427fef7d75f361b95a",
@@ -1679,7 +1679,10 @@
       ],
       "browser": [
         "overflow_list"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/342",
+      "merge_commit": "fd5828797eb0897a692e1b9509602c1aee86a027",
+      "publication_head": "921e33890324ddc0b5edf6b946fd5d5994e98321"
     },
     {
       "component": "Overlay",
