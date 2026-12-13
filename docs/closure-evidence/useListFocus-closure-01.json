@@ -1,0 +1,11 @@
+{
+  "assignment": "useListFocus-closure-01",
+  "requirements": {
+    "useListFocus:01": "Existing production behavior preserved. use_list_focus.browser orientation/direction matrix compares [defaultPrevented, activeElement.id] for horizontal, vertical and both under LTR and RTL; rejects off-axis arrows and skips disabled middle targets. Rust options_match_the_public_defaults asserts Vertical by default.",
+    "useListFocus:02": "use_list_focus.browser matrix asserts both non-wrapping endpoints remain focused, wrap=true advances last-to-first and first-to-last, Home/End skip disabled first/last targets, and disabled Home/End remain unconsumed without moving focus. options_match_the_public_defaults asserts wrap and has_home_end are true.",
+    "useListFocus:03": "use_list_focus.browser asserts default PageUp/PageDown passthrough; with paging enabled, a bordered 100px viewport with 30px rows and disabled rows yields p1 -> p2 -> p6, with scrollTop 0 then 100. PageUp reaches p5 without scrolling then p1 at scrollTop 0. Repeated paging stays at p1/p9 despite default wrap=true; a nonscrolling list maps PageUp/PageDown to p1/p9. options_match_the_public_defaults asserts paging=false.",
+    "useListFocus:04": "use_list_focus.browser asserts unmanaged tabindex values [7,-1,4] survive focus helpers, navigation, mounting/removal and disabled mutations, and a tabindex-filtered MutationObserver records no writes. Existing native Tab assertions enter at b then leave to after. Roving assertions compare exact tabindex arrays on mount, focus, disable, remove and insert, including all-disabled [-1,-1]; added re-enable assertions retain the stop, arrow navigation moves it, removal repairs it, and disconnect restores caller values. options_match_the_public_defaults asserts roving=false."
+  },
+  "rust": ["use_list_focus"],
+  "browser": ["use_list_focus"]
+}
