@@ -1,0 +1,34 @@
+{
+  "component": "useHotkeys",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/435",
+  "merge_commit": "5a6608c6e0f0e25b8d7afe6766d693d25b7a0628",
+  "publication_head": "140fcdbdd0d5e9082ff2af58a541348508eec99a",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "423089e8f61d8d9ca15372a655d762a8a1edcea71ccfc8375abf19b30560b1a0",
+  "focused_checks": {
+    "rust": [
+      "use_hotkeys"
+    ],
+    "browser": [
+      "use_hotkeys"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49081693348",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49081698421",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useHotkeys.json. No migration closure is claimed."
+  ],
+  "integration_adjustment": "Resolved only adjacent showcase module/import conflicts by retaining all existing registrations and the new useHotkeys entries. The additive app-wide hook stays under its original hooks owner and retains native listener cleanup and existing shared platform detection.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "ee3d25654d67d6720bcf0a328e2acd01f5f41c58"
+  }
+}
