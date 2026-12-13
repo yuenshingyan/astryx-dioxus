@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "c0da29cc6881828b80363bc66cf3c6569cda60bf",
+  "publication_checkpoint": "c1c04c5517cdfc6360f78bae633f7af8bf8a2285",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2798,7 +2798,7 @@
     {
       "component": "useCollator",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useCollator.json",
       "prepared_commit": "304dab4a83df1cce9c317b14cf05faf9eaef44ea",
       "receipt_id": "4ef40347abd5bd47ecf4965219002e608251bca931f1db21cfb543996455ffda",
@@ -2811,7 +2811,10 @@
       "browser": [
         "use_collator",
         "use_collator_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/388",
+      "merge_commit": "c1c04c5517cdfc6360f78bae633f7af8bf8a2285",
+      "publication_head": "db010bf3345121c41d45682c23bd5f3981e04490"
     },
     {
       "component": "useDirection",
