@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "7711904dbefa218302e437d812b54765ee438acd",
+  "publication_checkpoint": "121f2611e7b1957c8537e17465db9bfd881140f2",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -3226,7 +3226,7 @@
     {
       "component": "useScrollableArea",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollableArea.json",
       "prepared_commit": "1f435b3149d40ad4b9374873b0a73462cf21875b",
       "receipt_id": "3d06b07450147c8ad5d204957893f3ef31679e4be426ab680700a903a89dac38",
@@ -3239,7 +3239,10 @@
       ],
       "browser": [
         "use_scrollable_area"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/407",
+      "merge_commit": "121f2611e7b1957c8537e17465db9bfd881140f2",
+      "publication_head": "c70745666d2d2f8d253fb67717cdb9d965435ad1"
     },
     {
       "component": "useSnapPaging",
