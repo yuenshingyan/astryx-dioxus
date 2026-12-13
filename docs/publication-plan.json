@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "9ace11a469c12af88ec921a67ea10fea9083cdd3",
+  "publication_checkpoint": "34dd413adfe2ffa91cc6d17a2f90cad7580b67a9",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1178,7 +1178,7 @@
     {
       "component": "GridSpan",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/GridSpan.json",
       "prepared_commit": "ed5dc24dcdc0f1ada1dcb97dad20812284fca997",
       "receipt_id": "4d68432117fc3e7655d2cc548c54f7aee698dbda29e5b2109d7492a726a8aee2",
@@ -1191,7 +1191,10 @@
       "browser": [
         "grid_span",
         "grid_span_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/322",
+      "merge_commit": "34dd413adfe2ffa91cc6d17a2f90cad7580b67a9",
+      "publication_head": "7ec8f88b28ea51f7f2f8b568d8528bca7b4b9ce4"
     },
     {
       "component": "HStack",
