@@ -1,0 +1,11 @@
+{
+  "assignment": "Text-closure-01",
+  "requirements": {
+    "Text:01": "Existing implementation retained. tests/text.rs defaults_and_theme_color_resolution asserts body by default; custom_names_are_open_validated_and_keep_baselines asserts open validated names and body fallback. text_closure::every_size_preserves_every_type_and_its_default_color asserts reflected type and baseline for all nine built-ins and a custom type across all eleven sizes. Reviewed pinned Text.tsx and text.stylex.ts at 476a3153417dbf75c565f7df05b0784e94ddd59e; their Git blob hashes match docs/text-port.md.",
+    "Text:02": "text_closure::every_size_preserves_every_type_and_its_default_color asserts each exact size spelling (including xsm), size class, unchanged type class and default color, and absence of a weight override. size_rules_only_override_font_size_and_follow_type_rules compares every size rule's full declaration against its font-size token, asserts it follows type rules, and checks retained type leading/weight and code family. Existing text browser suite asserts tx-override computed size 20px, weight 700, leading 28.572px and code family. CSS/SSR assertions are not visual-parity evidence.",
+    "Text:03": "text_closure::explicit_builtin_and_custom_colors_override_all_type_defaults checks all six explicit colors plus a custom theme name across every built-in/custom type, reflected color, correct baseline and exactly one color class. every_size_preserves_every_type_and_its_default_color checks supporting defaults to secondary and every other type to primary. This follows the assigned API contract; pinned implementation's implicit inherit ink differs as already documented. Existing custom_names_are_open_validated_and_keep_baselines rejects malformed names.",
+    "Text:04": "text_closure::weight_display_and_tag_are_independent_of_type checks all four weights, both displays and span/p/div/label independently across all built-in/custom types, exact native opening/closing tag, reflected type, weight/display classes, and default span/inline without explicit weight. Existing text::every_native_tag_and_native_attributes verifies label association and forwarded native attributes."
+  },
+  "rust": ["text", "text_closure"],
+  "browser": ["text"]
+}
