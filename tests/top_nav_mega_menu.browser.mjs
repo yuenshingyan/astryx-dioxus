@@ -170,6 +170,8 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   await waitFor(`${drawerTrigger}.getAttribute('aria-expanded') === 'true' && !${drawerContent}.inert`);
   await key('Tab', 9);
   await waitFor(`document.activeElement === ${firstDrawerItem}`);
+  // Drawer entrance translation can round transformed bounds before it finishes.
+  await waitFor(`${drawer}.querySelector('.astryx-mobile-nav__drawer').getAnimations().every(animation => animation.playState === 'finished')`);
   const drawerLayout = await evaluate(`(() => {
     const links = ${drawerContent}.querySelectorAll('a');
     const security = links[3].getBoundingClientRect();
