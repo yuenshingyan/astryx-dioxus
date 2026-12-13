@@ -135,7 +135,77 @@
     },
     {
       "component": "PowerSearch",
-      "status": "pending-review"
+      "status": "focused-passed-awaiting-ci",
+      "checks": {
+        "rust": [
+          "power_search",
+          "power_search_closure",
+          "power_search_recipes"
+        ],
+        "rust_tests": 10,
+        "strict_focused_clippy": "passed",
+        "browser": [
+          "power_search",
+          "power_search_closure",
+          "power_search_recipes"
+        ],
+        "status": "passed",
+        "enclosing_coverage": "Keep af1394e6 controlled callbacks, flags, status, autofocus and adaptive assertions plus ba9bfbeb actual-recipe/operator/filtering assertions in distinct suites.",
+        "harness_fixes": [
+          "Foreground/focus and root-mount readiness; recipe-owned editor and anchor checks.",
+          "Resolve a local input after readiness instead of invalid optional-chain assignment.",
+          "Select the visible-label Token action by exact text, preserving its current content-derived accessible-name contract instead of requiring an unnecessary aria-label."
+        ],
+        "assertion_policy": "All existing filtering, count, value, event, protection and presentation assertions remain. No production replacement, retry or tolerance/budget change."
+      },
+      "scope_review": "Recover both divergent enclosing suites without dropping either: controlled callbacks/protections/status/autofocus/adaptive modes and the four actual recipe/operator/generated-AND cases. Keep distinct closure and recipes targets. All ten Rust tests, strict focused Clippy and three browsers passed. Preserve current production implementation and legacy/generated filtering/sheet assertions. Synchronize foreground/root/focus, scope editor and anchor to recipe, mutate resolved inputs instead of invalid optional-chain assignments, and select visible-label Token action by exact content rather than a redundant aria-label. No expected filter/count/event values, comparator, budget or retry policy changed. Historical failures and appearance/theme/device/speech/parent gates remain open.",
+      "source_review": {
+        "component": "PowerSearch",
+        "verdict": "Safe owner-scoped test extraction proposal; enclosing closure suites require recovery. No production replacement justified.",
+        "source_refs": [
+          "af1394e63b03e9a05d0b8fee0d9234c2a3b1810d",
+          "ba9bfbebecd20128ba99b5a7685c38f2dbaa1616"
+        ],
+        "exact_paths": [
+          "tests/power_search.browser.mjs",
+          "tests/power_search_closure.browser.mjs",
+          "tests/power_search_closure.rs",
+          "examples/showcase/power_search.rs",
+          "docs/power-search-port.md",
+          "docs/closure-evidence/PowerSearch-closure-01.json",
+          "docs/closure-evidence/PowerSearch-closure-21.json"
+        ],
+        "shared_hunks": [
+          "Absent: Page.bringToFront and document.hasFocus()/activeElement readiness in the existing browser suite.",
+          "Absent: Books/current-recipe Filter editor scoping, data-popover-anchor ownership assertions, editorFor(root) switching and explicit basic-recipe selection before editing dashboard.",
+          "tests/power_search_closure.browser.mjs and its Rust suite are absent. Recover enclosing assertions, not merely the small follow-up diffs.",
+          "The two saved closure-browser revisions have materially different enclosing suites. Preserve controlled callback sequences, protections, adaptive/autofocus assertions and later actual-recipe/filtering assertions rather than choosing one and losing the other.",
+          "Serialize tests/power_search.browser.mjs with usePowerSearchConfig: foreground readiness, scoped editor and anchor checks compose with keyboard acceptance, but independent pointer selection must remain."
+        ],
+        "declared_suites": {
+          "rust": [
+            "power_search",
+            "power_search_closure"
+          ],
+          "browser": [
+            "power_search",
+            "power_search_closure"
+          ]
+        },
+        "historical_failures": [
+          "b92833aa checkpoint: Books native-focus/expansion timeout before closure browser execution.",
+          "608efc3e checkpoint: document-wide open-popover Value lookup timeout.",
+          "Seven recorded exit-143 terminations are interruptions, not assertion failures or passes.",
+          "Saved reports describe historical Rust successes; this review did not reproduce them."
+        ],
+        "retained_gates": [
+          "Retain current native input, focus, typography, locale, lifecycle and browser repairs.",
+          "Keep all existing generated filtering, row/count, fixed-popover and committed-sheet assertions.",
+          "Theme breakpoint adaptation, differing demo data/sizing, reproducible upstream captures, raster comparison, manual and parent review remain unresolved.",
+          "No retry loops, synthetic fallback activation or reduced assertions."
+        ],
+        "approval_question": null
+      }
     },
     {
       "component": "usePowerSearchConfig",

@@ -1,11 +1,11 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    PowerSearch, PowerSearchChange, PowerSearchChoice, PowerSearchClause, PowerSearchConfig,
-    PowerSearchConfiguredField, PowerSearchConfiguredOperator, PowerSearchEditorKind,
-    PowerSearchEntity, PowerSearchField, PowerSearchFilter, PowerSearchFilterValue,
-    PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchResultCount,
-    PowerSearchValue, PowerSearchValueKind, PowerSearchWithConfig, Table,
+    PowerSearch, PowerSearchChange, PowerSearchChangeType, PowerSearchChoice, PowerSearchClause,
+    PowerSearchConfig, PowerSearchConfiguredField, PowerSearchConfiguredOperator,
+    PowerSearchEditorKind, PowerSearchEntity, PowerSearchField, PowerSearchFilter,
+    PowerSearchFilterValue, PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation,
+    PowerSearchResultCount, PowerSearchValue, PowerSearchValueKind, PowerSearchWithConfig, Table,
 };
 
 #[component]
@@ -64,6 +64,7 @@ pub(super) fn PowerSearchExamples() -> Element {
                     on_change: move |next| filters.set(next), placeholder: "Search by status, title...",
                 }
             }
+            PowerSearchClosureCases {}
             KeepPopoverOnEveryDevice {}
             PowerSearchContentSearch {}
             PowerSearchFullFeatured {}
@@ -71,6 +72,74 @@ pub(super) fn PowerSearchExamples() -> Element {
             PowerSearchSearchWithTable {}
             PowerSearchShowcase {}
             UsePowerSearchConfigHookUsage {}
+        }
+    }
+}
+
+#[component]
+fn PowerSearchClosureCases() -> Element {
+    let mut filters = use_signal(|| {
+        let mut locked = clause(
+            "title",
+            "contains",
+            PowerSearchFilterValue::String("locked".into()),
+        );
+        locked.is_read_only = true;
+        vec![
+            locked,
+            clause(
+                "title",
+                "contains",
+                PowerSearchFilterValue::String("editable".into()),
+            ),
+        ]
+    });
+    let mut changes = use_signal(Vec::<String>::new);
+    let mut is_read_only = use_signal(|| false);
+    let mut is_disabled = use_signal(|| false);
+    let mut has_clear = use_signal(|| true);
+    let mut is_label_hidden = use_signal(|| true);
+    let mut presentation = use_signal(PowerSearchPresentation::default);
+    let mut autofocus = use_signal(|| None::<bool>);
+    rsx! {
+        section { id: "power-search-closure",
+            h3 { "Controlled state contract" }
+            label { input { r#type: "checkbox", checked: is_read_only(), onchange: move |event| is_read_only.set(event.checked()) } "Read only" }
+            label { input { r#type: "checkbox", checked: is_disabled(), onchange: move |event| is_disabled.set(event.checked()) } "Disabled" }
+            label { input { r#type: "checkbox", checked: has_clear(), onchange: move |event| has_clear.set(event.checked()) } "Has clear" }
+            label { input { r#type: "checkbox", checked: is_label_hidden(), onchange: move |event| is_label_hidden.set(event.checked()) } "Hidden label" }
+            select { "aria-label": "Closure presentation", onchange: move |event| presentation.set(match event.value().as_str() {
+                "popover" => PowerSearchPresentation::Popover,
+                "bottom-sheet" => PowerSearchPresentation::BottomSheet,
+                _ => PowerSearchPresentation::Adaptive,
+            }),
+                option { value: "adaptive", "Adaptive" }
+                option { value: "popover", "Popover" }
+                option { value: "bottom-sheet", "Bottom sheet" }
+            }
+            PowerSearchWithConfig { config: config(false, false), filters: filters(), presentation: presentation(),
+                is_read_only: is_read_only(), is_disabled: is_disabled(), has_clear: has_clear(), is_label_hidden: is_label_hidden(),
+                label: "Closure search", "data-testid": "closure-control",
+                on_change: move |change: PowerSearchChange| {
+                    let kind = match change.change_type {
+                        PowerSearchChangeType::Add => "add",
+                        PowerSearchChangeType::Edit => "edit",
+                        PowerSearchChangeType::Remove => "remove",
+                    };
+                    changes.write().push(format!("{kind}:{}:{}", change.index, change.filters.len()));
+                    filters.set(change.filters);
+                },
+            }
+            ol { "data-testid": "closure-changes", for change in changes() { li { "{change}" } } }
+            button { r#type: "button", onclick: move |_| autofocus.set(Some(false)), "Mount without autofocus" }
+            button { r#type: "button", onclick: move |_| autofocus.set(Some(true)), "Mount with autofocus" }
+            if let Some(has_auto_focus) = autofocus() {
+                div { key: "{has_auto_focus}",
+                    PowerSearchWithConfig { config: config(false, false), filters: Vec::new(), on_change: |_| {},
+                        presentation: PowerSearchPresentation::Popover, has_auto_focus, label: "Autofocus probe",
+                    }
+                }
+            }
         }
     }
 }
