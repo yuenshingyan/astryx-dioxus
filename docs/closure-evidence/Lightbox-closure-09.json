@@ -1,0 +1,11 @@
+{
+  "assignment": "Lightbox-closure-09",
+  "requirements": {
+    "Lightbox:09": "Existing recipes retained. Extended lightbox_closure browser suite iterates all four thumbnail buttons, asserts loaded image alt and exact 1-based / 4 counter for each chosen index, browses to a neighbour, and compares retained dialog marker plus zero native close events. Existing lightbox browser suite also asserts Previous/Next, arrow and swipe browsing. Declared for coordinator execution, not run locally.",
+    "Lightbox:10": "Extended lightbox_closure browser suite compares all six Gallery Grid trigger alt/role/tabIndex/aria-haspopup/aria-expanded values, rejects unrelated KeyX, opens every index via click, Enter or Space, checks exact loaded alt/counter and selected-only aria-expanded, then asserts Escape closes, restores trigger focus and clears all expanded values. Current example already uses public use_lightbox. Browser execution pending.",
+    "Lightbox:11": "lightbox_closure browser suite compares actual modal bounds with [0, 0, innerWidth, innerHeight], requires loaded media, and asserts exact coastline alt and caption text. Existing lightbox browser suite also verifies fullscreen rectangle and accessible dialog/image names. Existing lightbox Rust test open_configured_image_renders_plain_caption_and_does_not_zoom_by_default asserts caption escaping and image attributes. These are content/geometry assertions, not visual parity; no reference capture or pixel comparison is claimed. Runtime execution pending coordinator.",
+    "Lightbox:12": "Existing lightbox Rust test video_retains_native_controls_even_when_zoom_is_requested asserts controls and data-zoom=false. Existing lightbox browser suite asserts controls, paused/no-autoplay default, playback currentTime advancement and unclaimed ctrl-wheel. Extended lightbox_closure checks controls/playsInline with zoom requested, unclaimed zoom/pan keys, wheel and double-click, transform=none after synthetic mouse drag, and absent aria-pressed. Synthetic input is not native video-control or device testing. Runtime execution pending coordinator. Production unchanged."
+  },
+  "rust": ["lightbox"],
+  "browser": ["lightbox", "lightbox_closure"]
+}

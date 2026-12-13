@@ -1,0 +1,11 @@
+{
+  "assignment": "Lightbox-closure-01",
+  "requirements": {
+    "Lightbox:01": "Existing closed_configured_viewer_does_not_mount_media and open_configured_image_renders_plain_caption_and_does_not_zoom_by_default assert closed-media absence and single-item navigation absence; gallery_uses_the_controlled_index_instead_of_its_initial_uncontrolled_index asserts Previous/Next and counter. lightbox_closure.browser asserts close callback notification leaves the modal open until the caller accepts. Production behavior already exists; execution deferred to coordinator.",
+    "Lightbox:02": "Existing open_configured_image_renders_plain_caption_and_does_not_zoom_by_default asserts src, alt, escaped literal caption and no injected anchor. video_retains_native_controls_even_when_zoom_is_requested asserts native video controls, src, accessible name and disabled zoom. New autoplay_option_does_not_turn_an_image_into_a_video asserts default Image type. lightbox_closure.browser checks literal caption/no strong node, native video controls, unclaimed ctrl-wheel input and no video transform despite has_zoom=true. Legacy LightboxMedia rich-caption compatibility remains unchanged; configured LightboxItem is the plain-caption API.",
+    "Lightbox:03": "Existing gallery_uses_the_controlled_index_instead_of_its_initial_uncontrolled_index and uncontrolled_gallery_starts_at_zero_or_the_supplied_default assert controlled precedence and default zero/supplied index. lightbox_closure.browser asserts onIndexChange emits Some(2) without advancing controlled media until acceptance, uncontrolled Previous/Next updates media and counter and emits Some(0), bounded buttons, and fresh-mount default_index=1. Execution deferred to coordinator.",
+    "Lightbox:04": "Existing open_configured_image_renders_plain_caption_and_does_not_zoom_by_default and video_retains_native_controls_even_when_zoom_is_requested assert false defaults, opt-in image zoom, video zoom exclusion and autoplay opt-in. Existing lightbox.browser exercises actual image zoom/pan and default paused video. lightbox_closure.browser checks autoplay=true with controls=true and data-zoom=false even when zoom is requested. Playback remains browser-policy owned; no autoplay success, device or appearance claim is made."
+  },
+  "rust": ["lightbox"],
+  "browser": ["lightbox", "lightbox_closure"]
+}

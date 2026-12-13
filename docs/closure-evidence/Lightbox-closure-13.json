@@ -1,0 +1,8 @@
+{
+  "assignment": "Lightbox-closure-13",
+  "requirements": {
+    "Lightbox:13": "Existing executable lightbox browser suite opens #lightbox-zoom-thumbnail; double-click asserts scale 2 and negative pointer-anchored X translation; mouse drag asserts increased X, unchanged scale 2 and retained modal. Extended assertions compare the complete post-double-click affine transform to [1,0,0,1,0,0], close directly while mouse-zoomed and wait for absent modal plus thumbnail focus, then reopen and compare identity transform and aria-pressed=false. Production behavior already exists; no production change. Reviewed saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb, recovery notes and pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e LightboxZoom.tsx, Lightbox.doc.mjs and useZoomStage.ts. Rust lightbox includes autoplay_option_does_not_turn_an_image_into_a_video (zoom-enabled image markup) and closed_configured_viewer_does_not_mount_media. Node syntax, JSON parsing and whitespace checks only locally; Rust/browser runtime deferred to coordinator. Behavioral evidence, not pinned visual parity, device checks or spoken output."
+  },
+  "rust": ["lightbox"],
+  "browser": ["lightbox"]
+}

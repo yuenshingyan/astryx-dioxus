@@ -165,7 +165,7 @@
     },
     {
       "component": "Lightbox",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Lightbox.json",
       "rust": [
         "lightbox"
@@ -173,7 +173,22 @@
       "browser": [
         "lightbox",
         "lightbox_closure"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "lightbox",
+          "use_lightbox"
+        ],
+        "browser": [
+          "lightbox",
+          "lightbox_closure",
+          "use_lightbox",
+          "use_lightbox_closure"
+        ],
+        "status": "passed",
+        "execution_note": "The initial optional use_lightbox_closure Rust target does not exist. The available use_lightbox Rust target and both additional hook browser suites were used instead; no declared Lightbox suite was omitted."
+      },
+      "review": "Merge only the saved Lightbox state-ownership fixture, tests and closure notes. Resolve the showcase overlap by retaining the integrated hook-based gallery/video/zoom and autoplay mount. Preserve current pager selectors and diagnostic wrappers. Legacy caption policy and all original assertions remain unchanged. Declared Lightbox and available useLightbox regressions completed; synthetic selective pointer release is not physical-device evidence. No production API, dependency or ownership change."
     },
     {
       "component": "MobileNav",
