@@ -22,14 +22,92 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     [['sm', false], ['md', true], ['lg', false]],
     ['$0/mo', '$9/mo', 'Custom'],
   ]);
+  const horizontal = `document.querySelector('#radio-list-horizontal-layout [role=radiogroup]')`;
+  assert.deepEqual(await evaluate(`(() => {
+    const group = ${horizontal};
+    const radios = [...group.querySelectorAll('input[type=radio]')];
+    const rows = radios.map(radio => radio.closest('.astryx-radio-list-item'));
+    const boxes = rows.map(row => row.getBoundingClientRect());
+    const css = getComputedStyle(group);
+    return [document.querySelector('#radio-list-horizontal-layout h3').textContent,
+      document.getElementById(group.getAttribute('aria-labelledby')).textContent,
+      css.flexDirection, css.gap, radios.map(radio => radio.name),
+      rows.map(row => row.querySelector('.astryx-item__label').textContent),
+      boxes.every(box => Math.abs(box.top - boxes[0].top) < 1),
+      boxes.slice(1).every((box, index) => Math.abs(box.left - boxes[index].right - 20) < 1)];
+  })()`), ['RadioList — Horizontal Layout', 'Size', 'row', '20px',
+    Array(3).fill(await evaluate(`${horizontal}.querySelector('input').name`)),
+    ['Small', 'Medium', 'Large'], true, true], 'pinned compact-row content and actual row geometry');
+  assert.ok(await evaluate(`${horizontal}.querySelector('input').name.length > 0`));
+  assert.notEqual(await evaluate(`${horizontal}.querySelector('input').name`),
+    await evaluate(`document.getElementById('notification-radio-group').querySelector('input').name`));
+  for (const value of ['sm', 'lg', 'md']) {
+    await evaluate(`${horizontal}.querySelector('input[value=${value}]').click()`);
+    await waitFor(`${horizontal}.querySelector('input:checked')?.value === '${value}' && ${horizontal}.querySelector('input[value=${value}]').dataset.radioChecked === 'true'`);
+    assert.equal(await evaluate(`${horizontal}.querySelectorAll('input:checked').length`), 1);
+  }
+  assert.deepEqual(await evaluate(`(() => {
+    const form = ${group}.closest('form');
+    return [...new FormData(form).entries()];
+  })()`), [['radio-preview-size', 'Medium']], 'explicit htmlName submits exactly the selected native value');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'radiogroup' && node.name?.value === 'Notification preference' && node.description?.value === 'Choose how you would like to be notified'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'SMS' && node.description?.value === 'Standard messaging rates apply'));
+  // Compare each named template's public content and relationships, not just a
+  // global text match that could accidentally resolve a different example.
+  const templateGroups = [
+    `document.querySelector('#radio-list-pricing-tier [role=radiogroup]')`,
+    `document.getElementById('notification-radio-group')`,
+    `document.querySelector('#radio-list-with-descriptions [role=radiogroup]')`,
+  ];
+  const notifications = [['email', 'Email'], ['sms', 'SMS'], ['push', 'Push notification']];
+  for (const [index, expression] of templateGroups.entries()) {
+    assert.deepEqual(await evaluate(`(() => {
+      const group = ${expression};
+      const text = id => document.getElementById(id)?.textContent.trim() ?? null;
+      return [text(group.getAttribute('aria-labelledby')),
+        text(group.getAttribute('aria-describedby')),
+        [...group.querySelectorAll('input[type=radio]')].map(input => {
+          const row = input.closest('.astryx-radio-list-item');
+          return [input.value, text(input.getAttribute('aria-labelledby')),
+            text(input.getAttribute('aria-describedby')), input.checked, input.disabled,
+            row.querySelector('.astryx-item__end')?.textContent.trim() ?? null];
+        })];
+    })()`), index === 0 ? ['Plan', null, [
+      ['free', 'Free', null, false, false, '$0/mo'],
+      ['pro', 'Pro', null, false, false, '$9/mo'],
+      ['enterprise', 'Enterprise', null, false, false, 'Custom'],
+    ]] : ['Notification preference', index === 2 ? 'Choose how you would like to be notified' : null,
+      notifications.map(([value, label], item) => [value, label, index === 2 ? [
+        'Receive notifications via email', 'Standard messaging rates apply', 'Instant alerts on your device',
+      ][item] : null, false, false, null])], 'exact pinned template labels, values, helper references and row-owned end content');
+    assert.equal(await evaluate(`new Set([...${expression}.querySelectorAll('input')].map(input => input.name)).size`), 1);
+    assert.ok(await evaluate(`${expression}.querySelector('input').name.length > 0`));
+  }
+  assert.equal(new Set(await evaluate(`[${templateGroups.map(expression => `${expression}.querySelector('input').name`).join(',')}]`)).size, 3,
+    'template groups have independent native names');
+  for (const [index, expression] of templateGroups.entries()) {
+    for (const value of index === 0 ? ['free', 'pro', 'enterprise'] : ['email', 'sms', 'push']) {
+      await evaluate(`${expression}.querySelector('input[value=${value}]').click()`);
+      await waitFor(`${expression}.querySelector('input:checked')?.value === '${value}' && ${expression}.querySelector('input[value=${value}]').dataset.radioChecked === 'true'`);
+      assert.deepEqual(await evaluate(`(() => {
+        const group = ${expression};
+        return [group.querySelectorAll('input:checked').length,
+          [...group.querySelectorAll('.astryx-radio-list-item')].filter(row => row.dataset.selected === 'selected').length];
+      })()`), [1, 1], 'native and controlled row selection agree for every template choice');
+    }
+  }
   const validation = `document.querySelector('#radio-list-with-validation [role=radiogroup]')`;
+  assert.deepEqual(await evaluate(`[...${validation}.querySelectorAll('input')].map(input => [input.value, input.required, input.validity.valueMissing, input.checkValidity()])`),
+    notifications.map(([value]) => [value, true, true, false]), 'every required radio is invalid while the group is empty');
   assert.ok(await evaluate(`${validation}.matches('[aria-required=true][aria-invalid=true]') && ${validation}.querySelector('input:required') && !${validation}.querySelector('input:checked')`));
   assert.equal(await evaluate(`document.getElementById(${validation}.getAttribute('aria-describedby'))?.textContent.trim()`), 'Please select a notification method');
   await evaluate(`${validation}.querySelector('input[value=sms]').click()`);
   await waitFor(`!${validation}.hasAttribute('aria-invalid') && ${validation}.querySelector('input:checked')?.value === 'sms' && !${validation}.hasAttribute('aria-describedby')`);
+  assert.deepEqual(await evaluate(`[...${validation}.querySelectorAll('input')].map(input => [input.required, input.validity.valueMissing, input.checkValidity()])`),
+    Array(3).fill([true, false, true]), 'selection clears native invalidity without removing required');
+  assert.equal(await evaluate(`document.getElementById('radio-list-with-validation').textContent.includes('Please select a notification method')`), false,
+    'the error message is removed after a controlled selection');
   await evaluate(`(() => {
     const [small, medium, large] = ${group}.querySelectorAll('input');
     small.defaultChecked = false;
@@ -98,6 +176,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${tooltip} && !${alternate}.hasAttribute('aria-disabled')`);
   assert.equal(await evaluate(`document.getElementById(${alternate}.getAttribute('aria-describedby'))?.textContent`), 'For larger teams');
   assert.equal(await evaluate(planData), 'team');
+  assert.equal(await evaluate(`${unavailable}.disabled`), true, 'removing group reason does not enable individually disabled items');
   await evaluate(`${alternate}.click()`);
   await waitFor(`${alternate}.dataset.radioChecked === 'true'`);
   assert.equal(await evaluate(planData), 'business');
