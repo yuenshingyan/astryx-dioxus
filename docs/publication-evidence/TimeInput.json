@@ -1,0 +1,35 @@
+{
+  "component": "TimeInput",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/430",
+  "merge_commit": "b292a0ba8edc3946e1a35ce0cc0bf8c31f15e6a0",
+  "publication_head": "3a1a3fe10a8c3afad3d28614a9508637f7fd9d1f",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "aabdde858b5855c09a2dcc788d3a65e79863ad5c008832044715f9dabe4833b6",
+  "focused_checks": {
+    "rust": [
+      "time_input",
+      "time_input_closure"
+    ],
+    "browser": [
+      "time_input",
+      "time_input_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49080399135",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49080404196",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TimeInput.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "67d81cffbf41a780381cde97f524b597db783d53"
+  }
+}

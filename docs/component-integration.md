@@ -183,12 +183,23 @@ counts from the last queue run. Saved `applied` means local integration only.
 | Dialog | [#425](https://github.com/yuenshingyan/astryx-dioxus/pull/425) | `faf89b6a21f1abc77af39fbf69d847e6cbb1c124` |
 | FileInput | [#427](https://github.com/yuenshingyan/astryx-dioxus/pull/427) | `d0fa343284a37555a314b43b545fafea9c47e639` |
 | Markdown | [#428](https://github.com/yuenshingyan/astryx-dioxus/pull/428) | `23cda0b32c30805a5b2b8cf1798620bfce3ffc2d` |
+| TimeInput | [#430](https://github.com/yuenshingyan/astryx-dioxus/pull/430) | `b292a0ba8edc3946e1a35ce0cc0bf8c31f15e6a0` |
+| Token | [#431](https://github.com/yuenshingyan/astryx-dioxus/pull/431) | `ad523818094bfffa4dc1240ea3ec0c762fa44323` |
+| TopNavItem | [#432](https://github.com/yuenshingyan/astryx-dioxus/pull/432) | `bd5e9fefb586515c377ee13ca765ede227309e5d` |
+| useCalendarDays | [#433](https://github.com/yuenshingyan/astryx-dioxus/pull/433) | `cb325f084b18d14e8065cdec0c40697a75cd6782` |
+| useClickableContainer | [#434](https://github.com/yuenshingyan/astryx-dioxus/pull/434) | `349ff46cb8208b9705599c2b582c4e865d454f5d` |
+| useHotkeys | [#435](https://github.com/yuenshingyan/astryx-dioxus/pull/435) | `5a6608c6e0f0e25b8d7afe6766d693d25b7a0628` |
+| useImperativeAlertDialog | [#436](https://github.com/yuenshingyan/astryx-dioxus/pull/436) | `4ddc3b2930f334af1117313133d518bb9e61b079` |
+| useInputContainer | [#437](https://github.com/yuenshingyan/astryx-dioxus/pull/437) | `94de6e86c0650d0e5544d82e708e3c76ae1acd63` |
+| useLightbox | [#438](https://github.com/yuenshingyan/astryx-dioxus/pull/438) | `2fdb871e8b880205774d8ee1d409c7a4d0c8fb4a` |
+| useTableTreeData | [#439](https://github.com/yuenshingyan/astryx-dioxus/pull/439) | `2b2c904055e3a0bfe94d849abd78496009298935` |
+| useTypeahead | [#440](https://github.com/yuenshingyan/astryx-dioxus/pull/440) | `f43fbde07945ca1bc519050e72b6a8ac38a9c6d6` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `23cda0b3`, 163 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 163 are merged and 80 still need
+At checkpoint `f43fbde0`, 174 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 174 are merged and 69 still need
 publication or blocker review. The other 18 have no saved applied
 assignment. These are inventory counts, not a count of required future PRs.
 Failed assignments and held requirements remain recorded even for a component
@@ -198,10 +209,10 @@ close migration requirements.
 The preparation and focused-verification queues are finished. Their saved
 outcomes are 170 focused-verified, 11 runtime/review-blocked, and 74 held tasks.
 These are task counts, including IntegrationTooling, not component-completion
-counts. 156 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
+counts. 167 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
 open. AvatarStatusDot remains runtime blocked; do not publish it as verified.
 The [publication plan](publication-plan.json) records all 170 verified candidates:
-156 integrated and 14 pending at this checkpoint, plus references to the 11
+167 integrated and 3 pending at this checkpoint, plus references to the 11
 blocked and 74 held task outcomes. Tested refs are local preparation artifacts,
 not proof of remote publication. Revalidate changed code against current main and require full exact-head
 CI before every serial merge.

@@ -1,0 +1,35 @@
+{
+  "component": "useImperativeAlertDialog",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/436",
+  "merge_commit": "4ddc3b2930f334af1117313133d518bb9e61b079",
+  "publication_head": "4326d44951264d21414842482d8c95c364d53a2d",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "515b46c1ffceeede0f5db6d47d179d283d73a7a559718df62e7d1d46af0f5dc3",
+  "focused_checks": {
+    "rust": [
+      "alert_dialog",
+      "use_imperative_alert_dialog_closure"
+    ],
+    "browser": [
+      "alert_dialog",
+      "use_imperative_alert_dialog_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49081952925",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49081957775",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useImperativeAlertDialog.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "81146edcce9f5563bdc6d4098bcb8023b7ad827a"
+  }
+}

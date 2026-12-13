@@ -1,0 +1,36 @@
+{
+  "component": "useLightbox",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/438",
+  "merge_commit": "2fdb871e8b880205774d8ee1d409c7a4d0c8fb4a",
+  "publication_head": "3359db55297ffac0d945c76df5ca4e5f60bbf1de",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "b61108210a71c1ab974efb3cb94826d32ca146f0e67753ed2eb6163097ba8b3d",
+  "focused_checks": {
+    "rust": [
+      "use_lightbox",
+      "lightbox"
+    ],
+    "browser": [
+      "use_lightbox",
+      "use_lightbox_closure",
+      "lightbox"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49082514340",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49082518953",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useLightbox.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "4bb64c6dacbdc6dbee988acd1b23144002c5b757"
+  }
+}
