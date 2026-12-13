@@ -92,12 +92,22 @@ counts from the last queue run. Saved `applied` means local integration only.
 | HoverCard | [#324](https://github.com/yuenshingyan/astryx-dioxus/pull/324) | `6933470dce04b5539789b608ed1cf5c731b8de03` |
 | InfoTip | [#325](https://github.com/yuenshingyan/astryx-dioxus/pull/325) | `b4061970843fd098e0e7909b0c7c8474eeb330e6` |
 | InputGroupText | [#326](https://github.com/yuenshingyan/astryx-dioxus/pull/326) | `cee4eb69a3059b10bb9b3d783365b1b7b548dc29` |
+| InternationalizationProvider | [#328](https://github.com/yuenshingyan/astryx-dioxus/pull/328) | `8daa96f43c44b48768220dd322a2946a6e690633` |
+| LayerProvider | [#329](https://github.com/yuenshingyan/astryx-dioxus/pull/329) | `a27d53636761bde99a2380a40083f83b6cc99d4b` |
+| Layout | [#330](https://github.com/yuenshingyan/astryx-dioxus/pull/330) | `5b479cb9fbdbd7b26e9672f2cc32b0b7d06520c0` |
+| LayoutContent | [#331](https://github.com/yuenshingyan/astryx-dioxus/pull/331) | `dd0491329fd474c0fcd4bf2e725d1504bd493b2e` |
+| LayoutFooter | [#332](https://github.com/yuenshingyan/astryx-dioxus/pull/332) | `845b5c604ee172cfa1ac9c1293b406d4ae8f7a0d` |
+| LayoutHeader | [#333](https://github.com/yuenshingyan/astryx-dioxus/pull/333) | `df9027332342583b8e0f153bcd1af18c8cace87a` |
+| List | [#334](https://github.com/yuenshingyan/astryx-dioxus/pull/334) | `546b61164e5c45afef94b0aec1f8e8bd41e8fc43` |
+| MediaTheme | [#335](https://github.com/yuenshingyan/astryx-dioxus/pull/335) | `62bc184b25b03e4ec77ff4ffce561972f5d6f9e8` |
+| MetadataList | [#336](https://github.com/yuenshingyan/astryx-dioxus/pull/336) | `a6da59bf2db3c8c21c9336b137cfbdd7e17794a9` |
+| MobileNavToggle | [#337](https://github.com/yuenshingyan/astryx-dioxus/pull/337) | `9b5d549d4464546f22bedadf027c4c373140406f` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `cee4eb69`, 72 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 72 are merged and 171 still need
+At checkpoint `9b5d549d`, 82 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 82 are merged and 161 still need
 publication or blocker review. The other 18 have no saved applied
 assignment. These are inventory counts, not a count of required future PRs.
 Failed assignments and held requirements remain recorded even for a component
@@ -107,10 +117,10 @@ close migration requirements.
 The preparation and focused-verification queues are finished. Their saved
 outcomes are 170 focused-verified, 11 runtime/review-blocked, and 74 held tasks.
 These are task counts, including IntegrationTooling, not component-completion
-counts. 65 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
+counts. 75 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
 open. AvatarStatusDot remains runtime blocked; do not publish it as verified.
 The [publication plan](publication-plan.json) records all 170 verified candidates:
-65 integrated and 105 pending at this checkpoint, plus references to the 11
+75 integrated and 95 pending at this checkpoint, plus references to the 11
 blocked and 74 held task outcomes. Tested refs are local preparation artifacts,
 not proof of remote publication. Revalidate changed code against current main and require full exact-head
 CI before every serial merge.

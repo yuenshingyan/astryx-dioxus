@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "cee4eb69a3059b10bb9b3d783365b1b7b548dc29",
+  "main_checkpoint": "9b5d549d4464546f22bedadf027c4c373140406f",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -6993,8 +6993,8 @@
     },
     {
       "component": "InternationalizationProvider",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/InternationalizationProvider-closure-01.json",
         "docs/closure-evidence/InternationalizationProvider-closure-05.json",
@@ -7121,7 +7121,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/328",
+      "verified_main_merge": "8daa96f43c44b48768220dd322a2946a6e690633"
     },
     {
       "component": "Item",
@@ -7270,8 +7272,8 @@
     },
     {
       "component": "LayerProvider",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/LayerProvider-closure-01.json",
         "docs/closure-evidence/LayerProvider-closure-05.json",
@@ -7330,12 +7332,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/329",
+      "verified_main_merge": "a27d53636761bde99a2380a40083f83b6cc99d4b"
     },
     {
       "component": "Layout",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/Layout-closure-02.json",
         "docs/closure-evidence/Layout-closure-06.json",
@@ -7448,12 +7452,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/330",
+      "verified_main_merge": "5b479cb9fbdbd7b26e9672f2cc32b0b7d06520c0"
     },
     {
       "component": "LayoutContent",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/LayoutContent-closure-01.json",
         "docs/closure-evidence/LayoutContent-closure-05.json"
@@ -7510,12 +7516,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/331",
+      "verified_main_merge": "dd0491329fd474c0fcd4bf2e725d1504bd493b2e"
     },
     {
       "component": "LayoutFooter",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/LayoutFooter-closure-02.json",
         "docs/closure-evidence/LayoutFooter-closure-05.json"
@@ -7571,12 +7579,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/332",
+      "verified_main_merge": "845b5c604ee172cfa1ac9c1293b406d4ae8f7a0d"
     },
     {
       "component": "LayoutHeader",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/LayoutHeader-closure-02.json",
         "docs/closure-evidence/LayoutHeader-closure-05.json",
@@ -7633,7 +7643,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/333",
+      "verified_main_merge": "df9027332342583b8e0f153bcd1af18c8cace87a"
     },
     {
       "component": "LayoutPanel",
@@ -7882,8 +7894,8 @@
     },
     {
       "component": "List",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/List-closure-01.json",
         "docs/closure-evidence/List-closure-05.json",
@@ -8004,7 +8016,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/334",
+      "verified_main_merge": "546b61164e5c45afef94b0aec1f8e8bd41e8fc43"
     },
     {
       "component": "ListItem",
@@ -8318,8 +8332,8 @@
     },
     {
       "component": "MediaTheme",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/MediaTheme-closure-01.json",
         "docs/closure-evidence/MediaTheme-closure-05.json",
@@ -8388,12 +8402,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/335",
+      "verified_main_merge": "62bc184b25b03e4ec77ff4ffce561972f5d6f9e8"
     },
     {
       "component": "MetadataList",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/MetadataList-closure-01.json",
         "docs/closure-evidence/MetadataList-closure-05.json",
@@ -8458,7 +8474,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/336",
+      "verified_main_merge": "a6da59bf2db3c8c21c9336b137cfbdd7e17794a9"
     },
     {
       "component": "MetadataListItem",
@@ -8587,8 +8605,8 @@
     },
     {
       "component": "MobileNavToggle",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/MobileNavToggle-closure-01.json",
         "docs/closure-evidence/MobileNavToggle-closure-05.json",
@@ -8649,7 +8667,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/337",
+      "verified_main_merge": "9b5d549d4464546f22bedadf027c4c373140406f"
     },
     {
       "component": "MoreMenu",

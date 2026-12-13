@@ -1,0 +1,35 @@
+{
+  "component": "LayerProvider",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/329",
+  "merge_commit": "a27d53636761bde99a2380a40083f83b6cc99d4b",
+  "publication_head": "299eb4672a88410c20ed6fd9f307fdf4fb095dd0",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "1beb43c6b0da216ac6642498f92df7677680552e097544b6f1103b7c7dd040a4",
+  "focused_checks": {
+    "rust": [
+      "layer_provider_closure",
+      "layer_provider",
+      "toast_host"
+    ],
+    "browser": [
+      "layer_provider"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49056847772",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49056852540",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/LayerProvider.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "bea7d1c6e773e3f6b56abec24f2595651dceb929"
+  }
+}
