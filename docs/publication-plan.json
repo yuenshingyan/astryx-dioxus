@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "9357019819593923702c79c035507ab4a3d673de",
+  "publication_checkpoint": "5e89d2aaa6fd2f064d9c55fffa2c680282f8297b",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2191,7 +2191,7 @@
     {
       "component": "TableSelectionToolbar",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableSelectionToolbar.json",
       "prepared_commit": "2caa90b2fe2a9c21997b61df67ed7b8aa6a28f75",
       "receipt_id": "c5c997153a295d72a8c11f88450aa12a93d035bc28b148f45703fbffb993669d",
@@ -2204,7 +2204,10 @@
       ],
       "browser": [
         "table_selection_toolbar"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/363",
+      "merge_commit": "5e89d2aaa6fd2f064d9c55fffa2c680282f8297b",
+      "publication_head": "155b048721eaa3bd5c823990d6225860fcbf7563"
     },
     {
       "component": "Text",
