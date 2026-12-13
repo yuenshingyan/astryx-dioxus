@@ -1,0 +1,37 @@
+{
+  "component": "useHoverCard",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/392",
+  "merge_commit": "b647f88b3e763653101f14d5b01fcb23c800e66a",
+  "publication_head": "b3781b04062e8fd3b815e54d6f717c6a25aa535a",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "50106b9ad0ea906543f74509388ae275495c8dbc24491c5bec3c7917eae4774f",
+  "focused_checks": {
+    "rust": [
+      "use_hover_card",
+      "use_hover_card_closure"
+    ],
+    "browser": [
+      "use_hover_card",
+      "use_hover_card_closure",
+      "hover_card"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49069137184",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49069142127",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useHoverCard.json. No migration closure is claimed."
+  ],
+  "integration_adjustment": "Resolved an import-only shared showcase conflict by retaining HoverCardIndication and all hook imports. Declared suites plus HoverCard and HoverCard-closure Rust/browser regressions passed; no assertion or implementation change.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "c81983292a50574674283343830b11114487d16c"
+  }
+}
