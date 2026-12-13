@@ -41,6 +41,59 @@ this worktree; focused execution is left to the coordinator.
 Manual screen-reader checks, touch/pen and cross-browser interaction, and
 published visual comparisons remain open. The checklist remains open.
 
+## Closure assignment DropdownMenuCheckboxItem-closure-01
+
+Re-read the pinned checkbox TSX and API doc at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, the current implementation,
+`docs/queue-recovery.md`, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That saved result changes only
+Stack Toast queue verification, not this component. The existing checkbox
+behavior and browser assertions already address requirements **01–04**; no
+production changes were necessary.
+
+Added `activation_requests_inverse_without_committing_and_disabled_rows_emit_nothing`
+to the `dropdown_menu_checkbox_item` Rust suite. It dispatches two clicks for
+each checked/unchecked and enabled/disabled combination, asserting that enabled
+rows request the inverse twice, disabled rows emit no requests, and rendered
+`aria-checked` never changes without a caller commit. Existing browser assertions
+cover accepted updates, independent sibling state, keyboard/pointer disabled
+behavior, both close policies, slot content, and `onmounted` reaching the row root.
+
+Local checks: targeted rustfmt check, browser JavaScript syntax, and evidence JSON
+parsing only. Cargo and browser execution are deliberately left to the coordinator.
+No visual comparison, manual device check, or spoken-output check is claimed;
+DOM/slot assertions do not establish pinned appearance parity.
+
+## Closure assignment DropdownMenuCheckboxItem-closure-05
+
+Reviewed the saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verification only), recovery notes, existing row/indicator/group
+implementation, and pinned upstream checkbox source and
+`DropdownMenuGroupWithSelectable.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No production changes were needed
+for **05**: the row owns the checkbox role/state and the shared indicator is
+decorative. The family example already has Notify me and Retry on failure
+inside the titled On completion group.
+
+Added Rust test
+`titled_group_rows_own_checkbox_semantics_even_with_conflicting_attributes`:
+it checks both values and disabled states, rejects conflicting caller semantics,
+and asserts the shared marker is hidden from accessibility, has no control role,
+checked attribute or tab stop, and adds no native input. Extended the existing
+`dropdown_menu_checkbox_item` browser suite to compare both family rows' explicit
+label/state/group-title/marker tuples, resolve the visible group title, verify
+accessible checked states, and reject nested exposed controls beneath either row.
+These tests verify semantics, not pinned appearance.
+
+Local checks passed: targeted `rustfmt --edition 2024 --check`, `node --check`,
+`git diff --check`, and evidence JSON parsing. Cargo and browser execution were
+not run, as instructed; the coordinator must run the declared suites. No manual
+device or spoken-output checks are claimed. No visual parity claim is made;
+that still requires reproducible pinned-reference captures and a real output
+comparison. Parent checklist closure remains with the coordinator.
+
 ## Blocked implementation
 
-None for the assigned checkbox-item requirements.
+None for the assigned checkbox-item behavioral requirements. Visual parity remains
+outside this evidence: it requires reproducible pinned-reference captures and an
+actual output comparison before any appearance claim.
