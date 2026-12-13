@@ -67,7 +67,7 @@
     },
     {
       "component": "DropdownMenu",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "0bf73853c840480c7e346fb6fb5fd4ccee963e64",
       "rust": [
         "dropdown_menu",
@@ -83,7 +83,18 @@
       "historical_blockers": [
         "CalledProcessError: Command '['node', 'tests/dropdown_menu_sub_menu.browser.mjs']' returned non-zero exit status 1."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenu.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenu.json",
+      "diagnosis": "Historical failure was in the shared submenu regression. The newly integrated shared controller changes are already on current main; the saved parent coverage now passes all four original browser suites without further assertion or production changes.",
+      "focused_checks": {
+        "rust": "6 passed",
+        "browser": [
+          "dropdown_menu: passed",
+          "dropdown_menu_link_rows: passed",
+          "dropdown_menu_closure: passed",
+          "dropdown_menu_sub_menu: passed"
+        ],
+        "formatting_css_whitespace": "passed"
+      }
     },
     {
       "component": "IntegrationTooling",
