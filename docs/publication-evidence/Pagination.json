@@ -1,0 +1,36 @@
+{
+  "component": "Pagination",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/344",
+  "merge_commit": "94c43e13e033b70f8da948a0aab9ef3113b4306c",
+  "publication_head": "d53c773665caf88dddb87772096b44f9eb12a64c",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "3acd5e866e0226ee0ce1e095f4cfa2f204bdadf164de5670f4802bde8d508725",
+  "focused_checks": {
+    "rust": [
+      "pagination",
+      "pagination_closure"
+    ],
+    "browser": [
+      "pagination",
+      "pagination_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060461713",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060466657",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Pagination.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent test-only Clippy correction; every declared focused Rust and browser suite was rerun on this new exact prefix.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "b809771c76dc0a4f07cd20b6ff36c4fbab2a038f"
+  }
+}

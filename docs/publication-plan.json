@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "53e5687ee0e3f609c7d600694c6cbbfbf08a4ca8",
+  "publication_checkpoint": "94c43e13e033b70f8da948a0aab9ef3113b4306c",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1709,7 +1709,7 @@
     {
       "component": "Pagination",
       "agent": "agent-06",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Pagination.json",
       "prepared_commit": "858f91a8fb1c69ecdf63a01bce549a7f7984fa15",
       "receipt_id": "3acd5e866e0226ee0ce1e095f4cfa2f204bdadf164de5670f4802bde8d508725",
@@ -1723,7 +1723,10 @@
       "browser": [
         "pagination",
         "pagination_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/344",
+      "merge_commit": "94c43e13e033b70f8da948a0aab9ef3113b4306c",
+      "publication_head": "d53c773665caf88dddb87772096b44f9eb12a64c"
     },
     {
       "component": "RadioIndicator",
