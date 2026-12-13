@@ -1,8 +1,12 @@
+use std::cell::RefCell;
 use std::collections::HashSet;
 
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Table, TableDataRow, UseTableGroupedRowsConfig, use_table_grouped_rows};
+use astryx_dioxus::{
+    Table, TableDataRow, UseTableGroupedRowsConfig, UseTableGroupedRowsResult,
+    use_table_grouped_rows,
+};
 
 const ROWS: [(&str, &str); 5] = [
     ("Zeta", "Zara"),
@@ -95,6 +99,106 @@ fn KeyedGroups() -> Element {
         );
     }
     rsx! {}
+}
+
+#[test]
+fn custom_header_receives_each_key_full_count_and_controlled_collapse_state() {
+    for is_collapsed in [false, true] {
+        let html = dioxus_ssr::render_element(rsx! { CustomGroups { is_collapsed } });
+        let button = html.find("astryx-table-grouped-row__disclosure").unwrap();
+        let content = html.find("custom-Zeta-2").unwrap();
+        assert!(button < content, "custom content follows the chevron");
+        assert!(!html.contains("astryx-table-grouped-row__label"));
+        assert_eq!(html.contains("Zara"), !is_collapsed);
+        assert_eq!(html.contains("Zoë"), !is_collapsed);
+        assert!(html.contains("Bea"), "other groups remain expanded");
+    }
+}
+
+#[component]
+fn CustomGroups(is_collapsed: bool) -> Element {
+    let calls = RefCell::new(Vec::new());
+    let render_header = |key: &str, count: usize, collapsed: bool| {
+        calls.borrow_mut().push((key.to_owned(), count, collapsed));
+        rsx! { span { "custom-{key}-{count}" } }
+    };
+    let collapsed_groups = if is_collapsed {
+        HashSet::from(["Zeta".to_owned()])
+    } else {
+        HashSet::new()
+    };
+    let result = use_table_grouped_rows(UseTableGroupedRowsConfig {
+        data: &ROWS,
+        columns: &[&|(_, name)| rsx! { "{name}" }],
+        group_by: &|(team, _)| (*team).to_owned(),
+        collapsed_groups: &collapsed_groups,
+        on_toggle_group: use_callback(|_: String| {}),
+        render_group_header: Some(&render_header),
+        get_row_key: None,
+        group_order: &[],
+    });
+    assert_eq!(
+        *calls.borrow(),
+        vec![
+            ("Zeta".to_owned(), 2, is_collapsed),
+            ("Beta".to_owned(), 1, false),
+            ("Alpha".to_owned(), 1, false),
+            ("Delta".to_owned(), 1, false),
+        ]
+    );
+    if is_collapsed {
+        assert_eq!(keys(&result.data.rows, result.id_key), ["2", "4", "6"]);
+    } else {
+        assert_eq!(
+            keys(&result.data.rows, result.id_key),
+            ["1", "2", "4", "6", "8"]
+        );
+    }
+    rsx! { Table { data: result.data, grouped: result.plugin } }
+}
+
+#[test]
+fn returned_data_plugin_and_id_key_render_only_the_supplied_prefix() {
+    for loaded in 0..=3 {
+        let html = dioxus_ssr::render_element(rsx! { SuppliedPrefix { loaded } });
+        assert_eq!(html.contains("Zara"), loaded > 0);
+        assert_eq!(html.contains("Zoë"), loaded > 1);
+        assert_eq!(html.contains("Bea"), loaded > 2);
+        assert_eq!(html.contains("Collapse group Zeta"), loaded > 0);
+        assert_eq!(html.contains("Collapse group Beta"), loaded > 2);
+        if loaded > 0 {
+            let count = loaded.min(2);
+            assert!(html.contains(&format!("({count})")));
+        }
+    }
+}
+
+#[component]
+fn SuppliedPrefix(loaded: usize) -> Element {
+    // The hook groups exactly the caller's slice, without sorting by key or name.
+    let ordered = [ROWS[0], ROWS[3], ROWS[1]];
+    let UseTableGroupedRowsResult {
+        data,
+        plugin,
+        id_key,
+    } = use_table_grouped_rows(UseTableGroupedRowsConfig {
+        data: &ordered[..loaded],
+        columns: &[&|(_, name)| rsx! { "{name}" }],
+        group_by: &|(team, _)| (*team).to_owned(),
+        collapsed_groups: &HashSet::new(),
+        on_toggle_group: use_callback(|_: String| {}),
+        render_group_header: None,
+        get_row_key: Some(&|(_, name)| (*name).to_owned()),
+        group_order: &[],
+    });
+    assert_eq!(
+        keys(&data.rows, id_key),
+        ordered[..loaded]
+            .iter()
+            .map(|(_, name)| *name)
+            .collect::<Vec<_>>()
+    );
+    rsx! { Table { data, grouped: plugin } }
 }
 
 fn keys(rows: &[TableDataRow], key: fn(&TableDataRow) -> &str) -> Vec<&str> {
