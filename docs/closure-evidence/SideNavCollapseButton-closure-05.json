@@ -1,0 +1,9 @@
+{
+  "assignment": "SideNavCollapseButton-closure-05",
+  "requirements": {
+    "SideNavCollapseButton:05": "The browser suite activates the footer button with no explicit binding and checks its enclosing rail's collapsed state and state-dependent action name. It asserts that the controlled and legacy buttons are outside the rail, and that controlled, legacy, and built-in clicks keep the rail and external action name synchronized. The SSR test external_button_shares_controlled_config_without_adopting_rail_only_options passes the same config to both components and checks that controlled expanded state wins over the collapsed default and that the built-in button alone uses button_label. The port notes document shared controlled props and the deprecated handle_ref alternative.",
+    "SideNavCollapseButton:06": "The browser suite checks that the manual footer toggle changes the rail to collapsed with a narrower width and the Expand sidebar action, then restores its expanded width and Collapse sidebar action. In all three observations, assertOnlyManualToggle checks that the rail's only button is collapse-workspace, verifying suppression of the built-in toggle by has_button: false."
+  },
+  "rust": ["side_nav_collapse_button"],
+  "browser": ["side_nav_collapse_button"]
+}
