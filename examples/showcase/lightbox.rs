@@ -41,6 +41,8 @@ pub(super) fn LightboxExamples() -> Element {
             LightboxVideo {}
             h3 { "Lightbox — Zoom" }
             LightboxZoom {}
+            h3 { "Lightbox — State ownership" }
+            LightboxStateOwnership {}
         }
     }
 }
@@ -192,6 +194,53 @@ fn LightboxVideo() -> Element {
         Button { id: "use-lightbox-autoplay", label: "Open autoplay video", onclick: move |_| autoplay.open(None) }
         {video_element}
         {autoplay_element}
+    }
+}
+
+// Deliberately reject controlled requests until the caller accepts them, so the
+// example distinguishes notification from component-owned state mutation.
+#[component]
+fn LightboxStateOwnership() -> Element {
+    let mut is_open = use_signal(|| false);
+    let mut is_controlled = use_signal(|| true);
+    let mut index = use_signal(|| 1usize);
+    let mut requested_index = use_signal(|| None::<usize>);
+    let mut close_requests = use_signal(|| 0usize);
+    let items = [
+        photo(
+            BACKPACK,
+            "Ownership backpack",
+            "<strong>Plain caption</strong>",
+        ),
+        photo(BUILDING, "Ownership building", "Building"),
+        photo(COAST, "Ownership coast", "Coast"),
+    ];
+    rsx! {
+        div { id: "lightbox-state-ownership",
+            Button { id: "lightbox-controlled-open", label: "Open caller-controlled gallery",
+                onclick: move |_| { is_controlled.set(true); is_open.set(true); },
+            }
+            Button { id: "lightbox-uncontrolled-open", label: "Open locally managed gallery",
+                onclick: move |_| { is_controlled.set(false); is_open.set(true); },
+            }
+            output { id: "lightbox-requested-index", "{requested_index():?}" }
+            output { id: "lightbox-close-requests", "{close_requests}" }
+            Button { id: "lightbox-accept-index", label: "Accept requested index",
+                onclick: move |_| { if let Some(next) = requested_index() { index.set(next); } },
+            }
+            Button { id: "lightbox-accept-close", label: "Accept close request",
+                onclick: move |_| is_open.set(false),
+            }
+            if is_open() {
+                LightboxWithOptions { is_open: is_open(),
+                    on_open_change: move |next: bool| { if !next { close_requests += 1; } },
+                    media: items,
+                    index: if is_controlled() { Some(index()) } else { None },
+                    default_index: 1,
+                    on_index_change: move |next| requested_index.set(Some(next)),
+                }
+            }
+        }
     }
 }
 

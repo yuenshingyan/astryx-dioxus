@@ -169,6 +169,46 @@ fn video_retains_native_controls_even_when_zoom_is_requested() {
 }
 
 #[test]
+fn single_item_array_and_empty_gallery_do_not_render_navigation() {
+    let single = render_viewer(|| {
+        rsx! {
+            LightboxWithOptions { is_open: true, on_open_change: |_| {},
+                media: [LightboxItem::image("/coast.png", "Coast")],
+            }
+        }
+    });
+    let empty = render_viewer(|| {
+        rsx! {
+            LightboxWithOptions { is_open: true, on_open_change: |_| {},
+                media: Vec::<LightboxItem>::new(),
+            }
+        }
+    });
+    assert!(single.contains("alt=\"Coast\""), "{single}");
+    assert!(!single.contains("astryx-lightbox__navigation"), "{single}");
+    assert!(!single.contains("figcaption"), "{single}");
+    assert!(!empty.contains("<img"), "{empty}");
+    assert!(!empty.contains("astryx-lightbox__navigation"), "{empty}");
+}
+
+#[test]
+fn autoplay_option_does_not_turn_an_image_into_a_video() {
+    assert_eq!(LightboxMediaType::default(), LightboxMediaType::Image);
+    let html = render_viewer(|| {
+        rsx! {
+            LightboxWithOptions { is_open: true, on_open_change: |_| {},
+                media: LightboxItem::image("/coast.png", "Coast"),
+                has_auto_play: true, has_zoom: true,
+            }
+        }
+    });
+    assert!(html.contains("<img"), "{html}");
+    assert!(html.contains("data-zoom=\"true\""), "{html}");
+    assert!(!html.contains("<video"), "{html}");
+    assert!(!html.contains(" autoplay"), "{html}");
+}
+
+#[test]
 fn closed_configured_viewer_does_not_mount_media() {
     let html = render_viewer(|| {
         rsx! { LightboxWithOptions { is_open: false, on_open_change: |_| {}, media: gallery() } }
