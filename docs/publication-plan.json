@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "23cda0b32c30805a5b2b8cf1798620bfce3ffc2d",
+  "publication_checkpoint": "b292a0ba8edc3946e1a35ce0cc0bf8c31f15e6a0",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2319,7 +2319,7 @@
     {
       "component": "TimeInput",
       "agent": "agent-10",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TimeInput.json",
       "prepared_commit": "2f8c4c5fd6815053cc9f054e37d83d6adc4f34f4",
       "receipt_id": "aabdde858b5855c09a2dcc788d3a65e79863ad5c008832044715f9dabe4833b6",
@@ -2333,7 +2333,10 @@
       "browser": [
         "time_input",
         "time_input_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/430",
+      "merge_commit": "b292a0ba8edc3946e1a35ce0cc0bf8c31f15e6a0",
+      "publication_head": "3a1a3fe10a8c3afad3d28614a9508637f7fd9d1f"
     },
     {
       "component": "Timer",
