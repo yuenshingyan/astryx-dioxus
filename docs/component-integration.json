@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "9cd6216746028c17f93466197f4a1cc0d0cfea92",
+  "main_checkpoint": "1b6ce957af52a68d4cec94af7183d5225c405cc6",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -12738,8 +12738,8 @@
     },
     {
       "component": "TextArea",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/TextArea-closure-01.json",
         "docs/closure-evidence/TextArea-closure-05.json",
@@ -12840,7 +12840,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/365",
+      "verified_main_merge": "1b6ce957af52a68d4cec94af7183d5225c405cc6"
     },
     {
       "component": "TextInput",
