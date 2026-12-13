@@ -6,7 +6,7 @@
   "candidates": [
     {
       "component": "CheckIndicator",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/CheckIndicator.json",
       "rust": [
         "check_indicator",
@@ -30,11 +30,15 @@
           "Independent pinned reference raster comparison: CHECKBOX_INDICATOR_REFERENCE_HTML not supplied. Actual forced-color raster visibility and semantic/token checks ran."
         ]
       },
-      "review": "Extract only applied CheckIndicator-05/09 documentation, evidence and private rendering assertions. The already-integrated CheckboxIndicator prerequisite supplies both reference-support files. Both declared Rust and browser scripts completed. The optional independent pinned-reference raster comparison remains BLOCKED without CHECKBOX_INDICATOR_REFERENCE_HTML; no reference image or speech evidence is fabricated. All ref/xstyle, shallow-slot, replacement and parent gates remain open."
+      "review": "Extract only applied CheckIndicator-05/09 documentation, evidence and private rendering assertions. The already-integrated CheckboxIndicator prerequisite supplies both reference-support files. Both declared Rust and browser scripts completed. The optional independent pinned-reference raster comparison remains BLOCKED without CHECKBOX_INDICATOR_REFERENCE_HTML; no reference image or speech evidence is fabricated. All ref/xstyle, shallow-slot, replacement and parent gates remain open.",
+      "evidence": "docs/extraction-recovery-evidence/CheckIndicator.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/459",
+      "publication_head": "8e973bafb8fbdb0e721cff18bb05ee51b4bae0fc",
+      "merge_commit": "e0123faf0d7a778849bcb5c99d27f1582ed02741"
     },
     {
       "component": "ContextMenu",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/ContextMenu.json",
       "rust": [
         "context_menu",
@@ -55,11 +59,15 @@
         ],
         "status": "passed"
       },
-      "review": "Extract only the reviewed ContextMenu-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change."
+      "review": "Extract only the reviewed ContextMenu-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change.",
+      "evidence": "docs/extraction-recovery-evidence/ContextMenu.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/460",
+      "publication_head": "8c78d4923242cb26a3162e3961e86ec5faf550e5",
+      "merge_commit": "bf278a8f393bc1c0f944df4595ef510101745329"
     },
     {
       "component": "DropdownMenuGroup",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/DropdownMenuGroup.json",
       "rust": [
         "dropdown_menu_group"
@@ -78,11 +86,15 @@
         ],
         "status": "passed"
       },
-      "review": "Extract only the reviewed DropdownMenuGroup-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change."
+      "review": "Extract only the reviewed DropdownMenuGroup-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change.",
+      "evidence": "docs/extraction-recovery-evidence/DropdownMenuGroup.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/461",
+      "publication_head": "f0ac62155f6a65dbcd6b096b6dd2767e2aed279d",
+      "merge_commit": "68b5a5976dd688160ea7f1b839b85fb395fa724e"
     },
     {
       "component": "Field",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Field.json",
       "rust": [
         "field",
@@ -117,11 +129,15 @@
         ],
         "status": "passed"
       },
-      "review": "Recover only applied Field-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open."
+      "review": "Recover only applied Field-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open.",
+      "evidence": "docs/extraction-recovery-evidence/Field.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/465",
+      "publication_head": "75d6a7093224b4e80f23d465c7cac0e33c144375",
+      "merge_commit": "f79bf735611e1918021896f5e9bfcc01bb4e603e"
     },
     {
       "component": "InputGroup",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/InputGroup.json",
       "rust": [
         "input_group",
@@ -148,11 +164,15 @@
         ],
         "status": "passed"
       },
-      "review": "Recover only applied InputGroup-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open."
+      "review": "Recover only applied InputGroup-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open.",
+      "evidence": "docs/extraction-recovery-evidence/InputGroup.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/464",
+      "publication_head": "71f23f2bb822c467efc56fd366d07606c56ba640",
+      "merge_commit": "b31701d8e7b59ddbf62cb734f7a04646aff9b942"
     },
     {
       "component": "Item",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Item.json",
       "rust": [
         "item",
@@ -189,13 +209,25 @@
         "private_unit": [
           "Link target/rel: 2 passed"
         ],
-        "integration_adjustment": "Saved Rust and browser rel expectations now match the exact pinned shared-helper output, not case-insensitive normalization. No assertion is dropped or tolerance relaxed."
+        "integration_adjustment": "Saved Rust and browser rel expectations now match the exact pinned shared-helper output, not case-insensitive normalization. No assertion is dropped or tolerance relaxed.",
+        "final_prefix_browser_regressions": [
+          "selector_closure",
+          "input_group_closure",
+          "field_closure",
+          "tab_list_closure"
+        ],
+        "final_prefix_browser_regressions_status": "passed after publication on the unchanged Item head",
+        "execution_note": "After replacing the duplicated helper, the first Item browser run exposed the saved case-insensitive rel expectation. Both new exact expectations were corrected to the pinned shared-helper output; all declared and added regressions then passed. The mismatch was not hidden with a tolerance or skipped assertion."
       },
-      "review": "Extract additive Item actions/state/delegation, owned CSS and catalog coverage. Inspect pinned Item.tsx and Link/computeTargetAndRel.ts. Replace the saved duplicate utility with the unchanged Link-owned helper via a crate-private export. Correct both new exact rel expectations to pinned case-sensitive token output and add JavaScript-whitespace coverage. Regenerate CSS without cascade changes. All other assertions remain intact; Item and available Link/List/selector/menu/metadata regressions completed. No existing public field type, dependency or ownership boundary changes. Custom roots, Swipe, independent raster, device/speech and parent gates remain open."
+      "review": "Extract additive Item actions/state/delegation, owned CSS and catalog coverage. Inspect pinned Item.tsx and Link/computeTargetAndRel.ts. Replace the saved duplicate utility with the unchanged Link-owned helper via a crate-private export. Correct both new exact rel expectations to pinned case-sensitive token output and add JavaScript-whitespace coverage. Regenerate CSS without cascade changes. All other assertions remain intact; Item and available Link/List/selector/menu/metadata regressions completed. No existing public field type, dependency or ownership boundary changes. Custom roots, Swipe, independent raster, device/speech and parent gates remain open.",
+      "evidence": "docs/extraction-recovery-evidence/Item.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/470",
+      "publication_head": "919c0fe02ecaf0208b305ec93c1585332445d0f5",
+      "merge_commit": "9ef0596b238e42477c65c8f373478a8b5619359f"
     },
     {
       "component": "Lightbox",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Lightbox.json",
       "rust": [
         "lightbox"
@@ -218,11 +250,15 @@
         "status": "passed",
         "execution_note": "The initial optional use_lightbox_closure Rust target does not exist. The available use_lightbox Rust target and both additional hook browser suites were used instead; no declared Lightbox suite was omitted."
       },
-      "review": "Merge only the saved Lightbox state-ownership fixture, tests and closure notes. Resolve the showcase overlap by retaining the integrated hook-based gallery/video/zoom and autoplay mount. Preserve current pager selectors and diagnostic wrappers. Legacy caption policy and all original assertions remain unchanged. Declared Lightbox and available useLightbox regressions completed; synthetic selective pointer release is not physical-device evidence. No production API, dependency or ownership change."
+      "review": "Merge only the saved Lightbox state-ownership fixture, tests and closure notes. Resolve the showcase overlap by retaining the integrated hook-based gallery/video/zoom and autoplay mount. Preserve current pager selectors and diagnostic wrappers. Legacy caption policy and all original assertions remain unchanged. Declared Lightbox and available useLightbox regressions completed; synthetic selective pointer release is not physical-device evidence. No production API, dependency or ownership change.",
+      "evidence": "docs/extraction-recovery-evidence/Lightbox.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/468",
+      "publication_head": "810aaab6ea46b062a6aeb72d802dbcdb927e6de9",
+      "merge_commit": "bb8d83ec5a62d08d2c1ba31576b1809586642e98"
     },
     {
       "component": "MobileNav",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/MobileNav.json",
       "rust": [
         "mobile_nav",
@@ -246,11 +282,15 @@
           "mobile_nav_controller: passed"
         ]
       },
-      "review": "Extract only the reviewed MobileNav-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change."
+      "review": "Extract only the reviewed MobileNav-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change.",
+      "evidence": "docs/extraction-recovery-evidence/MobileNav.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/462",
+      "publication_head": "03d0b2afd148e563e5f95c31ca63e5f7fc2d4461",
+      "merge_commit": "32f1402a3f3ddef07e603793ecdffca329e740fa"
     },
     {
       "component": "Selector",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Selector.json",
       "rust": [
         "selector_closure",
@@ -275,11 +315,15 @@
         ],
         "status": "passed"
       },
-      "review": "Recover only reviewed Selector-owned saved coverage and source-reference fixtures. Existing sibling prerequisites and current integration repairs remain intact. No failed assignment or other-owner production change is imported. Declared focused suites completed. Source replay and semantic assertions do not replace independent upstream appearance, API approval, physical-device, spoken-output or parent review."
+      "review": "Recover only reviewed Selector-owned saved coverage and source-reference fixtures. Existing sibling prerequisites and current integration repairs remain intact. No failed assignment or other-owner production change is imported. Declared focused suites completed. Source replay and semantic assertions do not replace independent upstream appearance, API approval, physical-device, spoken-output or parent review.",
+      "evidence": "docs/extraction-recovery-evidence/Selector.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/466",
+      "publication_head": "b1b1eb3a74d1fb8e34160669a15402f992a96b09",
+      "merge_commit": "e1ab8daa8955c9279f0d8d049a831c7456a64214"
     },
     {
       "component": "TabList",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/TabList.json",
       "rust": [
         "tab_list",
@@ -300,11 +344,15 @@
         ],
         "status": "passed"
       },
-      "review": "Recover only applied TabList-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open."
+      "review": "Recover only applied TabList-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open.",
+      "evidence": "docs/extraction-recovery-evidence/TabList.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/463",
+      "publication_head": "3705af5737bed4f82b97ce1a863f1aac4bb4409f",
+      "merge_commit": "c8ca80b6ec1af2792b65d3295c9e4828be743301"
     },
     {
       "component": "Theme",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Theme.json",
       "rust": [
         "theme",
@@ -325,11 +373,15 @@
         ],
         "status": "passed"
       },
-      "review": "Recover only reviewed Theme-owned saved coverage and source-reference fixtures. Existing sibling prerequisites and current integration repairs remain intact. No failed assignment or other-owner production change is imported. Declared focused suites completed. Source replay and semantic assertions do not replace independent upstream appearance, API approval, physical-device, spoken-output or parent review."
+      "review": "Recover only reviewed Theme-owned saved coverage and source-reference fixtures. Existing sibling prerequisites and current integration repairs remain intact. No failed assignment or other-owner production change is imported. Declared focused suites completed. Source replay and semantic assertions do not replace independent upstream appearance, API approval, physical-device, spoken-output or parent review.",
+      "evidence": "docs/extraction-recovery-evidence/Theme.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/467",
+      "publication_head": "19ebffcbf0d380c03fee55f05138961795c5cd63",
+      "merge_commit": "d74e60e5dada084ac51b7329e9bd0d2e0063c720"
     },
     {
       "component": "useStreamingText",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/useStreamingText.json",
       "rust": [
         "use_streaming_text",
@@ -357,11 +409,15 @@
         ],
         "live_integration": "Dioxus/Markdown DOM and reduced-motion checks executed, not skipped"
       },
-      "review": "Extract only the saved streaming hook closure suites and notes. Its approved Theme default-token prerequisite is already integrated. Wire the existing browser runner to markdown_patterns with USE_STREAMING_TEXT_EXAMPLE_URL, with a unit regression, so Dioxus/Markdown and reduced-motion integration execute instead of being silently skipped. Run deterministic controller and live browser checks. No hook, Markdown parser, Theme implementation, API or ownership change. Independent visual/device/speech and parent gates remain open."
+      "review": "Extract only the saved streaming hook closure suites and notes. Its approved Theme default-token prerequisite is already integrated. Wire the existing browser runner to markdown_patterns with USE_STREAMING_TEXT_EXAMPLE_URL, with a unit regression, so Dioxus/Markdown and reduced-motion integration execute instead of being silently skipped. Run deterministic controller and live browser checks. No hook, Markdown parser, Theme implementation, API or ownership change. Independent visual/device/speech and parent gates remain open.",
+      "evidence": "docs/extraction-recovery-evidence/useStreamingText.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/469",
+      "publication_head": "b5fa9ad15855d05fc1f7ba7fae2a0a8b32c86a1f",
+      "merge_commit": "436ad9f97779d9e68cc11f19c234d9556197787a"
     },
     {
       "component": "useThemeName",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/useThemeName.json",
       "rust": [
         "use_theme_name"
@@ -380,7 +436,20 @@
         ],
         "status": "passed"
       },
-      "review": "Extract four useThemeName-owned saved paths. The documentation conflict retains the already-approved useTheme default/resolved-token contract and link. No production or API change. Original None-versus-default, provider precedence, identity/glyph and mode/token assertions remain intact; Theme regressions also pass. Historical preparation failure and independent visual/manual/parent gates remain unchanged."
+      "review": "Extract four useThemeName-owned saved paths. The documentation conflict retains the already-approved useTheme default/resolved-token contract and link. No production or API change. Original None-versus-default, provider precedence, identity/glyph and mode/token assertions remain intact; Theme regressions also pass. Historical preparation failure and independent visual/manual/parent gates remain unchanged.",
+      "evidence": "docs/extraction-recovery-evidence/useThemeName.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/458",
+      "publication_head": "dd21613bd2d34b4412b3c08c6a834f1f684c502e",
+      "merge_commit": "53546fd8a7a3b8a370c4feb499256c293e9fd7fa"
     }
-  ]
+  ],
+  "integration_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "summary": {
+    "merged": 13,
+    "pending": 0,
+    "integrated_inventory_entries": 200,
+    "remaining_saved_applied_inventory_entries": 43,
+    "entries_without_saved_applied_assignments": 18,
+    "migration_completion": false
+  }
 }

@@ -1,0 +1,54 @@
+{
+  "component": "MobileNav",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/MobileNav.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "mobile_nav",
+      "mobile_nav_toggle",
+      "mobile_nav_toggle_closure"
+    ],
+    "browser": [
+      "mobile_nav"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "mobile_nav",
+      "mobile_nav_toggle",
+      "mobile_nav_toggle_closure"
+    ],
+    "browser": [
+      "mobile_nav"
+    ],
+    "status": "passed",
+    "node": [
+      "mobile_nav_controller: passed"
+    ]
+  },
+  "scope_review": "Extract only the reviewed MobileNav-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/462",
+  "publication_head": "03d0b2afd148e563e5f95c31ca63e5f7fc2d4461",
+  "merge_commit": "32f1402a3f3ddef07e603793ecdffca329e740fa",
+  "checked_tree": "e9db2ec298b084cb99263a79d1400b694c15b579",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49124017044",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124017044",
+      "conclusion": "success",
+      "head": "03d0b2afd148e563e5f95c31ca63e5f7fc2d4461"
+    },
+    {
+      "event": "push",
+      "run_id": "49124011710",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124011710",
+      "conclusion": "success",
+      "head": "03d0b2afd148e563e5f95c31ca63e5f7fc2d4461"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

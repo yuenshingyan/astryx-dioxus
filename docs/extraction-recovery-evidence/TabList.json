@@ -1,0 +1,51 @@
+{
+  "component": "TabList",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/TabList.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "tab_list",
+      "tab_list_closure"
+    ],
+    "browser": [
+      "tab_list",
+      "tab_list_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "tab_list",
+      "tab_list_closure"
+    ],
+    "browser": [
+      "tab_list",
+      "tab_list_closure"
+    ],
+    "status": "passed"
+  },
+  "scope_review": "Recover only applied TabList-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/463",
+  "publication_head": "3705af5737bed4f82b97ce1a863f1aac4bb4409f",
+  "merge_commit": "c8ca80b6ec1af2792b65d3295c9e4828be743301",
+  "checked_tree": "122bce34c78167fe3e64954edd80664d995c133e",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49124216629",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124216629",
+      "conclusion": "success",
+      "head": "3705af5737bed4f82b97ce1a863f1aac4bb4409f"
+    },
+    {
+      "event": "push",
+      "run_id": "49124211004",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124211004",
+      "conclusion": "success",
+      "head": "3705af5737bed4f82b97ce1a863f1aac4bb4409f"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

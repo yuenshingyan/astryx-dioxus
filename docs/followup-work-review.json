@@ -1,0 +1,721 @@
+{
+  "version": 1,
+  "status": "read-only-review-not-runtime-verification",
+  "checked_prefix": "919c0fe02ecaf0208b305ec93c1585332445d0f5",
+  "main_checkpoint_with_identical_tree": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "scope": "Investigate twelve preserved-work candidates and review five shared-wiring cases after the thirteen extractions. Do not change historical outcomes or infer completion.",
+  "saved_work_review": {
+    "triage_ref": "fd2e6d3a0917214820ab5a48e1eb7451affa4dae",
+    "comparison_ref": "919c0fe02ecaf0208b305ec93c1585332445d0f5",
+    "scope": "Only the twelve potential-saved-work entries.",
+    "verification": "Read-only Git-object inspection. No builds, tests, network operations or repository changes. Historical reports remain authoritative; no new success claims.",
+    "extraction_policy": "Extract component-owned hunks, not saved trees or queue tips. Preserve checked-prefix integration repairs, assertions, tolerances and upstream ownership. Declared suites below are historical declarations, not executed checks.",
+    "entries": [
+      {
+        "component": "AlertDialog",
+        "classification": "reviewable-extraction-candidate-with-already-covered-delta",
+        "saved_refs": [
+          "f2eafc52e0eef1d7f6860612579b858513a967aa",
+          "73ac1f5fa8ba9c36c27106e58d07aafc1015224f"
+        ],
+        "exact_paths": [
+          "tests/alert_dialog.browser.mjs",
+          "docs/alert-dialog-port.md",
+          "docs/closure-evidence/AlertDialog-closure-05.json",
+          "docs/closure-evidence/AlertDialog-closure-09.json"
+        ],
+        "hunk_notes": [
+          "Still absent: expectOpenWithCount; exact AX description; animation settlement before backdrop input; action DOM/visual order; exact 300px container cap; token-derived gutters, asymmetric-padding/body-scroll/footer-stability assertions; short coarse viewport sizing; expanded touch/pen slide, off-target release, mouse, keyboard and cancellation request-count assertions.",
+          "Native Enter keyDown text carriage-return behavior from 73ac1f5f is already covered at the checked prefix; do not duplicate it.",
+          "Reconcile the expanded assertions into the checked suite without replacing its current keyboard helper or dropping existing sizing assertions."
+        ],
+        "declared_checks": {
+          "rust": [
+            "alert_dialog"
+          ],
+          "browser": [
+            "alert_dialog"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "Historical CARGO_INCREMENTAL=0 integration check terminated with exit 143 while checking the library; repair also stopped with exit 143. This is not an assertion rejection or a pass.",
+          "Native activation repair still required coordinator browser confirmation.",
+          "Actual AT/device input, rapid reopen, fallback backdrop behavior across engines, published-example visual comparison and parent review remain open."
+        ],
+        "approval_question": null
+      },
+      {
+        "component": "Popover",
+        "classification": "reviewable-fixture-extraction-with-missing-prerequisites",
+        "saved_refs": [
+          "acc7a634f0e1dedc113225d21a20b001a612c53b",
+          "34e4fc30230baf89e5153e32e3f44bf97547ca1c"
+        ],
+        "exact_paths": [
+          "tests/popover.browser.mjs",
+          "tests/popover_closure.browser.mjs",
+          "docs/popover-port.md",
+          "docs/closure-evidence/Popover-closure-01.json",
+          "docs/closure-evidence/Popover-closure-09.json"
+        ],
+        "hunk_notes": [
+          "Absent: controlled-open/aria-expanded wait before DOM geometry overrides; retained-placement/alignment assertions and rectangle/position-area diagnostics; fresh logical-direction navigation.",
+          "tests/popover_closure.browser.mjs is absent entirely. Its matrix-order repair requires recovery of the enclosing suite, not insertion of an isolated diff.",
+          "Coordinate with usePopover's later real-prop direction fixture; do not restore older renderer-owned mutations over that repair. Keep 4px gap, midpoint, live RTL and every matrix assertion."
+        ],
+        "declared_checks": {
+          "rust": [
+            "popover",
+            "popover_closure"
+          ],
+          "browser": [
+            "popover",
+            "popover_closure",
+            "layer_provider"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "Historical SSR contentless-dialog assertion failed on unquoted tabindex=-1; retain exact quoted-or-unquoted attribute matching, not a missing/different-value allowance.",
+          "Browser LTR inline-start comparison failed; fresh navigation repeated a -178.515625px gap at bf53c124. Closure browser execution was not reached.",
+          "Five historical worker exit-143 terminations remain recorded.",
+          "Adaptive sheet presentation and BottomSheet/Theme integration remain prerequisites; local motion assertions do not establish pinned trajectory or raster parity. Manual and parent gates remain."
+        ],
+        "approval_question": "For adaptive presentation, which compatible BottomSheet/Theme API extension is authorized? Existing path restrictions alone are not user-policy approvals."
+      },
+      {
+        "component": "PowerSearch",
+        "classification": "reviewable-extraction-candidate",
+        "saved_refs": [
+          "af1394e63b03e9a05d0b8fee0d9234c2a3b1810d",
+          "ba9bfbebecd20128ba99b5a7685c38f2dbaa1616"
+        ],
+        "exact_paths": [
+          "tests/power_search.browser.mjs",
+          "tests/power_search_closure.browser.mjs",
+          "docs/power-search-port.md",
+          "docs/closure-evidence/PowerSearch-closure-01.json",
+          "docs/closure-evidence/PowerSearch-closure-21.json"
+        ],
+        "hunk_notes": [
+          "Absent: Page.bringToFront and document.hasFocus/activeElement readiness; Books/current-recipe Filter editor scoping; data-popover-anchor ownership assertions; editorFor switching when editing the basic recipe.",
+          "Closure browser file is absent entirely: recover its component-owned suite before applying its small follow-up hunks.",
+          "Combine editor scoping with usePowerSearchConfig keyboard-selection changes without deleting pointer-path coverage or controlled callback/filter assertions. No production implementation replacement is needed."
+        ],
+        "declared_checks": {
+          "rust": [
+            "power_search",
+            "power_search_closure"
+          ],
+          "browser": [
+            "power_search",
+            "power_search_closure"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "b92833aa browser timed out at Books native focus before closure execution.",
+          "608efc3e browser timed out at document-wide open-popover Value lookup.",
+          "Seven historical exit-143 worker terminations remain recorded.",
+          "Theme breakpoint adaptation, differing demo data/sizing, reproducible upstream captures, actual raster comparison, manual and parent review remain unresolved."
+        ],
+        "approval_question": null
+      },
+      {
+        "component": "Switch",
+        "classification": "reviewable-extraction-candidate",
+        "saved_refs": [
+          "c675a662892bc49697b42af0be2919d1e7452ed3",
+          "0fa449ca190e7b632fd105ca378be69bfb3ec451",
+          "161a3edafbdc4d4900440b06a44caaf45a16fe07"
+        ],
+        "exact_paths": [
+          "tests/switch.browser.mjs",
+          "docs/switch-port.md",
+          "docs/closure-evidence/Switch-closure-01.json",
+          "docs/closure-evidence/Switch-closure-09.json",
+          "docs/closure-evidence/Switch-closure-13.json"
+        ],
+        "hunk_notes": [
+          "Absent: explicit held/released buttons masks, post-dispatch rendered frame, preventScroll focus, native-label hit-test and observable pressed-state wait.",
+          "Merge these complementary input/paint prerequisites into the current helper; retain visible .astryx-switch-label selectors and all opacity, no-change-on-down, disabled, contrast and async assertions.",
+          "0fa449ca is evidence-schema cleanup only, not component implementation."
+        ],
+        "declared_checks": {
+          "rust": [
+            "switch",
+            "switch_closure"
+          ],
+          "browser": [
+            "switch",
+            "switch_closure"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "a49bb5fd and 0350d9c9 timed out targeting the hidden transparent label.",
+          "185b0461 and ddc0ebd6 failed pressed-overlay comparison: actual ['0','0'], expected ['1','1']. Synchronization changes are not verified fixes.",
+          "Historical Spinner style-recalculation failure was also reported on the unchanged baseline; preserve that separate historical result.",
+          "Four exit-143 terminations, pinned raster/reference blocker, physical-device/spoken-output and parent gates remain."
+        ],
+        "approval_question": null
+      },
+      {
+        "component": "Tooltip",
+        "classification": "reviewable-extraction-with-input-isolation-caveat",
+        "saved_refs": [
+          "8bf9d324ef53d3baad4ec4535e96f4302897bd70",
+          "c86281ed2e387105df72cadf3a3e0a25a9118ed1",
+          "ea1968b9661afc701abb90fd0571b6a38cde1e03"
+        ],
+        "exact_paths": [
+          "tests/tooltip.browser.mjs",
+          "tests/tooltip_closure.browser.mjs",
+          "docs/tooltip-port.md",
+          "docs/closure-evidence/Tooltip-closure-01.json",
+          "docs/closure-evidence/Tooltip-closure-05.json",
+          "docs/closure-evidence/Tooltip-closure-09.json"
+        ],
+        "hunk_notes": [
+          "Absent: settled initial scroll, no-scroll second tap, retained-open/hit-target preconditions, counted completed clicks, refreshed non-scrolling coordinates, trusted exact pointerdown/up/click diagnostics and temporary touch-action restoration.",
+          "Absent closure browser suite includes production gesture_counter composition and completed-tap controller fixtures; recover it with all controlled/default, timer, description and toggle assertions.",
+          "Choose one reconciled tap helper with useTooltip rather than stacking divergent 600/750ms repairs.",
+          "touch-action:none narrows the input environment. Treat it as an isolated completed-tap fixture, not evidence that default browser pan/zoom interaction works; retain separate default-input coverage."
+        ],
+        "declared_checks": {
+          "rust": [
+            "tooltip",
+            "tooltip_inline",
+            "tooltip_closure"
+          ],
+          "browser": [
+            "tooltip",
+            "tooltip_inline",
+            "tooltip_closure"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "Historical controlled/default serialization assertion incorrectly expected data-tooltip-default-open=\"false\"; preserve the corrected absent-false-attribute assertion and both explicit controlled values.",
+          "6c6b9f34, 264f3156, 8d5e135e and bbb688e253 stopped at second forced-tap close; 600ms separation alone did not resolve it.",
+          "da5b8b48 failed specifically at tooltipForcedClicks === 2, before close assertion. Missing click delivery does not prove a production toggle defect.",
+          "Reproducible upstream raster comparison, actual speech/device evidence and parent review remain open."
+        ],
+        "approval_question": null
+      },
+      {
+        "component": "TopNavMenu",
+        "classification": "assertion-weakening-rejected-as-extraction",
+        "saved_refs": [
+          "7ead8fe37aca846c9334b7df27a556f56518f931",
+          "fd5ef2e8c9a5e8307801537a28297833520ae2a3"
+        ],
+        "exact_paths": [
+          "tests/top_nav_menu_closure.browser.mjs",
+          "tests/fixtures/top-nav-menu-closure/showcase-check.mjs",
+          "docs/top-nav-menu-port.md",
+          "docs/closure-evidence/TopNavMenu-closure-01.json",
+          "docs/closure-evidence/TopNavMenu-closure-05.json"
+        ],
+        "hunk_notes": [
+          "Both saved browser paths are absent at the checked prefix; these are not directly applicable small patches.",
+          "7ead8fe3 weakens the one-RGB-step comparator by accepting up to eight tile-corner pixels with RGB delta <=12.",
+          "fd5ef2e8 additionally accepts up to 24 Home-corner pixels with RGB delta <=4.",
+          "Geometry assertions and diagnostics can be reviewed separately, but do not import either tolerance budget. Recover source/reference provenance and strict comparison first; preserve current navigation controller repairs."
+        ],
+        "declared_checks": {
+          "rust": [
+            "top_nav_menu"
+          ],
+          "browser": [
+            "top_nav_menu_closure",
+            "top_nav_menu"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "63e30be04 reported 1,206 differing Core light/closed pixels; branded-token inheritance and missing paint were diagnosed historically.",
+          "d43ed2e0 reported 20 Core dark/hover-open differing pixels despite identical bounds; first difference at Home edge (113,8), two RGB steps.",
+          "Neither failure is closed by increasing tolerance. Reference replay provenance, stylesheet regeneration, executable comparison, manual and parent gates remain."
+        ],
+        "approval_question": "Is there independently reviewed reference/rendering evidence justifying any comparator-policy change? Until then retain the strict comparator."
+      },
+      {
+        "component": "useCombobox",
+        "classification": "historical-recovery-blocked-by-compatibility-and-ownership",
+        "saved_refs": [
+          "03224b9a367d603fc870c8cbe44fe472283a3b28",
+          "62269f5797f4bdc2704223c49d6e73105fb6a048"
+        ],
+        "exact_paths": [
+          "src/utils/use_combobox.rs",
+          "src/utils/use_combobox.js",
+          "src/lib.rs",
+          "examples/showcase/use_combobox.rs",
+          "examples/showcase/typeahead.rs",
+          "examples/showcase/selector.rs",
+          "src/text_input/component.rs",
+          "tests/use_combobox.rs",
+          "tests/use_combobox.browser.mjs",
+          "docs/integration-preparation/useCombobox.json",
+          "docs/closure-evidence/useCombobox-closure-09.json"
+        ],
+        "hunk_notes": [
+          "03224b9a's standalone hook, scrolling bridge, root registration/exports, caller fixture and focused suites are absent.",
+          "Its Typeahead-owned registration and styled native-input substitute do not satisfy the Selector-owned example and actual TextInput forwarding contract.",
+          "62269f57 is a blocked audit, not implementation. Recover the hook separately only after compatible input attributes/blur forwarding and owner-correct showcase integration are specified; preserve all navigation, IME, disabled, ARIA, selection and focus assertions."
+        ],
+        "declared_checks": {
+          "recovery_rust": [
+            "use_combobox"
+          ],
+          "recovery_browser": [
+            "use_combobox"
+          ],
+          "audit_rust": [
+            "use_typeahead"
+          ],
+          "audit_browser": [
+            "use_typeahead"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "Historical closure-01 and closure-05 retain failing Typeahead browser outcomes after repair attempts; audit does not establish their exact assertion text or a verified integration.",
+          "Native-field substitution remains an unresolved fidelity gap, not an approved adaptation.",
+          "Manual IME, screen-reader announcements, touch/cross-browser focus, visual comparison and parent review remain open."
+        ],
+        "approval_question": "Which compatible TextInput attribute/blur-forwarding API is approved, and should the recovered fixture be registered under Selector without changing upstream ownership?"
+      },
+      {
+        "component": "useImperativeDialog",
+        "classification": "reviewable-extraction-candidate-with-queue-only-tip",
+        "saved_refs": [
+          "17fbb1a6f434822b6798cff05db3d0ca92b06f67",
+          "c1c90e203e065751729d1d2b21b510c8e849d59c",
+          "f7c1b1bdb1e558b4aa507d5ae888a56a1a95f7b3"
+        ],
+        "exact_paths": [
+          "tests/dialog.browser.mjs",
+          "tests/use_imperative_dialog.browser.mjs",
+          "examples/showcase/dialog.rs",
+          "docs/use-imperative-dialog-port.md",
+          "docs/closure-evidence/useImperativeDialog-closure-01.json"
+        ],
+        "hunk_notes": [
+          "Absent: keyboard-opening/title-focus assertions, native Enter activation in the saved hook browser suite, dialog-confirmation-status fixture ID, result readiness and exact role/text assertions.",
+          "Hook browser file is absent entirely; recover its enclosing suite before applying the activation hunk.",
+          "Prefer c1c90e20's operation-specific ID and exact deletion text over 17fbb1a6's intermediate broad status regex. Preserve current focus and dismissal repairs.",
+          "f7c1b1bd changes queue state only; it is not a code patch and must not be extracted."
+        ],
+        "declared_checks": {
+          "rust": [
+            "dialog",
+            "use_imperative_dialog"
+          ],
+          "browser": [
+            "dialog",
+            "use_imperative_dialog_closure"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "Controlled Dialog browser execution stopped before hook execution.",
+          "607beb62 failed the deletion-status assertion because a broad status selector could select an unrelated Button/Input status.",
+          "Three exit-143 terminations remain recorded. Native activation/focus confirmation, manual closure and parent review remain independent gates.",
+          "Retain declared hook-closure suite naming; do not silently replace it with the similarly named browser file."
+        ],
+        "approval_question": null
+      },
+      {
+        "component": "usePopover",
+        "classification": "reviewable-fixture-recovery-with-missing-public-hook",
+        "saved_refs": [
+          "044c0378ba6fccb502cada97f7a0dec0da5e3db5",
+          "00976154047d8ac70243fd6d06d420c966b6b53e"
+        ],
+        "exact_paths": [
+          "tests/popover.browser.mjs",
+          "examples/showcase/popover.rs",
+          "docs/use-popover-port.md",
+          "docs/closure-evidence/usePopover-closure-13.json",
+          "docs/closure-evidence/usePopover-closure-09.json"
+        ],
+        "hunk_notes": [
+          "Absent: 044c0378 post-open placement/alignment publication checks.",
+          "00976154 supplies the stronger absent repair: PopoverDirectionExample using real Start/Center props, caller-owned fixed wrapper, centered-anchor assertion, unchanged LTR/RTL geometry and cleanup.",
+          "Extract that fixture/test pair rather than reinstating renderer-owned attribute mutations. Preserve all existing form, focus-trap, close and submission assertions.",
+          "Existing private Rust/JS bridges are not the missing public headless positioning/render/lifecycle API."
+        ],
+        "declared_checks": {
+          "rust": [
+            "popover",
+            "use_popover",
+            "use_popover_closure"
+          ],
+          "browser": [
+            "popover"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "48554f2f and 1997e7e1 failed LTR inline-start geometry before later assertions.",
+          "671b8e9d and f9daf91a repeated -178.515625px gap; fresh navigation/frame waits did not resolve it.",
+          "Four exit-143 terminations remain recorded.",
+          "Layer-owned context renderer, public show/hide/toggle, per-opening skipAutoFocus, lifecycle and arbitrary surfaceTarget contracts remain missing. Manual/raster and parent gates remain."
+        ],
+        "approval_question": "Which compatible Layer-owned renderer/lifecycle extension is authorized? Implementing it locally inside Popover would require ownership approval."
+      },
+      {
+        "component": "usePowerSearchConfig",
+        "classification": "reviewable-test-extraction-with-coverage-preservation",
+        "saved_refs": [
+          "f6071ed12b46467c0123be1056da420c42121cad",
+          "3916ffb8013a23a0027f9d0cdfbca49798adf49d"
+        ],
+        "exact_paths": [
+          "tests/power_search.browser.mjs",
+          "tests/use_power_search_config.browser.mjs",
+          "docs/closure-evidence/usePowerSearchConfig-closure-05.json"
+        ],
+        "hunk_notes": [
+          "Absent: ArrowDown/Enter option acceptance with aria-selected readiness; recipe-scoped Books/directory Filter editor lookup; reusable selectStatus at both selections.",
+          "Focused browser file is absent entirely; recover its suite before applying the helper delta.",
+          "Merge scoping with PowerSearch's anchor-ownership assertions and foreground readiness. Keyboard selection must not erase independent pointer-selection coverage.",
+          "The checked configuration implementation is present; shared-path overlap does not prove a missing dependency."
+        ],
+        "declared_checks": {
+          "rust": [
+            "power_search",
+            "use_power_search_config",
+            "use_power_search_config_closure"
+          ],
+          "browser": [
+            "power_search",
+            "use_power_search_config"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "Two historical exit-143 terminations remain recorded; they do not validate the keyboard/scoping repair.",
+          "Synthetic detail=0 click/light-dismiss interaction is the saved diagnosis, not a newly verified resolution.",
+          "Manual comparison and parent closure remain open."
+        ],
+        "approval_question": null
+      },
+      {
+        "component": "useTableColumnsVirtualization",
+        "classification": "incompatible-historical-recovery-and-missing-prerequisites",
+        "saved_refs": [
+          "307902af",
+          "09c413e0",
+          "98bf05741c4b8f52eff38340a1a64486399aa86e",
+          "7f0d68251f7b7952baec0fd0de8dde3b8768bfd4"
+        ],
+        "exact_paths": [
+          "src/table/plugins/virtualization/mod.rs",
+          "src/table/plugins/virtualization/column_window.rs",
+          "src/table/plugins/virtualization/column_window.js",
+          "src/table/component.rs",
+          "src/table/data.rs",
+          "src/table/mod.rs",
+          "src/table/plugins/mod.rs",
+          "src/table/plugins/sticky_columns/mod.rs",
+          "src/lib.rs",
+          "examples/showcase/table.rs",
+          "examples/showcase/use_table_columns_virtualization.rs",
+          "tests/use_table_columns_virtualization.rs",
+          "tests/use_table_columns_virtualization.browser.mjs",
+          "src/hooks/use_scrollable_area.rs",
+          "src/hooks/use_scrollable_area.js",
+          "src/utils/use_table_rows_virtualization.rs",
+          "docs/use-table-columns-virtualization-port.md"
+        ],
+        "hunk_notes": [
+          "Absent: virtualization capability/module, layout admission and range/gap planning, native cell projection, focus/anchor controller, Table integration, exports, showcase and focused suites.",
+          "Existing TableColumn/generated-header support is already covered; do not replace Element headers with historical String headers or add mandatory width unchanged.",
+          "09c413e0 corrects SSR accounting to five header th, one header gap td and twelve body td; retain those explicit assertions rather than deleting the failed count.",
+          "98bf0574 and 7f0d6825 are blocked audits only.",
+          "Recovery requires compatible Table-owned geometry/capability design, preserving selection, filtering, resizing and header generation. Replace neither shared scroll ownership with a second local observer nor combined-axis admission with the historical single-capability restriction."
+        ],
+        "declared_checks": {
+          "historical_rust": [
+            "use_table_columns_virtualization"
+          ],
+          "historical_browser": [
+            "use_table_columns_virtualization"
+          ],
+          "audit_rust": [
+            "table"
+          ],
+          "audit_browser": [
+            "table"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "Historical SSR total-td expectation failed; correction separates header/body spacer counts.",
+          "Browser recovery was interrupted and ends with stray EOF, which would cause a JavaScript ReferenceError if reached.",
+          "Saved focused tests cannot compile unchanged against checked TableColumn/API; this is static incompatibility, not a newly executed compiler result.",
+          "Shared geometry subscription and row capability/combined-axis integration are missing prerequisites.",
+          "Removal-side focus-reset coverage, runtime recovery, raster/manual/device/speech and parent gates remain open."
+        ],
+        "approval_question": "Which compatible Table-owned column-floor/geometry and combined-axis capability APIs are approved, with shared scroll geometry retained under its existing owner?"
+      },
+      {
+        "component": "useTooltip",
+        "classification": "reviewable-identity-and-fixture-extraction-with-unfinished-behavior",
+        "saved_refs": [
+          "9dd48cb251399e726ddd071af4985428cf24c716",
+          "9935e1c60d4a097f0295cfa6534a33b2d697a1bf",
+          "0ce48e17027716947538734f44d72294d17c1f27"
+        ],
+        "exact_paths": [
+          "src/tooltip/use_tooltip.rs",
+          "tests/tooltip.rs",
+          "tests/tooltip.browser.mjs",
+          "docs/use-tooltip-port.md",
+          "docs/closure-evidence/useTooltip-closure-01.json",
+          "docs/closure-evidence/useTooltip-closure-05.json",
+          "docs/closure-evidence/useTooltip-closure-09.json"
+        ],
+        "hunk_notes": [
+          "Absent: per-hook AtomicUsize ID allocation replacing scope-only IDs; sibling distinct-anchor/independent-enablement Rust test; browser distinct-ID and exactly-one-disabled-surface assertions.",
+          "Absent: settled setup scroll, cached no-scroll tap coordinates, retained-open/hit-target checks, 750ms single-tap separation and separate exact-click/closed waits.",
+          "Reconcile with Tooltip's shared browser helper once; retain current description/render-option APIs, all disabled-show/hover/focus assertions and hold-dismissal coverage.",
+          "Once-per-hold announcement implementation and controlled imperative callback-count coverage remain unfinished; standalone_tooltip.js is already Tooltip-owned, not permission-blocked."
+        ],
+        "declared_checks": {
+          "rust": [
+            "tooltip",
+            "use_tooltip",
+            "use_tooltip_closure"
+          ],
+          "browser": [
+            "tooltip",
+            "use_tooltip_closure"
+          ]
+        },
+        "retained_failures_and_gates": [
+          "ad629d48 and 4109f8df failed second-tap close/click waits; scroll isolation alone was insufficient. 737a04b2 also stopped before hook closure browser execution.",
+          "bc6eea18 failed show() survives pointer leave; saved diagnosis identified intervening scroll dismissal.",
+          "9169b278 failed disabled tooltipEnabled assertion: actual 'true', expected 'false', caused by duplicate scope-derived IDs. Do not weaken that assertion.",
+          "Three exit-143 terminations remain recorded.",
+          "Announcement/callback coverage, actual speech/device evidence, raster comparison and parent review remain open."
+        ],
+        "approval_question": null
+      }
+    ]
+  },
+  "shared_wiring_review": [
+    {
+      "component": "useDevWarning",
+      "decision": "extractable_reviewed_candidate",
+      "exact_paths": [
+        "src/hooks/use_dev_warning.rs",
+        "src/utils/use_dev_warning.rs",
+        "src/hooks/mod.rs",
+        "src/lib.rs",
+        "tests/use_dev_warning_closure.rs",
+        "docs/use-dev-warning-port.md",
+        "docs/closure-evidence/useDevWarning-closure-01.json"
+      ],
+      "shared_hunk_plan": [
+        "Against 919c0fe02ecaf0208b305ec93c1585332445d0f5, add only pub(crate) mod use_dev_warning to src/hooks/mod.rs.",
+        "In src/lib.rs add #[path = \"utils/use_dev_warning.rs\"] mod dev_warning; export dev_warning::dev_warn and hooks::use_dev_warning::{use_dev_warning, use_dev_warning_when}. No existing root-name collision found.",
+        "Preserve separate upstream hook and utility ownership. No showcase registration, browser fixture or CSS hunk belongs to this candidate."
+      ],
+      "declared_checks": [
+        "cargo test --locked --test use_dev_warning_closure",
+        "cargo test --locked --release --test use_dev_warning_closure"
+      ],
+      "extra_check_commands": [
+        "cargo check --locked --lib --no-default-features",
+        "cargo check --locked --example showcase --target wasm32-unknown-unknown"
+      ],
+      "actual_api_breaks_or_new_dependencies": [
+        "Additive public functions only; no existing public field or signature changes, new dependencies or diagnostic suppressions found.",
+        "Saved test uses dioxus-ssr and a child test process to inspect real native diagnostics; no external fixture dependency."
+      ],
+      "retained_gates": [
+        "Read immutable preparation report at 36f71ad42bf0454541eb674dd02bf6c0f2f51b98 and source assignment at ec5ee2441d4a69e1abf40c443bc815e0a19dfb33. Historical worker path restrictions do not require user API approval.",
+        "No builds, tests or browser execution performed in this review. WASM console behavior and production stripping remain unverified here.",
+        "Coordinator parent review and applicable migration gates remain open; extractable does not mean runtime verified or migration complete."
+      ],
+      "approval_question": null,
+      "coordinator_disposition": "Review the proposed crate-root path alias before extraction. Preserve the utility under its existing utils owner when wiring it; a worker path restriction is not authority to change module ownership."
+    },
+    {
+      "component": "useLocale",
+      "decision": "extractable_reviewed_candidate_with_behavior_change_noted",
+      "exact_paths": [
+        "src/i18n/use_locale.rs",
+        "src/i18n/mod.rs",
+        "src/i18n/internationalization_context.rs",
+        "src/i18n/use_collator.rs",
+        "src/lib.rs",
+        "tests/use_locale_closure.rs",
+        "docs/use-locale-port.md",
+        "docs/closure-evidence/useLocale-closure-01.json"
+      ],
+      "shared_hunk_plan": [
+        "Register mod use_locale and publicly re-export use_locale within i18n; remove the old private context helper and its superseded tests.",
+        "Change use_collator to import and call the authoritative i18n hook. Keep the existing InternationalizationContext owner; introduce no alternate context.",
+        "Add only use_locale to the root i18n export list. Exclude translator exports, fallback catalogs, message-format modules and the translator-owned resolve visibility change.",
+        "No existing public root-name collision: the checked prefix has an internal use_locale, whose replacement must be coordinated rather than duplicated.",
+        "TimeInput already consumes i18n::use_locale; do not extract unrelated TimeInput changes. No saved showcase or browser mount is required."
+      ],
+      "declared_checks": [
+        "cargo test --locked --test use_locale_closure"
+      ],
+      "extra_check_commands": [
+        "cargo test --locked --lib",
+        "cargo check --locked --lib --no-default-features"
+      ],
+      "actual_api_breaks_or_new_dependencies": [
+        "No existing public signature or field changes, new dependencies or diagnostic suppressions found.",
+        "Observable behavior changes: internal locale fallback changes from en-US to en, and an empty provider locale is no longer replaced with en-US. TimeInput inherits that change. The source assignment explicitly requires the authoritative provider tag and en without a provider.",
+        "Saved tests depend on existing InternationalizationProvider, TimeInput and dioxus-ssr; no external fixtures."
+      ],
+      "retained_gates": [
+        "Immutable report and source assignment reviewed against checked prefix 919c0fe02ecaf0208b305ec93c1585332445d0f5; routine additive root export is not an approval blocker.",
+        "Saved tests cover nested exact tags, provider-free fallback and reactive TimeInput formatting, but do not explicitly cover an empty provider tag.",
+        "No checks executed here. Existing locale/collator/TimeInput regressions and coordinator parent review remain to be verified; no independent rendering or speech evidence inferred."
+      ],
+      "approval_question": null,
+      "coordinator_disposition": "Do not change existing consumer fallback behavior or remove its tests. A compatibility-preserving extraction can export the new public hook directly from its i18n-owned module while retaining the existing internal consumer alias. Collator can consume the new module hook because its existing en/verbatim-empty semantics already match. Keep the single InternationalizationContext owner. This plan still needs focused compile/runtime verification.",
+      "compatible_hunk_plan": [
+        "Register the saved i18n/use_locale module without replacing the existing internal value-namespace alias.",
+        "Export the public function through the explicit i18n::use_locale::use_locale path at the crate root.",
+        "Keep internationalization_context::use_locale and all current en-US/empty-tag fallback assertions for existing consumers.",
+        "Make only the collator import use the public module hook; preserve other consumer imports and behavior.",
+        "Run all new locale, current private fallback, provider, collator and locale-consumer regressions before any integration."
+      ]
+    },
+    {
+      "component": "useMergedRefs",
+      "decision": "extractable_reviewed_candidate",
+      "exact_paths": [
+        "src/hooks/use_merged_refs.rs",
+        "src/hooks/mod.rs",
+        "src/lib.rs",
+        "examples/showcase/use_merged_refs.rs",
+        "examples/showcase.rs",
+        "tests/use_merged_refs.rs",
+        "tests/use_merged_refs.browser.mjs",
+        "docs/use-merged-refs-port.md",
+        "docs/closure-evidence/useMergedRefs-closure-01.json"
+      ],
+      "shared_hunk_plan": [
+        "Add pub(crate) mod use_merged_refs and root exports MergedRef, MergedRefsCallback, MountedRef, MountedRefCallback, use_merged_refs. No existing root-name collision found.",
+        "In examples/showcase.rs add only the path module declaration, UseMergedRefsExamples import and UseMergedRefsExamples mount.",
+        "Preserve hooks ownership; exclude neighboring useResizable and useTranslator showcase hunks.",
+        "Retain tests/card_metrics.mjs as an existing prerequisite, not a new extracted implementation."
+      ],
+      "declared_checks": [
+        "cargo test --locked --test use_merged_refs",
+        "node tests/use_merged_refs.browser.mjs"
+      ],
+      "extra_check_commands": [
+        "cargo check --locked --example showcase --target wasm32-unknown-unknown",
+        "cargo check --locked --lib --no-default-features"
+      ],
+      "actual_api_breaks_or_new_dependencies": [
+        "Additive types and fixed-six-slot hook signature; no existing public field/signature changes, new dependencies or diagnostic suppressions found.",
+        "Rust tests directly include examples/showcase/use_merged_refs.rs, so the example file is a test prerequisite.",
+        "Browser suite requires existing card_metrics.mjs, a Node runtime with WebSocket, a CDP browser endpoint and SHOWCASE_URL pointing to the mounted showcase root."
+      ],
+      "retained_gates": [
+        "Immutable report and assignment reviewed against checked prefix 919c0fe02ecaf0208b305ec93c1585332445d0f5. Old worker wiring restrictions are not approval requirements.",
+        "Saved assertions cover six slots, stable identity, replacement, cleanup, SSR and browser forwarding/auto-grow behavior; none executed here.",
+        "Showcase compilation, mounted browser verification and coordinator parent review remain open. No raster, speech or independent upstream rendering verification claimed."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "useOverflow",
+      "decision": "extractable_reviewed_candidate",
+      "exact_paths": [
+        "src/hooks/use_overflow.rs",
+        "src/hooks/use_overflow/standalone.rs",
+        "src/hooks/use_overflow/dom.rs",
+        "src/hooks/use_overflow/dom.js",
+        "src/lib.rs",
+        "tests/use_overflow.rs",
+        "tests/use_overflow.browser.mjs",
+        "docs/use-overflow-port.md",
+        "docs/closure-evidence/useOverflow-closure-01.json",
+        "docs/closure-evidence/useOverflow-closure-05.json"
+      ],
+      "shared_hunk_plan": [
+        "Existing src/hooks/mod.rs already registers use_overflow. Add only pub(crate) mod standalone inside its existing owner.",
+        "Export hooks::use_overflow::standalone::{UseOverflow, UseOverflowBehavior, UseOverflowOptions, use_overflow} from src/lib.rs.",
+        "The existing private use_overflow function is in the parent module, not the root export namespace: preserve its signature and OverflowList controller unchanged.",
+        "Reuse the checked prefix's OverflowCollapseFrom. Preserve hook ownership and the standalone DOM bridge; no showcase registration or CSS extraction is needed."
+      ],
+      "declared_checks": [
+        "cargo test --locked --test use_overflow",
+        "node tests/use_overflow.browser.mjs"
+      ],
+      "extra_check_commands": [
+        "cargo test --locked --doc",
+        "cargo check --locked --example showcase --target wasm32-unknown-unknown",
+        "cargo check --locked --lib --no-default-features"
+      ],
+      "actual_api_breaks_or_new_dependencies": [
+        "Additive public hook and types; no existing public field/signature changes, new dependencies or diagnostic suppressions found.",
+        "Browser test depends on existing tests/card_metrics.mjs and loads production dom.js into its own inline DOM fixture. It requires CDP and Node WebSocket support, not a showcase preview.",
+        "The browser fixture does not exercise Rust-to-WASM mounting. Actual consumers must mount both visible and hidden measurable containers with the hook in their shared lifetime owner."
+      ],
+      "retained_gates": [
+        "Immutable report and source assignments reviewed against checked prefix 919c0fe02ecaf0208b305ec93c1585332445d0f5; additive export needs no user approval.",
+        "Saved suites cover defaults, SSR, fit boundaries, observation and resize transitions; no checks executed here.",
+        "Rust-to-WASM end-to-end behavior, first-paint timing, applicable appearance evidence and coordinator parent review remain open. Historical fit comparisons are not newly reproduced evidence."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "useTableFiltering",
+      "decision": "extractable_reviewed_candidate_with_public_props_gate",
+      "exact_paths": [
+        "src/table/plugins/filtering/use_table_filtering.rs",
+        "src/table/plugins/filtering/mod.rs",
+        "src/table/mod.rs",
+        "src/table/component.rs",
+        "src/table/table_header_cell.rs",
+        "src/lib.rs",
+        "assets/styles/components/table.css",
+        "assets/astryx.css",
+        "examples/showcase/use_table_filtering.rs",
+        "examples/showcase/table.rs",
+        "tests/use_table_filtering_closure.rs",
+        "tests/use_table_filtering_closure.browser.mjs",
+        "docs/use-table-filtering-port.md",
+        "docs/closure-evidence/useTableFiltering-closure-01.json"
+      ],
+      "shared_hunk_plan": [
+        "The preparation report's TableHeader:03 prerequisite is already satisfied by checked prefix 919c0fe02ecaf0208b305ec93c1585332445d0f5: TableColumn, Table.columns and generated-header infrastructure exist. Do not copy their earlier implementation again.",
+        "Register use_table_filtering under the existing filtering owner; re-export TableFilterFieldRef, TableFilterVariant, TableFilteringPlugin, UseTableFilteringConfig and use_table_filtering through filtering, table and crate root. No existing root-name collision found.",
+        "Add Table's optional filtering prop and provide the saved filtering context from Table; compose filter_header within the existing keyed tree/resize header wrapper. Keep the context in its saved filtering owner.",
+        "Add only the filtering-control CSS block; regenerate assets/astryx.css during later integration without reorganizing cascade order.",
+        "In examples/showcase/table.rs add only the filtering module, TableFilteringExamples import and mount. Existing TableExamples registration supplies the outer showcase mount.",
+        "Exclude pagination, infinite-scroll lifecycle, tree-selection and unrelated table/documentation hunks."
+      ],
+      "declared_checks": [
+        "cargo test --locked --test use_table_filtering_closure",
+        "node tests/use_table_filtering_closure.browser.mjs"
+      ],
+      "extra_check_commands": [
+        "python3 scripts/bundle_styles.py --check",
+        "cargo check --locked --example showcase --target wasm32-unknown-unknown",
+        "cargo check --locked --lib --no-default-features",
+        "cargo test --locked"
+      ],
+      "actual_api_breaks_or_new_dependencies": [
+        "No dependency additions or diagnostic suppressions found. Existing PowerSearch, input components, managed filter state and TableColumn supply prerequisites.",
+        "Adding filtering changes the public Table function signature and generated TableProps shape. RSX callers can omit the defaulted prop, but direct function calls or exhaustive TableProps struct literals can require changes.",
+        "Saved SSR fixture depends on generated TableColumn headers. Browser suite depends on existing card_metrics.mjs, CDP, Node WebSocket support and the mounted filtering showcase sections.",
+        "Browser URL is SHOWCASE_URL or the saved localhost:8174 default; it must target the actual showcase containing TableFilteringExamples. Inline fixtures are not upstream captures."
+      ],
+      "retained_gates": [
+        "Immutable report and assignment reviewed against checked prefix; the old missing-TableColumn blocker is stale for this prefix, and routine exports do not require approval.",
+        "No build, test, stylesheet generation or browser execution performed here.",
+        "Public Table signature/props compatibility decision remains consequential.",
+        "All three visual variants, including open popover, still require applicable pinned appearance comparison. Manual accessibility and coordinator parent review remain open; DOM assertions do not establish raster parity or spoken output."
+      ],
+      "approval_question": "May Table/TableProps add the defaulted filtering prop, preserving RSX defaults but potentially breaking exhaustive TableProps struct construction?",
+      "coordinator_disposition": "Routine internal exports are not an approval gate. Hold the public TableProps addition pending compatibility approval or an approved compatible adaptation."
+    }
+  ],
+  "limits": "These are static proposals. No follow-up candidate was built, tested, approved or published by this review. Retain all historical failures and independent manual/API/parent gates."
+}

@@ -1,0 +1,49 @@
+{
+  "component": "useThemeName",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/useThemeName.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "use_theme_name"
+    ],
+    "browser": [
+      "use_theme_name"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "use_theme_name",
+      "theme"
+    ],
+    "browser": [
+      "use_theme_name",
+      "theme"
+    ],
+    "status": "passed"
+  },
+  "scope_review": "Extract four useThemeName-owned saved paths. The documentation conflict retains the already-approved useTheme default/resolved-token contract and link. No production or API change. Original None-versus-default, provider precedence, identity/glyph and mode/token assertions remain intact; Theme regressions also pass. Historical preparation failure and independent visual/manual/parent gates remain unchanged.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/458",
+  "publication_head": "dd21613bd2d34b4412b3c08c6a834f1f684c502e",
+  "merge_commit": "53546fd8a7a3b8a370c4feb499256c293e9fd7fa",
+  "checked_tree": "a0807baacf6833992148ae59b83d0433cd262f76",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49123417175",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49123417175",
+      "conclusion": "success",
+      "head": "dd21613bd2d34b4412b3c08c6a834f1f684c502e"
+    },
+    {
+      "event": "push",
+      "run_id": "49123412482",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49123412482",
+      "conclusion": "success",
+      "head": "dd21613bd2d34b4412b3c08c6a834f1f684c502e"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

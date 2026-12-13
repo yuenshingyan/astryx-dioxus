@@ -1,0 +1,57 @@
+{
+  "component": "InputGroup",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/InputGroup.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "input_group",
+      "input_group_closure",
+      "input_group_text"
+    ],
+    "browser": [
+      "input_group",
+      "input_group_closure",
+      "input_group_text",
+      "input_group_text_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "input_group",
+      "input_group_closure",
+      "input_group_text"
+    ],
+    "browser": [
+      "input_group",
+      "input_group_closure",
+      "input_group_text",
+      "input_group_text_closure"
+    ],
+    "status": "passed"
+  },
+  "scope_review": "Recover only applied InputGroup-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/464",
+  "publication_head": "71f23f2bb822c467efc56fd366d07606c56ba640",
+  "merge_commit": "b31701d8e7b59ddbf62cb734f7a04646aff9b942",
+  "checked_tree": "850cf5913e94135703c3a937a3067a274c7c52f4",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49124410131",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124410131",
+      "conclusion": "success",
+      "head": "71f23f2bb822c467efc56fd366d07606c56ba640"
+    },
+    {
+      "event": "push",
+      "run_id": "49124405507",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124405507",
+      "conclusion": "success",
+      "head": "71f23f2bb822c467efc56fd366d07606c56ba640"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

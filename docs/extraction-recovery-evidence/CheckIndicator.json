@@ -1,0 +1,54 @@
+{
+  "component": "CheckIndicator",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/CheckIndicator.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "check_indicator",
+      "check_indicator_closure"
+    ],
+    "browser": [
+      "check_indicator",
+      "checkbox_indicator_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "check_indicator",
+      "check_indicator_closure"
+    ],
+    "browser": [
+      "check_indicator",
+      "checkbox_indicator_closure"
+    ],
+    "status": "passed",
+    "blocked_optional_checks": [
+      "Independent pinned reference raster comparison: CHECKBOX_INDICATOR_REFERENCE_HTML not supplied. Actual forced-color raster visibility and semantic/token checks ran."
+    ]
+  },
+  "scope_review": "Extract only applied CheckIndicator-05/09 documentation, evidence and private rendering assertions. The already-integrated CheckboxIndicator prerequisite supplies both reference-support files. Both declared Rust and browser scripts completed. The optional independent pinned-reference raster comparison remains BLOCKED without CHECKBOX_INDICATOR_REFERENCE_HTML; no reference image or speech evidence is fabricated. All ref/xstyle, shallow-slot, replacement and parent gates remain open.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/459",
+  "publication_head": "8e973bafb8fbdb0e721cff18bb05ee51b4bae0fc",
+  "merge_commit": "e0123faf0d7a778849bcb5c99d27f1582ed02741",
+  "checked_tree": "75cc2b4f93fc9d5727fc4b4ba55d0af4a58dc8bd",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49123586280",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49123586280",
+      "conclusion": "success",
+      "head": "8e973bafb8fbdb0e721cff18bb05ee51b4bae0fc"
+    },
+    {
+      "event": "push",
+      "run_id": "49123581832",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49123581832",
+      "conclusion": "success",
+      "head": "8e973bafb8fbdb0e721cff18bb05ee51b4bae0fc"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

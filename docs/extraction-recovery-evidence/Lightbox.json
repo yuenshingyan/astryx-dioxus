@@ -1,0 +1,53 @@
+{
+  "component": "Lightbox",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Lightbox.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "lightbox"
+    ],
+    "browser": [
+      "lightbox",
+      "lightbox_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "lightbox",
+      "use_lightbox"
+    ],
+    "browser": [
+      "lightbox",
+      "lightbox_closure",
+      "use_lightbox",
+      "use_lightbox_closure"
+    ],
+    "status": "passed",
+    "execution_note": "The initial optional use_lightbox_closure Rust target does not exist. The available use_lightbox Rust target and both additional hook browser suites were used instead; no declared Lightbox suite was omitted."
+  },
+  "scope_review": "Merge only the saved Lightbox state-ownership fixture, tests and closure notes. Resolve the showcase overlap by retaining the integrated hook-based gallery/video/zoom and autoplay mount. Preserve current pager selectors and diagnostic wrappers. Legacy caption policy and all original assertions remain unchanged. Declared Lightbox and available useLightbox regressions completed; synthetic selective pointer release is not physical-device evidence. No production API, dependency or ownership change.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/468",
+  "publication_head": "810aaab6ea46b062a6aeb72d802dbcdb927e6de9",
+  "merge_commit": "bb8d83ec5a62d08d2c1ba31576b1809586642e98",
+  "checked_tree": "7dbfd440f4b496be152ede5de3e27f0c7ed06839",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49125473705",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49125473705",
+      "conclusion": "success",
+      "head": "810aaab6ea46b062a6aeb72d802dbcdb927e6de9"
+    },
+    {
+      "event": "push",
+      "run_id": "49125468761",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49125468761",
+      "conclusion": "success",
+      "head": "810aaab6ea46b062a6aeb72d802dbcdb927e6de9"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}
