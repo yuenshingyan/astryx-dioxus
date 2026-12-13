@@ -6,7 +6,7 @@
   "candidates": [
     {
       "component": "CheckIndicator",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/CheckIndicator.json",
       "rust": [
         "check_indicator",
@@ -15,7 +15,22 @@
       "browser": [
         "check_indicator",
         "checkbox_indicator_closure"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "check_indicator",
+          "check_indicator_closure"
+        ],
+        "browser": [
+          "check_indicator",
+          "checkbox_indicator_closure"
+        ],
+        "status": "passed",
+        "blocked_optional_checks": [
+          "Independent pinned reference raster comparison: CHECKBOX_INDICATOR_REFERENCE_HTML not supplied. Actual forced-color raster visibility and semantic/token checks ran."
+        ]
+      },
+      "review": "Extract only applied CheckIndicator-05/09 documentation, evidence and private rendering assertions. The already-integrated CheckboxIndicator prerequisite supplies both reference-support files. Both declared Rust and browser scripts completed. The optional independent pinned-reference raster comparison remains BLOCKED without CHECKBOX_INDICATOR_REFERENCE_HTML; no reference image or speech evidence is fabricated. All ref/xstyle, shallow-slot, replacement and parent gates remain open."
     },
     {
       "component": "ContextMenu",

@@ -1,0 +1,8 @@
+{
+  "assignment": "CheckIndicator-closure-09",
+  "requirements": {
+    "CheckIndicator:09": "Partial verification, BLOCKED for theme replacement. small_selection_source_example_renders_the_actual_showcase_host asserts the real showcase button's name, pressed=true/busy=false, small decorative Icon root, SVG and absent Spinner, with no indicator-owned control semantics. Existing check_indicator browser assertions exercise Enter to unchecked with no mark, pending while unchecked, clearing pending without restoring a mark, selecting while pending, then restoring the check; they assert initial data-size=sm and retained host focus. recipe_examples_name_the_family_paths_without_claiming_theme_installation asserts the displayed indicators.check: RadioIndicator source and explicit Rust limitation. direct_radio_substitution_keeps_both_states_and_replacement_priority asserts radio roots in both states but is not theme installation evidence. Actual defineTheme replacement requires authorization to edit shared theme registration/resolution in src/theme/ and public exports if needed, plus unconditional resolved indicator mounting in src/selector/with_options.rs and src/tab_list/tab_menu.rs, all outside allowed paths. No pinned appearance comparison is claimed: provide reproducible locked-upstream reference captures for both source examples and a port raster comparison before claiming visual parity. Cargo and browser execution deferred to coordinator."
+  },
+  "rust": ["check_indicator", "check_indicator_closure"],
+  "browser": ["check_indicator"]
+}
