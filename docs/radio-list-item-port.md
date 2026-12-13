@@ -22,6 +22,88 @@ The row publishes size, selection, and disabled state on the painted Item. Only 
 - **Focus and callback decisions (OQ1/OQ2):** The circle-local cue follows native `:focus-visible`, including for focusable disabled items. The radio owns the callback, which remains blocked while disabled.
 - **Out of assignment:** Press overlay/long-hold and theme indicator replacement remain open.
 
+## RadioListItem-closure-01 verification follow-up
+
+Reviewed the saved Git tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the commit itself changes only the StackToast verifier) and `docs/queue-recovery.md`.
+Re-read the pinned RadioListItem implementation and spec blobs listed above. The
+assigned 01–04 behavior already exists, so production code is unchanged. The
+known upstream start-content implementation/prose discrepancy remains resolved
+in favor of the assigned before-circle contract.
+
+- `radio_list_item_closure` adds
+  `every_alignment_inherits_both_sizes_and_individual_disabled_state`: all three
+  alignments, both sizes and both individual disabled states; native checked,
+  disabled and value attributes; rich and plain label references.
+- Existing `radio_list_item` SSR tests retain default-prop, slots, textless-label,
+  name precedence and blank-name fallback assertions.
+- Extended `radio_list_item` browser assertions check an individually disabled
+  row remains unchecked, a rich label without an override names a radio in AX,
+  and an override retains the fixture's visible label words. Existing real click
+  assertions cover independent description links/buttons and row delegation.
+- Ran `node tests/radio_list_sync.mjs` successfully, browser syntax validation,
+  standalone rustfmt for the new Rust test, and `git diff --check`. Cargo and
+  Chrome were not run, as requested; the coordinator must execute the declared
+  SSR and browser suites. No manual device, spoken-output or visual parity claim
+  is made. Slot rectangles and DOM attributes are not raster comparisons; pinned
+  appearance would require reproducible upstream reference captures and an
+  executable image comparison, neither supplied for this assignment.
+
+Evidence: `docs/closure-evidence/RadioListItem-closure-01.json`. Parent checklist
+closure remains coordinator-owned.
+
+## Integration repair
+
+The coordinator's integration run at `e72f6c777024626cdef270030973c1a9017ff1cf`
+passed both focused SSR suites but failed the new rich-label AX description
+assertion: a global name lookup selected a different radio named `Large` from
+another showcase group. The browser test now resolves the Size fixture's native
+input through CDP DOM commands and matches its backend DOM node ID in the AX
+tree, then asserts its role, name `Large`, and description `Extra room` separately.
+No production code or expected accessibility contract changed. Local Node syntax,
+radio sync tests, JSON parsing and diff whitespace checks passed; Cargo and Chrome
+remain unrun locally per assignment and browser execution remains coordinator-owned.
+
+## RadioListItem-closure-05 verification follow-up
+
+Reviewed `AGENTS.md`, both radio port notes, `docs/queue-recovery.md`, and
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (the saved commit itself changes
+only the StackToast verifier). Fetched and read the pinned implementation,
+spec, Basic and Showcase templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` using the source paths and blob IDs
+above. The existing controlled shipping fixture matches both templates; no
+production or showcase changes were needed for **06–07**.
+
+Extended executable browser suite `radio_list_item` asserts exact group label,
+choice values, visible label/description references and disabled state against
+the pinned template content. It selects all three enabled choices through their
+descriptions and requires both native checkedness and controlled `data-selected`
+to agree. Direct input selection and ArrowDown must select Overnight and retain
+focus. The Showcase's disabled Same day input and description must not change
+selection. Each example must have its own shared native name, and selection in
+one must leave the other's checkedness unchanged. These are behavior/content
+assertions, not visual comparisons.
+
+**05 remains BLOCKED:** inspection confirms there is still no row-owned band.
+The exact prerequisite is coordinator authorization/change to the shared
+candidate scan in `src/utils/hit_area.js` (outside this assignment's allowlist),
+so neighboring presentational radio rows contribute their full rectangles, not
+only their inset native inputs. Then the row can register with the shared watch,
+use its `::after` for the band, and leave decoration to a child without adding a
+second geometry registry. The existing 24px input assertion is not evidence of
+44px row expansion or half-gap clamping.
+
+Pinned appearance is also **BLOCKED**: reproducible reference captures of both
+pinned examples (with capture viewport, font, theme and state metadata) and an
+executable raster comparison are required; neither is available here. The new
+content assertions do not close visual parity. No manual device or spoken-output
+check is claimed. Cargo and Chrome were not run per assignment; focused SSR
+`radio_list_item`, `radio_list_item_closure` and browser `radio_list_item` remain
+coordinator-run suites. Passed locally: `node --check tests/radio_list_item.browser.mjs`,
+`node tests/radio_list_sync.mjs`, evidence JSON parsing and `git diff --check`.
+Evidence: `docs/closure-evidence/RadioListItem-closure-05.json`. Parent closure is
+coordinator-owned.
+
 ## Blocked
 
 - **05:** The existing coarse input minimum remains 24px. The row-owned `::after` band needs the shared candidate scan in `src/utils/hit_area.js` (outside the assigned paths) to recognize presentational radio rows by their full rectangles instead of their 24px inputs. Without that change, an enlarged band can claim more than half the real row gap. No partial band or second geometry registry was added. With the shared change, use the row's `::after` for the band and decorate a child instead. Browser verification should cover actual taps into the gap in both orientations, short and tall rows, and disabled and fine-pointer cases.
