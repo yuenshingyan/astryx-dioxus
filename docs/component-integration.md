@@ -194,12 +194,15 @@ counts from the last queue run. Saved `applied` means local integration only.
 | useLightbox | [#438](https://github.com/yuenshingyan/astryx-dioxus/pull/438) | `2fdb871e8b880205774d8ee1d409c7a4d0c8fb4a` |
 | useTableTreeData | [#439](https://github.com/yuenshingyan/astryx-dioxus/pull/439) | `2b2c904055e3a0bfe94d849abd78496009298935` |
 | useTypeahead | [#440](https://github.com/yuenshingyan/astryx-dioxus/pull/440) | `f43fbde07945ca1bc519050e72b6a8ac38a9c6d6` |
+| useTheme | [#442](https://github.com/yuenshingyan/astryx-dioxus/pull/442) | `2247e17b1e7c4e3ebc12f828f9719cbba6ae183d` |
+| Slider | [#443](https://github.com/yuenshingyan/astryx-dioxus/pull/443) | `6e244066ee7faab70711caa45faf70612270ffa7` |
+| DropdownMenuSubMenu | [#444](https://github.com/yuenshingyan/astryx-dioxus/pull/444) | `055882daf78b0ef121596d55b3137aed10a894d3` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `f43fbde0`, 174 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 174 are merged and 69 still need
+At checkpoint `055882da`, 177 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 177 are merged and 66 still need
 publication or blocker review. The other 18 have no saved applied
 assignment. These are inventory counts, not a count of required future PRs.
 Failed assignments and held requirements remain recorded even for a component
@@ -209,10 +212,10 @@ close migration requirements.
 The preparation and focused-verification queues are finished. Their saved
 outcomes are 170 focused-verified, 11 runtime/review-blocked, and 74 held tasks.
 These are task counts, including IntegrationTooling, not component-completion
-counts. 167 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
+counts. 170 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
 open. AvatarStatusDot remains runtime blocked; do not publish it as verified.
 The [publication plan](publication-plan.json) records all 170 verified candidates:
-167 integrated and 3 pending at this checkpoint, plus references to the 11
+170 integrated and 0 pending at this checkpoint, plus references to the 11
 blocked and 74 held task outcomes. Tested refs are local preparation artifacts,
 not proof of remote publication. Revalidate changed code against current main and require full exact-head
 CI before every serial merge.

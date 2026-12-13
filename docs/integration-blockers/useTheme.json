@@ -1,9 +1,26 @@
 {
   "component": "useTheme",
-  "status": "approval-required",
+  "status": "resolved",
   "checked_commit": "9ecb70b5cf9c4a92f543bdf826bbf689a136ede6",
   "reason": "The saved patch preserves the Option return type but changes public observable behavior. ThemeName::use_theme() currently returns None outside a provider; the patch always returns Some with a default theme. ResolvedTheme::token() also changes from declared runtime overrides to a resolved map containing defaults and expanded CSS references.",
   "approval_required": "Approve these public semantic changes before integrating the saved patch. A focused verification receipt and standing authorization to merge verified component work do not override the requirement to approve breaking public behavior.",
   "checks": "The original pinned-base focused receipt is retained. Current-main reapplication, focused checks and full PR CI were not run because publication approval is unresolved.",
-  "preservation": "The checked ref, immutable source wave and original verification report are unchanged. This publication hold does not reset historical queue outcomes or close migration requirements."
+  "preservation": "The checked ref, immutable source wave and original verification report are unchanged. This publication hold does not reset historical queue outcomes or close migration requirements.",
+  "resolution": {
+    "status": "merged",
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/442",
+    "publication_head": "c84278c50959e7e46f6b5a0925771b996b80a9bb",
+    "merge_commit": "2247e17b1e7c4e3ebc12f828f9719cbba6ae183d",
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head.",
+    "evidence": "docs/publication-evidence/useTheme.json",
+    "user_approval": {
+      "source": "User explicitly replied: Approve. Go.",
+      "scope": [
+        "Return Some(default) instead of None outside Theme providers",
+        "Resolve default tokens and CSS references instead of returning declared overrides only"
+      ]
+    }
+  },
+  "previous_status": "approval-required",
+  "historical_fields_note": "Original reason, checks and diagnostics above describe the preserved blocked attempt. The resolution and publication evidence describe the successful current integration."
 }

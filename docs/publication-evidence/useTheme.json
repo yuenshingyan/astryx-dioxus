@@ -1,0 +1,46 @@
+{
+  "component": "useTheme",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/442",
+  "merge_commit": "2247e17b1e7c4e3ebc12f828f9719cbba6ae183d",
+  "publication_head": "c84278c50959e7e46f6b5a0925771b996b80a9bb",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "f60c590c699709c17ef9c906c91a35fbf6cf9d8f312e47d67cf8dd868e21fa12",
+  "focused_checks": {
+    "rust": [
+      "use_theme_closure",
+      "theme",
+      "use_theme_name"
+    ],
+    "browser": [
+      "use_theme_closure",
+      "theme",
+      "use_theme_name"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49087209044",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49087213997",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTheme.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "CI Clippy 1.100 requires byte-string arrays for the tab/newline iterator. Replaced two equivalent one-byte literals; preserved complete token-map fingerprints and every assertion. All declared focused suites and local Clippy passed.",
+  "integration_adjustment": "User explicitly approved Some(default) outside providers and resolution of default tokens. All declared suites passed.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "dc7defbb3eaa6e650f32dbc9af169ae6ffe2c33f"
+  },
+  "user_approval": {
+    "source": "User explicitly replied: Approve. Go.",
+    "scope": [
+      "Return Some(default) instead of None outside Theme providers",
+      "Resolve default tokens and CSS references instead of returning declared overrides only"
+    ]
+  }
+}

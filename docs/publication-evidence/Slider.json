@@ -1,0 +1,44 @@
+{
+  "component": "Slider",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/443",
+  "merge_commit": "6e244066ee7faab70711caa45faf70612270ffa7",
+  "publication_head": "3365c93a84fce0f5a370c11cc2a13cf963a04883",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "31b85b4079304c5c05ab68edd0cdd7f3b2f55f6a15ddd655102a2ce7f5a884ac",
+  "focused_checks": {
+    "rust": [
+      "slider",
+      "slider_closure"
+    ],
+    "browser": [
+      "slider",
+      "slider_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49090468689",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49090472668",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Slider.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent test-only Clippy correction; every declared focused Rust and browser suite was rerun on this new exact prefix.",
+  "integration_adjustment": "Native-event diagnostic reported the expected drag value on this prefix. Remeasure after contrast style mutations, assert native hit target and await pressed state before drag; all original thresholds and numeric/state assertions retained. Both declared Rust/browser suites passed; no retries. PR CI run 49087457611 stalled in compilation/linking before test execution and was cancelled after approximately 28 minutes. Bound CI to two build jobs, omit debug symbols (not debug assertions), and enforce a 25-minute job deadline; require fresh full CI on changed heads.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "daae641103986c9cfcd1f67b7965595f90de78b9"
+  },
+  "additional_checks": {
+    "node_fixtures": [
+      "tests/fixtures/slider-closure/native_gesture.mjs",
+      "tests/fixtures/slider-closure/pointer_geometry.mjs"
+    ],
+    "status": "passed"
+  }
+}

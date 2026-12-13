@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "f43fbde07945ca1bc519050e72b6a8ac38a9c6d6",
+  "publication_checkpoint": "055882daf78b0ef121596d55b3137aed10a894d3",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1044,7 +1044,7 @@
     {
       "component": "DropdownMenuSubMenu",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuSubMenu.json",
       "prepared_commit": "b6789636c879ed1a8eaccb9f99666550c3d911f6",
       "receipt_id": "398e7de090b7407bbb5d9f3d99185e8a924c29114a1154cd2849f2fa977edbda",
@@ -1059,7 +1059,10 @@
         "dropdown_menu_sub_menu",
         "dropdown_menu_sub_menu_closure"
       ],
-      "publication_blocker": "docs/integration-blockers/DropdownMenuSubMenu.json"
+      "publication_blocker": "docs/integration-blockers/DropdownMenuSubMenu.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/444",
+      "merge_commit": "055882daf78b0ef121596d55b3137aed10a894d3",
+      "publication_head": "bdde8add4b4a405f6fb1253f1eda398c50069ce7"
     },
     {
       "component": "EmptyState",
@@ -1935,7 +1938,7 @@
     {
       "component": "Slider",
       "agent": "agent-10",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Slider.json",
       "prepared_commit": "e602d8b10890426e5e4605006d9d0adb03134e2c",
       "receipt_id": "31b85b4079304c5c05ab68edd0cdd7f3b2f55f6a15ddd655102a2ce7f5a884ac",
@@ -1950,7 +1953,10 @@
         "slider",
         "slider_closure"
       ],
-      "publication_blocker": "docs/integration-blockers/Slider.json"
+      "publication_blocker": "docs/integration-blockers/Slider.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/443",
+      "merge_commit": "6e244066ee7faab70711caa45faf70612270ffa7",
+      "publication_head": "3365c93a84fce0f5a370c11cc2a13cf963a04883"
     },
     {
       "component": "Stack",
@@ -3540,7 +3546,7 @@
     {
       "component": "useTheme",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTheme.json",
       "prepared_commit": "e1e5ce5cbcf6d4620c30b15a54b5f37bab9eff17",
       "receipt_id": "f60c590c699709c17ef9c906c91a35fbf6cf9d8f312e47d67cf8dd868e21fa12",
@@ -3557,7 +3563,10 @@
         "theme",
         "use_theme_name"
       ],
-      "publication_blocker": "docs/integration-blockers/useTheme.json"
+      "publication_blocker": "docs/integration-blockers/useTheme.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/442",
+      "merge_commit": "2247e17b1e7c4e3ebc12f828f9719cbba6ae183d",
+      "publication_head": "c84278c50959e7e46f6b5a0925771b996b80a9bb"
     },
     {
       "component": "useTreeFocus",

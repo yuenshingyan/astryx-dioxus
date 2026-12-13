@@ -1,0 +1,52 @@
+{
+  "component": "DropdownMenuSubMenu",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/444",
+  "merge_commit": "055882daf78b0ef121596d55b3137aed10a894d3",
+  "publication_head": "bdde8add4b4a405f6fb1253f1eda398c50069ce7",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "398e7de090b7407bbb5d9f3d99185e8a924c29114a1154cd2849f2fa977edbda",
+  "focused_checks": {
+    "rust": [
+      "dropdown_menu_sub_menu",
+      "dropdown_menu_sub_menu_closure"
+    ],
+    "browser": [
+      "dropdown_menu_sub_menu",
+      "dropdown_menu_sub_menu_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49090741134",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49090745175",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuSubMenu.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent test-only Clippy correction; every declared focused Rust and browser suite was rerun on this new exact prefix.",
+  "integration_adjustment": "Native-event diagnostic showed a 210ms current-prefix tap. Require foreground focus and settled, unobscured post-touch-emulation target geometry before starting the unchanged 2000ms latency assertion. No automatic retry or threshold relaxation. Declared suites and additional dropdown_menu/context_menu browser regressions passed.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "bfc8b209172e0769e214b4ad865c7d626243a3d6"
+  },
+  "additional_checks": {
+    "shared_browser_regressions": [
+      "dropdown_menu",
+      "context_menu"
+    ],
+    "local_full_rust_test": {
+      "command": "cargo test --locked --offline",
+      "build_jobs": 2,
+      "dev_debug_symbols": 0,
+      "test_debug_symbols": 0,
+      "commit": "bdde8add4b4a405f6fb1253f1eda398c50069ce7",
+      "status": "passed",
+      "result_groups": 340
+    }
+  }
+}

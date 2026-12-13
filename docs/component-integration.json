@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "f43fbde07945ca1bc519050e72b6a8ac38a9c6d6",
+  "main_checkpoint": "055882daf78b0ef121596d55b3137aed10a894d3",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -5692,8 +5692,8 @@
     },
     {
       "component": "DropdownMenuSubMenu",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/DropdownMenuSubMenu-closure-01.json",
         "docs/closure-evidence/DropdownMenuSubMenu-closure-05.json",
@@ -5793,7 +5793,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/444",
+      "verified_main_merge": "055882daf78b0ef121596d55b3137aed10a894d3"
     },
     {
       "component": "EmptyState",
@@ -11137,8 +11139,8 @@
     },
     {
       "component": "Slider",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/Slider-closure-13.json",
         "docs/slider-port.md",
@@ -11203,7 +11205,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/443",
+      "verified_main_merge": "6e244066ee7faab70711caa45faf70612270ffa7"
     },
     {
       "component": "Stack",
@@ -20254,8 +20258,8 @@
     },
     {
       "component": "useTheme",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTheme-closure-01.json",
         "docs/closure-evidence/useTheme-closure-05.json",
@@ -20312,7 +20316,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/442",
+      "verified_main_merge": "2247e17b1e7c4e3ebc12f828f9719cbba6ae183d"
     },
     {
       "component": "useThemeName",
