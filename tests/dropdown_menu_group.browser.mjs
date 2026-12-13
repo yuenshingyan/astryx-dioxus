@@ -45,10 +45,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       titles.map(title => [title.textContent.trim(), title.parentElement.getAttribute('aria-labelledby') === title.id,
         title.getAttribute('role'), title.tabIndex, title.getClientRects().length > 0])];
   })()`), [true, 'history', [['Version history', true, null, -1, true], ['Add to message', true, null, -1, true]]]);
+  assert.deepEqual(await evaluate(`${headings(compound)}.map(title => [
+    title.hasAttribute('tabindex'), title.querySelectorAll(
+      'a,button,input,select,textarea,[tabindex],[contenteditable="true"],[role^="menuitem"]'
+    ).length,
+  ])`), [[false, 0], [false, 0]], 'titles are noninteractive content, not controls or menu rows');
+  assert.equal(await evaluate(`${history}.getAttribute('role')`), 'group',
+    'the mounted element and host attributes refer to the group root');
   const {nodes} = await send('Accessibility.getFullAXTree');
   for (const name of ['Version history', 'Add to message']) {
     assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === name), name);
   }
+  assert.deepEqual(await evaluate(`Array.from(${menu(compound)}.children, child => ({
+    role: child.getAttribute('role'),
+    rows: Array.from(child.querySelectorAll('[role^="menuitem"]'), row => row.textContent.trim()),
+  }))`), [
+    {role: 'group', rows: ['Restore this version', 'Compare with current']},
+    {role: 'separator', rows: []},
+    {role: 'group', rows: ['As a link', 'As a snippet']},
+  ], 'Version preserves both named compound groups, divider, and all four pinned rows');
   const compoundLayout = await layout(compound);
   assert.deepEqual(compoundLayout[0].slice(0, 3), ['astryx-dropdown-menu-section-heading', '4px', '8px']);
   await press('v', 'KeyV', 86); // Only the heading matches.
@@ -59,6 +74,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(focused), 'As a link');
   await press('ArrowUp', 'ArrowUp', 38);
   assert.equal(await evaluate(focused), 'Compare with current');
+  await press('End', 'End', 35);
+  assert.equal(await evaluate(focused), 'As a snippet');
+  await down();
+  assert.equal(await evaluate(focused), 'Restore this version', 'wrap skips both headings and divider');
+  await press('Home', 'Home', 36);
+  assert.equal(await evaluate(focused), 'Restore this version');
   await press('a', 'KeyA', 65); // Matches a heading and a row; only the row is eligible.
   assert.equal(await evaluate(focused), 'As a link');
   await press('Enter', 'Enter', 13);
@@ -71,6 +92,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await open(data, 'New document');
   assert.deepEqual(await evaluate(`${headings(data)}.map(heading => heading.textContent.trim())`), ['Create', 'Manage']);
   assert.deepEqual(await layout(data), compoundLayout);
+  assert.deepEqual(await evaluate(`${headings(data)}.map(heading => [
+    heading.parentElement.getAttribute('role'),
+    heading.parentElement.getAttribute('aria-labelledby') === heading.id,
+    heading.tabIndex,
+    heading.getAttribute('role'),
+  ])`), [['group', true, -1, null], ['group', true, -1, null]],
+  'data sections use the same non-row heading and group labelling as compound groups');
   await press('c', 'KeyC', 67);
   assert.equal(await evaluate(focused), 'New document');
   await down();

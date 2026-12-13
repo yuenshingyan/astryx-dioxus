@@ -59,7 +59,7 @@
     },
     {
       "component": "DropdownMenuGroup",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/DropdownMenuGroup.json",
       "rust": [
         "dropdown_menu_group"
@@ -67,7 +67,18 @@
       "browser": [
         "dropdown_menu_group",
         "dropdown_menu_radio_group"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "dropdown_menu_group"
+        ],
+        "browser": [
+          "dropdown_menu_group",
+          "dropdown_menu_radio_group"
+        ],
+        "status": "passed"
+      },
+      "review": "Extract only the reviewed DropdownMenuGroup-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change."
     },
     {
       "component": "Field",
