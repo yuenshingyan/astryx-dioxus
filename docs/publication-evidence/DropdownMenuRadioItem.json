@@ -1,0 +1,29 @@
+{
+  "component": "DropdownMenuRadioItem",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/315",
+  "merge_commit": "ee9f9cc63dbfe4021d6b05c6ed986872f82d8c59",
+  "publication_head": "603146ea1e3d4ede96cecb074667c1d411ff54c1",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "6e3d4d9ae69aed642f812868981a9e291e2f3560a6be178d3fed43f26bd6992e",
+  "focused_checks": {
+    "rust": [
+      "dropdown_menu_radio_item"
+    ],
+    "browser": [
+      "dropdown_menu_radio_item",
+      "dropdown_menu_radio_group"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49049228351",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49049233881",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuRadioItem.json. No migration closure is claimed."
+  ]
+}
