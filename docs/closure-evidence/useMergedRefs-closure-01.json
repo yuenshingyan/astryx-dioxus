@@ -1,0 +1,10 @@
+{
+  "assignment": "useMergedRefs-closure-01",
+  "requirements": {
+    "useMergedRefs:01": "merges_six_slots_and_only_rebinds_when_an_input_changes compares the MountedData pointer in all three object slots and all three attach callbacks to the same target, then checks that remaining refs still receive that target with the sixth slot set to None. The hook renders nothing and has no visual variants.",
+    "useMergedRefs:02": "merges_six_slots_and_only_rebinds_when_an_input_changes checks callback pointer equality and no notifications after unchanged rerenders, then pointer inequality and ordered detach/attach for independent callback replacement, object replacement, and slot removal. The browser suite checks that incrementing the count leaves the A+ log and target node unchanged and that swapping refs produces A+ A- B+ on that same node.",
+    "useMergedRefs:03": "The port notes direct callers to bind the hook result instead of merging refs inline. In the registered AutoGrowTextArea demo, the browser suite checks document.activeElement against the textarea after the forwarded-ref focus button and compares the textarea's one-line, expanded, and restored heights via the internal ref. auto_grow_example_renders_a_named_textarea_without_mount_notifications checks the named textarea, focus control, and empty ref log in SSR."
+  },
+  "rust": ["use_merged_refs"],
+  "browser": ["use_merged_refs"]
+}
