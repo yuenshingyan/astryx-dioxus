@@ -1,0 +1,36 @@
+{
+  "component": "SideNav",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/352",
+  "merge_commit": "7dc6ee6bf42ba9b4226bcaf129dd3c93ee64c95d",
+  "publication_head": "4cd0aedddce83e9b0110c9a5ddde7801e2a3eae4",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "94a8f807a0e8932325ba6af9efe42a5458f0f1bddccee7c6fee211b112398609",
+  "focused_checks": {
+    "rust": [
+      "side_nav",
+      "side_nav_closure",
+      "side_nav_collapse_button"
+    ],
+    "browser": [
+      "side_nav",
+      "side_nav_collapse_button"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49062136746",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49062142028",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SideNav.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "196fc589cb5134cb62252f2c97522d45964c429f"
+  }
+}
