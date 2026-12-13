@@ -1,0 +1,35 @@
+{
+  "component": "useInputContainer",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/437",
+  "merge_commit": "94de6e86c0650d0e5544d82e708e3c76ae1acd63",
+  "publication_head": "9a6bf51f630a503e04596a8c9198fb098603eef3",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "8b241ee039f44a1af7e4a997e01f96914a6b2a6883f3bb011ba649ec1bf66b87",
+  "focused_checks": {
+    "rust": [
+      "use_input_container"
+    ],
+    "browser": [
+      "use_input_container",
+      "field_label"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49082252620",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49082257610",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useInputContainer.json. No migration closure is claimed."
+  ],
+  "integration_adjustment": "Resolved only shared showcase registration conflicts, retaining all existing modules/imports and both Hotkeys/InputContainer mounts. The new public wrapper API is additive; the private FieldLabel binding and its equivalent focus/popup tables are preserved. Declared coverage includes the FieldLabel regression suite.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "c91c94740c91de4462f3d66fd978a891c3687014"
+  }
+}

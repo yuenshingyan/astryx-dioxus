@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "4ddc3b2930f334af1117313133d518bb9e61b079",
+  "main_checkpoint": "94de6e86c0650d0e5544d82e708e3c76ae1acd63",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -16654,8 +16654,8 @@
     },
     {
       "component": "useInputContainer",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useInputContainer-closure-01.json",
         "docs/use-input-container-port.md",
@@ -16699,7 +16699,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/437",
+      "verified_main_merge": "94de6e86c0650d0e5544d82e708e3c76ae1acd63"
     },
     {
       "component": "useInputStatusIcon",
