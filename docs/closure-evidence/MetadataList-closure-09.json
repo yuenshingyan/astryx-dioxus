@@ -1,0 +1,15 @@
+{
+  "assignment": "MetadataList-closure-09",
+  "requirements": {
+    "MetadataList:09": "Existing Multi-Column production example matches pinned template b0427676a67a00f5206caa088a7673425ac69b6b. assigned_showcase_examples_render_pinned_rows_and_real_tokens renders the actual showcase module and asserts six stacked native pairs, multi layout, exact scalar rows and two actual Token roots inside Tags. metadata_list.browser asserts the heading, grid display, six wrapped dt/dd pairs, token labels and native Tags AX roles. metadata_list_closure.browser compares independently rendered pinned-source reference and actual Multi-Column PNG bytes, every term/definition rectangle, grid-item and token rectangles, capture height, no clipping, 4px token gap and two-column/one-column placement at 600px/280px in Neutral light/dark. Raster assertions are implemented but not run locally; coordinator execution is required.",
+    "MetadataList:10": "Existing Showcase matches pinned template 9198921d0177ddee07d4a536c5c5943878dddbf8. assigned_showcase_examples_render_pinned_rows_and_real_tokens asserts the actual showcase heading and three exact native label/value pairs. metadata_list.browser asserts the exact MetadataList heading and Name/Status/Owner contents. metadata_list_closure.browser now captures the actual metadata-list-showcase root, compares PNG bytes and all row rectangles against an independent pinned-source replay in Neutral light/dark at 420px and 180px, and asserts exact visible pairs and unclipped bounds. These are component captures, not surrounding catalog chrome or an executed upstream React build. Runtime comparisons await the coordinator; no manual device or spoken-output checks claimed."
+  },
+  "rust": [
+    "metadata_list",
+    "metadata_list_closure"
+  ],
+  "browser": [
+    "metadata_list",
+    "metadata_list_closure"
+  ]
+}
