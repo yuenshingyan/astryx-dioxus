@@ -1,0 +1,11 @@
+{
+  "assignment": "VStack-closure-17",
+  "requirements": {
+    "VStack:17": "Existing native CSS/class/onmounted adapter retained. caller_customization_preserves_family_theme_reflections_for_every_wrap asserts caller classes/style, astryx-stack and direction/gap/all wrap reflections, and absence of color/elevation/type attributes. v_stack.browser waits for the actual mounted nav marker, asserts native root identity, compares family-rule row gap to 10px and inline override to 13px. Not literal React StyleX compatibility. Execution deferred to coordinator.",
+    "VStack:18": "showcase_includes_pinned_card_playground_and_item_composition asserts three Cards with spacing-3 padding and two Items at gap 2. v_stack.browser compares LTR/RTL actual sibling separation to 8px and computed Card padding plus border on all edges to 12px. Live rerun pending; no production change needed. BLOCKED for pinned appearance: reproducible pinned Card/Item reference captures and an executed Rust/reference pixel comparison are required.",
+    "VStack:19": "named_templates_keep_source_content_and_gap_composition asserts Basic heading/paragraph order and zero paragraph margins. v_stack.browser compares actual top-to-bottom separations to 12px and all child vertical margins to zero. BLOCKED for pinned appearance: reproducible VStackBasic reference capture with viewport/theme/font/browser settings and executed Rust/reference pixel comparison are missing.",
+    "VStack:20": "named_templates_keep_source_content_and_gap_composition asserts V Stack name, source gaps 2/4/6 and three ordered Badge labels each. v_stack.browser compares used vertical gaps to 8/16/24px, outer HStack gap to 40px, caption-to-stack separation to 8px, and Text/Badge composition. No extra presets inferred. BLOCKED for pinned appearance: reproducible VStackShowcase reference capture with viewport/theme/font/browser settings and executed Rust/reference pixel comparison are missing."
+  },
+  "rust": ["v_stack"],
+  "browser": ["v_stack"]
+}

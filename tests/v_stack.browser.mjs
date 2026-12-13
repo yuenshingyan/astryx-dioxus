@@ -53,6 +53,24 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     ['gap=2', 'v-stack-gap-2'], ['gap=4', 'v-stack-gap-4'], ['gap=6', 'v-stack-gap-6'],
   ]);
 
+  assert.deepEqual(await evaluate(`[...document.querySelector('#v-stack-basic').children].map(el => {
+    const style = getComputedStyle(el);
+    return [style.marginTop, style.marginBottom];
+  })`), [['0px', '0px'], ['0px', '0px'], ['0px', '0px']]);
+  assert.deepEqual(await evaluate(`(() => {
+    const root = document.getElementById('v-stack-gap-showcase');
+    const style = getComputedStyle(root);
+    return [style.display, style.flexDirection, style.columnGap,
+      [...root.children].map(column => {
+        const caption = column.firstElementChild;
+        const stack = column.lastElementChild;
+        return [getComputedStyle(column).rowGap,
+          Math.abs(stack.getBoundingClientRect().top - caption.getBoundingClientRect().bottom - 8) < 1/64,
+          caption.classList.contains('astryx-text'),
+          [...stack.children].every(el => el.classList.contains('astryx-badge'))];
+      })];
+  })()`), ['flex', 'row', '40px', Array.from({length: 3}, () => ['8px', true, true, true])]);
+
   await waitFor(`document.getElementById('v-stack-native-root')?.dataset.rootMounted === 'true'`);
   await evaluate(`document.getElementById('v-stack-layout-checks').open = true`);
   const native = await evaluate(`(() => {
@@ -90,6 +108,10 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     callerStyle.textContent = '.v-stack-caller[data-direction="vertical"][data-gap="1.5"][data-wrap="nowrap"] { row-gap: 10px; }';
     document.head.append(callerStyle);
     result.customGap = style.rowGap;
+    const originalStyle = root.getAttribute('style');
+    root.style.rowGap = '13px';
+    result.inlineGap = style.rowGap;
+    root.setAttribute('style', originalStyle);
     callerStyle.remove();
     return result;
   })()`);
@@ -102,7 +124,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
       {padding: ['16px', '0px', '2px', '8px'], isAtInlineEnd: true},
     ],
     gaps: ['6px', '6px'], sizing: ['160px', true, '144px', '90px', '144px', '90px'],
-    hasExtraSemantics: false, customGap: '10px',
+    hasExtraSemantics: false, customGap: '10px', inlineGap: '13px',
   });
 
   for (const dir of ['ltr', 'rtl']) {

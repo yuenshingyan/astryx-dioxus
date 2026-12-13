@@ -1,0 +1,11 @@
+{
+  "assignment": "VStack-closure-05",
+  "requirements": {
+    "VStack:05": "every_wrap_matches_vertical_stack_and_omission_has_no_reflection compares each explicit wrap to vertical Stack SSR, asserts exact data-wrap and one reflection, and compares omission to default Stack. Existing v_stack.browser compares computed nowrap/wrap/wrap-reverse and column positions in LTR/RTL. Execution deferred to coordinator.",
+    "VStack:06": "gap_and_every_padding_prop_accept_the_full_spacing_scale asserts exact data-gap and spacing token for all eleven steps. omitted_spacing_is_not_the_playground_gap_or_explicit_zero compares omission with None, rejects implicit declarations, and distinguishes zero and sample gap 2. Pinned Stack.doc.mjs explicitly requires numeric JSX expressions rather than strings; Rust uses closed SpacingStep variants. No production changes needed.",
+    "VStack:07": "gap_and_every_padding_prop_accept_the_full_spacing_scale asserts exact tokens on all four edges and exactly four declarations for every uniform-padding step, including zero. omitted_spacing_is_not_the_playground_gap_or_explicit_zero distinguishes explicit zero from omission.",
+    "VStack:08": "gap_and_every_padding_prop_accept_the_full_spacing_scale asserts only the two inline edge declarations at all eleven steps. inline_padding_overrides_uniform_padding_at_every_spacing_step asserts inline tokens override conflicting uniform padding, block tokens remain unchanged, and all four modifiers persist in LTR/RTL including explicit zero."
+  },
+  "rust": ["v_stack"],
+  "browser": ["v_stack"]
+}

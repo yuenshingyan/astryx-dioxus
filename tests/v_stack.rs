@@ -37,6 +37,76 @@ fn matches_stack_with_explicit_axis_and_precedence() {
 }
 
 #[test]
+fn caller_customization_preserves_family_theme_reflections_for_every_wrap() {
+    for (wrap, name) in [
+        (StackWrap::Nowrap, "nowrap"),
+        (StackWrap::Wrap, "wrap"),
+        (StackWrap::WrapReverse, "wrap-reverse"),
+    ] {
+        let html = render_element(rsx! {
+            VStack {
+                class: "caller-layout caller-spacing", style: "row-gap:13px;align-items:center",
+                gap: SpacingStep::Two, wrap,
+                span { "First" } span { "Second" }
+            }
+        });
+        for expected in [
+            "astryx-stack ",
+            "caller-layout caller-spacing",
+            "row-gap:13px;align-items:center",
+            "data-direction=\"vertical\"",
+            "data-gap=\"2\"",
+            &format!("data-wrap=\"{name}\""),
+        ] {
+            assert!(html.contains(expected), "{html}");
+        }
+        for absent in ["data-color=", "data-elevation=", "data-type="] {
+            assert!(!html.contains(absent), "{html}");
+        }
+    }
+}
+
+#[test]
+fn named_templates_keep_source_content_and_gap_composition() {
+    let html = render_element(rsx! { VStackExamples {} });
+    let basic = html.split_once("id=\"v-stack-basic\"").unwrap().1;
+    let basic = basic.split("<h3>").next().unwrap();
+    assert!(html.contains("<h3>VStack — Basic</h3>"), "{html}");
+    assert!(html.contains("<h3>V Stack</h3>"), "{html}");
+    let heading = basic.find("Weekly Report").unwrap();
+    let first = basic
+        .find("VStack arranges its children in a vertical column.")
+        .unwrap();
+    let second = basic
+        .find("The gap prop controls the spacing between each item.")
+        .unwrap();
+    assert!(heading < first && first < second, "{basic}");
+    assert_eq!(basic.matches("<h5").count(), 1, "{basic}");
+    assert_eq!(basic.matches("<p ").count(), 2, "{basic}");
+    assert_eq!(basic.matches("margin:0").count(), 2, "{basic}");
+    for step in [2, 4, 6] {
+        let marker = format!("id=\"v-stack-gap-{step}\"");
+        let (before, after) = html.split_once(&marker).unwrap();
+        let opening = format!(
+            "{}{}",
+            before.rsplit_once('<').unwrap().1,
+            after.split_once('>').unwrap().0
+        );
+        assert!(
+            opening.contains(&format!("data-gap=\"{step}\"")),
+            "{opening}"
+        );
+        assert!(before.contains(&format!("gap={step}")), "{before}");
+        let body = after.split("</div>").next().unwrap();
+        assert_eq!(body.matches("astryx-badge ").count(), 3, "{body}");
+        let first = body.find("Step 1").unwrap();
+        let second = body.find("Step 2").unwrap();
+        let third = body.find("Step 3").unwrap();
+        assert!(first < second && second < third, "{body}");
+    }
+}
+
+#[test]
 fn default_root_preserves_child_order_without_inventing_semantics_or_modifiers() {
     let html = render_element(rsx! {
         VStack {
@@ -137,6 +207,162 @@ fn explicit_axes_and_aliases_accept_every_documented_alignment() {
                 "{html}"
             );
             assert!(!html.contains("astryx-stack--align-"), "{html}");
+        }
+    }
+}
+
+#[test]
+fn explicit_alignment_overrides_every_alias_without_changing_the_other_axis() {
+    let cross_values = [
+        StackCrossAlignment::Start,
+        StackCrossAlignment::Center,
+        StackCrossAlignment::End,
+        StackCrossAlignment::Stretch,
+    ];
+    let main_values = [
+        StackMainAlignment::Start,
+        StackMainAlignment::Center,
+        StackMainAlignment::End,
+        StackMainAlignment::Between,
+        StackMainAlignment::Around,
+        StackMainAlignment::Evenly,
+    ];
+    for cross in cross_values {
+        for main in main_values {
+            let expected = render_element(rsx! { VStack { h_align: cross, v_align: main } });
+            for cross_alias in cross_values {
+                // A cross-axis override must leave the main-axis alias effective.
+                let actual = render_element(rsx! {
+                    VStack { h_align: cross, align: cross_alias, justify: main }
+                });
+                assert_eq!(actual, expected, "{cross:?} over {cross_alias:?}; {main:?}");
+            }
+            for main_alias in main_values {
+                // A main-axis override must leave the cross-axis alias effective.
+                let actual = render_element(rsx! {
+                    VStack { v_align: main, justify: main_alias, align: cross }
+                });
+                assert_eq!(actual, expected, "{main:?} over {main_alias:?}; {cross:?}");
+                for cross_alias in cross_values {
+                    let actual = render_element(rsx! {
+                        VStack {
+                            h_align: cross, align: cross_alias,
+                            v_align: main, justify: main_alias,
+                        }
+                    });
+                    assert_eq!(actual, expected);
+                    assert_eq!(actual.matches("astryx-stack--align-").count(), 1);
+                    assert_eq!(actual.matches("astryx-stack--justify-").count(), 1);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn omitted_alignment_leaves_native_flex_defaults_without_axis_modifiers() {
+    let omitted = render_element(rsx! { VStack {} });
+    let absent = render_element(rsx! {
+        VStack { h_align: None, align: None, v_align: None, justify: None }
+    });
+    assert_eq!(omitted, absent);
+    assert!(omitted.contains("data-direction=\"vertical\""), "{omitted}");
+    for modifier in ["astryx-stack--align-", "astryx-stack--justify-"] {
+        assert!(!omitted.contains(modifier), "{omitted}");
+    }
+}
+
+#[test]
+fn omitted_spacing_is_not_the_playground_gap_or_explicit_zero() {
+    let omitted = render_element(rsx! { VStack {} });
+    let absent = render_element(rsx! {
+        VStack { gap: None, padding: None, padding_inline: None, wrap: None }
+    });
+    assert_eq!(omitted, absent);
+    for absent in [
+        "data-gap=",
+        "--_stack-gap:",
+        "--_stack-padding-",
+        "data-wrap=",
+    ] {
+        assert!(!omitted.contains(absent), "{omitted}");
+    }
+    for html in [
+        render_element(rsx! { VStack { gap: SpacingStep::Zero } }),
+        render_element(rsx! { VStack { gap: SpacingStep::Two } }),
+        render_element(rsx! { VStack { padding: SpacingStep::Zero } }),
+        render_element(rsx! { VStack { padding_inline: SpacingStep::Zero } }),
+    ] {
+        assert_ne!(html, omitted);
+    }
+}
+
+#[test]
+fn every_wrap_matches_vertical_stack_and_omission_has_no_reflection() {
+    assert_eq!(
+        render_element(rsx! { VStack {} }),
+        render_element(rsx! { Stack { direction: StackDirection::Vertical } }),
+    );
+    for (wrap, name) in [
+        (StackWrap::Nowrap, "nowrap"),
+        (StackWrap::Wrap, "wrap"),
+        (StackWrap::WrapReverse, "wrap-reverse"),
+    ] {
+        let actual = render_element(rsx! { VStack { wrap } });
+        let expected = render_element(rsx! {
+            Stack { direction: StackDirection::Vertical, wrap }
+        });
+        assert_eq!(actual, expected);
+        assert!(
+            actual.contains(&format!("data-wrap=\"{name}\"")),
+            "{actual}"
+        );
+        assert_eq!(actual.matches("data-wrap=").count(), 1, "{actual}");
+    }
+}
+
+#[test]
+fn inline_padding_overrides_uniform_padding_at_every_spacing_step() {
+    for (step, token) in [
+        (SpacingStep::Zero, "0"),
+        (SpacingStep::Half, "0-5"),
+        (SpacingStep::One, "1"),
+        (SpacingStep::OneAndHalf, "1-5"),
+        (SpacingStep::Two, "2"),
+        (SpacingStep::Three, "3"),
+        (SpacingStep::Four, "4"),
+        (SpacingStep::Five, "5"),
+        (SpacingStep::Six, "6"),
+        (SpacingStep::Eight, "8"),
+        (SpacingStep::Ten, "10"),
+    ] {
+        let (fallback, fallback_token) = if step == SpacingStep::Ten {
+            (SpacingStep::Eight, "8")
+        } else {
+            (SpacingStep::Ten, "10")
+        };
+        for dir in ["ltr", "rtl"] {
+            let html = render_element(rsx! {
+                VStack { dir, padding: fallback, padding_inline: step }
+            });
+            assert_eq!(html.matches("--_stack-padding-").count(), 4, "{html}");
+            for (edge, expected) in [
+                ("inline-start", token),
+                ("inline-end", token),
+                ("block-start", fallback_token),
+                ("block-end", fallback_token),
+            ] {
+                assert!(
+                    html.contains(&format!(
+                        "--_stack-padding-{edge}:var(--spacing-{expected});"
+                    )),
+                    "{html}"
+                );
+                assert!(
+                    html.contains(&format!("astryx-stack--padding-{edge}")),
+                    "{html}"
+                );
+            }
         }
     }
 }

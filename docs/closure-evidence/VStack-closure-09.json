@@ -1,0 +1,11 @@
+{
+  "assignment": "VStack-closure-09",
+  "requirements": {
+    "VStack:09": "Existing v_stack::gap_and_every_padding_prop_accept_the_full_spacing_scale asserts padding_inline_start emits exactly one inline-start spacing-token declaration for 0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10. Added v_stack_closure::assigned_padding_props_override_less_specific_values_at_every_spacing_step asserts that edge overrides conflicting inline/uniform padding while the other three edge tokens remain unchanged, including explicit zero.",
+    "VStack:10": "Existing v_stack::gap_and_every_padding_prop_accept_the_full_spacing_scale asserts padding_inline_end emits exactly one inline-end spacing-token declaration for all eleven assigned values. Added v_stack_closure::assigned_padding_props_override_less_specific_values_at_every_spacing_step asserts inline-end overrides conflicting inline/uniform padding without changing the other three edge tokens, including explicit zero.",
+    "VStack:11": "Existing v_stack::gap_and_every_padding_prop_accept_the_full_spacing_scale asserts padding_block emits exactly the two block-edge spacing-token declarations for all eleven assigned values. Added v_stack_closure::assigned_padding_props_override_less_specific_values_at_every_spacing_step asserts both block edges override uniform padding, inline edges remain unchanged, and a block-start override preserves the tested block-end token.",
+    "VStack:12": "Existing v_stack::gap_and_every_padding_prop_accept_the_full_spacing_scale asserts padding_block_start emits exactly one block-start spacing-token declaration for all eleven assigned values. Added v_stack_closure::assigned_padding_props_override_less_specific_values_at_every_spacing_step asserts block-start overrides conflicting block/uniform padding without changing the other three edge tokens, including explicit zero. All added cases also assert each resolved padding modifier. Production behavior was already present; Rust execution is deferred to the coordinator. These assertions do not claim visual parity."
+  },
+  "rust": ["v_stack", "v_stack_closure"],
+  "browser": []
+}
