@@ -46,6 +46,14 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
 
   function engageModal(level) {
     if (!level.modal || level.inert.length) return;
+    // The naming row becomes inert below. Chromium can otherwise resolve its
+    // descendants inconsistently (even including the decorative caret). Keep
+    // the name read before hiding/inerting peers for this modal's lifetime.
+    for (const target of [level.panel, level.list]) {
+      level.names.push({target, labelledBy: target.getAttribute('aria-labelledby'), label: target.getAttribute('aria-label')});
+      target.removeAttribute('aria-labelledby');
+      target.setAttribute('aria-label', level.label);
+    }
     for (let node = level.panel; node.parentElement && node !== doc.body; node = node.parentElement) {
       for (const sibling of node.parentElement.children) {
         if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
@@ -62,6 +70,12 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
       const level = levels.pop();
       clearHideTimer(level);
       for (const node of level.inert) node.inert = false;
+      for (const {target, labelledBy, label} of level.names) {
+        if (labelledBy === null) target.removeAttribute('aria-labelledby');
+        else target.setAttribute('aria-labelledby', labelledBy);
+        if (label === null) target.removeAttribute('aria-label');
+        else target.setAttribute('aria-label', label);
+      }
       if (level.drilled) {
         level.panel.removeAttribute('data-dropdown-drilled');
         for (const node of level.hidden) {
@@ -129,7 +143,8 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
     const list = listFor(panel);
     if (!list) return;
     const drilled = drill(panel);
-    const level = {panel, list, branch, drilled, modal: list !== panel, hidden: [], inert: [],
+    const level = {panel, list, branch, drilled, modal: list !== panel, hidden: [], inert: [], names: [],
+      label: accessibleLabel(branch),
       hoverOpenedAt: mode === 'hover' ? performance.now() : undefined};
     if (drilled) {
       const back = (level.modal ? list : bodyFor(panel)).querySelector(':scope > [data-dropdown-back]');
@@ -299,6 +314,12 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
   });
   listen(surface, 'toggle', event => {
     if (event.newState !== 'closed') return;
+    // Native root dismissal bypasses the controller's hide() path. Reset
+    // both flyouts and drilled views here too, reporting each close once.
+    if (event.target === surface) {
+      if (!isOpen()) closeLevels();
+      return;
+    }
     const level = levels.find(item => !item.drilled && item.panel === event.target);
     if (level && !level.panel.matches(':popover-open')) closeLevel(level, inside(level, doc.activeElement));
   }, {capture: true});
