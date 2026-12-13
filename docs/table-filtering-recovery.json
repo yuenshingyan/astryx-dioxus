@@ -1,6 +1,6 @@
 {
   "component": "useTableFiltering",
-  "status": "focused-passed-awaiting-ci",
+  "status": "merged",
   "main_base": "4615907dab510caa49131028a2751630d5c828aa",
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "historical_preparation_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useTableFiltering.json",
@@ -83,6 +83,28 @@
     "Independent upstream rendering/raster for all three variants, including open popover.",
     "Actual device and assistive-technology checks; no screen-reader speech claim.",
     "Source parity for unsupported Time/token/entity-list editors, toSearchFilters, proportional column transforms, header-derived names and live numeric drafts.",
-    "Historical preparation outcome and parent review remain unchanged. Full local check suite was not rerun; full exact-head CI is required before merge."
-  ]
+    "Historical preparation outcome and parent review remain unchanged. Full local suite was not rerun; the full existing suite passed in both exact-head CI events."
+  ],
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/472",
+  "publication_head": "eeaf2fdad8867195a90c5a075f221f9690341ede",
+  "merge_commit": "2e43b2d1217e5709e46427e7167fb1fb0ffe7316",
+  "checked_tree": "1b907c319e0b6095ee6569ef1a5127343f32bf50",
+  "ancestry_checkpoint": "2e43b2d1217e5709e46427e7167fb1fb0ffe7316",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49134408459",
+      "head": "eeaf2fdad8867195a90c5a075f221f9690341ede",
+      "conclusion": "success",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49134408459"
+    },
+    {
+      "event": "push",
+      "run_id": "49134403054",
+      "head": "eeaf2fdad8867195a90c5a075f221f9690341ede",
+      "conclusion": "success",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49134403054"
+    }
+  ],
+  "merge_verification": "Clean checkout, unchanged exact head, passing push and PR CI, checked/proposed/actual tree equality, GitHub MERGED and fetched-main ancestry confirmed."
 }
