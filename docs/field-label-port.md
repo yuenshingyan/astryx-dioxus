@@ -33,6 +33,20 @@ No component behavior needed reimplementation. These rows remain open for integr
 
 Earlier Chrome evidence covered previous markup, not this revision. The coordinator's integration run passed all eight focused SSR tests, then timed out at the first Tab step. To avoid depending on platform Tab settings, the browser regression now transfers focus from a scratch input on a trusted key event and asserts `:focus-visible` on the unchanged help button. Enter and Space still use native input. No component behavior changed. Only `node --check tests/field_label.browser.mjs` and `git diff --check` were run locally for this repair. The focused browser rerun, Rust build and tests, generated CSS, and shared checks are deferred to the coordinator.
 
+## FieldLabel-closure-02 evidence
+
+No production changes were needed. The `field_label` SSR suite checks the plain defaults, hidden text and association, leading icon, following help button, separate description, and localized FormLayout exceptions. Its new locale test checks both defaults in French, including an unmarked field inside each form.
+
+`tests/field_label_closure.browser.mjs` captures and compares two 340×160 PNGs per scheme in the same Chromium target at scale 1: the isolated [pinned-source HTML/CSS reference](../tests/fixtures/field-label-closure/reference.html) and mounted showcase markup with the port's core theme. The comparison checks every RGBA channel for the visible labels and markers, description, disabled paint, and whether the hidden group displaces the probe below it. It does not cover the appearance of the shared icon or tooltip. The suite separately checks the visible and hidden controls' AX names and descriptions and the enabled/disabled cursors. To reproduce, run `SHOWCASE_URL=http://127.0.0.1:8146 node tests/field_label_closure.browser.mjs` against the showcase and the coordinator's CDP endpoint. Cargo and browser execution are deferred to the coordinator.
+
+## FieldLabel-closure-05 evidence
+
+The saved `f8e2af30` tip changes Stack Toast's test selection; its FieldLabel behavior and named examples match the integrated baseline. No production changes were needed for :05. The browser suite now also checks the exposed AX button names and checks the associated controls immediately after hover, focus, and Space pinning. The named-template SSR test ties each indicator to its own custom-control target, checks the description stays outside the label, and checks the Showcase help text.
+
+The closure browser suite captures each standalone stack from the mounted showcase and from the isolated pinned-source reference at scale 1, in light/dark at 340px LTR and 240px RTL. It compares every PNG channel for Basic. For Showcase it compares the lock, label text, spacing and disabled treatment, and checks the help button and SVG bounds before comparing every channel outside the help SVG box. The pinned InfoTip resolves the solid registry icon; `src/info_tip/component.rs` renders a hardcoded outline icon. Full resting-Showcase raster parity is blocked on permission to change the shared InfoTip artwork outside this assignment. Set `FIELD_LABEL_COMPARE_INFO_GLYPH=1` when running `tests/field_label_closure.browser.mjs` to include those pixels. The captures do not compare open tooltip paint.
+
+Only static checks were run in this worktree. Cargo and browser execution are deferred to the coordinator; AX and CDP touch assertions are not spoken-output or physical-device checks.
+
 ## Integrator handoff
 
 ```sh
@@ -41,7 +55,7 @@ SHOWCASE_URL=http://127.0.0.1:8146 node tests/field_label.browser.mjs
 
 - Run the updated suite on the integrated showcase under the shared browser lock, along with the existing Field and FormLayout browser checks and InfoTip regressions. Check Chrome AX names and descriptions, native and group semantics, the disabled cursor/paint, visible and hidden help, and that description removal/reinsertion leaves one working delegate, not a stale listener. Verify that the hidden label, description, and resting help consume no flex/grid space and that keyboard-focused help is visible above the control or in the horizontal label cell.
 - Inspect real pointer independence (mouse, finger, pen), hover/focus preview, Enter/Space toggling, and Escape or outside dismissal on text and binary controls. Pressing help must not focus the text input or change the binary value. Emulated touch and an AX tree are not physical touch or spoken screen-reader evidence. Manually check spoken name/description and actual Tab/Shift+Tab reachability with full keyboard navigation enabled; the automated focus transfer does not verify sequential focus traversal.
-- Compare Basic and Showcase against pinned references (light/dark, narrow, and RTL where applicable): stack gap, label/description block, optionality typography, lock and help spacing, disabled paint, and no added control boxes. SSR and source inspection verify the arrangement, not raster parity.
+- Run `SHOWCASE_URL=http://127.0.0.1:8146 node tests/field_label_closure.browser.mjs` for the source-derived Basic and Showcase captures and the explicit shared InfoTip glyph exclusion described above.
 
 ## Blocked strict-parity work outside this assignment
 
