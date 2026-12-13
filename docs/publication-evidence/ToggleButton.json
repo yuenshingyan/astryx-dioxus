@@ -1,0 +1,35 @@
+{
+  "component": "ToggleButton",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/370",
+  "merge_commit": "6e37249086f820b87e0f49c92b0ef63253cf8e2b",
+  "publication_head": "2a37450fe2f9a4c9677913f02620e70d2c50509a",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "702c967f97a3f2144bb8549e224c93e42a6bd42a88afb5940cf11c5017a8412f",
+  "focused_checks": {
+    "rust": [
+      "toggle_button",
+      "toggle_button_closure"
+    ],
+    "browser": [
+      "toggle_button",
+      "toggle_button_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49064466521",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49064470716",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ToggleButton.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "9ac455e40498f013d726b3e0c738959d7b44b727"
+  }
+}
