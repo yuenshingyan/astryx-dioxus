@@ -1,0 +1,33 @@
+{
+  "component": "FormLayout",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/319",
+  "merge_commit": "7d676a12c7d1b992e21fe69a0265fc98d5a9213f",
+  "publication_head": "32cdde5afbcd1628ab60cc17ea8fa60be47a642d",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "2c0e68f897887a94bd5872346b23991c8911cc8d4ee7aa9ea23f93d6ef7feda3",
+  "focused_checks": {
+    "rust": [
+      "form_layout"
+    ],
+    "browser": [
+      "form_layout"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Five Rust tests and the isolated Chrome FormLayout suite passed on the exact stack prefix."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49053332495",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49053337544",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/FormLayout.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "39c473ead23aeb958e6c14e6a417956a1425434e"
+  }
+}

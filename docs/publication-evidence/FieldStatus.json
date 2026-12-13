@@ -1,0 +1,34 @@
+{
+  "component": "FieldStatus",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/318",
+  "merge_commit": "a71e3b435fdedd5443d856c5273f1c47e080b09d",
+  "publication_head": "a0b5635d60f7d2c22be799ab251c7bb80860e809",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "f4846b7ff66d57b0f3a28503ced7101cde19701d6dbda926ee0ad2f52c743d3b",
+  "focused_checks": {
+    "rust": [
+      "field_status",
+      "field_status_closure"
+    ],
+    "browser": [
+      "field_status"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Seven Rust tests and the isolated Chrome FieldStatus suite passed on the exact stack prefix."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49052388441",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49052393640",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/FieldStatus.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "52f55e586fe11c366d7bbc8fe769f772c175383b"
+  }
+}
