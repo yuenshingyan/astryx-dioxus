@@ -12,5 +12,12 @@
   },
   "failure": "tests/slider.browser.mjs:194 timed out waiting for the first range control in #slider-examples form to report dataset.value greater than 50",
   "diagnosis": "Cause not established. This current-prefix failure does not reset the original pinned-base focused receipt or prove a baseline implementation regression.",
-  "preservation": "The failed extraction branch is preserved locally. The immutable source wave and original verification report remain unchanged. No retry, assertion removal, threshold change or implementation repair was used to bypass this failure."
+  "preservation": "The failed extraction branch is preserved locally. The immutable source wave and original verification report remain unchanged. No retry, assertion removal, threshold change or implementation repair was used to bypass this failure.",
+  "resolution": {
+    "status": "merged",
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/443",
+    "publication_head": "3365c93a84fce0f5a370c11cc2a13cf963a04883",
+    "merge_commit": "6e244066ee7faab70711caa45faf70612270ffa7",
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  }
 }
