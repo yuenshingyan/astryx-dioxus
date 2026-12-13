@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "b2d6f082e6682c810cb6744861dd9f10812f62c8",
+  "main_checkpoint": "dd7d10a0d6a2f20323802bfad2b2c2e12fb55ab9",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -20122,8 +20122,8 @@
     },
     {
       "component": "useTableTreeState",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableTreeState-closure-01.json",
         "docs/closure-evidence/useTableTreeState-closure-05.json",
@@ -20218,7 +20218,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/422",
+      "verified_main_merge": "dd7d10a0d6a2f20323802bfad2b2c2e12fb55ab9"
     },
     {
       "component": "useTheme",
