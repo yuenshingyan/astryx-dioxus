@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "3e482a021531cd7ccde256e97b00e50b5bc2de16",
+  "publication_checkpoint": "23e2f297202ee8c76c739d49f1cb103b4b7ce8a1",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2427,7 +2427,7 @@
     {
       "component": "Tokenizer",
       "agent": "agent-06",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Tokenizer.json",
       "prepared_commit": "2941f6c840d35c699e96b821d980decad29572b2",
       "receipt_id": "88eb1ee1ca8b6351933eb8f309637dc591619f03dce075c6dcd9515a0ba71a50",
@@ -2442,7 +2442,10 @@
       "browser": [
         "tokenizer",
         "tokenizer_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/373",
+      "merge_commit": "23e2f297202ee8c76c739d49f1cb103b4b7ce8a1",
+      "publication_head": "1bc0dda9b2978f1fd88bc48fe368743a03c14214"
     },
     {
       "component": "TopNav",
