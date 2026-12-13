@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "b2d6f082e6682c810cb6744861dd9f10812f62c8",
+  "main_checkpoint": "faf89b6a21f1abc77af39fbf69d847e6cbb1c124",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -1163,8 +1163,8 @@
     },
     {
       "component": "ChatComposer",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/ChatComposer-closure-01.json",
         "docs/closure-evidence/ChatComposer-closure-05.json",
@@ -1306,7 +1306,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/423",
+      "verified_main_merge": "c11da77fe5f6da3894d507808d84c7ce8ce72481"
     },
     {
       "component": "ChatComposerDrawer",
@@ -3531,8 +3533,8 @@
     },
     {
       "component": "CommandPalette",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/CommandPalette-closure-01.json",
         "docs/closure-evidence/CommandPalette-closure-05.json",
@@ -3649,7 +3651,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/424",
+      "verified_main_merge": "acd94b0b16c61172414fbd6ed1977da98a4e4554"
     },
     {
       "component": "CommandPaletteEmpty",
@@ -4614,8 +4618,8 @@
     },
     {
       "component": "Dialog",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/Dialog-closure-05.json",
         "docs/closure-evidence/Dialog-closure-09.json",
@@ -4716,7 +4720,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/425",
+      "verified_main_merge": "faf89b6a21f1abc77af39fbf69d847e6cbb1c124"
     },
     {
       "component": "DialogHeader",
@@ -20122,8 +20128,8 @@
     },
     {
       "component": "useTableTreeState",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableTreeState-closure-01.json",
         "docs/closure-evidence/useTableTreeState-closure-05.json",
@@ -20218,7 +20224,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/422",
+      "verified_main_merge": "dd7d10a0d6a2f20323802bfad2b2c2e12fb55ab9"
     },
     {
       "component": "useTheme",

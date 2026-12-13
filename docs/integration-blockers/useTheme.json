@@ -1,0 +1,9 @@
+{
+  "component": "useTheme",
+  "status": "approval-required",
+  "checked_commit": "9ecb70b5cf9c4a92f543bdf826bbf689a136ede6",
+  "reason": "The saved patch preserves the Option return type but changes public observable behavior. ThemeName::use_theme() currently returns None outside a provider; the patch always returns Some with a default theme. ResolvedTheme::token() also changes from declared runtime overrides to a resolved map containing defaults and expanded CSS references.",
+  "approval_required": "Approve these public semantic changes before integrating the saved patch. A focused verification receipt and standing authorization to merge verified component work do not override the requirement to approve breaking public behavior.",
+  "checks": "The original pinned-base focused receipt is retained. Current-main reapplication, focused checks and full PR CI were not run because publication approval is unresolved.",
+  "preservation": "The checked ref, immutable source wave and original verification report are unchanged. This publication hold does not reset historical queue outcomes or close migration requirements."
+}

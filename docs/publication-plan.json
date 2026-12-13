@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "b2d6f082e6682c810cb6744861dd9f10812f62c8",
+  "publication_checkpoint": "faf89b6a21f1abc77af39fbf69d847e6cbb1c124",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -250,7 +250,7 @@
     {
       "component": "ChatComposer",
       "agent": "agent-05",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposer.json",
       "prepared_commit": "579a407848f88815df090fe6d1d049c564052b48",
       "receipt_id": "2986a6ff883eb043ffe6e20a2f631734ee70155329f78e84137cb56188790e95",
@@ -265,7 +265,10 @@
         "chat_composer_closure",
         "chat_composer",
         "chat_composer_drawer"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/423",
+      "merge_commit": "c11da77fe5f6da3894d507808d84c7ce8ce72481",
+      "publication_head": "1404bd3feb73c2093f75f36bbb2a58a57063d8bb"
     },
     {
       "component": "ChatComposerDrawer",
@@ -677,7 +680,7 @@
     {
       "component": "CommandPalette",
       "agent": "agent-04",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CommandPalette.json",
       "prepared_commit": "3b9927c2d008aff475c48d0bead09817494b3666",
       "receipt_id": "40298952d38996c074b81644ad413a04eb15db7f8913508eca4b66dea33f64bf",
@@ -693,7 +696,10 @@
       "browser": [
         "command_palette",
         "command_palette_empty"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/424",
+      "merge_commit": "acd94b0b16c61172414fbd6ed1977da98a4e4554",
+      "publication_head": "43286d552690e8fb77ceacb69fdf424c5acf8975"
     },
     {
       "component": "CommandPaletteEmpty",
@@ -849,7 +855,7 @@
     {
       "component": "Dialog",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Dialog.json",
       "prepared_commit": "94790209a2d6e0dfa530b84c256ce59cc314c921",
       "receipt_id": "df56728ab4fc2ac085cd978e4fe01e66d2e1392dd7d4d6c1744b98f02d0bfb9f",
@@ -862,7 +868,10 @@
       ],
       "browser": [
         "dialog"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/425",
+      "merge_commit": "faf89b6a21f1abc77af39fbf69d847e6cbb1c124",
+      "publication_head": "97fc3e190b53ed2b47984e7048ae434460815d84"
     },
     {
       "component": "DialogHeader",
@@ -1049,7 +1058,8 @@
       "browser": [
         "dropdown_menu_sub_menu",
         "dropdown_menu_sub_menu_closure"
-      ]
+      ],
+      "publication_blocker": "docs/integration-blockers/DropdownMenuSubMenu.json"
     },
     {
       "component": "EmptyState",
@@ -3473,7 +3483,7 @@
     {
       "component": "useTableTreeState",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableTreeState.json",
       "prepared_commit": "3b6ffeb478c618a034be724084ba338934a32828",
       "receipt_id": "6ec6c6fcaa710d0a74869505f070f84d7647e60075fd22d0ca6dad9a30600fe2",
@@ -3485,7 +3495,10 @@
       ],
       "browser": [
         "use_table_tree_state"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/422",
+      "merge_commit": "dd7d10a0d6a2f20323802bfad2b2c2e12fb55ab9",
+      "publication_head": "ca63ee88b5d1abf5c6422f3632e120c8e79c86f2"
     },
     {
       "component": "useTheme",
@@ -3506,7 +3519,8 @@
         "use_theme_closure",
         "theme",
         "use_theme_name"
-      ]
+      ],
+      "publication_blocker": "docs/integration-blockers/useTheme.json"
     },
     {
       "component": "useTreeFocus",

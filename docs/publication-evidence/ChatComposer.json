@@ -1,0 +1,36 @@
+{
+  "component": "ChatComposer",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/423",
+  "merge_commit": "c11da77fe5f6da3894d507808d84c7ce8ce72481",
+  "publication_head": "1404bd3feb73c2093f75f36bbb2a58a57063d8bb",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "2986a6ff883eb043ffe6e20a2f631734ee70155329f78e84137cb56188790e95",
+  "focused_checks": {
+    "rust": [
+      "chat_composer_closure",
+      "chat_send_button"
+    ],
+    "browser": [
+      "chat_composer_closure",
+      "chat_composer",
+      "chat_composer_drawer"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49077090407",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49077094714",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposer.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "6625b52f77d1abda0b0761cc12eaa58c4aaf6eca"
+  }
+}
