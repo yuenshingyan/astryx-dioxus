@@ -1,0 +1,42 @@
+<!-- Source replay of TopNavItemBasic.tsx at 476a3153417dbf75c565f7df05b0784e94ddd59e. -->
+<style>
+  nav, .leading, .start { display: flex; flex-wrap: wrap; align-items: center; }
+  nav { box-sizing: border-box; width: 100%; padding: .5rem; }
+  .leading { flex: 1 1 0%; min-width: fit-content; gap: 1rem; }
+  .heading-slot { display: flex; align-items: center; }
+  .heading {
+    display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr);
+    align-items: center; justify-content: start; gap: .5rem; min-width: 0;
+    box-sizing: border-box; min-height: 2rem; padding-inline: .5rem;
+  }
+  .heading-text { display: flex; flex-direction: column; min-width: 0; }
+  .title {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 1.0625rem; line-height: 1.4118; font-weight: 600;
+    color: light-dark(#15110c, #dfe2e5);
+  }
+  .start { gap: .25rem; }
+  a {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .375rem .75rem; border-radius: 12px; background-color: transparent;
+    font-size: .875rem; line-height: 1.4286; font-weight: 500;
+    color: light-dark(#4e606f, #aaafb5); text-decoration: none;
+  }
+  @media (hover: hover) {
+    a:not([aria-current]):hover { background-color: light-dark(#0536590c, #ffffff0c); }
+  }
+  a[aria-current="page"] {
+    color: light-dark(#15110c, #dfe2e5); font-weight: 600;
+    background-color: light-dark(rgba(5, 54, 89, .1), rgba(223, 226, 229, .2));
+  }
+</style>
+<nav aria-label="Main navigation">
+  <div class="leading">
+    <div class="heading-slot">
+      <div class="heading"><div class="heading-text"><span class="title">App</span></div></div>
+    </div>
+    <div class="start">
+      <a href="#" aria-current="page">Dashboard</a><a href="#">Projects</a><a href="#">Reports</a>
+    </div>
+  </div>
+</nav>
