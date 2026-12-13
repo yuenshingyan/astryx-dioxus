@@ -1,0 +1,349 @@
+{
+  "status": "read-only-static-review",
+  "comparison_prefix": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+  "main_checkpoint_with_identical_code_tree": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+  "entries": [
+    {
+      "component": "AlertDialog",
+      "verdict": "safe-extraction-proposal; native Enter delta already covered",
+      "source_refs": {
+        "review_and_comparison_base": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+        "saved": [
+          "f2eafc52e0eef1d7f6860612579b858513a967aa",
+          "73ac1f5fa8ba9c36c27106e58d07aafc1015224f"
+        ]
+      },
+      "exact_paths": [
+        "tests/alert_dialog.browser.mjs",
+        "docs/alert-dialog-port.md",
+        "docs/closure-evidence/AlertDialog-closure-05.json",
+        "docs/closure-evidence/AlertDialog-closure-09.json"
+      ],
+      "shared_hunks": [
+        "Extract missing expectOpenWithCount, exact AX description, animation settlement before backdrop input, action ordering, exact 300px cap, token gutters, asymmetric-padding/body-scroll/footer-stability checks, short coarse viewport sizing and expanded pointer/request-count coverage.",
+        "Retain current sizing assertions rather than replacing them with the saved block.",
+        "73ac1f5f's Enter keyDown carriage return already exists; do not duplicate or replace the current keyboard helper.",
+        "No production implementation replacement is indicated."
+      ],
+      "declared_suites": {
+        "rust": [
+          "alert_dialog"
+        ],
+        "browser": [
+          "alert_dialog"
+        ]
+      },
+      "historical_failures": [
+        "78595e7c timed out waiting for Requests: 2; native Enter repair remained pending coordinator browser confirmation.",
+        "Historical integration and repair terminated with exit 143 during library checking; neither establishes an assertion failure or success."
+      ],
+      "retained_gates": [
+        "Preserve production motion and browser repairs, exact assertions and existing coverage; no retries or comparator changes.",
+        "Native activation, rapid reopen, cross-engine fallback backdrop behavior, physical input/AT, pinned visual comparison and parent review remain open.",
+        "Read-only Git-object review only; no runtime verification performed."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "Switch",
+      "verdict": "safe-extraction-proposal; complementary input prerequisites remain absent",
+      "source_refs": {
+        "review_and_comparison_base": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+        "saved": [
+          "c675a662892bc49697b42af0be2919d1e7452ed3",
+          "0fa449ca190e7b632fd105ca378be69bfb3ec451",
+          "161a3edafbdc4d4900440b06a44caaf45a16fe07"
+        ]
+      },
+      "exact_paths": [
+        "tests/switch.browser.mjs",
+        "docs/switch-port.md",
+        "docs/closure-evidence/Switch-closure-01.json",
+        "docs/closure-evidence/Switch-closure-09.json",
+        "docs/closure-evidence/Switch-closure-13.json"
+      ],
+      "shared_hunks": [
+        "Combine held/released buttons masks, post-dispatch rendered frame, preventScroll focus, visible native-label hit testing and observable pressed-state readiness.",
+        "The immutable base still uses generic label selectors and its hover helper does not qualify them. Recover the documented .astryx-switch-label targeting repair alongside synchronization; do not assume it is already present.",
+        "Preserve foreground readiness, exact track/thumb opacity, no-change-on-down, release, disabled, contrast and async coverage.",
+        "0fa449ca changes evidence schema only; it supplies no implementation."
+      ],
+      "declared_suites": {
+        "rust": [
+          "switch",
+          "switch_closure"
+        ],
+        "browser": [
+          "switch",
+          "switch_closure"
+        ]
+      },
+      "historical_failures": [
+        "a49bb5fd and 0350d9c9 timed out targeting the transparent label.",
+        "185b0461 and ddc0ebd6 observed pressed opacity ['0','0'] instead of ['1','1']; saved synchronization is not a verified resolution.",
+        "Four exit-143 terminations remain historical failures.",
+        "The separately reported Spinner style-recalculation failure also occurred on the unchanged baseline."
+      ],
+      "retained_gates": [
+        "Preserve production repairs; reject relaxed opacity assertions, retries, comparator changes and lost coverage.",
+        "Recover and verify declared closure-suite prerequisites rather than inferring readiness from the helper patch.",
+        "Pinned raster evidence, physical-device/spoken-output checks and parent review remain open.",
+        "Read-only Git-object review only; no runtime verification performed."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "useImperativeDialog",
+      "verdict": "real implementation/fixture prerequisites; controlled Dialog repair already covered; queue-only tip rejected",
+      "source_refs": {
+        "review_and_comparison_base": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+        "saved": [
+          "17fbb1a6f434822b6798cff05db3d0ca92b06f67",
+          "c1c90e203e065751729d1d2b21b510c8e849d59c",
+          "f7c1b1bdb1e558b4aa507d5ae888a56a1a95f7b3"
+        ]
+      },
+      "exact_paths": [
+        "tests/dialog.browser.mjs",
+        "examples/showcase/dialog.rs",
+        "src/dialog/use_imperative_dialog.rs",
+        "src/dialog/mod.rs",
+        "src/lib.rs",
+        "examples/showcase/use_imperative_dialog.rs",
+        "examples/showcase.rs",
+        "tests/use_imperative_dialog.rs",
+        "tests/use_imperative_dialog.browser.mjs",
+        "tests/use_imperative_dialog_closure.browser.mjs",
+        "docs/use-imperative-dialog-port.md",
+        "docs/closure-evidence/useImperativeDialog-closure-01.json"
+      ],
+      "shared_hunks": [
+        "Current controlled Dialog already sends native Enter text and checks keyboard title focus. Splitting that wait is not missing behavioral coverage.",
+        "c1c90e20's operation-specific result repair is already covered compatibly by dialog-deletion-status, exact role/text assertions and additional Cancel-does-not-delete coverage. Do not rename it to dialog-confirmation-status or restore the intermediate broad regex.",
+        "The base lacks the Dialog-owned hook, hook showcase and focused suites; recovering only browser activation hunks is insufficient. Recover the enclosing implementation/tests and narrowly scoped module/export/showcase wiring first, preserving current Dialog contracts.",
+        "17fbb1a6 patches use_imperative_dialog.browser.mjs, whereas c1c90e20 carries the declared use_imperative_dialog_closure.browser.mjs. Reconcile their enclosing coverage explicitly; do not silently substitute suite names.",
+        "f7c1b1bd changes only .pi/agent-queues/agent-06.json to record exit 143; extract no queue hunk.",
+        "No concrete public API break established: assess additive Dialog-owned recovery before requesting API approval."
+      ],
+      "declared_suites": {
+        "rust": [
+          "dialog",
+          "use_imperative_dialog"
+        ],
+        "browser": [
+          "dialog",
+          "use_imperative_dialog_closure"
+        ]
+      },
+      "historical_failures": [
+        "d0661ce7 stopped at controlled Dialog keyboard-open/title-focus readiness before hook execution.",
+        "607beb62 failed deletion-status selection because an unrelated status region could be selected.",
+        "Three exit-143 terminations remain recorded, including the queue-only tip."
+      ],
+      "retained_gates": [
+        "Preserve current controlled Dialog focus, dismissal, native activation and exact deletion/Cancel assertions.",
+        "Recover option merging, replacement, reopen and purpose-policy coverage; exports alone cannot establish readiness.",
+        "Native activation/focus confirmation, pinned appearance, manual/spoken-output closure and parent review remain open.",
+        "Read-only Git-object review only; no runtime verification performed."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "PowerSearch",
+      "verdict": "Safe owner-scoped test extraction proposal; enclosing closure suites require recovery. No production replacement justified.",
+      "source_refs": [
+        "af1394e63b03e9a05d0b8fee0d9234c2a3b1810d",
+        "ba9bfbebecd20128ba99b5a7685c38f2dbaa1616"
+      ],
+      "exact_paths": [
+        "tests/power_search.browser.mjs",
+        "tests/power_search_closure.browser.mjs",
+        "tests/power_search_closure.rs",
+        "examples/showcase/power_search.rs",
+        "docs/power-search-port.md",
+        "docs/closure-evidence/PowerSearch-closure-01.json",
+        "docs/closure-evidence/PowerSearch-closure-21.json"
+      ],
+      "shared_hunks": [
+        "Absent: Page.bringToFront and document.hasFocus()/activeElement readiness in the existing browser suite.",
+        "Absent: Books/current-recipe Filter editor scoping, data-popover-anchor ownership assertions, editorFor(root) switching and explicit basic-recipe selection before editing dashboard.",
+        "tests/power_search_closure.browser.mjs and its Rust suite are absent. Recover enclosing assertions, not merely the small follow-up diffs.",
+        "The two saved closure-browser revisions have materially different enclosing suites. Preserve controlled callback sequences, protections, adaptive/autofocus assertions and later actual-recipe/filtering assertions rather than choosing one and losing the other.",
+        "Serialize tests/power_search.browser.mjs with usePowerSearchConfig: foreground readiness, scoped editor and anchor checks compose with keyboard acceptance, but independent pointer selection must remain."
+      ],
+      "declared_suites": {
+        "rust": [
+          "power_search",
+          "power_search_closure"
+        ],
+        "browser": [
+          "power_search",
+          "power_search_closure"
+        ]
+      },
+      "historical_failures": [
+        "b92833aa checkpoint: Books native-focus/expansion timeout before closure browser execution.",
+        "608efc3e checkpoint: document-wide open-popover Value lookup timeout.",
+        "Seven recorded exit-143 terminations are interruptions, not assertion failures or passes.",
+        "Saved reports describe historical Rust successes; this review did not reproduce them."
+      ],
+      "retained_gates": [
+        "Retain current native input, focus, typography, locale, lifecycle and browser repairs.",
+        "Keep all existing generated filtering, row/count, fixed-popover and committed-sheet assertions.",
+        "Theme breakpoint adaptation, differing demo data/sizing, reproducible upstream captures, raster comparison, manual and parent review remain unresolved.",
+        "No retry loops, synthetic fallback activation or reduced assertions."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "usePowerSearchConfig",
+      "verdict": "Test extraction is reviewable, but saved review understates the missing actual-hook showcase prerequisite. Configuration implementation is already covered.",
+      "source_refs": [
+        "f6071ed12b46467c0123be1056da420c42121cad",
+        "3916ffb8013a23a0027f9d0cdfbca49798adf49d"
+      ],
+      "exact_paths": [
+        "tests/power_search.browser.mjs",
+        "tests/use_power_search_config.browser.mjs",
+        "examples/showcase/power_search.rs",
+        "docs/use-power-search-config-port.md",
+        "docs/closure-evidence/usePowerSearchConfig-closure-05.json"
+      ],
+      "shared_hunks": [
+        "Absent: ArrowDown/Enter acceptance with aria-selected readiness and reusable selectStatus at both selection sites.",
+        "Absent: recipe-scoped Books/directory editor selection and focused browser suite.",
+        "Exact showcase prerequisite: import Rc and hook/definition/row types; implement PowerSearchRow for Person; replace UsePowerSearchConfigHookUsage's legacy for_table/closure filtering with memoized definitions, use_power_search_config and its apply_filters/config. The base fixture is still legacy configuration, despite its hook-oriented name.",
+        "Do not replace the already-present configuration implementation or import unrelated saved-tree changes.",
+        "3916ffb8 changes only useClickableContainer queue state: no extractable owner hunk.",
+        "Merge shared browser changes after PowerSearch scoping/readiness, retaining anchor checks and a separate pointer-selection case."
+      ],
+      "declared_suites": {
+        "rust": [
+          "power_search",
+          "use_power_search_config",
+          "use_power_search_config_closure"
+        ],
+        "browser": [
+          "power_search",
+          "use_power_search_config"
+        ]
+      },
+      "historical_failures": [
+        "Saved evidence reports focus-only Books opening and subsequent global-editor Value lookup timeouts before the hook browser suite.",
+        "Synthetic detail=0 click/light-dismiss interaction is a saved diagnosis, not a verified fix.",
+        "Two recorded exit-143 terminations do not validate keyboard/scoping changes."
+      ],
+      "retained_gates": [
+        "Retain exact operators, row identities/order/counts, removal and inverse-filter assertions.",
+        "Keyboard coverage must supplement, not erase, pointer coverage.",
+        "Manual comparison and parent closure remain open; no shadow configuration/context owner."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "Tooltip",
+      "verdict": "Safe fixture/test extraction proposal with explicit input-isolation limits; not a verified production toggle repair.",
+      "source_refs": [
+        "8bf9d324ef53d3baad4ec4535e96f4302897bd70",
+        "c86281ed2e387105df72cadf3a3e0a25a9118ed1",
+        "ea1968b9661afc701abb90fd0571b6a38cde1e03"
+      ],
+      "exact_paths": [
+        "tests/tooltip.browser.mjs",
+        "tests/tooltip_closure.browser.mjs",
+        "src/layer/gesture_counter.js",
+        "src/tooltip/standalone_tooltip.js",
+        "docs/tooltip-port.md",
+        "docs/closure-evidence/Tooltip-closure-01.json",
+        "docs/closure-evidence/Tooltip-closure-05.json",
+        "docs/closure-evidence/Tooltip-closure-09.json"
+      ],
+      "shared_hunks": [
+        "Absent: settled setup scrolling, no-scroll second tap, retained-open/hit-target checks, completed-click counts, fresh non-scrolling coordinates and exact trusted pointerdown/up/click diagnostics.",
+        "Recover the absent closure browser suite with controlled/default, timer, description, disposal and completed-tap assertions.",
+        "Exact closure fixture prerequisite: compose existing production src/layer/gesture_counter.js with standalone_tooltip.js instead of a stub createTruncationTapRecognizer; add touch mode and completed-tap/scroll fixtures. Do not replace either production file wholesale.",
+        "Reconcile tests/tooltip.browser.mjs once with useTooltip; do not stack 350/600/750ms variants.",
+        "Temporary touch-action:none belongs only to an isolated completed-tap case; restore it reliably and retain separate default browser-input coverage."
+      ],
+      "declared_suites": {
+        "rust": [
+          "tooltip",
+          "tooltip_inline",
+          "tooltip_closure"
+        ],
+        "browser": [
+          "tooltip",
+          "tooltip_inline",
+          "tooltip_closure"
+        ]
+      },
+      "historical_failures": [
+        "Controlled/default serialization expectation was wrong: false default-open is omitted. Retain the corrected absence assertion and explicit controlled true/false assertions.",
+        "6c6b9f34, 264f3156, 8d5e135e and bbb688e253 stopped at second forced-tap close; delay alone did not resolve it.",
+        "da5b8b48 stopped at tooltipForcedClicks === 2 before checking closure. Missing click delivery does not establish a controller toggle defect."
+      ],
+      "retained_gates": [
+        "Preserve current native keyboard/focus, RTL geometry, typography, descriptions, lifecycle cleanup and default-input coverage.",
+        "No retries, fallback clicks, lost assertions or comparator weakening.",
+        "Pinned upstream raster provenance/comparison, actual speech/device evidence and parent review remain open."
+      ],
+      "approval_question": null
+    },
+    {
+      "component": "useTooltip",
+      "verdict": "Per-hook identity repair is an absent, compatible extraction candidate. Browser assertions require missing showcase/API fixtures; announcement behavior remains an actual blocker.",
+      "source_refs": [
+        "9dd48cb251399e726ddd071af4985428cf24c716",
+        "9935e1c60d4a097f0295cfa6534a33b2d697a1bf",
+        "0ce48e17027716947538734f44d72294d17c1f27"
+      ],
+      "exact_paths": [
+        "src/tooltip/use_tooltip.rs",
+        "src/tooltip/standalone_tooltip.js",
+        "tests/tooltip.rs",
+        "tests/tooltip.browser.mjs",
+        "tests/use_tooltip_closure.rs",
+        "tests/use_tooltip_closure.browser.mjs",
+        "examples/showcase/tooltip.rs",
+        "docs/use-tooltip-port.md",
+        "docs/closure-evidence/useTooltip-closure-01.json",
+        "docs/closure-evidence/useTooltip-closure-05.json",
+        "docs/closure-evidence/useTooltip-closure-09.json"
+      ],
+      "shared_hunks": [
+        "Absent: AtomicUsize per-hook allocation inside use_hook, replacing scope-only IDs; sibling distinct-anchor/independent-enablement Rust test.",
+        "Exact missing browser prerequisite: TooltipHookUsage must create a second disabled hook, render its Disabled hook trigger/surface and expose tooltip-hook-disabled-show. Then recover distinct-ID, exactly-one-disabled-surface and disabled show/hover/focus assertions.",
+        "Absent: setup-scroll isolation for show()/pointer leave, cached non-scrolling hold-dismissal coordinates, retained-open assertions and completed-click/closed waits.",
+        "The base handle lacks the later description/render-option APIs referenced by closure-09. Recover their compatible additive methods/types and actual toggle fixture before importing the absent closure suites; preserve the existing one-argument render_tooltip API.",
+        "Once-per-hold announcement and controlled imperative callback-count coverage remain unfinished. Use the existing shared announcement owner/lifetime; standalone_tooltip.js is already Tooltip-owned.",
+        "Serialize shared tooltip.browser.mjs extraction with Tooltip: one reconciled input helper, additive identity/disabled/hold cases, no assertion replacement."
+      ],
+      "declared_suites": {
+        "rust": [
+          "tooltip",
+          "use_tooltip",
+          "use_tooltip_closure"
+        ],
+        "browser": [
+          "tooltip",
+          "use_tooltip_closure"
+        ]
+      },
+      "historical_failures": [
+        "ad629d48 and 4109f8df failed second-tap close/click waits; scroll isolation alone was insufficient.",
+        "737a04b2 stopped in tooltip browser before hook closure execution.",
+        "bc6eea18 failed show() survives pointer leave; saved diagnosis identifies intervening scroll dismissal.",
+        "9169b278 failed disabled tooltipEnabled: actual true, expected false. Saved diagnosis identifies duplicate scope-derived IDs; retain the exact disabled assertion.",
+        "Three exit-143 terminations remain interruptions, not successful verification."
+      ],
+      "retained_gates": [
+        "Preserve native focus/input, description composition, typography, locale, current controller cleanup and hold-dismissal behavior.",
+        "Do not infer announcement delivery from aria-describedby or DOM visibility.",
+        "No shadow announcement/context service, retry loops, weakened disabled assertions or comparator changes.",
+        "Announcement implementation, controlled callback counts, actual speech/device evidence, raster comparison and parent review remain open."
+      ],
+      "approval_question": null
+    }
+  ],
+  "limits": "No runtime results from these audits. Enclosing fixtures and owner APIs are real prerequisites, not just path conflicts. Keep historical failures and source/manual/parent gates. Current native input, focus, typography, locale, cleanup and assertion coverage must be preserved."
+}

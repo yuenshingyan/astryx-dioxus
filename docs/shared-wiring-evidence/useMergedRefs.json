@@ -1,0 +1,41 @@
+{
+  "component": "useMergedRefs",
+  "status": "merged",
+  "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useMergedRefs.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "scope_review": "Recover six-slot stable merged refs and the mounted AutoGrowTextArea showcase. Inspect pinned hook and mergeRefs utility; preserve separate owners by placing ref storage/fan-out in utils/merge_refs.rs and lifetime/identity in hooks. Root API names and all saved assertions remain unchanged. Add stale-callback rejection coverage; native and actual mounted browser focus/grow/shrink/ref-swap/unmount checks passed. Callbacks clean up through None; React returned-cleanup and general variadic utility API are not claimed. No dependencies or suppressions.",
+  "checks": {
+    "rust": [
+      "use_merged_refs"
+    ],
+    "browser": [
+      "use_merged_refs"
+    ],
+    "status": "passed",
+    "owner_review": "Ref storage and fan-out in utils/merge_refs.rs; callback identity and Dioxus lifetime in hooks/use_merged_refs.rs. No catch-all or ownership move.",
+    "additional_assertion": "Obsolete mount callbacks cannot replace current refs."
+  },
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/476",
+  "publication_head": "bf589e781d6abbcd83800f44c30d057c378385d5",
+  "merge_commit": "ffdf34e861d61648183a57e32fafaa7579243138",
+  "checked_tree": "451fdcf6ba01374aad3b57cd96f914823b249e94",
+  "ancestry_checkpoint": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49138664258",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49138664258",
+      "head": "bf589e781d6abbcd83800f44c30d057c378385d5",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "run_id": "49138656144",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49138656144",
+      "head": "bf589e781d6abbcd83800f44c30d057c378385d5",
+      "conclusion": "success"
+    }
+  ],
+  "merge_verification": "Clean checkout, unchanged exact head, passing push/PR CI, checked/proposed/actual tree equality, GitHub MERGED and fetched-main ancestry verified.",
+  "remaining_gates": "Source/subset limits in the port notes, independent device/appearance/actual-speech checks where applicable, original outcomes and parent review remain open. Full local suite not rerun; full existing checks passed in exact-head CI."
+}

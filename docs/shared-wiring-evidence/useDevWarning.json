@@ -1,0 +1,41 @@
+{
+  "component": "useDevWarning",
+  "status": "merged",
+  "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useDevWarning.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "scope_review": "Recover default and conditional once-per-mount warning hooks plus the imperative dev_warn helper. Register the utility under its upstream utils owner as dev_warning.rs; preserve hook ownership. Native exact-stderr/render/SSR assertions pass in both debug and actual optimized release profiles. No source assertion changes, dependencies or suppressions. WASM console execution, internal per-message behavior, extra utility APIs and parent review remain separate gates.",
+  "checks": {
+    "rust": [
+      "use_dev_warning_closure"
+    ],
+    "browser": [],
+    "status": "passed",
+    "release_rust": [
+      "use_dev_warning_closure"
+    ],
+    "release_status": "passed"
+  },
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/474",
+  "publication_head": "a71a2624a4cfedba8661c56510354e38132612f3",
+  "merge_commit": "78a387655c75d2788e83e8c63672fbfaccf3b8e4",
+  "checked_tree": "9170da6a01b5d9ba86f3b30fe7c07ed12500b834",
+  "ancestry_checkpoint": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49137262936",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49137262936",
+      "head": "a71a2624a4cfedba8661c56510354e38132612f3",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "run_id": "49137258019",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49137258019",
+      "head": "a71a2624a4cfedba8661c56510354e38132612f3",
+      "conclusion": "success"
+    }
+  ],
+  "merge_verification": "Clean checkout, unchanged exact head, passing push/PR CI, checked/proposed/actual tree equality, GitHub MERGED and fetched-main ancestry verified.",
+  "remaining_gates": "Source/subset limits in the port notes, independent device/appearance/actual-speech checks where applicable, original outcomes and parent review remain open. Full local suite not rerun; full existing checks passed in exact-head CI."
+}

@@ -221,12 +221,16 @@ counts from the last queue run. Saved `applied` means local integration only.
 | useStreamingText | [#469](https://github.com/yuenshingyan/astryx-dioxus/pull/469) | `436ad9f97779d9e68cc11f19c234d9556197787a` |
 | Item | [#470](https://github.com/yuenshingyan/astryx-dioxus/pull/470) | `9ef0596b238e42477c65c8f373478a8b5619359f` |
 | useTableFiltering | [#472](https://github.com/yuenshingyan/astryx-dioxus/pull/472) | `2e43b2d1217e5709e46427e7167fb1fb0ffe7316` |
+| useDevWarning | [#474](https://github.com/yuenshingyan/astryx-dioxus/pull/474) | `78a387655c75d2788e83e8c63672fbfaccf3b8e4` |
+| useLocale | [#475](https://github.com/yuenshingyan/astryx-dioxus/pull/475) | `b589de9d8770f1d1d97d28645da41422c60ef29e` |
+| useMergedRefs | [#476](https://github.com/yuenshingyan/astryx-dioxus/pull/476) | `ffdf34e861d61648183a57e32fafaa7579243138` |
+| useOverflow | [#477](https://github.com/yuenshingyan/astryx-dioxus/pull/477) | `684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `2e43b2d1`, 201 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 201 are merged and 42 still need
+At checkpoint `684de290`, 205 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 205 are merged and 38 still need
 publication or blocker review. The other 18 have no saved applied assignment.
 These are inventory counts, not a count of required future PRs. Unprepared failed
 work can still exist for those 18 entries. Historical failed assignments and held
@@ -310,7 +314,7 @@ that retains existing consumer fallbacks and tests. The user subsequently approv
 the optional Table filtering prop and its exhaustive-props-literal compatibility
 impact; that recovery is recorded below.
 
-There are 60 inventory entries outside saved-change integration: 42 with saved
+There are 56 inventory entries outside saved-change integration: 38 with saved
 applied assignments and 18 without them. Independent migration gates also remain
 for merged entries. These counts do not establish migration completion.
 
@@ -332,6 +336,43 @@ recovery: unsupported editors, the filter bridge, proportional column transforms
 header-derived names, live numeric drafts, independent appearance, device/speech
 and parent gates remain open. Historical preparation and verification reports
 remain unchanged. Full checks ran in CI; the full local suite was not rerun.
+
+## Additive shared-hook recovery
+
+PRs #474–477 recover the remaining four shared-wiring candidates. The
+[shared-wiring recovery record](shared-wiring-recovery.json) and individual
+[merge proofs](shared-wiring-evidence/) supplement the original blocked reports.
+Both exact-head CI events passed for each; checked/proposed/actual trees and
+fetched-main ancestry matched. No original assignment, dependency or suppression
+was changed.
+
+- `useDevWarning` passed exact native diagnostics, render-count and SSR checks in
+  both debug and actual optimized release profiles. Its utility stays under
+  `utils/dev_warning.rs`; browser console execution and other utility APIs remain
+  separate gates.
+- `useLocale` preserves all existing private consumer fallback behavior and
+  tests. The new public hook reads exact provider tags or `en` without a provider;
+  legacy consumers retain their `en-US` absent/empty fallback. Collator keeps its
+  prior semantics through the public hook. Shared locale/browser regressions and
+  all 77 library unit tests passed.
+- `useMergedRefs` keeps ref storage/fan-out under the upstream utility owner and
+  mount identity/lifetime under the hook owner. Native and mounted browser checks
+  passed, including a new obsolete-callback rejection assertion. Cleanup uses
+  Dioxus `None` notifications, not React returned cleanup functions.
+- `useOverflow` preserves the existing OverflowList controller. Single-row fit
+  math stays under the separate `hooks/computeOverflow` owner. Both the original
+  DOM suite and a real Rust/WASM mounted fixture passed, including resize and
+  owner unmount/remount; OverflowList regressions, doc tests and renderer-neutral
+  checks also passed. Rows/caps, shared pre-paint scheduling and other documented
+  source limits remain open.
+
+[saved-work-after-wiring-review.json](saved-work-after-wiring-review.json) records
+seven finite read-only follow-up reviews. These are proposals, not runtime
+verification. Missing enclosing fixtures and hook implementations remain real
+prerequisites; native input and original assertions must not be weakened to
+publish a saved patch. Independent source/appearance/device/speech and parent
+gates remain separate from integration. Full local checks were focused; the full
+existing check suite passed in exact-head CI.
 
 ## Integration procedure
 
