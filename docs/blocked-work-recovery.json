@@ -98,7 +98,7 @@
     },
     {
       "component": "IntegrationTooling",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "db76a3f8b12ea1e6e9b38abf69716fcdbffa0a6c",
       "rust": [],
       "browser": [],
@@ -106,7 +106,18 @@
       "historical_blockers": [
         "Configured runtime verification cannot execute this Python-only preparation: rust and browser are both required to remain [], and scripts/verify_component_runtime.py verify_code explicitly rejects that combination with 'No executable focused suite declared'. The two focused Python unittest suites recorded as not-run in preparation are not supported by the configured runtime gate. Coordinator resolution is required; no suite substitution, gate repair or runtime execution was performed."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/IntegrationTooling.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/IntegrationTooling.json",
+      "diagnosis": "The original generic runtime gate could not execute Python-only work and correctly rejected empty Rust/browser arrays. Independently reviewed the saved four-file tooling patch, preserved the later raster process-budget regression during import conflict resolution, and ran its actual Python suites: 20 verifier tests and 3 termination-classifier tests passed. Add both suites to CI. No current queue recovery CLI, --apply, closure-plan migration, hold release or receipt rewrite was run; operational use remains separate. No Rust/browser evidence is invented.",
+      "focused_checks": {
+        "rust": [],
+        "browser": [],
+        "python": [
+          "test_verify_queue_contribution: 20 passed",
+          "test_recover_terminated_queue_tasks: 3 passed"
+        ],
+        "status": "passed",
+        "gate": "coordinator Python verification; not the historical empty-suite runtime gate"
+      }
     },
     {
       "component": "SegmentedControl",

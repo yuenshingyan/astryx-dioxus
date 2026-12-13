@@ -1,10 +1,14 @@
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 from verify_queue_contribution import (
-    BROWSER_TARGETS, launch_chrome, run_browser, run_browser_suite, selection, verify_batch_coverage, wait_for_chrome,
+    BROWSER_TARGETS, evidence_suites, launch_chrome, run_browser, run_browser_suite,
+    selection, verify_batch_coverage, wait_for_chrome,
 )
 
 
@@ -49,6 +53,164 @@ class BatchTests(unittest.TestCase):
                     ]):
                 with self.assertRaisesRegex(ValueError, "batch contribution bbbbbbbb"):
                     verify_batch_coverage({"tests/popover.browser.mjs"})
+
+
+class ClosureEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = Path(directory.name)
+        self.git("init", "-b", "base")
+        self.git("config", "user.name", "Queue test")
+        self.git("config", "user.email", "queue@example.invalid")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "core.hooksPath", str(self.repo / "no-hooks"))
+        self.git("config", "rerere.enabled", "false")
+        self.plan_path = ".pi/agent-queues/agent-01.json"
+        self.stage(self.plan_path, json.dumps([
+            {"id": "Popover", "requirements": ["Popover:01", "Popover:02"]},
+            {"id": "Stack", "requirements": ["Stack:01"]},
+        ]))
+        for path in ("tests/popover.rs", "tests/stack.rs", "tests/stack.browser.mjs",
+                     "tests/stack_published.browser.mjs"):
+            self.stage(path, "\n")
+        self.git("commit", "-m", "Base")
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.repo, check=True, capture_output=True, text=True).stdout
+
+    def stage(self, path, content):
+        file = self.repo / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(content, encoding="utf-8")
+        self.git("add", "--", path)
+
+    def report(self, assignment, requirements, rust=(), browser=()):
+        self.stage(f"docs/closure-evidence/{assignment}.json", json.dumps({
+            "assignment": assignment, "requirements": dict.fromkeys(requirements, "Covered by a focused test"),
+            "rust": list(rust), "browser": list(browser),
+        }))
+
+    def check_gate(self):
+        script = Path(__file__).resolve().with_name("verify_queue_contribution.py")
+        return subprocess.run([sys.executable, str(script), "--list", "--require-closure-evidence"],
+                              cwd=self.repo, capture_output=True, text=True)
+
+    def test_clean_base_needs_no_evidence(self):
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Focused Rust: none; browser: none", result.stdout)
+
+    def test_docs_only_staged_evidence_selects_tests_and_ignores_worktree(self):
+        self.report("Popover", ["Popover:01", "Popover:02"], rust=["popover"], browser=["stack"])
+        (self.repo / "docs/closure-evidence/Popover.json").write_text("not staged")
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Focused Rust: popover; browser: stack", result.stdout)
+
+    def test_explicit_suites_are_unioned_with_automatic_suites(self):
+        self.report("Popover", ["Popover:01", "Popover:02"], rust=["popover"], browser=["stack"])
+        self.stage("src/stack/component.rs", "\n")
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Focused Rust: popover, stack; browser: stack", result.stdout)
+
+    def test_single_merge_parent_cannot_use_a_report_added_only_to_the_index(self):
+        self.git("checkout", "-b", "worker")
+        self.stage("docs/popover-port.md", "Worker changes")
+        self.git("commit", "-m", "Worker without evidence")
+        self.git("checkout", "base")
+        self.git("merge", "--no-ff", "--no-commit", "worker")
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("found 0", result.stderr)
+        self.report("Popover", ["Popover:01", "Popover:02"], rust=["popover"])
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("merge contribution", result.stderr)
+        self.assertIn("found 0", result.stderr)
+
+    def test_single_merge_parent_must_supply_the_same_report_that_is_staged(self):
+        self.git("checkout", "-b", "worker")
+        self.report("Popover", ["Popover:01", "Popover:02"], rust=["popover"])
+        self.git("commit", "-m", "Worker evidence")
+        self.git("checkout", "base")
+        self.report("Stack", ["Stack:01"], rust=["stack"])
+        self.git("commit", "-m", "An unrelated closure landed on the base")
+        self.git("merge", "--no-ff", "--no-commit", "worker")
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Focused Rust: popover; browser: none", result.stdout)
+
+        self.report("Popover", ["Popover:01", "Popover:02"], rust=["stack"])
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("differs from the worker's closure evidence report", result.stderr)
+
+    def test_staged_fallback_rejects_two_reports(self):
+        self.report("Popover", ["Popover:01", "Popover:02"], rust=["popover"])
+        self.report("Stack", ["Stack:01"], rust=["stack"])
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("found 2", result.stderr)
+
+    def test_partial_report_cannot_change_the_committed_requirements(self):
+        self.stage(self.plan_path, json.dumps([{"id": "Popover", "requirements": ["Popover:01"]}]))
+        self.report("Popover", ["Popover:01"], rust=["popover"])
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("missing: Popover:02", result.stderr)
+
+    def test_each_worker_needs_its_own_focused_coverage(self):
+        self.git("checkout", "-b", "first")
+        self.report("Popover", ["Popover:01", "Popover:02"], rust=["popover"], browser=["stack"])
+        self.git("commit", "-m", "First worker")
+        self.git("checkout", "-b", "second", "base")
+        self.stage("src/standalone/behavior.js", "\n")
+        self.report("Stack", ["Stack:01"], rust=["stack"])
+        self.git("commit", "-m", "Second worker")
+        self.git("checkout", "base")
+        self.git("merge", "--no-ff", "--no-commit", "first", "second")
+        second_tip = self.git("rev-parse", "second")[:8]
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"No focused browser suite selected for JS or CSS changes in merge contribution {second_tip}",
+                      result.stderr)
+
+        self.git("merge", "--abort")
+        self.git("checkout", "second")
+        self.report("Stack", ["Stack:01"], rust=["stack"], browser=["stack"])
+        self.git("commit", "--amend", "--no-edit")
+        self.git("checkout", "base")
+        self.git("merge", "--no-ff", "--no-commit", "first", "second")
+        result = self.check_gate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Focused Rust: popover, stack; browser: stack", result.stdout)
+
+
+class EvidenceSchemaTests(unittest.TestCase):
+    def test_rejects_strict_schema_and_suite_violations(self):
+        path = "docs/closure-evidence/Popover.json"
+        valid = {"assignment": "Popover", "requirements": {"Popover:01": "Evidence"},
+                 "rust": ["popover"], "browser": []}
+        tracked = {"tests/popover.rs", "tests/stack_published.browser.mjs"}
+        cases = [
+            (b'{"assignment":"Popover","assignment":"Popover"}', "duplicate key"),
+            (b'{"assignment":NaN}', "invalid constant"),
+            ({**valid, "extra": True}, "expected exactly"),
+            ({**valid, "assignment": "Stack"}, "must match"),
+            ({**valid, "requirements": {"Popover:01": "  "}}, "nonempty evidence"),
+            ({**valid, "requirements": {"Stack:01": "Evidence"}}, "unexpected: Stack:01"),
+            ({**valid, "rust": "popover"}, "must be an array"),
+            ({**valid, "rust": ["not_tracked"]}, "unknown tracked rust suite"),
+            ({**valid, "browser": ["stack_published"]}, "manual suite"),
+            ({**valid, "rust": []}, "at least one executable suite"),
+        ]
+        for report, error in cases:
+            with self.subTest(error=error):
+                blob = json.dumps(report).encode() if isinstance(report, dict) else report
+                with self.assertRaisesRegex(ValueError, error):
+                    evidence_suites(blob, path, {"Popover": {"Popover:01"}}, tracked)
 
 
 class BrowserTests(unittest.TestCase):
