@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "2fdb871e8b880205774d8ee1d409c7a4d0c8fb4a",
+  "publication_checkpoint": "2b2c904055e3a0bfe94d849abd78496009298935",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -3496,7 +3496,7 @@
     {
       "component": "useTableTreeData",
       "agent": "agent-06",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableTreeData.json",
       "prepared_commit": "2c5a033f3d8f3982434163bca281498ae8b40ece",
       "receipt_id": "7ebb37e93627428901755ff2ba6752249e9ebb4d179ef3ca9d94a2e644e41e8e",
@@ -3512,7 +3512,10 @@
       "browser": [
         "use_table_tree_data",
         "use_table_selection"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/439",
+      "merge_commit": "2b2c904055e3a0bfe94d849abd78496009298935",
+      "publication_head": "440e6d228137ad61ac9bc571ed0151d207914ad1"
     },
     {
       "component": "useTableTreeState",

@@ -1,0 +1,38 @@
+{
+  "component": "useTableTreeData",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/439",
+  "merge_commit": "2b2c904055e3a0bfe94d849abd78496009298935",
+  "publication_head": "440e6d228137ad61ac9bc571ed0151d207914ad1",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "7ebb37e93627428901755ff2ba6752249e9ebb4d179ef3ca9d94a2e644e41e8e",
+  "focused_checks": {
+    "rust": [
+      "use_table_tree_data",
+      "use_table_tree_data_closure",
+      "use_table_tree_state",
+      "use_table_selection"
+    ],
+    "browser": [
+      "use_table_tree_data",
+      "use_table_selection"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49082867439",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49082872924",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableTreeData.json. No migration closure is claimed."
+  ],
+  "integration_adjustment": "Resolved the TableData overlap by retaining already-integrated generated-header fallback while adding tree/selection composition. No public signature removal or ownership transfer. Additional Table, Header, Body, HeaderCell, TreeState and Selection Rust regressions and the TableHeader browser suite passed, alongside every declared suite.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "5e097663cd62f013367deb4b7dc2438845d70b90"
+  }
+}
