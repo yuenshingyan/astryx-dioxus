@@ -14,7 +14,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   });
   const press = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
-      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+      // CDP needs Enter's text to dispatch the native button activation, not
+      // just key listeners (the same input used by the Button browser suite).
+      await send('Input.dispatchKeyEvent', {
+        type, key, code: key, windowsVirtualKeyCode,
+        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+      });
     }
   };
   const touch = (type, point) => send('Input.dispatchTouchEvent', {
@@ -162,9 +167,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await pointer('mouseMoved', to, 'pen');
   await pointer('mouseReleased', to, 'pen');
   await count(6);
+  await pointer('mousePressed', to, 'pen');
+  assert.ok(await evaluate(`${confirm}.hasAttribute('data-astryx-action-highlight')`));
+  await pointer('mouseMoved', from, 'pen');
+  assert.ok(await evaluate(`${cancel}.hasAttribute('data-astryx-action-highlight')
+    && !${confirm}.hasAttribute('data-astryx-action-highlight')`));
+  await pointer('mouseMoved', {x: to.x, y: to.y - 55}, 'pen');
+  assert.ok(await evaluate(`!${cancel}.hasAttribute('data-astryx-action-highlight')
+    && !${confirm}.hasAttribute('data-astryx-action-highlight')`));
+  await pointer('mouseReleased', {x: to.x, y: to.y - 55}, 'pen');
+  assert.equal(await evaluate(requests), 'Requests: 6');
+  assert.ok(await evaluate(`${modal} !== null`));
 
+  await evaluate(`window.alertCancelRequests = 0;
+    ${modal}.addEventListener('cancel', () => window.alertCancelRequests++)`);
   await press('Escape', 27);
   await waitFor(`${modal}?.querySelector('.astryx-alert-dialog__content').inert`);
+  assert.equal(await evaluate('window.alertCancelRequests'), 1);
   assert.deepEqual(await evaluate('window.alertPanel.effect.getKeyframes().map(frame => frame.opacity)'), ['1', '0']);
   await touch('touchStart', to);
   await touch('touchEnd');
@@ -172,6 +191,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${confirm}.click()`);
   await press('Enter', 13);
   await press('Escape', 27);
+  // Exit must stop Escape before a second native close-watcher request, which
+  // Chromium may make uncancelable even though the first cancel was prevented.
+  assert.equal(await evaluate('window.alertCancelRequests'), 1);
   assert.ok(await evaluate(`${modal} !== null`));
   assert.equal(await evaluate(requests), 'Requests: 6');
   await evaluate('window.alertPanel.finish()');
