@@ -1,0 +1,11 @@
+{
+  "assignment": "SyntaxTheme-closure-05",
+  "requirements": {
+    "SyntaxTheme:05": "Existing implementation matches pinned compact template. syntax_theme.browser asserts the Compact Preset heading, one-dark-pro provider, rgb(40, 44, 52) background, #c678dd keyword variable, exact async save TSX sample (concatenating source spans that already include line separators, repaired after integration exposed doubled newlines), tsx header, 360px/100% sizing declarations and One Dark Pro preset label. BLOCKED for pinned appearance: upstream reference captures with reproducible browser/font/scheme/viewport settings and an actual Rust-versus-reference image comparison are missing. Browser assertions are declared, not executed here.",
+    "SyntaxTheme:06": "syntax_theme.browser asserts the Dark Preset heading, dracula provider, rgb(40, 42, 54) background, #ff79c6 keyword variable, exact greet TSX sample and Dracula preset header. documented_presets_have_pinned_names_and_colors in syntax_theme asserts Dracula's authored keyword/background. BLOCKED for pinned appearance pending reproducible upstream captures and executable image comparison; DOM/color checks are not visual parity. Suites unrun here.",
+    "SyntaxTheme:07": "syntax_theme.browser asserts the Light Preset heading, github-light provider, white background, #cf222e keyword variable, exact status/console TSX sample and GitHub Light preset header. documented_presets_have_pinned_names_and_colors in syntax_theme asserts GitHub Light's authored keyword/background. BLOCKED for pinned appearance pending reproducible upstream captures and executable image comparison. Suites unrun here.",
+    "SyntaxTheme:08": "syntax_theme.browser asserts the Keyword color heading, accessible SVG selector, GitHub Light ancestor, 120x40 dimensions, x=0/y=28, LTR direction, 24px font, const text, authored #cf222e fill and computed rgb(207, 34, 46) fill. hook_reads_the_nearest_region_and_does_not_leak_to_siblings in syntax_theme asserts hook lookup inside GitHub Light and absence outside providers. BLOCKED for pinned appearance pending reproducible upstream captures and executable image comparison. No spoken-output claim; suites unrun here."
+  },
+  "rust": ["syntax_theme"],
+  "browser": ["syntax_theme"]
+}
