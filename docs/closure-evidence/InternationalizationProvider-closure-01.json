@@ -1,0 +1,16 @@
+{
+  "assignment": "InternationalizationProvider-closure-01",
+  "requirements": {
+    "InternationalizationProvider:01": "open_ended_locale_resolves_exact_then_parent_then_english_per_key asserts pt-BR exact catalog precedence, pt-PT base fallback, Unicode extension stripping, zh-Hant script parent fallback, sw-KE English fallback, and per-key fallback. omitted_catalogs_and_absent_provider_both_use_english asserts English Previous/Next text separately with no provider and with no catalogs. Required locale remains a String prop, not a closed locale enum. Tests declared, runtime execution deferred to coordinator.",
+    "InternationalizationProvider:02": "internationalization_provider browser suite asserts shipped FR DateInput placeholder and accessible picker label then EN restoration; compatible local pt catalog PT -> EN -> PT with page 3 preserved; sparse English placeholder override -> pt-BR English fallback -> override restored, with untouched picker label. overrides_win_across_locale_levels_and_nested_providers_replace_context asserts parent override wins exact catalog, untouched base message survives, and nested scope resets. No production changes; Rust/browser execution deferred.",
+    "InternationalizationProvider:03": "direction_is_derived_or_explicit_without_setting_dom_direction asserts no-provider LTR, derived Arabic RTL, explicit LTR and RTL, Latin-script LTR, and no rendered dir/lang attributes. Browser checkSparkline compares ambient-context canvas dataset and caller-owned wrapper dir to host Intl.Locale.getTextInfo()/textInfo for EN -> AR -> EN; existing computed-direction and layout-order assertions verify synchronization. Nonvisual provider; no visual parity claim. Execution deferred.",
+    "InternationalizationProvider:04": "Existing retaining_calendar_request_does_not_require_temporal asserts exact CalendarSystem preservation for gregory, iso8601, buddhist, roc, japanese, persian, indian, hebrew, chinese, dangi, coptic, ethiopic, ethioaa, islamic-civil, islamic-tbla, islamic-umalqura. native_calendar_resolution_never_uses_locale_default_or_keyword additionally asserts Gregorian default, ignored locale ca keyword, explicit component precedence, unsupported-ID fallback, and missing-Temporal display fallback. Calendar display consumers outside these four requirements remain out of scope. Execution deferred."
+  },
+  "rust": [
+    "internationalization_provider_closure",
+    "internationalization_provider"
+  ],
+  "browser": [
+    "internationalization_provider"
+  ]
+}

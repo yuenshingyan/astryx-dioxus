@@ -1,0 +1,16 @@
+{
+  "assignment": "InternationalizationProvider-closure-09",
+  "requirements": {
+    "InternationalizationProvider:09": "Existing implementation retained. derived_direction_matches_provider_context_and_caller_dom_wrapper asserts en/ar-SA/fa-IR wrapper dir equals descendant context, caller lang, and exactly one DOM dir. internationalization_provider.browser compares Pagination bounding-box order LTR versus RTL and checks canvas/context plus wrapper against host Intl.Locale on EN → AR → EN. No pinned visual parity claim; captures and an output-comparison test remain prerequisites for that claim.",
+    "InternationalizationProvider:10": "BLOCKED: inspected src/selector/component.rs; it uses a literal/caller placeholder and does not consume @astryx.selector.placeholder. Requires authorization to edit that out-of-scope consumer and add real Selector locale-switch assertions. Existing browser DateInput placeholder override and unchanged picker-label assertions do not verify Selector parity.",
+    "InternationalizationProvider:11": "typed_unshipped_local_catalog_falls_back_per_key_without_leaking_scope asserts explicitly typed MessagesByLocale sw-KE → sw local Next text, English missing-key Previous, and English outside the provider without leakage. Existing internationalization_provider.browser asserts local Portuguese labels on PT → EN → PT and retained page 3.",
+    "InternationalizationProvider:12": "BLOCKED: Calendar remains Gregorian and never reads the calendar resolver. Requires authorization to edit src/calendar/component.rs and navigation helpers including src/calendar/calendar_focus.js, and an approved Temporal/polyfill browser fixture. Existing native_calendar_resolution_never_uses_locale_default_or_keyword asserts explicit Persian falls back to Gregorian without Temporal, not Persian display or Gregorian ISO storage; actual date-selection and stored-ISO assertions remain required."
+  },
+  "rust": [
+    "internationalization_provider",
+    "internationalization_provider_closure"
+  ],
+  "browser": [
+    "internationalization_provider"
+  ]
+}
