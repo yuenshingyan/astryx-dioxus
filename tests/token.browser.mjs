@@ -20,6 +20,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await evaluate(`${token('disabled')}.querySelector('.astryx-token__remove').click()`);
   assert.equal(await evaluate(message), 'Nested');
+  for (const selector of ['.astryx-token__action', '.astryx-token__remove']) {
+    const control = `${token('disabled')}.querySelector('${selector}')`;
+    await evaluate(`${control}.focus()`);
+    assert.equal(await evaluate(`document.activeElement === ${control}`), true);
+    for (const key of [
+      {key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'},
+      {key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' '},
+    ]) {
+      await send('Input.dispatchKeyEvent', {...key, type: 'keyDown'});
+      await send('Input.dispatchKeyEvent', {...key, text: undefined, type: 'keyUp'});
+    }
+    await evaluate(`${control}.click()`);
+    assert.equal(await evaluate(message), 'Nested', `${selector} must remain inert for Enter, Space and click`);
+  }
+  assert.deepEqual(await evaluate(`(() => {
+    const root = ${token('action')};
+    const button = root.querySelector('.astryx-token__action');
+    const style = getComputedStyle(button);
+    return [root.tagName, button.tagName, button.type, style.backgroundColor,
+      style.borderTopWidth, style.color === getComputedStyle(root).color];
+  })()`), ['SPAN', 'BUTTON', 'button', 'rgba(0, 0, 0, 0)', '0px', true],
+  'Clickable token retains a real accessible button without independent button paint');
   assert.equal(await evaluate(`${token('link')}.querySelector('a').nextElementSibling.matches('button')`), true);
   await evaluate(`${token('link')}.click()`);
   await waitFor(`${message} === 'Navigated' && location.hash === '#token-examples'`);

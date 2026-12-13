@@ -41,6 +41,63 @@ fn default_metadata_is_static_and_preserves_slot_order() {
 }
 
 #[test]
+fn built_in_size_and_color_matrix_preserves_static_hidden_and_disabled_states() {
+    for (size, identifier) in [
+        (TokenSize::Small, "sm"),
+        (TokenSize::Medium, "md"),
+        (TokenSize::Large, "lg"),
+    ] {
+        for color in [
+            TokenColor::DEFAULT,
+            TokenColor::RED,
+            TokenColor::ORANGE,
+            TokenColor::YELLOW,
+            TokenColor::GREEN,
+            TokenColor::TEAL,
+            TokenColor::CYAN,
+            TokenColor::BLUE,
+            TokenColor::PURPLE,
+            TokenColor::PINK,
+            TokenColor::GRAY,
+        ] {
+            for is_disabled in [false, true] {
+                for is_label_hidden in [false, true] {
+                    let tone = color.as_str().to_owned();
+                    let html = render_element(rsx! {
+                        Token { label: "@alice", size, color: color.clone(),
+                            is_disabled, is_label_hidden,
+                        }
+                    });
+                    assert!(html.starts_with("<span "), "{html}");
+                    assert!(
+                        html.contains(&format!("data-size=\"{identifier}\"")),
+                        "{html}"
+                    );
+                    assert!(html.contains(&format!("data-color=\"{tone}\"")), "{html}");
+                    assert_eq!(html.contains("data-disabled=\"disabled\""), is_disabled);
+                    assert_eq!(
+                        html.contains("astryx-token__label--hidden"),
+                        is_label_hidden
+                    );
+                    assert!(html.contains(">@alice</span>"), "{html}");
+                    assert!(!html.contains("<button") && !html.contains("<a "), "{html}");
+                    assert!(!html.contains("tabindex=") && !html.contains("data-interactive="));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn plain_default_token_has_no_implicit_action_or_remove_control() {
+    let html = render_element(rsx! { Token { label: "Metadata" } });
+    assert!(html.starts_with("<span "), "{html}");
+    assert!(html.contains("data-size=\"md\"") && html.contains("data-color=\"default\""));
+    assert!(!html.contains("data-disabled") && !html.contains("__label--hidden"));
+    assert!(!html.contains("<button") && !html.contains("<a ") && !html.contains("tabindex="));
+}
+
+#[test]
 fn link_provider_receives_only_enabled_safe_destinations() {
     let html = render_app(|| {
         rsx! {

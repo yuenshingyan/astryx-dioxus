@@ -96,11 +96,25 @@ fn TokenClickable() -> Element {
 #[component]
 fn TokenShowcase() -> Element {
     rsx! {
-        HStack { gap: SpacingStep::Two, v_align: StackCrossAlignment::Center,
+        HStack { id: "token-showcase", gap: SpacingStep::Two, v_align: StackCrossAlignment::Center,
             Token { label: "Default" }
             Token { label: "Removable", color: TokenColor::BLUE, on_remove: |_| {} }
-            Token { label: "Design", color: TokenColor::PURPLE, icon: rsx! { DemoIcon { path: TAG } } }
+            Token { label: "Design", color: TokenColor::PURPLE, icon: rsx! { ShowcaseTagIcon {} } }
         }
+    }
+}
+
+// Heroicons 2.2.0, 24px outline TagIcon (MIT; see THIRD_PARTY_NOTICES.md).
+#[component]
+fn ShowcaseTagIcon() -> Element {
+    rsx! {
+        Icon { size: IconSize::Small, color: "inherit", icon: rsx! {
+            svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
+                stroke_linecap: "round", stroke_linejoin: "round",
+                path { d: "M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" }
+                path { d: "M6 6h.008v.008H6V6Z" }
+            }
+        } }
     }
 }
 
@@ -136,24 +150,36 @@ fn TokenColors() -> Element {
 #[component]
 fn TokenIcon() -> Element {
     rsx! {
-        VStack { gap: SpacingStep::Four,
+        VStack { id: "token-icon", gap: SpacingStep::Four,
             Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Icons identify the token category" }
             HStack { gap: SpacingStep::Two, wrap: StackWrap::Wrap,
-                for (label, color, path) in [
-                    ("Sarah Chen", TokenColor::BLUE, "M4 21v-2a8 8 0 0 1 16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"),
-                    ("Featured", TokenColor::YELLOW, "m12 2 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"),
-                    ("Design", TokenColor::PURPLE, TAG),
-                    ("Verified", TokenColor::GREEN, "m12 2 8 4v5c0 5-3 8-8 11-5-3-8-6-8-11V6Zm-4 10 3 3 5-5"),
-                ] { Token { key: "{label}", label, color, icon: rsx! { DemoIcon { path } } } }
+                for (label, color, icon) in [
+                    ("Sarah Chen", TokenColor::BLUE, rsx! { CategoryIcon { path: "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" } }),
+                    ("Featured", TokenColor::YELLOW, rsx! { CategoryIcon { path: "M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" } }),
+                    ("Design", TokenColor::PURPLE, rsx! { ShowcaseTagIcon {} }),
+                    ("Verified", TokenColor::GREEN, rsx! { CategoryIcon { path: "M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" } }),
+                ] { Token { key: "{label}", label, color, icon } }
             }
         }
+    }
+}
+
+// Heroicons 2.2.0 outline artwork (MIT; see THIRD_PARTY_NOTICES.md).
+#[component]
+fn CategoryIcon(path: &'static str) -> Element {
+    rsx! {
+        Icon { size: IconSize::Small, color: "inherit", icon: rsx! {
+            svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
+                path { stroke_linecap: "round", stroke_linejoin: "round", d: path }
+            }
+        } }
     }
 }
 
 #[component]
 fn TokenEndContent() -> Element {
     rsx! {
-        VStack { gap: SpacingStep::Four,
+        VStack { id: "token-end-content", gap: SpacingStep::Four,
             Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Trailing badges for counts or status" }
             HStack { gap: SpacingStep::Two, wrap: StackWrap::Wrap,
                 Token { label: "Inbox", color: TokenColor::BLUE, end_content: rsx! { Badge { label: 12, variant: BadgeVariant::INFO } } }

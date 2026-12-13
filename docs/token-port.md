@@ -1,5 +1,36 @@
 # Token checkpoint
 
+## Token-closure-01: remaining prop and semantic contracts
+
+Reviewed AGENTS.md, recovery notes, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast routing only).
+Re-read pinned `Token.tsx` (verified blob
+`174c7fa8759f0021bf1806df365fae950e029817`), `TokenLink.tsx`, and
+`Token.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`, then inspected
+current Token rendering, surface delegation, CSS, examples and focused tests.
+The assigned behavior already exists; no production code or styles changed.
+
+- Added SSR coverage for all 132 size/color/disabled/hidden combinations and
+  a plain default metadata token without an implicit action or tab stop.
+- Extended `token` browser coverage to focus both disabled controls, send native
+  Enter/Space, click each, and assert the callback readout stays unchanged.
+  Added an assertion that the clickable span contains a real button with
+  transparent background, no border and inherited text color.
+- Retained existing AX name/description, shared provider/safe URL, slot order,
+  computed palette/size, ellipsis and RTL range-geometry assertions.
+- Reused the existing executable `token_closure` suite and its reproducible
+  pinned React fixture for twelve light/dark pixel comparisons (RGB delta 3,
+  1% painted-pixel budget). DOM checks alone are not appearance evidence.
+  The catalog fixture covers medium tokens; small/large dimensions are checked
+  separately, not claimed as screenshot parity.
+
+Local checks: direct rustfmt, JavaScript syntax, evidence JSON parsing, fixture
+pin/recipe integrity, and diff whitespace. Cargo and Chrome were not run, as
+instructed. The coordinator must execute `token` and `token_closure` Rust/browser
+suites; this pass does not claim runtime success, manual device checks, spoken
+output, or modified/provider-routed browser navigation. Parent closure remains
+with the coordinator.
+
 `src/token/` adds static, clickable, link, and link-with-remove tokens. The primary control and Remove are siblings. Disabled controls retain their tab stops, and disabled links have no destination. The component uses shared link rendering, URL validation, text direction, and press feedback. Custom color identifiers are reflected without built-in paint.
 
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Token.tsx` (Git blob `174c7fa8759f0021bf1806df365fae950e029817`), `TokenLink.tsx`, the Token spec, and six catalog templates. Showcase icons are local illustrations. Tokenizer naming-context integration is not ported.
@@ -81,3 +112,97 @@ all six catalog templates with their titles.
   `assets/astryx.css` regeneration and all Rust builds, SSR and browser
   execution. This pass ran only targeted Rust formatting, JavaScript syntax,
   and diff whitespace checks. The checklist remains open.
+
+## Token-closure-05: catalog recipes
+
+The four recipes already present in the showcase retain their existing behavior.
+`TokenShowcase` now uses the pinned template’s Heroicons tag artwork rather than
+an approximation. `tests/token_closure.browser.mjs` checks the catalog headings,
+recipe content and states, keyboard and pointer details activation, and trailing
+badge placement. It also compares separate light/dark recipe screenshots to
+an offline fixture rendered from the exact pinned React templates, StyleX CSS,
+and Neutral theme. See [fixture regeneration](../tests/fixtures/token-closure/README.md).
+The details readout is a local addition, tested separately from the idle raster.
+The browser run is pending coordinator verification; parent closure stays open.
+
+### Integration repair: native pointer readiness
+
+The coordinator's check at `7525caf22b81fd2e8d379d8c6df27000aeea501d`
+passed all seven `token` Rust tests and the `token` browser suite, but
+`token_closure` timed out waiting for the first Bug details readout. It did not
+reach the raster comparisons. The closure suite previously dispatched pointer
+input immediately after scrolling, without activating the target, waiting for
+fonts/layout, or checking which element occupied the coordinates.
+
+The test now brings its own page to the foreground, checks document focus,
+waits for font readiness and two animation frames after scrolling, and asserts
+that `elementFromPoint` hits the intended button (or its label) before sending
+native mouse movement/press/release. An obstructed target fails with its hit
+markup and coordinates rather than a misleading details timeout. The exact
+four details assertions and eight raster comparisons remain unchanged; there
+are no activation retries or synthetic-click fallbacks. Production behavior
+and the pinned fixture are unchanged.
+
+Reviewed the supplied saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`:
+it changes Stack Toast suite routing, not Token. Also re-read recovery notes and
+the four pinned Token template sources and metadata. Local verification for
+this repair is JavaScript syntax and diff whitespace only. Cargo and Chrome
+were not run, per assignment; coordinator rerun is required to establish that
+the native-input failure is resolved and to evaluate the raster comparisons.
+
+## Token-closure-09: entity glyphs and undoable selections
+
+Reviewed AGENTS.md, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast routing only).
+Read pinned Token implementation/contract and the TokenIcon/TokenRemovable
+sources and metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **Token:09:** Replaced the Icon recipe's approximate illustrations with its
+  original Heroicons 2.2.0 User, Star, Tag, and ShieldCheck artwork. Preserved
+  labels, tones, ordering and Stack layout. Added a stable recipe ID.
+- **Token:10:** Removal and LIFO undo already exist; no reusable Token code or
+  removal behavior changed. Extended browser coverage from two synthetic
+  removals to all six selections via native Enter/Space, exact remaining lists
+  and last-removed readouts, complete reverse-order restoration, disabled Undo
+  at empty history, and a second native-pointer removal/keyboard-undo cycle.
+- Added `token_closure` SSR tests for decorative leading glyphs and the initial
+  six named removals/empty history. Extended the existing browser suite's
+  offline pixel comparison to both recipes in light and dark (twelve total
+  comparisons). Only the local Undo group is omitted from the pinned removable
+  idle capture; its behavior is tested separately.
+
+Regenerated the fixture from a clean pinned source archive with Node 22.23.2,
+pnpm 11.10.0 and the frozen upstream dependencies. The generator verifies all
+six template blob hashes. A local integrity check confirmed unchanged CSS,
+pin, and first-four recipe markup, plus six recipes in each theme mode.
+No project dependency was added, and no generated stylesheet was edited.
+
+Local checks: direct rustfmt on changed Rust files, JavaScript syntax checks,
+fixture generation/integrity, JSON parsing, and diff whitespace. Cargo, SSR
+execution, and Chrome were deliberately not run per assignment. The coordinator
+must run `token` and `token_closure` Rust/browser suites before asserting visual
+parity or behavioral verification. No manual device or spoken-output checks
+are claimed; parent closure remains with the coordinator.
+
+### Token-closure-09 integration repair
+
+At integration checkpoint `69150e9b9fefb432413bbe92319b8d67de6e3437`,
+all nine focused Rust tests and the `token` browser suite passed. The closure
+suite reported only the removable idle rasters outside the unchanged 1% budget:
+254/14822 light and 238/14813 dark pixels exceeded RGB delta 3.
+
+Re-read the pinned Token implementation, Icon/Removable templates and metadata,
+fixture markup, recovery notes, and saved result. The port's Remove artwork was
+a bare fixed-pixel SVG with two diagonals in one path; upstream renders a
+shared extra-small decorative Icon containing two separate Lucide paths.
+Matched that structure, inherited color, 1em SVG dimensions, and round joins.
+Removal and undo logic, fixtures, capture frames and pixel thresholds are
+unchanged. The existing removable SSR test now checks all six extra-small
+icons and exact separate paths; the browser suite checks all six decorative
+12px SVGs, stroke width/joins and paths before the existing raster comparisons.
+
+Ran direct rustfmt, JavaScript syntax and diff whitespace checks. Cargo and
+Chrome were not run as instructed. This fixes an identified source mismatch;
+confirmation that it resolves the raster failure requires the coordinator's
+`token` and `token_closure` Rust/browser rerun. No manual device or spoken-output
+verification is claimed.

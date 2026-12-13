@@ -8,6 +8,7 @@ use dioxus::prelude::*;
 use super::token_link::use_token_surface;
 use crate::hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
+use crate::icon::{Icon, IconSize};
 use crate::link::{LinkRenderProps, use_link_component};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::safe_url::is_safe_url;
@@ -270,7 +271,14 @@ pub fn Token(
             button { r#type: "button", class: "astryx-token__remove", "aria-label": remove_name, "aria-disabled": is_disabled.then_some("true"),
                 onkeydown: move |event| { if is_disabled { cancel_disabled_key(&event); } },
                 onclick: move |event: MouseEvent| { event.stop_propagation(); if is_disabled { cancel_disabled_click(&event); } else { callback.call(event); } },
-                svg { width: "12", height: "12", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2", stroke_linecap: "round", "aria-hidden": "true", path { d: "m6 6 12 12M18 6 6 18" } }
+                Icon { size: IconSize::ExtraSmall, color: "inherit", icon: rsx! {
+                    svg { width: "1em", height: "1em", view_box: "0 0 24 24", fill: "none",
+                        stroke: "currentColor", stroke_width: "2", stroke_linecap: "round",
+                        stroke_linejoin: "round", "aria-hidden": "true",
+                        path { d: "M18 6 6 18" }
+                        path { d: "m6 6 12 12" }
+                    }
+                } }
             }
         }
     };
