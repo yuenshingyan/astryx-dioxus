@@ -280,6 +280,7 @@ pub use hooks::use_clickable_container::{
     use_clickable_container, use_clickable_container_ref,
 };
 pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
+pub use hooks::use_dev_warning::{use_dev_warning, use_dev_warning_when};
 pub use hooks::use_entry_animation::{
     EntryAnimationPreset, EntryAnimationStyle, use_entry_animation, use_entry_animation_scope,
 };
@@ -573,6 +574,7 @@ pub use use_streaming_text_hook::{
     StreamingTextSpeed, UseStreamingTextOptions, use_streaming_text,
 };
 pub use use_typeahead_hook::{UseTypeahead, UseTypeaheadOptions, use_typeahead};
+pub use utils::dev_warning::dev_warn;
 pub use utils::types::{Elevation, SizeValue, SizeValueError, SpacingStep};
 pub use v_stack::{VStack, VStackProps};
 pub use visually_hidden::{
