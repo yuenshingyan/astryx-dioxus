@@ -1,0 +1,33 @@
+{
+  "component": "useTableColumnSettingsState",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/411",
+  "merge_commit": "3662a2a4e133f634007085facc459461cd3c3a53",
+  "publication_head": "3def1c8cdae758c115e312fe6829306595b05f2d",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "eaf34c9b539c61eacea9dd989ee6a7f6fe25ae973ad41ae6bd71bdc1e7ddeb1c",
+  "focused_checks": {
+    "rust": [
+      "use_table_column_settings_state"
+    ],
+    "browser": [
+      "use_table_column_settings_state"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49072364725",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49072370309",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableColumnSettingsState.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "38c24c76028246479b3b0ae39af137dbecddf71d"
+  }
+}

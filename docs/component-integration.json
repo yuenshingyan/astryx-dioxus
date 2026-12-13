@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "6eb625686069df10e75d72052d6f0cbe8d023ed3",
+  "main_checkpoint": "3662a2a4e133f634007085facc459461cd3c3a53",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -18507,8 +18507,8 @@
     },
     {
       "component": "useTableColumnSettingsState",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableColumnSettingsState-closure-01.json"
       ],
@@ -18592,7 +18592,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/411",
+      "verified_main_merge": "3662a2a4e133f634007085facc459461cd3c3a53"
     },
     {
       "component": "useTableColumnsVirtualization",
