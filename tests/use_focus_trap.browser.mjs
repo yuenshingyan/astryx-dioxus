@@ -55,6 +55,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`el('opener').focus(); trap.setOptions(true, true)`);
   assert.equal(await evaluate('active()'), 'opener'); // Entry is explicit.
   await tab('page'); // A Tab starting outside remains page-owned.
+  await tab('opener', true);
   await press('Escape', 27);
   assert.equal(await evaluate('dismissals'), 0);
   assert.deepEqual(await evaluate('[trap.focusFirst(), active()]'), [true, 'first']);
@@ -68,25 +69,73 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     key: 'Escape', bubbles: true, cancelable: true, isComposing: true,
   }))`);
   assert.equal(await evaluate('dismissals'), 0);
+  await evaluate(`el('last').addEventListener('keydown', event => event.preventDefault(), {once: true})`);
+  await press('Escape', 27);
+  assert.deepEqual(await evaluate('[dismissals, active()]'), [0, 'last'], 'child owns canceled Escape');
   await press('Escape', 27);
   assert.deepEqual(await evaluate('[dismissals, active()]'), [1, 'opener']);
 
-  await evaluate(`trap.setOptions(true, false); trap.focusFirst()`);
+  // A second activation captures a fresh return target. Deactivate with the
+  // panel still mounted so subsequent keys also check that listeners are gone.
+  await evaluate(`el('page').focus(); trap.setOptions(true, true); trap.focusFirst()`);
+  assert.equal(await evaluate('active()'), 'first');
+  await evaluate(`trap.setOptions(false, true)`);
+  assert.equal(await evaluate('active()'), 'page', 'deactivation restores the latest opener');
+  await evaluate(`el('last').focus()`);
   await press('Escape', 27);
+  assert.deepEqual(await evaluate('[dismissals, active()]'), [1, 'last'], 'inactive Escape is ignored');
+  await tab('outside');
+
+  await evaluate(`el('opener').focus(); trap.setOptions(true, false); trap.focusFirst()`);
+  assert.equal(await evaluate(`el('first').dispatchEvent(new KeyboardEvent('keydown', {
+    key: 'Escape', bubbles: true, cancelable: true,
+  }))`), true, 'Escape is not canceled when no callback is configured');
   assert.deepEqual(await evaluate('[dismissals, active()]'), [1, 'first']);
   await tab('middle');
-  await click('outside');
-  assert.deepEqual(await evaluate('[outsideClicks, active()]'), [1, 'outside']);
-  await evaluate(`trap.setOptions(false, false)`);
-  assert.equal(await evaluate('active()'), 'outside'); // Keep deliberate focus changes.
 
-  // A positive tabindex outside the region can be the browser's next stop
-  // even though the originating control is not the region's last stop.
+  // A trap with Escape handling still leaves outside mouse interaction alone.
+  const mouseEvents = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+  await evaluate(`trap.setOptions(true, true);
+    window.outsideEvents = [];
+    for (const type of ${JSON.stringify(mouseEvents)}) {
+      window.addEventListener(type, event => {
+        outsideEvents.push([event.type, event.target.id, event.defaultPrevented]);
+      }, {once: true});
+    }`);
+  await click('outside');
+  assert.deepEqual(await evaluate('outsideEvents'), mouseEvents.map(type => [type, 'outside', false]),
+    'outside mouse events reach the page uncanceled');
+  assert.deepEqual(await evaluate('[outsideClicks, active(), dismissals]'), [1, 'outside', 1],
+    'outside click fires, retains native focus and does not invoke onEscape');
+  await evaluate(`el('last').focus()`);
+  await tab('first'); // The outside click did not deactivate the trap.
+
+  // Light dismissal is a separate caller-owned policy, not part of the hook.
+  await evaluate(`document.addEventListener('click', function lightDismiss(event) {
+    if (el('panel').contains(event.target)) return;
+    document.removeEventListener('click', lightDismiss);
+    el('panel').hidden = true;
+    trap.setOptions(false, false);
+  })`);
+  await click('last');
+  assert.deepEqual(await evaluate(`[el('panel').hidden, active()]`), [false, 'last'],
+    'caller light dismissal ignores an inside click');
+  await click('outside');
+  assert.deepEqual(await evaluate(`[el('panel').hidden, outsideClicks, active(), dismissals]`),
+    [true, 2, 'outside', 1], 'caller closes the panel without stealing outside focus or invoking onEscape');
+
+  // The browser can leave the region in either direction from a middle
+  // control. Check the native destinations, then check the actual wrap targets.
   await evaluate(`fixture('<div id="panel"><button id="early" tabindex="1">Early</button>' +
-    '<button id="late" tabindex="3">Late</button></div><button tabindex="2">Interleaved</button>');
-    trap.setOptions(true, false); el('early').focus()`);
+    '<button id="middle" tabindex="3">Middle</button><button id="late" tabindex="5">Late</button></div>' +
+    '<button id="page-before" tabindex="2">Before</button><button id="page-after" tabindex="4">After</button>');
+    el('middle').focus()`);
+  await tab('page-after');
+  await evaluate(`el('middle').focus()`);
+  await tab('page-before', true);
+  await evaluate(`trap.setOptions(true, false); el('middle').focus()`);
   await tab('early');
-  await evaluate(`el('late').focus()`);
+  await evaluate(`el('middle').focus()`);
   await tab('late', true);
 
   // Unmounting drops DOM focus; invoking the same cleanup repairs the opener.
