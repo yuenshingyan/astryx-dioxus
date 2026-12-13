@@ -1,0 +1,34 @@
+{
+  "component": "TopNavMegaMenu",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/376",
+  "merge_commit": "f2a0eb7f44147805b510f2c0fe6401d008bc65aa",
+  "publication_head": "f26f60fa12ae8faa864a3fa16a981046d485b48c",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "de9f64253a7867dc5a15739814f05759a45d04762660543774649e42e91d1c04",
+  "focused_checks": {
+    "rust": [
+      "top_nav_mega_menu"
+    ],
+    "browser": [
+      "top_nav_mega_menu"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49066611933",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49066615576",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenu.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Exact 32px assertion reproduced on unchanged parent f63e27ed with 32.00000762939453; patch had 31.99999237060547. Await drawer entrance animation completion before measuring; all assertions and exact values preserved, with no retry. Declared suites passed after the test lifecycle fix.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "a3aae71cd265587d885b7497ea39f393dec33977"
+  }
+}
