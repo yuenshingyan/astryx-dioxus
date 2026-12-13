@@ -63,7 +63,24 @@
     },
     {
       "component": "useOverflow",
-      "status": "pending-review"
+      "status": "focused-passed-awaiting-ci",
+      "checks": {
+        "rust": [
+          "use_overflow",
+          "overflow_list"
+        ],
+        "browser": [
+          "use_overflow",
+          "use_overflow_mount",
+          "overflow_list"
+        ],
+        "status": "passed",
+        "doc_tests": "passed",
+        "no_default_features_lib": "passed",
+        "live_bridge": "Real Rust/WASM bindings, shared single-row computation, resize and owner unmount/remount passed."
+      },
+      "scope_review": "Recover the public single-row hook without changing the existing OverflowList controller. Inspect pinned useOverflow and computeOverflow; keep pure fit math in hooks/compute_overflow.js and observation in the hook-owned DOM bridge. Explicitly register both WASM modules without adding a dependency. Preserve all saved fit/observer/transition assertions and add a real mounted Rust/WASM showcase fixture testing measured widths, resize and owner unmount/remount, plus SSR coverage. Declared and mounted browsers, OverflowList regressions, strict focused Clippy, doc tests and no-default-feature library check passed. Bounded rows, caps, row height, shared pre-paint batching and independent device/appearance/parent gates remain open.",
+      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useOverflow.json"
     }
   ]
 }
