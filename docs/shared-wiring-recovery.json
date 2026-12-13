@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "initial_main": "7291bb9f8dc814e3e7eba092403c017fed608839",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "scope": "Recover four additive wiring candidates. Preserve existing locale consumer defaults, module owners, old failures and independent migration/parent gates.",
+  "candidates": [
+    {
+      "component": "useDevWarning",
+      "status": "focused-passed-awaiting-ci",
+      "checks": {
+        "rust": [
+          "use_dev_warning_closure"
+        ],
+        "browser": [],
+        "status": "passed",
+        "release_rust": [
+          "use_dev_warning_closure"
+        ],
+        "release_status": "passed"
+      },
+      "scope_review": "Recover default and conditional once-per-mount warning hooks plus the imperative dev_warn helper. Register the utility under its upstream utils owner as dev_warning.rs; preserve hook ownership. Native exact-stderr/render/SSR assertions pass in both debug and actual optimized release profiles. No source assertion changes, dependencies or suppressions. WASM console execution, internal per-message behavior, extra utility APIs and parent review remain separate gates.",
+      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useDevWarning.json"
+    },
+    {
+      "component": "useLocale",
+      "status": "pending-review"
+    },
+    {
+      "component": "useMergedRefs",
+      "status": "pending-review"
+    },
+    {
+      "component": "useOverflow",
+      "status": "pending-review"
+    }
+  ]
+}

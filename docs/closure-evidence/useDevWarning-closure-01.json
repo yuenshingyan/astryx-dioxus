@@ -1,0 +1,10 @@
+{
+  "assignment": "useDevWarning-closure-01",
+  "requirements": {
+    "useDevWarning:01": "warnings_are_effect_only_mount_local_and_development_only calls the unit-returning default and conditional APIs with required prefix and message arguments. Exact stderr shows default true, false staying silent, one warning with the current prefix when false becomes true, no repeat after a message change or condition toggle, and fresh warnings on remount. With debug assertions off it expects only test markers; an optimized native IR probe reduced the calls to ret void. Exact SSR stays <p>Caller content</p>; the hook emits no UI or styles.",
+    "useDevWarning:02": "The same test checks that each warning follows its commit marker and that settling effects adds no renders. It asserts the exact diagnostic 'Field: is_optional and is_required are mutually exclusive. Remove is_required.' for two independently typed boolean props.",
+    "useDevWarning:03": "The same test calls dev_warn twice outside the VirtualDom and checks two identical prefixed stderr lines in development and none with debug assertions off. The port notes distinguish builder diagnostics from user feedback and runtime error handling. The pinned API doc and source-tree inventory have no named inline examples or associated templates for this hook."
+  },
+  "rust": ["use_dev_warning_closure"],
+  "browser": []
+}
