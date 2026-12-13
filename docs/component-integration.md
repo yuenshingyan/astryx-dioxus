@@ -225,15 +225,20 @@ counts from the last queue run. Saved `applied` means local integration only.
 | useLocale | [#475](https://github.com/yuenshingyan/astryx-dioxus/pull/475) | `b589de9d8770f1d1d97d28645da41422c60ef29e` |
 | useMergedRefs | [#476](https://github.com/yuenshingyan/astryx-dioxus/pull/476) | `ffdf34e861d61648183a57e32fafaa7579243138` |
 | useOverflow | [#477](https://github.com/yuenshingyan/astryx-dioxus/pull/477) | `684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6` |
+| AlertDialog | [#479](https://github.com/yuenshingyan/astryx-dioxus/pull/479) | `40d919fd9d1fae625ce8d88144ff0362a1906295` |
+| Switch | [#480](https://github.com/yuenshingyan/astryx-dioxus/pull/480) | `1213e210afbdc999e35af929a55762e9025acd76` |
+| PowerSearch | [#481](https://github.com/yuenshingyan/astryx-dioxus/pull/481) | `093a871642a495b320a70041b09897670ac4b23e` |
+| usePowerSearchConfig | [#482](https://github.com/yuenshingyan/astryx-dioxus/pull/482) | `6c00c4ec915bbf82366f8cbb3ee423b1cc75058a` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `684de290`, 205 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 205 are merged and 38 still need
-publication or blocker review. The other 18 have no saved applied assignment.
-These are inventory counts, not a count of required future PRs. Unprepared failed
-work can still exist for those 18 entries. Historical failed assignments and held
+At checkpoint `6c00c4ec`, 209 entries have integrated preserved changes. Of the 261
+inventory entries, 243 have at least one saved applied assignment: 205 are merged
+and 38 still need publication or blocker review. The other 18 have no saved
+applied assignment: four now have verified recoveries from preserved failed work,
+and 14 remain outside integration. These are inventory counts, not a count of
+required future PRs. No saved applied assignment does not mean no recoverable work. Historical failed assignments and held
 requirements remain recorded even when related changes merge. Recovery does not
 rewrite those outcomes or close migration requirements.
 
@@ -314,8 +319,8 @@ that retains existing consumer fallbacks and tests. The user subsequently approv
 the optional Table filtering prop and its exhaustive-props-literal compatibility
 impact; that recovery is recorded below.
 
-There are 56 inventory entries outside saved-change integration: 38 with saved
-applied assignments and 18 without them. Independent migration gates also remain
+There are 52 inventory entries outside preserved-change integration: 38 with saved
+applied assignments and 14 without them. Independent migration gates also remain
 for merged entries. These counts do not establish migration completion.
 
 ## Approved Table filtering recovery
@@ -373,6 +378,45 @@ prerequisites; native input and original assertions must not be weakened to
 publish a saved patch. Independent source/appearance/device/speech and parent
 gates remain separate from integration. Full local checks were focused; the full
 existing check suite passed in exact-head CI.
+
+## Recovery from failed or interrupted saved work
+
+PRs #479–482 recover four entries that had no saved applied assignment. Their
+[recovery plan](saved-contribution-recovery.json) and
+[individual proofs](saved-contribution-evidence/) retain original failure history,
+focused checks, both exact-head CI events, equal checked/proposed/actual trees
+and fetched-main ancestry. No queue result or parent hold was cleared.
+
+- AlertDialog retains the original six-request pen/close-watcher phase and adds
+  the saved sizing, exact AX, scrolling and input cases in a separate session.
+  An outer coordinator deadline interrupted preview startup; only its identified
+  preview/Chrome groups were stopped. The interrupted browser execution then
+  passed with its unchanged suite budget and assertions.
+- Switch combines both saved enclosing suites. Native event tracing proved that
+  capturing descendant input blur at the window prematurely cleared held label
+  press. The Switch-owned listener now handles window blur without capture, with
+  an added cancellation regression. Exact opacity/contrast/touch assertions
+  remain; the halo fixture now separately checks its real neighbor cap and the
+  unchanged unconstrained 44px expectations. Shared hit-area math is unchanged.
+- PowerSearch retains controlled callback/protection/status/autofocus/adaptive
+  coverage and the separate actual-recipe/operator/filtering suite. Foreground,
+  root and recipe/anchor readiness are explicit. Optional-chain assignment and a
+  selector requiring an unnecessary Token aria-label were corrected without
+  replacing current production or losing assertions.
+- usePowerSearchConfig required the actual typed hook/generator/row projection,
+  not just test wiring. The earlier static claim of implementation coverage was
+  wrong; the review now carries an explicit coordinator correction. The pinned
+  owner and legacy table APIs/operators remain intact. The Directory actually
+  uses the hook, and keyboard coverage is supplemented by a trusted native
+  pointer case. Six focused Rust targets (21 tests), five browsers, all 77 library
+  units and renderer-neutral checks passed on the final prefix.
+
+Current source/subset, independent appearance/device/actual-speech and parent
+reviews remain open. The other three audited candidates still need enclosing
+Dialog/Tooltip implementation, fixture and announcement work; their static
+proposals are not runtime verification. Full local suites were not rerun; full
+existing checks passed in exact-head CI. No dependencies, suppressions, retry,
+comparator or suite-budget changes were introduced.
 
 ## Integration procedure
 

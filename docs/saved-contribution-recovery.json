@@ -5,7 +5,7 @@
   "candidates": [
     {
       "component": "AlertDialog",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "alert_dialog"
@@ -58,11 +58,15 @@
           "Read-only Git-object review only; no runtime verification performed."
         ],
         "approval_question": null
-      }
+      },
+      "evidence": "docs/saved-contribution-evidence/AlertDialog.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/479",
+      "publication_head": "684ecc3e648797f706e2820dc48d1322c50ecd8d",
+      "merge_commit": "40d919fd9d1fae625ce8d88144ff0362a1906295"
     },
     {
       "component": "Switch",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "switch",
@@ -131,11 +135,15 @@
           "Read-only Git-object review only; no runtime verification performed."
         ],
         "approval_question": null
-      }
+      },
+      "evidence": "docs/saved-contribution-evidence/Switch.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/480",
+      "publication_head": "21528b0d84f0c881ae2262440c6bb192d0377db3",
+      "merge_commit": "1213e210afbdc999e35af929a55762e9025acd76"
     },
     {
       "component": "PowerSearch",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "power_search",
@@ -205,11 +213,15 @@
           "No retry loops, synthetic fallback activation or reduced assertions."
         ],
         "approval_question": null
-      }
+      },
+      "evidence": "docs/saved-contribution-evidence/PowerSearch.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/481",
+      "publication_head": "1271335722d688ec50cbdd739e012f98c940b9ef",
+      "merge_commit": "093a871642a495b320a70041b09897670ac4b23e"
     },
     {
       "component": "usePowerSearchConfig",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "checks": {
         "rust": [
           "power_search",
@@ -278,7 +290,20 @@
           "Manual comparison and parent closure remain open; no shadow configuration/context owner."
         ],
         "approval_question": null
-      }
+      },
+      "evidence": "docs/saved-contribution-evidence/usePowerSearchConfig.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/482",
+      "publication_head": "e595745bc85b6eb66cbe70e0732bc1de73bee68a",
+      "merge_commit": "6c00c4ec915bbf82366f8cbb3ee423b1cc75058a"
     }
-  ]
+  ],
+  "integration_checkpoint": "6c00c4ec915bbf82366f8cbb3ee423b1cc75058a",
+  "summary": {
+    "merged": 4,
+    "pending": 0,
+    "integrated_inventory_entries": 209,
+    "remaining_with_saved_applied_assignments": 38,
+    "remaining_without_saved_applied_assignments": 14,
+    "migration_completion": false
+  }
 }

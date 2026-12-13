@@ -1,0 +1,96 @@
+{
+  "component": "Switch",
+  "status": "merged",
+  "source_review": {
+    "component": "Switch",
+    "verdict": "safe-extraction-proposal; complementary input prerequisites remain absent",
+    "source_refs": {
+      "review_and_comparison_base": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+      "saved": [
+        "c675a662892bc49697b42af0be2919d1e7452ed3",
+        "0fa449ca190e7b632fd105ca378be69bfb3ec451",
+        "161a3edafbdc4d4900440b06a44caaf45a16fe07"
+      ]
+    },
+    "exact_paths": [
+      "tests/switch.browser.mjs",
+      "docs/switch-port.md",
+      "docs/closure-evidence/Switch-closure-01.json",
+      "docs/closure-evidence/Switch-closure-09.json",
+      "docs/closure-evidence/Switch-closure-13.json"
+    ],
+    "shared_hunks": [
+      "Combine held/released buttons masks, post-dispatch rendered frame, preventScroll focus, visible native-label hit testing and observable pressed-state readiness.",
+      "The immutable base still uses generic label selectors and its hover helper does not qualify them. Recover the documented .astryx-switch-label targeting repair alongside synchronization; do not assume it is already present.",
+      "Preserve foreground readiness, exact track/thumb opacity, no-change-on-down, release, disabled, contrast and async coverage.",
+      "0fa449ca changes evidence schema only; it supplies no implementation."
+    ],
+    "declared_suites": {
+      "rust": [
+        "switch",
+        "switch_closure"
+      ],
+      "browser": [
+        "switch",
+        "switch_closure"
+      ]
+    },
+    "historical_failures": [
+      "a49bb5fd and 0350d9c9 timed out targeting the transparent label.",
+      "185b0461 and ddc0ebd6 observed pressed opacity ['0','0'] instead of ['1','1']; saved synchronization is not a verified resolution.",
+      "Four exit-143 terminations remain historical failures.",
+      "The separately reported Spinner style-recalculation failure also occurred on the unchanged baseline."
+    ],
+    "retained_gates": [
+      "Preserve production repairs; reject relaxed opacity assertions, retries, comparator changes and lost coverage.",
+      "Recover and verify declared closure-suite prerequisites rather than inferring readiness from the helper patch.",
+      "Pinned raster evidence, physical-device/spoken-output checks and parent review remain open.",
+      "Read-only Git-object review only; no runtime verification performed."
+    ],
+    "approval_question": null
+  },
+  "scope_review": "Recover the union of saved matrix and With Status suites. Native tracing proved a real Switch-owned bug: the capture-phase window blur listener cleared held label press on descendant input blur. Listen to window blur without capture; preserve window cancellation with an added regression. Keep exact pressed/released/disabled opacity, contrast, async, form, touch, and original 44px/10px and neighbor/4px assertions. Add the actual 16px-neighbor/8px-cap observation and isolate the unconstrained case with temporary restored padding; shared hit-area math is unchanged. All eight Rust tests, strict focused Clippy and both browsers passed. No public API, dependency, comparator or suite-budget change. Historical failures and independent gates remain open.",
+  "focused_checks": {
+    "rust": [
+      "switch",
+      "switch_closure"
+    ],
+    "rust_tests": 8,
+    "strict_focused_clippy": "passed",
+    "browser": [
+      "switch",
+      "switch_closure"
+    ],
+    "status": "passed",
+    "production_diagnosis": "Trusted label pointerdown set data-astryx-press=on. Native mousedown blurred the focused input; the window capture-phase blur handler then cleared press and both opacity values. Window blur now listens without capture, retaining window cancellation without consuming descendant blur.",
+    "diagnostics": [
+      "switch-press-diagnostic.log",
+      "switch-halo-diagnostic.log"
+    ],
+    "fixture_correction": "The actual 16px focus-button gap correctly capped bottom hit growth at 8px. Add an explicit 8px cap assertion, temporarily provide 24px room for the unchanged 44px/10px-inset assertions, retain the separate 8px-neighbor/4px-cap case, restore original padding and remeasure coordinates. No shared hit-area production change.",
+    "retained_coverage": "Union of all four matrix rendering tests with With Status rendering/browser assertions; exact pressed/released/disabled opacity, contrast, async, touch and halo expectations preserved. Added window-targeted blur cancellation regression. No retries or tolerance/budget changes."
+  },
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/480",
+  "publication_head": "21528b0d84f0c881ae2262440c6bb192d0377db3",
+  "merge_commit": "1213e210afbdc999e35af929a55762e9025acd76",
+  "checked_tree": "c577446598276fbbdf52e630bbe42d4566f3632d",
+  "ancestry_checkpoint": "6c00c4ec915bbf82366f8cbb3ee423b1cc75058a",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49145328976",
+      "head": "21528b0d84f0c881ae2262440c6bb192d0377db3",
+      "conclusion": "success",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49145328976"
+    },
+    {
+      "event": "push",
+      "run_id": "49145323247",
+      "head": "21528b0d84f0c881ae2262440c6bb192d0377db3",
+      "conclusion": "success",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49145323247"
+    }
+  ],
+  "merge_verification": "Clean unchanged exact head; both full CI events passed; checked/proposed/actual trees equal; GitHub MERGED and fetched-main ancestry confirmed.",
+  "remaining_gates": "Historical outcomes and parent holds remain unchanged. Port-note source/subset limits, independent upstream appearance, physical-device and actual screen-reader speech checks remain open. Full local suite not rerun; full existing checks passed in exact-head CI."
+}
