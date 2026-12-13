@@ -1,0 +1,14 @@
+{
+  "assignment": "ChatComposerInput-closure-13",
+  "requirements": {
+    "ChatComposerInput:13": "BLOCKED: inspected pinned SlashCommands template/doc and current textarea/bridge; no trigger/search/token API exists. Missing prerequisite: requirement-01 rich-editor/token foundation plus upstream-owned useTriggerMenu integration, then the named five-command source with descriptions, yellow token insertion and /command serialization assertions. No visual comparison exists; reproducible pinned upstream captures with theme/font/viewport/state metadata and an executable Rust-output image comparison are required.",
+    "ChatComposerInput:14": "Partial, BLOCKED on inline ghost: chat_composer_input_closure.browser asserts mocked recognition session lang is fr-FR from the showcase provider, partial bonjour appears only in the adjacent preview while draft stays empty, finalized bonjour enters once despite replay of that result slot, stop clears preview and preserves draft, and unsupported reload leaves Start disabled/status off/draft empty. chat_composer_input Rust test dictation_showcase_starts_unsupported_with_disabled_start_control asserts SSR unsupported status, Message aria-label, visible Start label within the button (its native accessible name), aria-disabled=true on that button and one field/button. Integration repair replaces the invalid assumption that a visible-label Button emits aria-label; the browser suite likewise checks aria-disabled rather than native disabled, matching the focusable Button contract. Suites are declared, not run here. Existing adjacent preview is not inline ghost; rich-editor selection/ghost integration under the upstream dictation owner remains prerequisite. Node-only execution of actual speech JS passed language forwarding, interim emission, once-per-slot final, unsupported no-op and dispose cleanup assertions; this is not provider/browser verification. No manual device or spoken-output claims.",
+    "ChatComposerInput:15": "BLOCKED: pinned Long paste template/doc uses configurable threshold 40 and neutral Pasted note factory; <=40 stays inline, 41–200 becomes a token. Current input has no paste_as_token, insert_token or use_chat_paste_as_token API. Prerequisite: requirement-01 token editor foundation and upstream-owned paste hook, then actual 40/41/200 boundary, label/value, short-inline and expansion assertions. Existing generic paste takeover assertions do not verify this hook. No fixed styling or placeholder implementation added. Pinned captures and actual image comparison remain missing for appearance."
+  },
+  "rust": [
+    "chat_composer_input"
+  ],
+  "browser": [
+    "chat_composer_input_closure"
+  ]
+}

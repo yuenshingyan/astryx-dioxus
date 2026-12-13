@@ -75,7 +75,9 @@ pub(super) struct InternationalizationContext(pub(super) Signal<LocaleSettings>)
 
 pub(crate) fn use_locale() -> String {
     try_consume_context::<InternationalizationContext>()
-        .and_then(|context| context.0.read().candidates.first().cloned())
+        // Catalog lookup keys are case-folded; consumers need the configured tag.
+        .map(|context| context.0.read().locale.clone())
+        .filter(|locale| !locale.is_empty())
         .unwrap_or_else(|| "en-US".to_owned())
 }
 
@@ -84,4 +86,61 @@ pub(crate) fn use_message(key: &str, english: &str) -> String {
         || english.to_owned(),
         |context| context.0.read().resolve(key).unwrap_or(english).to_owned(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use dioxus::prelude::*;
+
+    use super::{InternationalizationContext, LocaleSettings, use_locale, use_message};
+    use crate::{CalendarSystem, MessagesByLocale, TextDirection};
+
+    #[test]
+    fn consumer_locale_preserves_the_tag_while_catalog_lookup_is_case_insensitive() {
+        let mut dom = VirtualDom::new(|| {
+            use_context_provider(|| {
+                InternationalizationContext(Signal::new(LocaleSettings::new(
+                    "fr-FR",
+                    MessagesByLocale::from([(
+                        "FR-fr".to_owned(),
+                        [("send".to_owned(), "Envoyer".to_owned())].into(),
+                    )]),
+                    MessagesByLocale::new(),
+                    TextDirection::Ltr,
+                    CalendarSystem::default(),
+                )))
+            });
+            assert_eq!(use_locale(), "fr-FR");
+            assert_eq!(use_message("send", "Send"), "Envoyer");
+            VNode::empty()
+        });
+        dom.rebuild_in_place();
+    }
+
+    #[test]
+    fn empty_provider_locale_keeps_the_default_consumer_locale() {
+        let mut dom = VirtualDom::new(|| {
+            use_context_provider(|| {
+                InternationalizationContext(Signal::new(LocaleSettings::new(
+                    "",
+                    MessagesByLocale::new(),
+                    MessagesByLocale::new(),
+                    TextDirection::Ltr,
+                    CalendarSystem::default(),
+                )))
+            });
+            assert_eq!(use_locale(), "en-US");
+            VNode::empty()
+        });
+        dom.rebuild_in_place();
+    }
+
+    #[test]
+    fn absent_provider_locale_keeps_the_default_consumer_locale() {
+        let mut dom = VirtualDom::new(|| {
+            assert_eq!(use_locale(), "en-US");
+            VNode::empty()
+        });
+        dom.rebuild_in_place();
+    }
 }
