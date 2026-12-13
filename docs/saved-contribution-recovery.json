@@ -209,7 +209,76 @@
     },
     {
       "component": "usePowerSearchConfig",
-      "status": "pending-review"
+      "status": "focused-passed-awaiting-ci",
+      "checks": {
+        "rust": [
+          "power_search",
+          "use_power_search_config",
+          "use_power_search_config_closure",
+          "power_search_closure",
+          "power_search_recipes",
+          "use_table_filtering_closure"
+        ],
+        "browser": [
+          "power_search",
+          "use_power_search_config",
+          "power_search_closure",
+          "power_search_recipes",
+          "use_table_filtering_closure"
+        ],
+        "status": "passed",
+        "library_units": "77 passed",
+        "no_default_features_lib": "passed",
+        "implementation_review": "Correct static review: typed definitions, row projection, generator/hook and date-type root exports were absent. Recover them under the same pinned owner, retaining legacy table APIs and operators.",
+        "fixture_review": "Directory now actually invokes the hook; keep both enclosing PowerSearch suites and exact original keyboard/filtering assertions. Add separate trusted pointer selection with fresh hit-tested geometry and explicit trusted pointerdown proof."
+      },
+      "scope_review": "Recover actual missing typed definitions, row projection, pure generator, memoized hook and selected existing date-type exports under the pinned PowerSearch owner; the earlier static claim that implementation was covered was wrong and is explicitly corrected. Preserve legacy table methods/operators and both enclosing PowerSearch suites. Convert only the named Directory fixture to actual hook/config/apply_filters use. Retain all original keyboard, operator/default, row-order/count, removal/inverse, invalid-input, date and memo assertions; supplement keyboard with separate trusted native-pointer selection. Six focused Rust targets (21 tests), strict focused Clippy, five browsers, all 77 library units and no-default-feature library check passed. No public API break, dependency, comparator or budget change. Source subset, independent appearance/device/speech and parent gates remain open.",
+      "source_review": {
+        "component": "usePowerSearchConfig",
+        "verdict": "Test extraction is reviewable, but saved review understates the missing actual-hook showcase prerequisite. Configuration implementation is already covered.",
+        "coordinator_correction": "The final sentence of the static verdict was incorrect. Direct source comparison found only legacy table helpers; typed field definitions, row projection, the pure generator/memoized hook and their root exports were absent. Recovery adds those actual prerequisites under the pinned PowerSearch owner while retaining the legacy API and both existing enclosing suites. Runtime proof is recorded separately in saved-contribution-recovery.json.",
+        "source_refs": [
+          "f6071ed12b46467c0123be1056da420c42121cad",
+          "3916ffb8013a23a0027f9d0cdfbca49798adf49d"
+        ],
+        "exact_paths": [
+          "tests/power_search.browser.mjs",
+          "tests/use_power_search_config.browser.mjs",
+          "examples/showcase/power_search.rs",
+          "docs/use-power-search-config-port.md",
+          "docs/closure-evidence/usePowerSearchConfig-closure-05.json"
+        ],
+        "shared_hunks": [
+          "Absent: ArrowDown/Enter acceptance with aria-selected readiness and reusable selectStatus at both selection sites.",
+          "Absent: recipe-scoped Books/directory editor selection and focused browser suite.",
+          "Exact showcase prerequisite: import Rc and hook/definition/row types; implement PowerSearchRow for Person; replace UsePowerSearchConfigHookUsage's legacy for_table/closure filtering with memoized definitions, use_power_search_config and its apply_filters/config. The base fixture is still legacy configuration, despite its hook-oriented name.",
+          "Do not replace the already-present configuration implementation or import unrelated saved-tree changes.",
+          "3916ffb8 changes only useClickableContainer queue state: no extractable owner hunk.",
+          "Merge shared browser changes after PowerSearch scoping/readiness, retaining anchor checks and a separate pointer-selection case."
+        ],
+        "declared_suites": {
+          "rust": [
+            "power_search",
+            "use_power_search_config",
+            "use_power_search_config_closure"
+          ],
+          "browser": [
+            "power_search",
+            "use_power_search_config"
+          ]
+        },
+        "historical_failures": [
+          "Saved evidence reports focus-only Books opening and subsequent global-editor Value lookup timeouts before the hook browser suite.",
+          "Synthetic detail=0 click/light-dismiss interaction is a saved diagnosis, not a verified fix.",
+          "Two recorded exit-143 terminations do not validate keyboard/scoping changes."
+        ],
+        "retained_gates": [
+          "Retain exact operators, row identities/order/counts, removal and inverse-filter assertions.",
+          "Keyboard coverage must supplement, not erase, pointer coverage.",
+          "Manual comparison and parent closure remain open; no shadow configuration/context owner."
+        ],
+        "approval_question": null
+      }
     }
   ]
 }
