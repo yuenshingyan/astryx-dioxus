@@ -1,0 +1,17 @@
+{
+  "assignment": "TreeList-closure-05",
+  "requirements": {
+    "TreeList:05": "PARTIAL / BLOCKED: Existing tree_list browser suite samples expansion/collapse opacity [0,1]/[1,0], inert exit, following-row glide, outside-tree immediate placement, reduced-motion 200ms fade/no travel and fine-pointer immediate placement. Extended assertions compare group/row/chevron timing to scoped 600ms/linear tokens, reverse chevron keyframes, intermediate row position and partial child opacity at half-time while outside content is already in its final position. Runtime execution deferred. BLOCKED: public animatedLayout handle and separately owned shared hook/runtime are absent; prerequisite is coordinator-owned shared implementation/exports in src/hooks/use_animated_layout.rs, src/hooks/mod.rs, src/motion/animated_layout.js and src/lib.rs, with approval for TreeList integration. No cross-pointer container-boundary claim.",
+    "TreeList:06": "Existing Project files implementation retained after comparison with pinned TreeListShowcase.tsx and metadata (name TreeList / displayName Tree List). New Rust test pinned_showcase_recipes_keep_row_order_depth_disclosure_and_icon_slots compares all 12 labels, their structural depths, src open/components and public closed, two hidden groups and Tree List heading. Existing tree_list browser suite checks exposed/collapsed descendants and keyboard activation. BLOCKED appearance: reproducible pinned upstream captures with matching fixtures, font/theme, viewport/scale and capture recipe, coordinator Rust captures, and executable pixel comparison are required; none available. Runtime tests not run here.",
+    "TreeList:07": "Existing File Tree With Icons recipe retained after pinned template/metadata review. New Rust recipe test compares src/App.tsx/index.tsx/package.json order/depth, initial open branch, exact catalog title and four start slots. Extended tree_list_closure browser suite asserts start SVG per row, branch collapse/reopen and mouse-padding selection replacing the prior leaf selection. BLOCKED appearance: matching reproducible pinned reference captures and executable pixel comparison are missing, including icon artwork verification. No DOM-based visual parity claim; runtime tests deferred.",
+    "TreeList:08": "Existing Interactive Settings recipe retained after pinned template/metadata review. New Rust recipe test compares Settings/General/Advanced/Documentation order/depth, open Settings, title and start/end slot counts plus local documentation href. Extended tree_list_closure browser suite sends mouse presses to painted row padding, checks exclusive General/Advanced selection and documentation hash navigation while Advanced stays selected; existing tree_list suite checks keyboard action/link activation. BLOCKED appearance: matching reproducible pinned reference captures and actual pixel comparison required. Upstream no-op actions are local caller-selection demos and # links to the local documentation fragment. Runtime execution deferred."
+  },
+  "rust": [
+    "tree_list",
+    "tree_list_closure"
+  ],
+  "browser": [
+    "tree_list",
+    "tree_list_closure"
+  ]
+}
