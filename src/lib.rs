@@ -326,6 +326,7 @@ pub use hover_card::{
     HoverCardRenderProps, HoverCardTouchTrigger, HoverCardWithOptions, HoverCardWithOptionsProps,
     use_hover_card, use_hover_card_with_events,
 };
+pub use i18n::use_locale::use_locale;
 pub use i18n::{
     Collator, CollatorCaseFirst, CollatorError, CollatorLocaleMatcher, CollatorOptions,
     CollatorSensitivity, CollatorUsage, InternationalizationProvider,

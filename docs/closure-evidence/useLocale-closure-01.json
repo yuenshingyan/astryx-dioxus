@@ -1,0 +1,9 @@
+{
+  "assignment": "useLocale-closure-01",
+  "requirements": {
+    "useLocale:01": "reads_nearest_provider_tag_verbatim_or_english_without_one calls use_locale() without arguments and asserts en despite DOM lang=de-DE, exact nested zh-Hant-TW-u-nu-hanidec and outer sr-Latn-RS-x-app, and no provider-added lang. The hook returns data, not markup or styles.",
+    "useLocale:02": "provider_locale_changes_reach_existing_consumer_and_time_formatter asserts that a provider change from en-US-u-hc-h23 to en-GB-u-hc-h12 updates the exact tag and changes TimeInput's displayed value from 14:30 to 2:30 PM while DOM lang stays en-US. use_collator also delegates locale selection to the same hook."
+  },
+  "rust": ["use_locale_closure"],
+  "browser": []
+}
