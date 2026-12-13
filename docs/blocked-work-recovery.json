@@ -32,7 +32,7 @@
     },
     {
       "component": "BottomSheet",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "cfb16c979c640c7471d926bea9f940f4abf96b84",
       "rust": [
         "bottom_sheet"
@@ -46,7 +46,21 @@
       "historical_blockers": [
         "Runtime verification blocked for BottomSheet: CalledProcessError: Command '['node', 'tests/bottom_sheet.browser.mjs']' returned non-zero exit status 1."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BottomSheet.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BottomSheet.json",
+      "diagnosis": "Two failures were diagnosed separately. Identify the held CDP button so native drag capture reaches the unchanged detent assertions. Then a native trace proved one Escape emitted noncancelable cancel events for both nested dialogs: the child request closed correctly, but the still-requested parent had native open false and focus fell to body. Reconcile that revealed parent only when no unrelated native modal owns the top layer, then restore the original parent focus target. Add an explicit parent-modal/requested-state assertion. Retain every height, pause, stack, flow, focus and switcher assertion. Declared and shared Dialog regressions pass. No API, dependency, ownership or deprecated-inclusion decision changed.",
+      "focused_checks": {
+        "rust": [
+          "bottom_sheet",
+          "dialog"
+        ],
+        "browser": [
+          "bottom_sheet",
+          "bottom_sheet_closure",
+          "bottom_sheet_switcher",
+          "dialog"
+        ],
+        "status": "passed"
+      }
     },
     {
       "component": "ChatComposerInput",
