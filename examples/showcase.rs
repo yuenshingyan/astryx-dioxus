@@ -374,6 +374,8 @@ mod use_clickable_container;
 mod use_collator;
 #[path = "showcase/use_hotkeys.rs"]
 mod use_hotkeys;
+#[path = "showcase/use_input_container.rs"]
+mod use_input_container;
 #[path = "showcase/use_input_status_icon.rs"]
 mod use_input_status_icon;
 #[path = "showcase/use_interactive_role.rs"]
@@ -563,6 +565,7 @@ use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
 use use_clickable_container::UseClickableContainerExamples;
 use use_hotkeys::UseHotkeysExamples;
+use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
 use v_stack::VStackExamples;
@@ -1116,6 +1119,7 @@ fn App() -> Element {
             TextAreaExamples {}
             TextInputExamples {}
             UseHotkeysExamples {}
+            UseInputContainerExamples {}
             NumberInputExamples {}
             TimeInputExamples {}
             CalendarExamples {}

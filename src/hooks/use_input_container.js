@@ -1,9 +1,9 @@
-const [marker, initialId, interactiveSelectors] = await dioxus.recv();
+const [marker, initialId, interactiveSelectors, focusTypes, hasPopupTypes] = await dioxus.recv();
 const root = document.querySelector(`[data-astryx-input-description="${CSS.escape(marker)}"]`);
 if (!root) return;
 let inputId = initialId;
-const inputTypes = new Set(['text', 'password', 'email', 'number', 'search', 'tel', 'url', 'date', 'datetime-local', 'month', 'time', 'week']);
-const popupTypes = new Set(['true', 'menu', 'listbox', 'tree', 'grid', 'dialog']);
+const inputTypes = new Set(focusTypes);
+const popupTypes = new Set(hasPopupTypes);
 const click = event => {
   if (inputId === null || event.defaultPrevented || event.button !== 0) return;
   const target = event.target.closest?.(`${interactiveSelectors},label,[contenteditable]:not([contenteditable="false"])`);
