@@ -6,6 +6,9 @@ const dialogSelector = '[data-astryx-typeahead-dialog]';
 const tokenAction = () => root.querySelector(
   ':scope > .astryx-typeahead__value > .astryx-typeahead__token[data-actionable] button',
 );
+// A closed token has no draft or popup to dismiss. Sending its focus departure
+// over the async bridge can otherwise close a later explicit open request.
+const isClosedToken = () => !root.dataset.menu && tokenAction() !== null;
 let opener;
 let lastOutsideDialog = doc.activeElement;
 let focusFrame;
@@ -29,13 +32,14 @@ const afterRender = callback => {
   });
 };
 const outside = event => {
+  if (isClosedToken()) return;
   if (!root.dataset.menu && !root.contains(doc.activeElement)) return;
   if (event.composedPath().includes(root)) return;
   if (root.dataset.menu === 'dialog') event.preventDefault();
   dioxus.send('outside');
 };
 const leave = event => {
-  if (isRestoring || root.dataset.menu === 'dialog') return;
+  if (isRestoring || root.dataset.menu === 'dialog' || isClosedToken()) return;
   // A rerender can remove the focused token or menu without a new focus target.
   // Pointer dismissal is handled separately, including clicks on non-focusable content.
   if (event.relatedTarget && !root.contains(event.relatedTarget)) dioxus.send('outside');

@@ -13,7 +13,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const token = `document.querySelector('#typeahead-examples button[aria-label="Fruit: Banana"]')`;
   const press = async (key, keyCode) => {
     const event = {key, code: key, windowsVirtualKeyCode: keyCode};
-    await send('Input.dispatchKeyEvent', {type:'keyDown', ...event});
+    // Native buttons activate on Enter's character event, not raw keydown alone.
+    await send('Input.dispatchKeyEvent', {type:'keyDown', ...event, ...(key === 'Enter' ? {text:'\r'} : {})});
     await send('Input.dispatchKeyEvent', {type:'keyUp', ...event});
   };
   const selectBanana = async () => {
