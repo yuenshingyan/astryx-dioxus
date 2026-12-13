@@ -304,7 +304,7 @@
     },
     {
       "component": "useScrollLock",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "c7a93f3000238ec4133fbcb9b3ff35d7b11d0916",
       "rust": [
         "use_scroll_lock"
@@ -316,7 +316,17 @@
       "historical_blockers": [
         "Configured runtime gate failed: node tests/use_scroll_lock.browser.mjs exited with status 1. AssertionError [ERR_ASSERTION] at tests/use_scroll_lock.browser.mjs:222:10: do not intercept touch with a fine primary pointer; actual true !== expected false. The gate also reported: Native overlay scrollbars: classic gutter geometry requires a classic-scrollbar run. No component repair or runtime rerun performed."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollLock.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollLock.json",
+      "diagnosis": "Reproduced coarse-to-fine synthetic pan interception. The production guard installs/removes listeners on MediaQueryList change, but the test only polled the immediately updated matches property and dispatched its synthetic pan before that queued change. Register a readiness listener before emulation changes and await the actual change plus its frame. Preserve every wheel/key/track, gesture latch/boundary, pinch/zoom, fine/coarse, release and no-resurrection assertion. No production change. This overlay-scrollbar Chrome run is not native-classic-scrollbar or physical-device evidence.",
+      "focused_checks": {
+        "rust": [
+          "use_scroll_lock"
+        ],
+        "browser": [
+          "use_scroll_lock"
+        ],
+        "status": "passed"
+      }
     }
   ],
   "preparation_blocked_followups": [
