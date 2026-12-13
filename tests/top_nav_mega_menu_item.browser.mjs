@@ -81,11 +81,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // Complete touch picks before introducing a hovering pen into this target.
   // Mixing emulated touch with a pen still in range can suppress touch clicks.
   const tap = async target => {
+    // Touch emulation changes media queries asynchronously. Do not tap a moving
+    // or obscured target while the popover is still settling.
+    const position = await evaluate(`(async () => {
+      await document.fonts.ready;
+      const target = ${target};
+      let previous;
+      let stableFrames = 0;
+      const deadline = performance.now() + 2000;
+      while (performance.now() < deadline) {
+        await new Promise(requestAnimationFrame);
+        const box = target.getBoundingClientRect();
+        const current = [box.x, box.y, box.width, box.height].join(',');
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        const isReady = document.hasFocus() && document.visibilityState === 'visible' &&
+          box.width > 0 && box.height > 0 && target.contains(hit);
+        stableFrames = isReady && current === previous ? stableFrames + 1 : 0;
+        previous = current;
+        if (stableFrames >= 2) return {x, y};
+      }
+      throw new Error('Mega-menu touch target did not settle');
+    })()`);
     await evaluate(`window.megaItemTouchClick = null;
       ${target}.addEventListener('click', event => {
         window.megaItemTouchClick = {trusted: event.isTrusted, pointerType: event.pointerType};
       }, {once: true})`);
-    await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [await point(target)]});
+    await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [position]});
     await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
     await waitFor('window.megaItemTouchClick !== null');
     assert.deepEqual(await evaluate('window.megaItemTouchClick'), {trusted: true, pointerType: 'touch'});

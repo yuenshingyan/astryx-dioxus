@@ -186,7 +186,7 @@
     },
     {
       "component": "TopNavMegaMenuItem",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "dbce295e11796c2d590fa26660e5426145a4622b",
       "rust": [
         "top_nav_mega_menu_item",
@@ -200,7 +200,19 @@
       "historical_blockers": [
         "Runtime verification blocked for TopNavMegaMenuItem: CalledProcessError: Command '['node', 'tests/top_nav_mega_menu_item.browser.mjs']' returned non-zero exit status 1."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuItem.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuItem.json",
+      "diagnosis": "Reproduced the current-main native touch-click timeout. The diagnostic native-event trace confirmed trusted touch clicks when setup had settled. The test now requires post-emulation font readiness, stable geometry and an unobscured focused target before its single native tap. Trusted-touch, all counters, closure/focus expectations and raster tolerances are unchanged. No production change or invented device evidence.",
+      "focused_checks": {
+        "rust": [
+          "top_nav_mega_menu_item",
+          "top_nav_mega_menu_item_closure"
+        ],
+        "browser": [
+          "top_nav_mega_menu_item",
+          "top_nav_mega_menu_item_closure"
+        ],
+        "status": "passed"
+      }
     },
     {
       "component": "Typeahead",
