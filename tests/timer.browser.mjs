@@ -31,28 +31,50 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const [elapsed, clock] = readings('h3', title);
       return [elapsed.textContent, clock.textContent, ${elapsedSeconds('clock')} - ${elapsedSeconds('elapsed')}];
     };
+    const matchesCopy = time => {
+      const copy = time.parentElement.parentElement;
+      return ['color', 'fontSize', 'fontWeight', 'fontFamily', 'lineHeight']
+        .every(prop => getComputedStyle(time)[prop] === getComputedStyle(copy)[prop])
+        && getComputedStyle(time).display === 'inline'
+        && getComputedStyle(time.parentElement).display === 'inline';
+    };
     const [inline] = readings('h3', 'Timer — Inline');
     const copy = inline.parentElement.parentElement;
-    const matchesCopy = ['color', 'fontSize', 'fontWeight', 'fontFamily', 'lineHeight']
-      .every(prop => getComputedStyle(inline)[prop] === getComputedStyle(copy)[prop]);
+    const matching = sample('Match surrounding text');
+    const typographyReadings = readings('h3', 'Timer — Typography');
+    const [defaultStyle, emphasizedStyle] = typographyReadings.map(time => getComputedStyle(time));
     return {
       elapsed: [sample('Elapsed duration').textContent, typography(sample('Elapsed duration'))],
       stopwatch: sample('Stopwatch clock').textContent,
       previousStart: ${elapsedSeconds("sample('Operation that started before mount')")},
-      match: typography(sample('Match surrounding text')),
+      match: [typography(matching), matchesCopy(matching),
+        matching.parentElement.parentElement.textContent.startsWith('Processing for ')],
       prominent: typography(sample('Prominent elapsed time')),
       showcase: pair('Timer'),
       formats: pair('Timer — Formats'),
-      inline: [copy.textContent.startsWith('Processing for '), matchesCopy, typography(inline)],
-      typography: readings('h3', 'Timer — Typography').map(typography),
+      pairTypography: ['Timer', 'Timer — Formats'].map(title => readings('h3', title).map(typography)),
+      inline: [copy.textContent.startsWith('Processing for '), matchesCopy(inline), typography(inline)],
+      inlineContext: [copy.dataset.type, copy.dataset.color,
+        copy.textContent === 'Processing for ' + inline.textContent],
+      typography: typographyReadings.map(typography),
+      typographyContrast: [
+        typographyReadings.map(time => time.parentElement.previousElementSibling.textContent),
+        parseFloat(emphasizedStyle.fontSize) > parseFloat(defaultStyle.fontSize),
+        Number(emphasizedStyle.fontWeight) > Number(defaultStyle.fontWeight),
+        typographyReadings.every(time => /^\\d+m \\d{2}s$/.test(time.textContent)),
+      ],
     };
   })()`);
   assert.match(examples.elapsed[0], /^\d+s$/);
   assert.deepEqual(examples.elapsed[1], ['supporting', 'secondary', null, null]);
   assert.match(examples.stopwatch, /^\d+:\d{2}$/);
   assert.ok(examples.previousStart >= 128);
-  assert.deepEqual(examples.match, ['inherit', 'inherit', null, null]);
+  assert.deepEqual(examples.match, [['inherit', 'inherit', null, null], true, true]);
   assert.deepEqual(examples.prominent, ['body', 'primary', 'lg', 'semibold']);
+  assert.deepEqual(examples.pairTypography, [
+    [['body', 'primary', 'xl', 'semibold'], ['body', 'primary', 'xl', 'semibold']],
+    [['body', 'primary', null, null], ['body', 'primary', null, null]],
+  ]);
   for (const [elapsed, clock, secondsDifference] of [examples.showcase, examples.formats]) {
     assert.match(elapsed, /^1h \d{2}m$/);
     assert.match(clock, /^1:\d{2}:\d{2}$/);
@@ -60,6 +82,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.ok(secondsDifference >= -1 && secondsDifference <= 60, String(secondsDifference));
   }
   assert.deepEqual(examples.inline, [true, true, ['inherit', 'inherit', null, null]]);
+  assert.deepEqual(examples.inlineContext, ['body', 'primary', true]);
+  assert.deepEqual(examples.typographyContrast, [['Default', 'Emphasized'], true, true, true]);
   assert.deepEqual(examples.typography, [
     ['supporting', 'secondary', null, null], ['body', 'primary', 'xl', 'semibold'],
   ]);
