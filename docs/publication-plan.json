@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "5e89d2aaa6fd2f064d9c55fffa2c680282f8297b",
+  "publication_checkpoint": "9cd6216746028c17f93466197f4a1cc0d0cfea92",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2212,7 +2212,7 @@
     {
       "component": "Text",
       "agent": "agent-05",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Text.json",
       "prepared_commit": "95b0767b52a270cca7bb3e027fa15cd195abb497",
       "receipt_id": "78fd46ea613084f51fd4763532a8db08e1bab28f3b52f4f87133fe91b669f421",
@@ -2229,7 +2229,10 @@
         "text_truncation",
         "text_tooltip",
         "heading"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/364",
+      "merge_commit": "9cd6216746028c17f93466197f4a1cc0d0cfea92",
+      "publication_head": "4087913f01619d853d44efac3d5bbc35688345db"
     },
     {
       "component": "TextArea",
