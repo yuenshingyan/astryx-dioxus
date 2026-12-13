@@ -1,0 +1,35 @@
+{
+  "component": "TextInput",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/366",
+  "merge_commit": "c155992c008c155da9b17893b5fd337c8ff0baea",
+  "publication_head": "60f7217b869f64d0e27ebb15de3dd166aeda353d",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "fb84eb648dc6204eaa5ba8276bc469f9195232082d94c4c6c6fc4142b1c35e72",
+  "focused_checks": {
+    "rust": [
+      "text_input",
+      "text_input_closure"
+    ],
+    "browser": [
+      "text_input",
+      "text_input_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49064243556",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49064247040",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TextInput.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "47bc93128a32ebb83b975b5632d2a3a4b28c3a40"
+  }
+}

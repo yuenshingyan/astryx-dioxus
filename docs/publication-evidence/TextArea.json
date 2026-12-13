@@ -1,0 +1,35 @@
+{
+  "component": "TextArea",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/365",
+  "merge_commit": "1b6ce957af52a68d4cec94af7183d5225c405cc6",
+  "publication_head": "3f04af3a42c520048c446d0b5c42601562fb7acb",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "61e3039d92441dc1c7d4ae6a456f8e49ed47acb91ee6909a14d57339cd4feed9",
+  "focused_checks": {
+    "rust": [
+      "text_area",
+      "text_area_closure"
+    ],
+    "browser": [
+      "text_area",
+      "text_area_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49064190846",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49064195336",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TextArea.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "f2fa43d38293f72216289b92b89bb04ac59715a7"
+  }
+}
