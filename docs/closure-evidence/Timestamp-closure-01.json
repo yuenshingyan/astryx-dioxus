@@ -1,0 +1,11 @@
+{
+  "assignment": "Timestamp-closure-01",
+  "requirements": {
+    "Timestamp:01": "Existing implementation retained. all_timestamp_formats_render_the_expected_text_and_effective_format compares all twelve variants' SSR visible text, effective data-format, and native datetime, and omitted format with Auto. verifyFormatter in timestamp.browser compares all twelve effective formats and visible strings with a fixed clock and UTC zone. Node formatter-only execution passed. Coordinator checkpoint log reports both focused Rust suites passed, but the browser focus-card wait timed out. Repair activates the CDP tab with Page.bringToFront, waits for document.hasFocus(), and asserts the active element before both existing popover-open comparisons. Full Chrome repair verification deferred to coordinator.",
+    "Timestamp:02": "timestamp_forwards_every_text_type_and_defaults_to_supporting_secondary asserts wrapper data-type for body, large, label, supporting, code, display-1, display-2, display-3, inherit and the supporting/secondary defaults. These assert prop forwarding, not visual parity. Rust suite not run locally by instruction.",
+    "Timestamp:03": "timestamp_forwards_every_size_color_and_weight_override asserts wrapper data-size, data-color, weight class and retained time text across all 11 sizes x 6 colors x 4 weights. No production changes or appearance claim; no pixel reference comparison was performed. Rust suite not run locally by instruction.",
+    "Timestamp:04": "unix_seconds_and_offset_iso_inputs_name_the_same_instant compares Unix seconds with UTC, -08:00 and +05:45 ISO strings and rejects invalid inputs. auto_threshold_defaults_to_seven_days_and_accepts_an_override asserts Auto/604800 generated-prop defaults and a custom 3600 threshold. verifyFormatter asserts the inclusive relative/date_time boundary for past and future at threshold-1, threshold, threshold+1 with thresholds 604800, 3600 and 0, plus the default formatter configuration. Node formatter-only passed; Rust execution deferred. Existing documented offsetless-ISO UTC adaptation is unchanged."
+  },
+  "rust": ["timestamp", "timestamp_closure"],
+  "browser": ["timestamp"]
+}
