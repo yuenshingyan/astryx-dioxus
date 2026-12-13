@@ -1,0 +1,35 @@
+{
+  "component": "MobileNavToggle",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/337",
+  "merge_commit": "9b5d549d4464546f22bedadf027c4c373140406f",
+  "publication_head": "b861f8a8c9a272bb7f6120a2c7514c16d58728da",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "7fdd3d8e9bb840c941bed518e4dbd9096e55f36aa34abcd844d811a82faf2d60",
+  "focused_checks": {
+    "rust": [
+      "mobile_nav_toggle",
+      "mobile_nav_toggle_closure"
+    ],
+    "browser": [
+      "mobile_nav_toggle",
+      "mobile_nav"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49057584432",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49057589661",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MobileNavToggle.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "27567cdc3c785b3e98a48870dd8884acc01ade9c"
+  }
+}

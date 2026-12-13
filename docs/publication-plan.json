@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "a6da59bf2db3c8c21c9336b137cfbdd7e17794a9",
+  "publication_checkpoint": "9b5d549d4464546f22bedadf027c4c373140406f",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1560,7 +1560,7 @@
     {
       "component": "MobileNavToggle",
       "agent": "agent-10",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MobileNavToggle.json",
       "prepared_commit": "1157593078807a7f187b75a4046ec6ddb3ed725b",
       "receipt_id": "7fdd3d8e9bb840c941bed518e4dbd9096e55f36aa34abcd844d811a82faf2d60",
@@ -1574,7 +1574,10 @@
       "browser": [
         "mobile_nav_toggle",
         "mobile_nav"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/337",
+      "merge_commit": "9b5d549d4464546f22bedadf027c4c373140406f",
+      "publication_head": "b861f8a8c9a272bb7f6120a2c7514c16d58728da"
     },
     {
       "component": "MoreMenu",
