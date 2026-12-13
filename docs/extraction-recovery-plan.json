@@ -152,7 +152,7 @@
     },
     {
       "component": "Item",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Item.json",
       "rust": [
         "item",
@@ -161,7 +161,37 @@
       "browser": [
         "item",
         "item_closure"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "item",
+          "item_closure",
+          "link",
+          "list",
+          "list_item",
+          "selector_option",
+          "context_menu_item",
+          "dropdown_menu_item",
+          "metadata_list_item"
+        ],
+        "browser": [
+          "item",
+          "item_closure",
+          "link",
+          "list",
+          "list_item",
+          "selector_option",
+          "context_menu_item",
+          "dropdown_menu_item",
+          "metadata_list_item"
+        ],
+        "status": "passed",
+        "private_unit": [
+          "Link target/rel: 2 passed"
+        ],
+        "integration_adjustment": "Saved Rust and browser rel expectations now match the exact pinned shared-helper output, not case-insensitive normalization. No assertion is dropped or tolerance relaxed."
+      },
+      "review": "Extract additive Item actions/state/delegation, owned CSS and catalog coverage. Inspect pinned Item.tsx and Link/computeTargetAndRel.ts. Replace the saved duplicate utility with the unchanged Link-owned helper via a crate-private export. Correct both new exact rel expectations to pinned case-sensitive token output and add JavaScript-whitespace coverage. Regenerate CSS without cascade changes. All other assertions remain intact; Item and available Link/List/selector/menu/metadata regressions completed. No existing public field type, dependency or ownership boundary changes. Custom roots, Swipe, independent raster, device/speech and parent gates remain open."
     },
     {
       "component": "Lightbox",

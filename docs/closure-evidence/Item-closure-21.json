@@ -1,0 +1,8 @@
+{
+  "assignment": "Item-closure-21",
+  "requirements": {
+    "Item:21": "Added the pinned ItemWithMetadata recipe (upstream blob d7a8cadd644872ef7eb617a87a80e3b5e296fd72), using existing Item behavior without production changes. Rust metadata_recipe_preserves_status_text_tones_slots_and_states asserts three build/memory/sync rows, exact labels/descriptions/end text and slot order, success/warning/error icon tokens, highlighted-memory/selected-sync isolation, decorative icons, Warning/warning and Action/error badge variants and no controls/tab stops. item_examples_mounts_catalog_recipes_including_metadata asserts registration. Browser item compares the metadata status/content/state/slot matrix including 16px icons and leading/trailing ordering. Assertions are declared, not executed here. BLOCKED pinned appearance: requires reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport, DPR, theme, fonts and state metadata, plus an executable raster comparison against matching Rust output; DOM/geometry checks are not visual parity."
+  },
+  "rust": ["item"],
+  "browser": ["item"]
+}

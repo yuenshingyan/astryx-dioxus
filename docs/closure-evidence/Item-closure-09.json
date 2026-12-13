@@ -1,0 +1,11 @@
+{
+  "assignment": "Item-closure-09",
+  "requirements": {
+    "Item:09": "Implemented additive interactive_ref using the existing clickable-container hook. SSR delegated_row_ignores_own_actions_and_adds_no_control_or_tab_stop asserts one input, no button/anchor/href/tabindex/action class, and container marker. Browser item_closure asserts sequential Tab input -> independent button -> following control, Space activation, native padding click exactly once, direct/independent control isolation, ignored onclick counter and href hash, and disabled surface inertness. Added assertions are not yet executed; coordinator must run declared suites.",
+    "Item:10": "BLOCKED: inspection of current src/item and src/lib.rs finds no Swipe/create_swipe runtime or prop. Pinned createSwipe.ts assigns reveal/commit, leading/trailing panels, variants, disabled actions and removal to shared Swipe ownership. Prerequisite: authorize src/swipe/ and src/lib.rs for shared runtime and exports (or explicitly approve relocating that upstream owner under Item). No behavior assertions or appearance comparison currently establish this requirement.",
+    "Item:11": "BLOCKED: pinned createSwipe.ts declares pure reusable definitions and passes action id/itemKey through SwipeActionsLayer. Current Rust Item has no corresponding action API or payload. Same shared Swipe path authorization is required before implementing and asserting stable IDs, labels/icons, undefined plain-Item key and module-scoped/memoized reuse. Existing suites do not assert this absent behavior.",
+    "Item:12": "BLOCKED: no swipe gesture attachment exists in current Item. Shared Swipe path authorization is required to implement and compare touch/pen/trackpad versus mouse/notch gating, mostly-vertical scroll retention, and logical leading/trailing direction. No manual device check is claimed. Pinned appearance additionally requires reproducible pinned reference captures with viewport/DPR/theme/fonts/states and an executable raster comparison; none is available. DOM assertions do not prove parity."
+  },
+  "rust": ["item", "item_closure"],
+  "browser": ["item", "item_closure"]
+}
