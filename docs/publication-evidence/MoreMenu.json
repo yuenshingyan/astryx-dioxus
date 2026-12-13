@@ -1,0 +1,36 @@
+{
+  "component": "MoreMenu",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/339",
+  "merge_commit": "7f74ccf4d1a13fb6fd3d1e78e1cd720c314a0ecc",
+  "publication_head": "8963c69f8b5face2fa2929b757106511c946f38d",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "caff9d8b7713b042ac5fefae4c2b9d880207577fee20cb601e9ea67254c954ad",
+  "focused_checks": {
+    "rust": [
+      "more_menu",
+      "more_menu_closure"
+    ],
+    "browser": [
+      "more_menu",
+      "more_menu_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49059988227",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49059991862",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MoreMenu.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Replaced constant chunks_exact with as_chunks for CI Clippy 1.100, preserving the 12-panel assertion and every state assertion. Declared Rust/browser suites and focused Clippy rerun successfully.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "940040350118329071103cae2169b17b3e1bdd77"
+  }
+}
