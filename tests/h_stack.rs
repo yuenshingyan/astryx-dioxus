@@ -92,6 +92,37 @@ fn default_root_is_a_plain_div_with_no_implicit_gap_or_wrap() {
 }
 
 #[test]
+fn source_example_gap_two_is_explicit_not_a_universal_default() {
+    let example = render_element(rsx! {
+        HStack { gap: SpacingStep::Two,
+            span { "Item 1" }
+            span { "Item 2" }
+        }
+    });
+    let omitted = render_element(rsx! {
+        HStack {
+            span { "Item 1" }
+            span { "Item 2" }
+        }
+    });
+    for html in [&example, &omitted] {
+        assert!(html.contains("data-direction=\"horizontal\""), "{html}");
+        assert!(
+            html.contains("><span>Item 1</span><span>Item 2</span></div>"),
+            "{html}"
+        );
+    }
+    assert!(example.contains("data-gap=\"2\""), "{example}");
+    assert!(
+        example.contains("--_stack-gap:var(--spacing-2);"),
+        "{example}"
+    );
+    assert!(!omitted.contains("data-gap="), "{omitted}");
+    assert!(!omitted.contains("--_stack-gap:"), "{omitted}");
+    assert_ne!(example, omitted);
+}
+
+#[test]
 fn both_spellings_accept_every_axis_value() {
     for (value, name) in [
         (StackMainAlignment::Start, "start"),

@@ -61,6 +61,63 @@ fn HStackLayoutProbes() -> Element {
     rsx! {
         details { id: "h-stack-layout-probes",
             summary { "Layout verification" }
+            for (name, value) in [
+                ("start", StackMainAlignment::Start),
+                ("center", StackMainAlignment::Center),
+                ("end", StackMainAlignment::End),
+                ("between", StackMainAlignment::Between),
+                ("around", StackMainAlignment::Around),
+                ("evenly", StackMainAlignment::Evenly),
+            ] {
+                for mode in ["explicit", "alias", "conflict"] {
+                    HStack { key: "main-{name}-{mode}", id: "h-stack-main-{name}-{mode}",
+                        h_align: if mode == "alias" { None } else { Some(value) },
+                        justify: if mode == "conflict" { Some(StackMainAlignment::End) } else if mode == "alias" { Some(value) } else { None },
+                        width: SizeValue::from(240), height: SizeValue::from(60),
+                        for index in 0..3 {
+                            span { key: "{index}", style: "flex:0 0 20px;min-height:10px" }
+                        }
+                    }
+                }
+            }
+            for (name, value) in [
+                ("default", None),
+                ("start", Some(StackCrossAlignment::Start)),
+                ("center", Some(StackCrossAlignment::Center)),
+                ("end", Some(StackCrossAlignment::End)),
+                ("stretch", Some(StackCrossAlignment::Stretch)),
+            ] {
+                for mode in ["explicit", "alias", "conflict"] {
+                    HStack { key: "cross-{name}-{mode}", id: "h-stack-cross-{name}-{mode}",
+                        v_align: if mode == "alias" { None } else { value },
+                        align: if mode == "conflict" && value.is_some() { Some(StackCrossAlignment::End) } else if mode == "alias" { value } else { None },
+                        width: SizeValue::from(240), height: SizeValue::from(60),
+                        for index in 0..3 {
+                            span { key: "{index}", style: "flex:0 0 20px;min-height:10px" }
+                        }
+                    }
+                }
+            }
+            for (index, step) in [
+                SpacingStep::Zero, SpacingStep::Half, SpacingStep::One,
+                SpacingStep::OneAndHalf, SpacingStep::Two, SpacingStep::Three,
+                SpacingStep::Four, SpacingStep::Five, SpacingStep::Six,
+                SpacingStep::Eight, SpacingStep::Ten,
+            ].into_iter().enumerate() {
+                for prop in 0..8 {
+                    HStack { key: "spacing-{index}-{prop}", id: "h-stack-spacing-{index}-{prop}",
+                        gap: if prop == 0 { Some(step) } else { None },
+                        padding: if prop == 1 { Some(step) } else { Some(SpacingStep::Ten) },
+                        padding_inline: if prop == 2 { Some(step) } else { None },
+                        padding_inline_start: if prop == 3 { Some(step) } else { None },
+                        padding_inline_end: if prop == 4 { Some(step) } else { None },
+                        padding_block: if prop == 5 { Some(step) } else { None },
+                        padding_block_start: if prop == 6 { Some(step) } else { None },
+                        padding_block_end: if prop == 7 { Some(step) } else { None },
+                        span { "A" } span { "B" }
+                    }
+                }
+            }
             HStack { id: "h-stack-padding", padding: SpacingStep::Four,
                 padding_inline: SpacingStep::OneAndHalf, padding_inline_start: SpacingStep::Zero,
                 padding_block_end: SpacingStep::Half, "Logical padding"
