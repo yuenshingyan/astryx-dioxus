@@ -30,8 +30,136 @@ let ocean = ThemeName::define_theme(
 - Blocked/shared integration: `assets/styles/theme/tokens.css` needs a root `color-scheme: light dark` default for reader preference without host configuration. Named Rust type re-exports belong in `src/lib.rs`. The upstream `astryx theme build` JS/TypeScript artifact pipeline is not part of this Rust project; `token_css()` covers token CSS only. Document-root/portal synchronization, generated component rules, and motion behavior beyond the emitted CSS tokens are not ported here.
 - Open verification: coordinator still needs to run the focused Rust and browser tests. Visually compare all six named examples against the pinned templates in both schemes, including narrow layouts, keyboard operation of the switcher, and motion in a consuming component with reduced motion on and off. Only targeted Rust formatting, JS syntax checks, and whitespace checks were run in this queue.
 
+## Theme-closure-01 verification handoff
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before adding tests. That saved tip changes queue
+verification scripts, not Theme; its Theme implementation is already present.
+Re-read upstream `Theme.tsx`, `Theme.doc.mjs`, `defineTheme.ts`,
+`motionKnobs.ts`, and `themeMotion.ts` at the pinned revision above.
+No production changes were necessary for the contracts exercised here.
+
+- `tests/theme_closure.rs`: `system_is_default_and_only_forced_modes_emit_scheme_attributes`
+  asserts the default enum, both forced attributes/schemes, and nested System
+  resets under both forcing modes. Existing `theme` browser assertions check
+  preference changes and host-root overrides with an explicitly configured root.
+- `every_documented_token_family_accepts_custom_values_and_static_css_matches_runtime`
+  asserts exact custom accent/surface/body/primary/secondary token tuples, fixed
+  radius/spacing and an application-owned name. It compares generated static
+  declarations with SSR runtime declarations, checks static rendering has no
+  inline declarations, and renders identical children in both distributions.
+  Existing `theme` Rust/browser suites check nearest-provider resolution and
+  different theme objects around shared child content.
+- `all_motion_characters_accept_continuous_tempo_and_preserve_exit_easing`
+  checks all three characters across six tempos (including 0.89, 1.123 and 1.17),
+  exact rounded durations, tempo metadata, entrance/move easing, unchanged exit
+  easing and clamped out-of-range values.
+
+Local checks: direct `rustfmt --edition 2024 tests/theme_closure.rs`,
+`node --check tests/theme.browser.mjs`, and `git diff --check` passed.
+Cargo and browser execution were intentionally not run; coordinator must run
+`theme`, `theme_closure` Rust integration suites and the existing `theme` browser
+suite. These are contract tests, not screenshot comparisons. No pinned visual
+parity, manual device checks or spoken-output checks are claimed.
+
+Remaining prerequisites for full assigned closure: a coordinator-owned change to
+shared root CSS giving an unconfigured page `color-scheme: light dark`
+(Theme:01); and approval of the Rust ahead-of-time `token_css()` adaptation in
+place of the upstream `astryx theme build` built-object/component-CSS pipeline,
+or provision of that pipeline (Theme:02). Root/portal synchronization remains
+outside the current subtree-only provider contract. The allowed file scope
+cannot resolve the shared root-CSS gap. Any visual-parity claim additionally
+requires reproducible pinned-upstream captures and executable image comparisons;
+none are supplied by this change.
+
 ## Media surface overrides
 
 With a stylesheet-backed `ThemeName`, author the equivalent of `onDark` and `onLight` in the theme stylesheet. Scope the rules to the theme's `[data-astryx-theme="name"]` and match `.astryx-media-theme[data-astryx-media="dark"]` or `"light"`. Declare token overrides on those wrappers so children inherit them. Target component classes inside the matching surface for side-specific styling, or under the theme alone for styling shared with the ambient theme. Load the rules alongside the core stylesheet. If surfaces or themes nest, use appropriate scope limits for your component rules so that an outer surface rule does not also target controls in the nested one.
 
 `MediaTheme` has no background of its own; the painted surface belongs to the caller. `ThemeMode::Dark` and `ThemeMode::System` still control the ambient scheme, independently of a local media surface. See `examples/showcase/media_theme.rs` for both sides and [the MediaTheme checkpoint](media-theme-port.md) for the separate image-sampling and theme-generation limits.
+
+## Theme-closure-05 verification handoff
+
+Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md`; the saved commit changes verification scripts, not
+Theme. Inspected current provider/showcase and pinned upstream implementation,
+Usage docs and Apply/Nested/Distinct templates. Unmodified references and their
+original paths are in `tests/fixtures/theme-closure/`. No production changes.
+
+- `theme_closure` Rust: added
+  `ocean_usage_emits_exact_pairs_and_one_fixed_radius_under_an_application_owned_name`
+  (exact full CSS equality for all three pairs and fixed radius, using both
+  ocean and an arbitrary name; a name-only ocean supplies no built-in tokens)
+  and `showcase_renders_apply_nested_and_distinct_with_shared_child_content`
+  (actual showcase SSR headings, two Distinct providers, repeated badge/copy).
+- `theme_closure` browser: light → dark → light checks all Ocean colors and
+  invariant radius, static Apply descendant token inheritance, nested Forest
+  override with unchanged Warm sibling, and Distinct colors/radii plus equal
+  shared text and action variants/states. Headings intentionally differ, as in
+  upstream. Existing executable `theme` Rust/browser suites remain declared.
+
+Local checks: direct rustfmt, Node syntax checks for both Theme browser suites,
+and `git diff --check`. Cargo, Chrome and background services were not run, per
+assignment; coordinator must execute the declared suites. These assertions do
+not prove appearance parity. No device or spoken-output checks are claimed.
+
+BLOCKED: pinned appearance requires reproducible upstream Apply/Nested/Distinct
+captures in both schemes and an executable image comparison against port output
+with matching renderer, viewport/DPR and fonts. No such captures were supplied
+or produced. The simplified showcase also omits upstream Section/Stack and
+Heading/Text composition; behavioral coverage is not template visual closure.
+Parent closure remains coordinator-owned.
+
+## Theme-closure-09 verification handoff
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue verifier
+changes only), recovery notes, existing provider/hooks/showcase and tests, and
+the pinned Switch Themes, Token Values and Active theme source/docs. Unmodified
+copies of those six upstream files are now in `tests/fixtures/theme-closure/`.
+The assigned behaviors already exist; production code is unchanged.
+
+- `theme_closure` Rust adds
+  `showcase_switcher_starts_with_warm_object_and_hooks_render_concrete_values`:
+  actual showcase SSR has Warm/Forest options, only the Warm provider, 20px
+  radius, Warm preview and Save changes; the chart contains two concrete blue
+  fills, neutral and text fills plus its accessible label; Active theme renders
+  harbor inside its provider, not the fallback.
+- `theme_closure` browser extends existing checks with Warm → Forest → Warm in
+  light → dark → light. It waits for provider identity and heading updates,
+  asserts the selected value, exact text colors and 20px/8px radii, and preserves
+  the action label. Each state also asserts all four concrete SVG fill values
+  and the harbor readout despite a conflicting root name and sibling selection.
+  Existing executable `theme` Rust/browser suites cover nearest-provider values,
+  switcher state and scheme changes as well.
+
+Local checks passed: direct `rustfmt --edition 2024 tests/theme_closure.rs`,
+Node syntax checks for both Theme browser suites, JSON parsing and
+`git diff --check`. Cargo, Chrome and services were not run, per assignment;
+the coordinator must execute declared `theme` and `theme_closure` suites.
+No manual-device or spoken-output results are claimed.
+
+BLOCKED for pinned appearance of Theme:09–11: reproducible upstream captures of
+all three templates in both schemes, with renderer/version, viewport/DPR, fonts
+and capture recipe, plus an executable image comparison of matching port output
+are missing. The current native select/simplified composition differs from the
+upstream Selector/Section/Stack composition. The chart deliberately uses data
+series/neutral tokens rather than upstream accent/muted tokens (see useTheme
+notes); behavior assertions do not approve or conceal that appearance difference.
+The separate `use_theme_closure` bar raster comparison covers the adapted bars,
+not these complete pinned templates. No visual parity or parent closure claimed.
+
+### Theme-closure-05 integration repair
+
+The coordinator's integration log reports both Rust suites passing and the
+existing `theme` browser suite passing. `theme_closure` failed when its helper
+indexed `CSSStyleDeclaration` with `--color-text-primary`, yielding undefined
+before the inheritance assertion. The helper now uses `getPropertyValue()` for
+custom properties and retains indexed access for ordinary camel-case properties.
+No production code or behavioral assertions changed.
+
+Local repair checks passed: `node --check tests/theme_closure.browser.mjs`, a
+Node VM probe executing the actual helper against a CSSStyleDeclaration-shaped
+stub (exact custom-property value, ordinary color and radius assertions), and
+`git diff --check`. This probe verifies accessor selection, not browser CSS
+resolution. Cargo and Chrome were not run; coordinator must rerun the declared
+suites. The pinned-appearance blocker above is unchanged.

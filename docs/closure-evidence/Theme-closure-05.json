@@ -1,0 +1,11 @@
+{
+  "assignment": "Theme-closure-05",
+  "requirements": {
+    "Theme:05": "ocean_usage_emits_exact_pairs_and_one_fixed_radius_under_an_application_owned_name asserts exact full token_css equality for accent/surface/primary-text pairs and one 16px radius under ocean and an arbitrary name; name-only ocean emits no tokens. theme_closure browser asserts resolved accent, surface, text and invariant radius light/dark/light. Coordinator reported Rust passing; browser rerun required after custom-property accessor repair.",
+    "Theme:06": "showcase_renders_apply_nested_and_distinct_with_shared_child_content asserts the actual Apply heading. theme_closure browser checks inherited primary-text declarations on Card/heading/paragraph/button using CSSStyleDeclaration.getPropertyValue and resolved Card color in both schemes (coordinator rerun required after accessor repair; Node VM probe asserts exact token, ordinary color and radius accessor results); existing theme browser checks display:contents and static provider has no inline tokens. BLOCKED for pinned appearance: reproducible upstream captures and executable image comparisons are missing.",
+    "Theme:07": "theme_closure browser asserts Warm and nested Forest resolved colors and 20px/8px radii in both schemes, and that the outer paragraph remains Warm; existing providers_supply_nearest_name_and_resolve_declared_tokens_for_forced_schemes checks nearest provider values. BLOCKED for pinned appearance: reproducible upstream captures and executable image comparisons are missing.",
+    "Theme:08": "showcase_renders_apply_nested_and_distinct_with_shared_child_content asserts two actual Distinct providers and repeated badge/copy. theme_closure browser compares shared text excluding the intentionally different headings, compares action labels/classes/disabled states, and asserts distinct colors/radii in both schemes. BLOCKED for pinned appearance: reproducible upstream captures and executable image comparisons are missing. Current showcase composition differs from upstream. No visual parity claimed."
+  },
+  "rust": ["theme", "theme_closure"],
+  "browser": ["theme", "theme_closure"]
+}
