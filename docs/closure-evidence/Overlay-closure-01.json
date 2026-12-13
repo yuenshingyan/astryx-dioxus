@@ -1,0 +1,11 @@
+{
+  "assignment": "Overlay-closure-01",
+  "requirements": {
+    "Overlay:01": "Existing production behavior unchanged. overlay Rust assertions defaults_mount_base_and_dark_scrim_in_order and automatic_reveal_distinguishes_focus_and_the_hover_aliases verify default always and focus/hover/hover-or-focus mappings. overlay browser asserts hover visibility after pointer entry and root/descendant focus, hidden after exit/blur, focus-only ignores hover, and hover-or-focus reveals from descendant focus.",
+    "Overlay:02": "controlled_state_overrides_every_reveal_policy asserts open/closed reveal and inert state for true/false across all four policies, without a touch-open marker. overlay browser asserts explicit close beats hover/focus and taps, explicit open ignores taps, automatic mode restores reveal/toggle behavior, and nested controls do not toggle.",
+    "Overlay:03": "all_scrim_position_and_alignment_combinations_preserve_content asserts all 27 scrim/position/alignment combinations, preserved compact content, dark/light media themes and no theme wrapper for None (false adapter). Existing default test asserts dark/fill/end. overlay browser compares fill/top/bottom geometry, computed dark token/light paint/transparent background, and center/start/end flex alignment values, requiring display:flex and canonicalizing Chrome's equivalent flow-start/flow-end serialization to flex-start/flex-end. The integration run passed all seven Rust assertions; browser rerun after this serialization repair is coordinator-owned. These are contract assertions, not pinned visual parity evidence.",
+    "Overlay:04": "card_base_and_required_action_share_the_host_not_a_popover asserts Card-before-scrim/action order, host id/ARIA forwarding and absence of popover/dialog semantics; existing Rust assertions cover image/video bases and native root attributes. overlay browser asserts caller mounted ref identifies the root DIV, click counts remain observable with caller preventDefault, root attributes survive, and absolute direct-child scrims are bounded by relative clipped media hosts. Required content is the existing non-default Element prop; no API or production change was needed. No raster parity or manual device/spoken-output claim."
+  },
+  "rust": ["overlay"],
+  "browser": ["overlay"]
+}
