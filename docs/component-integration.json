@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "0dfb80e2973d69983ff00846725ef8aa68e13abd",
+  "main_checkpoint": "3987aa3954f0f23335291a6454c1985077b114b9",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -17959,8 +17959,8 @@
     },
     {
       "component": "usePressFeedback",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/usePressFeedback-closure-01.json",
         "docs/closure-evidence/usePressFeedback-closure-05.json",
@@ -18017,7 +18017,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/405",
+      "verified_main_merge": "6db5b88d01ada1ddebc908875fe6843c3efd34a8"
     },
     {
       "component": "useResizable",
@@ -18146,8 +18148,8 @@
     },
     {
       "component": "useScrollOverflow",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useScrollOverflow-closure-01.json",
         "docs/use-scroll-overflow-port.md",
@@ -18183,12 +18185,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/406",
+      "verified_main_merge": "7711904dbefa218302e437d812b54765ee438acd"
     },
     {
       "component": "useScrollableArea",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useScrollableArea-closure-01.json",
         "docs/closure-evidence/useScrollableArea-closure-05.json",
@@ -18264,12 +18268,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/407",
+      "verified_main_merge": "121f2611e7b1957c8537e17465db9bfd881140f2"
     },
     {
       "component": "useSnapPaging",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useSnapPaging-closure-01.json",
         "docs/use-snap-paging-port.md",
@@ -18304,7 +18310,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/408",
+      "verified_main_merge": "2f7379adfbb0c02e63c5c37c62df2fd5b20bdc64"
     },
     {
       "component": "useStreamingText",
@@ -18347,8 +18355,8 @@
     },
     {
       "component": "useTableColumnResize",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableColumnResize-closure-01.json",
         "tests/use_table_column_resize.browser.mjs",
@@ -18417,12 +18425,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/409",
+      "verified_main_merge": "b989d6a3a30c78e727addb27f6e7951074d3feab"
     },
     {
       "component": "useTableColumnSettings",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableColumnSettings-closure-01.json",
         "docs/use-table-column-settings-port.md",
@@ -18491,12 +18501,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/410",
+      "verified_main_merge": "6eb625686069df10e75d72052d6f0cbe8d023ed3"
     },
     {
       "component": "useTableColumnSettingsState",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableColumnSettingsState-closure-01.json"
       ],
@@ -18580,7 +18592,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/411",
+      "verified_main_merge": "3662a2a4e133f634007085facc459461cd3c3a53"
     },
     {
       "component": "useTableColumnsVirtualization",
@@ -18820,8 +18834,8 @@
     },
     {
       "component": "useTableGroupedRows",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableGroupedRows-closure-01.json",
         "docs/closure-evidence/useTableGroupedRows-closure-05.json",
@@ -18917,7 +18931,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/412",
+      "verified_main_merge": "bdd1dc6ed9742b078486c9ddbc65574c18c59db9"
     },
     {
       "component": "useTableInfiniteScroll",
@@ -19263,8 +19279,8 @@
     },
     {
       "component": "useTableRowIndex",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableRowIndex-closure-01.json",
         "docs/use-table-row-index-port.md",
@@ -19337,7 +19353,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/413",
+      "verified_main_merge": "ed9b42ef00a096860f0be0f7fa6db20b41f2234c"
     },
     {
       "component": "useTableRowStatus",
@@ -19527,8 +19545,8 @@
     },
     {
       "component": "useTableSelection",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableSelection-closure-01.json",
         "docs/closure-evidence/useTableSelection-closure-05.json",
@@ -19627,7 +19645,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/414",
+      "verified_main_merge": "3987aa3954f0f23335291a6454c1985077b114b9"
     },
     {
       "component": "useTableSelectionState",

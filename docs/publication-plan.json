@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "0dfb80e2973d69983ff00846725ef8aa68e13abd",
+  "publication_checkpoint": "3987aa3954f0f23335291a6454c1985077b114b9",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -3186,7 +3186,7 @@
     {
       "component": "usePressFeedback",
       "agent": "agent-07",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/usePressFeedback.json",
       "prepared_commit": "6058bfdfad3efe4a71d20695a53c2ccdcca0097b",
       "receipt_id": "f5f631298ff9178d52944b3d1a5d5ba7e93e5ab7bc4bd051026de9494ca4d377",
@@ -3198,12 +3198,15 @@
       ],
       "browser": [
         "use_press_feedback"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/405",
+      "merge_commit": "6db5b88d01ada1ddebc908875fe6843c3efd34a8",
+      "publication_head": "ba103e24a1a8bbb885c678170b9073d1742c949c"
     },
     {
       "component": "useScrollOverflow",
       "agent": "agent-08",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollOverflow.json",
       "prepared_commit": "1cfefbccff37292086e5065173d63f30c964b8aa",
       "receipt_id": "b45eb99e3367d0a0f0610d0649a9870f06b78c2a01cbed4d5640553efa6f4ad5",
@@ -3215,12 +3218,15 @@
       ],
       "browser": [
         "use_scroll_overflow"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/406",
+      "merge_commit": "7711904dbefa218302e437d812b54765ee438acd",
+      "publication_head": "1b64315a76ceaa0fdcb904dacc7402a6cda66d62"
     },
     {
       "component": "useScrollableArea",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollableArea.json",
       "prepared_commit": "1f435b3149d40ad4b9374873b0a73462cf21875b",
       "receipt_id": "3d06b07450147c8ad5d204957893f3ef31679e4be426ab680700a903a89dac38",
@@ -3233,12 +3239,15 @@
       ],
       "browser": [
         "use_scrollable_area"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/407",
+      "merge_commit": "121f2611e7b1957c8537e17465db9bfd881140f2",
+      "publication_head": "c70745666d2d2f8d253fb67717cdb9d965435ad1"
     },
     {
       "component": "useSnapPaging",
       "agent": "agent-02",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useSnapPaging.json",
       "prepared_commit": "6d7e0c8652568a5dede4d902f264372f2647bb2e",
       "receipt_id": "b9b641255db3452951f9928f1b6102e49bea0ddc2e6e8abff87aa634c6da7c78",
@@ -3250,12 +3259,15 @@
       ],
       "browser": [
         "use_snap_paging"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/408",
+      "merge_commit": "2f7379adfbb0c02e63c5c37c62df2fd5b20bdc64",
+      "publication_head": "3051636d3f27edecf47acb36e380abf89df96ac9"
     },
     {
       "component": "useTableColumnResize",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableColumnResize.json",
       "prepared_commit": "b236ff70e9ea99bbcd117138ce982f848192039a",
       "receipt_id": "0089561197308796801de4fa597ae2219f4cc21d1c842cffe1625ab13bfeb15e",
@@ -3267,12 +3279,15 @@
       ],
       "browser": [
         "use_table_column_resize"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/409",
+      "merge_commit": "b989d6a3a30c78e727addb27f6e7951074d3feab",
+      "publication_head": "ceecccc36aa7a674f496cdc7946a51b6a249c8be"
     },
     {
       "component": "useTableColumnSettings",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableColumnSettings.json",
       "prepared_commit": "0ba6cb8d75c168b9507b735c522e9f0af64316ba",
       "receipt_id": "acdfaeb2245e1ec572f8f47c60e00355748ed342ec7f3d3e1b3c6bed8eaf974a",
@@ -3284,12 +3299,15 @@
       ],
       "browser": [
         "use_table_column_settings"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/410",
+      "merge_commit": "6eb625686069df10e75d72052d6f0cbe8d023ed3",
+      "publication_head": "64c9ee2d5d10addd4dfb2793838337fb4f4f4044"
     },
     {
       "component": "useTableColumnSettingsState",
       "agent": "agent-02",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableColumnSettingsState.json",
       "prepared_commit": "25b9ea00921d79aa345c67baeabace0c5955074e",
       "receipt_id": "eaf34c9b539c61eacea9dd989ee6a7f6fe25ae973ad41ae6bd71bdc1e7ddeb1c",
@@ -3301,12 +3319,15 @@
       ],
       "browser": [
         "use_table_column_settings_state"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/411",
+      "merge_commit": "3662a2a4e133f634007085facc459461cd3c3a53",
+      "publication_head": "3def1c8cdae758c115e312fe6829306595b05f2d"
     },
     {
       "component": "useTableGroupedRows",
       "agent": "agent-08",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableGroupedRows.json",
       "prepared_commit": "6af306f2e4739cef70546a1c1eb1e452b3d6dfef",
       "receipt_id": "0d880e198dd99f5a6f631767d7a0ed96b25b57e10367d047caa89e36b3b1d10e",
@@ -3318,12 +3339,15 @@
       ],
       "browser": [
         "use_table_grouped_rows"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/412",
+      "merge_commit": "bdd1dc6ed9742b078486c9ddbc65574c18c59db9",
+      "publication_head": "dd2b9550dad33448cab84b824c7e7755b6a17078"
     },
     {
       "component": "useTableRowIndex",
       "agent": "agent-05",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableRowIndex.json",
       "prepared_commit": "b1b7504220e931a6c5e938d778d159da32e0802d",
       "receipt_id": "be52a6b78c1e2d446b777011976e15257e24ddf441fb08bb4ec309af60efbd05",
@@ -3336,12 +3360,15 @@
       "browser": [
         "use_table_row_index",
         "use_table_row_index_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/413",
+      "merge_commit": "ed9b42ef00a096860f0be0f7fa6db20b41f2234c",
+      "publication_head": "0d937d46bd363eceaeaa0463d4562511029941c4"
     },
     {
       "component": "useTableSelection",
       "agent": "agent-02",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useTableSelection.json",
       "prepared_commit": "1a33c037843626f6d87f29208ea91435ef06fb4d",
       "receipt_id": "c0a78532e5ce098cce89af5823a0c50187de2d95ea156920f6ca168cc316e3ec",
@@ -3354,7 +3381,10 @@
       ],
       "browser": [
         "use_table_selection"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/414",
+      "merge_commit": "3987aa3954f0f23335291a6454c1985077b114b9",
+      "publication_head": "f23722a45d37324b3e9a6110425405b14065e9d9"
     },
     {
       "component": "useTableSelectionState",
