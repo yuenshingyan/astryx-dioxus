@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "40699527d62dead0ea260eadc099d1f9437e3ed1",
+  "main_checkpoint": "4f6c3c2c058dc8463b13510d62ac22b72c683c6f",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -15239,8 +15239,8 @@
     },
     {
       "component": "useAnnounce",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useAnnounce-closure-05.json",
         "docs/use-announce-port.md",
@@ -15300,7 +15300,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/381",
+      "verified_main_merge": "4f6c3c2c058dc8463b13510d62ac22b72c683c6f"
     },
     {
       "component": "useAppShellMobile",
