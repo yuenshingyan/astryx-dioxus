@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "62bc184b25b03e4ec77ff4ffce561972f5d6f9e8",
+  "main_checkpoint": "a6da59bf2db3c8c21c9336b137cfbdd7e17794a9",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -8408,8 +8408,8 @@
     },
     {
       "component": "MetadataList",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/MetadataList-closure-01.json",
         "docs/closure-evidence/MetadataList-closure-05.json",
@@ -8474,7 +8474,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/336",
+      "verified_main_merge": "a6da59bf2db3c8c21c9336b137cfbdd7e17794a9"
     },
     {
       "component": "MetadataListItem",
