@@ -299,7 +299,7 @@
     },
     {
       "component": "useStreamingText",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/useStreamingText.json",
       "rust": [
         "use_streaming_text",
@@ -308,7 +308,26 @@
       "browser": [
         "use_streaming_text",
         "use_streaming_text_closure"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "use_streaming_text",
+          "use_streaming_text_closure"
+        ],
+        "browser": [
+          "use_streaming_text",
+          "use_streaming_text_closure"
+        ],
+        "status": "passed",
+        "python": [
+          "contribution verifier: 21 passed"
+        ],
+        "node": [
+          "streaming closure controller: passed"
+        ],
+        "live_integration": "Dioxus/Markdown DOM and reduced-motion checks executed, not skipped"
+      },
+      "review": "Extract only the saved streaming hook closure suites and notes. Its approved Theme default-token prerequisite is already integrated. Wire the existing browser runner to markdown_patterns with USE_STREAMING_TEXT_EXAMPLE_URL, with a unit regression, so Dioxus/Markdown and reduced-motion integration execute instead of being silently skipped. Run deterministic controller and live browser checks. No hook, Markdown parser, Theme implementation, API or ownership change. Independent visual/device/speech and parent gates remain open."
     },
     {
       "component": "useThemeName",

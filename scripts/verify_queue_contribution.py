@@ -27,6 +27,7 @@ BROWSER_TARGETS = {
     "stack_raster": ("stack", "STACK_URL"),
     "stack_toast": ("stack", "STACK_URL"),
     "text": ("text_patterns", "TEXT_URL"),
+    "use_streaming_text": ("markdown_patterns", "USE_STREAMING_TEXT_EXAMPLE_URL"),
 }
 MANUAL_SUITES = {"stack_published", "tooltip_safari"}
 EVIDENCE_DIR = "docs/closure-evidence/"

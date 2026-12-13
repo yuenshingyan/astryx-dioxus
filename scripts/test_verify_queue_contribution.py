@@ -226,6 +226,12 @@ class BrowserTests(unittest.TestCase):
     def test_stack_toast_uses_the_standalone_mount_fixture(self):
         self.assertEqual(BROWSER_TARGETS["stack_toast"], ("stack", "STACK_URL"))
 
+    def test_streaming_text_supplies_the_live_markdown_example_instead_of_skipping_it(self):
+        self.assertEqual(
+            BROWSER_TARGETS["use_streaming_text"],
+            ("markdown_patterns", "USE_STREAMING_TEXT_EXAMPLE_URL"),
+        )
+
     def test_reuses_owned_chrome_across_previews_and_overrides_inherited_cdp_url(self):
         first_preview, second_preview, chrome = Mock(), Mock(), Mock()
         cdp_url = "http://127.0.0.1:49152"
