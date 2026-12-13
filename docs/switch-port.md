@@ -1,4 +1,31 @@
-# Switch checkpoint
+# Switch
+
+## Saved-work recovery
+
+The coordinator combined the saved matrix and With Status rendering/browser
+coverage without dropping either enclosing suite. Visible native-label targeting,
+explicit held/released button masks, rendered-frame readiness and exact opacity
+assertions remain. Eight Rust tests, strict focused Clippy and both browser suites
+passed; historical failures are preserved separately.
+
+A trusted native event trace established a production defect: label pointerdown
+set the row's press flag, then native mousedown blurred the focused input. A
+window blur listener using capture consumed that descendant blur and cleared the
+flag, producing the original exact `["0", "0"]` failure. The Switch-owned listener
+now handles window-targeted blur without capture. Normal label presses retain
+feedback; an additional window-blur cancellation regression retains the guard.
+No public API or shared controller was changed.
+
+The late hit-area fixture also had only a 16px gap to its focus button. The shared
+hit-area owner correctly capped growth there at 8px. The test now asserts that cap,
+then temporarily provides 24px space for the unchanged full-44px/10px-inset
+expectations. The separate 8px-neighbor/4px-cap assertions remain intact; padding
+is restored and coordinates are measured again. Shared hit-area production math,
+contrast thresholds, suite budgets and retry policy are unchanged. Source/raster,
+physical device, actual speech and parent review remain open. Current results are
+recorded in `saved-contribution-recovery.json`.
+
+## Original checkpoint
 
 `src/switch/` renders a controlled native checkbox with switch semantics, a FieldLabel, and optional description and detached status. Disabled switches stay focusable, block activation, and are excluded from form submission. The track supports two sizes, and logical label placement and thumb movement mirror in RTL.
 
