@@ -91,13 +91,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['variants', ['Ana Silva', 'Ben Okafor', 'Cleo Marsh'], ['Online', 'Away', 'Do not disturb']],
   ]) {
     const row = `document.getElementById('avatar-dot-${id}')`;
-    await waitFor(`${row}.lastElementChild?.getAttribute('aria-label') === '${names[2]}, ${labels[2]}'`);
+    // Avatar also renders a sibling tooltip host; measure the native avatar roots.
+    await waitFor(`${row}.querySelectorAll(':scope > .astryx-avatar')[2]?.getAttribute('aria-label') === '${names[2]}, ${labels[2]}'`);
     const metrics = await evaluate(`(() => {
       const row = ${row};
       return {
         gap: getComputedStyle(row).columnGap,
         alignment: getComputedStyle(row).alignItems,
-        avatars: Array.from(row.children, avatar => {
+        avatars: Array.from(row.querySelectorAll(':scope > .astryx-avatar'), avatar => {
           const dot = avatar.querySelector('.astryx-avatar__status .astryx-avatar-status-dot');
           const glyph = dot.querySelector('svg');
           return [avatar.getAttribute('aria-label'), avatar.offsetWidth, dot.offsetWidth, dot.dataset.variant,
@@ -105,6 +106,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         }),
       };
     })()`);
+    assert.equal(metrics.avatars.length, 3);
     assert.equal(metrics.alignment, 'center');
     assert.equal(metrics.gap, await evaluate('getComputedStyle(document.documentElement).fontSize'));
     assert.deepEqual(metrics.avatars, [
