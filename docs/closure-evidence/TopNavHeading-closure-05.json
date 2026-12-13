@@ -1,0 +1,14 @@
+{
+  "assignment": "TopNavHeading-closure-05",
+  "requirements": {
+    "TopNavHeading:05": "Actual showcase SSR test basic_recipe_has_one_home_link_containing_columns_logo_and_product_name asserts one / anchor enclosing NavIcon, Columns SVG and Acme Platform in the TopNav heading slot. Existing browser suite top_nav_heading now asserts Basic is one native home link with no nested focus targets and physical pointer hits on its SVG and title both activate / without prior default cancellation. Not run here: Cargo/Chrome prohibited. BLOCKED for pinned appearance: reproducible pinned upstream default/hover/focus raster references and a coordinator-run actual image comparison are required; DOM assertions are not visual parity evidence.",
+    "TopNavHeading:06": "Actual showcase SSR test showcase_recipe_retains_plain_and_linked_compositions_in_order asserts plain-before-linked order, no plain links/buttons, one linked / anchor enclosing AppIcon and product name, and NavIcon only on the plain row. Existing browser suite top_nav_heading asserts the exact three recipe roots and text, Tab skips plain for linked, and Enter activates the linked / anchor before test-only navigation cancellation. Not run here: Cargo/Chrome prohibited. BLOCKED for pinned appearance: reproducible pinned upstream default/hover/focus raster references and a coordinator-run actual image comparison are required. No manual device or spoken-output evidence is claimed."
+  },
+  "rust": [
+    "top_nav_heading_closure",
+    "top_nav_heading"
+  ],
+  "browser": [
+    "top_nav_heading"
+  ]
+}

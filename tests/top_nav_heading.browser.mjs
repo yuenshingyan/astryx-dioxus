@@ -85,6 +85,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click('.astryx-top-nav-heading__popover:popover-open .astryx-top-nav-heading__close-menu');
   await waitFor(`!${shown(whole)} && ${focusedTrigger(whole)}`);
 
+  // Every passive part of a no-href header is a real pointer target, not
+  // just the title and badge. Closing between hits proves each opens it.
+  for (const part of [
+    '.astryx-top-nav-heading__logo',
+    '.astryx-top-nav-heading__secondary:first-child',
+    '.astryx-top-nav-heading__secondary:last-child',
+    'button[aria-haspopup="menu"]',
+  ]) {
+    await click(`${whole} ${part}`);
+    await waitFor(shown(whole));
+    await press('Escape', 27);
+    await waitFor(`!${shown(whole)} && ${focusedTrigger(whole)}`);
+  }
+
+  // The unlinked padding in mixed mode must still open the menu. Dispatch
+  // a physical hit in the row's end padding, outside every inline link.
+  const paddingPoint = await evaluate(`(() => {
+    const row = document.querySelector(${JSON.stringify(mixed)});
+    row.scrollIntoView({block: 'center', behavior: 'instant'});
+    const rect = row.getBoundingClientRect();
+    return {x: rect.right - 2, y: rect.top + rect.height / 2};
+  })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', {type, button: 'left', clickCount: 1, ...paddingPoint});
+  }
+  await waitFor(shown(mixed));
+  await press('Escape', 27);
+  await waitFor(`!${shown(mixed)} && ${focusedTrigger(mixed)}`);
+
   for (const [link, hash] of [
     ['.astryx-top-nav-heading__logo', '#top-nav-heading-crowded'],
     ['a[href="#top-nav-workspace-suite"]', '#top-nav-workspace-suite'],
@@ -103,6 +132,50 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('Escape', 27);
   await waitFor(`!${shown(mixed)} && ${focusedTrigger(mixed)}`);
 
+  // The catalog recipes themselves, rather than substitute narrow fixtures:
+  // the plain composition is skipped by Tab, and each linked composition is
+  // one native link enclosing both artwork and the visible product name.
+  const basicRecipe = 'nav[aria-label="Product navigation"] .astryx-top-nav-heading';
+  const plainRecipe = 'nav[aria-label="Plain heading example"] .astryx-top-nav-heading';
+  const linkedRecipe = 'nav[aria-label="Linked heading example"] .astryx-top-nav-heading';
+  assert.deepEqual(await evaluate(`(${JSON.stringify([basicRecipe, plainRecipe, linkedRecipe])}).map(selector => {
+    const row = document.querySelector(selector);
+    return [row.tagName, row.getAttribute('href'), row.textContent.trim(),
+      row.querySelectorAll('svg').length, row.querySelectorAll('a, button, [tabindex]').length,
+      !!row.querySelector('.astryx-nav-icon'), row.tabIndex];
+  })`), [
+    ['A', '/', 'Acme Platform', 1, 0, true, 0],
+    ['DIV', null, 'Acme Platform', 1, 0, true, -1],
+    ['A', '/', 'Acme Platform', 1, 0, false, 0],
+  ]);
+  await evaluate(`document.querySelector(${JSON.stringify(basicRecipe)}).focus()`);
+  await press('Tab', 9);
+  assert.ok(await evaluate(`document.activeElement === document.querySelector(${JSON.stringify(linkedRecipe)})`),
+    'Tab skips the plain recipe and focuses the linked recipe');
+
+  // Observe native activation without unloading the showcase at href="/".
+  // Record defaultPrevented BEFORE cancelling solely to keep this test page.
+  await evaluate(`(() => {
+    window.topNavHeadingRecipeActivations = [];
+    for (const selector of ${JSON.stringify([basicRecipe, linkedRecipe])}) {
+      document.querySelector(selector).addEventListener('click', event => {
+        window.topNavHeadingRecipeActivations.push([
+          selector, event.currentTarget.getAttribute('href'), event.defaultPrevented
+        ]);
+        event.preventDefault();
+      });
+    }
+  })()`);
+  await press('Enter', 13);
+  await click(`${basicRecipe} svg`);
+  await click(`${basicRecipe} .astryx-top-nav-heading__title`);
+  assert.deepEqual(await evaluate('window.topNavHeadingRecipeActivations'), [
+    [linkedRecipe, '/', false],
+    [basicRecipe, '/', false],
+    [basicRecipe, '/', false],
+  ], 'Enter on the linked recipe and pointer hits on Basic artwork/text activate the same home destination');
+  assert.equal(await evaluate('document.querySelectorAll(".astryx-top-nav-heading__popover:popover-open").length'), 0);
+
   assert.deepEqual(exceptions, []);
-  console.log('TopNavHeading: named examples, RTL geometry, native links, and both menu boundaries passed');
+  console.log('TopNavHeading: named recipe activation, RTL geometry, native links, and both menu boundaries passed');
 });
