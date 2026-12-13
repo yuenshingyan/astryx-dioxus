@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "0a8dad4454b86c5406de71c9eaee4d8a2ea747e4",
+  "publication_checkpoint": "1e36120826755391eb0887ae670e4c1320255d3c",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1773,7 +1773,7 @@
     {
       "component": "RadioListItem",
       "agent": "agent-05",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RadioListItem.json",
       "prepared_commit": "272041efd98337f66e1aa4cda49aa93d5fbde0bd",
       "receipt_id": "b8476e1b6d6fd868da20e9aefd1359eef3004eae3a41f0fa92d7b4f39bd898cf",
@@ -1786,7 +1786,10 @@
       ],
       "browser": [
         "radio_list_item"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/347",
+      "merge_commit": "1e36120826755391eb0887ae670e4c1320255d3c",
+      "publication_head": "02d6431666c9ed4801b9172e810a2082d0ca1f1d"
     },
     {
       "component": "RichTextView",
