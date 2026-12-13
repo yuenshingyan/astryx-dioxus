@@ -1,0 +1,579 @@
+{
+  "version": 1,
+  "source_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "initial_main": "1739f6be2bf0a0f09a17f3bbaf350a68823e2f40",
+  "scope": "Recover previously verification-blocked contributions, then triage preparation blockers and entries without saved patches. Preserve original outcomes and every outstanding migration, manual, visual, API and parent gate.",
+  "verification_recovery": [
+    {
+      "component": "AvatarStatusDot",
+      "status": "focused-passed-awaiting-ci",
+      "prepared_commit": "3ae473b970a3f8ee28e49e1fe8088c8cccf06181",
+      "rust": [
+        "avatar_status_dot"
+      ],
+      "browser": [
+        "avatar_status_dot",
+        "avatar_status_dot_closure"
+      ],
+      "historical_receipt": "4dc0ddb1517d68170d004750ea406e4d6c3cf83f35122a0b3bce7f4c9cf53fcb",
+      "historical_blockers": [
+        "Runtime verification blocked for AvatarStatusDot: CalledProcessError: Command '['node', 'tests/avatar_status_dot.browser.mjs']' returned non-zero exit status 1."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AvatarStatusDot.json",
+      "diagnosis": "Avatar renders a native avatar plus a sibling tooltip host. lastElementChild and row.children incorrectly included the tooltip infrastructure. Select the three direct native .astryx-avatar roots and explicitly assert their count; preserve every name, geometry, AX and raster assertion.",
+      "focused_checks": {
+        "rust": "3 passed",
+        "browser": [
+          "avatar_status_dot: passed",
+          "avatar_status_dot_closure: passed"
+        ],
+        "formatting_css_whitespace": "passed"
+      }
+    },
+    {
+      "component": "BottomSheet",
+      "status": "pending-diagnosis",
+      "prepared_commit": "cfb16c979c640c7471d926bea9f940f4abf96b84",
+      "rust": [
+        "bottom_sheet"
+      ],
+      "browser": [
+        "bottom_sheet",
+        "bottom_sheet_closure",
+        "bottom_sheet_switcher"
+      ],
+      "historical_receipt": "534af4db8905d86b4175023916158fd88a32ba353d82fd7e4765ce7651dcff27",
+      "historical_blockers": [
+        "Runtime verification blocked for BottomSheet: CalledProcessError: Command '['node', 'tests/bottom_sheet.browser.mjs']' returned non-zero exit status 1."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BottomSheet.json"
+    },
+    {
+      "component": "ChatComposerInput",
+      "status": "pending-diagnosis",
+      "prepared_commit": "7c8733d5c6f3190232c8ccbc6843da382dbfbb06",
+      "rust": [
+        "chat_composer_input"
+      ],
+      "browser": [
+        "chat_composer_input",
+        "chat_composer_input_closure"
+      ],
+      "historical_receipt": "3c6dadd8746155f6db8dbd7a25fb863c94fa716c0de3829e560268e7820bf300",
+      "historical_blockers": [
+        "Runtime verification blocked for ChatComposerInput: CalledProcessError: Command '['node', 'tests/chat_composer_input_closure.browser.mjs']' returned non-zero exit status 1."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatComposerInput.json"
+    },
+    {
+      "component": "DropdownMenu",
+      "status": "pending-diagnosis",
+      "prepared_commit": "0bf73853c840480c7e346fb6fb5fd4ccee963e64",
+      "rust": [
+        "dropdown_menu",
+        "dropdown_menu_closure"
+      ],
+      "browser": [
+        "dropdown_menu",
+        "dropdown_menu_link_rows",
+        "dropdown_menu_closure",
+        "dropdown_menu_sub_menu"
+      ],
+      "historical_receipt": "417ccef0274910dce9b9121da6c79a1d242840543a3cfa4275b757422f1acd61",
+      "historical_blockers": [
+        "CalledProcessError: Command '['node', 'tests/dropdown_menu_sub_menu.browser.mjs']' returned non-zero exit status 1."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenu.json"
+    },
+    {
+      "component": "IntegrationTooling",
+      "status": "pending-diagnosis",
+      "prepared_commit": "db76a3f8b12ea1e6e9b38abf69716fcdbffa0a6c",
+      "rust": [],
+      "browser": [],
+      "historical_receipt": null,
+      "historical_blockers": [
+        "Configured runtime verification cannot execute this Python-only preparation: rust and browser are both required to remain [], and scripts/verify_component_runtime.py verify_code explicitly rejects that combination with 'No executable focused suite declared'. The two focused Python unittest suites recorded as not-run in preparation are not supported by the configured runtime gate. Coordinator resolution is required; no suite substitution, gate repair or runtime execution was performed."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/IntegrationTooling.json"
+    },
+    {
+      "component": "SegmentedControl",
+      "status": "pending-diagnosis",
+      "prepared_commit": "88f1937bfb8212696ebb9cc0fb707e4e63d1b432",
+      "rust": [
+        "segmented_control"
+      ],
+      "browser": [
+        "segmented_control",
+        "segmented_control_closure"
+      ],
+      "historical_receipt": "aafa6443aa7396db5a8836da617064d65712ec361f4605fefbcf63d6abeebffc",
+      "historical_blockers": [
+        "Runtime verification blocked for SegmentedControl: CalledProcessError: Command '['node', 'tests/segmented_control.browser.mjs']' returned non-zero exit status 1.. Classify the report as blocked; do not repair component code."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControl.json"
+    },
+    {
+      "component": "SegmentedControlItem",
+      "status": "pending-diagnosis",
+      "prepared_commit": "85d76a5137d2dffecba404e9afecd5a30ed285d1",
+      "rust": [
+        "segmented_control_item",
+        "segmented_control"
+      ],
+      "browser": [
+        "segmented_control_item",
+        "segmented_control"
+      ],
+      "historical_receipt": "6220a80dfe23c933ef0a7b9351a11a0152df06dbb18efa0272c42eeae2e8fa30",
+      "historical_blockers": [
+        "Runtime verification blocked for SegmentedControlItem: CalledProcessError: Command '['node', 'tests/segmented_control.browser.mjs']' returned non-zero exit status 1."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControlItem.json"
+    },
+    {
+      "component": "TableHeaderCell",
+      "status": "pending-diagnosis",
+      "prepared_commit": "f50693636135281021a5537a19780f32e76f4c24",
+      "rust": [
+        "table_header_cell"
+      ],
+      "browser": [
+        "table_header_cell",
+        "table_header_cell_closure"
+      ],
+      "historical_receipt": "e26aac3721c5c792aec49ddae08b00861559e2d8c1b0d6705bd0796d35c35473",
+      "historical_blockers": [
+        "TimeoutExpired: Command '['node', 'tests/table_header_cell_closure.browser.mjs']' timed out after 75 seconds."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeaderCell.json"
+    },
+    {
+      "component": "TopNavMegaMenuItem",
+      "status": "pending-diagnosis",
+      "prepared_commit": "dbce295e11796c2d590fa26660e5426145a4622b",
+      "rust": [
+        "top_nav_mega_menu_item",
+        "top_nav_mega_menu_item_closure"
+      ],
+      "browser": [
+        "top_nav_mega_menu_item",
+        "top_nav_mega_menu_item_closure"
+      ],
+      "historical_receipt": "8093f72bb720b0106e3228ca224cc26accc0af9d526b418544a6f0da58bad413",
+      "historical_blockers": [
+        "Runtime verification blocked for TopNavMegaMenuItem: CalledProcessError: Command '['node', 'tests/top_nav_mega_menu_item.browser.mjs']' returned non-zero exit status 1."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuItem.json"
+    },
+    {
+      "component": "Typeahead",
+      "status": "pending-diagnosis",
+      "prepared_commit": "7a20abc543fb51c2320987d5d88e76c90bfa51c4",
+      "rust": [
+        "typeahead_closure",
+        "typeahead"
+      ],
+      "browser": [
+        "typeahead_closure",
+        "typeahead"
+      ],
+      "historical_receipt": "80955f4a5bd74f34114dff5c6f07fed9f3e5b801f29b6e7aabd3c5980c16ef61",
+      "historical_blockers": [
+        "Runtime verification blocked for Typeahead: CalledProcessError: Command '['node', 'tests/typeahead.browser.mjs']' returned non-zero exit status 1.. Classify the report as blocked; do not repair component code."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Typeahead.json"
+    },
+    {
+      "component": "useScrollLock",
+      "status": "pending-diagnosis",
+      "prepared_commit": "c7a93f3000238ec4133fbcb9b3ff35d7b11d0916",
+      "rust": [
+        "use_scroll_lock"
+      ],
+      "browser": [
+        "use_scroll_lock"
+      ],
+      "historical_receipt": "da57a4271a57a333e8704674d4f1623c51631f3e5c54f82a61446290116ca7fa",
+      "historical_blockers": [
+        "Configured runtime gate failed: node tests/use_scroll_lock.browser.mjs exited with status 1. AssertionError [ERR_ASSERTION] at tests/use_scroll_lock.browser.mjs:222:10: do not intercept touch with a fine primary pointer; actual true !== expected false. The gate also reported: Native overlay scrollbars: classic gutter geometry requires a classic-scrollbar run. No component repair or runtime rerun performed."
+      ],
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollLock.json"
+    }
+  ],
+  "preparation_blocked_followups": [
+    {
+      "component": "ListItem",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "Item-owned native action/press, focusable disabled cancellation, selected aria-current semantics and interactive_ref delegation in src/item/component.rs; existing safe_url, link target/rel and clickable-container helpers must remain shared owners. Then ListItem forwarding in src/list/list_item.rs is required for :02-03, :05-06 and interactive recipes :12-14.\nShared keyed motion/reorder owners: src/motion/animated_layout.rs, src/hooks/use_animated_layout.rs, src/hooks/mod.rs, src/reorderable/create_reorderable.rs, src/reorderable/mod.rs and src/lib.rs registration/exports, followed by List identity integration for :07.\nSwipe-owned src/swipe/{mod,create_swipe,swipe_host,swipe_actions_layer}.rs and src/lib.rs registration/exports, then Item modern/deprecated attachment and ListItem identity/configuration forwarding for :08-10.\nThe pinned main base has static Item and ListItem APIs, no shared Swipe runtime or keyed motion/reorder modules. Saved ListItem changes only add static assertions and blocker evidence; they do not supply these prerequisites. Do not import the saved Item implementation or implement missing behavior in this preparation."
+    },
+    {
+      "component": "ChatComposerTokenElement",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "ChatComposerInput: integrate the token-capable rich-editor and serializer saved series ending at 40805442, or an accepted equivalent supporting inline token insertion and serialization.\nChatComposerTokenElement:03 remains explicitly blocked in the saved port notes and closure evidence: production round-trip serialization and visual consistency with live inserted tokens cannot be verified against the pinned base's textarea-only ChatComposerInput. Do not replace that prerequisite with the cloned editable fixture or standalone raster test."
+    },
+    {
+      "component": "useTranslator",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "Crate-root exports for TranslationValue, TranslationValues, Translator, and use_translator in src/lib.rs: required by tests/use_translator.rs and examples/showcase/use_translator.rs, absent on the pinned base, and outside this assignment's allowed paths. Coordinator must authorize/extract the saved translator-only export hunk before a usable component PR can be prepared.\nCannot extract a usable saved component within the allowed paths: src/i18n/mod.rs is private through src/lib.rs, so its re-exports alone do not expose the crate-root API imported by the saved suites and showcase. No API workaround or assertion weakening was attempted."
+    },
+    {
+      "component": "createPanGesture",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "Completed upstream-owned gestures infrastructure: createPan, PanGestureRecognizer, and document-owned GestureHost, with the public createPanGesture factory and its registration.\nSeparate usePanGesture hook adapter is required for the side-by-side PanDraggableBox and related hook-only PanPlayingCard examples.\nSaved changes contain only blocked audit/evidence documents, no factory implementation or focused executable suite. Extracting these records as a component implementation would not resolve the saved failure.\nSaved ownership gate remains unresolved: approval and allowlist expansion for src/gestures/ and required host/recognizer/motion/module registration, or explicit approval to relocate upstream ownership into hooks/utils. Preparation cannot implement prerequisites or change ownership."
+    },
+    {
+      "component": "useTableInfiniteScroll",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "Parent Table row-windowing implementation and Table-owned bounded block viewport for actual row-windowed observer integration (requirement 05; src/table/component.rs).\nOwner approval accepting typed Future<Output=Result<(), TableLoadFailed>> as the browser Promise/throw adaptation, or an approved browser exception boundary and panic strategy (requirement 07).\nSaved closure-05 evidence explicitly marks actual row-windowed integration BLOCKED: current Table exposes only inline scrolling; mocked block-axis observation does not satisfy it.\nSaved closure-05 evidence explicitly marks literal browser throw/non-Promise recovery BLOCKED pending adaptation approval; default abort-only Wasm cannot catch panics. No approval was supplied."
+    },
+    {
+      "component": "createReorderable",
+      "source_plan": ".pi/agent-queues/agent-02.json",
+      "hold": "List/ListItem integration first: src/list/component.rs needs the optional reorderable seam; src/list/list_item.rs needs stable item_key identity and session-owned handles; src/list/list_context.rs and src/list/mod.rs need the ownership-preserving session boundary.\nMissing factory namespace src/reorderable/mod.rs and src/reorderable/create_reorderable.rs, plus List-owned src/list/list_reorder_context.rs, list_reorder_engine.rs, list_reorder_handle.rs, list_reorder_touch.rs and reorder_model.rs.\nA mounted opted-in List fixture and examples/showcase.rs registration are required for interaction and plain-versus-opted-in loading assertions. These prerequisites are outside the permitted extraction paths.\nThe final saved changes contain blocked documentation/evidence only, not a createReorderable implementation. The pinned main base still has static List/ListItem without reorderable/item_key props or a factory/session/handle. Extracting the saved notes cannot produce a component implementation PR; no placeholder was committed."
+    },
+    {
+      "component": "NavHeadingMenu",
+      "source_plan": ".pi/agent-queues/agent-02.json",
+      "hold": "Heading-owner coordination and authorization for src/side_nav/side_nav_heading.rs and src/top_nav/top_nav_heading.rs, with distinct upstream-owned close/dismiss providers under src/nav_menu/; TopNav and collapsed SideNav selection-close must differ from expanded SideNav selection-stays-open policy.\nNavHeadingMenu:03: neither heading injects selection-close context; both still wrap supplied NavHeadingMenu in a second menu. The pinned base retains these gaps.\nNavHeadingMenu:05: outside mouse release only clears highlight and blurs in src/nav_menu/nav_heading_menu.js; expanded SideNav dismissal requires the missing heading-owned dismiss provider. Saved tests assert outside-release inertness, not dismissal."
+    },
+    {
+      "component": "Lightbox",
+      "source_plan": ".pi/agent-queues/agent-02.json",
+      "hold": "useLightbox must be integrated first: saved hook implementation src/lightbox/use_lightbox.rs, module/re-export wiring in src/lightbox/mod.rs, and root exports LightboxTriggerProps, UseLightbox, UseLightboxOptions, use_lightbox in src/lib.rs (saved implementation commit 62e35c42b0d42642a8f5ad76e9f17569f5731f96). None of this hook wiring exists on the pinned preparation base.\nThe final saved examples/showcase/lightbox.rs imports LightboxTriggerProps, UseLightboxOptions and use_lightbox from the library root and uses them in Gallery Grid, Video/autoplay and Zoom. tests/lightbox_closure.browser.mjs requires the hook-owned #use-lightbox-autoplay mount. Extracting final saved examples without useLightbox fails the public import contract; importing the hook would port another component and require forbidden src/lib.rs changes. No implementation was extracted or rewritten."
+    },
+    {
+      "component": "DateInput",
+      "source_plan": ".pi/agent-queues/agent-02.json",
+      "hold": "Shared Calendar in src/calendar/component.rs and src/calendar/calendar_focus.js: approved calendar-aware grid, one/two months, numeric/named week starts, and predicate-disabled cells; then separately approved DateInput calendar/provider/parser/formatter/presentation wiring. Do not duplicate the shared grid in DateInput.\nShared Field/FieldStatus API: approved tooltip placement support in FieldStatusPlacement (src/field/component.rs) and FieldStatus rendering; do not replace DateInput's public status prop type.\nSaved DateInput:01 tooltip placement prerequisite is absent on the pinned base: FieldStatusPlacement has only Attached and Detached.\nSaved DateInput:05/:06/:14/:15 shared Calendar prerequisite remains absent on the pinned base: the single-date Calendar exposes one Gregorian month, fixed Sunday-first headers, and no calendar/month-count/week-start or predicate API. DateInput remains Gregorian and lacks the corresponding props. Saved applied assignments do not resolve these holds."
+    },
+    {
+      "component": "useMediaQuery",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "Register examples/showcase/use_media_query.rs in examples/showcase.rs and mount UseMediaQueryExamples before the compiled browser case can run; supply USE_MEDIA_QUERY_SHOWCASE_URL pointing to that preview.\nThe pinned base has the hook, public export, browser bridge, example, and browser harness, but examples/showcase.rs contains no use_media_query registration or UseMediaQueryExamples mount. This separately owned prerequisite is outside the allowed extraction paths; the saved port notes explicitly leave it blocked."
+    },
+    {
+      "component": "Theme",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "Publish useTheme first: saved assignments useTheme-closure-01 (1635281ac793a5775b939d909e82f658a62c2525) and useTheme-closure-05 (aa61f96679d9e44f8f31cc0ab9d7e13d12536669) own the default-token resolver, programmatic hook changes, token defaults, module exports, and data-token showcase/browser changes. These are absent from the pinned main base. Review its src/lib.rs public re-exports as part of that prerequisite, not Theme extraction.\nThe final saved Theme closure tests assert concrete default data-token SVG fills (#0171E3 and #8494A3/#8C939B). Pinned main's showcase instead paints the declared Ocean accent (#0077B6/#48CAE4), and its use_theme hook only selects declared runtime overrides. Extracting Theme tests without useTheme would retain incompatible assertions; copying overlapping production/showcase changes would improperly port a separate prerequisite. No assertions were changed and no prerequisite was ported."
+    },
+    {
+      "component": "useImageMode",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "Register examples/showcase/use_image_mode.rs and render UseImageModeExamples in examples/showcase.rs before mounted source-change/error-to-MediaTheme assertions can run. This prerequisite is outside the allowed extraction paths.\nPinned base has no UseImageModeExamples registration or mount in examples/showcase.rs. Saved closure-05 evidence explicitly marks mounted verification BLOCKED; tests/use_image_mode.browser.mjs skips that case without USE_IMAGE_MODE_SHOWCASE_URL. Coordinator must supply the mount, served build and URL; this preparation does not implement them."
+    },
+    {
+      "component": "Toast",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "Toast:07 requires the shared Layer modal-outlet registry src/layer/modal_outlet.rs and registration/export in src/layer/mod.rs, a renderer-safe toast host, and native presentation integration in src/dialog/dialog.js (shared with AlertDialog), src/drawer/use_drawer_dialog_presence.js, src/bottom_sheet/host.js, and src/mobile_nav/mobile_nav.js. Merge the shared prerequisite before preparing Toast; do not build a Toast-only substitute.\nThe pinned main base has no src/layer/modal_outlet.rs or module registration. Its toast_viewport.js only selects an identifiable native modal for the shared announcement writer; it does not rehost renderer-owned cards, and viewport controls outside the modal remain inert. Saved Toast-closure-05 evidence and port notes explicitly leave Toast:07 blocked on the shared registry and renderer-safe host. The saved wave supplies no prerequisite implementation."
+    },
+    {
+      "component": "LayoutPanel",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "Resizable-owner shared/hand-built props API and hook-owned pane lending with edge-slide lifecycle: src/resizable/use_resizable.rs, src/resizable/resize_handle.rs, src/resizable/mod.rs, a Resizable-owned src/resizable/resizable_pane.rs counterpart, and src/lib.rs for any public props export. Hand-built props must preserve focus transfer and collapsed inertness; hook motion and reduced-motion behavior need subsequent verification.\nSaved LayoutPanel-closure-05 and docs/layout-panel-port.md explicitly leave requirements 05\u201306 blocked on the Resizable-owned API/lifecycle above. The pinned base exports only ResizableRegion, not shared panel props, and has no resizable_pane.rs. Do not introduce a LayoutPanel-only controller or port prerequisites in this extraction."
+    },
+    {
+      "component": "SideNavItem",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "Owner/coordinator must expose SideNavItemCollapsible through src/side_nav/mod.rs and src/lib.rs before external callers can name configured uncontrolled disclosure; configured default_is_collapsed and notification integration coverage is still missing.\nSubmenu owner must supply a compiling src/side_nav/side_nav_submenu.rs before collapsed-rail flyout integration; the pinned base and saved source have no such module.\nSaved SideNavItem-closure-01 evidence and port notes explicitly leave requirements 03 and 04 blocked on the missing public export and submenu. These changes are outside this extraction's allowed paths; no prerequisite implementation or API change was attempted.\nSideNavItem-closure-05 remains failed in the immutable source plan: browser side_nav_item failed through card_metrics.mjs with actual 3 versus expected 1 after two repair attempts. Its failed worker work was not recovered or treated as applied."
+    },
+    {
+      "component": "useTableRowExpansion",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "TableHeader saved commit 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec: TableColumn, Table.columns, generated keyed headers and re-exports must land first. The saved migration test imports TableColumn and passes columns; none exists on the pinned base.\nuseTableTreeData saved closure suite tests/use_table_tree_data_closure.rs (d50d361e and 3e027a7f) is declared by closure-09 but absent from the pinned base; integrate its separately owned changes before declaring that suite executable.\nSaved closure-05 audit requires recovery/reconciliation of the base row-expansion plugin/Table/export wiring from 6d55b667, listener fix 27c8dffa and SSR fix 6895a336, plus examples/showcase/use_table_row_expansion.rs and its Table showcase registration for requirements 05, 06 and 08.\nRequirement 07 requires separately owned shared AnimatedLayout handle/runtime (src/utils/use_animated_layout.rs), absent from the pinned base and saved audit. Do not implement it in this extraction.\nCannot extract the final saved migration test unchanged against the pinned base: TableColumn and Table.columns are missing shared APIs owned by TableHeader. Importing those shared-file hunks here would port a prerequisite; rewriting the test would redo saved work.\nThe saved applied closure-05 is a blocked audit, not a recovered detail-panel implementation. Its missing-plugin, motion and fixture prerequisites remain unresolved; no placeholder implementation or evidence-only completion commit was made."
+    },
+    {
+      "component": "useLocale",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "The saved public API requires the component-specific src/lib.rs i18n re-export hunk adding use_locale (fbba65795a7767eb2167d0e7601cb524930ab071). This export is absent on the pinned base; authorization to include that shared path, or its prior integration, is required.\nsrc/lib.rs is outside the permitted candidate files. Extracting only permitted changes leaves tests/use_locale_closure.rs importing an unavailable astryx_dioxus::use_locale public symbol. No API changes, assertion weakening, or sibling implementation can substitute for the missing export."
+    },
+    {
+      "component": "useDevWarning",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "src/hooks/mod.rs must declare pub(crate) mod use_dev_warning; this saved declaration is absent from the pinned preparation base.\nsrc/lib.rs must declare #[path = \"utils/use_dev_warning.rs\"] mod dev_warning, re-export dev_warning::dev_warn, and re-export hooks::use_dev_warning::{use_dev_warning, use_dev_warning_when}; these saved module/public API hunks are absent from the pinned preparation base.\nThe required saved wiring is outside the assignment's allowed paths. Coordinator authorization or prerequisite publication of the exact src/hooks/mod.rs and src/lib.rs wiring is required before a usable component-only extraction can be prepared. Extracting only allowed files would leave production modules unreachable and tests/use_dev_warning_closure.rs imports unresolved."
+    },
+    {
+      "component": "useAnimator",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "createAnimator: supply the real attachable public factory under src/animator/ before extracting a usable useAnimator hook.\nShared motion foundation: src/motion/animator.js, src/motion/spring.js, src/motion/decay.js, src/motion/coast.js, src/motion/reduced_motion_plan.js, src/motion/uikit/springs.js and src/motion/uikit/scroll.js, plus the cross-fade timing integration in src/motion/uikit/timing.js. These owners are outside this assignment.\nThe saved changes contain only blocked source audits, not a hook, factory, motion engine, focused tests or mounted playing-cards example. The required factory and shared engine are still absent on the pinned preparation base; extracting audit documents cannot supply a component implementation."
+    },
+    {
+      "component": "useTableColumnsVirtualization",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "Coordinator-approved compatible Table-owned column-floor/geometry, identity and virtualization capability APIs, reconciled with current headers, selection, filtering and resize. Historical recovery 307902af plus SSR correction 09c413e0 is not installed; its mandatory width and String header representation conflicts with the saved TableColumn Element header API.\nSeparately owned src/utils/use_table_rows_virtualization.rs capability and Table integration for combined [rows, columns] windowing; historical column capability accepts only one axis.\nShared viewport geometry integration or authorization for src/hooks/use_scrollable_area.rs and src/hooks/use_scrollable_area.js, outside this assignment's allowed changes.\nSaved assignments 98bf05741c4b8f52eff38340a1a64486399aa86e and 7f0d68251f7b7952baec0fd0de8dde3b8768bfd4 add only BLOCKED audits for requirements 01-08. Neither the saved tip nor pinned base contains the column hook, runtime, showcase fixture or focused column suites. Extracting those audits cannot supply the missing component implementation; implementing or reconciling prerequisites is outside preparation scope.\nHistorical browser recovery requires repair of a stray EOF identifier, removal-side focus-reset coverage and execution after approved API recovery; do not import noncompiling tests or weaken assertions."
+    },
+    {
+      "component": "usePanGesture",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "Completed upstream-owned createPanGesture factory and shared src/gestures infrastructure: PanGestureRecognizer, GestureHost, GestureRecognizer, geometry, VelocityTracker, motion constants, and module registration. Neither the pinned base nor saved tip provides the public pan implementation.\nThe hook adapter must exist before PanDraggableBox and PanPlayingCard consumers and focused behavior suites can run.\nAll ten requirements in the three saved closure records are explicitly BLOCKED; saved applied results integrate documentation audits only, not component implementation. No component code is available to extract.\nThe shared gestures prerequisite remains unresolved. Implementing it or relocating ownership into hooks/utils would exceed this preparation assignment and require explicit ownership/allowlist approval; no replacement engine or placeholder was added."
+    },
+    {
+      "component": "MobileNav",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "MobileNavToggle: integrate its saved tests/mobile_nav_toggle_closure.rs suite first (saved commits a8c7d2c29, 035f33e0a, 125bab0bc); the suite is absent from the pinned preparation base.\nSaved docs/closure-evidence/MobileNav-closure-05.json declares mobile_nav_toggle_closure and cites its callback-order and AppShell gating assertions for MobileNav:07. Extracting the evidence now would reference a missing executable prerequisite; importing the MobileNavToggle suite is outside this assignment's allowed paths."
+    },
+    {
+      "component": "useCombobox",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "Standalone use_combobox hook and caller fixture: coordinator must review recovery 03224b9a367d603fc870c8cbe44fe472283a3b28 and resolve the failed :01/:05 Typeahead browser checks before integration; neither pinned base nor saved-wave tip supplies the standalone implementation.\nTextInput combobox attribute and blur forwarding requires an approved compatible API decision in src/text_input/component.rs, with necessary exports/tests; Selector-owned useComboboxHookUsage registration requires examples/showcase/selector.rs. These prerequisites are outside this extraction allowlist.\nThe only saved applied assignment, 62269f5797f4bdc2704223c49d6e73105fb6a048, adds a blocked audit and blocked evidence JSON, not implementation or executable use_combobox coverage. Extracting these as a component implementation would not resolve the documented missing prerequisites.\nuseCombobox-closure-01 (:01\u2013:04) and useCombobox-closure-05 (:05\u2013:08) remain failed; their saved plans record Typeahead browser failure after repair attempts. useCombobox-parent-review remains held for coordinator review."
+    },
+    {
+      "component": "Table",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "TableHeader's saved column-generated-header API must be integrated first, including TableColumn and its crate-root export in src/lib.rs. The pinned base has neither; tests/table_closure.rs and examples/showcase/table_header.rs import astryx_dioxus::TableColumn. src/lib.rs is outside this assignment's allowed paths.\nTableHeaderCell raster prerequisite: tests/fixtures/table-header-cell-closure/reference.mjs exists at the saved source but not the pinned base. The saved tests/table_header_cell_closure.browser.mjs imports it. This fixture is outside the allowed paths; its owner must integrate it without weakening the pixel assertions.\nSeparately owned useTableFiltering and useTablePagination integrations must precede any extraction of their Table wiring: saved src/table/component.rs, table_header_cell.rs, mod.rs, plugins/mod.rs, table.css and examples/showcase/table.rs include their imports, exports, filter controls, CSS and mounts. Their crate-root exports and examples/showcase/use_table_filtering.rs and use_table_pagination.rs changes are outside this assignment. Broad Table candidate scopes are not ownership evidence.\nA self-contained saved Table extraction cannot include the required crate-root exports and header-cell reference fixture within the authorized file set. No APIs, assertions or prerequisite implementations were changed; no partial/placeholder implementation was committed."
+    },
+    {
+      "component": "CheckIndicator",
+      "source_plan": ".pi/agent-queues/agent-05.json",
+      "hold": "CheckboxIndicator saved closure extraction must provide tests/checkbox_indicator_closure.browser.mjs and tests/fixtures/checkbox-indicator-closure/README.md plus reference.mjs on the preparation base. CheckIndicator-closure-05 explicitly declares that browser suite and relies on its assertThemeTargets, assertDirectSingleSelectionExample and pinned raster comparison. All three files exist at the saved-wave tip but are absent from the pinned main base and outside this assignment's allowed paths.\nCannot prepare the saved evidence contract intact until the separately owned CheckboxIndicator browser suite and reference fixtures are available; do not omit its suite declaration, weaken assertions, or extract those prerequisites here."
+    },
+    {
+      "component": "useToast",
+      "source_plan": ".pi/agent-queues/agent-05.json",
+      "hold": "Publish Toast's saved tests/toast_closure.rs and tests/toast_closure.browser.mjs before extracting useToast's unchanged evidence: useToast-closure-01 declares toast_closure Rust and useToast-closure-09 explicitly cites toast_closure.browser persistence/Settings assertions. Neither suite exists at the pinned preparation base.\nSaved useToast:01 fallback closure requires approved renderer-specific fallback integration/dependency in Cargo.toml and an explicit compatibility decision for the existing Option<ShowToastFn> API.\nSaved useToast:09 full modal routing requires shared Layer outlet ordering in src/layer/modal_outlet.rs, src/layer/mod.rs, src/dialog/dialog.js, src/drawer/use_drawer_dialog_presence.js, src/bottom_sheet/host.js, and src/mobile_nav/mobile_nav.js; the outlet module is absent from the pinned base.\nCannot extract the saved evidence as a self-contained component PR without the missing Toast-owned executable suites. Do not remove those declarations, copy another component's tests wholesale, or port prerequisites.\nFallback renderer/API approval and shared modal-outlet integration remain unresolved saved requirement blockers; no missing behavior was implemented."
+    },
+    {
+      "component": "ResizeHandle",
+      "source_plan": ".pi/agent-queues/agent-05.json",
+      "hold": "Prepare and integrate useResizable's saved sizing/evidence prerequisite first: commit 2984cd01389297403ba27d00ef19e2859e6cd1e6 owns src/resizable/measure_resize_basis.js, mod.rs, use_resizable.rs, utils.rs and tests/use_resizable_closure.rs with its examples/showcase/use_resizable.rs fixture. The suite and fixture are absent from the pinned preparation base and outside this assignment's allowed extraction paths.\nResizeHandle-closure-01.json explicitly declares use_resizable_closure, but tests/use_resizable_closure.rs does not exist on the pinned base. ResizeHandle-closure-13 evidence also cites percentage_pixel_limits_remain_live_without_reselecting_default and required_single_percentage_limit_resolves_floor_or_ceiling, private useResizable tests absent from that base. Preserving the saved evidence contract requires the separately owned prerequisite; do not drop declarations or import overlapping shared candidates as ResizeHandle ownership."
+    },
+    {
+      "component": "Selector",
+      "source_plan": ".pi/agent-queues/agent-05.json",
+      "hold": "Publish/review SelectorOption's saved owning-row assertions and showcase fixture in tests/selector_option.rs, tests/selector_option.browser.mjs and examples/showcase/selector_option.rs, with its own docs/selector-option-port.md changes, before extracting Selector evidence that cites them.\nPublish SelectorOption's tests/selector_option_closure.browser.mjs together with tests/fixtures/selector-option-closure/README.md, reference.tsx and reference.html.gz. All four are absent on the pinned base; the reference fixtures are outside this assignment's allowed paths.\nSelector-closure-09 declares selector_option_closure and cites unpublished SelectorOption owning-row tests and raster evidence. Copying overlapping candidate paths would import another component's saved work, and copying its browser suite alone leaves a missing reference.html.gz dependency. Assertions and evidence cannot be weakened to bypass that prerequisite."
+    },
+    {
+      "component": "CommandPaletteGroup",
+      "source_plan": ".pi/agent-queues/agent-06.json",
+      "hold": "Integrate the saved source-backed CommandPaletteWithOptions parent (0109c0f5d633d775bed8a82434e1ef060b49bca1, agent-04/command-palette) and its Typeahead search/factory sharing first: src/lib.rs, src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs, and src/typeahead/types.rs, plus the parent-owned src/command_palette/with_options.rs and exports.\nThe pinned base exports only the flat CommandPaletteOption parent, not CommandPaletteWithOptions. Saved Group evidence and port notes explicitly block requirements 02 and 04 data-driven grouping/selection, the data-driven showcase, and its raster comparison on the parent and shared Typeahead APIs. Do not redo implementation or extract prerequisites under Group."
+    },
+    {
+      "component": "useLayer",
+      "source_plan": ".pi/agent-queues/agent-06.json",
+      "hold": "The upstream-owned public context/fixed use_layer hook/controller and render/trigger API under src/layer/, with src/lib.rs exports, are absent from both pinned base and saved source; only LayerPlacement exists.\nRequired shared renderer/runtime includes anchor/custom positioning, alignment/offset/fallbacks, native manual/auto popover lifecycle, invoker-aware focus, hydration marker/lazy mount/safe-host portal resolution, writing-context inheritance, unique IDs and content-only body-text/context resets. It must be supplied separately before actual hook fixtures and examples can exercise useLayer:01 through :12.\nSaved assignments are prerequisite audits, not a hook implementation. Extracting their enum-only test cannot resolve the absent foundational API; this task forbids implementing missing behavior or substituting Popover/LayerProvider behavior.\nNo executable useLayer browser fixture, showcase mount, or pinned rendered-image comparison exists in the saved source."
+    },
+    {
+      "component": "Item",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Integrate useClickableContainer first: src/hooks/use_clickable_container.rs must provide ClickableContainerRef, UseClickableContainerOptions, use_clickable_container and use_clickable_container_ref, its upstream-owned wasm DOM adapter src/hooks/use_clickable_container/dom.rs, and the public re-exports in src/lib.rs required by Item showcase and SSR imports. The pinned base has only the internal NativeOwner/native helpers, not these public APIs.\nSaved src/item/component.rs imports absent shared useClickableContainer types/functions; examples/showcase/item.rs and tests/item_closure.rs import absent astryx_dioxus::ClickableContainerRef. A component-only extraction cannot compile on the pinned base without the prerequisite. These shared hook/export paths are outside this assignment; no prerequisite port or partial implementation was attempted."
+    },
+    {
+      "component": "useThemeName",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Publish the separately owned useTheme documentation and unscoped default-theme behavior first: saved docs/use-theme-name-port.md links to docs/use-theme-port.md (absent on the pinned base) and explicitly says use_theme() has an unscoped default name fallback; base src/theme/use_theme.rs instead returns None without ThemeContext. Saved commit 1635281a introduces the default/token work.\nCannot extract the saved useThemeName port notes unchanged onto this base without a broken documentation link and a false shared-API claim. Implementing useTheme prerequisites, changing APIs, or rewriting the saved behavior claims is outside this preparation assignment."
+    },
+    {
+      "component": "useIcon",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Theme-owned icon entries and an accessor for the nearest theme definition in src/theme/component.rs, src/theme/mod.rs, and src/theme/use_theme.rs; integrate through the Theme owner before useIcon:03 and useIcon:05 can be verified.\nA Theme-owned registry of definitions by name in src/theme/theme_registry.rs and root-name-to-definition lookup for useIcon outside a provider; ThemeName::use_theme_name currently supplies only the document-root name.\nSaved useIcon-closure-01 evidence explicitly marks useIcon:03 Theme precedence partial/BLOCKED; pinned-base src/icon/use_icon.rs still resolves only global registrations and built-in defaults.\nSaved useIcon-closure-05 evidence explicitly marks useIcon:05 theme-aware success/warning/error pattern partial/BLOCKED. The scoped Status Row and nested-provider/root-change/fallback coverage await the shared Theme APIs; no prerequisite implementation or API change is authorized here."
+    },
+    {
+      "component": "CommandPaletteItem",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Source-backed CommandPalette parent from 0109c0f5d633d775bed8a82434e1ef060b49bca1 (or reviewed successor), with on_value_change and render_item, plus src/lib.rs exports and shared Typeahead support in src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs, and src/typeahead/types.rs. The pinned base and final saved source still use the legacy options/on_select parent.\nCommandPaletteItem:03 and :06 remain explicitly blocked in both saved evidence and port notes on the missing source-backed parent and shared API integration; do not import prerequisites or implement the missing inline recipe in this preparation.\nCommandPaletteItem:01 requires approval for omission-aware public is_highlighted/is_selected props and a parent context supplying picker selection. The existing bool props and explicit parent highlight do not distinguish omission from false; integrating the saved parent alone does not resolve this."
+    },
+    {
+      "component": "useOutlineFromMarkdown",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Markdown: src/markdown/parser.rs needs shared ordered plugin and parse-finality inputs and canonical post-transform heading projection; src/markdown/mod.rs must expose the shared projection/options API; src/markdown/component.rs must consume it for generated heading IDs, including heading-links headingIdPrefix namespaces and streaming finality/reveal.\nThe pinned main base still lacks the shared Markdown heading identity/plugin/finality dependency. The saved source-derived hook and Docs Article showcase are absent. Do not substitute a separate slugger, DOM fallback, or manually assigned targets.\nSaved closure-01 is blocked for requirements 01\u201304; closure-05's applied commit 06bad6fc0d98f0ff0133c67a0a1b0236b2bcfd49 supplies partial evidence and citation recognition coverage only, and explicitly defers namespace/streaming end-to-end verification. Parent review remains held."
+    },
+    {
+      "component": "useTableRowStatus",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Shared Icon active-theme glyph registry: integrate the saved Icon work identified as 222bc1c by the port notes, owned by src/icon/global_icon_registry.rs, src/icon/icon.rs, src/theme/component.rs, and src/theme/mod.rs. Pinned-base resolve_named_icon consults only global overrides/factories and default_icon; ThemeName has no glyph registry.\nShared palette integration in assets/styles/theme/tokens.css: --color-icon-accent, --color-icon-green, --color-icon-red, --color-icon-orange, --color-icon-yellow, --color-icon-blue, and --color-icon-gray declarations are absent on the pinned base. Existing semantic success/warning/error aliases do not supply these named paints.\nSaved closure-01 evidence explicitly blocks useTableRowStatus:02 and :04 on active-theme artwork and shipped palette parity; the exact shared prerequisites remain missing from the pinned base and are outside this assignment. No prerequisite port, API change, assertion weakening, or replacement implementation was attempted.\nPinned appearance still needs reproducible reference captures and an executable output comparison; shared-SVG, DOM, injected-token, and geometry assertions do not establish shipped visual parity."
+    },
+    {
+      "component": "ChatMessageList",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "ChatMessage: approval for an omission-aware public ChatMessageProps::density API (currently ChatDensity defaulting to Balanced), followed by the upstream-owned ChatListContext and inherited-density/explicit-override implementation and tests. The pinned base and saved tip both lack this prerequisite; no API change is authorized here.\nChatMessageList:01 remains explicitly PARTIAL / BLOCKED in saved closure-01 evidence: omitted child density cannot be distinguished from explicit Balanced. Do not implement the prerequisite or treat saved applied results as completion."
+    },
+    {
+      "component": "createAnimator",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Missing shared motion owners: src/motion/animator.js, src/motion/spring.js, src/motion/decay.js, src/motion/coast.js, src/motion/reduced_motion_plan.js, src/motion/uikit/springs.js and src/motion/uikit/scroll.js; existing src/motion/uikit/timing.js also needs the shared cross-fade role.\nMissing public src/animator/ factory owner and real playing-card example mounted through examples/showcase.rs. These require supplied prerequisite implementations or explicit owner/allowlist approval; relocation requires approval.\nSaved closure-01 and closure-05 changes are source audits explicitly reporting BLOCKED for all eight requirements, not executable component behavior. No factory, shared motion engine, animator tests, CSS, fixtures or showcase mount exists in either the saved tip or pinned preparation base; extracting documentation cannot supply a component implementation.\nPrerequisite owner paths and showcase routing are outside this preparation allowlist. Implementing them or substituting unrelated shared exports would redo implementation and violate scope."
+    },
+    {
+      "component": "Outline",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "Markdown: src/markdown/parser.rs needs a canonical post-transform heading projection with ordered plugins and finality; src/markdown/mod.rs must expose shared projection/options; src/markdown/component.rs must render matching generated, namespaced heading IDs, including nested-heading ID consumption.\nuseOutlineFromMarkdown and its Docs Article showcase require that shared Markdown identity/plugin/finality contract before source-generated article and Outline synchronization can be verified (Outline:11 and Outline:19).\nSaved Outline-closure-09 and Outline-closure-17 explicitly record the missing Markdown prerequisite for Outline:11/19. The pinned base still lacks the shared APIs and source-derived hook/example. Resolving this requires out-of-scope prerequisite work; no replacement slugger, API change, weakened assertion, or placeholder was extracted."
+    },
+    {
+      "component": "useMergedRefs",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "The pinned base needs the saved pub(crate) mod use_merged_refs registration in src/hooks/mod.rs and the saved pub use hooks::use_merged_refs::{MergedRef, MergedRefsCallback, MountedRef, MountedRefCallback, use_merged_refs} in src/lib.rs. Neither path is allowed for this assignment; prerequisite publication or explicit scope authorization is required.\nWithout the missing module registration and root exports, the saved implementation is unreachable and both tests/use_merged_refs.rs and examples/showcase/use_merged_refs.rs import unavailable astryx_dioxus symbols. Extracting only allowed paths would produce an incomplete component PR. No API changes, prerequisite ports, or placeholder extraction were made."
+    },
+    {
+      "component": "LinkProvider",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "Approval and a prerequisite component/API change for identity-preserving structured destinations in Link and LinkRenderProps (src/link/link.rs and src/link/types.rs), structured href/to inspection in src/link/use_link_component.rs, and protocol/host/path policy support in src/utils/safe_url.rs. These production paths are outside this extraction assignment.\nLinkProvider:03 remains explicitly PARTIAL / BLOCKED in the saved closure evidence and port notes: href is Option<String>, with_to accepts strings, and non-text to attributes are rejected rather than validated and forwarded with object identity. The pinned preparation base retains that same API. No prerequisite approval or implementation is present."
+    },
+    {
+      "component": "useTableStickyColumns",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "TableHeader column-generated-header prerequisite: saved commit 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec (TableHeader-closure-03). Integrate TableColumn, Table::columns, data-mode generated headers, src/table/mod.rs export and src/lib.rs public re-export before extracting the unchanged sticky closure test. These APIs are absent from the pinned preparation base.\ntests/use_table_sticky_columns_closure.rs imports astryx_dioxus::TableColumn and supplies Table::columns; the pinned base has neither. Extracting the saved suite now would require porting another component's prerequisite or rewriting assertions, both prohibited."
+    },
+    {
+      "component": "useGridFocus",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "Showcase integration in examples/showcase.rs: declare #[path = \"showcase/use_grid_focus.rs\"] mod use_grid_focus;, import use_grid_focus::UseGridFocusExamples, and render UseGridFocusExamples {}. This prerequisite is outside the allowed extraction paths and absent from both pinned base and saved tip.\ndocs/use-grid-focus-port.md explicitly retains Blocked integration for the missing showcase mount. The USE_GRID_FOCUS_SHOWCASE_URL browser probe cannot exercise Rust callbacks, calendar month/year changes, or rerender focus without that mount. No prerequisite was implemented and no assertions were weakened."
+    },
+    {
+      "component": "ContextMenu",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "Prepare and integrate ContextMenuItem's saved paint-reference assertions first: tests/context_menu_item.browser.mjs and docs/context-menu-item-port.md, with its owned showcase/test changes. ContextMenu closure-05 evidence and port notes explicitly rely on those screenshot comparisons, which are absent from the pinned base. Saved Item commits include 48ea351b3, d90f9e327 and 515fdd262; these are not ContextMenu-owned changes.\nThe saved ContextMenu evidence cannot be extracted unchanged as a self-contained component-only result on the pinned base: it describes ContextMenuItem screenshot comparisons not present there. Importing the Item candidate files would include another component's changes; removing those evidence claims would rewrite the saved work. No extraction commit was made."
+    },
+    {
+      "component": "InputGroup",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "Integrate InputGroupText's saved tests/input_group_text_closure.browser.mjs and tests/fixtures/input-group-text-closure/reference.html first. Neither exists on the pinned preparation base; InputGroup-closure-05 declares that browser suite. The fixture is outside this assignment's allowed paths.\nCannot prepare the saved declared suite set on the pinned base without importing another component's reference fixture or weakening the evidence declarations. No implementation was extracted."
+    },
+    {
+      "component": "useOverflow",
+      "source_plan": ".pi/agent-queues/agent-09.json",
+      "hold": "The saved src/lib.rs re-export pub use hooks::use_overflow::standalone::{UseOverflow, UseOverflowBehavior, UseOverflowOptions, use_overflow}; must be authorized as an extraction path or supplied by a coordinated prerequisite. It is absent from the pinned base.\nsrc/lib.rs is outside the allowed candidate files. Extracting only the nine allowed saved paths would leave the hook inaccessible from the public crate API and tests/use_overflow.rs imports unresolved. Do not weaken tests or change the saved API to bypass this missing shared-file hunk."
+    },
+    {
+      "component": "useTablePagination",
+      "source_plan": ".pi/agent-queues/agent-09.json",
+      "hold": "Coordinator approval accepting TablePaginationLayout as the Rust adaptation for useTablePagination:07, or approval and prior availability of a compatible extensible Table plugin API/public API migration supporting plugins.pagination.\nSaved docs/use-table-pagination-port.md and closure-05 evidence explicitly mark requirement 07 PARTIAL/BLOCKED: the saved hook returns TablePagination for a separate TablePaginationLayout, not the required plugins.pagination slot. Pinned-base TablePlugins has only infinite_scroll; adding a public struct field or changing ownership/API without approval is prohibited. No such approval is recorded in the saved assignments."
+    },
+    {
+      "component": "useResizable",
+      "source_plan": ".pi/agent-queues/agent-09.json",
+      "hold": "Approval and separately scoped src/lib.rs export work exposing resizable::utils::percent(value, ResizePercentLimit), or explicit breaking-API approval to replace the legacy root percent(value, Option<ResizePercentLimit>). The pinned base declares mod resizable privately; the saved strict helper is not publicly accessible.\nSaved docs/use-resizable-port.md and useResizable-closure-01 evidence explicitly leave useResizable:03 blocked on public strict-XOR helper access. The required src/lib.rs change is outside this assignment's allowed paths; no API or export repair was attempted."
+    },
+    {
+      "component": "Field",
+      "source_plan": ".pi/agent-queues/agent-09.json",
+      "hold": "FieldLabel closure extraction must land first: saved Field-closure-01 declares field_label_closure, whose tests/field_label_closure.browser.mjs imports tests/fixtures/field-label-closure/reference.html. Both paths are absent from the pinned preparation base; the fixture belongs to FieldLabel and is outside Field's allowed paths.\nCannot preserve the saved Field evidence's declared browser coverage on this base without importing FieldLabel prerequisite work or changing evidence/assertions. No prerequisite was ported and no component extraction was committed."
+    },
+    {
+      "component": "useTableFiltering",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "TableHeader:03 column-generated data headers, saved in 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec: TableColumn, Table.columns, data-mode generate_header, and public export. These are absent from the pinned preparation base and belong to TableHeader, not filtering.\nCoordinator-approved extraction scope for filtering public re-exports in src/lib.rs: TableFilterFieldRef, TableFilterVariant, TableFilteringPlugin, UseTableFilteringConfig, and use_table_filtering. Saved tests and showcase import these root APIs, but src/lib.rs is outside this assignment's allowed paths.\nCannot prepare the unchanged saved filtering fixtures and showcase on the pinned base without first integrating TableHeader:03. Do not copy its shared-file hunks or replace the fixtures with explicit headers.\nThe required saved root API export hunk cannot be extracted under the current file allowlist. Coordinator must resolve that scope before a publishable component extraction."
+    },
+    {
+      "component": "useStreamingText",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "Publish/review useTheme default-token resolution first: saved commits 1635281ac793a5775b939d909e82f658a62c2525 and aa61f96679d9e44f8f31cc0ab9d7e13d12536669 provide the default/outside-provider token behavior referenced by this component's final saved documentation and closure evidence. Relevant owners are src/theme/use_theme.rs, src/theme/use_theme.js, src/theme/tokens.rs, src/theme/tokens/mix.rs, src/theme/token_defaults.tsv and Theme exports; do not extract those prerequisite commits wholesale as useStreamingText work.\ndocs/use-streaming-text-port.md requirement 04 and docs/closure-evidence/useStreamingText-closure-01.json requirement useStreamingText:04 explicitly assert default tokens resolve outside a provider. On the pinned base ThemeName::use_theme instead returns None at context?, and ResolvedTheme::token only reads declared provider tokens. The saved claims cannot be carried unchanged until the useTheme prerequisite is integrated; changing claims or porting Theme is outside this preparation assignment."
+    },
+    {
+      "component": "DropdownMenuGroup",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "DropdownMenuRadioGroup-closure-05: integrate the selectable-family assertions in tests/dropdown_menu_radio_group.browser.mjs from saved commit 118e4880b280f7a302b6e7eef0dd96d8f430b326 through its owning component first.\nSaved DropdownMenuGroup-closure-05 evidence and group port notes claim exact Run settings structure, independent checkbox toggles, and persistence after reopening from dropdown_menu_radio_group.browser. Those assertions are absent from pinned base fdf5313b and belong to DropdownMenuRadioGroup-closure-05. Extracting the group evidence unchanged would describe tests not present on the component branch; importing the other assignment or weakening evidence is outside this preparation."
+    },
+    {
+      "component": "useTableRowsVirtualization",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "Coordinator-supplied compatible shared viewport/content geometry subscription in src/hooks/use_scrollable_area.rs and src/hooks/use_scrollable_area.js, or authorization to extend that shared owner outside this assignment's allowlist. Table currently receives only a mount handler and requests inline-only scrolling; a second Table-local listener/observer would violate the saved pinned FR11/PR4 ownership constraint.\nA separately authorized Table-owned admitted row-window implementation: opaque virtualization capability, explicit stable identity admission, fixed-content validation, pre-cell range/gap planning, canonical full-table metadata, effective-pitch measurement and first-visible anchor preservation. No recoverable implementation exists in the saved component changes.\nThe saved component consists only of blocked recovery audits and closure evidence, not a row virtualization implementation. Requirements useTableRowsVirtualization:01 through :06 remain open; extracting unrelated shared Table changes cannot satisfy the missing prerequisites. Implementation or prerequisite porting is prohibited in this preparation assignment."
+    },
+    {
+      "component": "useContainerReveal",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "A real useContainerReveal base port: hook implementation, scoped pseudo-class/media CSS, public exports, mounted showcase, and focused Rust/browser suites are absent from both pinned base and saved-wave tip.\nApproval for source stylesheet ownership and assets/styles/order.txt registration, or an explicitly approved hook-local stylesheet adaptation; generated CSS remains coordinator-owned.\nCoordinator clarification of requirement useContainerReveal:06: pinned CLI useContainerRevealHookUsage.doc.mjs and .tsx associate a named template with the hook, contradicting an unconditional no-associated-templates assertion.\nSaved commits e15de054f6534eed86251ed4b1b6b5240aa5fd6d and f2d0fb9f710bcf22b06fdd2c79fd30169c029d8c contain only blocked closure audits and port notes, not an extractable implementation. Preparing a functioning component would require new implementation, outside this assignment."
+    },
+    {
+      "component": "useKeyboardHint",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "Supply the upstream-owned context-layer render/show/hide/ref controller and document-scoped dismissal stack/depth under src/layer/; pinned base src/layer/use_layer.rs defines only LayerPlacement and src/layer/mod.rs exports no corresponding controller or dismissal registration API.\nSupply the shared anchored-hint renderer under src/hooks/anchored_hint.rs (or its own directory), with assets/styles/ rules and order registration as needed; no renderer exists in the pinned base or saved hook work.\nHook implementation, focused Rust/browser suites, a mounted fixture wired through examples/showcase.rs, and integration by src/toolbar/component.rs, src/tab_list/component.rs, and src/segmented_control/ remain prerequisite work owned by separate assignments, not extraction work.\nSaved closure-01 and closure-05 changes are blocked audit documents only: every requirement 01\u201308 explicitly remains BLOCKED. No use_keyboard_hint implementation, tests, fixture, or showcase exists at either pinned source or base. Extracting these audits cannot produce a component implementation PR.\nPorting prerequisites, substituting private rendering/Escape handling, or changing upstream ownership requires approval and separate path access; this preparation assignment cannot implement missing behavior."
+    },
+    {
+      "component": "TabList",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "TabMenu: integrate its separately owned saved change 3ccd0755 (fix: recover TabMenu trigger forwarding and recipe tests), specifically the data-tab-menu trigger marker in src/tab_list/tab_menu.rs, before extracting the unchanged TabList browser assertions.\nSaved tests/tab_list.browser.mjs selects .astryx-tab-strip > [data-tab-value]:not([data-tab-menu]) and asserts exactly home/projects. The pinned base TabMenu trigger has data-tab-value but no data-tab-menu, so the trigger also matches and violates that assertion. The marker belongs to the separate TabMenu change, together with host attribute/event forwarding API additions; importing that entire shared-file diff is not a TabList-only extraction."
+    }
+  ],
+  "no_prepared_patch_followups": [
+    {
+      "component": "AlertDialog",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nReview and recover saved work before retrying: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-01-AlertDialog-closure-05. Check Git worktree registrations if the path is missing.\nenv CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-TqW9dA/check.log\nRepair stopped: worker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "useTooltip",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "PowerSearch",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "useDragToSnapPoints",
+      "source_plan": ".pi/agent-queues/agent-01.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nRequires the separately owned createDragToSnapPoints factory. Verify its module and callback contract before attaching this hook.\nRequires the separately owned createDragToSnapPoints factory. Verify its module and callback contract before attaching this hook.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "TopNavMenu",
+      "source_plan": ".pi/agent-queues/agent-02.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "RichTextEditorAutoLinkPlugin",
+      "source_plan": ".pi/agent-queues/agent-02.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nRequires the approved RichTextEditor runtime and composer.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "useAnimatedLayout",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "Switch",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "usePopover",
+      "source_plan": ".pi/agent-queues/agent-03.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "useIndicatorFocusRing",
+      "source_plan": ".pi/agent-queues/agent-04.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "useImperativeDialog",
+      "source_plan": ".pi/agent-queues/agent-06.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "RichTextEditorToolbar",
+      "source_plan": ".pi/agent-queues/agent-07.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nRequires the approved RichTextEditor runtime and composer.\nRequires the approved RichTextEditor runtime and composer.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "usePowerSearchConfig",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "BottomSheetSwitcher",
+      "source_plan": ".pi/agent-queues/agent-08.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nUpstream deprecated. Confirm inclusion before porting.\nUpstream deprecated. Confirm inclusion before porting.\nUpstream deprecated. Confirm inclusion before porting.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "Popover",
+      "source_plan": ".pi/agent-queues/agent-09.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "RichTextEditor",
+      "source_plan": ".pi/agent-queues/agent-09.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "createDragToSnapPoints",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    },
+    {
+      "component": "Tooltip",
+      "source_plan": ".pi/agent-queues/agent-10.json",
+      "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
+    }
+  ]
+}
