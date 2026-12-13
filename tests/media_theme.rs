@@ -16,29 +16,31 @@ fn auto_uses_dark_by_default_and_accepts_light_on_the_server() {
 
 #[test]
 fn explicit_modes_ignore_fallback_and_keep_the_wrapper() {
-    for (mode, fallback, expected) in [
-        (
-            MediaThemeMode::Dark,
-            MediaThemeFallback::Light,
-            Some("dark"),
-        ),
-        (
-            MediaThemeMode::Light,
-            MediaThemeFallback::Dark,
-            Some("light"),
-        ),
-        (MediaThemeMode::Off, MediaThemeFallback::Light, None),
+    for (mode, expected) in [
+        (MediaThemeMode::Dark, Some("dark")),
+        (MediaThemeMode::Light, Some("light")),
+        (MediaThemeMode::Off, None),
     ] {
-        let html = render_element(rsx! { MediaTheme { mode, fallback, span { "Media" } } });
-        assert!(html.starts_with("<div"), "{html}");
-        assert!(html.ends_with("<span>Media</span></div>"), "{html}");
-        if let Some(expected) = expected {
-            assert!(
-                html.contains(&format!("data-astryx-media=\"{expected}\"")),
-                "{html}"
-            );
-        } else {
-            assert!(!html.contains("data-astryx-media="), "{html}");
+        for fallback in [MediaThemeFallback::Dark, MediaThemeFallback::Light] {
+            assert_explicit_mode(mode, fallback, expected);
         }
+    }
+}
+
+fn assert_explicit_mode(
+    mode: MediaThemeMode,
+    fallback: MediaThemeFallback,
+    expected: Option<&str>,
+) {
+    let html = render_element(rsx! { MediaTheme { mode, fallback, span { "Media" } } });
+    assert!(html.starts_with("<div"), "{html}");
+    assert!(html.ends_with("<span>Media</span></div>"), "{html}");
+    if let Some(expected) = expected {
+        assert!(
+            html.contains(&format!("data-astryx-media=\"{expected}\"")),
+            "{html}"
+        );
+    } else {
+        assert!(!html.contains("data-astryx-media="), "{html}");
     }
 }
