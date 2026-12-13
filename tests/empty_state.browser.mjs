@@ -5,6 +5,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8133'});
+  await send('Page.bringToFront');
   await waitFor(`document.readyState === 'complete' && !!document.getElementById('empty-state-dynamic')`);
   const live = `document.querySelector('[data-astryx-live-region="polite"]')`;
   await waitFor(`${live}?.textContent === ''`);
@@ -30,6 +31,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click();
   await waitFor(`${live}.textContent === 'Nothing to review Try another query.'`);
   await waitFor(`${live}.textContent === ''`);
+
+  assert.deepEqual(await evaluate(`(() => {
+    const initial = document.getElementById('empty-state-showcase');
+    return [initial.querySelector('.astryx-empty-state-title').tagName,
+      initial.hasAttribute('data-variant')];
+  })()`), ['H3', false], 'omitted props select h3 and regular density');
 
   const title = `${root}.querySelector('.astryx-empty-state-title')`;
   const measureLayout = () => evaluate(`(() => {
@@ -63,12 +70,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       }
     }
 
-    const fontSize = await evaluate(`getComputedStyle(${title}).fontSize`);
+    const typography = () => evaluate(`(() => {
+      const style = getComputedStyle(${title});
+      return [style.fontSize, style.lineHeight, style.fontWeight, style.fontFamily];
+    })()`);
+    const fixedTypography = await typography();
     for (const level of [4, 5, 6, 1, 2, 3]) {
       await waitFor(`${title}.tagName === 'H${level}'`);
       assert.equal(await evaluate(`${title}.textContent`), 'Nothing to review');
-      assert.equal(await evaluate(`getComputedStyle(${title}).fontSize`), fontSize,
-        `h${level} should not change the title's size (compact: ${isCompact})`);
+      assert.deepEqual(await typography(), fixedTypography,
+        `h${level} should not change title typography (compact: ${isCompact})`);
       await evaluate(`document.getElementById('empty-state-heading-level').click()`);
     }
     await waitFor(`${title}.tagName === 'H4'`);
@@ -77,9 +88,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const pattern = id => `document.getElementById(${JSON.stringify(`empty-state-${id}`)})`;
   const feedback = pattern('action');
   const verifyAction = async (id, label, message) => {
-    await evaluate(`Array.from(${pattern(id)}.querySelectorAll('button'))
-      .find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`);
+    const button = `Array.from(${pattern(id)}.querySelectorAll('button'))
+      .find(button => button.textContent.trim() === ${JSON.stringify(label)})`;
+    await evaluate(`${button}.focus()`);
+    assert.equal(await evaluate(`document.activeElement === ${button}`), true,
+      `${id}: ${label} accepts keyboard focus`);
+    // Include Enter's character payload so CDP triggers native button activation.
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r',
+    });
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13,
+    });
     await waitFor(`${feedback}.textContent === ${JSON.stringify(message)}`);
+    assert.equal(await evaluate(`document.activeElement === ${button}`), true,
+      `${id}: action feedback does not steal focus`);
   };
   for (const [id, heading] of [
     ['showcase', 'No results found'], ['actions', 'No results found'],
@@ -102,9 +125,34 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     return card.getBoundingClientRect().width <= 18 * rem + 1 && compact.scrollWidth <= compact.clientWidth;
   })()`), 'compact pattern should fit its constrained Card');
+  assert.deepEqual(await evaluate(`(() => {
+    const compact = ${pattern('compact')};
+    const actions = compact.querySelector('.astryx-empty-state__actions');
+    const buttons = Array.from(actions.querySelectorAll('button'));
+    const [first, second] = buttons.map(button => button.getBoundingClientRect());
+    return [compact.dataset.variant, actions.children.length,
+      actions.firstElementChild.contains(buttons[0]) && actions.firstElementChild.contains(buttons[1]),
+      first.top === second.top && first.right <= second.left,
+      buttons.map(button => button.dataset.size),
+      compact.querySelector('.astryx-empty-state-description').textContent];
+  })()`), ['compact', 1, true, true, ['sm', 'sm'],
+    "You're all caught up. New notifications will appear here."],
+  'compact keeps the caller-owned HStack row inside the vertical action slot');
   await verifyAction('compact', 'Settings', 'Demo: notification settings would open here');
   await verifyAction('compact', 'Refresh', 'Demo: notifications would be checked again here');
   assert.equal(await evaluate(`${pattern('list')}.querySelector('h4').textContent`), 'No recent projects');
+  for (const id of ['showcase', 'actions', 'compact', 'list', 'onboarding']) {
+    assert.deepEqual(await evaluate(`(() => {
+      const root = ${pattern(id)};
+      const description = root.querySelector('.astryx-empty-state-description');
+      const actions = root.querySelector('.astryx-empty-state__actions');
+      return [!!description.textContent.trim(),
+        !!(description.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING),
+        !!actions.querySelector('button, a[href]'),
+        root.matches('[role="alert"], [aria-live]') || !!root.querySelector(
+          '[role="alert"], .astryx-empty-state__text[aria-live], .astryx-empty-state__text [aria-live]')];
+    })()`), [true, true, true, false], `${id}: guidance then next step, not an alert`);
+  }
   await evaluate(`${pattern('list')}.querySelector('a[href="#empty-state-container"]').click()`);
   await waitFor(`location.hash === '#empty-state-container'`);
   assert.ok(await evaluate(`!!${pattern('onboarding')}.closest('.astryx-card')`));
