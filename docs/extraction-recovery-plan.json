@@ -259,7 +259,7 @@
     },
     {
       "component": "Theme",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Theme.json",
       "rust": [
         "theme",
@@ -268,7 +268,19 @@
       "browser": [
         "theme",
         "theme_closure"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "theme",
+          "theme_closure"
+        ],
+        "browser": [
+          "theme",
+          "theme_closure"
+        ],
+        "status": "passed"
+      },
+      "review": "Recover only reviewed Theme-owned saved coverage and source-reference fixtures. Existing sibling prerequisites and current integration repairs remain intact. No failed assignment or other-owner production change is imported. Declared focused suites completed. Source replay and semantic assertions do not replace independent upstream appearance, API approval, physical-device, spoken-output or parent review."
     },
     {
       "component": "useStreamingText",
