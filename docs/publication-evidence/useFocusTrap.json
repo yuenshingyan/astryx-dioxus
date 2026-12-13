@@ -1,0 +1,33 @@
+{
+  "component": "useFocusTrap",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/391",
+  "merge_commit": "71e6bb799670c9df3e6ef4bb864ae2cfa110cfd9",
+  "publication_head": "0eeb6e0b351122d21f20f1fc8182962a876dc5dd",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "3cd3b758bb6ee836a00ec1572b06dd30365166a2c1d9d1a166d7247641f46705",
+  "focused_checks": {
+    "rust": [
+      "use_focus_trap"
+    ],
+    "browser": [
+      "use_focus_trap"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49068867516",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49068872363",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useFocusTrap.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "064e31b0e6a441f125781f4151e5c3631ad80d5f"
+  }
+}
