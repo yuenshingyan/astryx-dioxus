@@ -1,0 +1,10 @@
+{
+  "assignment": "useHotkeys-closure-05",
+  "requirements": {
+    "useHotkeys:05": "use_hotkeys.browser asserts a preempted mod+k leaves the palette closed; an unrelated button's earlier keydown preventDefault leaves Project: Atlas unchanged; the Search ordering probe compares [activeElementIsSearch, freshFocusEvent, originalKeydownDefaultPreventedAtFocus] to [true,true,true]. Native KeyboardEvent forwarding and prevent_default before on_press were also inspected in src/hooks/use_hotkeys/browser.rs. Runtime assertions await coordinator execution.",
+    "useHotkeys:06": "use_hotkeys.browser compares Shift+Slash with produced '/' (Search fires, Help remains closed) against produced '?' with code KeyQ (Help opens). Successive ArrowDown presses assert Beacon then Cedar using current callbacks. Listener counters must remain equal across rerenders/suspension; unmount removes exactly one listener and remount adds exactly one for all six registrations. Rust server_render_neither_activates_nor_renders_hotkeys compares exact output to <p>Caller markup only</p> and uses panic callbacks to reject SSR activation. Runtime assertions await coordinator execution.",
+    "useHotkeys:07": "use_hotkeys.browser dispatches alt+ArrowDown from a focused button appended outside the showcase subtree, asserts Project: Beacon and unchanged button focus, and asserts bare ArrowDown is not prevented. Rust server_render_neither_activates_nor_renders_hotkeys asserts exact caller-only markup. Pinned hook/docs and public Rust API inspection confirm a global utility with no appearance variants or rendered output; no visual comparison is applicable or claimed. Runtime assertions await coordinator execution."
+  },
+  "rust": ["use_hotkeys"],
+  "browser": ["use_hotkeys"]
+}

@@ -6,6 +6,7 @@ pub(crate) mod use_clipboard;
 pub(crate) mod use_entry_animation;
 pub(crate) mod use_focus_trap;
 pub(crate) mod use_grid_focus;
+pub(crate) mod use_hotkeys;
 pub(crate) mod use_image_mode;
 pub(crate) mod use_input_container;
 pub(crate) mod use_input_status_icon;
