@@ -68,6 +68,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8172'});
   await waitFor('!!document.querySelector("#quarterly-table thead th") && !!document.getElementById("project-hours-column")');
+  // The full pixel matrix needs foreground animation frames, not a throttled tab.
+  await send('Page.bringToFront');
+  await waitFor("document.visibilityState === 'visible' && document.hasFocus()");
   for (const weight of [600, 700]) {
     assert.equal(await evaluate(`document.fonts.load('${weight} 14px Figtree').then(faces =>
       faces.some(face => face.status === 'loaded'))`), true, `local Figtree weight ${weight} loaded`);

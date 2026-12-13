@@ -169,7 +169,7 @@
     },
     {
       "component": "TableHeaderCell",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "f50693636135281021a5537a19780f32e76f4c24",
       "rust": [
         "table_header_cell"
@@ -182,7 +182,21 @@
       "historical_blockers": [
         "TimeoutExpired: Command '['node', 'tests/table_header_cell_closure.browser.mjs']' timed out after 75 seconds."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeaderCell.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeaderCell.json",
+      "diagnosis": "Instrumented all 52 cases: every exact pixel passed, but its 104 sequential compositor readbacks took about 76 seconds before setup, exceeding the 75-second process resource budget. Give only this static matrix a bounded 120-second process allowance; other suites remain 75 seconds, with a unit regression asserting both budgets and one invocation. Every font, same-origin capture, RGBA/bounds/nonblank assertion and product behavior timing threshold is unchanged. Rejected viewport, fixture-isolation and side-by-side optimizations are not retained. Source replay is not independently executed upstream rendering.",
+      "focused_checks": {
+        "rust": [
+          "table_header_cell"
+        ],
+        "browser": [
+          "table_header_cell",
+          "table_header_cell_closure"
+        ],
+        "status": "passed",
+        "python": [
+          "test_verify_queue_contribution: passed"
+        ]
+      }
     },
     {
       "component": "TopNavMegaMenuItem",
