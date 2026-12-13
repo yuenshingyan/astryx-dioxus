@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "6e244066ee7faab70711caa45faf70612270ffa7",
+  "publication_checkpoint": "055882daf78b0ef121596d55b3137aed10a894d3",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1044,7 +1044,7 @@
     {
       "component": "DropdownMenuSubMenu",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuSubMenu.json",
       "prepared_commit": "b6789636c879ed1a8eaccb9f99666550c3d911f6",
       "receipt_id": "398e7de090b7407bbb5d9f3d99185e8a924c29114a1154cd2849f2fa977edbda",
@@ -1059,7 +1059,10 @@
         "dropdown_menu_sub_menu",
         "dropdown_menu_sub_menu_closure"
       ],
-      "publication_blocker": "docs/integration-blockers/DropdownMenuSubMenu.json"
+      "publication_blocker": "docs/integration-blockers/DropdownMenuSubMenu.json",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/444",
+      "merge_commit": "055882daf78b0ef121596d55b3137aed10a894d3",
+      "publication_head": "bdde8add4b4a405f6fb1253f1eda398c50069ce7"
     },
     {
       "component": "EmptyState",
