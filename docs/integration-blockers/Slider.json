@@ -1,6 +1,6 @@
 {
   "component": "Slider",
-  "status": "integration-check-failed",
+  "status": "resolved",
   "checked_commit": "e14d756fc5e66a21f5452a8625f1d6d35c404e30",
   "attempt_branch": "stack/428-Slider",
   "attempt_head": "17e55a4e13b46af3185e5c2f02971bc4fd4b059e",
@@ -18,6 +18,9 @@
     "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/443",
     "publication_head": "3365c93a84fce0f5a370c11cc2a13cf963a04883",
     "merge_commit": "6e244066ee7faab70711caa45faf70612270ffa7",
-    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
-  }
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head.",
+    "evidence": "docs/publication-evidence/Slider.json"
+  },
+  "previous_status": "integration-check-failed",
+  "historical_fields_note": "Original reason, checks and diagnostics above describe the preserved blocked attempt. The resolution and publication evidence describe the successful current integration."
 }

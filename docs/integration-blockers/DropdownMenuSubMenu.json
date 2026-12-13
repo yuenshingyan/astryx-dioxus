@@ -1,6 +1,6 @@
 {
   "component": "DropdownMenuSubMenu",
-  "status": "integration-check-failed",
+  "status": "resolved",
   "checked_commit": "5979b9ca7012403271e30b2b341adb5a2d8d96aa",
   "attempt_branch": "stack/425-DropdownMenuSubMenu",
   "attempt_head": "1c29f83aeaf86b513610abdc0967221b3cb2199c",
@@ -18,6 +18,9 @@
     "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/444",
     "publication_head": "bdde8add4b4a405f6fb1253f1eda398c50069ce7",
     "merge_commit": "055882daf78b0ef121596d55b3137aed10a894d3",
-    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
-  }
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head.",
+    "evidence": "docs/publication-evidence/DropdownMenuSubMenu.json"
+  },
+  "previous_status": "integration-check-failed",
+  "historical_fields_note": "Original reason, checks and diagnostics above describe the preserved blocked attempt. The resolution and publication evidence describe the successful current integration."
 }

@@ -33,5 +33,12 @@
     "head_unchanged": true,
     "merge_tree_equals_checked_head_tree": true,
     "tree": "daae641103986c9cfcd1f67b7965595f90de78b9"
+  },
+  "additional_checks": {
+    "node_fixtures": [
+      "tests/fixtures/slider-closure/native_gesture.mjs",
+      "tests/fixtures/slider-closure/pointer_geometry.mjs"
+    ],
+    "status": "passed"
   }
 }

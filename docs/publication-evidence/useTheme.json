@@ -35,5 +35,12 @@
     "head_unchanged": true,
     "merge_tree_equals_checked_head_tree": true,
     "tree": "dc7defbb3eaa6e650f32dbc9af169ae6ffe2c33f"
+  },
+  "user_approval": {
+    "source": "User explicitly replied: Approve. Go.",
+    "scope": [
+      "Return Some(default) instead of None outside Theme providers",
+      "Resolve default tokens and CSS references instead of returning declared overrides only"
+    ]
   }
 }

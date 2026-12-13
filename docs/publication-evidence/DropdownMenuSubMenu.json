@@ -33,5 +33,20 @@
     "head_unchanged": true,
     "merge_tree_equals_checked_head_tree": true,
     "tree": "bfc8b209172e0769e214b4ad865c7d626243a3d6"
+  },
+  "additional_checks": {
+    "shared_browser_regressions": [
+      "dropdown_menu",
+      "context_menu"
+    ],
+    "local_full_rust_test": {
+      "command": "cargo test --locked --offline",
+      "build_jobs": 2,
+      "dev_debug_symbols": 0,
+      "test_debug_symbols": 0,
+      "commit": "bdde8add4b4a405f6fb1253f1eda398c50069ce7",
+      "status": "passed",
+      "result_groups": 340
+    }
   }
 }
