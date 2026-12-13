@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "b647f88b3e763653101f14d5b01fcb23c800e66a",
+  "main_checkpoint": "0dfb80e2973d69983ff00846725ef8aa68e13abd",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -16679,8 +16679,8 @@
     },
     {
       "component": "useInputStatusIcon",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useInputStatusIcon-closure-05.json",
         "docs/use-input-status-icon-port.md",
@@ -16709,12 +16709,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/394",
+      "verified_main_merge": "ac7395418b4e8d074cddbed7f95186cbdaf409fa"
     },
     {
       "component": "useInteractiveRole",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useInteractiveRole-closure-03.json",
         "docs/use-interactive-role-port.md",
@@ -16741,7 +16743,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/395",
+      "verified_main_merge": "f55aa08405f8f080bd2ff39b90cc9eaf52446860"
     },
     {
       "component": "useKeyboardHint",
@@ -16965,8 +16969,8 @@
     },
     {
       "component": "useLinkComponent",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useLinkComponent-closure-01.json",
         "tests/use_link_component.rs"
@@ -16999,12 +17003,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/396",
+      "verified_main_merge": "439e714c176b96d6b22cf1c48918fb30b205db36"
     },
     {
       "component": "useLinkify",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useLinkify-closure-01.json",
         "docs/closure-evidence/useLinkify-closure-05.json",
@@ -17065,12 +17071,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/397",
+      "verified_main_merge": "282ec5df20e26eeb905eac104831129815d4ddd0"
     },
     {
       "component": "useListFocus",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useListFocus-closure-01.json",
         "docs/closure-evidence/useListFocus-closure-05.json",
@@ -17123,7 +17131,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/398",
+      "verified_main_merge": "2bd946931b90f4b3b52a1e95602ad1d7753d4fbc"
     },
     {
       "component": "useLocale",
@@ -17169,8 +17179,8 @@
     },
     {
       "component": "useLongPress",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useLongPress-closure-01.json",
         "docs/closure-evidence/useLongPress-closure-05.json",
@@ -17224,7 +17234,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/399",
+      "verified_main_merge": "d61582cccc3ca607715ab27e2a9ac4f0e4b63cb3"
     },
     {
       "component": "useMediaQuery",
@@ -17262,8 +17274,8 @@
     },
     {
       "component": "useMenuPress",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useMenuPress-closure-01.json",
         "docs/closure-evidence/useMenuPress-closure-05.json",
@@ -17356,7 +17368,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/400",
+      "verified_main_merge": "5f7395116dd5865e322e720451e8dc9d26d89972"
     },
     {
       "component": "useMergedRefs",
@@ -17398,8 +17412,8 @@
     },
     {
       "component": "useMultiCombobox",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useMultiCombobox-closure-01.json",
         "docs/closure-evidence/useMultiCombobox-closure-05.json",
@@ -17497,12 +17511,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/401",
+      "verified_main_merge": "8d3b4ec62b14a20974858cc942cec4b4d2a38af7"
     },
     {
       "component": "useOutlineFromDOM",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useOutlineFromDOM-closure-01.json",
         "docs/use-outline-from-dom-port.md",
@@ -17535,7 +17551,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/402",
+      "verified_main_merge": "8d2f578a6f77dc5816809452cf08415786d24402"
     },
     {
       "component": "useOutlineFromMarkdown",
@@ -17636,8 +17654,8 @@
     },
     {
       "component": "useOverlay",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useOverlay-closure-01.json",
         "docs/closure-evidence/useOverlay-closure-09.json",
@@ -17709,7 +17727,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/403",
+      "verified_main_merge": "0dfb80e2973d69983ff00846725ef8aa68e13abd"
     },
     {
       "component": "usePanGesture",
