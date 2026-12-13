@@ -102,7 +102,7 @@
     },
     {
       "component": "InputGroup",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/InputGroup.json",
       "rust": [
         "input_group",
@@ -114,7 +114,22 @@
         "input_group_closure",
         "input_group_text",
         "input_group_text_closure"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "input_group",
+          "input_group_closure",
+          "input_group_text"
+        ],
+        "browser": [
+          "input_group",
+          "input_group_closure",
+          "input_group_text",
+          "input_group_text_closure"
+        ],
+        "status": "passed"
+      },
+      "review": "Recover only applied InputGroup-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open."
     },
     {
       "component": "Item",

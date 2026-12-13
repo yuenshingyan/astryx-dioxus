@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     BaseTypeaheadOption, Button, ElementSize, FieldStatusInput, InputGroup, InputGroupText,
-    InputStatusType, TimeInput, TimeInputPresentation, Typeahead,
+    InputStatusType, TextInput, TimeInput, TimeInputPresentation, Typeahead,
 };
 
 // TextInput does not yet have a grouped rendering mode. Keep the native
@@ -38,6 +38,7 @@ pub(super) fn InputGroupExamples() -> Element {
             InputGroupBasic {}
             InputGroupShowcase {}
             InputGroupStates {}
+            InputGroupClosureStates {}
         }
     }
 }
@@ -107,6 +108,43 @@ fn InputGroupStates() -> Element {
                 InputGroupText { "From" }
                 TimeInput { id: "input-group-time-control", label: "Start time", value: time(), on_change: move |next| time.set(next),
                     size: ElementSize::Large, presentation: TimeInputPresentation::TextInput,
+                }
+            }
+        }
+    }
+}
+
+// Focused public-prop matrix; these standalone TextInputs verify size inheritance,
+// not the still-pending grouped TextInput rendering contract.
+#[component]
+fn InputGroupClosureStates() -> Element {
+    rsx! {
+        div { id: "input-group-closure", style: "display:grid;gap:var(--spacing-4);max-inline-size:400px",
+            for (name, size) in [("sm", Some(ElementSize::Small)), ("md", None), ("lg", Some(ElementSize::Large))] {
+                InputGroup { id: "input-group-closure-{name}", label: "Size {name}", size,
+                    TextInput { label: "Value {name}", value: "" }
+                }
+            }
+            InputGroup { id: "input-group-closure-hidden", label: "Hidden account", is_label_hidden: true,
+                Button { label: "Lookup hidden account" }
+            }
+            InputGroup { id: "input-group-closure-disabled", label: "Disabled account", is_disabled: true,
+                Button { label: "Lookup disabled account" }
+            }
+            InputGroup { id: "input-group-closure-optional", label: "Optional account", is_optional: true,
+                Button { label: "Lookup optional account" }
+            }
+            InputGroup { id: "input-group-closure-required", label: "Required account", is_required: true,
+                Button { label: "Lookup required account" }
+            }
+            for (name, status_type) in [
+                ("warning", InputStatusType::Warning),
+                ("error", InputStatusType::Error),
+                ("success", InputStatusType::Success),
+            ] {
+                InputGroup { id: "input-group-closure-{name}", label: "Status {name}", description: "Helper {name}",
+                    status: FieldStatusInput { status_type, message: Some(format!("Message {name}")), message_id: None },
+                    Button { label: "Lookup {name}" }
                 }
             }
         }

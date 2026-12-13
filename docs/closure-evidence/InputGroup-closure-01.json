@@ -1,0 +1,17 @@
+{
+  "assignment": "InputGroup-closure-01",
+  "requirements": {
+    "InputGroup:01": "Existing input_group::group_provides_default_and_explicit_sizes_to_size_aware_inputs asserts default md and explicit sm/lg on row and TextInput. New input_group_closure::size_precedence_reaches_inputs_and_preserves_child_override asserts outer lg inheritance, explicit sm/md/lg precedence, and a child's explicit sm override. input_group_closure.browser asserts actual row heights 28/32/36 and descendant data-size sm/md/lg.",
+    "InputGroup:02": "Existing group_passes_optionality_and_help_to_the_label and re_enabling_group_restores_only_inherited_disabled_state cover default flags, optional/required markers and disabled recovery. New flags_are_independent_and_hidden_label_still_names_children_group tests each flag alone against the all-false case, verifies resolving label ID, preserved label content, Button disabled propagation and absence/presence of markers. Browser assertions check hidden label dimensions and AX name, disabled row/Button, opacity 0.5/default cursor, optional/required markers, and default visible/enabled/unmarked state.",
+    "InputGroup:03": "Existing group_exposes_each_status_without_requiring_a_message asserts warning/error/success data-status with no detached message or description reference. New every_status_message_follows_row_and_resolves_after_helper_description checks all three statuses with a detached message, ordered resolving helper/message IDs and message after row. Browser assertions verify message physically below row, helper above row, AX description, and zero border width on every side for all three statuses. These are behavior/layout checks, not a pinned screenshot parity claim.",
+    "InputGroup:04": "InputGroup's existing required label: String and children: Element props are retained. New flags_are_independent_and_hidden_label_still_names_children_group asserts label reference resolution/content and rendered caller Button for visible/hidden labels. every_status_message_follows_row_and_resolves_after_helper_description asserts helper ID resolution and separate About Account help trigger/content. Existing input_group.browser executes keyboard label-help opening, tooltip text and Escape dismissal, and asserts named AX groups with descriptions. New browser suite checks hidden label remains the accessible group name. No spoken-output or manual-device claim. Empty-label runtime policy is not changed."
+  },
+  "rust": [
+    "input_group",
+    "input_group_closure"
+  ],
+  "browser": [
+    "input_group",
+    "input_group_closure"
+  ]
+}
