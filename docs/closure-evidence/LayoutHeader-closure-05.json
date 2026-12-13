@@ -1,0 +1,8 @@
+{
+  "assignment": "LayoutHeader-closure-05",
+  "requirements": {
+    "LayoutHeader:05": "layout_header asserts the LayoutHeader — With Actions recipe title, accessible Dashboard heading and New Item button, exactly one primary action directly after the heading, and a muted Card in a scrollport below the divided header with no side or footer slot. It forces overflow, verifies the Card moves while the header stays fixed, and tests Enter activation, the expected toast message, F6 dismissal navigation, and focus return. layout_header_closure compares decoded RGBA captures from the full Dioxus recipe and the independent LayoutHeaderWithActions replay from the pinned Meta Astryx source; it rejects flat reference captures and requires zero differing pixels across Neutral light/dark, LTR/RTL, and 400×225/320×180 frames. Browser execution is coordinator-owned."
+  },
+  "rust": [],
+  "browser": ["layout_header", "layout_header_closure"]
+}
