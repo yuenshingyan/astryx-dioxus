@@ -1,0 +1,18 @@
+{
+  "assignment": "SideNav-closure-01",
+  "requirements": {
+    "SideNav:01": "Existing layout retained. five_zones_preserve_order_and_footer_icon_size_overrides asserts header/topContent order, children versus footer membership, scroll padding flags, and footer icon sm inheritance with explicit lg override. side_nav browser suite compares header, topContent, footer and footerIcons Y coordinates before/after scrolling, asserts children moved, slot membership, 260px width and sizes [sm, lg]. Suites pending coordinator execution; geometry does not prove pinned appearance.",
+    "SideNav:02": "Existing collapse retained. default_and_false_are_fixed_while_true_supplies_an_expanded_toggle asserts default/false have no toggle or collapsed state and true has one expanded toggle. controlled_collapsed_state_wins_default_and_has_button_can_hide_toggle asserts controlled true overrides default false and has_button false suppresses the toggle. Existing side_nav_collapse_button Rust suite asserts defaultIsCollapsed and buttonLabel; its browser suite asserts uncontrolled keyboard collapse, reduced rail width, expansion restoring width, has_button suppression and controlled external/built-in callback synchronization. Pending coordinator execution; pinned visual parity is BLOCKED pending reproducible upstream reference captures and an executable raster comparison.",
+    "SideNav:03": "BLOCKED: inspection finds no SideNav resizable input. Shared ResizableOptions/ResizableRegion lack initial/controlled collapse, persistence/callback options and public region eligibility/direction needed to follow upstream's single-owner integration. Prerequisite: Resizable owner supplies a compiled API or approval and expanded allowlist for src/resizable changes. No resize assertions or completion claimed; widths must remain ResizeSize measurements, not variants.",
+    "SideNav:04": "BLOCKED: SideNav has no resize config/precedence warning, persistence or resize handle integration. Pinned upstream delegates persistence and collapse ownership to useResizable; the current shared owner does not expose those contracts. Prerequisite: compiled Resizable owner API for controlled/default collapse, callbacks, autoSaveId localStorage persistence and region eligibility/direction (or approved ownership adaptation with expanded scope). Then add resize precedence/warning, reload persistence and hidden-collapsed-handle assertions. No placeholder implementation or passing test claimed."
+  },
+  "rust": [
+    "side_nav_closure",
+    "side_nav",
+    "side_nav_collapse_button"
+  ],
+  "browser": [
+    "side_nav",
+    "side_nav_collapse_button"
+  ]
+}

@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Button, ButtonVariant, SideNav, SideNavItem, SideNavSection};
+use astryx_dioxus::{Button, ButtonSize, ButtonVariant, SideNav, SideNavItem, SideNavSection};
 
 #[component]
 pub(super) fn SideNavExamples() -> Element {
@@ -10,7 +10,12 @@ pub(super) fn SideNavExamples() -> Element {
             div { style: "block-size:240px",
                 SideNav { id: "workspace-side-nav", "aria-label": "Workspace navigation",
                     header: rsx! { strong { "Workspace" } },
-                    footer_icons: rsx! { Button { label: "Preferences", variant: ButtonVariant::Ghost } },
+                    top_content: rsx! { p { id: "workspace-side-nav-top-content", "Team workspace" } },
+                    footer: rsx! { p { id: "workspace-side-nav-footer", "Workspace plan" } },
+                    footer_icons: rsx! {
+                        Button { label: "Preferences", variant: ButtonVariant::Ghost }
+                        Button { label: "Help", size: ButtonSize::Large, variant: ButtonVariant::Ghost }
+                    },
                     SideNavSection { title: "Main",
                         SideNavItem { label: "Dashboard", href: "#side-nav-examples", is_selected: true }
                         SideNavItem { label: "Projects", href: "#side-nav-examples" }
