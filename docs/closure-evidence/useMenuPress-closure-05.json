@@ -1,0 +1,11 @@
+{
+  "assignment": "useMenuPress-closure-05",
+  "requirements": {
+    "useMenuPress:05": "Rust use_menu_press test options_default_to_enabled_with_no_trigger_or_delay_override asserts is_enabled=true. Browser use_menu_press asserts enabled mouse opening and highlight; added mouse/touch/pen disabled cases compare trigger visibility, retained focus and zero open/action/dismiss deltas, then assert disabling an active enabled gesture prevents release activation.",
+    "useMenuPress:06": "Browser use_menu_press asserts native pointer row focus is not :focus-visible and row focus uses preventScroll; each heading/divider/disabled null highlight asserts menu-root focus, no :focus-visible and root preventScroll=true. Custom highlight assertions compare aria-activedescendant=b and highlight sequence [a,null,b], then assert actual combobox/listbox/option roles and retained trigger DOM focus through native press/release. Rust examples_render_menu_and_listbox_semantics_and_their_touch_action_patterns checks example roles and relationships.",
+    "useMenuPress:07": "Browser use_menu_press existing release test asserts original event target a releases over c and dispatches c's marked click with button 1 and all modifiers. Added mouse/touch/pen release-destination matrix asserts exactly one marked click on b after down on a, carrying release button 2, shift=false (down used true), ctrl/alt/meta=true and detail=0; no action occurs over nonrows.",
+    "useMenuPress:08": "Browser use_menu_press added mouse/touch/pen by outside/divider/disabled/trigger/b release matrix compares menu.hidden, action-count delta and dismiss-count delta: outside mouse closes with one dismiss and zero actions, outside touch/pen stays open with zero dismiss/actions; chrome and trigger releases never dismiss. Existing claimed touchend assertion also checks finger outside leaves menu open. Runtime suites deferred to coordinator; local checks are syntax/whitespace only."
+  },
+  "rust": ["use_menu_press"],
+  "browser": ["use_menu_press"]
+}

@@ -1,0 +1,11 @@
+{
+  "assignment": "useMenuPress-closure-09",
+  "requirements": {
+    "useMenuPress:09": "Existing controller and Rust get_scroller binding inspected against pinned upstream. Browser use_menu_press compares root/custom scroller at top, bottom and center: immediate +/-6 px, eight stationary-pointer ticks totaling +/-54 px, 16 ms scheduling, highlight equal to elementFromPoint row, custom root scrollTop=0, and cancellation clearing the interval. Null override and fitting root assert no timer/no scrolling. Browser runtime deferred to coordinator.",
+    "useMenuPress:10": "Existing menu_props marker/mounted binding and trigger_props native pointerdown/contextmenu bindings inspected; no production change. Rust use_menu_press asserts rendered marker and SSR inertness. Browser use_menu_press asserts mouse opens on down, native trigger click is marked and does not reopen, ordinary click is unmarked, pen contextmenu is prevented, and mouse/touch/pen host-close plus cancel yields zero activation/dismissal deltas after late document events. Runtime deferred.",
+    "useMenuPress:11": "Browser use_menu_press dispatches move/up on an outside node: foreign pointerId leaves focus/action unchanged; claimed ID follows coordinates to b and activates once with isMenuPressActivation=true. Stray click returns false (prevented); ordinary detail-zero click runs with activation=false. Successful touch activation cancels only matching touchend, not an unrelated touchend, with one action. Existing release modifier assertions remain. Runtime deferred.",
+    "useMenuPress:12": "Rust use_menu_press asserts example touch-action declarations. Browser use_menu_press compares computed pinch-zoom for fitting surface and pan-y pinch-zoom for scrolling surface, asserts menu one-/two-touch touchmoves are not prevented and second pointer ends picking, and retains native CDP pan scrollTop>12 with unchanged action count. These test browser arbitration contracts, not visual parity or physical pinch magnification. Runtime deferred; existing component integration is outside this standalone assignment."
+  },
+  "rust": ["use_menu_press"],
+  "browser": ["use_menu_press"]
+}
