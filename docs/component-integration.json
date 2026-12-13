@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "4f6c3c2c058dc8463b13510d62ac22b72c683c6f",
+  "main_checkpoint": "b647f88b3e763653101f14d5b01fcb23c800e66a",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -15306,8 +15306,8 @@
     },
     {
       "component": "useAppShellMobile",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useAppShellMobile-closure-05.json",
         "docs/use-app-shell-mobile-port.md",
@@ -15366,12 +15366,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/383",
+      "verified_main_merge": "95d89d024367616562cc7e92a46b82615fe0c08e"
     },
     {
       "component": "useCalendarConstraints",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useCalendarConstraints-closure-01.json",
         "docs/closure-evidence/useCalendarConstraints-closure-05.json",
@@ -15416,7 +15418,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/384",
+      "verified_main_merge": "06d4d088fb008d1f5ccb8c1c40dc460113259034"
     },
     {
       "component": "useCalendarDays",
@@ -15487,8 +15491,8 @@
     },
     {
       "component": "useCalendarNavigation",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useCalendarNavigation-closure-01.json",
         "docs/closure-evidence/useCalendarNavigation-closure-05.json",
@@ -15534,7 +15538,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/385",
+      "verified_main_merge": "bf759965bd85e3178fc2a7fce719703f88a998ac"
     },
     {
       "component": "useClickableContainer",
@@ -15603,8 +15609,8 @@
     },
     {
       "component": "useClipboard",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useClipboard-closure-01.json",
         "docs/closure-evidence/useClipboard-closure-05.json",
@@ -15660,12 +15666,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/386",
+      "verified_main_merge": "647737293fe103564e9529b1dfbc4a52a18b136f"
     },
     {
       "component": "useCollapsible",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useCollapsible-closure-01.json",
         "docs/use-collapsible-port.md",
@@ -15704,12 +15712,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/387",
+      "verified_main_merge": "c0da29cc6881828b80363bc66cf3c6569cda60bf"
     },
     {
       "component": "useCollator",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useCollator-closure-01.json",
         "docs/use-collator-port.md",
@@ -15750,7 +15760,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/388",
+      "verified_main_merge": "c1c04c5517cdfc6360f78bae633f7af8bf8a2285"
     },
     {
       "component": "useCombobox",
@@ -15922,8 +15934,8 @@
     },
     {
       "component": "useDirection",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useDirection-closure-01.json",
         "docs/use-direction-port.md",
@@ -15963,7 +15975,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/389",
+      "verified_main_merge": "d4ea0507dd6389522776390a20893a11e3f668c2"
     },
     {
       "component": "useDragToSnapPoints",
@@ -16008,8 +16022,8 @@
     },
     {
       "component": "useEntryAnimation",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useEntryAnimation-closure-01.json",
         "docs/use-entry-animation-port.md",
@@ -16041,12 +16055,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/390",
+      "verified_main_merge": "0e4fcb8d7d9eac67c194be2379e8c2f9e2eae4d7"
     },
     {
       "component": "useFocusTrap",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useFocusTrap-closure-01.json",
         "docs/closure-evidence/useFocusTrap-closure-05.json",
@@ -16085,7 +16101,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/391",
+      "verified_main_merge": "71e6bb799670c9df3e6ef4bb864ae2cfa110cfd9"
     },
     {
       "component": "useGridFocus",
@@ -16233,8 +16251,8 @@
     },
     {
       "component": "useHoverCard",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useHoverCard-closure-01.json",
         "docs/closure-evidence/useHoverCard-closure-05.json",
@@ -16317,7 +16335,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/392",
+      "verified_main_merge": "b647f88b3e763653101f14d5b01fcb23c800e66a"
     },
     {
       "component": "useIcon",
