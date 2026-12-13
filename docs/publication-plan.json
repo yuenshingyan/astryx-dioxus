@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "4b851f9b2155da1007976a8131be7e3bd817d3d9",
+  "publication_checkpoint": "fbd015f55635bd9aeb839fbc026262e8a6986ac9",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -972,7 +972,7 @@
     {
       "component": "DropdownMenuItem",
       "agent": "agent-07",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuItem.json",
       "prepared_commit": "87e5539e92db74fde1b132cdc3976e8235fdb13e",
       "receipt_id": "2f04facfdcddc21826105e17f1240ba284cbf21f3fae5743441ac1b10b1a48ab",
@@ -986,7 +986,10 @@
       "browser": [
         "dropdown_menu_item",
         "dropdown_menu_link_rows"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/313",
+      "merge_commit": "fbd015f55635bd9aeb839fbc026262e8a6986ac9",
+      "publication_head": "c30215130e0530eb22e02dbf690636b7b6b4fa3d"
     },
     {
       "component": "DropdownMenuRadioGroup",
