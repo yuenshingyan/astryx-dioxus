@@ -1,0 +1,9 @@
+{
+  "assignment": "ContextMenu-closure-09",
+  "requirements": {
+    "ContextMenu:09": "Existing forced Bottom Sheet example retained without production changes. context_menu browser asserts desktop dialog AX name Document actions and viewport-bottom alignment; ordered Rename/Duplicate/Share/Delete rows; exact visible alternate-trigger guidance; Tab reaches a nonzero-size Document actions button and Enter/Home/Enter selects Rename and closes; compact-touch hold opens a sheet and Home/Down/Down/Enter selects Share and closes. Existing trusted-touch alternate selects Rename. Added assertions are unrun. BLOCKED for pinned appearance: need reproducible upstream Bottom Sheet desktop-open/compact-touch-open reference captures with theme, viewport, font and capture procedure, followed by actual rendered-output comparison; DOM and geometry are not visual parity. Current compound rows differ from upstream data sheet List rendering.",
+    "ContextMenu:10": "Existing adaptive main Showcase retained without production changes. context_menu browser already compares desktop popup coordinates to actual right-click coordinates. New assertions hold the main context-menu-demo-area at 650x650 coarse pointer, require modal sheet and bottom=650, assert Cut/Copy/Paste order, select Cut and require caller output plus closed surface; at 850x650 coarse pointer require open non-sheet popover. Added assertions are unrun. BLOCKED for pinned appearance: need reproducible pinned main Showcase desktop-open/compact-touch-open reference captures and an actual rendered-output comparison; no visual parity or physical-device/spoken-output claim."
+  },
+  "rust": ["context_menu"],
+  "browser": ["context_menu"]
+}
