@@ -26,6 +26,20 @@ mod tests {
     use super::compute_target_and_rel;
 
     #[test]
+    fn blank_targets_preserve_case_and_use_upstream_javascript_whitespace() {
+        assert_eq!(
+            compute_target_and_rel(
+                Some("_blank".into()),
+                Some("nofollow\u{feff}NOOPENER".into()),
+            ),
+            (
+                Some("_blank".into()),
+                Some("nofollow NOOPENER noopener noreferrer".into()),
+            )
+        );
+    }
+
+    #[test]
     fn blank_targets_preserve_and_extend_tokens_without_duplication() {
         assert_eq!(
             compute_target_and_rel(Some("_blank".into()), Some("help noopener".into())),

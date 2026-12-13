@@ -6809,6 +6809,39 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     content: "\200B" / ""; inline-size: 0; overflow: hidden; font-size: var(--text-body-size); line-height: var(--text-body-leading);
   }
 
+  .astryx-item[data-highlighted] { background-color: var(--color-overlay-hover); }
+  .astryx-item[data-selected] { background-color: var(--color-accent-muted); }
+  .astryx-item[data-astryx-item-interactive]:not([aria-disabled="true"]) { cursor: pointer; }
+  .astryx-item[data-disabled] > :is(.astryx-item__content, .astryx-item__end) { opacity: 0.5; }
+  .astryx-item:has(> .astryx-item__action) { isolation: isolate; }
+  .astryx-item__action {
+    appearance: none; border: 0; padding: 0; margin: 0; background: none;
+    color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: inherit;
+  }
+  /* The native action covers row padding; independent slot controls stay above it. */
+  .astryx-item__action::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .astryx-item:has(> .astryx-item__action) > :is(.astryx-item__start, .astryx-item__end)
+    :is(a, button, input, label, select, textarea, summary, [tabindex], [contenteditable], [role="button"], [role="link"], [role="checkbox"], [role="switch"]) {
+    position: relative; z-index: 1;
+  }
+  .astryx-item__action:focus-visible { outline: none; }
+  .astryx-item:has(> .astryx-item__action:focus-visible) {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  /* Catalog-owned document strip: hidden actions keep their allocated width. */
+  .astryx-item-demo__metadata { color: var(--color-text-secondary); }
+  .astryx-item-demo__documents { display: flex; align-items: center; gap: var(--spacing-0-5); width: 100%; max-width: 600px; }
+  .astryx-item-demo__strip { display: flex; align-items: center; min-width: 0; flex-shrink: 1; overflow-x: auto; scrollbar-width: none; padding: var(--spacing-1) var(--spacing-2); }
+  .astryx-item-demo__tab { flex-shrink: 1; width: 164px; min-width: 96px; }
+  .astryx-item-demo__separator { flex: none; height: 16px; border-inline-start: var(--border-width) solid var(--color-border); }
+  .astryx-item-demo__close { margin: calc(-1 * var(--spacing-1)); transition-property: none; }
+  .astryx-item-demo__documents > .astryx-button { flex-shrink: 0; }
+  @media (hover: hover) {
+    .astryx-item-demo__tab:not([data-selected]):not(:hover):not(:focus-within) .astryx-item-demo__close { visibility: hidden; }
+  }
+
   .astryx-item.astryx-selector-option { --_item-inset-inline: 0px; padding-block: 0; min-width: 0; border-radius: 0; }
 
   .astryx-list__wrapper { display: flex; flex-direction: column; }

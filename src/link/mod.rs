@@ -8,6 +8,7 @@ mod use_link_component;
 mod use_linkify;
 
 pub use component::{Link, LinkDownload};
+pub(crate) use compute_target_and_rel::compute_target_and_rel;
 pub use link_provider::{ButtonLinkProvider, LinkProvider};
 pub use types::{LinkComponentType, LinkRenderProps};
 pub use use_link_component::{LinkComponent, use_link_component, use_safe_link_component};
