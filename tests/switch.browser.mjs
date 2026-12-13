@@ -19,6 +19,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor('document.hasFocus()');
   assert.deepEqual(await dimensions(track(dark)), [32, 20]);
   assert.deepEqual(await dimensions(track(notification)), [40, 24]);
+  // Geometry verifies layout behavior, not pinned paint/visual parity.
+  const labelLayout = target => evaluate(`(() => {
+    const control = ${target}.parentElement;
+    const row = control.parentElement;
+    const label = row.querySelector('.astryx-switch-label');
+    const c = control.getBoundingClientRect();
+    const l = label.getBoundingClientRect();
+    const r = row.getBoundingClientRect();
+    return {controlLeft: c.left, controlRight: c.right,
+      labelLeft: l.left, labelRight: l.right, rowLeft: r.left, rowRight: r.right,
+      gap: parseFloat(getComputedStyle(row).columnGap)};
+  })()`);
+  const hug = await labelLayout(notification);
+  assert.ok(Math.abs(hug.labelLeft - hug.controlRight - hug.gap) < 1,
+    'default end/hug label follows the track by exactly the shared row gap');
+  // Give the description enough intrinsic width so spread has free space to distribute.
+  await evaluate(`${dark}.closest('.astryx-switch-field').style.width = '560px'`);
+  const spread = await labelLayout(dark);
+  assert.ok(Math.abs(spread.labelRight - spread.rowRight) < 1,
+    'RTL start/spread label sits at the reading-start edge');
+  assert.ok(Math.abs(spread.controlLeft - spread.rowLeft) < 1,
+    'RTL start/spread control sits at the opposite edge');
+  assert.ok(spread.labelLeft - spread.controlRight > spread.gap,
+    'spread consumes the remaining row width rather than hugging');
+  await evaluate(`${dark}.closest('.astryx-switch-field').style.width = '280px'`);
   const center = `${thumb(dark)}.getBoundingClientRect().x`;
   const off = await evaluate(center);
   await evaluate(`${dark}.focus()`);
@@ -82,12 +107,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await pressSpace();
   await waitFor(`!${backup}.checked && ${backup}.dataset.checked === 'false'`);
   const hover = async selector => {
-    const target = `document.querySelector(${JSON.stringify(selector)})`;
+    const visibleSelector = selector.startsWith('label[')
+      ? `label.astryx-switch-label${selector.slice('label'.length)}`
+      : selector;
+    const target = `document.querySelector(${JSON.stringify(visibleSelector)})`;
     const {x, y} = await evaluate(`(() => {
       ${target}.scrollIntoView({block: 'nearest', inline: 'nearest'});
       const {left, top, width, height} = ${target}.getBoundingClientRect();
       return {x: left + width / 2, y: top + height / 2};
     })()`);
+    assert.ok(await evaluate(`(() => {
+      const {width, height} = ${target}.getBoundingClientRect();
+      return width > 0 && height > 0;
+    })()`), `hover target must have visible bounds: ${selector}`);
     await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
     await waitFor(`${target}.matches(':hover')`);
     return {x, y};
@@ -107,14 +139,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const offColor = await trackColor(managed);
   const onColor = await trackColor(dark);
   const disabledColor = await trackColor(premium);
-  await hover('label[for="managed-switch"]');
+  await hover('label.astryx-switch-label[for="managed-switch"]');
   assert.notEqual(await trackColor(managed), offColor);
   assert.equal(await trackColor(managed), await expectedTint(managed, '--_switch-off-fill', 5));
-  await hover('label[for="dark-mode-switch"]');
+  await hover('label.astryx-switch-label[for="dark-mode-switch"]');
   assert.equal(await trackColor(managed), offColor, 'tint clears when leaving the row');
   assert.notEqual(await trackColor(dark), onColor);
   assert.equal(await trackColor(dark), await expectedTint(dark, '--color-accent', 15));
-  await hover('label[for="premium-switch"]');
+  await hover('label.astryx-switch-label[for="premium-switch"]');
   assert.equal(await trackColor(premium), disabledColor, 'disabled row has no hover tint');
   await waitFor(`${reason}.matches(':popover-open')`);
   await hover('#switch-examples h2');
@@ -124,20 +156,34 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     getComputedStyle(${target}.nextElementSibling, '::before').opacity,
     getComputedStyle(${target}.nextElementSibling.firstElementChild, '::before').opacity
   ]`;
-  const mouse = (type, point) => send('Input.dispatchMouseEvent', {type, ...point, button: 'left', clickCount: 1});
+  let isMouseDown = false;
+  const mouse = async (type, point) => {
+    if (type === 'mousePressed') isMouseDown = true;
+    if (type === 'mouseReleased') isMouseDown = false;
+    await send('Input.dispatchMouseEvent', {
+      type, ...point, button: 'left', buttons: isMouseDown ? 1 : 0, clickCount: 1,
+    });
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => resolve(true)))');
+  };
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
-  const labelPoint = await hover('label[for="managed-switch"]');
+  const labelPoint = await hover('label.astryx-switch-label[for="managed-switch"]');
   await evaluate(`${managed}.addEventListener('change', event => {
     event.target.dataset.testChanges = Number(event.target.dataset.testChanges || 0) + 1;
   })`);
+  // Mouse down focuses the native input. Keep it visible too, so the browser's
+  // focus scroll cannot move the label out from under the held pointer.
+  await evaluate(`${managed}.focus({preventScroll: true})`);
+  assert.ok(await evaluate(`document.elementFromPoint(${labelPoint.x}, ${labelPoint.y})?.closest('label.astryx-switch-label')?.htmlFor === 'managed-switch'`),
+    'the held pointer must hit the managed switch label');
   await mouse('mousePressed', labelPoint);
+  await waitFor(`${managed}.closest('.astryx-switch-field__row').dataset.astryxPress === 'on'`);
   assert.deepEqual(await evaluate(pressOpacity(managed)), ['1', '1'], 'press paints both the track and thumb');
   assert.ok(await evaluate(`!${managed}.checked && !${managed}.dataset.testChanges`), 'pointerdown is only feedback');
   await mouse('mouseReleased', labelPoint);
   await waitFor(`${managed}.dataset.testChanges === '1' && !${managed}.checked`);
   assert.deepEqual(await evaluate(pressOpacity(managed)), ['0', '0'], 'release clears immediately with reduced motion');
 
-  const disabledPoint = await hover('label[for="premium-switch"]');
+  const disabledPoint = await hover('label.astryx-switch-label[for="premium-switch"]');
   await mouse('mousePressed', disabledPoint);
   assert.deepEqual(await evaluate(pressOpacity(premium)), ['0', '0'], 'disabled switches do not paint a press');
   await mouse('mouseReleased', disabledPoint);
@@ -188,7 +234,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         const prefix = `${theme} ${scheme} ${state}`;
         const away = await hover('#switch-examples h2');
         await assertContrast(target, `${prefix} at rest`);
-        const point = await hover(`label[for="${id}"]`);
+        const point = await hover(`label.astryx-switch-label[for="${id}"]`);
         await assertContrast(target, `${prefix} on hover`);
         await mouse('mousePressed', point);
         await assertContrast(target, `${prefix} pressed while hovered`);
@@ -207,9 +253,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const forcedOff = await trackColor(managed);
   const forcedOn = await trackColor(dark);
   assert.notEqual(forcedOff, forcedOn, 'forced-colors tracks distinguish off from on');
-  await hover('label[for="managed-switch"]');
+  await hover('label.astryx-switch-label[for="managed-switch"]');
   assert.equal(await trackColor(managed), forcedOff);
-  await hover('label[for="dark-mode-switch"]');
+  await hover('label.astryx-switch-label[for="dark-mode-switch"]');
   assert.equal(await trackColor(dark), forcedOn);
 
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
@@ -265,10 +311,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${notification}.dataset.testFade === 'true'`);
   assert.equal(await evaluate(`${notification}.dataset.testTrustedClick`), 'true', 'tap toggles by native click');
 
-  const haloCenter = await pointOf(syncSwitch);
+  await pointOf(syncSwitch);
   const syncControl = `${syncSwitch}.parentElement`;
   const inset = side => `parseFloat(${syncControl}.style.getPropertyValue('--astryx-hit-inset-${side}'))`;
+  // The existing focus button is 16px below the control, so its midpoint
+  // correctly caps that side at 8px. Isolate the full-44px case with more room;
+  // keep both the real-layout cap and the original unconstrained assertions.
+  assert.equal(await evaluate(`${input('focus-async-switch')}.getBoundingClientRect().top
+    - ${syncControl}.getBoundingClientRect().bottom`), 16);
+  await waitFor(`${inset('bottom')} === 8`);
+  await evaluate(`${input('switch-async-target')}.style.paddingBlockEnd = '24px'`);
   await waitFor(`${inset('top')} === 10 && ${inset('bottom')} === 10 && ${inset('left')} === 2 && ${inset('right')} === 2`);
+  const haloCenter = await pointOf(syncSwitch);
   const halo = {...haloCenter, y: haloCenter.y - 20};
   const hitIsLabel = point => `document.elementFromPoint(${point.x}, ${point.y})?.classList.contains('astryx-switch-hit-area')`;
   assert.ok(await evaluate(hitIsLabel(halo)), 'the invisible 44px target extends beyond the track');
@@ -290,7 +344,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(hitIsLabel({...haloCenter, y: haloCenter.y - 15})));
   assert.ok(!await evaluate(hitIsLabel(halo)), 'the band stops at the 8px gap midpoint');
   await evaluate(`${input('switch-test-neighbor')}.remove()`);
+  await evaluate(`${input('switch-async-target')}.style.removeProperty('padding-block-end')`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+
+  const blurPoint = await hover('label.astryx-switch-label[for="managed-switch"]');
+  await mouse('mousePressed', blurPoint);
+  await waitFor(`${managed}.closest('.astryx-switch-field__row').dataset.astryxPress === 'on'`);
+  assert.deepEqual(await evaluate(pressOpacity(managed)), ['1', '1']);
+  await evaluate(`window.dispatchEvent(new Event('blur'))`);
+  await waitFor(`!${managed}.closest('.astryx-switch-field__row').hasAttribute('data-astryx-press')`);
+  assert.deepEqual(await evaluate(pressOpacity(managed)), ['0', '0'], 'a window-targeted blur still cancels a held press');
+  await mouse('mouseReleased', blurPoint);
+  await waitFor(`!${managed}.checked`);
 
   assert.deepEqual(exceptions, []);
   console.log('Switch: native, async, focus, form, contrast, and touch checks passed');

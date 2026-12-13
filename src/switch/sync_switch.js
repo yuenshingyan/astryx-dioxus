@@ -102,7 +102,9 @@ const startPress = event => {
   const cancel = event => { if (event.pointerId === id) cancelPress(); };
   window.addEventListener('pointercancel', cancel, options);
   window.addEventListener('lostpointercapture', cancel, options);
-  window.addEventListener('blur', cancelPress, options);
+  // A label press can blur its input without leaving the window. Capturing
+  // that descendant blur would clear the held press before native release.
+  window.addEventListener('blur', cancelPress, {signal: press.listeners.signal});
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelPress(); }, options);
 };
 row.addEventListener('pointerdown', startPress, {passive: true, signal});
