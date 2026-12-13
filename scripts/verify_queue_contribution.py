@@ -154,7 +154,10 @@ def launch_chrome(temp, env):
 
 def run_browser_suite(name, example, env):
     print(f"Browser: {name} ({example})", flush=True)
-    subprocess.run(["node", f"tests/{name}.browser.mjs"], check=True, timeout=75, env=env)
+    # This static matrix performs 104 compositor captures. Its process resource
+    # budget is not a product latency assertion; keep every pixel check intact.
+    timeout = 120 if name == "table_header_cell_closure" else 75
+    subprocess.run(["node", f"tests/{name}.browser.mjs"], check=True, timeout=timeout, env=env)
 
 
 def run_browser(suites, env):

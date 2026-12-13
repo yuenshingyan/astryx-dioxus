@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 from verify_queue_contribution import (
-    BROWSER_TARGETS, launch_chrome, run_browser, selection, verify_batch_coverage, wait_for_chrome,
+    BROWSER_TARGETS, launch_chrome, run_browser, run_browser_suite, selection, verify_batch_coverage, wait_for_chrome,
 )
 
 
@@ -52,6 +52,15 @@ class BatchTests(unittest.TestCase):
 
 
 class BrowserTests(unittest.TestCase):
+    def test_static_matrix_has_a_bounded_resource_budget_without_changing_other_suites(self):
+        env = {"CDP_URL": "http://127.0.0.1:49152"}
+        for name, budget in [("table_header_cell_closure", 120), ("table_header_cell", 75)]:
+            with self.subTest(name=name), patch("verify_queue_contribution.subprocess.run") as run:
+                run_browser_suite(name, "showcase", env)
+                run.assert_called_once_with(
+                    ["node", f"tests/{name}.browser.mjs"], check=True, timeout=budget, env=env,
+                )
+
     def test_stack_toast_uses_the_standalone_mount_fixture(self):
         self.assertEqual(BROWSER_TARGETS["stack_toast"], ("stack", "STACK_URL"))
 
