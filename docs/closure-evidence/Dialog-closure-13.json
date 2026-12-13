@@ -1,0 +1,14 @@
+{
+  "assignment": "Dialog-closure-13",
+  "requirements": {
+    "Dialog:13": "Existing production behavior retained. Rust dialog_closure::basic_recipe_composes_a_named_header_body_and_non_submit_close asserts title reference, native h2, exact existing body, header-before-body order, one named non-submit Close and no footer. Browser dialog compares title/body/button count and exercises header Close with native pointer, Enter and Space, asserting controlled closure and opener focus restoration. BLOCKED for pinned appearance: upstream Basic is an inline Text recipe, unlike the existing controlled modal adaptation; no reproducible pinned React raster references are supplied. Prerequisite: upstream captures with viewport/DPR/theme/tokens/Figtree/renderer metadata in tests/fixtures/dialog-closure/ and an executable actual-output image comparison. No visual parity or runtime pass claimed.",
+    "Dialog:14": "Existing required-purpose implementation retained. Rust dialog_closure::required_recipe_offers_only_explicit_cancel_and_transfer_actions asserts required alertdialog semantics, exact existing subtitle/body, no header Close, exactly two non-submit actions, two secondary data-variant attributes (Cancel explicit, Transfer default in the existing recipe) and slot/action order. Repair after checkpoint ba8c9994 removes the incorrect primary assertion; pinned upstream Transfer is explicitly primary, a documented appearance difference, not a production change. Browser dialog asserts three prevented Escape presses each preserving native modal and controlled open state, backdrop protection, exact content and Cancel/Transfer list, AX alertdialog name, keyboard Cancel and pointer Transfer both closing controlled state and restoring opener focus. BLOCKED for pinned appearance: reproducible pinned React Required captures and metadata plus an actual output-image comparison are missing; existing controlled/plain-text recipe is not claimed identical to upstream inline/imperative/Text composition. Cargo and Chrome not run by instruction."
+  },
+  "rust": [
+    "dialog",
+    "dialog_closure"
+  ],
+  "browser": [
+    "dialog"
+  ]
+}
