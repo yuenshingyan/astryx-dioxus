@@ -56,6 +56,52 @@ fn semantic_icons_use_small_decorative_secondary_presentation() {
     assert!(!html.contains("<svg"), "{html}");
 }
 
+#[test]
+fn label_only_defaults_to_stacked_without_optional_slots_or_interaction() {
+    let html = render_element(rsx! { SelectorOption { label: "Editor" } });
+    assert!(html.contains("data-layout=\"stacked\""), "{html}");
+    assert!(html.contains("Editor"), "{html}");
+    for absent in [
+        "astryx-item__start",
+        "astryx-item__description",
+        "astryx-item__end",
+        "role=",
+        "tabindex",
+        "aria-selected",
+        "aria-disabled",
+    ] {
+        assert!(!html.contains(absent), "Unexpected {absent}: {html}");
+    }
+}
+
+#[test]
+fn standalone_trigger_and_popup_preserve_explicit_inline_layout() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SelectorWithOptions {
+                label: "Role",
+                options: vec![SelectorOptionData::new("editor", "Editor").into()],
+                value: Some("editor".into()),
+                on_change: |_| (),
+                render_option: |option: SelectorOptionData| rsx! {
+                    SelectorOption { label: option.label, description: Some("Can publish".into()),
+                        layout: ItemLayout::Inline }
+                },
+                render_value: |option: SelectorOptionData| rsx! {
+                    SelectorOption { label: option.label, description: Some("Can publish".into()),
+                        layout: ItemLayout::Inline }
+                },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    let (trigger, popup) = html.split_once("</button>").unwrap();
+    assert!(trigger.contains("data-layout=\"inline\""), "{trigger}");
+    assert!(popup.contains("data-layout=\"inline\""), "{popup}");
+    assert!(!html.contains("data-layout=\"stacked\""), "{html}");
+}
+
 fn stacked_option(option: SelectorOptionData) -> Element {
     rsx! {
         SelectorOption { label: option.label, description: Some("Members only".into()), layout: ItemLayout::Stacked }
