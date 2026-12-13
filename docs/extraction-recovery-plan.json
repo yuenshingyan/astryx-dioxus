@@ -186,7 +186,7 @@
     },
     {
       "component": "TabList",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/TabList.json",
       "rust": [
         "tab_list",
@@ -195,7 +195,19 @@
       "browser": [
         "tab_list",
         "tab_list_closure"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "tab_list",
+          "tab_list_closure"
+        ],
+        "browser": [
+          "tab_list",
+          "tab_list_closure"
+        ],
+        "status": "passed"
+      },
+      "review": "Recover only applied TabList-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open."
     },
     {
       "component": "Theme",

@@ -1,0 +1,8 @@
+{
+  "assignment": "TabList-closure-13",
+  "requirements": {
+    "TabList:13": "Existing With Status Dot recipe retained without production changes. tab_list browser asserts the exact heading; pinned order/values/labels Production/production, Staging/staging, Development/development; success/Healthy and warning/Degraded dots in their respective passive end-content slots; and no Development dot. It asserts initial Production selection, selects every environment with exactly one aria-current marker, and rechecks health associations after each selection. Existing assertions reject nested focusable controls. Syntax checks only were run here; runtime execution is coordinator-owned. BLOCKED for pinned appearance: missing reproducible pinned React reference captures (viewport, device scale, browser, local fonts, theme and selected states), approved comparison tolerance and executable Rust-output image comparator. DOM assertions do not establish visual parity. No manual device or spoken-output checks claimed."
+  },
+  "rust": ["tab_list"],
+  "browser": ["tab_list"]
+}
