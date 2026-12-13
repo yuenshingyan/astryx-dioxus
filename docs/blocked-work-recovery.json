@@ -110,7 +110,7 @@
     },
     {
       "component": "SegmentedControl",
-      "status": "pending-diagnosis",
+      "status": "focused-passed-awaiting-ci",
       "prepared_commit": "88f1937bfb8212696ebb9cc0fb707e4e63d1b432",
       "rust": [
         "segmented_control"
@@ -123,7 +123,18 @@
       "historical_blockers": [
         "Runtime verification blocked for SegmentedControl: CalledProcessError: Command '['node', 'tests/segmented_control.browser.mjs']' returned non-zero exit status 1.. Classify the report as blocked; do not repair component code."
       ],
-      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControl.json"
+      "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControl.json",
+      "diagnosis": "The native trace showed capture being lost on the first CDP drag move, with no controller release or DOM removal. An isolated native-button protocol comparison confirmed that held moves must identify button left as well as buttons 1. Correct that test-driver field; preserve every drag, keyboard, reduced-motion, contrast and closure assertion. No production change.",
+      "focused_checks": {
+        "rust": [
+          "segmented_control"
+        ],
+        "browser": [
+          "segmented_control",
+          "segmented_control_closure"
+        ],
+        "status": "passed"
+      }
     },
     {
       "component": "SegmentedControlItem",

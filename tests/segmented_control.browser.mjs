@@ -91,7 +91,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`);
   const mouse = (type, point, pointerType = 'mouse') => send('Input.dispatchMouseEvent', {
     type, ...point, pointerType,
-    button: type === 'mouseMoved' ? 'none' : 'left',
+    // These moves are held drags: CDP also needs the held button to retain capture.
+    button: 'left',
     buttons: type === 'mouseReleased' ? 0 : 1,
     clickCount: 1,
   });
