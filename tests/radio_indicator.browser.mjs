@@ -16,6 +16,13 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     ['24px','24px','50%','0.5',null,'true'], ['24px','24px','50%','1',null,'true'],
   ]);
   assert.equal(await evaluate('document.getElementById("radio-replacement").textContent.trim()'), '…');
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#radio-indicator-examples .astryx-radio-indicator')).map(circle => [
+    circle.tagName, circle.getAttribute('aria-hidden'), circle.hasAttribute('role'),
+    circle.hasAttribute('tabindex'), circle.tabIndex,
+    circle.hasAttribute('aria-checked'), circle.hasAttribute('aria-disabled'),
+    circle.querySelector('input, button, [tabindex]') !== null,
+  ]).filter(values => JSON.stringify(values) !== JSON.stringify(['SPAN', 'true', false, false, -1, false, false, false]))`), [],
+  'standalone circles, including disabled and restyled examples, expose no control or focus semantics');
   assert.deepEqual(await evaluate(`(() => {
     const circle = document.querySelector('#radio-source-example .astryx-radio-indicator');
     const box = getComputedStyle(circle), dot = getComputedStyle(circle.firstElementChild);

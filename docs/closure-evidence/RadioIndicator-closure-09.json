@@ -1,0 +1,13 @@
+{
+  "assignment": "RadioIndicator-closure-09",
+  "requirements": {
+    "RadioIndicator:09": "BLOCKED: the pinned Indicator.doc.mjs recipe installs indicators.check = RadioIndicator through the theme; current ThemeName/Theme have no indicator registry, and SelectorWithOptions builds an inline selected-only check icon. Reviewed saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb, recovery notes and upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. Added direct_radio_composition_preserves_check_slot_inputs_in_every_state to existing executable radio_indicator_closure: both states/sizes/disabled values compare default check SVG presence with selection, assert persistent radio circle, zero/one dot, reflected size/state/disabled, one aria-hidden root and no control semantics. Existing showcase_distinguishes_css_restyling_from_family_replacement asserts the explicit no-theme-override caveat. These are primitive compatibility/documentation assertions, NOT theme replacement evidence. Prerequisite: approve edits to src/theme/component.rs, src/lib.rs and src/selector/with_options.rs, plus src/tab_list/tab_menu.rs and src/tokenizer/bottom_sheet.rs for the other check-slot owners, so name resolution reaches actual hosts and mounts unchecked indicators. All are outside the allowed scope. No production placeholder added. Cargo and Chrome not run; coordinator must execute declared suites. Existing radio_indicator browser suite checks native RadioList keyboard selection and dot synchronization, not theme-installed replacement. Pinned appearance remains unverified: reproducible upstream rendered captures with fixed browser/viewport/device scale/theme/state and an actual Rust-output image comparison are required; DOM checks are not raster parity. No manual device or spoken output claimed. Standalone rustfmt, node --check, JSON validation and git diff --check passed."
+  },
+  "rust": [
+    "radio_indicator_closure",
+    "radio_indicator"
+  ],
+  "browser": [
+    "radio_indicator"
+  ]
+}
