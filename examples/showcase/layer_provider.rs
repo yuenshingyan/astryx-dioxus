@@ -13,7 +13,16 @@ pub(super) fn LayerProviderExamples() -> Element {
     rsx! {
         section { id: "layer-provider-examples",
             h2 { "Layer Provider" }
+            p { "Example: reserve 56px at block-end for a persistent floating bottom bar. This is not a provider default." }
             Button { label: "Toggle viewport reservation", onclick: move |_| reserve.toggle() }
+            if reserve() {
+                aside {
+                    id: "layer-provider-bottom-bar",
+                    "aria-label": "Example persistent bottom bar",
+                    style: "position:fixed;inset-block-end:0;inset-inline:0;block-size:56px;box-sizing:border-box;display:grid;place-items:center;background:var(--color-background-surface);border-block-start:1px solid var(--color-border);z-index:1;",
+                    "Persistent bottom bar — popovers reserve this edge"
+                }
+            }
             LayerProvider { inset,
                 LayerProvider {
                     InsetPreview { label: "Inherited inset" }
