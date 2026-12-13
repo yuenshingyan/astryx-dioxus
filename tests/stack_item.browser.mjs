@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 function watchScrollResources() {
+  const ids = new Set(['stack-item-scroll', 'stack-item-scroll-default', 'stack-item-scroll-span']);
   const mutations = new WeakMap();
   const signals = new WeakMap();
   window.MutationObserver = class extends window.MutationObserver {
     observe(target, options) {
       super.observe(target, options);
-      if (target.id !== 'stack-item-scroll') return;
+      if (!ids.has(target.id)) return;
       if (!mutations.has(target)) mutations.set(target, new Set());
       mutations.get(target).add(this);
       this.stackItemRoot = target;
@@ -20,7 +21,7 @@ function watchScrollResources() {
   const add = EventTarget.prototype.addEventListener;
   EventTarget.prototype.addEventListener = function (type, callback, options) {
     // The root load listener shares its abort signal with the other measurement listeners.
-    if (this.id === 'stack-item-scroll' && type === 'load' && options?.signal) {
+    if (ids.has(this.id) && type === 'load' && options?.signal) {
       if (!signals.has(this)) signals.set(this, new Set());
       signals.get(this).add(options.signal);
     }
@@ -28,9 +29,10 @@ function watchScrollResources() {
   };
   window.stackItemScrollResources = (root, child = root.firstElementChild) => {
     const resize = document[Symbol.for('astryx.dioxus.sharedResizeObserver')]?.callbacks;
+    const resizeCount = el => [...(resize?.get(el)?.values() ?? [])].reduce((sum, count) => sum + count, 0);
     return [mutations.get(root)?.size ?? 0,
       [...(signals.get(root) ?? [])].filter(signal => !signal.aborted).length,
-      resize?.get(root)?.size ?? 0, resize?.get(child)?.size ?? 0];
+      resizeCount(root), resizeCount(child)];
   };
 }
 
@@ -129,12 +131,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const active = root => `stackItemScrollResources(${root}).join() === '1,1,1,1'`;
   const released = capture => `stackItemScrollResources(...${capture}).every(count => count === 0)`;
+  const spanRoot = `document.getElementById('stack-item-scroll-span')`;
+  const assertDefaultDoesNotScroll = async () => assert.deepEqual(await evaluate(`(() => {
+    const item = document.getElementById('stack-item-scroll-default');
+    const css = getComputedStyle(item);
+    item.scrollTop = 30;
+    return [css.minWidth, css.minHeight, css.overflow, item.scrollHeight > item.clientHeight,
+      item.clientHeight === item.parentElement.clientHeight, item.scrollTop,
+      item.hasAttribute('data-astryx-item-scroll'), item.hasAttribute('role'),
+      stackItemScrollResources(item)];
+  })()`), ['0px', '0px', 'visible', true, true, 0, false, false, [0, 0, 0, 0]],
+  'omitted is_scrollable leaves overflowing fill content unscrollable and unobserved');
+  await assertDefaultDoesNotScroll();
   assert.equal(await evaluate(active(scrollRoot)), true, 'one lease on each resource');
   await evaluate(`window.stackItemBeforeDisable = [${scrollRoot}, ${scrollRoot}.firstElementChild]`);
   await click('scrollable');
   await waitFor(`${hasNoGeneratedSemantics} && !${scrollRoot}.hasAttribute('data-astryx-item-scroll')`);
   await waitFor(released('window.stackItemBeforeDisable'));
   assert.equal(await evaluate(`getComputedStyle(${scrollRoot}).overflow`), 'visible');
+  assert.equal(await evaluate(active(spanRoot)), true, 'disabling does not release the span leases');
 
   await click('scrollable');
   await waitFor(hasGroupName('', 'Contenu'));
@@ -142,12 +157,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`window.stackItemBeforeUnmount = [${scrollRoot}, ${scrollRoot}.firstElementChild]`);
   await click('present');
   await waitFor(`!${scrollRoot} && ${released('window.stackItemBeforeUnmount')}`);
+  assert.equal(await evaluate(active(spanRoot)), true, 'unmounting does not release the span leases');
   assert.deepEqual(await announced('stack-item-scroll-span'), ['group', 'Wide items']);
 
   await click('present');
   await waitFor(hasGroupName('', 'Contenu'));
   await waitFor(`${scrollRoot}.dataset.stackItemMounted === 'true'`);
   assert.equal(await evaluate(`${scrollRoot} !== window.stackItemBeforeUnmount[0] && ${active(scrollRoot)}`), true);
+  await assertDefaultDoesNotScroll();
   assert.equal(exceptions.length,0);
   console.log('StackItem: named layouts, mounted roots, both scroll axes, locale precedence, and subscription cleanup passed');
 });
