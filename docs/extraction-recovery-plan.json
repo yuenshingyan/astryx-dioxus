@@ -82,7 +82,7 @@
     },
     {
       "component": "Field",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Field.json",
       "rust": [
         "field",
@@ -98,7 +98,26 @@
         "field_label_closure",
         "input_clear_button",
         "text_input"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "field",
+          "field_closure",
+          "field_label",
+          "input_clear_button",
+          "text_input"
+        ],
+        "browser": [
+          "field",
+          "field_closure",
+          "field_label",
+          "field_label_closure",
+          "input_clear_button",
+          "text_input"
+        ],
+        "status": "passed"
+      },
+      "review": "Recover only applied Field-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open."
     },
     {
       "component": "InputGroup",

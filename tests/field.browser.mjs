@@ -25,6 +25,40 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['warning', 'attached', 'field-handle-desc field-handle-status', true],
     ['success', 'attached', 'field-key-desc field-key-status', true],
   ]);
+  // Recipe contracts: exact feedback and caller-visible values, not paint parity.
+  assert.deepEqual(await evaluate(`['field-work-email', 'field-handle', 'field-key'].map(id => {
+    const input = document.getElementById(id);
+    return [input.value, input.getAttribute('aria-invalid'),
+      document.getElementById(id + '-status').textContent.trim(),
+      document.getElementById(id + '-desc').textContent.trim()];
+  })`), [
+    ['bad-email', 'true', 'Please enter a valid email address', 'Enter your work email'],
+    ['admin', null, 'This username is reserved for administrators', 'Choose a unique username'],
+    ['example-key', null, 'API key is valid and active', 'Paste your API key'],
+  ]);
+  assert.deepEqual(await evaluate(`['field-contact', 'field-password'].map(id => {
+    const input = document.getElementById(id);
+    const description = document.getElementById(id + '-desc');
+    return [input.labels[0].textContent, input.type, input.placeholder,
+      input.getAttribute('aria-describedby'), description.textContent,
+      input.labels[0].contains(description)];
+  })`), [
+    ['Email', 'email', 'you@example.com', 'field-contact-desc',
+      "We'll send a confirmation link to this address", false],
+    ['Password', 'password', 'Create a password', 'field-password-desc',
+      'At least 8 characters with one uppercase letter', false],
+  ]);
+  const recipeAX = (await send('Accessibility.getFullAXTree')).nodes.filter(node => !node.ignored);
+  for (const [name, description] of [
+    ['Email', 'Enter your work email Please enter a valid email address'],
+    ['Username', 'Choose a unique username This username is reserved for administrators'],
+    ['API Key', 'Paste your API key API key is valid and active'],
+    ['Email', "We'll send a confirmation link to this address"],
+  ]) {
+    assert.ok(recipeAX.some(node => node.role?.value === 'textbox'
+      && node.name?.value === name && node.description?.value === description),
+    `recipe AX name/description: ${name} / ${description}`);
+  }
   assert.deepEqual(await evaluate(`['field-username', 'field-backup'].map(id => {
     const input = document.getElementById(id);
     return [input.labels[0].querySelector('.astryx-field-label__marker').textContent.trim(),
@@ -39,6 +73,40 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const control = document.getElementById('field-email');
     return [getComputedStyle(status).zIndex, status.offsetWidth, control.offsetWidth];
   })()`), ['-1', 320, 320]);
+  // Whole-field sizing is a geometry contract, not a raster-parity claim.
+  for (const direction of ['ltr', 'rtl']) {
+    for (const width of [320, 160, 96]) {
+      assert.ok(await evaluate(`(() => {
+        const input = document.getElementById('field-email');
+        const field = input.closest('.astryx-field');
+        field.style.width = '${width}px';
+        field.dir = '${direction}';
+        const parts = [field.querySelector('.astryx-field-label__group'),
+          field.querySelector('.astryx-field__control-status'), input,
+          document.getElementById('field-email-status')];
+        const bounds = field.getBoundingClientRect();
+        return Math.abs(bounds.width - ${width}) < 1
+          && getComputedStyle(field).minWidth === '0px'
+          && parts.every(part => {
+            const box = part.getBoundingClientRect();
+            return Math.abs(box.left - bounds.left) < 1
+              && Math.abs(box.right - bounds.right) < 1;
+          });
+      })()`), `label/control/status edges align at ${width}px ${direction}`);
+    }
+  }
+  await evaluate(`(() => {
+    const field = document.getElementById('field-email').closest('.astryx-field');
+    field.style.width = '320px';
+    field.removeAttribute('dir');
+  })()`);
+  assert.deepEqual(await evaluate(`['field-filter-query', 'field-contact', 'field-password',
+    'field-username', 'field-backup', 'field-work-email', 'field-handle', 'field-key'].map(id => {
+      const input = document.getElementById(id);
+      const field = input.closest('.astryx-field');
+      return [input.labels.length, !!field, !!field.parentElement.closest('.astryx-field'),
+        field.querySelectorAll('.astryx-field').length];
+    })`), Array.from({length: 8}, () => [1, true, false, 0]));
   const axNodes = async () => (await send('Accessibility.getFullAXTree')).nodes.filter(node => !node.ignored);
   const email = (await axNodes()).find(node => node.role?.value === 'textbox' &&
     node.description?.value === 'We will never share your email. Enter a valid email address.');
