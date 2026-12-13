@@ -14,6 +14,66 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       native.start, native.dataset.density, settings.tagName, settings.dataset.density,
       getComputedStyle(settings).rowGap, getComputedStyle(settings).overflowX];
   })()`), ['OL', 1, false, 'balanced', 3, 'compact', 'UL', 'balanced', '2px', 'clip']);
+  const assignedRecipes = await evaluate(`(() => {
+    const read = id => {
+      const list = document.getElementById(id);
+      return {
+        tag: list.tagName,
+        role: list.getAttribute('role'),
+        density: list.dataset.density,
+        edge: list.dataset.edge,
+        markers: list.dataset.listStyle,
+        dividers: list.hasAttribute('data-dividers'),
+        start: list.getAttribute('start'),
+        rows: [...list.children].map(row => {
+          const marker = row.querySelector('.astryx-list-item__marker');
+          return {
+            tag: row.tagName,
+            label: row.querySelector('.astryx-item__label').textContent,
+            description: row.querySelector('.astryx-item__description').textContent,
+            controls: row.querySelectorAll('a, button, input, select, textarea, [tabindex]').length,
+            marker: marker ? [marker.dataset.kind, marker.getAttribute('aria-hidden'),
+              getComputedStyle(marker, '::before').content] : null,
+            counterIncrement: getComputedStyle(row).counterIncrement,
+          };
+        }),
+      };
+    };
+    return {steps: read('steps-list'), showcase: read('settings-list')};
+  })()`);
+  const staticRows = entries => entries.map(([label, description]) => ({
+    tag: 'LI', label, description, controls: 0,
+    marker: null, counterIncrement: 'none',
+  }));
+  const defaults = {
+    role: 'list', density: 'balanced', edge: 'padded', dividers: false, start: null,
+  };
+  assert.deepEqual(assignedRecipes.showcase, {
+    ...defaults, tag: 'UL', markers: 'none',
+    rows: staticRows([
+      ['Notifications', 'Manage your alerts'],
+      ['Privacy', 'Control your data'],
+      ['Security', 'Password and 2FA'],
+    ]),
+  }, 'List:18 ListShowcase preserves every ordered source label/description and static defaults');
+  assert.deepEqual(assignedRecipes.steps, {
+    ...defaults, tag: 'OL', markers: 'decimal',
+    rows: staticRows([
+      ['Install the package', 'npm install @astryxdesign/core'],
+      ['Import components', "import { List } from '@astryxdesign/core'"],
+      ['Start building', 'Use components in your app'],
+    ]).map(row => ({...row,
+      marker: ['decimal', 'true', 'counter(astryx-list) "."'],
+      counterIncrement: 'astryx-list 1',
+    })),
+  }, 'List:17 ListOrderedSteps preserves all instructions with decorative decimal counter generation');
+  assert.equal(await evaluate(`(() => {
+    const list = document.getElementById('steps-list');
+    const rows = [...list.children].map(row => row.getBoundingClientRect());
+    return getComputedStyle(list).counterReset === 'astryx-list 0'
+      && rows.every((row, index) => row.width > 0 && row.height > 0
+        && (index === 0 || rows[index - 1].bottom <= row.top));
+  })()`), true, 'List:17 counters begin at one and instruction rows stack in source order');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'list' && node.name?.value === 'Setup resources'));
   assert.deepEqual(await evaluate(`(() => {
@@ -23,19 +83,52 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const messages = examples.querySelector('#list-messages');
     return {
       titles: [...examples.querySelectorAll('h2, h3')].slice(0, 5).map(title => title.textContent),
-      descriptions: [...basic.querySelectorAll('.astryx-item__description')].map(description => description.textContent),
-      bullets: [...bullets.querySelectorAll('[data-kind]')].map(marker => marker.dataset.kind),
-      avatars: messages.querySelectorAll('.astryx-avatar').length,
-      previews: messages.querySelectorAll('.astryx-item__description').length,
-      unread: [...messages.children].map(row => row.querySelector('.astryx-badge')?.textContent ?? null),
+      basic: [...basic.children].map(row => [
+        row.tagName,
+        row.querySelector('.astryx-item__label').textContent,
+        row.querySelector('.astryx-item__description').textContent,
+        row.querySelectorAll('a, button, [tabindex]').length,
+      ]),
+      bullets: [...bullets.children].map(row => {
+        const marker = row.querySelector('[data-kind]');
+        const paint = getComputedStyle(marker, '::before');
+        return [row.querySelector('.astryx-item__label').textContent,
+          marker.dataset.kind, marker.getAttribute('aria-hidden'),
+          paint.width, paint.height, paint.borderRadius,
+          paint.backgroundColor === getComputedStyle(marker).color];
+      }),
+      messages: [...messages.children].map(row => {
+        const avatar = row.querySelector('.astryx-avatar');
+        const rect = avatar.getBoundingClientRect();
+        return {
+          label: row.querySelector('.astryx-item__label').textContent,
+          preview: row.querySelector('.astryx-item__description').textContent,
+          avatar: [avatar.getAttribute('aria-label'), rect.width, rect.height],
+          unread: row.querySelector('.astryx-badge')?.textContent ?? null,
+          anatomy: [...row.children].map(part => part.className),
+          divider: getComputedStyle(row).borderBlockEndWidth,
+        };
+      }),
     };
   })()`), {
     titles: ['List', 'List — Basic', 'List — Bulleted Features', 'List — Message List', 'List — Ordered Steps'],
-    descriptions: ['Manage your alerts', 'Control your data', 'Password and 2FA'],
-    bullets: ['disc', 'disc', 'disc'],
-    avatars: 3,
-    previews: 3,
-    unread: ['2', null, '5'],
+    basic: [
+      ['LI', 'Notifications', 'Manage your alerts', 0],
+      ['LI', 'Privacy', 'Control your data', 0],
+      ['LI', 'Security', 'Password and 2FA', 0],
+    ],
+    bullets: ['Accessible by default', 'Themeable with StyleX', 'Composable and extensible']
+      .map(label => [label, 'disc', 'true', '6px', '6px', '50%', true]),
+    messages: [
+      ['Alex Johnson', 'Hey, are we still on for lunch tomorrow?', '2'],
+      ['Sam Rivera', 'I pushed the latest changes to the repo', null],
+      ['Jordan Lee', 'Can you review the design spec when you get a chance?', '5'],
+    ].map(([label, preview, unread], index) => ({
+      label, preview, avatar: [label, 40, 40], unread,
+      anatomy: ['astryx-item__start', 'astryx-item__content',
+        ...(unread === null ? [] : ['astryx-item__end'])],
+      divider: index === 2 ? '0px' : '1px',
+    })),
   });
   assert.equal(await evaluate(`(() => {
     const rows = [...document.querySelectorAll('#native-rows-list > li')];

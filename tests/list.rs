@@ -102,6 +102,42 @@ fn long_ordered_list_keeps_all_rows_and_a_signed_start() {
 }
 
 #[test]
+fn list_item_children_keep_start_label_description_end_order_without_a_row_action() {
+    let html = dioxus_ssr::render_element(rsx! {
+        List {
+            ListItem {
+                label: "Message sender",
+                description: Some("Message preview".into()),
+                start_content: rsx! { span { "Sender avatar" } },
+                end_content: rsx! { button { r#type: "button", "Unread details" } },
+            }
+        }
+    });
+    let parts = [
+        "astryx-item__start",
+        "Sender avatar",
+        "astryx-item__content",
+        "astryx-item__label",
+        "Message sender",
+        "astryx-item__description",
+        "Message preview",
+        "astryx-item__end",
+        "<button type=\"button\">Unread details</button>",
+    ];
+    let mut remainder = html.as_str();
+    for part in parts {
+        remainder = remainder
+            .split_once(part)
+            .unwrap_or_else(|| panic!("missing or misplaced {part}: {html}"))
+            .1;
+    }
+    assert_eq!(html.matches("<li ").count(), 1, "{html}");
+    assert_eq!(html.matches("<button").count(), 1, "{html}");
+    assert!(!html.contains("<a "), "{html}");
+    assert!(!html.contains("tabindex="), "{html}");
+}
+
+#[test]
 fn decimal_grid_spans_both_tracks_for_direct_native_rows() {
     let selector = ".astryx-list[data-list-style=\"decimal\"] > :is(li, .astryx-list-item)";
     let (_, rule) = STYLES.split_once(selector).expect("missing List row rule");
