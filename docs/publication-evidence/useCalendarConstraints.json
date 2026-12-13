@@ -1,0 +1,34 @@
+{
+  "component": "useCalendarConstraints",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/384",
+  "merge_commit": "06d4d088fb008d1f5ccb8c1c40dc460113259034",
+  "publication_head": "e8f912a01022ea7a099d30221f0f65a7ef12999b",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "ba2ed875c90176789fc3df9177b405efbe29fd6a2111dbb491b95c793ab0acca",
+  "focused_checks": {
+    "rust": [
+      "use_calendar_constraints",
+      "use_calendar_constraints_closure"
+    ],
+    "browser": [
+      "use_calendar_constraints_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49068457659",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49068462331",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useCalendarConstraints.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "3e403e6333711b9ef39add413724645fbffcd101"
+  }
+}
