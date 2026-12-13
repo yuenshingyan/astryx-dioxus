@@ -1,0 +1,35 @@
+{
+  "component": "RadioList",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/346",
+  "merge_commit": "0a8dad4454b86c5406de71c9eaee4d8a2ea747e4",
+  "publication_head": "dd4b53d2b1dafcce66748f2be5a30102a1308c14",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "410ae7b08455915c6f0a48b56b31c4028125488d8db2d53fed345390d43f7815",
+  "focused_checks": {
+    "rust": [
+      "radio_list",
+      "radio_list_closure"
+    ],
+    "browser": [
+      "radio_list"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060601930",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060606751",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RadioList.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent MoreMenu lint correction. Also replaced constant chunks_exact with as_chunks in the RadioList test, preserving the six-radio assertion and all name, selection and tabindex assertions. Declared Rust/browser suites and focused Clippy passed.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "ae294b05ae22ef90c095ba743c5a6bbb0c480361"
+  }
+}
