@@ -17,6 +17,7 @@ fn closed_button_owns_its_name_description_and_disclosure() {
                 content: "Only admins can edit this", label: "Edit permissions",
                 "data-testid": "permission-tip", "data-setting": "owner",
                 "aria-label": "spoofed name", "aria-expanded": "true", "aria-controls": "other",
+                "aria-describedby": "spoofed description", "tabindex": "-1", "role": "link",
                 "data-astryx-info-tip-id": "spoofed id",
             }
         }
@@ -34,6 +35,7 @@ fn closed_button_owns_its_name_description_and_disclosure() {
     }
     assert!(!button.contains("aria-controls"));
     assert!(!button.contains("tabindex"));
+    assert!(!button.contains("role="));
     assert!(!button.contains("spoofed"));
     let id = button
         .split("aria-describedby=\"")
@@ -96,6 +98,38 @@ fn uses_localized_name_unless_the_caller_specializes_it() {
             "More information"
         ]
     );
+}
+
+#[test]
+fn content_patterns_share_the_default_trigger_without_style_variants() {
+    let html = render_app(|| {
+        rsx! {
+            InfoTip { content: "30-day rolling average.", label: "Metric definition" }
+            InfoTip { content: "Only admins can change the owner.", label: "Permission note" }
+            InfoTip { content: "Use the workspace name.", label: "Field help" }
+        }
+    });
+    let buttons: Vec<_> = html
+        .split("<button ")
+        .skip(1)
+        .map(|rest| rest.split('>').next().unwrap())
+        .collect();
+    assert_eq!(buttons.len(), 3);
+    for button in buttons {
+        assert!(button.contains("class=\"astryx-info-tip \""), "{button}");
+        assert!(button.contains("style=\"\""), "{button}");
+        assert!(!button.contains("data-variant"), "{button}");
+        assert!(!button.contains("data-placement"), "{button}");
+        assert!(!button.contains("data-color"), "{button}");
+    }
+    assert_eq!(html.matches("data-size=\"sm\"").count(), 3);
+    for help in [
+        "30-day rolling average.",
+        "Only admins can change the owner.",
+        "Use the workspace name.",
+    ] {
+        assert!(html.contains(help), "missing {help}: {html}");
+    }
 }
 
 #[test]
