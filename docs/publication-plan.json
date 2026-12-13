@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "1b6ce957af52a68d4cec94af7183d5225c405cc6",
+  "publication_checkpoint": "c155992c008c155da9b17893b5fd337c8ff0baea",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2259,7 +2259,7 @@
     {
       "component": "TextInput",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TextInput.json",
       "prepared_commit": "6aa87f2dd2caecefcf4c7c0ee5064f35313251ea",
       "receipt_id": "fb84eb648dc6204eaa5ba8276bc469f9195232082d94c4c6c6fc4142b1c35e72",
@@ -2273,7 +2273,10 @@
       "browser": [
         "text_input",
         "text_input_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/366",
+      "merge_commit": "c155992c008c155da9b17893b5fd337c8ff0baea",
+      "publication_head": "60f7217b869f64d0e27ebb15de3dd166aeda353d"
     },
     {
       "component": "Thumbnail",
