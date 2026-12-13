@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "4f6c3c2c058dc8463b13510d62ac22b72c683c6f",
+  "publication_checkpoint": "95d89d024367616562cc7e92a46b82615fe0c08e",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2655,7 +2655,7 @@
     {
       "component": "useAppShellMobile",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useAppShellMobile.json",
       "prepared_commit": "d972ce192d302fb95ed2b68334afd4d1c3e850b1",
       "receipt_id": "77d48cd60c19f95c47313b492ef20caf1f860a79d66497b67f7ab9f14fdbc466",
@@ -2670,7 +2670,10 @@
       "browser": [
         "app_shell",
         "use_media_query"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/383",
+      "merge_commit": "95d89d024367616562cc7e92a46b82615fe0c08e",
+      "publication_head": "986c472701eaf4449a472dde3ee6147033a1465a"
     },
     {
       "component": "useCalendarConstraints",

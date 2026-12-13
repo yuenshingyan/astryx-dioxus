@@ -1,0 +1,36 @@
+{
+  "component": "useAppShellMobile",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/383",
+  "merge_commit": "95d89d024367616562cc7e92a46b82615fe0c08e",
+  "publication_head": "986c472701eaf4449a472dde3ee6147033a1465a",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "77d48cd60c19f95c47313b492ef20caf1f860a79d66497b67f7ab9f14fdbc466",
+  "focused_checks": {
+    "rust": [
+      "use_app_shell_mobile_closure",
+      "app_shell",
+      "use_media_query"
+    ],
+    "browser": [
+      "app_shell",
+      "use_media_query"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49068429839",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49068433619",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useAppShellMobile.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "355834ce36e499e5ac6a1e883d84f714628b82b8"
+  }
+}
