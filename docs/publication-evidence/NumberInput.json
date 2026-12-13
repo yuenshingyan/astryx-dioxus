@@ -1,0 +1,36 @@
+{
+  "component": "NumberInput",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/341",
+  "merge_commit": "9abfd1c4267ab3993e3646162e5db94f3930fef9",
+  "publication_head": "089f7aef4bfb980a7e23bd73a620c3ca8f5b5abb",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "d13f42f2bba27a5de26cab8838508d5f78cf9c6d7960309c484fd28b6bc19713",
+  "focused_checks": {
+    "rust": [
+      "number_input",
+      "number_input_closure"
+    ],
+    "browser": [
+      "number_input",
+      "number_input_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060185826",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060190467",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/NumberInput.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent test-only Clippy correction; every declared focused Rust and browser suite was rerun on this new exact prefix.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "1b047ccc5652505c9bae062c953bff3e17cf5ad5"
+  }
+}
