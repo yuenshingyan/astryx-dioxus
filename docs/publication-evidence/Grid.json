@@ -1,0 +1,35 @@
+{
+  "component": "Grid",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/320",
+  "merge_commit": "9ace11a469c12af88ec921a67ea10fea9083cdd3",
+  "publication_head": "7aee8a95058bbac6b0ebc944e9055b06c1c47d1e",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "54901ca18bbe0b220bb10791f32abac4ff2ad9d9cea594e38513d0449ec5fff2",
+  "focused_checks": {
+    "rust": [
+      "grid",
+      "grid_closure"
+    ],
+    "browser": [
+      "grid",
+      "grid_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Seven Rust tests and both isolated Chrome Grid suites passed on the exact stack prefix, including the declared pixel comparisons."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49053441897",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49053447558",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Grid.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "7ea5a58cd6128307f76a4149566fb153f70a5b9c"
+  }
+}
