@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "initial_main": "fd2e6d3a0917214820ab5a48e1eb7451affa4dae",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "scope": "Extract the thirteen statically reviewed saved contributions. Preserve original reports, failed outcomes, holds and independent approval/manual/parent gates. Extraction and checks do not establish migration completion.",
+  "candidates": [
+    {
+      "component": "CheckIndicator",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/CheckIndicator.json",
+      "rust": [
+        "check_indicator",
+        "check_indicator_closure"
+      ],
+      "browser": [
+        "check_indicator",
+        "checkbox_indicator_closure"
+      ]
+    },
+    {
+      "component": "ContextMenu",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/ContextMenu.json",
+      "rust": [
+        "context_menu",
+        "context_menu_item"
+      ],
+      "browser": [
+        "context_menu",
+        "context_menu_item"
+      ]
+    },
+    {
+      "component": "DropdownMenuGroup",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/DropdownMenuGroup.json",
+      "rust": [
+        "dropdown_menu_group"
+      ],
+      "browser": [
+        "dropdown_menu_group",
+        "dropdown_menu_radio_group"
+      ]
+    },
+    {
+      "component": "Field",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Field.json",
+      "rust": [
+        "field",
+        "field_closure",
+        "field_label",
+        "input_clear_button",
+        "text_input"
+      ],
+      "browser": [
+        "field",
+        "field_closure",
+        "field_label",
+        "field_label_closure",
+        "input_clear_button",
+        "text_input"
+      ]
+    },
+    {
+      "component": "InputGroup",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/InputGroup.json",
+      "rust": [
+        "input_group",
+        "input_group_closure",
+        "input_group_text"
+      ],
+      "browser": [
+        "input_group",
+        "input_group_closure",
+        "input_group_text",
+        "input_group_text_closure"
+      ]
+    },
+    {
+      "component": "Item",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Item.json",
+      "rust": [
+        "item",
+        "item_closure"
+      ],
+      "browser": [
+        "item",
+        "item_closure"
+      ]
+    },
+    {
+      "component": "Lightbox",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Lightbox.json",
+      "rust": [
+        "lightbox"
+      ],
+      "browser": [
+        "lightbox",
+        "lightbox_closure"
+      ]
+    },
+    {
+      "component": "MobileNav",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/MobileNav.json",
+      "rust": [
+        "mobile_nav",
+        "mobile_nav_toggle",
+        "mobile_nav_toggle_closure"
+      ],
+      "browser": [
+        "mobile_nav"
+      ]
+    },
+    {
+      "component": "Selector",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Selector.json",
+      "rust": [
+        "selector_closure",
+        "selector_option"
+      ],
+      "browser": [
+        "selector_closure",
+        "selector",
+        "selector_option",
+        "selector_option_closure"
+      ]
+    },
+    {
+      "component": "TabList",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/TabList.json",
+      "rust": [
+        "tab_list",
+        "tab_list_closure"
+      ],
+      "browser": [
+        "tab_list",
+        "tab_list_closure"
+      ]
+    },
+    {
+      "component": "Theme",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Theme.json",
+      "rust": [
+        "theme",
+        "theme_closure"
+      ],
+      "browser": [
+        "theme",
+        "theme_closure"
+      ]
+    },
+    {
+      "component": "useStreamingText",
+      "status": "pending-review",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/useStreamingText.json",
+      "rust": [
+        "use_streaming_text",
+        "use_streaming_text_closure"
+      ],
+      "browser": [
+        "use_streaming_text",
+        "use_streaming_text_closure"
+      ]
+    },
+    {
+      "component": "useThemeName",
+      "status": "focused-passed-awaiting-ci",
+      "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/useThemeName.json",
+      "rust": [
+        "use_theme_name"
+      ],
+      "browser": [
+        "use_theme_name"
+      ],
+      "focused_checks": {
+        "rust": [
+          "use_theme_name",
+          "theme"
+        ],
+        "browser": [
+          "use_theme_name",
+          "theme"
+        ],
+        "status": "passed"
+      },
+      "review": "Extract four useThemeName-owned saved paths. The documentation conflict retains the already-approved useTheme default/resolved-token contract and link. No production or API change. Original None-versus-default, provider precedence, identity/glyph and mode/token assertions remain intact; Theme regressions also pass. Historical preparation failure and independent visual/manual/parent gates remain unchanged."
+    }
+  ]
+}
