@@ -10,6 +10,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(input);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+  // The default non-clearable field still accepts fractions, but an empty
+  // draft must not widen its change contract to null.
+  const quantity = "document.querySelector('#number-input-examples > .astryx-number-input input')";
+  await waitFor(quantity);
+  assert.equal(await evaluate(`${quantity}.closest('.astryx-field').querySelector('.astryx-input-clear-button')`), null);
+  const editQuantity = async text => {
+    await evaluate(`${quantity}.focus(); ${quantity}.select()`);
+    if (text) await send('Input.insertText', {text});
+    else {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
+      }
+    }
+    await evaluate(`${quantity}.blur()`);
+  };
+  await editQuantity('2.5');
+  await waitFor(`${quantity}.value === '2.5' && ${quantity}.getAttribute('aria-valuenow') === '2.5'`);
+  await editQuantity('');
+  await waitFor(`${quantity}.value === '2.5' && ${quantity}.getAttribute('aria-valuenow') === '2.5'`);
+  await editQuantity('0');
+  await waitFor(`${quantity}.value === '0' && ${quantity}.getAttribute('aria-valuenow') === '0'`);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'spinbutton' && node.name?.value === 'Quantity'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'spinbutton' && node.name?.value === 'Bounded quantity'));
@@ -51,6 +72,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13, ...(type === 'keyDown' ? {text:'\r'} : {})});
   await waitFor(`${output} === 'Empty' && ${input}.value === '' && !${clear} && document.activeElement === ${input}`);
   assert.equal(await evaluate('window.clearEvents'), 0);
+  assert.equal(await evaluate(`${input}.getAttribute('aria-valuenow')`), null, 'clear emits the empty controlled value');
   const typeDraft = text => evaluate(`${input}.focus(); ${input}.value = ${JSON.stringify(text)}; ${input}.dispatchEvent(new Event('input', {bubbles:true}))`);
   await typeDraft('0');
   assert.equal(await evaluate(output), 'Empty');
@@ -75,7 +97,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${fixed}.readOnly && getComputedStyle(${fixed}).opacity === '1' && ${input}.form.querySelector('input:disabled').value === '4'`));
   const wheel = target => evaluate(`${target}.dispatchEvent(new WheelEvent('wheel', {deltaY:-1, bubbles:true, cancelable:true}))`);
   await evaluate(`${fixed}.focus()`);
-  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key:'ArrowUp', code:'ArrowUp', windowsVirtualKeyCode:38});
+  for (const [key, windowsVirtualKeyCode] of [['ArrowUp', 38], ['ArrowDown', 40]]) {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+    }
+  }
+  await send('Input.insertText', {text: '99'});
   assert.equal(await wheel(fixed), true, 'read-only wheel scroll must not be consumed');
   assert.equal(await evaluate(`${fixed}.value`), '3');
   assert.equal(await wheel(input), true, 'unfocused wheel scroll must not be consumed');
@@ -112,6 +139,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const typeIn = (target, text) => evaluate(`${target}.focus(); ${target}.value = ${JSON.stringify(text)}; ${target}.dispatchEvent(new Event('input', {bubbles:true}))`);
   const budgetInput = "document.querySelector('#number-input-statuses input')";
   const warningInput = "document.querySelectorAll('#number-input-statuses input')[1]";
+  const successInput = "document.querySelectorAll('#number-input-statuses input')[2]";
   const callerMessage = target => `${target}.closest('.astryx-field').querySelector('.astryx-field-status').textContent.trim()`;
   await typeIn(budgetInput, 'unreadable');
   assert.equal(await evaluate(`${budgetInput}.closest('.astryx-field').querySelector('[role="alert"]').textContent.trim()`), '');
@@ -127,12 +155,69 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await typeIn(warningInput, '');
   await waitFor(`${callerMessage(warningInput)} === 'Exceeds typical team size'`);
 
+  // Success and message-less caller errors cannot mask the field's rejection.
+  // A caller error alone is already invalid; data-rejected distinguishes entry rejection.
+  for (const target of [
+    successInput,
+    "document.querySelectorAll('#number-input-entry-closure input')[0]",
+    "document.querySelectorAll('#number-input-entry-closure input')[1]",
+  ]) {
+    await typeIn(target, 'unreadable');
+    assert.equal(await evaluate(`${target}.getAttribute('data-rejected')`), null);
+    await evaluate(`${target}.blur()`);
+    await waitFor(`${callerMessage(target)} === 'Enter a valid number.'`);
+    assert.equal(await evaluate(`${target}.getAttribute('aria-invalid')`), 'true');
+    assert.equal(await evaluate(`${target}.getAttribute('data-rejected')`), 'true');
+    assert.equal(await evaluate(`${target}.getAttribute('aria-describedby').split(' ').includes(${target}.closest('.astryx-field').querySelector('.astryx-field-status').id)`), true);
+    await typeIn(target, '2');
+    await waitFor(`${target}.getAttribute('data-rejected') === null`);
+    if (target === successInput) {
+      assert.equal(await evaluate(callerMessage(target)), 'On track');
+      assert.equal(await evaluate(`${target}.getAttribute('aria-invalid')`), null);
+    } else {
+      assert.equal(await evaluate(`${target}.closest('.astryx-field').querySelector('.astryx-field-status')`), null);
+      assert.equal(await evaluate(`${target}.getAttribute('aria-invalid')`), 'true', 'caller error survives valid entry correction');
+    }
+  }
+
+  // Inherited blur-or-enter also waits for Enter, and repeated rejected commits
+  // keep exactly one successful form value. Refocus alone does not edit text.
+  await typeDraft('3');
+  await evaluate(`${input}.blur()`);
+  await waitFor(`${output} === '3'`);
+  await typeDraft('unreadable');
+  assert.equal(await evaluate(`${input}.getAttribute('data-rejected')`), null);
+  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13});
+  await waitFor(`${input}.getAttribute('data-rejected') === 'true'`);
+  await evaluate(`${input}.blur(); ${input}.focus(); ${input}.blur()`);
+  assert.deepEqual(await evaluate(`new FormData(${input}.form).getAll('quantity')`), ['3']);
+  assert.equal(await evaluate(`${input}.value`), 'unreadable');
+  await typeDraft('still unreadable');
+  await waitFor(`${input}.name === 'quantity'`);
+  assert.deepEqual(await evaluate(`new FormData(${input}.form).getAll('quantity')`), ['still unreadable']);
+  await evaluate(`${input}.blur()`);
+  await waitFor(`${input}.name === ''`);
+  assert.deepEqual(await evaluate(`new FormData(${input}.form).getAll('quantity')`), ['3']);
+  await evaluate(`document.getElementById('number-input-replace-value').click()`);
+  await waitFor(`${input}.value === '7' && ${input}.getAttribute('data-rejected') === null`);
+  assert.equal(await evaluate(`${input}.name`), 'quantity');
+  assert.equal(await evaluate(`${input}.form.querySelector('input[type="hidden"][name="quantity"]')`), null);
+  assert.deepEqual(await evaluate(`new FormData(${input}.form).getAll('quantity')`), ['7']);
+
   const conflicting = "document.querySelector('#number-input-form input[aria-valuemin=\"10\"]')";
   await typeIn(conflicting, '5');
   assert.equal(await evaluate(`${conflicting}.getAttribute('aria-invalid')`), null);
   await evaluate(`${conflicting}.blur()`);
   await waitFor(`${conflicting}.getAttribute('aria-invalid') === 'true'`);
   assert.equal(await evaluate(`${conflicting}.value`), '5');
+  assert.equal(await evaluate(callerMessage(conflicting)), 'Enter a valid number.');
+  assert.equal(await evaluate(`${conflicting}.getAttribute('aria-valuenow')`), null, 'impossible range never commits a numeric draft');
+  await typeIn(conflicting, '6');
+  await evaluate(`${conflicting}.blur()`);
+  assert.equal(await evaluate(`${conflicting}.value`), '6');
+  assert.equal(await evaluate(`${conflicting}.getAttribute('aria-invalid')`), 'true');
+  await typeIn(conflicting, '');
+  await waitFor(`${conflicting}.getAttribute('aria-invalid') === null`);
   assert.deepEqual(exceptions, []);
   console.log('NumberInput: accessible name and description, keyboard step, draft commits, rejection retention, and form behavior passed');
 });

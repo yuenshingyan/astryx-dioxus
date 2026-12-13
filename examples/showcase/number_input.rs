@@ -15,6 +15,8 @@ pub(super) fn NumberInputExamples() -> Element {
     let mut progress = use_signal(|| Some(75.0));
     let mut team_size = use_signal(|| Some(3.0));
     let mut discount = use_signal(|| Some(50.0));
+    let mut precise = use_signal(|| Some(0.0));
+    let mut precise_changes = use_signal(|| 0);
     let display =
         bounded_quantity().map_or_else(|| "Empty".to_owned(), |value: f64| value.to_string());
     rsx! {
@@ -61,6 +63,26 @@ pub(super) fn NumberInputExamples() -> Element {
                     on_change: move |next| discount.set(next),
                 }
             }
+            div { id: "number-input-precision",
+                h3 { "NumberInput — Fractional Steps" }
+                NumberInput { label: "Weight", value: precise(), min: -0.25, max: 1.125,
+                    step: 0.125, units: "kg", placeholder: "Enter weight", has_clear: true,
+                    on_change: move |next| {
+                        precise.set(next);
+                        precise_changes += 1;
+                    },
+                }
+                output { id: "number-input-precision-changes", "{precise_changes}" }
+            }
+            div { id: "number-input-entry-closure",
+                h3 { "NumberInput — Entry Error Precedence" }
+                NumberInput { label: "Error without message", value: 2.0,
+                    status: FieldStatusInput { status_type: InputStatusType::Error, message: None, message_id: None },
+                }
+                NumberInput { label: "Error with empty message", value: 2.0,
+                    status: FieldStatusInput { status_type: InputStatusType::Error, message: Some(String::new()), message_id: None },
+                }
+            }
             h3 { "NumberInput — Form Behavior" }
             InternationalizationProvider { locale: "de-DE",
                 form { id: "number-input-form", onsubmit: move |event| event.prevent_default(),
@@ -71,6 +93,10 @@ pub(super) fn NumberInputExamples() -> Element {
                             on_change: move |value| bounded_quantity.set(value),
                         }
                         output { id: "number-input-value", "{display}" }
+                        button { id: "number-input-replace-value", r#type: "button",
+                            onclick: move |_| bounded_quantity.set(Some(7.0)),
+                            "Replace committed quantity"
+                        }
                         NumberInput { label: "Read-only quantity", value: 3.0, html_name: "fixed", is_read_only: true, has_clear: true }
                         NumberInput { label: "Unavailable quantity", value: 4.0, html_name: "unavailable", is_disabled: true, is_read_only: true, has_clear: true }
                         NumberInput { label: "Conflicting bounds", value: None, min: 10.0, max: 1.0 }
