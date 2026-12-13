@@ -120,7 +120,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${dialogTrigger}.scrollIntoView({block:'center'}); ${dialogTrigger}.focus()`);
   await press('ArrowDown', 'ArrowDown', 40);
   await waitFor(`${dialog}.matches(':popover-open') && ${focused} === 'Edit'`);
-  assert.ok(await evaluate(`${dialog}.getAttribute('aria-modal') === 'true' && ${list}.getAttribute('aria-labelledby') === ${dialogTrigger}.id`));
+  assert.ok(await evaluate(`${dialog}.getAttribute('role') === 'dialog' && ${dialog}.getAttribute('aria-modal') === 'true' && ${list}.getAttribute('aria-labelledby') === ${dialogTrigger}.id`));
+  assert.ok(await evaluate(`${dialog}.contains(${field}) && ${dialog}.contains(${done}) &&
+    !${list}.contains(${field}) && !${list}.contains(${done})`),
+  'header and footer controls belong to the dialog, not the menu rows');
   await press('Tab', 'Tab', 9);
   await waitFor(`document.activeElement === ${done}`);
   await press('Tab', 'Tab', 9);
@@ -131,6 +134,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`document.activeElement === ${list}`);
   await press('Escape', 'Escape', 27);
   await waitFor(`!${dialog}.matches(':popover-open') && document.activeElement === ${dialogTrigger}`);
+  for (const control of [field, done]) {
+    await press('ArrowDown', 'ArrowDown', 40);
+    await waitFor(`${dialog}.matches(':popover-open') && ${focused} === 'Edit'`);
+    await evaluate(`${control}.focus()`);
+    await press('Escape', 'Escape', 27);
+    await waitFor(`!${dialog}.matches(':popover-open') && document.activeElement === ${dialogTrigger}`);
+  }
   const branchTrigger = `document.querySelector('#dropdown-sub-menu-examples button[aria-haspopup=menu]')`;
   const branch = `document.querySelector('#dropdown-sub-menu-examples [data-dropdown-sub-menu-trigger]')`;
   const flyout = `document.getElementById(${branch}.getAttribute('aria-controls'))`;
@@ -139,12 +149,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${focused} === 'Rename'`);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...await center(branch)});
   await waitFor(`${flyout}.matches(':popover-open')`);
+  assert.deepEqual(await evaluate(`[
+    document.querySelector('#dropdown-sub-menu-examples h2').textContent,
+    ${branch}.getAttribute('aria-expanded'),
+    [...${flyout}.querySelectorAll('[role=menuitem]:not([data-dropdown-back])')].map(row => row.textContent.trim())
+  ]`), ['DropdownMenu — Submenu', 'true', ['Projects', 'Archive', 'Trash']],
+  'hover opens the named Submenu recipe with its move destinations');
   await press('Escape', 'Escape', 27);
   await waitFor(`!${flyout}.matches(':popover-open') && document.activeElement === ${branch}`);
+  assert.equal(await evaluate(`${branchTrigger}.getAttribute('aria-expanded')`), 'true',
+    'Escape returns from the child without closing the parent');
   await press('ArrowRight', 'ArrowRight', 39);
   await waitFor(`${flyout}.matches(':popover-open') && ${focused} === 'Projects'`);
   await press('ArrowLeft', 'ArrowLeft', 37);
   await waitFor(`!${flyout}.matches(':popover-open') && document.activeElement === ${branch}`);
+  assert.equal(await evaluate(`${branchTrigger}.getAttribute('aria-expanded')`), 'true',
+    'Left returns from the child without closing the parent');
   await press('Escape', 'Escape', 27);
   await waitFor(`document.activeElement === ${branchTrigger}`);
   assert.deepEqual(exceptions, []);
