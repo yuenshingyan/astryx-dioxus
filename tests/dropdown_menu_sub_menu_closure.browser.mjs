@@ -9,6 +9,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Emulation.setDeviceMetricsOverride', {width:1200, height:1600, deviceScaleFactor:1, mobile:false});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8282'});
   await waitFor(`document.getElementById('submenu-resources')?.dataset.mounted === 'true'`);
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus() && document.visibilityState === "visible"');
   const press = async (key, code, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
@@ -97,11 +99,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     `short default flyout is intrinsically sized with a 160px minimum: ${timings.intrinsicWidth}`);
 
   await send('Emulation.setTouchEmulationEnabled', {enabled:true, maxTouchPoints:1});
-  const point = await evaluate(`(() => {
+  const point = await evaluate(`(async () => {
     const row = [...document.getElementById('submenu-drill-example').querySelectorAll('[data-dropdown-sub-menu-trigger]')]
       .find(node => node.textContent.includes('Syncing'));
-    const {left, top, width, height} = row.getBoundingClientRect();
-    return {x:left + width/2, y:top + height/2, id:1};
+    // Touch emulation changes hit targets; finish that layout before timing input.
+    let previous, stable = 0;
+    for (let frame = 0; frame < 60; frame++) {
+      await new Promise(requestAnimationFrame);
+      const {left, top, width, height} = row.getBoundingClientRect();
+      const point = {x:left + width/2, y:top + height/2, id:1};
+      const bounds = JSON.stringify([left, top, width, height]);
+      stable = bounds === previous && row.contains(document.elementFromPoint(point.x, point.y))
+        ? stable + 1 : 0;
+      if (stable >= 2) return point;
+      previous = bounds;
+    }
+    throw new Error('Syncing touch target did not settle or is obscured');
   })()`);
   const touchStartedAt = Date.now();
   await send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[point]});
