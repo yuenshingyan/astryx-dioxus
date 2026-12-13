@@ -310,6 +310,9 @@ pub use hooks::use_menu_press::{
     MenuPressElement, MenuPressPointerType, MenuPressRelease, UseMenuPress, UseMenuPressOptions,
     is_menu_press_activation, use_menu_press,
 };
+pub use hooks::use_merged_refs::{
+    MergedRef, MergedRefsCallback, MountedRef, MountedRefCallback, use_merged_refs,
+};
 pub use hooks::use_press_feedback::{
     INTERACTION_OVERLAY_CSS, UsePressFeedback, use_local_press_feedback as use_press_feedback,
 };

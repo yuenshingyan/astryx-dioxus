@@ -46,7 +46,20 @@
     },
     {
       "component": "useMergedRefs",
-      "status": "pending-review"
+      "status": "focused-passed-awaiting-ci",
+      "checks": {
+        "rust": [
+          "use_merged_refs"
+        ],
+        "browser": [
+          "use_merged_refs"
+        ],
+        "status": "passed",
+        "owner_review": "Ref storage and fan-out in utils/merge_refs.rs; callback identity and Dioxus lifetime in hooks/use_merged_refs.rs. No catch-all or ownership move.",
+        "additional_assertion": "Obsolete mount callbacks cannot replace current refs."
+      },
+      "scope_review": "Recover six-slot stable merged refs and the mounted AutoGrowTextArea showcase. Inspect pinned hook and mergeRefs utility; preserve separate owners by placing ref storage/fan-out in utils/merge_refs.rs and lifetime/identity in hooks. Root API names and all saved assertions remain unchanged. Add stale-callback rejection coverage; native and actual mounted browser focus/grow/shrink/ref-swap/unmount checks passed. Callbacks clean up through None; React returned-cleanup and general variadic utility API are not claimed. No dependencies or suppressions.",
+      "historical_report": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98:docs/integration-preparation/useMergedRefs.json"
     },
     {
       "component": "useOverflow",

@@ -380,6 +380,8 @@ mod use_input_container;
 mod use_input_status_icon;
 #[path = "showcase/use_interactive_role.rs"]
 mod use_interactive_role;
+#[path = "showcase/use_merged_refs.rs"]
+mod use_merged_refs;
 #[path = "showcase/v_stack.rs"]
 mod v_stack;
 #[path = "showcase/visually_hidden.rs"]
@@ -568,6 +570,7 @@ use use_hotkeys::UseHotkeysExamples;
 use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
+use use_merged_refs::UseMergedRefsExamples;
 use v_stack::VStackExamples;
 use visually_hidden::VisuallyHiddenExamples;
 
@@ -1119,6 +1122,7 @@ fn App() -> Element {
             TextAreaExamples {}
             TextInputExamples {}
             UseHotkeysExamples {}
+            UseMergedRefsExamples {}
             UseInputContainerExamples {}
             NumberInputExamples {}
             TimeInputExamples {}

@@ -16,6 +16,7 @@ pub(crate) mod use_list_focus;
 pub(crate) mod use_long_press;
 pub(crate) mod use_media_query;
 pub(crate) mod use_menu_press;
+pub(crate) mod use_merged_refs;
 pub(crate) mod use_overflow;
 pub(crate) mod use_press_feedback;
 pub(crate) mod use_resolved_required;
