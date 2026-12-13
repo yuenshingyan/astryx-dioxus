@@ -1,0 +1,81 @@
+{
+  "component": "Item",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Item.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "item",
+      "item_closure"
+    ],
+    "browser": [
+      "item",
+      "item_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "item",
+      "item_closure",
+      "link",
+      "list",
+      "list_item",
+      "selector_option",
+      "context_menu_item",
+      "dropdown_menu_item",
+      "metadata_list_item"
+    ],
+    "browser": [
+      "item",
+      "item_closure",
+      "link",
+      "list",
+      "list_item",
+      "selector_option",
+      "context_menu_item",
+      "dropdown_menu_item",
+      "metadata_list_item"
+    ],
+    "status": "passed",
+    "private_unit": [
+      "Link target/rel: 2 passed"
+    ],
+    "integration_adjustment": "Saved Rust and browser rel expectations now match the exact pinned shared-helper output, not case-insensitive normalization. No assertion is dropped or tolerance relaxed.",
+    "final_prefix_browser_regressions": [
+      "selector_closure",
+      "input_group_closure",
+      "field_closure",
+      "tab_list_closure"
+    ],
+    "final_prefix_browser_regressions_status": "passed after publication on the unchanged Item head",
+    "execution_note": "After replacing the duplicated helper, the first Item browser run exposed the saved case-insensitive rel expectation. Both new exact expectations were corrected to the pinned shared-helper output; all declared and added regressions then passed. The mismatch was not hidden with a tolerance or skipped assertion."
+  },
+  "scope_review": "Extract additive Item actions/state/delegation, owned CSS and catalog coverage. Inspect pinned Item.tsx and Link/computeTargetAndRel.ts. Replace the saved duplicate utility with the unchanged Link-owned helper via a crate-private export. Correct both new exact rel expectations to pinned case-sensitive token output and add JavaScript-whitespace coverage. Regenerate CSS without cascade changes. All other assertions remain intact; Item and available Link/List/selector/menu/metadata regressions completed. No existing public field type, dependency or ownership boundary changes. Custom roots, Swipe, independent raster, device/speech and parent gates remain open.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/470",
+  "publication_head": "919c0fe02ecaf0208b305ec93c1585332445d0f5",
+  "merge_commit": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "checked_tree": "7c30a7b0c0e4fd1524f93a5584ce46316e0e868a",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49126941026",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49126941026",
+      "conclusion": "success",
+      "head": "919c0fe02ecaf0208b305ec93c1585332445d0f5"
+    },
+    {
+      "event": "push",
+      "run_id": "49126934730",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49126934730",
+      "conclusion": "success",
+      "head": "919c0fe02ecaf0208b305ec93c1585332445d0f5"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations.",
+  "pinned_source_review": [
+    "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Item/Item.tsx",
+    "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Link/computeTargetAndRel.ts"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "component": "useStreamingText",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/useStreamingText.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "use_streaming_text",
+      "use_streaming_text_closure"
+    ],
+    "browser": [
+      "use_streaming_text",
+      "use_streaming_text_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "use_streaming_text",
+      "use_streaming_text_closure"
+    ],
+    "browser": [
+      "use_streaming_text",
+      "use_streaming_text_closure"
+    ],
+    "status": "passed",
+    "python": [
+      "contribution verifier: 21 passed"
+    ],
+    "node": [
+      "streaming closure controller: passed"
+    ],
+    "live_integration": "Dioxus/Markdown DOM and reduced-motion checks executed, not skipped"
+  },
+  "scope_review": "Extract only the saved streaming hook closure suites and notes. Its approved Theme default-token prerequisite is already integrated. Wire the existing browser runner to markdown_patterns with USE_STREAMING_TEXT_EXAMPLE_URL, with a unit regression, so Dioxus/Markdown and reduced-motion integration execute instead of being silently skipped. Run deterministic controller and live browser checks. No hook, Markdown parser, Theme implementation, API or ownership change. Independent visual/device/speech and parent gates remain open.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/469",
+  "publication_head": "b5fa9ad15855d05fc1f7ba7fae2a0a8b32c86a1f",
+  "merge_commit": "436ad9f97779d9e68cc11f19c234d9556197787a",
+  "checked_tree": "7a0a401bb582f14af44fb8861d2e9ce65ac594d9",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49125684733",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49125684733",
+      "conclusion": "success",
+      "head": "b5fa9ad15855d05fc1f7ba7fae2a0a8b32c86a1f"
+    },
+    {
+      "event": "push",
+      "run_id": "49125679244",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49125679244",
+      "conclusion": "success",
+      "head": "b5fa9ad15855d05fc1f7ba7fae2a0a8b32c86a1f"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

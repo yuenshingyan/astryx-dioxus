@@ -1,0 +1,51 @@
+{
+  "component": "ContextMenu",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/ContextMenu.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "context_menu",
+      "context_menu_item"
+    ],
+    "browser": [
+      "context_menu",
+      "context_menu_item"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "context_menu",
+      "context_menu_item"
+    ],
+    "browser": [
+      "context_menu",
+      "context_menu_item"
+    ],
+    "status": "passed"
+  },
+  "scope_review": "Extract only the reviewed ContextMenu-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/460",
+  "publication_head": "8c78d4923242cb26a3162e3961e86ec5faf550e5",
+  "merge_commit": "bf278a8f393bc1c0f944df4595ef510101745329",
+  "checked_tree": "eb06dc6aff0015cc6d8aa10fd978624d0a0fe1c8",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49123790233",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49123790233",
+      "conclusion": "success",
+      "head": "8c78d4923242cb26a3162e3961e86ec5faf550e5"
+    },
+    {
+      "event": "push",
+      "run_id": "49123783483",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49123783483",
+      "conclusion": "success",
+      "head": "8c78d4923242cb26a3162e3961e86ec5faf550e5"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

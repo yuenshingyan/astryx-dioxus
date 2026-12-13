@@ -207,12 +207,25 @@ counts from the last queue run. Saved `applied` means local integration only.
 | Typeahead | [#454](https://github.com/yuenshingyan/astryx-dioxus/pull/454) | `b139d814de6a39693db4cfe58a88b471d7914cb0` |
 | useScrollLock | [#455](https://github.com/yuenshingyan/astryx-dioxus/pull/455) | `926ef0bd4ccc36fefc1b7d420aa1f6c71e0f81d7` |
 | BottomSheet | [#456](https://github.com/yuenshingyan/astryx-dioxus/pull/456) | `e6881e976a0ccff1b2c4d17933a413c71e6667cc` |
+| useThemeName | [#458](https://github.com/yuenshingyan/astryx-dioxus/pull/458) | `53546fd8a7a3b8a370c4feb499256c293e9fd7fa` |
+| CheckIndicator | [#459](https://github.com/yuenshingyan/astryx-dioxus/pull/459) | `e0123faf0d7a778849bcb5c99d27f1582ed02741` |
+| ContextMenu | [#460](https://github.com/yuenshingyan/astryx-dioxus/pull/460) | `bf278a8f393bc1c0f944df4595ef510101745329` |
+| DropdownMenuGroup | [#461](https://github.com/yuenshingyan/astryx-dioxus/pull/461) | `68b5a5976dd688160ea7f1b839b85fb395fa724e` |
+| MobileNav | [#462](https://github.com/yuenshingyan/astryx-dioxus/pull/462) | `32f1402a3f3ddef07e603793ecdffca329e740fa` |
+| TabList | [#463](https://github.com/yuenshingyan/astryx-dioxus/pull/463) | `c8ca80b6ec1af2792b65d3295c9e4828be743301` |
+| InputGroup | [#464](https://github.com/yuenshingyan/astryx-dioxus/pull/464) | `b31701d8e7b59ddbf62cb734f7a04646aff9b942` |
+| Field | [#465](https://github.com/yuenshingyan/astryx-dioxus/pull/465) | `f79bf735611e1918021896f5e9bfcc01bb4e603e` |
+| Selector | [#466](https://github.com/yuenshingyan/astryx-dioxus/pull/466) | `e1ab8daa8955c9279f0d8d049a831c7456a64214` |
+| Theme | [#467](https://github.com/yuenshingyan/astryx-dioxus/pull/467) | `d74e60e5dada084ac51b7329e9bd0d2e0063c720` |
+| Lightbox | [#468](https://github.com/yuenshingyan/astryx-dioxus/pull/468) | `bb8d83ec5a62d08d2c1ba31576b1809586642e98` |
+| useStreamingText | [#469](https://github.com/yuenshingyan/astryx-dioxus/pull/469) | `436ad9f97779d9e68cc11f19c234d9556197787a` |
+| Item | [#470](https://github.com/yuenshingyan/astryx-dioxus/pull/470) | `9ef0596b238e42477c65c8f373478a8b5619359f` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `e6881e97`, 187 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 187 are merged and 56 still need
+At checkpoint `9ef0596b`, 200 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 200 are merged and 43 still need
 publication or blocker review. The other 18 have no saved applied assignment.
 These are inventory counts, not a count of required future PRs. Unprepared failed
 work can still exist for those 18 entries. Historical failed assignments and held
@@ -242,12 +255,12 @@ Browser-driver fixes retain native keyboard, drag and media-change behavior.
 The 52-case TableHeaderCell matrix retains all 104 same-origin captures and exact
 pixel assertions. Only its process resource budget changed from 75 to 120 seconds.
 Other browser process budgets and product latency assertions did not change.
-The recovered Python tooling now has 20 verifier and 3 classifier tests in CI.
+That recovery introduced 20 verifier and 3 classifier tests in CI.
 Local checks were focused. Full Rust, no-default-feature, Clippy and WASM checks
 ran in exact-head CI rather than being claimed as local checks.
 
-[remaining-work-triage.json](remaining-work-triage.json) covers all 74 remaining
-holds: 56 preparation blockers and 18 entries without prepared patches. Read-only
+[remaining-work-triage.json](remaining-work-triage.json) preserves the earlier
+74-hold snapshot: 56 preparation blockers and 18 entries without prepared patches. Read-only
 auditors proposed 13 extraction candidates, 33 missing-prerequisite cases,
 12 saved-work investigations, 15 approval/scope reviews and one diagnosis.
 Five of the 15 reviews concern coordinator-owned additive wiring, not automatic
@@ -258,6 +271,45 @@ Manual device, screen-reader speech, independent upstream rendering, API and
 parent-review gates also remain open for merged components. Neither this recovery
 nor its CI results establish migration completion. Revalidate changed code against
 current main before every later integration.
+
+## Reviewed saved extractions
+
+All 13 proposed extraction candidates now have merged records in
+[extraction-recovery-plan.json](extraction-recovery-plan.json) and individual
+[extraction evidence](extraction-recovery-evidence/). PRs #458–470 passed focused
+checks and both exact-head CI events. Their checked, proposed and actual trees
+matched. Fetched main contains every publication head. Original preparation
+reports, failed assignments and held reviews remain unchanged.
+
+Item adds native actions, states and nested-control delegation without replacing
+its existing field types or custom-root enum. Pinned source inspection found that
+the saved candidate duplicated a Link-owned normalization helper. The integration
+reuses the unchanged shared helper and corrects the new exact rel expectations to
+its pinned case-sensitive result. CSS was regenerated without cascade changes.
+Custom roots and Swipe remain open.
+
+The streaming browser mapping now supplies the standalone Markdown example URL.
+Live Dioxus/Markdown and reduced-motion checks ran instead of being skipped.
+The verifier now has 21 Python tests, alongside the 3 classifier tests. Item also
+passed existing Link/List/selector/menu/metadata browser regressions and four
+earlier extraction suites on the final prefix. Local checks were focused; the
+full Rust/no-default-feature/Clippy/WASM suite ran in exact-head CI.
+
+CheckIndicator's optional independent pinned-reference raster comparison remains
+blocked without `CHECKBOX_INDICATOR_REFERENCE_HTML`. Its actual semantic/token
+and forced-color visibility checks ran. Source-derived raster checks elsewhere
+do not establish independently executed upstream rendering or spoken output.
+
+[followup-work-review.json](followup-work-review.json) records read-only review of
+12 preserved-work candidates and five shared-wiring cases. No follow-up patch was
+verified by that review. It rejects the saved TopNavMenu tolerance weakening and
+retains original failures. Routine additive wiring has no automatic user-approval
+gate, but locale fallback behavior and public Table filtering compatibility need
+explicit decisions before changing existing contracts.
+
+There are 61 inventory entries outside saved-change integration: 43 with saved
+applied assignments and 18 without them. Independent migration gates also remain
+for merged entries. These counts do not establish migration completion.
 
 ## Integration procedure
 

@@ -1,0 +1,65 @@
+{
+  "component": "Field",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Field.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "field",
+      "field_closure",
+      "field_label",
+      "input_clear_button",
+      "text_input"
+    ],
+    "browser": [
+      "field",
+      "field_closure",
+      "field_label",
+      "field_label_closure",
+      "input_clear_button",
+      "text_input"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "field",
+      "field_closure",
+      "field_label",
+      "input_clear_button",
+      "text_input"
+    ],
+    "browser": [
+      "field",
+      "field_closure",
+      "field_label",
+      "field_label_closure",
+      "input_clear_button",
+      "text_input"
+    ],
+    "status": "passed"
+  },
+  "scope_review": "Recover only applied Field-owned tests, fixtures and notes after independent ownership/prerequisite review. Keep already-integrated sibling changes and all existing assertions. No failed assignment, public API change, new dependency or ownership adaptation is included. All declared focused suites completed; independent full-recipe raster, device/speech, API and parent gates remain open.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/465",
+  "publication_head": "75d6a7093224b4e80f23d465c7cac0e33c144375",
+  "merge_commit": "f79bf735611e1918021896f5e9bfcc01bb4e603e",
+  "checked_tree": "48da5d6ea02291d092ec59129e8a175728d529d0",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49124598084",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124598084",
+      "conclusion": "success",
+      "head": "75d6a7093224b4e80f23d465c7cac0e33c144375"
+    },
+    {
+      "event": "push",
+      "run_id": "49124593558",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124593558",
+      "conclusion": "success",
+      "head": "75d6a7093224b4e80f23d465c7cac0e33c144375"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}

@@ -1,0 +1,55 @@
+{
+  "component": "Selector",
+  "status": "merged",
+  "historical_preparation_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/Selector.json",
+  "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "declared_suites": {
+    "rust": [
+      "selector_closure",
+      "selector_option"
+    ],
+    "browser": [
+      "selector_closure",
+      "selector",
+      "selector_option",
+      "selector_option_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "selector_closure",
+      "selector_option"
+    ],
+    "browser": [
+      "selector_closure",
+      "selector",
+      "selector_option",
+      "selector_option_closure"
+    ],
+    "status": "passed"
+  },
+  "scope_review": "Recover only reviewed Selector-owned saved coverage and source-reference fixtures. Existing sibling prerequisites and current integration repairs remain intact. No failed assignment or other-owner production change is imported. Declared focused suites completed. Source replay and semantic assertions do not replace independent upstream appearance, API approval, physical-device, spoken-output or parent review.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/466",
+  "publication_head": "b1b1eb3a74d1fb8e34160669a15402f992a96b09",
+  "merge_commit": "e1ab8daa8955c9279f0d8d049a831c7456a64214",
+  "checked_tree": "702432f2503d148ab3c1e180b418ffd6e59b761a",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49124898817",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124898817",
+      "conclusion": "success",
+      "head": "b1b1eb3a74d1fb8e34160669a15402f992a96b09"
+    },
+    {
+      "event": "push",
+      "run_id": "49124890795",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49124890795",
+      "conclusion": "success",
+      "head": "b1b1eb3a74d1fb8e34160669a15402f992a96b09"
+    }
+  ],
+  "merge_verification": "Unchanged exact head; both push/PR CI events successful; proposed and actual trees equal checked tree; GitHub MERGED; fetched-main ancestry checked.",
+  "ancestry_checkpoint": "9ef0596b238e42477c65c8f373478a8b5619359f",
+  "remaining_gates": "Original failed assignments, historical holds, independent upstream appearance, device, actual screen-reader speech, API decisions and parent review remain open. This record integrates saved changes, not completed migrations."
+}
