@@ -6,9 +6,7 @@ use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{
-    ContextMenuItem, DropdownMenuItem, DropdownMenuItemProps, DropdownMenuItemVariant,
-};
+use astryx_dioxus::{DropdownMenuItem, DropdownMenuItemProps, DropdownMenuItemVariant};
 
 #[test]
 fn action_row_owns_menu_semantics_and_preserves_content() {
@@ -40,7 +38,6 @@ fn disabled_rows_compose_host_press_handlers_with_default_prevention() {
         let aux_click = Rc::new(RefCell::new(None));
         let mut dom = VirtualDom::new_with_props(
             |(href, mouse_down, aux_click): (Option<String>, ObservedEvent, ObservedEvent)| {
-                let is_link = href.is_some();
                 let props = DropdownMenuItemProps::builder()
                     .label("Archive")
                     .is_disabled(true)
@@ -64,11 +61,7 @@ fn disabled_rows_compose_host_press_handlers_with_default_prevention() {
                         false,
                     )
                     .build();
-                if is_link {
-                    rsx! { ContextMenuItem { ..props } }
-                } else {
-                    rsx! { DropdownMenuItem { ..props } }
-                }
+                rsx! { DropdownMenuItem { ..props } }
             },
             (href, mouse_down.clone(), aux_click.clone()),
         );

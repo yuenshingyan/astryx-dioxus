@@ -1,0 +1,29 @@
+{
+  "component": "DropdownMenuDivider",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/312",
+  "merge_commit": "4b851f9b2155da1007976a8131be7e3bd817d3d9",
+  "publication_head": "fe743d3fd1527aafc222338ada6d466d90749324",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "373a4fe6bb4b5bc5afd8edc18e1e375f1316e573860065a8b23c910d44a4ceba",
+  "focused_checks": {
+    "rust": [
+      "dropdown_menu_divider"
+    ],
+    "browser": [
+      "dropdown_menu",
+      "dropdown_menu_divider"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49046051943",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49046057124",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/DropdownMenuDivider.json. No migration closure is claimed."
+  ]
+}

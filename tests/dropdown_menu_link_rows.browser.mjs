@@ -42,6 +42,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('ArrowDown', 40);
   await waitFor(`document.activeElement === ${disabled}`);
   await key('Enter', 13);
+  await key(' ', 32);
+  assert.equal(await evaluate(`${disabled}.dispatchEvent(new MouseEvent('click', {
+    button: 0, bubbles: true, cancelable: true,
+  }))`), false, 'disabled row must cancel a primary click');
   assert.equal(await evaluate(`${disabled}.dispatchEvent(new PointerEvent('auxclick', {
     button: 1, bubbles: true, cancelable: true,
   }))`), false, 'disabled row must cancel an auxiliary click');

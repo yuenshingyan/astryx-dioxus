@@ -42,7 +42,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       !!row.querySelector('.astryx-item__start svg'),
     ])`), expected);
     assert.ok(await evaluate(`Array.from(${rows(id)}).every(row => row.tabIndex === -1 &&
-      !row.querySelector('button,a,input,[tabindex],[contenteditable]'))`));
+      !row.querySelector('button,a,input,select,textarea,summary,[tabindex],[contenteditable]'))`));
     assert.deepEqual(await evaluate(`Array.from(${rows(id)}, row => row.dataset.variant)`),
       id === basic ? ['default', 'default', 'default'] : ['default', 'default', 'default', 'destructive']);
     if (id === showcase) {
@@ -56,10 +56,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const {nodes} = await send('Accessibility.getFullAXTree');
       assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'menuitem' && node.name?.value.startsWith('Delete')));
     }
+    await press('ArrowDown', 'ArrowDown', 40);
+    await waitFor(`document.activeElement === ${rows(id)}[1]`);
+    await press('Home', 'Home', 36);
+    await waitFor(`document.activeElement === ${rows(id)}[0]`);
     await press('End', 'End', 35);
+    await waitFor(`document.activeElement === ${rows(id)}[${expected.length - 1}]`);
     await press('Enter', 'Enter', 13);
     await waitFor(`!${isOpen(id)} && document.activeElement === ${trigger(id)} &&
       ${byId(id)}.querySelector('output').textContent === 'Delete requested'`);
+  }
+
+  // Every compound row must remain an action, not merely display its slots.
+  for (const [index, label] of ['Edit', 'Duplicate', 'Share', 'Delete'].entries()) {
+    await open(showcase);
+    await evaluate(`${rows(showcase)}[${index}].click()`);
+    await waitFor(`!${isOpen(showcase)} && document.activeElement === ${trigger(showcase)} &&
+      ${byId(showcase)}.querySelector('output').textContent === ${JSON.stringify(`${label} requested`)}`);
   }
 
   const main = 'dropdown-menu-examples';
