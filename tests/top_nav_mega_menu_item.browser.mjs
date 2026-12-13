@@ -61,8 +61,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const {x, y, width, height} = ${target}.getBoundingClientRect();
     return {x: x + width / 2, y: y + height / 2};
   })()`);
-  const click = async pointerType => {
-    const position = await point(refresh);
+  const click = async (pointerType, target = refresh) => {
+    const position = await point(target);
     for (const type of ['mousePressed', 'mouseReleased']) {
       await send('Input.dispatchMouseEvent', {type, button: 'left', clickCount: 1, pointerType, ...position});
     }
@@ -78,20 +78,59 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await focus(save);
   await enter();
   await waitFor(`${isOpen(actions)} && document.activeElement === ${save} && ${save}.textContent.includes('Saved: 1')`);
+  // Complete touch picks before introducing a hovering pen into this target.
+  // Mixing emulated touch with a pen still in range can suppress touch clicks.
+  const tap = async target => {
+    // Touch emulation changes media queries asynchronously. Do not tap a moving
+    // or obscured target while the popover is still settling.
+    const position = await evaluate(`(async () => {
+      await document.fonts.ready;
+      const target = ${target};
+      let previous;
+      let stableFrames = 0;
+      const deadline = performance.now() + 2000;
+      while (performance.now() < deadline) {
+        await new Promise(requestAnimationFrame);
+        const box = target.getBoundingClientRect();
+        const current = [box.x, box.y, box.width, box.height].join(',');
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        const isReady = document.hasFocus() && document.visibilityState === 'visible' &&
+          box.width > 0 && box.height > 0 && target.contains(hit);
+        stableFrames = isReady && current === previous ? stableFrames + 1 : 0;
+        previous = current;
+        if (stableFrames >= 2) return {x, y};
+      }
+      throw new Error('Mega-menu touch target did not settle');
+    })()`);
+    await evaluate(`window.megaItemTouchClick = null;
+      ${target}.addEventListener('click', event => {
+        window.megaItemTouchClick = {trusted: event.isTrusted, pointerType: event.pointerType};
+      }, {once: true})`);
+    await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [position]});
+    await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    await waitFor('window.megaItemTouchClick !== null');
+    assert.deepEqual(await evaluate('window.megaItemTouchClick'), {trusted: true, pointerType: 'touch'});
+  };
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await tap(save);
+  await waitFor(`${isOpen(actions)} && ${save}.textContent.includes('Saved: 2')`);
+  await tap(refresh);
+  await waitFor(`${updates(2)} && ${closedAndFocused(actions)}`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+
+  await open(actions);
+  for (const [pointerType, count] of [['mouse', 3], ['pen', 4]]) {
+    await click(pointerType, save);
+    await waitFor(`${isOpen(actions)} && ${save}.textContent.includes('Saved: ${count}')`);
+  }
   await focus(refresh);
   await enter();
-  await waitFor(`${updates(2)} && ${closedAndFocused(actions)}`);
+  await waitFor(`${updates(3)} && ${closedAndFocused(actions)}`);
 
   await open(actions);
   await click('pen');
-  await waitFor(`${updates(3)} && ${closedAndFocused(actions)}`);
-
-  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
-  await open(actions);
-  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [await point(refresh)]});
-  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
   await waitFor(`${updates(4)} && ${closedAndFocused(actions)}`);
-  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
 
   await open(actions);
   await focus(custom);

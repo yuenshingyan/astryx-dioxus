@@ -1,0 +1,26 @@
+/* Source replay: TopNavMegaMenuItem.tsx and tokens.stylex.ts at
+   476a3153417dbf75c565f7df05b0784e94ddd59e. Core theme, no port CSS. */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+a {
+  display: flex; align-items: flex-start; gap: .75rem; padding: .75rem;
+  border: 0; border-radius: 8px; box-sizing: border-box; width: 100%;
+  text-decoration: none; color: inherit; font-family: inherit; text-align: start;
+  background-color: transparent; cursor: pointer;
+}
+.icon {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 8px;
+  background-color: light-dark(rgba(5, 54, 89, .1), rgba(223, 226, 229, .2));
+  color: light-dark(#4e606f, #aaafb5);
+}
+.content { display: flex; flex-direction: column; min-width: 0; gap: .25rem; }
+.title { font-size: .875rem; line-height: 1.4286; font-weight: 600; color: light-dark(#0a1317, #dfe2e5); }
+.description { font-size: .75rem; line-height: 1.6667; font-weight: 400; color: light-dark(#4e606f, #aaafb5); }
+@media (hover: hover) { a:hover { background-color: light-dark(#0536590c, #ffffff0c); } }
+a:active { background-color: light-dark(#05365919, #ffffff19); }
+a:focus-visible { outline: 2px solid light-dark(#0064e0, #0171e3); outline-offset: 3px; }
+.drawer { display: flex; flex-direction: column; }
+.drawer a { min-height: 32px; gap: .5rem; padding: 0 .5rem 0 1.5rem; font-size: .875rem; line-height: 1.4286; font-weight: 400; }
+.drawer .icon { width: 32px; height: 32px; margin-block-start: .125rem; }
+.drawer .content { gap: .125rem; }
+.drawer .title { font-weight: 400; }
