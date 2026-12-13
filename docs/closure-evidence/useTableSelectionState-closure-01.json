@@ -1,0 +1,10 @@
+{
+  "assignment": "useTableSelectionState-closure-01",
+  "requirements": {
+    "useTableSelectionState:01": "The public config requires data, an ID extractor, HashSet<String> selected_keys, and a caller setter. both_id_forms_and_omitted_predicates_admit_every_row checks initial membership for both the property and function forms and the exact set after applying the queued select-all update; invalid_ids_are_rejected asserts errors for missing and duplicate IDs. plugin_callbacks_only_bulk_toggle_actionable_keys_in_the_supplied_view asserts that select-all queues one update without mutating the caller set, then adds only the actionable key in the supplied view while preserving out-of-view selection.",
+    "useTableSelectionState:02": "both_id_forms_and_omitted_predicates_admit_every_row asserts both omitted predicates return true for every row. plugin_callbacks_only_bulk_toggle_actionable_keys_in_the_supplied_view compares exact sets after select-all and deselect-all: the unselected non-selectable and disabled rows stay absent and the selected disabled row stays present. bulk_updates_only_actionable_rows_and_complete_clear_removes_every_key also checks that a preselected non-selectable key survives both bulk actions.",
+    "useTableSelectionState:03": "state_helper_defaults_and_opt_out_preserve_selection_in_flat_data_only passes selection_config to the behavior plugin and asserts one generated select-all checkbox, three row checkbox labels, and one selected row. bulk_updates_only_actionable_rows_and_complete_clear_removes_every_key asserts selection_state's exact keys, count, presence, and complete clear. The browser suite checks the toolbar count after filtered deselect-all, then clears the toolbar and verifies the previously selected disabled checkbox is unchecked when shown again. The pinned API documents only controlled inputs and the helper renders no independent visual variants."
+  },
+  "rust": ["use_table_selection_state", "use_table_selection"],
+  "browser": ["use_table_selection_state"]
+}
