@@ -67,5 +67,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(labels), ['Item 2', 'Item 10', 'z', 'ä']);
   await evaluate(`${locale}.querySelector('button').click()`);
   await waitFor(`${labels}.join(',') === 'ä,Item 2,Item 10,z'`);
+  assert.deepEqual(await evaluate(labels), ['ä', 'Item 2', 'Item 10', 'z']);
+  const localeHeader = `${locale}.querySelector('thead button')`;
+  await evaluate(`${localeHeader}.click()`);
+  await waitFor(`${sort(localeHeader)} === 'descending'`);
+  assert.deepEqual(await evaluate(labels), ['z', 'Item 10', 'Item 2', 'ä']);
+  // Change only the provider locale while keeping descending sort active.
+  await evaluate(`${locale}.querySelector('button').click()`);
+  await waitFor(`${labels}.join(',') === 'ä,z,Item 10,Item 2'`);
+  assert.deepEqual(await evaluate(labels), ['ä', 'z', 'Item 10', 'Item 2']);
+  assert.equal(await evaluate(sort(localeHeader)), 'descending');
+  await evaluate(`${localeHeader}.click()`);
+  await waitFor(`${sort(localeHeader)} === null`);
+  assert.deepEqual(await evaluate(labels), ['z', 'ä', 'Item 10', 'Item 2']);
   assert.deepEqual(exceptions, []);
 });
