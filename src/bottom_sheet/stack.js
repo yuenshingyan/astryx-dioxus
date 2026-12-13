@@ -145,7 +145,13 @@ function getSheetRegistry(doc) {
     }
     if (!modalIn.length && closedTop) {
       const revealed = modal.at(-1);
-      const top = topNativeModal();
+      let top = topNativeModal();
+      // One noncancelable native close request can close a nested dialog group.
+      // Restore a still-requested parent, but never cover an unrelated modal.
+      if (revealed && !revealed.host.open && !top) {
+        revealed.show('modal');
+        top = topNativeModal();
+      }
       if (!revealed) {
         restoreFinal(modalOut[0]);
       } else if (top && top !== revealed.host) {

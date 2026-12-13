@@ -60,7 +60,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const {x, y} = await evaluate(`({x: innerWidth / 2, y: ${grip}.top + ${grip}.height / 2})`);
     const mouse = (type, at, button, buttons) => send('Input.dispatchMouseEvent', {type, x, y: at, button, buttons, clickCount: 1});
     await mouse('mousePressed', y, 'left', 1);
-    await mouse('mouseMoved', y + delta, 'none', 1);
+    // Identify the held button as well as its mask so CDP retains native capture.
+    await mouse('mouseMoved', y + delta, 'left', 1);
     // Exercise nearest-detent settling rather than flinging to the adjacent stop.
     await new Promise(resolve => setTimeout(resolve, 120));
     await mouse('mouseReleased', y + delta, 'left', 0);
@@ -109,6 +110,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${detail}.matches(':modal') && ${detail}.contains(document.activeElement)`);
   await escape();
   await waitFor(`!${detail}.open && document.activeElement === ${saved}.firstElementChild`);
+  assert.deepEqual(await evaluate(`[${saved}.matches(':modal'), ${saved}.dataset.open, ${detail}.dataset.open]`),
+    [true, 'true', 'false'], 'closing the child preserves the requested parent modal');
   await escape();
   await waitFor(`!${saved}.open`);
 
