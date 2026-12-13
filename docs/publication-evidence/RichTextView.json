@@ -1,0 +1,32 @@
+{
+  "component": "RichTextView",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/348",
+  "merge_commit": "a59e194bc56fa6e3c80d826d9f9f670371fc0c83",
+  "publication_head": "3ce5b4909e16b63dfa62ff76eea2df0fa40cdc75",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "1d37828bd185e5bb9c63cf3ba807395592fb4f52f4c11c206cc11e3374dabbd7",
+  "focused_checks": {
+    "rust": [
+      "rich_text_view"
+    ],
+    "browser": [],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060655127",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060660314",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RichTextView.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent test-only Clippy correction; every declared focused Rust and browser suite was rerun on this new exact prefix.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "7f064fb92cd70780e5ab8ca5ac6f2a519df29b93"
+  }
+}

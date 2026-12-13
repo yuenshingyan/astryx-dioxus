@@ -1,0 +1,36 @@
+{
+  "component": "Overlay",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/343",
+  "merge_commit": "53e5687ee0e3f609c7d600694c6cbbfbf08a4ca8",
+  "publication_head": "2e2bcbd790298ca3031afc3f51985e11e4cfc8e1",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "aeb95b6759c6d0c59bcc9164f4eb0337887682b305c2c6e392d555f39736c073",
+  "focused_checks": {
+    "rust": [
+      "overlay",
+      "overlay_closure"
+    ],
+    "browser": [
+      "overlay",
+      "overlay_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060347773",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060350770",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Overlay.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent test-only Clippy correction; every declared focused Rust and browser suite was rerun on this new exact prefix.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "82ab9258ccb4facd2f078b52115db9a5d01eeb5e"
+  }
+}

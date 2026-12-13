@@ -1,0 +1,35 @@
+{
+  "component": "RadioListItem",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/347",
+  "merge_commit": "1e36120826755391eb0887ae670e4c1320255d3c",
+  "publication_head": "02d6431666c9ed4801b9172e810a2082d0ca1f1d",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "b8476e1b6d6fd868da20e9aefd1359eef3004eae3a41f0fa92d7b4f39bd898cf",
+  "focused_checks": {
+    "rust": [
+      "radio_list_item",
+      "radio_list_item_closure"
+    ],
+    "browser": [
+      "radio_list_item"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060645437",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49060648701",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/RadioListItem.json. No migration closure is claimed."
+  ],
+  "coordinator_test_fix": "Inherited the parent test-only Clippy correction; every declared focused Rust and browser suite was rerun on this new exact prefix.",
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "904a57203b80c27b06fff0f59f708c34a07baf42"
+  }
+}
