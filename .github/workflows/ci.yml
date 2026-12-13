@@ -20,6 +20,10 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - run: python3 scripts/bundle_styles.py --check
+      - name: Check contribution and recovery tooling
+        run: |
+          python3 -B -m unittest discover -s scripts -p test_verify_queue_contribution.py
+          python3 -B -m unittest discover -s scripts -p test_recover_terminated_queue_tasks.py
       - run: cargo fmt --check
       - run: cargo check --locked --lib --no-default-features
       - run: cargo test --locked
