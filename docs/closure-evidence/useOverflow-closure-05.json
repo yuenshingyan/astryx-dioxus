@@ -1,0 +1,8 @@
+{
+  "assignment": "useOverflow-closure-05",
+  "requirements": {
+    "useOverflow:05": "The native ResizeObserver browser fixture asserts the exact (visibleCount, hasOverflow) report sequence: (2, true) at 104px, (3, false) on container grow-back, (2, true) on container shrink, (3, false) when the hidden Gamma sizing child narrows at fixed container widths, and (2, true) when it widens again. It asserts no intermediate or duplicate reports, and no report or rendered-item change when height-only changes cause vertical but not horizontal overflow. The fixture uses the production browser controller and derives hasOverflow from its reported count as the Rust hook does; it does not test WASM first-paint timing. The Rust suite checks the initial visible_count and has_overflow fields for populated and empty lists."
+  },
+  "rust": ["use_overflow"],
+  "browser": ["use_overflow"]
+}
