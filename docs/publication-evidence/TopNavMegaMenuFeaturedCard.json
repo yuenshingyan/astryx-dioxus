@@ -1,0 +1,33 @@
+{
+  "component": "TopNavMegaMenuFeaturedCard",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/377",
+  "merge_commit": "1a8fb558f81e689748b3a0e6934ede22c30c4204",
+  "publication_head": "e91afd75f053ab5e78df45134f002b94290a3a9e",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "1163a97d5b079e15bc295163be0c40a86cc6e7e57a8d4abf19655793c872d4af",
+  "focused_checks": {
+    "rust": [
+      "top_nav_featured_card"
+    ],
+    "browser": [
+      "top_nav_featured_card"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49066653118",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49066657393",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuFeaturedCard.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "a13a18b21083f865d03b6a6b2cf3a16824e82e84"
+  }
+}

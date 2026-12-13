@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "f2a0eb7f44147805b510f2c0fe6401d008bc65aa",
+  "publication_checkpoint": "1a8fb558f81e689748b3a0e6934ede22c30c4204",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2531,7 +2531,7 @@
     {
       "component": "TopNavMegaMenuFeaturedCard",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuFeaturedCard.json",
       "prepared_commit": "1a24f1483ab84f1801ed718f5531bc559ae94919",
       "receipt_id": "1163a97d5b079e15bc295163be0c40a86cc6e7e57a8d4abf19655793c872d4af",
@@ -2543,7 +2543,10 @@
       ],
       "browser": [
         "top_nav_featured_card"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/377",
+      "merge_commit": "1a8fb558f81e689748b3a0e6934ede22c30c4204",
+      "publication_head": "e91afd75f053ab5e78df45134f002b94290a3a9e"
     },
     {
       "component": "TreeList",
