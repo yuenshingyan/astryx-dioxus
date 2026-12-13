@@ -1,0 +1,12 @@
+{
+  "assignment": "TopNavMegaMenu-closure-05",
+  "requirements": {
+    "TopNavMegaMenu:05": "Reviewed saved Git result f8e2af3084dc5cf820d73b6f300644979d4c2bbb, recovery notes, current implementation and pinned Showcase doc/TSX plus component at 476a3153417dbf75c565f7df05b0784e94ddd59e. Existing showcase already has four items and featured card; production code unchanged. Extended top_nav_mega_menu browser suite: assert.deepEqual compares ordered Deploy/Documentation/API/Security titles, exact descriptions and decorative 20px artwork; Products trigger, single direct featured-slot card, exact What's New title/Q2 description/Read the changelog label/local href, no image and decorative search artwork. Scoped CTA activation waits for location.hash and #mega-changelog:target. Existing assertions compare five hashes, accessible Products group and CTA, and featured/nav geometry. Existing Rust desktop_disclosure_labels_a_panel_with_arbitrary_slots verifies labeled group and item-before-featured slots. Node syntax check, JSON parsing and git diff --check passed locally; Cargo and Chrome not run by instruction, runtime suites delegated to coordinator. BLOCKED for pinned appearance: missing reproducible upstream open-Showcase reference captures with viewport/theme/fonts/assets/capture procedure, matching port captures and an executable image comparison. DOM/geometry assertions do not establish visual parity. No manual device or spoken-output checks claimed."
+  },
+  "rust": [
+    "top_nav_mega_menu"
+  ],
+  "browser": [
+    "top_nav_mega_menu"
+  ]
+}

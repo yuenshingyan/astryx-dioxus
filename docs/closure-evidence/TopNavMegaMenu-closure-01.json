@@ -1,0 +1,15 @@
+{
+  "assignment": "TopNavMegaMenu-closure-01",
+  "requirements": {
+    "TopNavMegaMenu:01": "Pinned props documentation has no finite visual variant; existing render-mode implementation retained. desktop_disclosure_labels_a_panel_with_arbitrary_slots, drawer_is_initially_collapsed_and_items_adapt_to_context and mobile_bar_omits_the_mega_menu assert the three modes. top_nav_mega_menu browser suite compares panel/nav width and position, compact artwork width and drawer expansion/inert state. BLOCKED for pinned appearance: reproducible upstream desktop/drawer captures and an executable image comparison with port captures are missing; DOM geometry is not visual parity.",
+    "TopNavMegaMenu:02": "desktop_disclosure_labels_a_panel_with_arbitrary_slots asserts Products label, aria-labelledby/aria-controls linkage and arbitrary anchor/aside content. drawer_is_initially_collapsed_and_items_adapt_to_context asserts custom content precedes featured content. top_nav_mega_menu browser suite asserts featured is to the right on desktop and below items in drawer, and custom anchor/aside text.",
+    "TopNavMegaMenu:03": "desktop_disclosure_labels_a_panel_with_arbitrary_slots asserts 150/250 delay attributes. Added desktop_delay_overrides_preserve_uncontrolled_initial_state asserts 320/420 overrides, closed initial state with callback and optional featured omission. Existing top_nav_mega_menu browser timedChange measures default and override delays and asserts cancellation and exact 'open closed' notifications; extended it to assert preview confirmation stays open after hide delay without duplicate notification, followed by exactly one closed notification. Coordinator execution exposed callback construction outside the Dioxus runtime in the new SSR test; repaired by rendering DelayOverrideFixture before constructing on_open_change, retaining every assertion. Coordinator checkpoint d899ed69231adf393febac292ee3b56d461d775c passed all four SSR tests. Its browser failure was the immediate second custom hover inside the existing 300 ms post-close guard; the test now waits 350 ms before the independent preview-confirmation gesture, preserving timedChange delay measurements and exact notification assertions without retries or production changes. Browser runtime verification awaits the coordinator; node --check, JSON parsing and git diff --check passed locally. No controlled is_open API added.",
+    "TopNavMegaMenu:04": "Re-read pinned TopNavMegaMenuBasic.tsx and TopNavMegaMenuBasic.doc.mjs at 476a3153417dbf75c565f7df05b0784e94ddd59e. Extended top_nav_mega_menu browser suite to compare Basic's exact Deploy/Documentation titles and descriptions, decorative artwork presence, two local destination hashes and absence of featured content. Existing showcase retained. BLOCKED for visual closure: requires reproducible pinned Basic reference captures plus an actual image comparison against port output; no visual-parity claim is made."
+  },
+  "rust": [
+    "top_nav_mega_menu"
+  ],
+  "browser": [
+    "top_nav_mega_menu"
+  ]
+}
