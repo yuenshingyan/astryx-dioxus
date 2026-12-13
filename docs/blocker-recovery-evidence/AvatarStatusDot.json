@@ -1,0 +1,48 @@
+{
+  "component": "AvatarStatusDot",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AvatarStatusDot.json",
+  "historical_prepared_commit": "3ae473b970a3f8ee28e49e1fe8088c8cccf06181",
+  "historical_failed_receipt": "4dc0ddb1517d68170d004750ea406e4d6c3cf83f35122a0b3bce7f4c9cf53fcb",
+  "declared_suites": {
+    "rust": [
+      "avatar_status_dot"
+    ],
+    "browser": [
+      "avatar_status_dot",
+      "avatar_status_dot_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": "3 passed",
+    "browser": [
+      "avatar_status_dot: passed",
+      "avatar_status_dot_closure: passed"
+    ],
+    "formatting_css_whitespace": "passed"
+  },
+  "diagnosis": "Avatar renders a native avatar plus a sibling tooltip host. lastElementChild and row.children incorrectly included the tooltip infrastructure. Select the three direct native .astryx-avatar roots and explicitly assert their count; preserve every name, geometry, AX and raster assertion.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/446",
+  "publication_head": "9cf1b57351537c3b2daaa13b1a56be02718f44a1",
+  "merge_commit": "1cbe1f3b8d37c05df6dbe930567933e8399a8b01",
+  "checked_tree": "898259f16142f018c0b16e03be4910f684a705a2",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49093422623",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49093422623",
+      "conclusion": "success",
+      "head": "9cf1b57351537c3b2daaa13b1a56be02718f44a1"
+    },
+    {
+      "event": "push",
+      "run_id": "49093418672",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49093418672",
+      "conclusion": "success",
+      "head": "9cf1b57351537c3b2daaa13b1a56be02718f44a1"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

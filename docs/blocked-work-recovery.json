@@ -6,7 +6,7 @@
   "verification_recovery": [
     {
       "component": "AvatarStatusDot",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "3ae473b970a3f8ee28e49e1fe8088c8cccf06181",
       "rust": [
         "avatar_status_dot"
@@ -28,11 +28,15 @@
           "avatar_status_dot_closure: passed"
         ],
         "formatting_css_whitespace": "passed"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/446",
+      "publication_head": "9cf1b57351537c3b2daaa13b1a56be02718f44a1",
+      "merge_commit": "1cbe1f3b8d37c05df6dbe930567933e8399a8b01",
+      "evidence": "docs/blocker-recovery-evidence/AvatarStatusDot.json"
     },
     {
       "component": "BottomSheet",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "cfb16c979c640c7471d926bea9f940f4abf96b84",
       "rust": [
         "bottom_sheet"
@@ -60,11 +64,15 @@
           "dialog"
         ],
         "status": "passed"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/456",
+      "publication_head": "a1505a35b1682bb9004fbc4468f3f281c4122d52",
+      "merge_commit": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+      "evidence": "docs/blocker-recovery-evidence/BottomSheet.json"
     },
     {
       "component": "ChatComposerInput",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "7c8733d5c6f3190232c8ccbc6843da382dbfbb06",
       "rust": [
         "chat_composer_input"
@@ -108,11 +116,15 @@
         ],
         "status": "passed",
         "execution_note": "The combined coordinator reached its outer 260-second limit during the multi-section Timestamp suite, after its first success message. Earlier suites had completed. The two owned orphan process groups were identified and stopped, then the complete Timestamp suite was rerun successfully with normal cleanup. No assertions or per-suite budgets changed."
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/453",
+      "publication_head": "e967de4786139e9260c44ee8006025561353a74f",
+      "merge_commit": "e47f71ee98acad3fe4cb61a66825fbddfd6b5c9c",
+      "evidence": "docs/blocker-recovery-evidence/ChatComposerInput.json"
     },
     {
       "component": "DropdownMenu",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "0bf73853c840480c7e346fb6fb5fd4ccee963e64",
       "rust": [
         "dropdown_menu",
@@ -139,11 +151,15 @@
           "dropdown_menu_sub_menu: passed"
         ],
         "formatting_css_whitespace": "passed"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/447",
+      "publication_head": "375503cd0f9fe3be5796134e2b7c9cfa227dbbe4",
+      "merge_commit": "b6581ec92c98566116040ba8066dddf0cd60f821",
+      "evidence": "docs/blocker-recovery-evidence/DropdownMenu.json"
     },
     {
       "component": "IntegrationTooling",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "db76a3f8b12ea1e6e9b38abf69716fcdbffa0a6c",
       "rust": [],
       "browser": [],
@@ -162,11 +178,15 @@
         ],
         "status": "passed",
         "gate": "coordinator Python verification; not the historical empty-suite runtime gate"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/452",
+      "publication_head": "420652b224ce074cb3146bc49ddc5ca34066505f",
+      "merge_commit": "77e2047eaaf22e215df648853be4b1a8dbb72349",
+      "evidence": "docs/blocker-recovery-evidence/IntegrationTooling.json"
     },
     {
       "component": "SegmentedControl",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "88f1937bfb8212696ebb9cc0fb707e4e63d1b432",
       "rust": [
         "segmented_control"
@@ -190,11 +210,15 @@
           "segmented_control_closure"
         ],
         "status": "passed"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/448",
+      "publication_head": "9949f0f877ec1f478871d4f2c6a0f3b1728b0b2b",
+      "merge_commit": "1e56ca67de1f410b934cabcabf2a1bfc456897a2",
+      "evidence": "docs/blocker-recovery-evidence/SegmentedControl.json"
     },
     {
       "component": "SegmentedControlItem",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "85d76a5137d2dffecba404e9afecd5a30ed285d1",
       "rust": [
         "segmented_control_item",
@@ -221,11 +245,15 @@
           "segmented_control_closure"
         ],
         "status": "passed"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/449",
+      "publication_head": "930337760c48625818f7a1b28fcc093324c71a9c",
+      "merge_commit": "f7eff807433b67963ae2623719cf644e230facd0",
+      "evidence": "docs/blocker-recovery-evidence/SegmentedControlItem.json"
     },
     {
       "component": "TableHeaderCell",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "f50693636135281021a5537a19780f32e76f4c24",
       "rust": [
         "table_header_cell"
@@ -252,11 +280,15 @@
         "python": [
           "test_verify_queue_contribution: passed"
         ]
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/451",
+      "publication_head": "8342e4d8a3c93d21ad0c7e8900788d5b761ae1e4",
+      "merge_commit": "e098d903863838d82aa8eadf9ae0f77453432afc",
+      "evidence": "docs/blocker-recovery-evidence/TableHeaderCell.json"
     },
     {
       "component": "TopNavMegaMenuItem",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "dbce295e11796c2d590fa26660e5426145a4622b",
       "rust": [
         "top_nav_mega_menu_item",
@@ -282,11 +314,15 @@
           "top_nav_mega_menu_item_closure"
         ],
         "status": "passed"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/450",
+      "publication_head": "734a501d731a250fb30e88ae3740a205b85fefff",
+      "merge_commit": "50ebcab99399b1eee704915dd426fac46bfd4197",
+      "evidence": "docs/blocker-recovery-evidence/TopNavMegaMenuItem.json"
     },
     {
       "component": "Typeahead",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "7a20abc543fb51c2320987d5d88e76c90bfa51c4",
       "rust": [
         "typeahead_closure",
@@ -313,12 +349,17 @@
           "typeahead",
           "base_typeahead"
         ],
-        "status": "passed"
-      }
+        "status": "passed",
+        "execution_note": "An optional --test base_typeahead command failed because that Rust target does not exist. The actual base_typeahead_closure target and the available base_typeahead browser suite then passed with all declared suites."
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/454",
+      "publication_head": "92650a4b856c1121f758cef21a7c120a7fbdc538",
+      "merge_commit": "b139d814de6a39693db4cfe58a88b471d7914cb0",
+      "evidence": "docs/blocker-recovery-evidence/Typeahead.json"
     },
     {
       "component": "useScrollLock",
-      "status": "focused-passed-awaiting-ci",
+      "status": "merged",
       "prepared_commit": "c7a93f3000238ec4133fbcb9b3ff35d7b11d0916",
       "rust": [
         "use_scroll_lock"
@@ -340,7 +381,11 @@
           "use_scroll_lock"
         ],
         "status": "passed"
-      }
+      },
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/455",
+      "publication_head": "4d0cd4487b399ffdcb1c35802ed3e9a3501edbdd",
+      "merge_commit": "926ef0bd4ccc36fefc1b7d420aa1f6c71e0f81d7",
+      "evidence": "docs/blocker-recovery-evidence/useScrollLock.json"
     }
   ],
   "preparation_blocked_followups": [
@@ -716,5 +761,13 @@
       "source_plan": ".pi/agent-queues/agent-10.json",
       "hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
     }
-  ]
+  ],
+  "integration_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "resolution_summary": {
+    "historical_verification_blockers": 11,
+    "recovered_and_merged": 11,
+    "pending_verification_recovery": 0,
+    "preparation_blocked_followups": 56,
+    "no_prepared_patch_followups": 18
+  }
 }

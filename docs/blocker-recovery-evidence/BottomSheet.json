@@ -1,0 +1,54 @@
+{
+  "component": "BottomSheet",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BottomSheet.json",
+  "historical_prepared_commit": "cfb16c979c640c7471d926bea9f940f4abf96b84",
+  "historical_failed_receipt": "534af4db8905d86b4175023916158fd88a32ba353d82fd7e4765ce7651dcff27",
+  "declared_suites": {
+    "rust": [
+      "bottom_sheet"
+    ],
+    "browser": [
+      "bottom_sheet",
+      "bottom_sheet_closure",
+      "bottom_sheet_switcher"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "bottom_sheet",
+      "dialog"
+    ],
+    "browser": [
+      "bottom_sheet",
+      "bottom_sheet_closure",
+      "bottom_sheet_switcher",
+      "dialog"
+    ],
+    "status": "passed"
+  },
+  "diagnosis": "Two failures were diagnosed separately. Identify the held CDP button so native drag capture reaches the unchanged detent assertions. Then a native trace proved one Escape emitted noncancelable cancel events for both nested dialogs: the child request closed correctly, but the still-requested parent had native open false and focus fell to body. Reconcile that revealed parent only when no unrelated native modal owns the top layer, then restore the original parent focus target. Add an explicit parent-modal/requested-state assertion. Retain every height, pause, stack, flow, focus and switcher assertion. Declared and shared Dialog regressions pass. No API, dependency, ownership or deprecated-inclusion decision changed.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/456",
+  "publication_head": "a1505a35b1682bb9004fbc4468f3f281c4122d52",
+  "merge_commit": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "checked_tree": "712742ee476c5309f576e960e21cafb35b8a8a38",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49103219466",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49103219466",
+      "conclusion": "success",
+      "head": "a1505a35b1682bb9004fbc4468f3f281c4122d52"
+    },
+    {
+      "event": "push",
+      "run_id": "49103214044",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49103214044",
+      "conclusion": "success",
+      "head": "a1505a35b1682bb9004fbc4468f3f281c4122d52"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

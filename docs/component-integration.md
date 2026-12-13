@@ -197,33 +197,72 @@ counts from the last queue run. Saved `applied` means local integration only.
 | useTheme | [#442](https://github.com/yuenshingyan/astryx-dioxus/pull/442) | `2247e17b1e7c4e3ebc12f828f9719cbba6ae183d` |
 | Slider | [#443](https://github.com/yuenshingyan/astryx-dioxus/pull/443) | `6e244066ee7faab70711caa45faf70612270ffa7` |
 | DropdownMenuSubMenu | [#444](https://github.com/yuenshingyan/astryx-dioxus/pull/444) | `055882daf78b0ef121596d55b3137aed10a894d3` |
+| AvatarStatusDot | [#446](https://github.com/yuenshingyan/astryx-dioxus/pull/446) | `1cbe1f3b8d37c05df6dbe930567933e8399a8b01` |
+| DropdownMenu | [#447](https://github.com/yuenshingyan/astryx-dioxus/pull/447) | `b6581ec92c98566116040ba8066dddf0cd60f821` |
+| SegmentedControl | [#448](https://github.com/yuenshingyan/astryx-dioxus/pull/448) | `1e56ca67de1f410b934cabcabf2a1bfc456897a2` |
+| SegmentedControlItem | [#449](https://github.com/yuenshingyan/astryx-dioxus/pull/449) | `f7eff807433b67963ae2623719cf644e230facd0` |
+| TopNavMegaMenuItem | [#450](https://github.com/yuenshingyan/astryx-dioxus/pull/450) | `50ebcab99399b1eee704915dd426fac46bfd4197` |
+| TableHeaderCell | [#451](https://github.com/yuenshingyan/astryx-dioxus/pull/451) | `e098d903863838d82aa8eadf9ae0f77453432afc` |
+| ChatComposerInput | [#453](https://github.com/yuenshingyan/astryx-dioxus/pull/453) | `e47f71ee98acad3fe4cb61a66825fbddfd6b5c9c` |
+| Typeahead | [#454](https://github.com/yuenshingyan/astryx-dioxus/pull/454) | `b139d814de6a39693db4cfe58a88b471d7914cb0` |
+| useScrollLock | [#455](https://github.com/yuenshingyan/astryx-dioxus/pull/455) | `926ef0bd4ccc36fefc1b7d420aa1f6c71e0f81d7` |
+| BottomSheet | [#456](https://github.com/yuenshingyan/astryx-dioxus/pull/456) | `e6881e976a0ccff1b2c4d17933a413c71e6667cc` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `055882da`, 177 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 177 are merged and 66 still need
-publication or blocker review. The other 18 have no saved applied
-assignment. These are inventory counts, not a count of required future PRs.
-Failed assignments and held requirements remain recorded even for a component
-whose applied changes are merged. This pass does not recover failed patches or
-close migration requirements.
+At checkpoint `e6881e97`, 187 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 187 are merged and 56 still need
+publication or blocker review. The other 18 have no saved applied assignment.
+These are inventory counts, not a count of required future PRs. Unprepared failed
+work can still exist for those 18 entries. Historical failed assignments and held
+requirements remain recorded even when related changes merge. Recovery does not
+rewrite those outcomes or close migration requirements.
 
-The preparation and focused-verification queues are finished. Their saved
-outcomes are 170 focused-verified, 11 runtime/review-blocked, and 74 held tasks.
-These are task counts, including IntegrationTooling, not component-completion
-counts. 170 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
-open. AvatarStatusDot remains runtime blocked; do not publish it as verified.
-The [publication plan](publication-plan.json) records all 170 verified candidates:
-170 integrated and 0 pending at this checkpoint, plus references to the 11
-blocked and 74 held task outcomes. Tested refs are local preparation artifacts,
-not proof of remote publication. Revalidate changed code against current main and require full exact-head
-CI before every serial merge.
+The completed preparation and verification queues retain their historical outcomes:
+170 focused-verified, 11 runtime/review-blocked, and 74 held tasks. These include
+IntegrationTooling and are not component-completion counts. The original
+[publication plan](publication-plan.json) remains the record of that phase:
+all 170 verified candidates are integrated. Its 11 blocked outcomes are historical,
+not the current recovery status.
+
+## Verification-blocker recovery
+
+All 11 historical blockers now have separate successful recovery records in
+[blocked-work-recovery.json](blocked-work-recovery.json). PRs #446–456 integrated
+ten component contributions and IntegrationTooling. The tooling contribution is
+[#452](https://github.com/yuenshingyan/astryx-dioxus/pull/452), not an extra component
+inventory entry. Each exact head passed focused checks and push/PR CI. Proposed
+and actual merge trees matched the checked tree. Fetched main contains every head.
+Original blocked reports and failed receipts remain unchanged.
+
+The code fixes preserve configured locale tags, later Typeahead dialog requests,
+and requested parent sheets after noncancelable native dialog-group closure.
+Browser-driver fixes retain native keyboard, drag and media-change behavior.
+The 52-case TableHeaderCell matrix retains all 104 same-origin captures and exact
+pixel assertions. Only its process resource budget changed from 75 to 120 seconds.
+Other browser process budgets and product latency assertions did not change.
+The recovered Python tooling now has 20 verifier and 3 classifier tests in CI.
+Local checks were focused. Full Rust, no-default-feature, Clippy and WASM checks
+ran in exact-head CI rather than being claimed as local checks.
+
+[remaining-work-triage.json](remaining-work-triage.json) covers all 74 remaining
+holds: 56 preparation blockers and 18 entries without prepared patches. Read-only
+auditors proposed 13 extraction candidates, 33 missing-prerequisite cases,
+12 saved-work investigations, 15 approval/scope reviews and one diagnosis.
+Five of the 15 reviews concern coordinator-owned additive wiring, not automatic
+requests for user approval. These are static proposals, not verified patches or
+new approvals. Original holds and independent migration gates remain open.
+
+Manual device, screen-reader speech, independent upstream rendering, API and
+parent-review gates also remain open for merged components. Neither this recovery
+nor its CI results establish migration completion. Revalidate changed code against
+current main before every later integration.
 
 ## Integration procedure
 
-1. Start each component branch from fetched `origin/main` in the integration
-   worktree. Keep the recovery branch intact.
+1. Start from fetched `origin/main` or an explicitly recorded stack parent in the
+   integration worktree. Keep the recovery branch intact.
 2. Review its saved assignments and final diff. Extract the existing component
    changes, not the queue merge commits or whole shared files by default.
 3. Review `shared_path_candidates` and `unassigned_paths` before extraction.
@@ -234,10 +273,11 @@ CI before every serial merge.
    just to make a component compile.
 5. Run focused Rust/browser checks, CSS/format checks, and relevant example
    checks. Keep original assertions and record actual failures.
-6. Commit and push a component-only PR. Require the full existing CI suite on
-   its exact head. Merge only from a clean checkout with an unchanged PR head.
-7. Check GitHub `MERGED`, fetch main, and verify ancestry. Update the published
-   list and JSON entry in the next integration commit.
+6. Commit and push a component-only PR. Require push and PR CI on its exact head.
+   Check that the proposed merge tree equals the checked tree. Merge serially from
+   a clean checkout with an unchanged PR head.
+7. Check GitHub `MERGED`, actual tree equality, and fetched-main ancestry. Update
+   the published list and JSON entry in the next integration commit.
 8. Leave failed work in the recovery source or its preserved worker worktree.
    Do not reset failed tasks, rewrite evidence, or repeat implementation.
 

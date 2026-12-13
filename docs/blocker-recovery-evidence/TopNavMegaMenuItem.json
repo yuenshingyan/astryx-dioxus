@@ -1,0 +1,52 @@
+{
+  "component": "TopNavMegaMenuItem",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TopNavMegaMenuItem.json",
+  "historical_prepared_commit": "dbce295e11796c2d590fa26660e5426145a4622b",
+  "historical_failed_receipt": "8093f72bb720b0106e3228ca224cc26accc0af9d526b418544a6f0da58bad413",
+  "declared_suites": {
+    "rust": [
+      "top_nav_mega_menu_item",
+      "top_nav_mega_menu_item_closure"
+    ],
+    "browser": [
+      "top_nav_mega_menu_item",
+      "top_nav_mega_menu_item_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "top_nav_mega_menu_item",
+      "top_nav_mega_menu_item_closure"
+    ],
+    "browser": [
+      "top_nav_mega_menu_item",
+      "top_nav_mega_menu_item_closure"
+    ],
+    "status": "passed"
+  },
+  "diagnosis": "Reproduced the current-main native touch-click timeout. The diagnostic native-event trace confirmed trusted touch clicks when setup had settled. The test now requires post-emulation font readiness, stable geometry and an unobscured focused target before its single native tap. Trusted-touch, all counters, closure/focus expectations and raster tolerances are unchanged. No production change or invented device evidence.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/450",
+  "publication_head": "734a501d731a250fb30e88ae3740a205b85fefff",
+  "merge_commit": "50ebcab99399b1eee704915dd426fac46bfd4197",
+  "checked_tree": "dfc85fab57e9b171f7a00dfd4770137bb283a646",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49096004890",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49096004890",
+      "conclusion": "success",
+      "head": "734a501d731a250fb30e88ae3740a205b85fefff"
+    },
+    {
+      "event": "push",
+      "run_id": "49096000001",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49096000001",
+      "conclusion": "success",
+      "head": "734a501d731a250fb30e88ae3740a205b85fefff"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

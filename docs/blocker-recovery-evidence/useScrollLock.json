@@ -1,0 +1,48 @@
+{
+  "component": "useScrollLock",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/useScrollLock.json",
+  "historical_prepared_commit": "c7a93f3000238ec4133fbcb9b3ff35d7b11d0916",
+  "historical_failed_receipt": "da57a4271a57a333e8704674d4f1623c51631f3e5c54f82a61446290116ca7fa",
+  "declared_suites": {
+    "rust": [
+      "use_scroll_lock"
+    ],
+    "browser": [
+      "use_scroll_lock"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "use_scroll_lock"
+    ],
+    "browser": [
+      "use_scroll_lock"
+    ],
+    "status": "passed"
+  },
+  "diagnosis": "Reproduced coarse-to-fine synthetic pan interception. The production guard installs/removes listeners on MediaQueryList change, but the test only polled the immediately updated matches property and dispatched its synthetic pan before that queued change. Register a readiness listener before emulation changes and await the actual change plus its frame. Preserve every wheel/key/track, gesture latch/boundary, pinch/zoom, fine/coarse, release and no-resurrection assertion. No production change. This overlay-scrollbar Chrome run is not native-classic-scrollbar or physical-device evidence.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/455",
+  "publication_head": "4d0cd4487b399ffdcb1c35802ed3e9a3501edbdd",
+  "merge_commit": "926ef0bd4ccc36fefc1b7d420aa1f6c71e0f81d7",
+  "checked_tree": "7fcdff61d3d1c974cba96483eeef4d4abee2b739",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49101301019",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49101301019",
+      "conclusion": "success",
+      "head": "4d0cd4487b399ffdcb1c35802ed3e9a3501edbdd"
+    },
+    {
+      "event": "push",
+      "run_id": "49101293955",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49101293955",
+      "conclusion": "success",
+      "head": "4d0cd4487b399ffdcb1c35802ed3e9a3501edbdd"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

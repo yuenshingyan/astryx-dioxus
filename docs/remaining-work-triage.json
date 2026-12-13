@@ -1,0 +1,1645 @@
+{
+  "version": 1,
+  "status": "static-review-proposals",
+  "checked_prefix": "a1505a35b1682bb9004fbc4468f3f281c4122d52",
+  "main_checkpoint_with_identical_tree": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "historical_checkpoints": {
+    "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+    "preparation_checkpoint": "36f71ad42bf0454541eb674dd02bf6c0f2f51b98",
+    "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000"
+  },
+  "method": "Three isolated read-only auditors inspected disjoint groups. The coordinator checked complete coverage and reviewed proposed ready entries and approval classifications. No audit ran tests, changed queues or approved policies.",
+  "limits": "These classifications propose next work. They are not prepared patches, runtime verification, approval requests, publication or component completion. Retain every historical result and independent migration gate. A missing prepared patch does not imply no recoverable saved work.",
+  "classification_counts": {
+    "approval-needed": 15,
+    "missing-prerequisite": 33,
+    "needs-diagnosis": 1,
+    "potential-saved-work": 12,
+    "ready-for-extraction": 13
+  },
+  "proposed_extraction_candidates": [
+    "CheckIndicator",
+    "ContextMenu",
+    "DropdownMenuGroup",
+    "Field",
+    "InputGroup",
+    "Item",
+    "Lightbox",
+    "MobileNav",
+    "Selector",
+    "TabList",
+    "Theme",
+    "useStreamingText",
+    "useThemeName"
+  ],
+  "coordinator_wiring_reviews": [
+    "useDevWarning",
+    "useLocale",
+    "useMergedRefs",
+    "useOverflow",
+    "useTableFiltering"
+  ],
+  "entries": [
+    {
+      "component": "AlertDialog",
+      "classification": "potential-saved-work",
+      "reason": "Historical closure-05 recovery stopped with exit 143, not a conclusive code rejection. Saved commit f2eafc52 contains sizing, dismissal, and slide-activation assertions in tests/alert_dialog.browser.mjs. AlertDialog is exported at the checked prefix. Manual closure and coordinator parent review remain independent gates.",
+      "next_action": "Independently compare the saved test changes with the checked prefix and review the other failed closure before extraction.",
+      "saved_refs": [
+        "f2eafc52e0eef1d7f6860612579b858513a967aa",
+        "73ac1f5fa8ba9c36c27106e58d07aafc1015224f"
+      ],
+      "paths": [
+        "tests/alert_dialog.browser.mjs",
+        "docs/alert-dialog-port.md",
+        "src/lib.rs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nReview and recover saved work before retrying: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-01-AlertDialog-closure-05. Check Git worktree registrations if the path is missing.\nenv CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-TqW9dA/check.log\nRepair stopped: worker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "BottomSheetSwitcher",
+      "classification": "approval-needed",
+      "reason": "Every historical implementation assignment is held because upstream deprecated this component. BottomSheetSwitcher and BottomSheetSwitcherProps already appear in checked-prefix exports; that does not settle whether this deprecated API remains in migration scope. Parent review remains held.",
+      "next_action": "Obtain an explicit inclusion decision before further port or closure work.",
+      "saved_refs": [],
+      "paths": [
+        "docs/component-integration.json",
+        "src/lib.rs"
+      ],
+      "approval_question": "Should the upstream-deprecated BottomSheetSwitcher remain included in the supported migration scope?",
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nUpstream deprecated. Confirm inclusion before porting.\nUpstream deprecated. Confirm inclusion before porting.\nUpstream deprecated. Confirm inclusion before porting.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "ChatComposerTokenElement",
+      "classification": "missing-prerequisite",
+      "reason": "src/chat/chat_composer_input.rs still renders a textarea and lacks production inline-token insertion/serialization. The saved isolated token fixture cannot establish live-editor round trips. Parent, raster and manual accessibility gates remain held.",
+      "next_action": "Have the ChatComposerInput owner independently review and integrate the saved rich-editor series ending at 40805442, then reassess extraction without substituting the cloned fixture.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "1a42248bdd1b641928d0e39c0db89752da325b77",
+        "40805442"
+      ],
+      "paths": [
+        "src/chat/chat_composer_input.rs",
+        "docs/closure-evidence/ChatComposerTokenElement-closure-01.json",
+        "docs/chat-composer-token-element-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "ChatComposerInput: integrate the token-capable rich-editor and serializer saved series ending at 40805442, or an accepted equivalent supporting inline token insertion and serialization.\nChatComposerTokenElement:03 remains explicitly blocked in the saved port notes and closure evidence: production round-trip serialization and visual consistency with live inserted tokens cannot be verified against the pinned base's textarea-only ChatComposerInput. Do not replace that prerequisite with the cloned editable fixture or standalone raster test.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "ChatMessageList",
+      "classification": "approval-needed",
+      "reason": "ChatMessage still accepts defaulted ChatDensity rather than an omission-aware density, so inherited density cannot distinguish omitted density from explicit Balanced. Saved closure work does not supply ChatListContext or resolve that API decision. Parent, pinned appearance and actual streaming/history speech gates remain open.",
+      "next_action": "Obtain the ChatMessage API decision before its owner implements inheritance; preserve the saved partial evidence.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "34e6d9e41680f18dcfa55a0bd85af8e112c69b19",
+        "67e35cf8bd053e7160b9b27e96facae435c42ef2"
+      ],
+      "paths": [
+        "src/chat/chat_message.rs",
+        "docs/chat-message-list-port.md",
+        "docs/closure-evidence/ChatMessageList-closure-01.json"
+      ],
+      "approval_question": "May ChatMessageProps::density become omission-aware, with an upstream-owned ChatListContext providing inherited density while preserving explicit Balanced overrides?",
+      "source_group": "preparation_a",
+      "historical_hold": "ChatMessage: approval for an omission-aware public ChatMessageProps::density API (currently ChatDensity defaulting to Balanced), followed by the upstream-owned ChatListContext and inherited-density/explicit-override implementation and tests. The pinned base and saved tip both lack this prerequisite; no API change is authorized here.\nChatMessageList:01 remains explicitly PARTIAL / BLOCKED in saved closure-01 evidence: omitted child density cannot be distinguished from explicit Balanced. Do not implement the prerequisite or treat saved applied results as completion.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "CheckIndicator",
+      "classification": "ready-for-extraction",
+      "reason": "The checked prefix contains the saved CheckboxIndicator browser suite and both reference-support files unchanged, including assertThemeTargets and assertDirectSingleSelectionExample. The saved CheckIndicator assertions/evidence can therefore be extracted without importing another owner's patch. External CHECKBOX_INDICATOR_REFERENCE_HTML, actual raster execution, ref/xstyle and shallow-slot adaptation decisions, device/speech checks and parent review remain independent migration gates.",
+      "next_action": "Extract only CheckIndicator-owned saved changes, retaining all blocked requirements; defer runtime verification and external-reference review to the coordinator.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "1883502099f78cd2b060d17a21d887c823bc9fa7",
+        "34fac56dce268d2f068b768764e9557b81ec9b41"
+      ],
+      "paths": [
+        "tests/check_indicator_closure.rs",
+        "tests/checkbox_indicator_closure.browser.mjs",
+        "tests/fixtures/checkbox-indicator-closure/README.md",
+        "tests/fixtures/checkbox-indicator-closure/reference.mjs",
+        "docs/check-indicator-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "CheckboxIndicator saved closure extraction must provide tests/checkbox_indicator_closure.browser.mjs and tests/fixtures/checkbox-indicator-closure/README.md plus reference.mjs on the preparation base. CheckIndicator-closure-05 explicitly declares that browser suite and relies on its assertThemeTargets, assertDirectSingleSelectionExample and pinned raster comparison. All three files exist at the saved-wave tip but are absent from the pinned main base and outside this assignment's allowed paths.\nCannot prepare the saved evidence contract intact until the separately owned CheckboxIndicator browser suite and reference fixtures are available; do not omit its suite declaration, weaken assertions, or extract those prerequisites here.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "CommandPaletteGroup",
+      "classification": "missing-prerequisite",
+      "reason": "src/command_palette/mod.rs still exports the flat CommandPaletteOption parent, not CommandPaletteWithOptions. Data-driven grouping/selection and its showcase require the separately saved parent and shared Typeahead APIs. The composed-list source replay is not independent upstream rendering; manual and parent gates remain open.",
+      "next_action": "Have CommandPalette and Typeahead owners review the separately saved parent contribution and its imports/exports before Group extraction.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "0109c0f5d633d775bed8a82434e1ef060b49bca1",
+        "233ab5f16029ce1c6bc749097272cf874eebb49d"
+      ],
+      "paths": [
+        "src/command_palette/component.rs",
+        "src/command_palette/mod.rs",
+        "src/command_palette/with_options.rs",
+        "src/typeahead/base_typeahead.rs",
+        "src/typeahead/base_typeahead/search.rs",
+        "src/typeahead/types.rs",
+        "src/lib.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Integrate the saved source-backed CommandPaletteWithOptions parent (0109c0f5d633d775bed8a82434e1ef060b49bca1, agent-04/command-palette) and its Typeahead search/factory sharing first: src/lib.rs, src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs, and src/typeahead/types.rs, plus the parent-owned src/command_palette/with_options.rs and exports.\nThe pinned base exports only the flat CommandPaletteOption parent, not CommandPaletteWithOptions. Saved Group evidence and port notes explicitly block requirements 02 and 04 data-driven grouping/selection, the data-driven showcase, and its raster comparison on the parent and shared Typeahead APIs. Do not redo implementation or extract prerequisites under Group.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "CommandPaletteItem",
+      "classification": "approval-needed",
+      "reason": "CommandPaletteItem retains defaulted bool is_highlighted/is_selected props without omission-aware parent selection inheritance. The parent also remains the legacy options/on_select implementation rather than the saved on_value_change/render_item API. Parent integration alone cannot resolve the prop decision. Inline-recipe, independent raster, device/speech and parent-review gates remain open.",
+      "next_action": "Resolve the public prop/context contract, then coordinate the separately owned CommandPalette and Typeahead prerequisite review.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "0109c0f5d633d775bed8a82434e1ef060b49bca1",
+        "5a4b0c6f5f07df3ccae6ce781b54d83bc99ea619",
+        "065e4b8b580acf6802cd8298f51db2f3303419d6"
+      ],
+      "paths": [
+        "src/command_palette/command_palette_item.rs",
+        "src/command_palette/component.rs",
+        "src/command_palette/command_palette_context.rs",
+        "src/typeahead/base_typeahead.rs",
+        "src/lib.rs"
+      ],
+      "approval_question": "May is_highlighted and is_selected become omission-aware public props, with parent context supplying omitted highlight and picker-selection state?",
+      "source_group": "preparation_a",
+      "historical_hold": "Source-backed CommandPalette parent from 0109c0f5d633d775bed8a82434e1ef060b49bca1 (or reviewed successor), with on_value_change and render_item, plus src/lib.rs exports and shared Typeahead support in src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs, and src/typeahead/types.rs. The pinned base and final saved source still use the legacy options/on_select parent.\nCommandPaletteItem:03 and :06 remain explicitly blocked in both saved evidence and port notes on the missing source-backed parent and shared API integration; do not import prerequisites or implement the missing inline recipe in this preparation.\nCommandPaletteItem:01 requires approval for omission-aware public is_highlighted/is_selected props and a parent context supplying picker selection. The existing bool props and explicit parent highlight do not distinguish omission from false; integrating the saved parent alone does not resolve this.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "ContextMenu",
+      "classification": "ready-for-extraction",
+      "reason": "tests/context_menu_item.browser.mjs now matches the saved prerequisite, including its reference-ink comparisons; its owning showcase/tests are present. ContextMenu's saved evidence can be extracted without importing Item work. Failed closure-01 remains failed. MenuOptions/public naming approvals, full desktop/touch references, manual native-menu/device/speech evidence and parent review remain open.",
+      "next_action": "Extract only applied ContextMenu-owned saved changes; retain the failed assignment and all data-mode, visual and approval holds.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "48ea351b3",
+        "d90f9e327",
+        "515fdd262"
+      ],
+      "paths": [
+        "tests/context_menu_item.browser.mjs",
+        "examples/showcase/context_menu_item.rs",
+        "docs/context-menu-port.md",
+        "docs/closure-evidence/ContextMenu-closure-05.json",
+        "src/dropdown_menu/mod.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Prepare and integrate ContextMenuItem's saved paint-reference assertions first: tests/context_menu_item.browser.mjs and docs/context-menu-item-port.md, with its owned showcase/test changes. ContextMenu closure-05 evidence and port notes explicitly rely on those screenshot comparisons, which are absent from the pinned base. Saved Item commits include 48ea351b3, d90f9e327 and 515fdd262; these are not ContextMenu-owned changes.\nThe saved ContextMenu evidence cannot be extracted unchanged as a self-contained component-only result on the pinned base: it describes ContextMenuItem screenshot comparisons not present there. Importing the Item candidate files would include another component's changes; removing those evidence claims would rewrite the saved work. No extraction commit was made.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "DateInput",
+      "classification": "missing-prerequisite",
+      "reason": "Calendar still exposes one Gregorian month with fixed Sunday-first headers, not calendar/month-count/week-start/predicate APIs. FieldStatusPlacement still contains only Attached and Detached. These shared-owner prerequisites remain absent despite recovered adjacent date components. Styling-target approval, OS-picker/touch, raster, speech and parent gates remain open.",
+      "next_action": "Coordinate approved Calendar and FieldStatus prerequisite implementations before DateInput wiring or extraction dependent on them.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/calendar/component.rs",
+        "src/calendar/calendar_focus.js",
+        "src/field/component.rs",
+        "src/date_input/component.rs",
+        "docs/date-input-port.md"
+      ],
+      "approval_question": "What shared Calendar/provider/parser/presentation contract and FieldStatus tooltip placement API are approved, and should control_class/control_style retain their current semantic-input target?",
+      "source_group": "preparation_a",
+      "historical_hold": "Shared Calendar in src/calendar/component.rs and src/calendar/calendar_focus.js: approved calendar-aware grid, one/two months, numeric/named week starts, and predicate-disabled cells; then separately approved DateInput calendar/provider/parser/formatter/presentation wiring. Do not duplicate the shared grid in DateInput.\nShared Field/FieldStatus API: approved tooltip placement support in FieldStatusPlacement (src/field/component.rs) and FieldStatus rendering; do not replace DateInput's public status prop type.\nSaved DateInput:01 tooltip placement prerequisite is absent on the pinned base: FieldStatusPlacement has only Attached and Detached.\nSaved DateInput:05/:06/:14/:15 shared Calendar prerequisite remains absent on the pinned base: the single-date Calendar exposes one Gregorian month, fixed Sunday-first headers, and no calendar/month-count/week-start or predicate API. DateInput remains Gregorian and lacks the corresponding props. Saved applied assignments do not resolve these holds.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "DropdownMenuGroup",
+      "classification": "ready-for-extraction",
+      "reason": "The checked tests/dropdown_menu_radio_group.browser.mjs matches the saved prerequisite and includes Run settings structure, selectable-family behavior and reopening assertions. The Group evidence no longer depends on unpublished RadioGroup work. Pinned template comparisons, device/speech evidence and parent review remain open.",
+      "next_action": "Extract Group-owned saved evidence/tests/notes only, preserving manual and visual holds.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "118e4880b280f7a302b6e7eef0dd96d8f430b326",
+        "85b3b3bd814ed95a0cfd7cf5f0b95e246b26d14f",
+        "f3e40e6e2218fc7a160de6521be1d1d39a5f1d3b"
+      ],
+      "paths": [
+        "tests/dropdown_menu_radio_group.browser.mjs",
+        "docs/dropdown-menu-group-port.md",
+        "docs/closure-evidence/DropdownMenuGroup-closure-05.json"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "DropdownMenuRadioGroup-closure-05: integrate the selectable-family assertions in tests/dropdown_menu_radio_group.browser.mjs from saved commit 118e4880b280f7a302b6e7eef0dd96d8f430b326 through its owning component first.\nSaved DropdownMenuGroup-closure-05 evidence and group port notes claim exact Run settings structure, independent checkbox toggles, and persistence after reopening from dropdown_menu_radio_group.browser. Those assertions are absent from pinned base fdf5313b and belong to DropdownMenuRadioGroup-closure-05. Extracting the group evidence unchanged would describe tests not present on the component branch; importing the other assignment or weakening evidence is outside this preparation.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Field",
+      "classification": "ready-for-extraction",
+      "reason": "The checked FieldLabel closure suite and its imported reference.html match the saved prerequisite. Saved Field assertions/evidence can be extracted without changing FieldStatusPlacement or other APIs. Failed closure-09 remains excluded; tooltip/status, label-icon, InfoTip and InputClearButton owner/API decisions, full raster, iOS/speech and parent gates remain open.",
+      "next_action": "Extract applied Field-owned saved hunks only; do not recover closure-09 or implement the recorded shared-owner/API changes as part of extraction.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "tests/field_closure.rs",
+        "tests/field_label_closure.browser.mjs",
+        "tests/fixtures/field-label-closure/reference.html",
+        "docs/field-port.md",
+        "src/field/component.rs",
+        "src/field_status/mod.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "FieldLabel closure extraction must land first: saved Field-closure-01 declares field_label_closure, whose tests/field_label_closure.browser.mjs imports tests/fixtures/field-label-closure/reference.html. Both paths are absent from the pinned preparation base; the fixture belongs to FieldLabel and is outside Field's allowed paths.\nCannot preserve the saved Field evidence's declared browser coverage on this base without importing FieldLabel prerequisite work or changing evidence/assertions. No prerequisite was ported and no component extraction was committed.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "InputGroup",
+      "classification": "ready-for-extraction",
+      "reason": "tests/input_group_text_closure.browser.mjs and its imported reference.html now match the saved prerequisite. The saved InputGroup static assertions and blocked evidence need no grouped-input API change to extract. Coordinated child grouping/name/status behavior, Tokenizer/MultiSelector summaries, real-input recipes, full-row raster, spoken order and parent gates remain unresolved.",
+      "next_action": "Extract only InputGroup-owned saved work, keeping native stand-ins and missing coordinated behavior explicitly identified.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "tests/input_group_closure.rs",
+        "tests/input_group_text_closure.browser.mjs",
+        "tests/fixtures/input-group-text-closure/reference.html",
+        "docs/input-group-port.md",
+        "src/layer/layer_scoped_context.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Integrate InputGroupText's saved tests/input_group_text_closure.browser.mjs and tests/fixtures/input-group-text-closure/reference.html first. Neither exists on the pinned preparation base; InputGroup-closure-05 declares that browser suite. The fixture is outside this assignment's allowed paths.\nCannot prepare the saved declared suite set on the pinned base without importing another component's reference fixture or weakening the evidence declarations. No implementation was extracted.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Item",
+      "classification": "ready-for-extraction",
+      "reason": "The checked use_clickable_container module provides ClickableContainerRef, UseClickableContainerOptions, both public hooks, use_retained_event_attributes and its DOM adapter; root exports are present. These satisfy the saved Item implementation/showcase imports. Custom-root API approval and absent shared Swipe remain separate unfinished migration requirements, alongside raster, device/speech and parent review.",
+      "next_action": "Extract the saved Item-owned action/state/delegation implementation and accompanying owned styles/tests/showcase hunks; do not add custom roots or Swipe.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/item/component.rs",
+        "src/hooks/use_clickable_container.rs",
+        "src/hooks/use_clickable_container/dom.rs",
+        "src/lib.rs",
+        "tests/item_closure.rs",
+        "examples/showcase/item.rs",
+        "docs/item-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Integrate useClickableContainer first: src/hooks/use_clickable_container.rs must provide ClickableContainerRef, UseClickableContainerOptions, use_clickable_container and use_clickable_container_ref, its upstream-owned wasm DOM adapter src/hooks/use_clickable_container/dom.rs, and the public re-exports in src/lib.rs required by Item showcase and SSR imports. The pinned base has only the internal NativeOwner/native helpers, not these public APIs.\nSaved src/item/component.rs imports absent shared useClickableContainer types/functions; examples/showcase/item.rs and tests/item_closure.rs import absent astryx_dioxus::ClickableContainerRef. A component-only extraction cannot compile on the pinned base without the prerequisite. These shared hook/export paths are outside this assignment; no prerequisite port or partial implementation was attempted.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "LayoutPanel",
+      "classification": "missing-prerequisite",
+      "reason": "Resizable exports ResizableRegion but no shared hand-built panel props or resizable_pane.rs. Saved LayoutPanel work does not supply hook-owned pane lending and edge-slide lifecycle. Focus transfer, collapsed inertness, motion, pinned appearance, device/speech and parent gates remain open.",
+      "next_action": "Have the Resizable owner define and obtain approval for the shared pane/props lifecycle before dependent LayoutPanel work.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "8d101717db66a2d287144ab8c0693e7ea72df68f",
+        "71fd50844a17e979ee77725a890501e6ac47e31d",
+        "b361e1f337c834e08fdb04260600b5b29e9616ba"
+      ],
+      "paths": [
+        "src/resizable/mod.rs",
+        "src/resizable/use_resizable.rs",
+        "src/resizable/resize_handle.rs",
+        "src/resizable/resizable_pane.rs",
+        "src/lib.rs",
+        "docs/layout-panel-port.md"
+      ],
+      "approval_question": "What Resizable-owned shared/hand-built pane props and lending lifecycle are approved for LayoutPanel, including focus transfer and collapsed inertness?",
+      "source_group": "preparation_a",
+      "historical_hold": "Resizable-owner shared/hand-built props API and hook-owned pane lending with edge-slide lifecycle: src/resizable/use_resizable.rs, src/resizable/resize_handle.rs, src/resizable/mod.rs, a Resizable-owned src/resizable/resizable_pane.rs counterpart, and src/lib.rs for any public props export. Hand-built props must preserve focus transfer and collapsed inertness; hook motion and reduced-motion behavior need subsequent verification.\nSaved LayoutPanel-closure-05 and docs/layout-panel-port.md explicitly leave requirements 05\u201306 blocked on the Resizable-owned API/lifecycle above. The pinned base exports only ResizableRegion, not shared panel props, and has no resizable_pane.rs. Do not introduce a LayoutPanel-only controller or port prerequisites in this extraction.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Lightbox",
+      "classification": "ready-for-extraction",
+      "reason": "use_lightbox.rs matches the saved hook prerequisite, and module/root exports include LightboxTriggerProps, UseLightboxOptions and use_lightbox. The checked showcase already contains hook integration. Remaining Lightbox saved closure work can be extracted without changing the legacy rich-caption API. Caption-policy approval, animation/presentation parity, physical-device/selective-release, speech, raster and parent gates remain open.",
+      "next_action": "Extract only the remaining Lightbox-owned saved delta, avoiding duplicate useLightbox showcase/export hunks and retaining the caption hold.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "62e35c42b0d42642a8f5ad76e9f17569f5731f96"
+      ],
+      "paths": [
+        "src/lightbox/use_lightbox.rs",
+        "src/lightbox/mod.rs",
+        "src/lib.rs",
+        "examples/showcase/lightbox.rs",
+        "tests/lightbox_closure.browser.mjs",
+        "docs/lightbox-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "useLightbox must be integrated first: saved hook implementation src/lightbox/use_lightbox.rs, module/re-export wiring in src/lightbox/mod.rs, and root exports LightboxTriggerProps, UseLightbox, UseLightboxOptions, use_lightbox in src/lib.rs (saved implementation commit 62e35c42b0d42642a8f5ad76e9f17569f5731f96). None of this hook wiring exists on the pinned preparation base.\nThe final saved examples/showcase/lightbox.rs imports LightboxTriggerProps, UseLightboxOptions and use_lightbox from the library root and uses them in Gallery Grid, Video/autoplay and Zoom. tests/lightbox_closure.browser.mjs requires the hook-owned #use-lightbox-autoplay mount. Extracting final saved examples without useLightbox fails the public import contract; importing the hook would port another component and require forbidden src/lib.rs changes. No implementation was extracted or rewritten.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "LinkProvider",
+      "classification": "approval-needed",
+      "reason": "LinkRenderProps.href remains Option<String> and with_to accepts strings; structured destination identity and policy are unsupported. Saved tests/notes do not supply the required approved public contract. Real-router, modified-click/device, raster, speech and parent-review gates remain open.",
+      "next_action": "Resolve the structured-destination API and policy with Link and safe_url owners before implementation.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "3fb322bd2081404c48c483aad73302e29f053d9c"
+      ],
+      "paths": [
+        "src/link/types.rs",
+        "src/link/link.rs",
+        "src/link/use_link_component.rs",
+        "src/utils/safe_url.rs",
+        "docs/link-provider-port.md"
+      ],
+      "approval_question": "What identity-preserving structured href/to representation and protocol/host/path validation policy may Link and LinkRenderProps expose while preserving existing callers?",
+      "source_group": "preparation_a",
+      "historical_hold": "Approval and a prerequisite component/API change for identity-preserving structured destinations in Link and LinkRenderProps (src/link/link.rs and src/link/types.rs), structured href/to inspection in src/link/use_link_component.rs, and protocol/host/path policy support in src/utils/safe_url.rs. These production paths are outside this extraction assignment.\nLinkProvider:03 remains explicitly PARTIAL / BLOCKED in the saved closure evidence and port notes: href is Option<String>, with_to accepts strings, and non-text to attributes are rejected rather than validated and forwarded with object identity. The pinned preparation base retains that same API. No prerequisite approval or implementation is present.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "ListItem",
+      "classification": "missing-prerequisite",
+      "reason": "The checked Item remains static and ListItem forwards static composition only. Saved Item action/state/delegation work is not yet integrated; shared Swipe and keyed motion/reorder owners are also absent. Static ListItem assertions cannot establish those behaviors. Pinned raster, device/speech and parent gates remain open.",
+      "next_action": "Integrate the separately owned Item prerequisite, then coordinate ListItem forwarding and the shared motion/reorder/Swipe prerequisites without relocating ownership.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/item/component.rs",
+        "src/list/list_item.rs",
+        "src/motion/animated_layout.rs",
+        "src/hooks/use_animated_layout.rs",
+        "src/reorderable/create_reorderable.rs",
+        "src/swipe/mod.rs",
+        "docs/list-item-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Item-owned native action/press, focusable disabled cancellation, selected aria-current semantics and interactive_ref delegation in src/item/component.rs; existing safe_url, link target/rel and clickable-container helpers must remain shared owners. Then ListItem forwarding in src/list/list_item.rs is required for :02-03, :05-06 and interactive recipes :12-14.\nShared keyed motion/reorder owners: src/motion/animated_layout.rs, src/hooks/use_animated_layout.rs, src/hooks/mod.rs, src/reorderable/create_reorderable.rs, src/reorderable/mod.rs and src/lib.rs registration/exports, followed by List identity integration for :07.\nSwipe-owned src/swipe/{mod,create_swipe,swipe_host,swipe_actions_layer}.rs and src/lib.rs registration/exports, then Item modern/deprecated attachment and ListItem identity/configuration forwarding for :08-10.\nThe pinned main base has static Item and ListItem APIs, no shared Swipe runtime or keyed motion/reorder modules. Saved ListItem changes only add static assertions and blocker evidence; they do not supply these prerequisites. Do not import the saved Item implementation or implement missing behavior in this preparation.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "MobileNav",
+      "classification": "ready-for-extraction",
+      "reason": "tests/mobile_nav_toggle_closure.rs now matches the saved prerequisite and contains callback-order, mounted-ref and AppShell gating assertions cited by MobileNav-closure-05. Existing production APIs remain available. Saved MobileNav evidence/tests can be extracted without Toggle-owned changes; pinned raster, physical/iOS, speech and parent gates remain open.",
+      "next_action": "Extract MobileNav-owned saved tests/controller/notes/evidence only, retaining historical failures and manual holds.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "a8c7d2c29",
+        "035f33e0a",
+        "125bab0bc"
+      ],
+      "paths": [
+        "tests/mobile_nav_toggle_closure.rs",
+        "tests/mobile_nav.rs",
+        "tests/mobile_nav.browser.mjs",
+        "tests/mobile_nav_controller.mjs",
+        "docs/mobile-nav-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "MobileNavToggle: integrate its saved tests/mobile_nav_toggle_closure.rs suite first (saved commits a8c7d2c29, 035f33e0a, 125bab0bc); the suite is absent from the pinned preparation base.\nSaved docs/closure-evidence/MobileNav-closure-05.json declares mobile_nav_toggle_closure and cites its callback-order and AppShell gating assertions for MobileNav:07. Extracting the evidence now would reference a missing executable prerequisite; importing the MobileNavToggle suite is outside this assignment's allowed paths.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "NavHeadingMenu",
+      "classification": "missing-prerequisite",
+      "reason": "Both heading owners still wrap supplied menu content in another NavHeadingMenu without selection-close providers. nav_heading_menu.js outside pointer release clears/blurs rather than providing expanded-SideNav dismissal. Saved assertions preserve that gap. Heading ownership authorization, raster, touch/pen/speech and parent gates remain open.",
+      "next_action": "Coordinate distinct upstream-owned heading close/dismiss providers and policies before dependent extraction.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "50249b6f3623bf918e4df8cbe344cba05cc1bf75",
+        "5fcd5a7f937654197af44699b22f6a162225804f"
+      ],
+      "paths": [
+        "src/side_nav/side_nav_heading.rs",
+        "src/top_nav/top_nav_heading.rs",
+        "src/nav_menu/nav_heading_menu.js",
+        "docs/nav-heading-menu-port.md"
+      ],
+      "approval_question": "May the heading owners add distinct close/dismiss providers under src/nav_menu, with TopNav/collapsed-SideNav selection closing and expanded-SideNav selection remaining open?",
+      "source_group": "preparation_a",
+      "historical_hold": "Heading-owner coordination and authorization for src/side_nav/side_nav_heading.rs and src/top_nav/top_nav_heading.rs, with distinct upstream-owned close/dismiss providers under src/nav_menu/; TopNav and collapsed SideNav selection-close must differ from expanded SideNav selection-stays-open policy.\nNavHeadingMenu:03: neither heading injects selection-close context; both still wrap supplied NavHeadingMenu in a second menu. The pinned base retains these gaps.\nNavHeadingMenu:05: outside mouse release only clears highlight and blurs in src/nav_menu/nav_heading_menu.js; expanded SideNav dismissal requires the missing heading-owned dismiss provider. Saved tests assert outside-release inertness, not dismissal.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Outline",
+      "classification": "missing-prerequisite",
+      "reason": "Markdown parser changes do not expose a canonical post-transform heading projection, ordered-plugin/finality contract or matching generated heading IDs through src/markdown/mod.rs. The source-derived Outline hook remains unavailable. Existing DOM-heading coverage does not resolve Outline:11/19. Raster, listener-cleanup, device/speech and parent gates remain open.",
+      "next_action": "Have Markdown establish the shared identity/plugin/finality contract before useOutlineFromMarkdown and Docs Article integration.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/markdown/parser.rs",
+        "src/markdown/mod.rs",
+        "src/markdown/component.rs",
+        "src/lib.rs",
+        "docs/outline-port.md",
+        "docs/closure-evidence/Outline-closure-09.json"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Markdown: src/markdown/parser.rs needs a canonical post-transform heading projection with ordered plugins and finality; src/markdown/mod.rs must expose shared projection/options; src/markdown/component.rs must render matching generated, namespaced heading IDs, including nested-heading ID consumption.\nuseOutlineFromMarkdown and its Docs Article showcase require that shared Markdown identity/plugin/finality contract before source-generated article and Outline synchronization can be verified (Outline:11 and Outline:19).\nSaved Outline-closure-09 and Outline-closure-17 explicitly record the missing Markdown prerequisite for Outline:11/19. The pinned base still lacks the shared APIs and source-derived hook/example. Resolving this requires out-of-scope prerequisite work; no replacement slugger, API change, weakened assertion, or placeholder was extracted.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Popover",
+      "classification": "potential-saved-work",
+      "reason": "Historical closures failed through terminated workers. Saved commit acc7a634 changes controlled-open geometry fixtures and closure tests; Popover and PopoverProps exist at the checked prefix. These unprepared changes still require independent review, and manual comparison and parent gates remain open.",
+      "next_action": "Compare saved fixture and production follow-ups independently against the immutable checked prefix.",
+      "saved_refs": [
+        "acc7a634f0e1dedc113225d21a20b001a612c53b",
+        "34e4fc30230baf89e5153e32e3f44bf97547ca1c"
+      ],
+      "paths": [
+        "src/popover/use_popover.rs",
+        "tests/popover.browser.mjs",
+        "tests/popover_closure.browser.mjs",
+        "docs/popover-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "PowerSearch",
+      "classification": "potential-saved-work",
+      "reason": "The failed historical assignments do not eliminate preserved work: af1394e6 changes browser focus targeting and closure assertions. The checked prefix contains component.rs, configured.rs, config.rs, and editor modules under src/power_search. Independent manual and parent closure remain required.",
+      "next_action": "Review saved closure commits separately for applicable changes and unsupported evidence claims before extraction.",
+      "saved_refs": [
+        "af1394e63b03e9a05d0b8fee0d9234c2a3b1810d",
+        "ba9bfbebecd20128ba99b5a7685c38f2dbaa1616"
+      ],
+      "paths": [
+        "src/power_search/component.rs",
+        "src/power_search/configured.rs",
+        "tests/power_search.browser.mjs",
+        "tests/power_search_closure.browser.mjs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "ResizeHandle",
+      "classification": "missing-prerequisite",
+      "reason": "tests/use_resizable_closure.rs remains absent. Saved ResizeHandle evidence declares that suite and cites useResizable percentage-limit tests not supplied by the checked implementation. The separately owned sizing patch remains necessary. Failed closure-05/-09, pinned raster, manual speech/device and parent holds are unchanged.",
+      "next_action": "Independently review and integrate the useResizable sizing/evidence contribution before extracting applied ResizeHandle work; do not drop suite declarations.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "2984cd01389297403ba27d00ef19e2859e6cd1e6"
+      ],
+      "paths": [
+        "src/resizable/measure_resize_basis.js",
+        "src/resizable/use_resizable.rs",
+        "src/resizable/utils.rs",
+        "tests/use_resizable_closure.rs",
+        "examples/showcase/use_resizable.rs",
+        "docs/resize-handle-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Prepare and integrate useResizable's saved sizing/evidence prerequisite first: commit 2984cd01389297403ba27d00ef19e2859e6cd1e6 owns src/resizable/measure_resize_basis.js, mod.rs, use_resizable.rs, utils.rs and tests/use_resizable_closure.rs with its examples/showcase/use_resizable.rs fixture. The suite and fixture are absent from the pinned preparation base and outside this assignment's allowed extraction paths.\nResizeHandle-closure-01.json explicitly declares use_resizable_closure, but tests/use_resizable_closure.rs does not exist on the pinned base. ResizeHandle-closure-13 evidence also cites percentage_pixel_limits_remain_live_without_reselecting_default and required_single_percentage_limit_resolves_floor_or_ceiling, private useResizable tests absent from that base. Preserving the saved evidence contract requires the separately owned prerequisite; do not drop declarations or import overlapping shared candidates as ResizeHandle ownership.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "RichTextEditor",
+      "classification": "approval-needed",
+      "reason": "All historical closures explicitly await approval of the pinned Lexical runtime and Dioxus bridge. Checked-prefix src/rich_text contains view, JSON, node, and extension infrastructure, not an approved editor runtime/composer. Parent review remains held.",
+      "next_action": "Resolve the runtime dependency and bridge design before implementing editor closures.",
+      "saved_refs": [],
+      "paths": [
+        "docs/component-integration.json",
+        "src/rich_text/mod.rs",
+        "src/rich_text/editor_extensions.rs",
+        "src/rich_text/editor_nodes.rs"
+      ],
+      "approval_question": "Is adding the pinned Lexical editor runtime and its Dioxus bridge approved, and what runtime/composer API should the port expose?",
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nThe pinned Lexical runtime and Dioxus bridge need approval.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "RichTextEditorAutoLinkPlugin",
+      "classification": "missing-prerequisite",
+      "reason": "The historical assignment requires the approved RichTextEditor runtime and composer. Checked-prefix src/rich_text provides view/node infrastructure but no editor runtime/composer owner implementation. RichTextEditor owns this prerequisite; its approval and the plugin's parent gate remain unresolved.",
+      "next_action": "Have the RichTextEditor owner obtain approval and supply the runtime/composer contract before implementing the plugin.",
+      "saved_refs": [],
+      "paths": [
+        "docs/component-integration.json",
+        "src/rich_text/mod.rs",
+        "src/rich_text/editor_extensions.rs",
+        "src/rich_text/editor_nodes.rs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nRequires the approved RichTextEditor runtime and composer.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "RichTextEditorToolbar",
+      "classification": "missing-prerequisite",
+      "reason": "Historical toolbar closures require the approved RichTextEditor runtime and composer. Those prerequisites are not supplied by checked-prefix rich-text view/node modules. The RichTextEditor owner must provide them; runtime approval and toolbar parent review remain independent gates.",
+      "next_action": "Wait for the approved RichTextEditor composer and command integration contract, then implement toolbar closures.",
+      "saved_refs": [],
+      "paths": [
+        "docs/component-integration.json",
+        "src/rich_text/mod.rs",
+        "src/rich_text/editor_extensions.rs",
+        "src/rich_text/editor_nodes.rs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nRequires the approved RichTextEditor runtime and composer.\nRequires the approved RichTextEditor runtime and composer.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Selector",
+      "classification": "ready-for-extraction",
+      "reason": "SelectorOption's saved owning-row tests/showcase and closure browser suite are present; the suite and README/reference.tsx/reference.html.gz match the saved prerequisites. Saved Selector closure evidence can be extracted intact. Failed closure-13 stays failed; useCombobox/TextInput API coordination, full Selector chrome/recipe references, device/RTL/speech and parent gates remain open.",
+      "next_action": "Extract applied Selector-owned saved hunks only; exclude SelectorOption-owned work and preserve the unresolved Assign To Field and visual holds.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "tests/selector_closure.rs",
+        "tests/selector_option.rs",
+        "tests/selector_option.browser.mjs",
+        "tests/selector_option_closure.browser.mjs",
+        "tests/fixtures/selector-option-closure/reference.html.gz",
+        "examples/showcase/selector_option.rs",
+        "docs/selector-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Publish/review SelectorOption's saved owning-row assertions and showcase fixture in tests/selector_option.rs, tests/selector_option.browser.mjs and examples/showcase/selector_option.rs, with its own docs/selector-option-port.md changes, before extracting Selector evidence that cites them.\nPublish SelectorOption's tests/selector_option_closure.browser.mjs together with tests/fixtures/selector-option-closure/README.md, reference.tsx and reference.html.gz. All four are absent on the pinned base; the reference fixtures are outside this assignment's allowed paths.\nSelector-closure-09 declares selector_option_closure and cites unpublished SelectorOption owning-row tests and raster evidence. Copying overlapping candidate paths would import another component's saved work, and copying its browser suite alone leaves a missing reference.html.gz dependency. Assertions and evidence cannot be weakened to bypass that prerequisite.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "SideNavItem",
+      "classification": "missing-prerequisite",
+      "reason": "src/side_nav/mod.rs still exports SideNavItem/Props but not SideNavItemCollapsible, and side_nav_submenu.rs remains absent. Configured uncontrolled disclosure and collapsed-rail flyout prerequisites are unresolved. Saved closure-05 failure, full raster, disclosure/current-page speech, device/flyout and parent gates remain held.",
+      "next_action": "Have SideNav owners supply the public disclosure export and compiling submenu before dependent integration; independently diagnose the preserved failed assignment.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "5f8a26a5b5b9380884bb1688f160086498395478"
+      ],
+      "paths": [
+        "src/side_nav/mod.rs",
+        "src/side_nav/side_nav_item.rs",
+        "src/side_nav/side_nav_submenu.rs",
+        "src/lib.rs",
+        "docs/side-nav-item-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Owner/coordinator must expose SideNavItemCollapsible through src/side_nav/mod.rs and src/lib.rs before external callers can name configured uncontrolled disclosure; configured default_is_collapsed and notification integration coverage is still missing.\nSubmenu owner must supply a compiling src/side_nav/side_nav_submenu.rs before collapsed-rail flyout integration; the pinned base and saved source have no such module.\nSaved SideNavItem-closure-01 evidence and port notes explicitly leave requirements 03 and 04 blocked on the missing public export and submenu. These changes are outside this extraction's allowed paths; no prerequisite implementation or API change was attempted.\nSideNavItem-closure-05 remains failed in the immutable source plan: browser side_nav_item failed through card_metrics.mjs with actual 3 versus expected 1 after two repair attempts. Its failed worker work was not recovered or treated as applied.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Switch",
+      "classification": "potential-saved-work",
+      "reason": "Saved commit c675a662 changes held-button press assertions despite historical failed assignments. Switch and its action/label types are exported at the checked prefix. The saved evidence needs independent review; manual closure and parent review are not discharged by these tests.",
+      "next_action": "Review preserved press, accessibility, and remaining closure changes against the checked implementation.",
+      "saved_refs": [
+        "c675a662892bc49697b42af0be2919d1e7452ed3",
+        "0fa449ca190e7b632fd105ca378be69bfb3ec451",
+        "161a3edafbdc4d4900440b06a44caaf45a16fe07"
+      ],
+      "paths": [
+        "src/lib.rs",
+        "tests/switch.browser.mjs",
+        "docs/switch-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "TabList",
+      "classification": "ready-for-extraction",
+      "reason": "The checked TabMenu trigger now emits data-tab-menu, satisfying the saved TabList selector that excludes menu triggers from direct tabs. Its forwarding change is already owned/integrated separately. Saved TabList assertions and fixture can be extracted without API changes. Layout/overflow export limitations, pinned appearance, device/speech and parent-review gates remain open.",
+      "next_action": "Extract TabList-owned closure suites, controlled fixture and notes only; leave TabMenu production hunks untouched.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "3ccd0755"
+      ],
+      "paths": [
+        "src/tab_list/tab_menu.rs",
+        "tests/tab_list.browser.mjs",
+        "tests/tab_list_closure.rs",
+        "tests/tab_list_closure.browser.mjs",
+        "examples/showcase/tab_list.rs",
+        "docs/tab-list-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "TabMenu: integrate its separately owned saved change 3ccd0755 (fix: recover TabMenu trigger forwarding and recipe tests), specifically the data-tab-menu trigger marker in src/tab_list/tab_menu.rs, before extracting the unchanged TabList browser assertions.\nSaved tests/tab_list.browser.mjs selects .astryx-tab-strip > [data-tab-value]:not([data-tab-menu]) and asserts exactly home/projects. The pinned base TabMenu trigger has data-tab-value but no data-tab-menu, so the trigger also matches and violates that assertion. The marker belongs to the separate TabMenu change, together with host attribute/event forwarding API additions; importing that entire shared-file diff is not a TabList-only extraction.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Table",
+      "classification": "missing-prerequisite",
+      "reason": "TableColumn and its root export now exist, and the TableHeaderCell reference.mjs prerequisite is present. However, TablePlugins still lacks saved filtering/pagination integration: filtering exports only filter-state support and no pagination module is present. Saved Table wiring/evidence consumes those separately owned APIs/suites. Geometry/RSC approvals, preserved closure-01 pixel failure, full-recipe raster, hydration/device/speech and parent gates remain open.",
+      "next_action": "Review and integrate useTableFiltering/useTablePagination and other declared missing hook suites through their owners before extracting dependent Table wiring.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/table/component.rs",
+        "src/table/plugins/mod.rs",
+        "src/table/plugins/filtering/mod.rs",
+        "src/table/plugins/pagination/mod.rs",
+        "src/lib.rs",
+        "tests/fixtures/table-header-cell-closure/reference.mjs",
+        "docs/table-port.md"
+      ],
+      "approval_question": "What compatible Table geometry/capability APIs and Rust/Dioxus interpretation of RSC boundaries are approved?",
+      "source_group": "preparation_a",
+      "historical_hold": "TableHeader's saved column-generated-header API must be integrated first, including TableColumn and its crate-root export in src/lib.rs. The pinned base has neither; tests/table_closure.rs and examples/showcase/table_header.rs import astryx_dioxus::TableColumn. src/lib.rs is outside this assignment's allowed paths.\nTableHeaderCell raster prerequisite: tests/fixtures/table-header-cell-closure/reference.mjs exists at the saved source but not the pinned base. The saved tests/table_header_cell_closure.browser.mjs imports it. This fixture is outside the allowed paths; its owner must integrate it without weakening the pixel assertions.\nSeparately owned useTableFiltering and useTablePagination integrations must precede any extraction of their Table wiring: saved src/table/component.rs, table_header_cell.rs, mod.rs, plugins/mod.rs, table.css and examples/showcase/table.rs include their imports, exports, filter controls, CSS and mounts. Their crate-root exports and examples/showcase/use_table_filtering.rs and use_table_pagination.rs changes are outside this assignment. Broad Table candidate scopes are not ownership evidence.\nA self-contained saved Table extraction cannot include the required crate-root exports and header-cell reference fixture within the authorized file set. No APIs, assertions or prerequisite implementations were changed; no partial/placeholder implementation was committed.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Theme",
+      "classification": "ready-for-extraction",
+      "reason": "The checked use_theme.rs matches the saved prerequisite and resolves default tokens through resolve_theme_tokens; token defaults, module/root exports and showcase changes are integrated. Saved Theme closure assertions no longer face the old Ocean-only token mismatch. token_css pipeline approval, root/portal synchronization, color-scheme, independent full-template raster, device/speech and parent gates remain open.",
+      "next_action": "Extract Theme-owned closure evidence/fixtures/suites and only remaining owned notes, excluding already integrated useTheme/MediaTheme hunks.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "1635281ac793a5775b939d909e82f658a62c2525",
+        "aa61f96679d9e44f8f31cc0ab9d7e13d12536669"
+      ],
+      "paths": [
+        "src/theme/use_theme.rs",
+        "src/theme/token_defaults.tsv",
+        "src/theme/mod.rs",
+        "src/lib.rs",
+        "examples/showcase/theme.rs",
+        "tests/theme_closure.rs",
+        "tests/theme_closure.browser.mjs",
+        "docs/theme-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Publish useTheme first: saved assignments useTheme-closure-01 (1635281ac793a5775b939d909e82f658a62c2525) and useTheme-closure-05 (aa61f96679d9e44f8f31cc0ab9d7e13d12536669) own the default-token resolver, programmatic hook changes, token defaults, module exports, and data-token showcase/browser changes. These are absent from the pinned main base. Review its src/lib.rs public re-exports as part of that prerequisite, not Theme extraction.\nThe final saved Theme closure tests assert concrete default data-token SVG fills (#0171E3 and #8494A3/#8C939B). Pinned main's showcase instead paints the declared Ocean accent (#0077B6/#48CAE4), and its use_theme hook only selects declared runtime overrides. Extracting Theme tests without useTheme would retain incompatible assertions; copying overlapping production/showcase changes would improperly port a separate prerequisite. No assertions were changed and no prerequisite was ported.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Toast",
+      "classification": "missing-prerequisite",
+      "reason": "src/layer/modal_outlet.rs and its module registration remain absent. Existing announcement targeting does not provide renderer-safe rehosting of interactive Toast cards into native modal outlets. Saved work supplies no registry implementation. Public Toast raster, safe-area/device, timing-accessibility, speech and parent gates remain open.",
+      "next_action": "Have Layer and native-presentation owners integrate the shared modal-outlet registry and renderer-safe host before Toast-dependent extraction.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "8d5fe316bcf820ca4fda3c8b4d92371a1af60b2f"
+      ],
+      "paths": [
+        "src/layer/modal_outlet.rs",
+        "src/layer/mod.rs",
+        "src/toast/toast_viewport.js",
+        "src/dialog/dialog.js",
+        "src/drawer/use_drawer_dialog_presence.js",
+        "src/bottom_sheet/host.js",
+        "src/mobile_nav/mobile_nav.js",
+        "docs/toast-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_a",
+      "historical_hold": "Toast:07 requires the shared Layer modal-outlet registry src/layer/modal_outlet.rs and registration/export in src/layer/mod.rs, a renderer-safe toast host, and native presentation integration in src/dialog/dialog.js (shared with AlertDialog), src/drawer/use_drawer_dialog_presence.js, src/bottom_sheet/host.js, and src/mobile_nav/mobile_nav.js. Merge the shared prerequisite before preparing Toast; do not build a Toast-only substitute.\nThe pinned main base has no src/layer/modal_outlet.rs or module registration. Its toast_viewport.js only selects an identifiable native modal for the shared announcement writer; it does not rehost renderer-owned cards, and viewport controls outside the modal remain inert. Saved Toast-closure-05 evidence and port notes explicitly leave Toast:07 blocked on the shared registry and renderer-safe host. The saved wave supplies no prerequisite implementation.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "Tooltip",
+      "classification": "potential-saved-work",
+      "reason": "Historical closures failed, but 8bf9d324 preserves concrete toggle-tap fixture changes. Tooltip and its owned use_tooltip runtime exist at the checked prefix. Independent manual evidence and parent review remain open; DOM assertions cannot establish screen-reader speech.",
+      "next_action": "Review saved gesture fixtures and other closure branches without treating their evidence records as fresh verification.",
+      "saved_refs": [
+        "8bf9d324ef53d3baad4ec4535e96f4302897bd70",
+        "c86281ed2e387105df72cadf3a3e0a25a9118ed1",
+        "ea1968b9661afc701abb90fd0571b6a38cde1e03"
+      ],
+      "paths": [
+        "src/tooltip/use_tooltip.rs",
+        "src/tooltip/use_tooltip.js",
+        "tests/tooltip.browser.mjs",
+        "docs/tooltip-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "TopNavMenu",
+      "classification": "potential-saved-work",
+      "reason": "The failed historical assignments have preserved closure commits. Commit 7ead8fe3 specifically changes screenshot tolerance around icon corners in tests/top_nav_menu_closure.browser.mjs. That tolerance and reference provenance require independent review; shared navigation path overlap proves no dependency. Manual and parent gates remain.",
+      "next_action": "Review the saved visual-reference assertions and tolerance justification before considering extraction.",
+      "saved_refs": [
+        "7ead8fe37aca846c9334b7df27a556f56518f931",
+        "fd5ef2e8c9a5e8307801537a28297833520ae2a3"
+      ],
+      "paths": [
+        "tests/top_nav_menu_closure.browser.mjs",
+        "docs/top-nav-menu-port.md",
+        "docs/closure-evidence/TopNavMenu-closure-01.json"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "createAnimator",
+      "classification": "missing-prerequisite",
+      "reason": "The checked tree lacks src/animator/mod.rs and src/motion/animator.js; saved closure changes are blocked source audits, not a factory or shared engine. Spring/decay/coast/reduced-motion owners and the real playing-card mount remain missing. Ownership authorization, focused behavior/cleanup evidence, raster/device/speech and parent gates remain open.",
+      "next_action": "Commission the upstream-owned animator/motion prerequisites and showcase routing; do not extract audit documents as an implementation.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "ce569aa2955e1a73fa00ef1a0a0edff3d9968243",
+        "81a55128004ccec741e8bca7ae590a2d230e8817"
+      ],
+      "paths": [
+        "src/animator/mod.rs",
+        "src/motion/animator.js",
+        "src/motion/spring.js",
+        "src/motion/decay.js",
+        "src/motion/coast.js",
+        "src/motion/reduced_motion_plan.js",
+        "examples/showcase.rs",
+        "docs/create-animator-port.md"
+      ],
+      "approval_question": "Will the coordinator authorize the upstream-owned animator/motion paths and showcase routing, without relocating their ownership?",
+      "source_group": "preparation_a",
+      "historical_hold": "Missing shared motion owners: src/motion/animator.js, src/motion/spring.js, src/motion/decay.js, src/motion/coast.js, src/motion/reduced_motion_plan.js, src/motion/uikit/springs.js and src/motion/uikit/scroll.js; existing src/motion/uikit/timing.js also needs the shared cross-fade role.\nMissing public src/animator/ factory owner and real playing-card example mounted through examples/showcase.rs. These require supplied prerequisite implementations or explicit owner/allowlist approval; relocation requires approval.\nSaved closure-01 and closure-05 changes are source audits explicitly reporting BLOCKED for all eight requirements, not executable component behavior. No factory, shared motion engine, animator tests, CSS, fixtures or showcase mount exists in either the saved tip or pinned preparation base; extracting documentation cannot supply a component implementation.\nPrerequisite owner paths and showcase routing are outside this preparation allowlist. Implementing them or substituting unrelated shared exports would redo implementation and violate scope.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "createDragToSnapPoints",
+      "classification": "missing-prerequisite",
+      "reason": "Saved cfac89cd is a source-audit document, not a factory patch; da4fdf22 records a queue outcome. The checked prefix has no reusable snap factory. Its owner needs shared pan recognition, motion-owned resolveSnapPoint, and animator settle infrastructure; component-local BottomSheet/Carousel behavior is not that contract. Manual and parent gates remain.",
+      "next_action": "Supply the factory's shared gesture and motion prerequisites at upstream ownership locations, then implement and review the factory.",
+      "saved_refs": [
+        "cfac89cd6662bd85d34a3073f9d5c74e09b4b73f",
+        "da4fdf22a1844e830a136eb645dd88ac87c767df"
+      ],
+      "paths": [
+        "docs/create-drag-to-snap-points-port.md",
+        "src/gestures/",
+        "src/motion/",
+        "src/drag_to_snap_points/"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "createPanGesture",
+      "classification": "missing-prerequisite",
+      "reason": "src/gestures/mod.rs remains absent; no public factory, createPan, PanGestureRecognizer or document-owned GestureHost is supplied by the saved audit-only changes. usePanGesture is also required for the hook examples. Ownership authorization, focused teardown/keyboard/reduced-motion evidence, independent raster, device/speech and parent gates remain open.",
+      "next_action": "Assign the upstream-owned gesture infrastructure and hook adapter before attempting factory extraction.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "f740d4706fd894da5330a4046617b5817079073d",
+        "22e8d018d2cc8e1966b77ab84573d1c8765c0548"
+      ],
+      "paths": [
+        "src/gestures/mod.rs",
+        "src/hooks/mod.rs",
+        "src/lib.rs",
+        "examples/showcase.rs",
+        "docs/create-pan-gesture-port.md"
+      ],
+      "approval_question": "Will the coordinator authorize src/gestures and its upstream-owned host/recognizer/module registration rather than relocating the factory into hooks or utilities?",
+      "source_group": "preparation_a",
+      "historical_hold": "Completed upstream-owned gestures infrastructure: createPan, PanGestureRecognizer, and document-owned GestureHost, with the public createPanGesture factory and its registration.\nSeparate usePanGesture hook adapter is required for the side-by-side PanDraggableBox and related hook-only PanPlayingCard examples.\nSaved changes contain only blocked audit/evidence documents, no factory implementation or focused executable suite. Extracting these records as a component implementation would not resolve the saved failure.\nSaved ownership gate remains unresolved: approval and allowlist expansion for src/gestures/ and required host/recognizer/motion/module registration, or explicit approval to relocate upstream ownership into hooks/utils. Preparation cannot implement prerequisites or change ownership.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "createReorderable",
+      "classification": "missing-prerequisite",
+      "reason": "The checked List/ListItem remain static without reorderable/item_key/session-handle APIs, and src/reorderable/mod.rs is absent. Saved closure-05 only corrects suite names in blocked documentation; it supplies no engine. Failed closure-01 and its preserved work are not resolved by that correction. Ownership, mounted-fixture, raster, pen/touch/speech and parent gates remain open.",
+      "next_action": "Have List and factory owners supply the ownership-preserving reorder/session seam; independently review preserved closure-01 work before any recovery decision.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "9761fa6a0dfbf313d4ce3ab45dab1784960595d3"
+      ],
+      "paths": [
+        "src/list/component.rs",
+        "src/list/list_item.rs",
+        "src/list/list_context.rs",
+        "src/list/list_reorder_context.rs",
+        "src/list/list_reorder_engine.rs",
+        "src/reorderable/mod.rs",
+        "src/reorderable/create_reorderable.rs",
+        "docs/create-reorderable-port.md"
+      ],
+      "approval_question": "Will the coordinator authorize the List-owned session/handle integration and separate upstream-owned reorderable factory paths?",
+      "source_group": "preparation_a",
+      "historical_hold": "List/ListItem integration first: src/list/component.rs needs the optional reorderable seam; src/list/list_item.rs needs stable item_key identity and session-owned handles; src/list/list_context.rs and src/list/mod.rs need the ownership-preserving session boundary.\nMissing factory namespace src/reorderable/mod.rs and src/reorderable/create_reorderable.rs, plus List-owned src/list/list_reorder_context.rs, list_reorder_engine.rs, list_reorder_handle.rs, list_reorder_touch.rs and reorder_model.rs.\nA mounted opted-in List fixture and examples/showcase.rs registration are required for interaction and plain-versus-opted-in loading assertions. These prerequisites are outside the permitted extraction paths.\nThe final saved changes contain blocked documentation/evidence only, not a createReorderable implementation. The pinned main base still has static List/ListItem without reorderable/item_key props or a factory/session/handle. Extracting the saved notes cannot produce a component implementation PR; no placeholder was committed.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useAnimatedLayout",
+      "classification": "missing-prerequisite",
+      "reason": "Saved 19c179c2 contains blocker documentation only. It identifies missing motion-owned src/motion/animated_layout.rs and animated_layout.js plus adopter reporting in Collapsible and TreeList. Those runtime files are absent at the checked prefix. Manual clipping/synchronization comparison and parent review remain required.",
+      "next_action": "Have the motion owner implement the shared handle/runtime and coordinate Collapsible/TreeList integration without relocating ownership.",
+      "saved_refs": [
+        "19c179c26fd524671a1e066a7109dad8f2eeafd0"
+      ],
+      "paths": [
+        "docs/use-animated-layout-port.md",
+        "src/motion/animated_layout.rs",
+        "src/motion/animated_layout.js",
+        "src/collapsible/component.rs",
+        "src/tree_list/component.rs",
+        "src/tree_list/tree_list_item.rs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useAnimator",
+      "classification": "missing-prerequisite",
+      "reason": "Saved work contains blocked audits, not an implementation. The checked prefix lacks the createAnimator attachable factory and shared motion engine.",
+      "next_action": "Have the animator and motion owners supply the factory and runtime before preparing the hook.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/animator/",
+        "src/motion/",
+        "docs/integration-preparation/useAnimator.json"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "createAnimator: supply the real attachable public factory under src/animator/ before extracting a usable useAnimator hook.\nShared motion foundation: src/motion/animator.js, src/motion/spring.js, src/motion/decay.js, src/motion/coast.js, src/motion/reduced_motion_plan.js, src/motion/uikit/springs.js and src/motion/uikit/scroll.js, plus the cross-fade timing integration in src/motion/uikit/timing.js. These owners are outside this assignment.\nThe saved changes contain only blocked source audits, not a hook, factory, motion engine, focused tests or mounted playing-cards example. The required factory and shared engine are still absent on the pinned preparation base; extracting audit documents cannot supply a component implementation.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useCombobox",
+      "classification": "potential-saved-work",
+      "reason": "The saved wave supplies blocked audit work rather than the standalone hook. Historical recovery 03224b9a367d603fc870c8cbe44fe472283a3b28 needs independent review; closure-01 and closure-05 retain failed Typeahead browser outcomes and parent review remains held.",
+      "next_action": "Review the preserved recovery independently, diagnose its failures, and resolve TextInput forwarding compatibility before extraction.",
+      "saved_refs": [
+        "03224b9a367d603fc870c8cbe44fe472283a3b28",
+        "62269f5797f4bdc2704223c49d6e73105fb6a048"
+      ],
+      "paths": [
+        "src/text_input/component.rs",
+        "examples/showcase/selector.rs",
+        "docs/integration-preparation/useCombobox.json"
+      ],
+      "approval_question": "Which compatible TextInput API should expose combobox attributes and blur forwarding?",
+      "source_group": "preparation_b",
+      "historical_hold": "Standalone use_combobox hook and caller fixture: coordinator must review recovery 03224b9a367d603fc870c8cbe44fe472283a3b28 and resolve the failed :01/:05 Typeahead browser checks before integration; neither pinned base nor saved-wave tip supplies the standalone implementation.\nTextInput combobox attribute and blur forwarding requires an approved compatible API decision in src/text_input/component.rs, with necessary exports/tests; Selector-owned useComboboxHookUsage registration requires examples/showcase/selector.rs. These prerequisites are outside this extraction allowlist.\nThe only saved applied assignment, 62269f5797f4bdc2704223c49d6e73105fb6a048, adds a blocked audit and blocked evidence JSON, not implementation or executable use_combobox coverage. Extracting these as a component implementation would not resolve the documented missing prerequisites.\nuseCombobox-closure-01 (:01\u2013:04) and useCombobox-closure-05 (:05\u2013:08) remain failed; their saved plans record Typeahead browser failure after repair attempts. useCombobox-parent-review remains held for coordinator review.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useContainerReveal",
+      "classification": "missing-prerequisite",
+      "reason": "Saved commits contain audits and notes, not the hook, scoped stylesheet, exports, mounted example, or focused suites. Stylesheet ownership and the contradictory requirement-06 template assertion also remain unresolved.",
+      "next_action": "Scope a real base port and resolve stylesheet ownership and requirement 06 before extraction.",
+      "saved_refs": [
+        "e15de054f6534eed86251ed4b1b6b5240aa5fd6d",
+        "f2d0fb9f710bcf22b06fdd2c79fd30169c029d8c"
+      ],
+      "paths": [
+        "assets/styles/order.txt",
+        "docs/integration-preparation/useContainerReveal.json"
+      ],
+      "approval_question": "Should the stylesheet retain upstream ownership and cascade registration, or use an approved hook-local adaptation; and how should requirement 06 reflect the associated upstream template?",
+      "source_group": "preparation_b",
+      "historical_hold": "A real useContainerReveal base port: hook implementation, scoped pseudo-class/media CSS, public exports, mounted showcase, and focused Rust/browser suites are absent from both pinned base and saved-wave tip.\nApproval for source stylesheet ownership and assets/styles/order.txt registration, or an explicitly approved hook-local stylesheet adaptation; generated CSS remains coordinator-owned.\nCoordinator clarification of requirement useContainerReveal:06: pinned CLI useContainerRevealHookUsage.doc.mjs and .tsx associate a named template with the hook, contradicting an unconditional no-associated-templates assertion.\nSaved commits e15de054f6534eed86251ed4b1b6b5240aa5fd6d and f2d0fb9f710bcf22b06fdd2c79fd30169c029d8c contain only blocked closure audits and port notes, not an extractable implementation. Preparing a functioning component would require new implementation, outside this assignment.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useDevWarning",
+      "classification": "approval-needed",
+      "reason": "Concrete saved implementation exists, but the checked prefix lacks hooks::use_dev_warning registration, the dev_warning utility module, and their root exports. These are saved wiring hunks, not a separately missing implementation.",
+      "next_action": "Authorize extraction of the exact component-owned module and export hunks together with the saved files.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/hooks/mod.rs",
+        "src/lib.rs",
+        "src/hooks/use_dev_warning.rs",
+        "src/utils/use_dev_warning.rs"
+      ],
+      "approval_question": "May extraction include the saved useDevWarning module registrations and public exports in src/hooks/mod.rs and src/lib.rs?",
+      "source_group": "preparation_b",
+      "historical_hold": "src/hooks/mod.rs must declare pub(crate) mod use_dev_warning; this saved declaration is absent from the pinned preparation base.\nsrc/lib.rs must declare #[path = \"utils/use_dev_warning.rs\"] mod dev_warning, re-export dev_warning::dev_warn, and re-export hooks::use_dev_warning::{use_dev_warning, use_dev_warning_when}; these saved module/public API hunks are absent from the pinned preparation base.\nThe required saved wiring is outside the assignment's allowed paths. Coordinator authorization or prerequisite publication of the exact src/hooks/mod.rs and src/lib.rs wiring is required before a usable component-only extraction can be prepared. Extracting only allowed files would leave production modules unreachable and tests/use_dev_warning_closure.rs imports unresolved.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "coordinator-scope-review",
+      "coordinator_note": "An old worker path restriction does not itself require user approval for additive wiring. Review exact saved exports and registration under coordinator scope. Any actual API break, dependency or ownership change still requires user approval."
+    },
+    {
+      "component": "useDragToSnapPoints",
+      "classification": "missing-prerequisite",
+      "reason": "A concrete consumer patch exists at 232c7f5a, so this is not an absence-of-saved-work finding. Its binding expects createDragToSnapPoints(element, options), settleTo, and destroy from src/utils/create_drag_to_snap_points.js; the checked prefix lacks the separately owned factory. Historical factory-contract and parent holds remain, as do manual gates.",
+      "next_action": "Recover and review the consumer only after the factory owner supplies the contract; reconcile its utils binding with upstream ownership before extraction.",
+      "saved_refs": [
+        "232c7f5a2c2c7d879bff5ff0a9d12bdbbd944547"
+      ],
+      "paths": [
+        "src/hooks/use_drag_to_snap_points.rs",
+        "src/utils/create_drag_to_snap_points.js",
+        "docs/use-drag-to-snap-points-port.md",
+        "tests/use_drag_to_snap_points.browser.mjs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nRequires the separately owned createDragToSnapPoints factory. Verify its module and callback contract before attaching this hook.\nRequires the separately owned createDragToSnapPoints factory. Verify its module and callback contract before attaching this hook.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useGridFocus",
+      "classification": "missing-prerequisite",
+      "reason": "The checked prefix exposes use_grid_focus, but examples/showcase.rs does not register or mount UseGridFocusExamples. The saved wave also lacks this wiring; a URL alone cannot exercise the Rust integration.",
+      "next_action": "Have the showcase owner add the module, import, and mount, then collect the deferred mounted evidence.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "examples/showcase.rs",
+        "examples/showcase/use_grid_focus.rs",
+        "src/hooks/use_grid_focus.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Showcase integration in examples/showcase.rs: declare #[path = \"showcase/use_grid_focus.rs\"] mod use_grid_focus;, import use_grid_focus::UseGridFocusExamples, and render UseGridFocusExamples {}. This prerequisite is outside the allowed extraction paths and absent from both pinned base and saved tip.\ndocs/use-grid-focus-port.md explicitly retains Blocked integration for the missing showcase mount. The USE_GRID_FOCUS_SHOWCASE_URL browser probe cannot exercise Rust callbacks, calendar month/year changes, or rerender focus without that mount. No prerequisite was implemented and no assertions were weakened.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useIcon",
+      "classification": "missing-prerequisite",
+      "reason": "resolve_named_icon still resolves global registrations and default_icon, not nearest-theme artwork. Theme-owned definition access and root-name registry lookup remain absent; saved requirements 03 and 05 stay partial/blocked.",
+      "next_action": "Integrate the Theme owner's definition access and registry APIs before extracting theme-aware closure work.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/icon/use_icon.rs",
+        "src/icon/global_icon_registry.rs",
+        "src/theme/component.rs",
+        "src/theme/theme_registry.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Theme-owned icon entries and an accessor for the nearest theme definition in src/theme/component.rs, src/theme/mod.rs, and src/theme/use_theme.rs; integrate through the Theme owner before useIcon:03 and useIcon:05 can be verified.\nA Theme-owned registry of definitions by name in src/theme/theme_registry.rs and root-name-to-definition lookup for useIcon outside a provider; ThemeName::use_theme_name currently supplies only the document-root name.\nSaved useIcon-closure-01 evidence explicitly marks useIcon:03 Theme precedence partial/BLOCKED; pinned-base src/icon/use_icon.rs still resolves only global registrations and built-in defaults.\nSaved useIcon-closure-05 evidence explicitly marks useIcon:05 theme-aware success/warning/error pattern partial/BLOCKED. The scoped Status Row and nested-provider/root-change/fallback coverage await the shared Theme APIs; no prerequisite implementation or API change is authorized here.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useImageMode",
+      "classification": "missing-prerequisite",
+      "reason": "The hook and bridge exist, but examples/showcase.rs lacks UseImageModeExamples registration and mounting. Saved tests add coverage without supplying that integration; mounted source-change/error-to-MediaTheme evidence remains blocked.",
+      "next_action": "Have the showcase owner supply the mount, then provide a served preview URL for coordinator execution.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "examples/showcase.rs",
+        "examples/showcase/use_image_mode.rs",
+        "tests/use_image_mode.browser.mjs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Register examples/showcase/use_image_mode.rs and render UseImageModeExamples in examples/showcase.rs before mounted source-change/error-to-MediaTheme assertions can run. This prerequisite is outside the allowed extraction paths.\nPinned base has no UseImageModeExamples registration or mount in examples/showcase.rs. Saved closure-05 evidence explicitly marks mounted verification BLOCKED; tests/use_image_mode.browser.mjs skips that case without USE_IMAGE_MODE_SHOWCASE_URL. Coordinator must supply the mount, served build and URL; this preparation does not implement them.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useImperativeDialog",
+      "classification": "potential-saved-work",
+      "reason": "Historical assignments terminated, but 17fbb1a6 preserves native Enter-activation changes in dialog and imperative-dialog browser checks. The similarly named f7c1b1bd tip changes only queue state and must not be mistaken for the implementation patch. Manual and parent closure remain independent.",
+      "next_action": "Review actual saved test/implementation history, rather than extracting queue-result commits.",
+      "saved_refs": [
+        "17fbb1a6f434822b6798cff05db3d0ca92b06f67",
+        "c1c90e203e065751729d1d2b21b510c8e849d59c",
+        "f7c1b1bdb1e558b4aa507d5ae888a56a1a95f7b3"
+      ],
+      "paths": [
+        "tests/dialog.browser.mjs",
+        "tests/use_imperative_dialog.browser.mjs",
+        "docs/use-imperative-dialog-port.md",
+        "src/dialog/component.rs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useIndicatorFocusRing",
+      "classification": "needs-diagnosis",
+      "reason": "The historical inventory records a failed closure with no recovery commit and only src/lib.rs as a shared candidate. No matching named branch or checked-prefix hook/port document was identified. Existing indicator modules do not establish this hook's implementation or recoverability. Parent review remains held.",
+      "next_action": "Locate the original agent-04 assignment result and registered worktree contents, then determine whether a concrete patch or an implementation prerequisite is missing.",
+      "saved_refs": [],
+      "paths": [
+        "docs/component-integration.json",
+        ".pi/agent-queues/agent-04.json",
+        "src/lib.rs",
+        "src/indicator/mod.rs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useKeyboardHint",
+      "classification": "missing-prerequisite",
+      "reason": "Saved work is audit-only. LayerPlacement is not a context-layer controller or dismissal stack, and no shared anchored-hint renderer or hook implementation exists.",
+      "next_action": "Have Layer and anchored-hint owners supply their APIs, then scope the hook and consumer integrations.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/layer/use_layer.rs",
+        "src/hooks/anchored_hint.rs",
+        "src/toolbar/component.rs",
+        "src/tab_list/component.rs",
+        "src/segmented_control/"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Supply the upstream-owned context-layer render/show/hide/ref controller and document-scoped dismissal stack/depth under src/layer/; pinned base src/layer/use_layer.rs defines only LayerPlacement and src/layer/mod.rs exports no corresponding controller or dismissal registration API.\nSupply the shared anchored-hint renderer under src/hooks/anchored_hint.rs (or its own directory), with assets/styles/ rules and order registration as needed; no renderer exists in the pinned base or saved hook work.\nHook implementation, focused Rust/browser suites, a mounted fixture wired through examples/showcase.rs, and integration by src/toolbar/component.rs, src/tab_list/component.rs, and src/segmented_control/ remain prerequisite work owned by separate assignments, not extraction work.\nSaved closure-01 and closure-05 changes are blocked audit documents only: every requirement 01\u201308 explicitly remains BLOCKED. No use_keyboard_hint implementation, tests, fixture, or showcase exists at either pinned source or base. Extracting these audits cannot produce a component implementation PR.\nPorting prerequisites, substituting private rendering/Escape handling, or changing upstream ownership requires approval and separate path access; this preparation assignment cannot implement missing behavior.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useLayer",
+      "classification": "missing-prerequisite",
+      "reason": "The saved test asserts LayerPlacement defaults only. Neither it nor LayerProvider supplies the missing public context/fixed use_layer controller, trigger/render API, and positioning/popover runtime.",
+      "next_action": "Scope the foundational Layer implementation with its existing owner before extracting hook fixtures.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/layer/use_layer.rs",
+        "src/layer/mod.rs",
+        "src/lib.rs",
+        "tests/use_layer_closure.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "The upstream-owned public context/fixed use_layer hook/controller and render/trigger API under src/layer/, with src/lib.rs exports, are absent from both pinned base and saved source; only LayerPlacement exists.\nRequired shared renderer/runtime includes anchor/custom positioning, alignment/offset/fallbacks, native manual/auto popover lifecycle, invoker-aware focus, hydration marker/lazy mount/safe-host portal resolution, writing-context inheritance, unique IDs and content-only body-text/context resets. It must be supplied separately before actual hook fixtures and examples can exercise useLayer:01 through :12.\nSaved assignments are prerequisite audits, not a hook implementation. Extracting their enum-only test cannot resolve the absent foundational API; this task forbids implementing missing behavior or substituting Popover/LayerProvider behavior.\nNo executable useLayer browser fixture, showcase mount, or pinned rendered-image comparison exists in the saved source.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useLocale",
+      "classification": "approval-needed",
+      "reason": "The saved use_locale implementation and closure suite are concrete, but the checked root i18n exports omit use_locale. The missing export is part of the saved component wiring, not proof of a sibling dependency.",
+      "next_action": "Authorize the locale-only src/lib.rs export hunk with the saved implementation and module wiring.",
+      "saved_refs": [
+        "fbba65795a7767eb2167d0e7601cb524930ab071"
+      ],
+      "paths": [
+        "src/lib.rs",
+        "src/i18n/mod.rs",
+        "src/i18n/use_locale.rs",
+        "tests/use_locale_closure.rs"
+      ],
+      "approval_question": "May useLocale extraction include its saved crate-root export in src/lib.rs?",
+      "source_group": "preparation_b",
+      "historical_hold": "The saved public API requires the component-specific src/lib.rs i18n re-export hunk adding use_locale (fbba65795a7767eb2167d0e7601cb524930ab071). This export is absent on the pinned base; authorization to include that shared path, or its prior integration, is required.\nsrc/lib.rs is outside the permitted candidate files. Extracting only permitted changes leaves tests/use_locale_closure.rs importing an unavailable astryx_dioxus::use_locale public symbol. No API changes, assertion weakening, or sibling implementation can substitute for the missing export.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "coordinator-scope-review",
+      "coordinator_note": "An old worker path restriction does not itself require user approval for additive wiring. Review exact saved exports and registration under coordinator scope. Any actual API break, dependency or ownership change still requires user approval."
+    },
+    {
+      "component": "useMediaQuery",
+      "classification": "missing-prerequisite",
+      "reason": "use_media_query, its public export, bridge, and example exist, but examples/showcase.rs has no UseMediaQueryExamples registration or mount. Saved browser changes do not add this prerequisite.",
+      "next_action": "Supply the showcase wiring and a USE_MEDIA_QUERY_SHOWCASE_URL for subsequent coordinator execution.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "examples/showcase.rs",
+        "examples/showcase/use_media_query.rs",
+        "src/hooks/use_media_query.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Register examples/showcase/use_media_query.rs in examples/showcase.rs and mount UseMediaQueryExamples before the compiled browser case can run; supply USE_MEDIA_QUERY_SHOWCASE_URL pointing to that preview.\nThe pinned base has the hook, public export, browser bridge, example, and browser harness, but examples/showcase.rs contains no use_media_query registration or UseMediaQueryExamples mount. This separately owned prerequisite is outside the allowed extraction paths; the saved port notes explicitly leave it blocked.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useMergedRefs",
+      "classification": "approval-needed",
+      "reason": "A concrete saved MountedRef/MergedRef implementation exists. The checked prefix lacks its hooks module registration and root exports, leaving saved tests and example imports unresolved.",
+      "next_action": "Authorize the exact saved registration/export hunks and review showcase wiring during bounded extraction.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/hooks/use_merged_refs.rs",
+        "src/hooks/mod.rs",
+        "src/lib.rs",
+        "examples/showcase/use_merged_refs.rs"
+      ],
+      "approval_question": "May useMergedRefs extraction include its saved module registration and crate-root exports?",
+      "source_group": "preparation_b",
+      "historical_hold": "The pinned base needs the saved pub(crate) mod use_merged_refs registration in src/hooks/mod.rs and the saved pub use hooks::use_merged_refs::{MergedRef, MergedRefsCallback, MountedRef, MountedRefCallback, use_merged_refs} in src/lib.rs. Neither path is allowed for this assignment; prerequisite publication or explicit scope authorization is required.\nWithout the missing module registration and root exports, the saved implementation is unreachable and both tests/use_merged_refs.rs and examples/showcase/use_merged_refs.rs import unavailable astryx_dioxus symbols. Extracting only allowed paths would produce an incomplete component PR. No API changes, prerequisite ports, or placeholder extraction were made.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "coordinator-scope-review",
+      "coordinator_note": "An old worker path restriction does not itself require user approval for additive wiring. Review exact saved exports and registration under coordinator scope. Any actual API break, dependency or ownership change still requires user approval."
+    },
+    {
+      "component": "useOutlineFromMarkdown",
+      "classification": "missing-prerequisite",
+      "reason": "Saved citation-recognition assertions are not a source-derived outline hook. Markdown still lacks the shared ordered-plugin/finality and canonical post-transform heading projection contract needed for namespace and streaming identity; parent review remains held.",
+      "next_action": "Have the Markdown owner supply the shared projection/options API before implementing or extracting the outline hook.",
+      "saved_refs": [
+        "06bad6fc0d98f0ff0133c67a0a1b0236b2bcfd49"
+      ],
+      "paths": [
+        "src/markdown/parser.rs",
+        "src/markdown/mod.rs",
+        "src/markdown/component.rs",
+        "tests/use_outline_from_markdown_closure.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Markdown: src/markdown/parser.rs needs shared ordered plugin and parse-finality inputs and canonical post-transform heading projection; src/markdown/mod.rs must expose the shared projection/options API; src/markdown/component.rs must consume it for generated heading IDs, including heading-links headingIdPrefix namespaces and streaming finality/reveal.\nThe pinned main base still lacks the shared Markdown heading identity/plugin/finality dependency. The saved source-derived hook and Docs Article showcase are absent. Do not substitute a separate slugger, DOM fallback, or manually assigned targets.\nSaved closure-01 is blocked for requirements 01\u201304; closure-05's applied commit 06bad6fc0d98f0ff0133c67a0a1b0236b2bcfd49 supplies partial evidence and citation recognition coverage only, and explicitly defers namespace/streaming end-to-end verification. Parent review remains held.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useOverflow",
+      "classification": "approval-needed",
+      "reason": "Saved standalone UseOverflow code and DOM controller exist. The checked prefix has only the internal overflow hook and omits the saved standalone public export, so the saved public-contract suite cannot resolve its imports.",
+      "next_action": "Authorize extraction of the standalone re-export together with its saved module and bridge.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/lib.rs",
+        "src/hooks/use_overflow.rs",
+        "src/hooks/use_overflow/standalone.rs",
+        "src/hooks/use_overflow/dom.rs",
+        "src/hooks/use_overflow/dom.js"
+      ],
+      "approval_question": "May useOverflow extraction include the saved standalone public API re-export in src/lib.rs?",
+      "source_group": "preparation_b",
+      "historical_hold": "The saved src/lib.rs re-export pub use hooks::use_overflow::standalone::{UseOverflow, UseOverflowBehavior, UseOverflowOptions, use_overflow}; must be authorized as an extraction path or supplied by a coordinated prerequisite. It is absent from the pinned base.\nsrc/lib.rs is outside the allowed candidate files. Extracting only the nine allowed saved paths would leave the hook inaccessible from the public crate API and tests/use_overflow.rs imports unresolved. Do not weaken tests or change the saved API to bypass this missing shared-file hunk.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "coordinator-scope-review",
+      "coordinator_note": "An old worker path restriction does not itself require user approval for additive wiring. Review exact saved exports and registration under coordinator scope. Any actual API break, dependency or ownership change still requires user approval."
+    },
+    {
+      "component": "usePanGesture",
+      "classification": "missing-prerequisite",
+      "reason": "Saved applied results contain blocked audits, not the hook or factory. createPanGesture and the shared recognizer/host/velocity infrastructure are absent.",
+      "next_action": "Have the gesture owner supply the factory and shared infrastructure before preparing the hook adapter.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/gestures/",
+        "docs/integration-preparation/usePanGesture.json"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Completed upstream-owned createPanGesture factory and shared src/gestures infrastructure: PanGestureRecognizer, GestureHost, GestureRecognizer, geometry, VelocityTracker, motion constants, and module registration. Neither the pinned base nor saved tip provides the public pan implementation.\nThe hook adapter must exist before PanDraggableBox and PanPlayingCard consumers and focused behavior suites can run.\nAll ten requirements in the three saved closure records are explicitly BLOCKED; saved applied results integrate documentation audits only, not component implementation. No component code is available to extract.\nThe shared gestures prerequisite remains unresolved. Implementing it or relocating ownership into hooks/utils would exceed this preparation assignment and require explicit ownership/allowlist approval; no replacement engine or placeholder was added.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "usePopover",
+      "classification": "potential-saved-work",
+      "reason": "Saved 044c0378 changes placement fixture timing after the opening render. The checked prefix contains src/popover/use_popover.rs and use_popover.js, so shared src/lib.rs overlap is not a missing-prerequisite finding. Historical failed closures, manual comparison, and parent review remain unresolved.",
+      "next_action": "Review saved placement and hook closures against the checked runtime before extracting any independent change.",
+      "saved_refs": [
+        "044c0378ba6fccb502cada97f7a0dec0da5e3db5",
+        "00976154047d8ac70243fd6d06d420c966b6b53e"
+      ],
+      "paths": [
+        "src/popover/use_popover.rs",
+        "src/popover/use_popover.js",
+        "tests/popover.browser.mjs",
+        "docs/use-popover-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "usePowerSearchConfig",
+      "classification": "potential-saved-work",
+      "reason": "Saved f6071ed1 contains editor scoping and keyboard-selection changes in focused browser tests. The checked prefix supplies src/power_search/use_power_search_config.rs and config.rs. Historical terminated assignments do not validate this patch, and manual and parent gates remain.",
+      "next_action": "Independently compare saved configuration-hook assertions and fixtures with the checked implementation.",
+      "saved_refs": [
+        "f6071ed12b46467c0123be1056da420c42121cad",
+        "3916ffb8013a23a0027f9d0cdfbca49798adf49d"
+      ],
+      "paths": [
+        "src/power_search/use_power_search_config.rs",
+        "src/power_search/config.rs",
+        "tests/use_power_search_config.browser.mjs",
+        "tests/power_search.browser.mjs"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useResizable",
+      "classification": "approval-needed",
+      "reason": "Saved code introduces the strict bounded percent helper, but the checked public API retains percent(value, Option<ResizePercentLimit>) and keeps resizable private. Public strict-helper access remains an explicit unresolved API gate.",
+      "next_action": "Choose an approved compatible public spelling or explicitly approve the breaking replacement before extraction.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/lib.rs",
+        "src/resizable/utils.rs",
+        "src/resizable/use_resizable.rs",
+        "docs/use-resizable-port.md"
+      ],
+      "approval_question": "Should the strict percent(value, ResizePercentLimit) helper receive a compatible public spelling, or is replacing the legacy root percent API approved?",
+      "source_group": "preparation_b",
+      "historical_hold": "Approval and separately scoped src/lib.rs export work exposing resizable::utils::percent(value, ResizePercentLimit), or explicit breaking-API approval to replace the legacy root percent(value, Option<ResizePercentLimit>). The pinned base declares mod resizable privately; the saved strict helper is not publicly accessible.\nSaved docs/use-resizable-port.md and useResizable-closure-01 evidence explicitly leave useResizable:03 blocked on public strict-XOR helper access. The required src/lib.rs change is outside this assignment's allowed paths; no API or export repair was attempted.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "useStreamingText",
+      "classification": "ready-for-extraction",
+      "reason": "The saved closure suites are concrete. The old Theme prerequisite is now present: ThemeName::use_theme supplies an unscoped default and resolve_theme_tokens supplies defaults. This permits extraction, not runtime verification or parent/manual closure.",
+      "next_action": "Extract only the streaming closure suites, notes, and evidence; retain coordinator runtime and independent completion gates.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/theme/use_theme.rs",
+        "src/theme/tokens.rs",
+        "tests/use_streaming_text_closure.rs",
+        "tests/use_streaming_text_closure.browser.mjs",
+        "docs/use-streaming-text-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Publish/review useTheme default-token resolution first: saved commits 1635281ac793a5775b939d909e82f658a62c2525 and aa61f96679d9e44f8f31cc0ab9d7e13d12536669 provide the default/outside-provider token behavior referenced by this component's final saved documentation and closure evidence. Relevant owners are src/theme/use_theme.rs, src/theme/use_theme.js, src/theme/tokens.rs, src/theme/tokens/mix.rs, src/theme/token_defaults.tsv and Theme exports; do not extract those prerequisite commits wholesale as useStreamingText work.\ndocs/use-streaming-text-port.md requirement 04 and docs/closure-evidence/useStreamingText-closure-01.json requirement useStreamingText:04 explicitly assert default tokens resolve outside a provider. On the pinned base ThemeName::use_theme instead returns None at context?, and ResolvedTheme::token only reads declared provider tokens. The saved claims cannot be carried unchanged until the useTheme prerequisite is integrated; changing claims or porting Theme is outside this preparation assignment.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useTableColumnsVirtualization",
+      "classification": "potential-saved-work",
+      "reason": "The final saved wave contains audits only, but historical recovery 307902af and SSR correction 09c413e0 preserve implementation candidates. Their mandatory-width/String-header API conflicts with checked TableColumn Element headers; browser recovery also needs independent repair review.",
+      "next_action": "Review the historical patches independently and propose compatible Table geometry/capability integration; do not extract them unchanged.",
+      "saved_refs": [
+        "307902af",
+        "09c413e0",
+        "98bf05741c4b8f52eff38340a1a64486399aa86e",
+        "7f0d68251f7b7952baec0fd0de8dde3b8768bfd4"
+      ],
+      "paths": [
+        "src/table/component.rs",
+        "src/hooks/use_scrollable_area.rs",
+        "src/hooks/use_scrollable_area.js",
+        "src/utils/use_table_rows_virtualization.rs"
+      ],
+      "approval_question": "Which compatible Table-owned column geometry and combined-axis capability API is approved for reconciling the historical recovery?",
+      "source_group": "preparation_b",
+      "historical_hold": "Coordinator-approved compatible Table-owned column-floor/geometry, identity and virtualization capability APIs, reconciled with current headers, selection, filtering and resize. Historical recovery 307902af plus SSR correction 09c413e0 is not installed; its mandatory width and String header representation conflicts with the saved TableColumn Element header API.\nSeparately owned src/utils/use_table_rows_virtualization.rs capability and Table integration for combined [rows, columns] windowing; historical column capability accepts only one axis.\nShared viewport geometry integration or authorization for src/hooks/use_scrollable_area.rs and src/hooks/use_scrollable_area.js, outside this assignment's allowed changes.\nSaved assignments 98bf05741c4b8f52eff38340a1a64486399aa86e and 7f0d68251f7b7952baec0fd0de8dde3b8768bfd4 add only BLOCKED audits for requirements 01-08. Neither the saved tip nor pinned base contains the column hook, runtime, showcase fixture or focused column suites. Extracting those audits cannot supply the missing component implementation; implementing or reconciling prerequisites is outside preparation scope.\nHistorical browser recovery requires repair of a stray EOF identifier, removal-side focus-reset coverage and execution after approved API recovery; do not import noncompiling tests or weaken assertions.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useTableFiltering",
+      "classification": "approval-needed",
+      "reason": "TableHeader's former prerequisite now exists: checked TableColumn, Table.columns, and public re-export support the saved fixtures. The remaining extraction-scope gate is the saved filtering root exports and component-owned shared wiring. Parent and pinned-raster/manual gates remain open.",
+      "next_action": "Authorize filtering-only shared exports/wiring and extract the bounded saved implementation without unrelated Table changes.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "c981e7ee6c094f81e0575b591d85354fc10644e9"
+      ],
+      "paths": [
+        "src/lib.rs",
+        "src/table/plugins/filtering/use_table_filtering.rs",
+        "src/table/component.rs",
+        "examples/showcase/table.rs",
+        "assets/styles/table.css"
+      ],
+      "approval_question": "May filtering extraction include its saved public exports and filtering-owned Table, showcase, and stylesheet wiring?",
+      "source_group": "preparation_b",
+      "historical_hold": "TableHeader:03 column-generated data headers, saved in 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec: TableColumn, Table.columns, data-mode generate_header, and public export. These are absent from the pinned preparation base and belong to TableHeader, not filtering.\nCoordinator-approved extraction scope for filtering public re-exports in src/lib.rs: TableFilterFieldRef, TableFilterVariant, TableFilteringPlugin, UseTableFilteringConfig, and use_table_filtering. Saved tests and showcase import these root APIs, but src/lib.rs is outside this assignment's allowed paths.\nCannot prepare the unchanged saved filtering fixtures and showcase on the pinned base without first integrating TableHeader:03. Do not copy its shared-file hunks or replace the fixtures with explicit headers.\nThe required saved root API export hunk cannot be extracted under the current file allowlist. Coordinator must resolve that scope before a publishable component extraction.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "coordinator-scope-review",
+      "coordinator_note": "An old worker path restriction does not itself require user approval for additive wiring. Review exact saved exports and registration under coordinator scope. Any actual API break, dependency or ownership change still requires user approval."
+    },
+    {
+      "component": "useTableInfiniteScroll",
+      "classification": "approval-needed",
+      "reason": "Saved lifecycle/closure changes exist, but requirement 07 still needs an explicit typed-future adaptation decision. Requirement 05 independently lacks actual Table row-windowed block-viewport integration; checked Table still requests inline scrolling. Parent, raster, device, and spoken-output gates remain open.",
+      "next_action": "Resolve the adaptation decision and separately supply Table-owned row-windowing; review saved lifecycle fixture remount behavior before coordinator execution.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "src/table/component.rs",
+        "src/table/plugins/infinite_scroll/",
+        "tests/use_table_infinite_scroll_closure.rs"
+      ],
+      "approval_question": "Is Future<Output = Result<(), TableLoadFailed>> accepted as the Promise/throw adaptation, or is an approved browser exception boundary and panic strategy required?",
+      "source_group": "preparation_b",
+      "historical_hold": "Parent Table row-windowing implementation and Table-owned bounded block viewport for actual row-windowed observer integration (requirement 05; src/table/component.rs).\nOwner approval accepting typed Future<Output=Result<(), TableLoadFailed>> as the browser Promise/throw adaptation, or an approved browser exception boundary and panic strategy (requirement 07).\nSaved closure-05 evidence explicitly marks actual row-windowed integration BLOCKED: current Table exposes only inline scrolling; mocked block-axis observation does not satisfy it.\nSaved closure-05 evidence explicitly marks literal browser throw/non-Promise recovery BLOCKED pending adaptation approval; default abort-only Wasm cannot catch panics. No approval was supplied.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "useTablePagination",
+      "classification": "approval-needed",
+      "reason": "The saved hook uses TablePaginationLayout rather than plugins.pagination; checked TablePlugins still has only infinite_scroll. Requirement 07 therefore remains an API/adaptation decision. Historical closure-01 failure, parent review, and manual/raster gates remain unchanged.",
+      "next_action": "Decide the layout adaptation versus an approved extensible plugin API before extracting pagination-only changes.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "21bf76806ead821b6cea81ddc6c2fdb51063dd12"
+      ],
+      "paths": [
+        "src/table/plugins/pagination/mod.rs",
+        "src/table/plugins/mod.rs",
+        "docs/use-table-pagination-port.md",
+        "tests/use_table_pagination.browser.mjs"
+      ],
+      "approval_question": "Is TablePaginationLayout accepted for requirement 07, or must an approved compatible plugins.pagination API land first?",
+      "source_group": "preparation_b",
+      "historical_hold": "Coordinator approval accepting TablePaginationLayout as the Rust adaptation for useTablePagination:07, or approval and prior availability of a compatible extensible Table plugin API/public API migration supporting plugins.pagination.\nSaved docs/use-table-pagination-port.md and closure-05 evidence explicitly mark requirement 07 PARTIAL/BLOCKED: the saved hook returns TablePagination for a separate TablePaginationLayout, not the required plugins.pagination slot. Pinned-base TablePlugins has only infinite_scroll; adding a public struct field or changing ownership/API without approval is prohibited. No such approval is recorded in the saved assignments.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "useTableRowExpansion",
+      "classification": "missing-prerequisite",
+      "reason": "Checked TableColumn/Table.columns and tests/use_table_tree_data_closure.rs remove two old blockers. The detail-panel plugin/runtime, fixture, and shared AnimatedLayout remain absent; saved closure-05 is a blocked audit, not that implementation. Parent/manual/raster gates remain open.",
+      "next_action": "Independently reconcile historical row-expansion work and have the motion owner supply AnimatedLayout before preparing a functional extraction.",
+      "saved_refs": [
+        "6d55b667",
+        "27c8dffa",
+        "6895a336",
+        "33ba2b604375a4a8eb43e331d34ada40de66efdb",
+        "93594d28201171473824d94f50e3887ca87432a4"
+      ],
+      "paths": [
+        "src/table/plugins/",
+        "src/table/component.rs",
+        "src/utils/use_animated_layout.rs",
+        "examples/showcase/use_table_row_expansion.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "TableHeader saved commit 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec: TableColumn, Table.columns, generated keyed headers and re-exports must land first. The saved migration test imports TableColumn and passes columns; none exists on the pinned base.\nuseTableTreeData saved closure suite tests/use_table_tree_data_closure.rs (d50d361e and 3e027a7f) is declared by closure-09 but absent from the pinned base; integrate its separately owned changes before declaring that suite executable.\nSaved closure-05 audit requires recovery/reconciliation of the base row-expansion plugin/Table/export wiring from 6d55b667, listener fix 27c8dffa and SSR fix 6895a336, plus examples/showcase/use_table_row_expansion.rs and its Table showcase registration for requirements 05, 06 and 08.\nRequirement 07 requires separately owned shared AnimatedLayout handle/runtime (src/utils/use_animated_layout.rs), absent from the pinned base and saved audit. Do not implement it in this extraction.\nCannot extract the final saved migration test unchanged against the pinned base: TableColumn and Table.columns are missing shared APIs owned by TableHeader. Importing those shared-file hunks here would port a prerequisite; rewriting the test would redo saved work.\nThe saved applied closure-05 is a blocked audit, not a recovered detail-panel implementation. Its missing-plugin, motion and fixture prerequisites remain unresolved; no placeholder implementation or evidence-only completion commit was made.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useTableRowStatus",
+      "classification": "missing-prerequisite",
+      "reason": "resolve_named_icon still consults globals/default_icon, not active-theme artwork, and shipped tokens lack the named icon palette required by the saved closure suite. Icon/Theme and palette ownership remain separate; parent, raster, forced-colors, and spoken-output gates remain open.",
+      "next_action": "Have Icon/Theme and token owners supply the missing registry and paints before extracting unchanged closure assertions.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+        "222bc1c"
+      ],
+      "paths": [
+        "src/icon/global_icon_registry.rs",
+        "src/theme/component.rs",
+        "assets/styles/theme/tokens.css",
+        "tests/use_table_row_status_closure.rs"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Shared Icon active-theme glyph registry: integrate the saved Icon work identified as 222bc1c by the port notes, owned by src/icon/global_icon_registry.rs, src/icon/icon.rs, src/theme/component.rs, and src/theme/mod.rs. Pinned-base resolve_named_icon consults only global overrides/factories and default_icon; ThemeName has no glyph registry.\nShared palette integration in assets/styles/theme/tokens.css: --color-icon-accent, --color-icon-green, --color-icon-red, --color-icon-orange, --color-icon-yellow, --color-icon-blue, and --color-icon-gray declarations are absent on the pinned base. Existing semantic success/warning/error aliases do not supply these named paints.\nSaved closure-01 evidence explicitly blocks useTableRowStatus:02 and :04 on active-theme artwork and shipped palette parity; the exact shared prerequisites remain missing from the pinned base and are outside this assignment. No prerequisite port, API change, assertion weakening, or replacement implementation was attempted.\nPinned appearance still needs reproducible reference captures and an executable output comparison; shared-SVG, DOM, injected-token, and geometry assertions do not establish shipped visual parity.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useTableRowsVirtualization",
+      "classification": "missing-prerequisite",
+      "reason": "Saved component changes are blocked audits only. Checked Table remains inline-scroll/full-rendered, without admitted row-window capability, range/gap planning, pitch measurement, or anchor preservation. Shared scroll geometry ownership and parent/manual/raster gates remain unresolved.",
+      "next_action": "Have Table and scrollable-area owners supply a compatible geometry subscription and admitted row-window implementation.",
+      "saved_refs": [
+        "f4f9e132d19ed2bbcfa8816373df9fef1ba98162",
+        "68f0e54bb8da1d6e473a543ecd179cf2f62ae6fe"
+      ],
+      "paths": [
+        "src/table/component.rs",
+        "src/hooks/use_scrollable_area.rs",
+        "src/hooks/use_scrollable_area.js"
+      ],
+      "approval_question": "Is extension of the shared scrollable-area geometry API authorized under its existing ownership?",
+      "source_group": "preparation_b",
+      "historical_hold": "Coordinator-supplied compatible shared viewport/content geometry subscription in src/hooks/use_scrollable_area.rs and src/hooks/use_scrollable_area.js, or authorization to extend that shared owner outside this assignment's allowlist. Table currently receives only a mount handler and requests inline-only scrolling; a second Table-local listener/observer would violate the saved pinned FR11/PR4 ownership constraint.\nA separately authorized Table-owned admitted row-window implementation: opaque virtualization capability, explicit stable identity admission, fixed-content validation, pre-cell range/gap planning, canonical full-table metadata, effective-pitch measurement and first-visible anchor preservation. No recoverable implementation exists in the saved component changes.\nThe saved component consists only of blocked recovery audits and closure evidence, not a row virtualization implementation. Requirements useTableRowsVirtualization:01 through :06 remain open; extracting unrelated shared Table changes cannot satisfy the missing prerequisites. Implementation or prerequisite porting is prohibited in this preparation assignment.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useTableStickyColumns",
+      "classification": "missing-prerequisite",
+      "reason": "Checked TableColumn and Table.columns now satisfy the saved Rust fixture's former dependency. However, the saved port notes retain a separately owned missing --color-shadow palette prerequisite and collapsed-divider synchronization gap. Parent and reproducible upstream raster/manual comparison gates remain open.",
+      "next_action": "Resolve the palette and divider integration gaps, then extract bounded closure changes and obtain independent raster/manual evidence.",
+      "saved_refs": [
+        "86dd9b4f182a7d4393b43c21b1fc1f90568a3f7c"
+      ],
+      "paths": [
+        "tests/use_table_sticky_columns_closure.rs",
+        "tests/use_table_sticky_columns.browser.mjs",
+        "assets/styles/theme/tokens.css",
+        "docs/use-table-sticky-columns-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "TableHeader column-generated-header prerequisite: saved commit 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec (TableHeader-closure-03). Integrate TableColumn, Table::columns, data-mode generated headers, src/table/mod.rs export and src/lib.rs public re-export before extracting the unchanged sticky closure test. These APIs are absent from the pinned preparation base.\ntests/use_table_sticky_columns_closure.rs imports astryx_dioxus::TableColumn and supplies Table::columns; the pinned base has neither. Extracting the saved suite now would require porting another component's prerequisite or rewriting assertions, both prohibited.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useThemeName",
+      "classification": "ready-for-extraction",
+      "reason": "Concrete saved suites and notes exist. The checked prefix now includes docs/use-theme-port.md and ThemeName::use_theme's unscoped default/token behavior, removing the historical documentation/API blocker. Parent and independent Theme raster/manual gates remain open.",
+      "next_action": "Extract the four useThemeName-owned saved paths without unrelated Theme changes; defer runtime and parent closure to the coordinator.",
+      "saved_refs": [
+        "b6c4db3c70e766a132615da9b38a52be9b466012"
+      ],
+      "paths": [
+        "src/theme/use_theme.rs",
+        "docs/use-theme-port.md",
+        "docs/use-theme-name-port.md",
+        "tests/use_theme_name.rs",
+        "tests/use_theme_name.browser.mjs",
+        "docs/closure-evidence/useThemeName-closure-01.json"
+      ],
+      "approval_question": null,
+      "source_group": "preparation_b",
+      "historical_hold": "Publish the separately owned useTheme documentation and unscoped default-theme behavior first: saved docs/use-theme-name-port.md links to docs/use-theme-port.md (absent on the pinned base) and explicitly says use_theme() has an unscoped default name fallback; base src/theme/use_theme.rs instead returns None without ThemeContext. Saved commit 1635281a introduces the default/token work.\nCannot extract the saved useThemeName port notes unchanged onto this base without a broken documentation link and a false shared-API claim. Implementing useTheme prerequisites, changing APIs, or rewriting the saved behavior claims is outside this preparation assignment.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useToast",
+      "classification": "approval-needed",
+      "reason": "The fallback renderer/dependency and Option<ShowToastFn> compatibility decisions remain explicit gates. Checked source also lacks Toast-owned closure suites and Layer modal_outlet integration. Historical closure-05 failure, parent review, actual assistive-technology speech, and raster/device gates remain unchanged.",
+      "next_action": "Resolve fallback approval, integrate Toast suites and Layer-owned outlet ordering separately, and independently diagnose the preserved failed closure.",
+      "saved_refs": [
+        "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "src/toast/use_toast.rs",
+        "src/layer/modal_outlet.rs",
+        "tests/toast_closure.rs",
+        "tests/toast_closure.browser.mjs",
+        "tests/use_toast_closure.rs"
+      ],
+      "approval_question": "Which renderer-specific fallback dependency/integration is approved, and must the existing Option<ShowToastFn> public API remain compatible?",
+      "source_group": "preparation_b",
+      "historical_hold": "Publish Toast's saved tests/toast_closure.rs and tests/toast_closure.browser.mjs before extracting useToast's unchanged evidence: useToast-closure-01 declares toast_closure Rust and useToast-closure-09 explicitly cites toast_closure.browser persistence/Settings assertions. Neither suite exists at the pinned preparation base.\nSaved useToast:01 fallback closure requires approved renderer-specific fallback integration/dependency in Cargo.toml and an explicit compatibility decision for the existing Option<ShowToastFn> API.\nSaved useToast:09 full modal routing requires shared Layer outlet ordering in src/layer/modal_outlet.rs, src/layer/mod.rs, src/dialog/dialog.js, src/drawer/use_drawer_dialog_presence.js, src/bottom_sheet/host.js, and src/mobile_nav/mobile_nav.js; the outlet module is absent from the pinned base.\nCannot extract the saved evidence as a self-contained component PR without the missing Toast-owned executable suites. Do not remove those declarations, copy another component's tests wholesale, or port prerequisites.\nFallback renderer/API approval and shared modal-outlet integration remain unresolved saved requirement blockers; no missing behavior was implemented.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    },
+    {
+      "component": "useTooltip",
+      "classification": "potential-saved-work",
+      "reason": "Saved 9dd48cb2 separates toggle taps from double-tap gestures in tests/tooltip.browser.mjs. The checked prefix supplies the tooltip-owned Rust and JavaScript hook. Failed historical closures still require independent patch review; manual assistive-technology evidence and parent review cannot be replaced by DOM assertions.",
+      "next_action": "Review saved gesture and hook closure changes against the checked runtime, retaining independent manual evidence requirements.",
+      "saved_refs": [
+        "9dd48cb251399e726ddd071af4985428cf24c716",
+        "9935e1c60d4a097f0295cfa6534a33b2d697a1bf",
+        "0ce48e17027716947538734f44d72294d17c1f27"
+      ],
+      "paths": [
+        "src/tooltip/use_tooltip.rs",
+        "src/tooltip/use_tooltip.js",
+        "tests/tooltip.browser.mjs",
+        "docs/use-tooltip-port.md"
+      ],
+      "approval_question": null,
+      "source_group": "no_prepared_patch",
+      "historical_hold": "No saved applied assignment. Preserve source failures/manual/API holds; this extraction pass must not repeat implementation.\nworker exited with code 143\nworker exited with code 143\nworker exited with code 143\nCoordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review"
+    },
+    {
+      "component": "useTranslator",
+      "classification": "approval-needed",
+      "reason": "Saved Translator/TranslationValue implementation exists, but checked src/lib.rs omits its public exports. Native active-locale number/plural/Date and broader ICU parity additionally require an unapproved runtime/data dependency decision. Neither useLocale path overlap nor saved tests close those gates; parent review remains held.",
+      "next_action": "Authorize translator-only export/showcase wiring and decide native ICU scope before extracting bounded saved changes.",
+      "saved_refs": [
+        "3fe55a266b2dd99ec8c27c1e245a1917161e8a39"
+      ],
+      "paths": [
+        "src/lib.rs",
+        "src/i18n/use_translator.rs",
+        "src/i18n/message_format.rs",
+        "examples/showcase.rs",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "approval_question": "May extraction include translator-only root/showcase wiring, and which ICU runtime plus locale-data dependency scope is approved for native formatting parity?",
+      "source_group": "preparation_b",
+      "historical_hold": "Crate-root exports for TranslationValue, TranslationValues, Translator, and use_translator in src/lib.rs: required by tests/use_translator.rs and examples/showcase/use_translator.rs, absent on the pinned base, and outside this assignment's allowed paths. Coordinator must authorize/extract the saved translator-only export hunk before a usable component PR can be prepared.\nCannot extract a usable saved component within the allowed paths: src/i18n/mod.rs is private through src/lib.rs, so its re-exports alone do not expose the crate-root API imported by the saved suites and showcase. No API workaround or assertion weakening was attempted.",
+      "runtime_status": "not-run",
+      "coordinator_status": "proposal-needs-review",
+      "approval_actor": "user-policy-or-api-review"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "055882daf78b0ef121596d55b3137aed10a894d3",
+  "main_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -335,8 +335,8 @@
     },
     {
       "component": "AvatarStatusDot",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/AvatarStatusDot-closure-01.json"
       ],
@@ -381,7 +381,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/446",
+      "verified_main_merge": "1cbe1f3b8d37c05df6dbe930567933e8399a8b01"
     },
     {
       "component": "Banner",
@@ -535,8 +537,8 @@
     },
     {
       "component": "BottomSheet",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/bottom-sheet-port.md",
         "docs/closure-evidence/BottomSheet-closure-33.json",
@@ -714,7 +716,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/456",
+      "verified_main_merge": "e6881e976a0ccff1b2c4d17933a413c71e6667cc"
     },
     {
       "component": "BottomSheetSwitcher",
@@ -1437,8 +1441,8 @@
     },
     {
       "component": "ChatComposerInput",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/ChatComposerInput-closure-06.json",
         "docs/closure-evidence/ChatComposerInput-closure-10.json",
@@ -1575,7 +1579,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/453",
+      "verified_main_merge": "e47f71ee98acad3fe4cb61a66825fbddfd6b5c9c"
     },
     {
       "component": "ChatComposerTokenElement",
@@ -5070,8 +5076,8 @@
     },
     {
       "component": "DropdownMenu",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/DropdownMenu-closure-09.json",
         "docs/closure-evidence/DropdownMenu-closure-13.json",
@@ -5210,7 +5216,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/447",
+      "verified_main_merge": "b6581ec92c98566116040ba8066dddf0cd60f821"
     },
     {
       "component": "DropdownMenuCheckboxItem",
@@ -10430,8 +10438,8 @@
     },
     {
       "component": "SegmentedControl",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/SegmentedControl-closure-09.json",
         "docs/closure-evidence/SegmentedControl-closure-13.json",
@@ -10527,12 +10535,14 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/448",
+      "verified_main_merge": "1e56ca67de1f410b934cabcabf2a1bfc456897a2"
     },
     {
       "component": "SegmentedControlItem",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/SegmentedControlItem-closure-01.json",
         "docs/closure-evidence/SegmentedControlItem-closure-05.json"
@@ -10591,7 +10601,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/449",
+      "verified_main_merge": "f7eff807433b67963ae2623719cf644e230facd0"
     },
     {
       "component": "Selector",
@@ -12373,8 +12385,8 @@
     },
     {
       "component": "TableHeaderCell",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/TableHeaderCell-closure-01.json",
         "tests/fixtures/table-header-cell-closure/reference.mjs"
@@ -12442,7 +12454,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/451",
+      "verified_main_merge": "e098d903863838d82aa8eadf9ae0f77453432afc"
     },
     {
       "component": "TableRow",
@@ -14412,8 +14426,8 @@
     },
     {
       "component": "TopNavMegaMenuItem",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/TopNavMegaMenuItem-closure-01.json",
         "tests/fixtures/top-nav-mega-menu-item-closure/TopNavMegaMenuItem.tsx",
@@ -14478,7 +14492,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/450",
+      "verified_main_merge": "50ebcab99399b1eee704915dd426fac46bfd4197"
     },
     {
       "component": "TopNavMenu",
@@ -14621,8 +14637,8 @@
     },
     {
       "component": "Typeahead",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/Typeahead-closure-17.json",
         "tests/typeahead_closure.browser.mjs",
@@ -14734,7 +14750,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/454",
+      "verified_main_merge": "b139d814de6a39693db4cfe58a88b471d7914cb0"
     },
     {
       "component": "TypeaheadItem",
@@ -18139,8 +18157,8 @@
     },
     {
       "component": "useScrollLock",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useScrollLock-closure-01.json",
         "docs/use-scroll-lock-port.md",
@@ -18176,7 +18194,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/455",
+      "verified_main_merge": "926ef0bd4ccc36fefc1b7d420aa1f6c71e0f81d7"
     },
     {
       "component": "useScrollOverflow",

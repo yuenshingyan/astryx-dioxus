@@ -1,0 +1,45 @@
+{
+  "component": "IntegrationTooling",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/IntegrationTooling.json",
+  "historical_prepared_commit": "db76a3f8b12ea1e6e9b38abf69716fcdbffa0a6c",
+  "historical_failed_receipt": null,
+  "declared_suites": {
+    "rust": [],
+    "browser": []
+  },
+  "focused_checks": {
+    "rust": [],
+    "browser": [],
+    "python": [
+      "test_verify_queue_contribution: 20 passed",
+      "test_recover_terminated_queue_tasks: 3 passed"
+    ],
+    "status": "passed",
+    "gate": "coordinator Python verification; not the historical empty-suite runtime gate"
+  },
+  "diagnosis": "The original generic runtime gate could not execute Python-only work and correctly rejected empty Rust/browser arrays. Independently reviewed the saved four-file tooling patch, preserved the later raster process-budget regression during import conflict resolution, and ran its actual Python suites: 20 verifier tests and 3 termination-classifier tests passed. Add both suites to CI. No current queue recovery CLI, --apply, closure-plan migration, hold release or receipt rewrite was run; operational use remains separate. No Rust/browser evidence is invented.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/452",
+  "publication_head": "420652b224ce074cb3146bc49ddc5ca34066505f",
+  "merge_commit": "77e2047eaaf22e215df648853be4b1a8dbb72349",
+  "checked_tree": "01c0541e8abc27038185acbccf08af9d99ccc5ec",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49098463888",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49098463888",
+      "conclusion": "success",
+      "head": "420652b224ce074cb3146bc49ddc5ca34066505f"
+    },
+    {
+      "event": "push",
+      "run_id": "49098457636",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49098457636",
+      "conclusion": "success",
+      "head": "420652b224ce074cb3146bc49ddc5ca34066505f"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

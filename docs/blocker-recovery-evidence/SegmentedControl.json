@@ -1,0 +1,50 @@
+{
+  "component": "SegmentedControl",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/SegmentedControl.json",
+  "historical_prepared_commit": "88f1937bfb8212696ebb9cc0fb707e4e63d1b432",
+  "historical_failed_receipt": "aafa6443aa7396db5a8836da617064d65712ec361f4605fefbcf63d6abeebffc",
+  "declared_suites": {
+    "rust": [
+      "segmented_control"
+    ],
+    "browser": [
+      "segmented_control",
+      "segmented_control_closure"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "segmented_control"
+    ],
+    "browser": [
+      "segmented_control",
+      "segmented_control_closure"
+    ],
+    "status": "passed"
+  },
+  "diagnosis": "The native trace showed capture being lost on the first CDP drag move, with no controller release or DOM removal. An isolated native-button protocol comparison confirmed that held moves must identify button left as well as buttons 1. Correct that test-driver field; preserve every drag, keyboard, reduced-motion, contrast and closure assertion. No production change.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/448",
+  "publication_head": "9949f0f877ec1f478871d4f2c6a0f3b1728b0b2b",
+  "merge_commit": "1e56ca67de1f410b934cabcabf2a1bfc456897a2",
+  "checked_tree": "a3c19b6fb26b4a072674dc455bc5ea5adbdaeeb2",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49094973054",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49094973054",
+      "conclusion": "success",
+      "head": "9949f0f877ec1f478871d4f2c6a0f3b1728b0b2b"
+    },
+    {
+      "event": "push",
+      "run_id": "49094968593",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49094968593",
+      "conclusion": "success",
+      "head": "9949f0f877ec1f478871d4f2c6a0f3b1728b0b2b"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}

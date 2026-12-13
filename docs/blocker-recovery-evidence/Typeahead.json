@@ -1,0 +1,55 @@
+{
+  "component": "Typeahead",
+  "status": "merged",
+  "historical_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Typeahead.json",
+  "historical_prepared_commit": "7a20abc543fb51c2320987d5d88e76c90bfa51c4",
+  "historical_failed_receipt": "80955f4a5bd74f34114dff5c6f07fed9f3e5b801f29b6e7aabd3c5980c16ef61",
+  "declared_suites": {
+    "rust": [
+      "typeahead_closure",
+      "typeahead"
+    ],
+    "browser": [
+      "typeahead_closure",
+      "typeahead"
+    ]
+  },
+  "focused_checks": {
+    "rust": [
+      "typeahead_closure",
+      "typeahead",
+      "base_typeahead_closure"
+    ],
+    "browser": [
+      "typeahead_closure",
+      "typeahead",
+      "base_typeahead"
+    ],
+    "status": "passed",
+    "execution_note": "An optional --test base_typeahead command failed because that Rust target does not exist. The actual base_typeahead_closure target and the available base_typeahead browser suite then passed with all declared suites."
+  },
+  "diagnosis": "Two distinct failures were preserved and repaired. Raw Enter lacked character text, so Chromium never activated the native token button; supply Enter text without changing any selection assertion. Next, focus departure from an already closed token sent an async outside message that could close a later explicit dialog open. The owner-local bridge now ignores closed-token departures (no draft or popup exists), while preserving open-popup and draft dismissal. All original focus, six-character selection, veto, custom-dialog opener return and outside-press assertions, plus available BaseTypeahead regressions, pass. No API or ownership change.",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/454",
+  "publication_head": "92650a4b856c1121f758cef21a7c120a7fbdc538",
+  "merge_commit": "b139d814de6a39693db4cfe58a88b471d7914cb0",
+  "checked_tree": "238f35c198cd4c812fa5fd054ed801b815f91e15",
+  "ci": [
+    {
+      "event": "pull_request",
+      "run_id": "49100940881",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49100940881",
+      "conclusion": "success",
+      "head": "92650a4b856c1121f758cef21a7c120a7fbdc538"
+    },
+    {
+      "event": "push",
+      "run_id": "49100935109",
+      "url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49100935109",
+      "conclusion": "success",
+      "head": "92650a4b856c1121f758cef21a7c120a7fbdc538"
+    }
+  ],
+  "merge_verification": "Both exact-head CI events passed. Proposed and actual merge trees equal the checked tree. GitHub reports MERGED. Fetched main contains the exact head.",
+  "ancestry_checkpoint": "e6881e976a0ccff1b2c4d17933a413c71e6667cc",
+  "remaining_gates": "Every historical failed assignment, manual/device/speech, independent upstream raster, API and parent-review gate remains authoritative. No migration closure is claimed."
+}
