@@ -1,0 +1,8 @@
+{
+  "assignment": "useMultiCombobox-closure-13",
+  "requirements": {
+    "useMultiCombobox:13": "Existing implementation verified by inspection against pinned MultiSelector/hooks.ts and useMultiCombobox.doc.mjs at 476a3153417dbf75c565f7df05b0784e94ddd59e; no production changes. Rust assertion active_descendant_requires_open_and_highlight_and_toggles_keep_both covers the visibility/highlight matrix (None unless both present), three Enter toggle callbacks retaining visibility/highlight/ID with zero close callbacks, and Escape reset. Browser use_multi_combobox compares rendered option counts 3/1/0 with shared useAnnounce polite atomic live-region messages '3 labels'/'1 label'/'No labels match' after changed queries, checks attribute absence while open-unhighlighted/open-empty/closed, and checks repeated Enter removal/addition retains open state, input focus and active ID. Existing multi_selector browser suite checks pointer removal also remains open and focused. Saved result f8e2af3084dc5cf820d73b6f300644979d4c2bbb and recovery notes reviewed; saved result concerns Stack Toast routing only. Standalone rustfmt, Node syntax check, JSON parse and diff whitespace check run; Rust/browser execution deferred to coordinator as instructed. No spoken-output, manual-device or visual-parity claim; no pinned appearance requirement assigned."
+  },
+  "rust": ["use_multi_combobox"],
+  "browser": ["use_multi_combobox", "multi_selector"]
+}
