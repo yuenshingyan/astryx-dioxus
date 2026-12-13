@@ -50,9 +50,9 @@ fn ThemeReadout() -> Element {
         .iter()
         .flat_map(|(name, value)| {
             name.bytes()
-                .chain([b'\t'])
+                .chain(*b"\t")
                 .chain(value.bytes())
-                .chain([b'\n'])
+                .chain(*b"\n")
         })
         .fold(0xcbf29ce484222325_u64, |hash, byte| {
             (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3)
