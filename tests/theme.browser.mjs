@@ -16,6 +16,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const warm = `${scope('distinct', 'warm-docs')} .astryx-card`;
   const forest = `${scope('distinct', 'forest-docs')} .astryx-card`;
   const chartFill = '#theme-token-values svg rect';
+  const benchmarkFill = `${chartFill}:nth-child(2)`;
   const nestedMode = '#theme-system-in-dark';
   await waitFor(query(chartFill));
   const rootMode = await evaluate(attr('html', 'data-theme'));
@@ -34,7 +35,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const ocean = `${scope('ocean', 'ocean')} > div`;
   assert.equal(await evaluate(style(ocean, 'backgroundColor')), 'rgb(240, 248, 255)');
   assert.equal(await evaluate(style(ocean, 'borderTopLeftRadius')), '16px');
-  assert.equal(await evaluate(attr(chartFill, 'fill')), '#0077B6');
+  assert.equal(await evaluate(attr(chartFill, 'fill')), '#0171E3');
+  assert.equal(await evaluate(attr(benchmarkFill, 'fill')), '#8494A3');
+  assert.equal(await evaluate(attr('#theme-token-values svg text', 'fill')), '#0A1317');
   assert.equal(await evaluate(attr('#theme-token-values svg', 'aria-label')), 'Themed bar chart');
 
   assert.equal(await evaluate(style(warm, 'color')), 'rgb(59, 47, 21)');
@@ -61,18 +64,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // System follows preference when the page supports both, and a host's forced
   // scheme otherwise. The nested System under a forced Theme starts afresh.
   await evaluate(`document.documentElement.style.colorScheme = 'dark'`);
-  await waitFor(`${attr(chartFill, 'fill')} === '#48CAE4'`);
+  await waitFor(`${attr(benchmarkFill, 'fill')} === '#8C939B'`);
   assert.equal(await evaluate(`${query('#theme-chart-mode')}.textContent`), 'ocean · dark');
+  assert.equal(await evaluate(attr('#theme-token-values svg text', 'fill')), '#FFFFFF');
   assert.equal(await evaluate(style(ocean, 'backgroundColor')), 'rgb(10, 22, 40)');
   assert.equal(await evaluate(style(ocean, 'borderTopLeftRadius')), '16px');
   assert.equal(await evaluate(style(nestedMode, 'color')), 'rgb(10, 19, 23)');
   await evaluate(`document.documentElement.style.colorScheme = 'light'`);
-  await waitFor(`${attr(chartFill, 'fill')} === '#0077B6'`);
+  await waitFor(`${attr(benchmarkFill, 'fill')} === '#8494A3'`);
   await setPreference('dark');
   await waitFor(`${style(nestedMode, 'color')} === 'rgb(223, 226, 229)'`);
-  assert.equal(await evaluate(attr(chartFill, 'fill')), '#0077B6');
+  assert.equal(await evaluate(attr(benchmarkFill, 'fill')), '#8494A3');
   await evaluate(`document.documentElement.style.colorScheme = 'light dark'`);
-  await waitFor(`${attr(chartFill, 'fill')} === '#48CAE4'`);
+  await waitFor(`${attr(benchmarkFill, 'fill')} === '#8C939B'`);
   assert.equal(await evaluate(attr('html', 'data-theme')), rootMode);
   assert.equal(await evaluate(attr('html', 'data-astryx-theme')), rootName);
   assert.deepEqual(exceptions, []);

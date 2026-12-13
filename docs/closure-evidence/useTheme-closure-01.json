@@ -1,0 +1,11 @@
+{
+  "assignment": "useTheme-closure-01",
+  "requirements": {
+    "useTheme:01": "default_and_nearest_open_name_have_only_effective_modes calls the zero-argument hook and asserts default without a provider, outside_73 for the outer provider and inside-124 for the nearest nested provider. The browser suite waits for default and ocean readouts independently.",
+    "useTheme:02": "default_and_nearest_open_name_have_only_effective_modes asserts forced light/dark and SSR light, and rejects System as a returned mode. use_theme_closure.browser emulates light and dark system preferences and asserts the unscoped root force does not affect the provider; theme.browser covers single-scheme hosts and the nested System reset.",
+    "useTheme:03": "default_and_nearest_open_name_have_only_effective_modes compares the count and complete sorted map fingerprints with pinned resolveThemeTokens defaults in both modes. token_map_merges_and_resolves_values_and_is_stable_for_the_same_key checks defaults plus Rust runtime/motion overrides, tuple and CSS light-dark branches, nested var fallback and sRGB mixing, and compares every token(name) with its map entry. Pointer equality holds on unrelated rerender and changes on mode, name, and same-name definition updates.",
+    "useTheme:04": "The showcase passes categorical blue and mode-sensitive neutral values to SVG fills; theme.browser asserts concrete attributes and the accessible chart name. use_theme_closure.browser rasterizes live and independent pinned-source-derived data-viz bars into canvas and compares dimensions and every RGBA channel in light and dark; it also compares direct Canvas 2D fillStyle swatches with reference bar pixels. This is a bar-raster comparison for the data-viz adaptation, not the original accent-painted card. The port note identifies the same concrete values as canvas and Vega/D3/map/chart inputs."
+  },
+  "rust": ["use_theme_closure"],
+  "browser": ["use_theme_closure", "theme"]
+}

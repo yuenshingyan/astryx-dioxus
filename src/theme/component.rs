@@ -24,6 +24,8 @@ struct RuntimeTheme {
 }
 
 impl ThemeName {
+    pub(super) const DEFAULT: Self = Self::builtin("default");
+
     /// Core token defaults.
     pub const CORE: Self = Self::builtin("core");
     /// Astryx brand overrides.
@@ -100,13 +102,14 @@ impl ThemeName {
         style
     }
 
-    pub(super) fn token(&self, name: &str, is_dark: bool) -> Option<&str> {
-        let runtime = self.runtime.as_ref()?;
-        runtime
-            .tokens
-            .get(name)
-            .or_else(|| runtime.motion.get(name))
-            .map(|value| value.resolve(is_dark))
+    pub(super) fn token_overrides(&self) -> impl Iterator<Item = (&str, &ThemeTokenValue)> {
+        self.runtime.iter().flat_map(|runtime| {
+            runtime
+                .motion
+                .iter()
+                .chain(&runtime.tokens)
+                .map(|(name, value)| (name.as_str(), value))
+        })
     }
 
     /// Sets the default syntax colors for the entire [`Theme`] scope.
