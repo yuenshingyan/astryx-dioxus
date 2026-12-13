@@ -1,4 +1,24 @@
-# AlertDialog checkpoint
+# AlertDialog
+
+## Saved-work recovery
+
+The coordinator recovered the scoped sizing/dismissal/input assertions from
+`f2eafc52`, retaining the already-integrated native Enter repair from `73ac1f5f`.
+Existing sizing, backward pen-highlight/off-target, cancel-watcher and exit-guard
+assertions remain intact. Additional mouse/keyboard/pointerless and touch-Cancel
+cases run in a fresh session, so their three extra confirmations do not replace
+the original six-request phase. Exact AX description, token gutters, fixed footer,
+asymmetric padding and short coarse viewport assertions passed. No production
+implementation, comparator, suite budget or product threshold changed.
+
+The first outer coordinator deadline interrupted the run after native checks and
+preview startup. Only its identified preview/Chrome process groups were stopped.
+The interrupted browser execution then completed with a sufficient outer command
+allowance and the unchanged suite deadline. Current proof is recorded separately
+in `saved-contribution-recovery.json`; original failures and independent
+source/appearance/device/speech/parent gates remain open.
+
+## Original checkpoint
 
 `src/alert_dialog/` composes the native Dialog and shared Button components. The modal associates the visible title and consequence text with its `alertdialog` role and focuses Cancel on opening. Escape and Cancel request dismissal; backdrop clicks do not. Confirm invokes the caller's action without closing. The inline preview uses a group instead of claiming modal semantics.
 
@@ -33,3 +53,11 @@ That follow-up ran formatting, generated CSS consistency, JavaScript syntax, and
 ### Blocked items
 
 None identified in the assigned implementation paths. The checklist remains open.
+
+## Queue closure evidence: AlertDialog:05–08
+
+The AlertDialog source, showcase, and tests at saved snapshot `f8e2af308` matched the starting worktree. The pinned AlertDialog source and documentation, Dialog sizing and dismissal, and action-group tracker already had corresponding behavior in the Rust port. No production changes were needed for this follow-up.
+
+[`AlertDialog-closure-05.json`](closure-evidence/AlertDialog-closure-05.json) maps each requirement to the SSR and browser assertions. The browser suite now checks the viewport gutters against the spacing token and the footer position before and after scrolling the body. It also checks both compact dimensions under a coarse pointer, release outside the actions with touch and pen, release on Cancel, and native mouse, keyboard, and pointerless activation while tracking is active.
+
+Cargo and Chrome execution are deferred to the coordinator. The browser inputs are emulated and the pointerless click exercises the activation path only; there was no device or assistive-technology session. The layout checks measure browser geometry, not pixel parity with the published examples.

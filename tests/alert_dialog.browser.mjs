@@ -42,6 +42,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   };
   const closed = () => waitFor(`!${modal} && document.activeElement === ${trigger}`);
   const count = n => waitFor(`${requests} === 'Requests: ${n}'`);
+  const expectOpenWithCount = async n => {
+    // Give a compatibility click from the release time to reach the button.
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    assert.ok(await evaluate(`${modal} !== null`), 'the alert should stay open');
+    assert.equal(await evaluate(requests), `Requests: ${n}`);
+  };
   const click = async (position, type) => {
     await pointer('mousePressed', position, type);
     await pointer('mouseReleased', position, type);
@@ -58,18 +64,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   const alert = nodes.find(node => !node.ignored && node.role?.value === 'alertdialog' && node.name?.value === 'Delete item?');
   assert.match(alert?.description?.value ?? '', /cannot be undone/);
+  assert.equal(alert?.description?.value,
+    'This action cannot be undone. The item and all its data will be permanently removed.');
+  await evaluate(`Promise.all(${modal}.getAnimations().map(animation => animation.finished)).then(() => true)`);
   await click({x: 4, y: 4});
-  assert.ok(await evaluate(`${modal} !== null`));
+  await expectOpenWithCount(0);
   await evaluate(`${confirm}.click()`);
   await count(1);
   assert.ok(await evaluate(`${modal} !== null`));
 
   await viewport(641, 800);
   assert.ok(await evaluate(`${cancel}.offsetTop === ${confirm}.offsetTop`));
+  assert.ok(await evaluate(`${actions}.firstElementChild === ${cancel}
+    && ${cancel}.offsetTop === ${confirm}.offsetTop && ${cancel}.offsetLeft < ${confirm}.offsetLeft`));
   assert.equal(await evaluate(`getComputedStyle(${actions}).flexWrap`), 'wrap');
   const loading = "document.querySelector('#alert-loading-example [role=group]')";
   const revoke = `${loading}.querySelector('.astryx-alert-dialog__confirm')`;
   const inlineActions = `${revoke}.parentElement`;
+  await evaluate(`${loading}.parentElement.style.width = '300px'`);
+  assert.equal(await evaluate(`${loading}.offsetWidth`), 300, 'container cap has no viewport gutter');
   await evaluate(`${loading}.parentElement.style.width = '110px'`);
   assert.equal(await evaluate(`${loading}.offsetWidth`), 110);
   assert.ok(await evaluate(`${inlineActions}.firstElementChild.offsetTop < ${revoke}.offsetTop`));
@@ -91,10 +104,44 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${body}.scrollHeight > ${body}.clientHeight
     && ${modal}.scrollHeight <= ${modal}.clientHeight + 1`));
   assert.ok(await evaluate(`${body}.scrollTop = 100; ${body}.scrollTop > 0`));
+  await evaluate(`${body}.scrollTop = 0`);
+  const constrained = await evaluate(`(() => {
+    const dialog = ${modal};
+    const bounds = dialog.getBoundingClientRect();
+    const gutter = document.createElement('div');
+    gutter.style.cssText = 'position: fixed; width: var(--spacing-4)';
+    dialog.append(gutter);
+    const gutterWidth = gutter.getBoundingClientRect().width;
+    gutter.remove();
+    const footer = ${actions};
+    const before = footer.getBoundingClientRect().top;
+    const scrollBody = ${body};
+    scrollBody.scrollTop = 100;
+    return {
+      gutterWidth,
+      left: bounds.left, right: innerWidth - bounds.right,
+      footerBottom: footer.getBoundingClientRect().bottom,
+      dialogBottom: bounds.bottom,
+      footerShift: footer.getBoundingClientRect().top - before,
+      bodyScroll: scrollBody.scrollTop,
+      overflowY: getComputedStyle(scrollBody).overflowY,
+      paddingEnd: getComputedStyle(dialog).paddingBlockEnd,
+      dialogOverflow: dialog.scrollHeight - dialog.clientHeight,
+    };
+  })()`);
+  assert.ok(constrained.gutterWidth > 0);
+  assert.ok(Math.abs(constrained.left - constrained.gutterWidth) <= 1);
+  assert.ok(Math.abs(constrained.right - constrained.gutterWidth) <= 1);
+  assert.equal(constrained.paddingEnd, '48px', 'the asymmetric padding is in effect');
+  assert.ok(['auto', 'scroll'].includes(constrained.overflowY));
+  assert.ok(constrained.bodyScroll > 0 && constrained.dialogOverflow <= 1);
+  assert.equal(constrained.footerShift, 0, 'the footer stays put when the body scrolls');
+  assert.ok(constrained.footerBottom <= constrained.dialogBottom && constrained.dialogBottom <= 360);
   await evaluate(`${modal}.style.removeProperty('--astryx-dialog-padding-block-end');
     ${body}.querySelector('p').lastChild.remove()`);
   await press('Escape', 27);
   await closed();
+  assert.equal(await evaluate(requests), 'Requests: 1', 'Escape cancels without confirming');
 
   // A paused WAAPI animation makes the input-window assertions independent of
   // CDP round-trip time. Use long test-only durations for the exit backstop.
@@ -120,6 +167,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await open();
   await waitFor('window.alertPanel?.playState === "paused"');
   assert.equal(await evaluate(`${modal}.offsetWidth`), 320);
+  await viewport(800, 800);
+  assert.equal(await evaluate(`${modal}.offsetWidth`), 400, 'coarse alone does not change the default');
+  await viewport(800, 450);
+  assert.equal(await evaluate(`${modal}.offsetWidth`), 320, 'a short coarse viewport is also compact');
+  await viewport(420, 800);
+  await waitFor(`${actions}.firstElementChild === ${confirm}`);
   const requestedWidth = await evaluate(`(() => {
     const style = ${modal}.style;
     const original = style.getPropertyValue('--_dialog-width');
@@ -138,7 +191,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${confirm}.focus()`);
   await press('Enter', 13);
   await count(2);
-  await evaluate(`${confirm}.click()`); // Pointerless activation, as from AT.
+  await evaluate(`${confirm}.click()`); // Exercise pointerless button activation, not an AT session.
   await count(3);
   await click(await point(confirm));
   await count(4);
@@ -158,11 +211,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     && !${cancel}.hasAttribute('data-astryx-action-highlight')`));
   await touch('touchEnd');
   await count(5);
+  await expectOpenWithCount(5);
+
   await touch('touchStart', to);
   await touch('touchMove', {x: to.x, y: to.y - 55});
   await touch('touchEnd');
   assert.ok(await evaluate(`${modal} !== null`));
   assert.equal(await evaluate(requests), 'Requests: 5');
+  const off = await point(body);
+  await touch('touchStart', to);
+  await touch('touchMove', off);
+  await touch('touchEnd');
+  await expectOpenWithCount(5);
+  await pointer('mousePressed', to, 'pen');
+  await pointer('mouseMoved', off, 'pen');
+  await pointer('mouseReleased', off, 'pen');
+  await expectOpenWithCount(5);
   await pointer('mousePressed', from, 'pen');
   await pointer('mouseMoved', to, 'pen');
   await pointer('mouseReleased', to, 'pen');
@@ -196,6 +260,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate('window.alertCancelRequests'), 1);
   assert.ok(await evaluate(`${modal} !== null`));
   assert.equal(await evaluate(requests), 'Requests: 6');
+  await evaluate('window.alertPanel.finish()');
+  await closed();
+
+  // Keep the original pen/close-watcher phase above. Exercise the additional
+  // saved input cases in a fresh session without replacing its assertions.
+  await open();
+  await waitFor('window.alertPanel?.playState === "paused"');
+  await evaluate('window.alertPanel.finish()');
+  await waitFor('window.alertPanel.playState === "idle"');
+  const mouseFrom = await point(confirm);
+  const mouseTo = await point(cancel);
+  await pointer('mousePressed', mouseFrom);
+  await pointer('mouseMoved', mouseTo);
+  await pointer('mouseReleased', mouseTo);
+  await expectOpenWithCount(6);
+  await click(mouseFrom);
+  await count(7);
+  await evaluate(`${confirm}.focus()`);
+  await press('Enter', 13);
+  await count(8);
+  await evaluate(`${confirm}.click()`);
+  await count(9);
+  await expectOpenWithCount(9);
+  await touch('touchStart', mouseFrom);
+  await touch('touchMove', mouseTo);
+  await touch('touchEnd');
+  await waitFor(`${modal}?.querySelector('.astryx-alert-dialog__content').inert`);
+  assert.equal(await evaluate(requests), 'Requests: 9', 'sliding onto Cancel does not confirm');
+  assert.deepEqual(await evaluate('window.alertPanel.effect.getKeyframes().map(frame => frame.opacity)'), ['1', '0']);
+  await click(mouseFrom);
+  await evaluate(`${confirm}.click()`);
+  assert.equal(await evaluate(requests), 'Requests: 9', 'exit input remains blocked');
   await evaluate('window.alertPanel.finish()');
   await closed();
 

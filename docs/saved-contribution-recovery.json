@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "initial_code_checkpoint": "684de2904e5d50b1c3dcb8ca593b2a5ba0f989b6",
+  "scope": "Recover reviewable failed/saved contributions without discarding current repairs or enclosing assertions. Other saved-work candidates retain actual implementation prerequisites.",
+  "candidates": [
+    {
+      "component": "AlertDialog",
+      "status": "focused-passed-awaiting-ci",
+      "checks": {
+        "rust": [
+          "alert_dialog"
+        ],
+        "browser": [
+          "alert_dialog"
+        ],
+        "strict_focused_clippy": "passed",
+        "status": "passed",
+        "execution_note": "The first outer coordinator limit expired after native checks and preview build, before a complete browser result. Identified and stopped only its owned preview/Chrome groups. Reran the interrupted browser execution with an adequate outer coordinator allowance; suite budgets, assertions and product thresholds unchanged."
+      },
+      "scope_review": "Recover saved sizing, dismissal and input assertions from f2eafc52 while retaining the current native Enter helper and every existing sizing/pen/cancel-watcher/exit guard. Run the additional three confirmation types and touch-Cancel in a separate session, preserving the original six-request phase. Exact AX description, 300px cap, gutters, asymmetric padding, stable footer and short coarse viewport passed. No production change or relaxed assertion. Initial outer coordinator deadline interrupted preview/browser startup; only owned orphan groups were stopped and the interrupted browser execution completed under adequate outer allowance with its original suite budget. Source/device/speech/raster/parent gates remain open.",
+      "source_review": {
+        "component": "AlertDialog",
+        "verdict": "safe-extraction-proposal; native Enter delta already covered",
+        "source_refs": {
+          "review_and_comparison_base": "e3070f41c36932ae65fb952e6d01ff7dbc7d639d",
+          "saved": [
+            "f2eafc52e0eef1d7f6860612579b858513a967aa",
+            "73ac1f5fa8ba9c36c27106e58d07aafc1015224f"
+          ]
+        },
+        "exact_paths": [
+          "tests/alert_dialog.browser.mjs",
+          "docs/alert-dialog-port.md",
+          "docs/closure-evidence/AlertDialog-closure-05.json",
+          "docs/closure-evidence/AlertDialog-closure-09.json"
+        ],
+        "shared_hunks": [
+          "Extract missing expectOpenWithCount, exact AX description, animation settlement before backdrop input, action ordering, exact 300px cap, token gutters, asymmetric-padding/body-scroll/footer-stability checks, short coarse viewport sizing and expanded pointer/request-count coverage.",
+          "Retain current sizing assertions rather than replacing them with the saved block.",
+          "73ac1f5f's Enter keyDown carriage return already exists; do not duplicate or replace the current keyboard helper.",
+          "No production implementation replacement is indicated."
+        ],
+        "declared_suites": {
+          "rust": [
+            "alert_dialog"
+          ],
+          "browser": [
+            "alert_dialog"
+          ]
+        },
+        "historical_failures": [
+          "78595e7c timed out waiting for Requests: 2; native Enter repair remained pending coordinator browser confirmation.",
+          "Historical integration and repair terminated with exit 143 during library checking; neither establishes an assertion failure or success."
+        ],
+        "retained_gates": [
+          "Preserve production motion and browser repairs, exact assertions and existing coverage; no retries or comparator changes.",
+          "Native activation, rapid reopen, cross-engine fallback backdrop behavior, physical input/AT, pinned visual comparison and parent review remain open.",
+          "Read-only Git-object review only; no runtime verification performed."
+        ],
+        "approval_question": null
+      }
+    },
+    {
+      "component": "Switch",
+      "status": "pending-review"
+    },
+    {
+      "component": "PowerSearch",
+      "status": "pending-review"
+    },
+    {
+      "component": "usePowerSearchConfig",
+      "status": "pending-review"
+    }
+  ]
+}

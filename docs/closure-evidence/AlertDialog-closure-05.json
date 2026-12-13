@@ -1,0 +1,11 @@
+{
+  "assignment": "AlertDialog-closure-05",
+  "requirements": {
+    "AlertDialog:05": "The browser suite asserts 400px by default, 320px on compact coarse viewports (including short landscape), 400px on a noncompact coarse viewport, an exact 300px inline container cap, and token gutters on both sides of a constrained modal. With asymmetric padding and long copy it asserts that the body scrolls, the modal does not overflow, and the footer stays fixed inside the viewport. SSR checks the default width expression and that an explicit 365px width reaches the inline surface.",
+    "AlertDialog:06": "modal_name_and_fallback_use_the_visible_title asserts role=alertdialog and resolves aria-labelledby and aria-describedby to the visible heading and consequence. The browser checks the accessibility tree's alertdialog name and full description, initial Cancel focus, unchanged state after a backdrop click, and Escape closure without confirmation with focus restored to the opener.",
+    "AlertDialog:07": "At 641px the browser asserts Cancel first in DOM order, both actions on the same horizontal row, and actual wrapping in a narrow inline container. At 640px it asserts Delete first in DOM and visual order, both actions filling the footer width, and Shift+Tab from the focused Cancel button reaching Delete.",
+    "AlertDialog:08": "On a coarse viewport the browser checks touch highlight transfer, exactly one Delete confirmation when touch or pen slides onto Delete, and no confirmation or dismissal when either pointer releases in the body. Sliding touch onto Cancel dismisses without confirming and restores focus. A mouse drag does not transfer activation; a mouse click, Enter, and a pointerless button click each confirm while tracking is enabled. The pointerless click covers the activation path, not a real AT session."
+  },
+  "rust": ["alert_dialog"],
+  "browser": ["alert_dialog"]
+}
