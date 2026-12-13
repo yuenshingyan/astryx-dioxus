@@ -2,8 +2,9 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Avatar, AvatarSize, Button, ButtonVariant, ControlledHoverCard, Heading, HeadingLevel,
-    HoverCard, HoverCardEvents, HoverCardOptions, HoverCardRenderProps, HoverCardWithOptions,
-    LayerPlacement, PopoverAlignment, use_hover_card, use_hover_card_with_events,
+    HoverCard, HoverCardEvents, HoverCardFocusTrigger, HoverCardIndication, HoverCardOptions,
+    HoverCardRenderProps, HoverCardTouchTrigger, HoverCardWithOptions, LayerPlacement,
+    PopoverAlignment, use_hover_card, use_hover_card_with_events,
 };
 
 #[component]
@@ -26,6 +27,9 @@ pub(super) fn HoverCardExamples() -> Element {
             HoverCardInlineTextHoverCard {}
             HoverCardInteractiveContent {}
             HoverCardProfileHoverCard {}
+            HoverCardPolicyExamples {}
+            HoverCardClosureExamples {}
+            HoverCardContextExamples {}
             div { id: "controlled-hover-card-example",
                 h3 { "Caller-controlled preview" }
                 p { "Pointer and focus don't change visibility. Escape requests closure; the caller keeps the preview open until you choose Close preview." }
@@ -270,6 +274,149 @@ fn HoverCardProfileHoverCard() -> Element {
                     }
                 },
                 Button { label: "@janedoe", variant: ButtonVariant::Ghost }
+            }
+        }
+    }
+}
+
+// This component deliberately accepts no ref: HoverCard binds its DOM root.
+#[component]
+fn HoverCardClosureTrigger() -> Element {
+    rsx! { button { "First element trigger" } }
+}
+
+#[component]
+fn HoverCardClosureExamples() -> Element {
+    let missing: Option<Element> = None;
+    let count = 42;
+    rsx! {
+        div { id: "hover-card-closure-examples",
+            h3 { "HoverCard — Supplementary preview contracts" }
+            p { "These previews add context; required actions belong outside them." }
+            for is_enabled in [true, false] {
+                div { id: "hover-closure-enabled-{is_enabled}",
+                    HoverCardWithOptions {
+                        options: HoverCardOptions { is_enabled, ..Default::default() },
+                        content: rsx! { strong { "Supplementary details" } p { "No required actions." } },
+                        button { "Enabled: {is_enabled}" }
+                    }
+                }
+            }
+            div { id: "hover-closure-text",
+                HoverCard { content: rsx! { strong { "Text preview" } }, "Text" }
+            }
+            div { id: "hover-closure-number",
+                HoverCard { content: rsx! { strong { "Number preview" } }, "{count}" }
+            }
+            div { id: "hover-closure-mixed",
+                HoverCard {
+                    content: rsx! { strong { "Mixed preview" } },
+                    "Edited {count}"
+                    if false { "absent" }
+                    {missing}
+                }
+            }
+            div { id: "hover-closure-first-element",
+                HoverCard {
+                    label: "Supplementary profile",
+                    content: rsx! { strong { "Profile" } p { "Rich supplementary biography." } },
+                    HoverCardClosureTrigger {}
+                    button { "Second element is not the trigger" }
+                }
+            }
+        }
+    }
+}
+
+// Exercise client corrective hosting without changing the component's ownership.
+#[component]
+fn HoverCardContextExamples() -> Element {
+    rsx! {
+        div { id: "hover-card-context-examples",
+            h3 { "HoverCard — Hosting contexts" }
+            div { id: "hover-context-block",
+                HoverCard { content: rsx! { p { "Block preview" } }, "Block term" }
+            }
+            div { id: "hover-context-paragraph",
+                p {
+                    "Paragraph with "
+                    HoverCard { content: rsx! { p { "Paragraph preview" } }, "paragraph term" }
+                }
+            }
+            div { id: "hover-context-heading",
+                h4 {
+                    "Heading with "
+                    HoverCard { content: rsx! { p { "Heading preview" } }, "heading term" }
+                }
+            }
+            div { id: "hover-context-link",
+                a { href: "#hover-card-context-examples",
+                    HoverCard { content: rsx! { p { "Link preview" } }, "link term" }
+                }
+            }
+            div { id: "hover-context-nested",
+                p {
+                    a { href: "#hover-card-context-examples",
+                        strong {
+                            HoverCard { content: rsx! { p { "Nested preview" } }, "nested term" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn HoverCardPolicyExamples() -> Element {
+    rsx! {
+        div { id: "hover-card-policy-examples",
+            h3 { "HoverCard — Trigger policies" }
+            for (name, focus_trigger) in [
+                ("auto", HoverCardFocusTrigger::Auto),
+                ("always", HoverCardFocusTrigger::Always),
+                ("never", HoverCardFocusTrigger::Never),
+            ] {
+                div { id: "hover-focus-{name}",
+                    HoverCardWithOptions {
+                        options: HoverCardOptions { focus_trigger, ..Default::default() },
+                        content: rsx! { "Focus policy: {name}" },
+                        div { tabindex: -1,
+                            button { "Nested focus target ({name})" }
+                        }
+                    }
+                }
+            }
+            for (name, touch_trigger) in [
+                ("auto", HoverCardTouchTrigger::Auto),
+                ("tap", HoverCardTouchTrigger::Tap),
+                ("none", HoverCardTouchTrigger::None),
+            ] {
+                div { id: "hover-touch-{name}",
+                    HoverCardWithOptions {
+                        options: HoverCardOptions { touch_trigger, ..Default::default() },
+                        content: rsx! { "Touch policy: {name}" },
+                        button { "Tap target ({name})" }
+                    }
+                }
+            }
+            for (name, indication) in [
+                ("auto", HoverCardIndication::Auto),
+                ("true", HoverCardIndication::Yes),
+                ("false", HoverCardIndication::No),
+            ] {
+                div { id: "hover-indication-{name}",
+                    HoverCardWithOptions {
+                        has_hover_indication: indication,
+                        content: rsx! { "Text preview" },
+                        "Text trigger"
+                    }
+                    HoverCardWithOptions {
+                        has_hover_indication: indication,
+                        content: rsx! { "Element preview" },
+                        button { "Element trigger" }
+                    }
+                }
             }
         }
     }

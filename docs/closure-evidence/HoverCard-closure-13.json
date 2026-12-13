@@ -1,0 +1,9 @@
+{
+  "assignment": "HoverCard-closure-13",
+  "requirements": {
+    "HoverCard:13": "Existing HoverCardProfileHoverCard retained without production changes. Browser hover_card now asserts BUTTON and exact @janedoe trigger, initial closed state, pointer opening, below placement, one avatar, exact Jane Doe strong text, exact Design Systems Engineer role, full Crafting accessible, scalable design systems for modern teams. biography, and March 2024 date. Pointer departure closes; focus reopens and Escape closes. Awaiting coordinator execution. BLOCKED for pinned appearance: reproducible actual upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/DPR/theme/fonts/state metadata and an executable raster comparison against Rust output are missing. Pinned TSX heading/calendar differences are documented in the port notes; DOM assertions are not visual parity.",
+    "HoverCard:14": "Existing HoverCardShowcase retained without production changes. Browser hover_card waits for popover-open before any trigger focus/hover, asserts BUTTON, exact @janedoe label, above placement, one avatar, exact Jane Doe h5, Software Engineer role, and full Building great products with great people. biography. Existing assertions cover Escape dismissal, pointer reopening, staying open over the surface and departure closure. The same executable suite tests the direct useHoverCard profile's initial visibility, Alex Morgan content, below/center overrides, Escape/focus reopening and matching aria-controls surface ID. Awaiting coordinator execution. BLOCKED for pinned appearance: actual upstream captures with reproducible rendering/state metadata and executable raster comparison to matching Rust captures are missing; no appearance comparison is claimed. Pinned descriptor requests initial open whereas its TSX omits the prop; port follows the descriptor."
+  },
+  "rust": ["hover_card", "hover_card_closure"],
+  "browser": ["hover_card", "hover_card_closure"]
+}
