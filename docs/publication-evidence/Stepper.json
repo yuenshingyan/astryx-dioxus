@@ -1,0 +1,35 @@
+{
+  "component": "Stepper",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/358",
+  "merge_commit": "a9e2253283a6c639d4c501dd5baccb4cc54b7e35",
+  "publication_head": "ab22f14f0d5eaae7f93a40c3089f2a659ee3feb2",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "b44ea331be197346154176fdbbcd891324adeafe0b8d8ae33c6a03b764c651c9",
+  "focused_checks": {
+    "rust": [
+      "stepper",
+      "stepper_closure"
+    ],
+    "browser": [
+      "stepper",
+      "stepper_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49062642775",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49062647069",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Stepper.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "afa42222792fa7bba334be2e5baf0017221f1bbb"
+  }
+}
