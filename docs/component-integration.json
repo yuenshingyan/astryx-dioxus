@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "ed9b42ef00a096860f0be0f7fa6db20b41f2234c",
+  "main_checkpoint": "3987aa3954f0f23335291a6454c1985077b114b9",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -19545,8 +19545,8 @@
     },
     {
       "component": "useTableSelection",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/useTableSelection-closure-01.json",
         "docs/closure-evidence/useTableSelection-closure-05.json",
@@ -19645,7 +19645,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/414",
+      "verified_main_merge": "3987aa3954f0f23335291a6454c1985077b114b9"
     },
     {
       "component": "useTableSelectionState",
