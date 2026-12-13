@@ -220,12 +220,13 @@ counts from the last queue run. Saved `applied` means local integration only.
 | Lightbox | [#468](https://github.com/yuenshingyan/astryx-dioxus/pull/468) | `bb8d83ec5a62d08d2c1ba31576b1809586642e98` |
 | useStreamingText | [#469](https://github.com/yuenshingyan/astryx-dioxus/pull/469) | `436ad9f97779d9e68cc11f19c234d9556197787a` |
 | Item | [#470](https://github.com/yuenshingyan/astryx-dioxus/pull/470) | `9ef0596b238e42477c65c8f373478a8b5619359f` |
+| useTableFiltering | [#472](https://github.com/yuenshingyan/astryx-dioxus/pull/472) | `2e43b2d1217e5709e46427e7167fb1fb0ffe7316` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `9ef0596b`, 200 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 200 are merged and 43 still need
+At checkpoint `2e43b2d1`, 201 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 201 are merged and 42 still need
 publication or blocker review. The other 18 have no saved applied assignment.
 These are inventory counts, not a count of required future PRs. Unprepared failed
 work can still exist for those 18 entries. Historical failed assignments and held
@@ -305,12 +306,32 @@ do not establish independently executed upstream rendering or spoken output.
 verified by that review. It rejects the saved TopNavMenu tolerance weakening and
 retains original failures. Routine additive wiring has no automatic user-approval
 gate. The locale review now has a compatibility-preserving public-export plan
-that retains existing consumer fallbacks and tests. Public Table filtering
-compatibility still needs approval before changing existing contracts.
+that retains existing consumer fallbacks and tests. The user subsequently approved
+the optional Table filtering prop and its exhaustive-props-literal compatibility
+impact; that recovery is recorded below.
 
-There are 61 inventory entries outside saved-change integration: 43 with saved
+There are 60 inventory entries outside saved-change integration: 42 with saved
 applied assignments and 18 without them. Independent migration gates also remain
 for merged entries. These counts do not establish migration completion.
+
+## Approved Table filtering recovery
+
+PR #472 integrates the saved filtering contribution under its Table plugin owner.
+[table-filtering-recovery.json](table-filtering-recovery.json) records the user
+approval, scoped source review, 27 passing Table Rust suites, strict focused
+Clippy, 15 passing browser suites, no-default-feature library check, both passing
+exact-head CI events, equal checked/proposed/actual trees, and main ancestry.
+Three additional SSR regressions cover shared data, nested scope isolation, and
+reactive variants/removal. The original saved assertions remain intact.
+
+The implementation preserves separate upstream store and variant contexts,
+current generated headers, tree/resize composition, TableColumn/TablePlugins
+fields, and caller-owned filtering operations. No dependency, suppression,
+comparator, budget or cascade-order change was made. This remains a partial
+recovery: unsupported editors, the filter bridge, proportional column transforms,
+header-derived names, live numeric drafts, independent appearance, device/speech
+and parent gates remain open. Historical preparation and verification reports
+remain unchanged. Full checks ran in CI; the full local suite was not rerun.
 
 ## Integration procedure
 

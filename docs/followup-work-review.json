@@ -720,6 +720,12 @@
         "user_reply": "approve.",
         "scope": "Add optional filtering to Table/TableProps; preserve omitted-prop RSX defaults; accept required updates to exhaustive props literals.",
         "recovery_record": "docs/table-filtering-recovery.json"
+      },
+      "subsequent_recovery": {
+        "status": "merged",
+        "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/472",
+        "evidence": "docs/table-filtering-recovery.json",
+        "scope": "Successful recovery supplements the static review; historical and independent gates remain open."
       }
     }
   ],
