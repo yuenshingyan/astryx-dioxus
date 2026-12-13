@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "6e37249086f820b87e0f49c92b0ef63253cf8e2b",
+  "publication_checkpoint": "3e482a021531cd7ccde256e97b00e50b5bc2de16",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -2385,7 +2385,7 @@
     {
       "component": "ToggleButtonGroup",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ToggleButtonGroup.json",
       "prepared_commit": "45ec501fb8ab230bf1b75d12634d16af8f1875d2",
       "receipt_id": "ba07cc92a5983ac01b1f176fe3be0ec2a4f8bf4af40aaba9ea6f6b209b6de6d4",
@@ -2400,7 +2400,10 @@
         "toggle_button_group",
         "toggle_button_group_closure",
         "toggle_button"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/372",
+      "merge_commit": "3e482a021531cd7ccde256e97b00e50b5bc2de16",
+      "publication_head": "04888c9055b3303299e931991abbd1ab0ef10845"
     },
     {
       "component": "Token",
