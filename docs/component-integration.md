@@ -304,8 +304,9 @@ do not establish independently executed upstream rendering or spoken output.
 12 preserved-work candidates and five shared-wiring cases. No follow-up patch was
 verified by that review. It rejects the saved TopNavMenu tolerance weakening and
 retains original failures. Routine additive wiring has no automatic user-approval
-gate, but locale fallback behavior and public Table filtering compatibility need
-explicit decisions before changing existing contracts.
+gate. The locale review now has a compatibility-preserving public-export plan
+that retains existing consumer fallbacks and tests. Public Table filtering
+compatibility still needs approval before changing existing contracts.
 
 There are 61 inventory entries outside saved-change integration: 43 with saved
 applied assignments and 18 without them. Independent migration gates also remain

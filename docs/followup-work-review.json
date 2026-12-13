@@ -572,8 +572,15 @@
         "Saved tests cover nested exact tags, provider-free fallback and reactive TimeInput formatting, but do not explicitly cover an empty provider tag.",
         "No checks executed here. Existing locale/collator/TimeInput regressions and coordinator parent review remain to be verified; no independent rendering or speech evidence inferred."
       ],
-      "approval_question": "Approve changing existing locale consumers from the en-US fallback to en without a provider, and forwarding an empty provider tag instead of replacing it with en-US? A compatibility-preserving public-hook plan is the alternative.",
-      "coordinator_disposition": "Preserve current internal en-US/empty-locale fallback assertions. Do not remove or replace them merely to fit the saved hook. A compatible public-hook export or an approved consumer-behavior change needs an explicit plan."
+      "approval_question": null,
+      "coordinator_disposition": "Do not change existing consumer fallback behavior or remove its tests. A compatibility-preserving extraction can export the new public hook directly from its i18n-owned module while retaining the existing internal consumer alias. Collator can consume the new module hook because its existing en/verbatim-empty semantics already match. Keep the single InternationalizationContext owner. This plan still needs focused compile/runtime verification.",
+      "compatible_hunk_plan": [
+        "Register the saved i18n/use_locale module without replacing the existing internal value-namespace alias.",
+        "Export the public function through the explicit i18n::use_locale::use_locale path at the crate root.",
+        "Keep internationalization_context::use_locale and all current en-US/empty-tag fallback assertions for existing consumers.",
+        "Make only the collator import use the public module hook; preserve other consumer imports and behavior.",
+        "Run all new locale, current private fallback, provider, collator and locale-consumer regressions before any integration."
+      ]
     },
     {
       "component": "useMergedRefs",
