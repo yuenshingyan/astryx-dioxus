@@ -1949,7 +1949,8 @@
       "browser": [
         "slider",
         "slider_closure"
-      ]
+      ],
+      "publication_blocker": "docs/integration-blockers/Slider.json"
     },
     {
       "component": "Stack",
