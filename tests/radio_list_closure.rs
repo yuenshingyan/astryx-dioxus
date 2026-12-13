@@ -50,7 +50,7 @@ fn explicit_and_generated_names_group_every_radio_without_cross_group_collisions
         .map(|radio| attribute(radio, "name").unwrap())
         .collect();
     assert_eq!(&names[..2], &["delivery-method", "delivery-method"]);
-    for pair in names.chunks_exact(2) {
+    for pair in names.as_chunks::<2>().0 {
         assert!(!pair[0].trim().is_empty());
         assert_eq!(pair[0], pair[1]);
     }
