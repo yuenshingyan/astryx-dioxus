@@ -1,7 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{AppShellMobileProvider, AppShellMobileState, MobileNav, MobileNavSide};
+use astryx_dioxus::{
+    AppShellMobileProvider, AppShellMobileState, MobileNav, MobileNavSide, SideNavItem,
+    SideNavSection,
+};
 
 #[test]
 fn plain_title_names_dialog_and_navigation_by_default() {
@@ -64,6 +67,71 @@ fn custom_header_overrides_text_without_overriding_explicit_label() {
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+}
+
+#[test]
+fn explicit_start_custom_logo_search_and_section_children_are_preserved() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            MobileNav { side: MobileNavSide::Start, width: 413, header_text: "Superseded",
+                header: rsx! {
+                    div {
+                        img { src: "/logo.svg", alt: "Workspace logo" }
+                        input { r#type: "search", "aria-label": "Search navigation" }
+                    }
+                },
+                SideNavSection { title: "Projects",
+                    SideNavItem { label: "Overview", href: "#overview" }
+                }
+                article { "Caller-owned arbitrary content" }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for expected in [
+        "data-side=\"start\"",
+        "--_mobile-nav-width:413px",
+        "alt=\"Workspace logo\"",
+        "type=\"search\"",
+        "aria-label=\"Search navigation\"",
+        "astryx-side-nav-section",
+        "href=\"#overview\"",
+        ">Overview</span>",
+        "<article>Caller-owned arbitrary content</article>",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert!(!html.contains("Superseded"), "{html}");
+    assert!(!html.contains("<h2"), "{html}");
+    assert_eq!(html.matches("aria-label=\"Navigation\"").count(), 2);
+}
+
+#[test]
+fn explicit_standalone_open_state_does_not_require_app_shell() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            MobileNav { id: "standalone-open", is_open: true,
+                on_open_change: move |_| {},
+                p { "Open" }
+            }
+            MobileNav { id: "standalone-closed", is_open: false,
+                on_open_change: move |_| {},
+                p { "Closed" }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let dialogs: Vec<_> = html
+        .match_indices("<dialog")
+        .map(|(start, _)| html[start..].split('>').next().unwrap())
+        .collect();
+    assert_eq!(dialogs.len(), 2);
+    assert!(dialogs[0].contains("id=\"standalone-open\""), "{html}");
+    assert!(dialogs[0].contains("data-open=\"true\""), "{html}");
+    assert!(dialogs[1].contains("id=\"standalone-closed\""), "{html}");
+    assert!(dialogs[1].contains("data-open=\"false\""), "{html}");
 }
 
 #[test]

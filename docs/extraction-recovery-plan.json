@@ -143,7 +143,7 @@
     },
     {
       "component": "MobileNav",
-      "status": "pending-review",
+      "status": "focused-passed-awaiting-ci",
       "historical_report": "https://github.com/yuenshingyan/astryx-dioxus/blob/36f71ad42bf0454541eb674dd02bf6c0f2f51b98/docs/integration-preparation/MobileNav.json",
       "rust": [
         "mobile_nav",
@@ -152,7 +152,22 @@
       ],
       "browser": [
         "mobile_nav"
-      ]
+      ],
+      "focused_checks": {
+        "rust": [
+          "mobile_nav",
+          "mobile_nav_toggle",
+          "mobile_nav_toggle_closure"
+        ],
+        "browser": [
+          "mobile_nav"
+        ],
+        "status": "passed",
+        "node": [
+          "mobile_nav_controller: passed"
+        ]
+      },
+      "review": "Extract only the reviewed MobileNav-owned saved paths. Its formerly unpublished sibling prerequisite is already on current main. Preserve current assertion repairs, all declared suites, historical failed assignments and all independent API, visual, device/speech and parent gates. No production API or ownership change."
     },
     {
       "component": "Selector",
