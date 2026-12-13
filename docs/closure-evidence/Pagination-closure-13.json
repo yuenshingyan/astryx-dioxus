@@ -1,0 +1,8 @@
+{
+  "assignment": "Pagination-closure-13",
+  "requirements": {
+    "Pagination:13": "Pinned PaginationWithTable.tsx blob 54c1df73936c3ee6fc5cf0df663e1735dcbcebcc verified at upstream 476a3153417dbf75c565f7df05b0784e94ddd59e; saved tree f8e2af3084dc5cf820d73b6f300644979d4c2bbb and recovery notes reviewed. Existing client slicing and production Count/Small behavior retained; corrected showcase David Kim role to pinned Marketing. pagination browser assertPeoplePage compares all cells of all three four-row slices forward/backward, exact 1–4/5–8/9–12 of 12 readouts, Small nav and both arrows, two-button-only Count display, disabled first/last boundaries and unchanged slices on unavailable activation; also asserts column headings and table-before-nav order. pagination_closure Rust test table_recipe_count_small_has_three_four_item_ranges_and_bounded_arrows asserts the three exact ranges, Small nav/buttons, two labeled arrows, disabled boundaries and no alternative display controls. Runtime execution deferred to coordinator; node syntax, standalone rustfmt and diff checks only locally. BLOCKED pinned appearance: reproducible pinned React table recipe captures with fixed viewport/theme/fonts/assets and an executable Dioxus output-image comparison under the same configuration are missing. DOM assertions do not prove visual parity. No manual device or spoken-output checks claimed."
+  },
+  "rust": ["pagination", "pagination_closure"],
+  "browser": ["pagination"]
+}
