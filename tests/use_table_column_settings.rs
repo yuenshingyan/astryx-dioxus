@@ -108,6 +108,7 @@ fn toggles_remove_or_append_and_do_not_request_essential_or_unknown_keys() {
     assert!(!settings.is_column_active("role"));
     assert!(settings.is_column_toggleable("email"));
     assert!(!settings.is_column_toggleable("name"));
+    assert!(!settings.is_column_toggleable("unknown"));
     settings.toggle_column("name");
     settings.toggle_column("unknown");
     assert!(probe.requests.borrow().is_empty());
@@ -124,6 +125,10 @@ fn reset_requests_explicit_defaults_or_all_columns_without_mutating_active_keys(
     for (defaults, expected) in [
         (Some(&["role", "name"][..]), &["role", "name"][..]),
         (Some(&[][..]), &["name"][..]),
+        (
+            Some(&["role", "missing", "role", "email"][..]),
+            &["role", "email", "name"][..],
+        ),
         (None, &["name", "email", "role"][..]),
     ] {
         let (probe, _dom) = Probe::mount(&["name", "email"], defaults);
@@ -135,9 +140,42 @@ fn reset_requests_explicit_defaults_or_all_columns_without_mutating_active_keys(
 }
 
 #[test]
+fn headless_settings_render_no_picker_or_style_and_emit_no_initial_request() {
+    let (probe, dom) = Probe::mount(&["name", "role"], None);
+    assert_eq!(dioxus_ssr::render(&dom), "");
+    assert!(probe.requests.borrow().is_empty());
+}
+
+#[test]
+fn toggle_and_reset_read_the_new_controlled_inputs_after_owner_rerenders() {
+    let (probe, mut dom) = Probe::mount(&["name", "email"], Some(&["email"]));
+    probe.active.replace(keys(&["role", "name"]));
+    probe.defaults.replace(Some(keys(&["role", "email"])));
+    dom.mark_dirty(ScopeId::APP);
+    dom.render_immediate_to_vec();
+
+    let settings = probe.settings();
+    assert!(settings.is_column_active("role"));
+    assert!(!settings.is_column_active("email"));
+    settings.toggle_column("email");
+    settings.toggle_column("role");
+    settings.reset_to_default();
+    assert_eq!(
+        *probe.requests.borrow(),
+        [
+            keys(&["role", "name", "email"]),
+            keys(&["name"]),
+            keys(&["role", "email", "name"]),
+        ]
+    );
+    assert_eq!(settings.active_column_keys(), keys(&["role", "name"]));
+}
+
+#[test]
 fn picker_options_preserve_labels_and_disable_essential_columns() {
     let (probe, _dom) = Probe::mount(&["name"], None);
     let settings = probe.settings();
+    assert_eq!(settings.columns().len(), 3);
     assert_eq!(settings.columns()[0].group.as_deref(), Some("Identity"));
     assert_eq!(settings.columns()[1].group.as_deref(), Some("Identity"));
     assert_eq!(settings.columns()[2].group, None);
