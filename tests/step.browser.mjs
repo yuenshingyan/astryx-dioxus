@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8260'});
@@ -14,6 +15,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const setup = `${section}.querySelector('ol[aria-label="Setup progress"] li')`;
   assert.match(await evaluate(`${setup}.textContent`), /Connect a repository.*Optional.*2 min.*Astryx reads/);
   assert.equal(await evaluate(`${setup}.getAttribute('aria-current')`), 'step');
+  // All documented parts belong to the same single Step in its owning list.
+  assert.deepEqual(await evaluate(`(() => {
+    const step = ${setup};
+    const row = step.querySelector('.astryx-step__row');
+    const label = row.querySelector('.astryx-step__label');
+    const optional = row.querySelector('.astryx-step__optional');
+    const trailing = row.lastElementChild;
+    const description = step.querySelector('.astryx-step__description');
+    return {
+      count: step.parentElement.children.length,
+      orientation: step.parentElement.dataset.orientation,
+      indicator: !!row.querySelector('.astryx-step__indicator[data-indicator="current"]'),
+      label: label.textContent,
+      optional: optional.textContent,
+      trailing: trailing.textContent,
+      trailingAfterLabel: trailing.getBoundingClientRect().left >= label.getBoundingClientRect().right,
+      description: description.textContent,
+      descriptionBelow: description.getBoundingClientRect().top >= row.getBoundingClientRect().bottom,
+    };
+  })()`), {
+    count: 1,
+    orientation: 'vertical',
+    indicator: true,
+    label: 'Connect a repository',
+    optional: '•Optional',
+    trailing: '2 min',
+    trailingAfterLabel: true,
+    description: 'Astryx reads your build settings from the default branch',
+    descriptionBelow: true,
+  });
+  assert.deepEqual(await evaluate(`Array.from(${billing}.querySelectorAll('input'), node => node.placeholder)`), ['1 Hacker Way', 'Menlo Park']);
+  assert.equal(await evaluate(`${billing}.querySelectorAll('.astryx-step__content button').length`), 1);
+  assert.equal(await evaluate(`${billing}.querySelector('.astryx-step__content button').textContent`), 'Save address');
 
   const address = `${billing}.querySelector('li:first-child')`;
   const label = `${address}.querySelector('.astryx-step__label')`;
@@ -51,6 +85,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${label}.scrollWidth > ${label}.clientWidth`), true);
   assert.equal(await evaluate(`getComputedStyle(${label}).textOverflow`), 'ellipsis');
   assert.equal(await evaluate(`getComputedStyle(${label}).whiteSpace`), 'nowrap');
+  assert.equal(await evaluate(`getComputedStyle(${label}).overflowX`), 'hidden');
+  assert.equal(await evaluate(`${label}.textContent`), 'Billing address');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Billing address'));
   await evaluate(`${billing}.style.width = '100%'`);
@@ -61,15 +97,61 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${marker('number')}.textContent`), '1');
   assert.equal(await evaluate(`!!${marker('Custom node')}.querySelector('.astryx-icon')`), true);
   assert.equal(await evaluate(`${marker('none')} === null`), true);
+  assert.deepEqual(await evaluate(`Array.from(${modes}.querySelectorAll('ol'), list => ({
+    count: list.children.length,
+    phase: list.querySelector('li').dataset.progress,
+    label: list.querySelector('.astryx-step__label').textContent,
+    decorative: list.querySelector('.astryx-step__indicator')?.getAttribute('aria-hidden') ?? null,
+  }))`), [
+    {count: 1, phase: 'completed', label: 'Verify email', decorative: 'true'},
+    {count: 1, phase: 'completed', label: 'Verify email', decorative: 'true'},
+    {count: 1, phase: 'completed', label: 'Verify email', decorative: 'true'},
+    {count: 1, phase: 'completed', label: 'Verify email', decorative: null},
+    {count: 1, phase: 'current', label: 'Verify email', decorative: 'true'},
+  ]);
   const spinner = marker('Spinner (in progress)');
   assert.equal(await evaluate(`getComputedStyle(${spinner}.querySelector('.astryx-spinner__arc')).stroke === getComputedStyle(${spinner}).color`), true);
   assert.equal(await evaluate(`getComputedStyle(${spinner}.querySelector('.astryx-spinner__rotor')).animationName`), 'astryx-spinner-rotation');
+  assert.equal(await evaluate(`${spinner}.querySelector('.astryx-spinner').dataset.shade`), 'inherit');
+  // Sample actual paint over time, rather than merely checking an animation name.
+  await evaluate(`window.stepSpinnerTransform = getComputedStyle(${spinner}.querySelector('.astryx-spinner__rotor')).transform`);
+  await waitFor(`getComputedStyle(${spinner}.querySelector('.astryx-spinner__rotor')).transform !== window.stepSpinnerTransform`);
   assert.ok(await evaluate(`Array.from(${modes}.querySelectorAll('.astryx-step__indicator')).every(node => {
     const {width, height} = node.getBoundingClientRect();
     return width === 16 && height === 16;
   })`));
 
+  assert.ok(await evaluate(`(() => {
+    const offsets = Array.from(${modes}.querySelectorAll('.astryx-step__indicator'), marker => {
+      const summary = marker.closest('.astryx-step__summary');
+      return summary.querySelector('.astryx-step__label').getBoundingClientRect().left - summary.getBoundingClientRect().left;
+    });
+    return offsets.every(offset => Math.abs(offset - offsets[0]) < 1);
+  })()`));
+
   const states = `document.querySelector('#step-states')`;
+  assert.deepEqual(await evaluate(`Array.from(${states}.querySelectorAll('ol'), list => {
+    const step = list.querySelector('li');
+    return {
+      title: list.getAttribute('aria-label'), count: list.children.length,
+      phase: step.dataset.progress, current: step.getAttribute('aria-current'),
+      status: step.dataset.status ?? null, disabled: step.hasAttribute('data-disabled'),
+      indicator: step.querySelector('.astryx-step__indicator').dataset.indicator,
+      filled: step.querySelector('.astryx-step__connector').hasAttribute('data-filled'),
+    };
+  })`), [
+    {title: 'Completed', count: 1, phase: 'completed', current: null, status: null, disabled: false, indicator: 'completed', filled: true},
+    {title: 'Current', count: 1, phase: 'current', current: 'step', status: null, disabled: false, indicator: 'current', filled: true},
+    {title: 'Upcoming', count: 1, phase: 'upcoming', current: null, status: null, disabled: false, indicator: 'number', filled: false},
+    {title: 'Disabled', count: 1, phase: 'upcoming', current: null, status: null, disabled: true, indicator: 'number', filled: false},
+    {title: 'Completed, with a status', count: 1, phase: 'completed', current: null, status: 'warning', disabled: false, indicator: 'status', filled: true},
+  ]);
+  // A warning changes the marker, not the completed connector's paint.
+  assert.equal(await evaluate(`(() => {
+    const connector = title => ${states}.querySelector('ol[aria-label="' + title + '"] .astryx-step__connector');
+    return getComputedStyle(connector('Completed'), '::before').backgroundColor ===
+      getComputedStyle(connector('Completed, with a status'), '::before').backgroundColor;
+  })()`), true);
   assert.equal(await evaluate(`${states}.querySelector('ol[aria-label="Current"] .astryx-step__indicator svg').querySelectorAll('circle').length`), 2);
   const warning = `${states}.querySelector('li[data-progress="completed"][data-status="warning"]')`;
   assert.equal(await evaluate(`${warning}.querySelector('.astryx-step__connector').hasAttribute('data-filled')`), true);
@@ -91,12 +173,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [width, height, ${label}.getBoundingClientRect().left];
   })()`;
   const currentGeometry = await evaluate(markerGeometry);
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
+  await evaluate(`${form}.querySelector('input').focus()`);
+  await send('Input.insertText', {text: '42 Test Street'});
+  await waitFor(`${form}.querySelector('input').value === '42 Test Street'`);
   await evaluate(`${form}.querySelector('button').click()`);
   await waitFor(`${billing}.querySelector('li:last-child').matches('[aria-current="step"]') && !${billing}.querySelector('input')`);
+  assert.deepEqual(await evaluate(`Array.from(${billing}.querySelectorAll('.astryx-step__content button'), node => node.textContent)`), ['Edit address']);
+  assert.equal(await evaluate(`${address}.querySelector('.astryx-step__content').children.length`), 0);
   assert.equal(await evaluate(`!!${addressMarker}.querySelector('svg path')`), true);
   assert.deepEqual(await evaluate(markerGeometry), currentGeometry);
   await evaluate(`${billing}.querySelector('li:last-child .astryx-step__content button').click()`);
   await waitFor(`${address}.matches('[aria-current="step"]') && !!${billing}.querySelector('input')`);
+  assert.equal(await evaluate(`${form}.querySelector('input').value`), '42 Test Street');
+  assert.equal(await evaluate(`${billing}.querySelector('li:last-child .astryx-step__content').children.length`), 0);
+  assert.deepEqual(await evaluate(`Array.from(${billing}.querySelectorAll('.astryx-step__content button'), node => node.textContent)`), ['Save address']);
 
   // Resize the real observer target and verify the exact input node and its
   // component-local draft survive collapse. No caller-owned draft is involved.
