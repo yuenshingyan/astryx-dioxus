@@ -1,0 +1,35 @@
+{
+  "component": "LayoutFooter",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/332",
+  "merge_commit": "845b5c604ee172cfa1ac9c1293b406d4ae8f7a0d",
+  "publication_head": "e75101102c1ae5e3c1df28dced4e698575dbfc00",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "82206bf566cef8a3b79e691e7beb70937a2b606c4c0cb2b95ed761a31aa74bb3",
+  "focused_checks": {
+    "rust": [
+      "layout_footer",
+      "layout"
+    ],
+    "browser": [
+      "layout_footer",
+      "layout_footer_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49057232013",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49057237056",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/LayoutFooter.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "8ded70c6d3b5ae132c32684f04682e7a90ce2574"
+  }
+}
