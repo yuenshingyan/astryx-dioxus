@@ -1,0 +1,35 @@
+{
+  "component": "HStack",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/323",
+  "merge_commit": "cc3d9eee0ccbcd1bd89dff6f907bd7f0f3f4589c",
+  "publication_head": "43afd283efef84a74ac411db3ec862c16119514b",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "d721abbe13e9664747e1891cf6d14a779a9e776c55b034590481539803ada755",
+  "focused_checks": {
+    "rust": [
+      "h_stack",
+      "h_stack_closure"
+    ],
+    "browser": [
+      "h_stack",
+      "h_stack_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Every declared Rust and isolated Chrome suite passed on this exact stack prefix; formatting, CSS and whitespace checks passed. Full push and PR CI passed on the unchanged publication head."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49055208764",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49055215315",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/HStack.json. No migration closure is claimed."
+  ],
+  "stack_verification": {
+    "head_unchanged": true,
+    "merge_tree_equals_checked_head_tree": true,
+    "tree": "3d262f76798bd6cbb2fccb8936dde090dd50ccf9"
+  }
+}
