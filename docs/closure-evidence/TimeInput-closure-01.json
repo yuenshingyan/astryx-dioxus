@@ -1,0 +1,17 @@
+{
+  "assignment": "TimeInput-closure-01",
+  "requirements": {
+    "TimeInput:01": "PARTIAL/BLOCKED. explicit_presentations_override_every_legacy_selector asserts text-input/popover use type=text, native uses type=time with seconds/custom increment, adaptive-native is typed on SSR, and no dialog renders. time_input_closure browser asserts the popover alias stays typed on both pointers without a dialog. BottomSheet and AdaptiveBottomSheet are absent. Prerequisite: shared upstream-owned DateInput/Wheel port in src/date_input/wheel.rs and registration in src/date_input/mod.rs (outside allowlist), or approval to alter upstream ownership. No visual parity claim or image comparison is made; reproducible pinned reference captures and an actual raster comparison remain unavailable.",
+    "TimeInput:02": "PARTIAL/BLOCKED. time_input_closure browser asserts fine/coarse/fine adaptive-native transitions, independent seconds and custom-increment typed exceptions, and forced native with both seconds and increment remaining type=time. Existing time_input browser also asserts adaptive switching and forced-native seconds. Neither browser suite was run here. Both sheet branches require the shared DateInput/Wheel prerequisite described in TimeInput:01; production behavior was not changed.",
+    "TimeInput:03": "Existing implementation retained. Existing legacy_selector_and_explicit_presentation_target_the_semantic_input asserts default typed SSR, Always native even with seconds/increment, Never typed, and explicit Popover over Always. New explicit_presentations_override_every_legacy_selector crosses all three deprecated selectors with text/popover/native and asserts semantic types. time_input_closure browser asserts Touch matches default adaptive-native across fine/coarse/fine, Always remains native, Never remains typed, and explicit text/native override opposite legacy choices. Tests declared, not executed in this worktree.",
+    "TimeInput:04": "PARTIAL/DEVICE VERIFICATION BLOCKED. provider_hour_cycle_preferences_and_fixed_formats_control_closed_text asserts en-GB-u-hc-h12 and en-US-u-hc-h23 default preference values, both explicit format overrides, ISO native values and formatted closed overlays. time_input_closure browser asserts the same preference/format values before, during and after coarse adaptation, including native overlay text. Actual locale.js execution under Node verified hour-cycle preference selection for both tags and en-GB lowercase pm. Open OS-picker device-locale behavior is not proven by DOM/SSR; prerequisite is a native-picker-capable device/browser with known locale and recorded open-picker observations against conflicting fixed closed formats. No device, spoken-output or pinned-appearance claim is made. Rust/browser suites are unrun here."
+  },
+  "rust": [
+    "time_input",
+    "time_input_closure"
+  ],
+  "browser": [
+    "time_input",
+    "time_input_closure"
+  ]
+}
