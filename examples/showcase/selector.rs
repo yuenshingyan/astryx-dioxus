@@ -41,8 +41,109 @@ pub(super) fn SelectorExamples() -> Element {
             button { id: "selector-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             p { "This demo does not accept Mango." }
             RichSelectorPatterns {}
+            SelectorContractExamples {}
+            SelectorContentExamples {}
         }
     }
+}
+
+#[component]
+fn SelectorContractExamples() -> Element {
+    let mut value = use_signal(|| Some("Editor".to_owned()));
+    let mut is_read_only = use_signal(|| false);
+    let mut is_disabled = use_signal(|| false);
+    let mut reject = use_signal(|| false);
+    let mut last_request = use_signal(String::new);
+    rsx! {
+        section { id: "selector-contract-fixtures",
+            h3 { "Selector — Controlled policies and adaptive presentation" }
+            button { id: "selector-contract-readonly", r#type: "button", onclick: move |_| is_read_only.toggle(), "Toggle read-only" }
+            button { id: "selector-contract-disabled", r#type: "button", onclick: move |_| is_disabled.toggle(), "Toggle disabled" }
+            button { id: "selector-contract-reject", r#type: "button", onclick: move |_| reject.toggle(), "Toggle caller rejection" }
+            form { id: "selector-contract-form", onsubmit: move |event| event.prevent_default(),
+                SelectorWithOptions { label: "Contract role", options: names(&["Editor", "Viewer"]),
+                    value: value(), html_name: "contract-role", has_clear: true, has_search: true,
+                    is_read_only: is_read_only(), is_disabled: is_disabled(),
+                    disabled_message: "Permission required", presentation: SelectorPresentation::Adaptive,
+                    on_change: move |next: Option<String>| {
+                        last_request.set(next.clone().unwrap_or_else(|| "null".into()));
+                        if !reject() { value.set(next); }
+                    },
+                }
+            }
+            output { id: "selector-contract-request", "{last_request}" }
+        }
+    }
+}
+
+#[component]
+fn SelectorContentExamples() -> Element {
+    let mut is_loading = use_signal(|| false);
+    let mut has_custom_text = use_signal(|| false);
+    let mut value = use_signal(|| Some("editor".to_owned()));
+    let entries = vec![
+        "Plain".into(),
+        SelectorEntry::Divider,
+        SelectorEntry::Section {
+            title: "Team".into(),
+            options: vec![
+                SelectorOptionData {
+                    description: Some("Can publish".into()),
+                    icon: Some(rsx! { span { "aria-hidden": "true", "★" } }),
+                    ..SelectorOptionData::new("editor", "Editor")
+                }
+                .into(),
+                SelectorOptionData {
+                    is_disabled: true,
+                    ..SelectorOptionData::new("admin", "Admin")
+                }
+                .into(),
+            ],
+        },
+    ];
+    rsx! {
+        section { id: "selector-content-fixtures",
+            h3 { "Selector — Content and empty states" }
+            div { id: "selector-mixed-content",
+                SelectorWithOptions { label: "Mixed content", options: entries, value: value(),
+                    on_change: move |next| value.set(next), width: Some(300.into()), }
+            }
+            button { id: "selector-empty-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle empty loading" }
+            button { id: "selector-empty-custom", r#type: "button", onclick: move |_| has_custom_text.toggle(), "Toggle custom empty content" }
+            div { id: "selector-empty-content",
+                SelectorWithOptions { label: "Empty content", options: vec![], value: None,
+                    on_change: |_| (), has_search: true, is_loading: is_loading(),
+                    empty_text: has_custom_text().then(|| rsx! {
+                        strong { "No projects" } span { "aria-hidden": "true", "Hidden empty decoration" }
+                    }),
+                    empty_search_text: has_custom_text().then(|| rsx! {
+                        span { "No matching " em { "projects" } }
+                        span { "aria-hidden": "true", "Hidden search decoration" }
+                    }),
+                }
+            }
+            div { id: "selector-tall-standalone",
+                SelectorWithOptions { label: "Tall standalone", options: names(&["Editor"]),
+                    value: Some("Editor".into()), on_change: |_| (), render_option: bare_option,
+                    render_value: tall_value, }
+            }
+            div { id: "selector-tall-grouped",
+                InputGroup { label: "Tall grouped",
+                    SelectorWithOptions { label: "Tall grouped value", options: names(&["Editor"]),
+                        value: Some("Editor".into()), on_change: |_| (), render_option: bare_option,
+                        render_value: tall_value, }
+                }
+            }
+        }
+    }
+}
+
+fn bare_option(option: SelectorOptionData) -> Element {
+    rsx! { strong { "Bare {option.label}" } }
+}
+
+fn tall_value(option: SelectorOptionData) -> Element {
+    rsx! { div { style: "height:100px;line-height:20px", "Custom {option.label}" } }
 }
 
 fn names(values: &[&str]) -> Vec<SelectorEntry> {
