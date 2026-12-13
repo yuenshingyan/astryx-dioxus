@@ -2,6 +2,27 @@
 
 `PowerSearchWithConfig` extends the original text/enum `PowerSearch` without replacing its props. The filter list is controlled: store each `on_change` event's `filters`. A sheet edits a private draft and publishes the operation snapshots, in order, at Done. Clear-all emits one remove event with the first removed index and preserves read-only filters. A draft is not replayed against a different caller-owned baseline.
 
+## Saved-work recovery
+
+The coordinator retained both saved enclosing suites rather than selecting one
+revision and losing assertions. `power_search_closure` covers controlled callback
+sequences, protections, status/size/placement, autofocus and adaptive modes;
+`power_search_recipes` covers the four actual recipes, initial tokens, editor
+kinds and generated AND filtering. All ten Rust tests, strict focused Clippy and
+all three browser suites passed. The controlled fixture is mounted under the
+existing PowerSearch showcase owner.
+
+Foreground/focus and fixture-root readiness now precede native interaction.
+Filter editors are scoped to their owning recipe and their anchor ownership is
+asserted. Newly reached saved code assigned through optional chaining, which is
+invalid JavaScript; mutations now use a resolved local input after the same
+readiness check. The visible-label Token action is selected by exact content,
+not a redundant aria-label that its native accessible-name contract does not
+require. No production implementation, expected filter/count/event value,
+comparator, suite budget or retry policy changed. Results supplement historical
+failures in `saved-contribution-recovery.json`; independent appearance, theme
+adaptation, device/speech and parent gates remain open.
+
 ## Pinned source comparison
 
 Reviewed Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `PowerSearch.tsx`, `PowerSearchBottomSheet.tsx`, `PowerSearchEditPopover.tsx`, `PowerSearchValueEditor.tsx`, `types.ts`, the date/label helpers, the compact-touch policy, and the PowerSearch templates and config generator. `menuWidth` sizes the main Tokenizer search popup; `maxSearchResults` limits nonblank main searches; `maxOperatorMenuItems` goes through `maxMenuItems` to string/entity value suggestions, **not** to the operator picker. Empty field browsing is capped at 1,000. There is only one prop per control.

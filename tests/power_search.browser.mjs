@@ -11,6 +11,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const add = `Array.from(${group}.querySelectorAll('button')).find(button => button.textContent.trim() === 'Add filter')`;
   const change = (label, value) => evaluate(`${control(label)}.value = ${JSON.stringify(value)}; ${control(label)}.dispatchEvent(new Event('change', {bubbles:true}))`);
   await waitFor(group);
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
   assert.equal(await evaluate(`${group}.querySelector('legend').textContent`), 'Search filters');
   assert.match(await evaluate(text), /Status is Open.*Title contains dashboard/);
   assert.ok(await evaluate(`${add}.disabled`));
@@ -38,13 +40,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${booksInput} && ${directory}.querySelectorAll('tbody tr').length === 5`);
   assert.equal(await evaluate(`${count}.textContent`), '5 results');
   await evaluate(`${booksInput}.focus()`);
+  await waitFor(`document.hasFocus() && document.activeElement === ${booksInput}`);
   const title = findOption(books, 'Title');
   await waitFor(`${title} && ${booksInput}.getAttribute('aria-expanded') === 'true'`);
   await evaluate(`${title}.click()`);
-  const editor = "document.querySelector('.astryx-popover:popover-open')";
+  const editorFor = root => `${root}.querySelector('.astryx-popover[aria-label="Filter editor"]:popover-open')`;
+  const editor = editorFor(books);
   const editorInput = `${editor}?.querySelector('input[aria-label="Value"]')`;
   await waitFor(editorInput);
-  await evaluate(`${editorInput}.value = 'dune'; ${editorInput}.dispatchEvent(new Event('input', {bubbles:true}))`);
+  assert.ok(await evaluate(`${books}.contains(document.getElementById(${editor}.dataset.popoverAnchor))`));
+  await evaluate(`(() => {
+    const input = ${editorInput};
+    input.value = 'dune';
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  })()`);
   await waitFor(`${findButton(editor, 'Apply')}?.disabled === false`);
   await evaluate(`${findButton(editor, 'Apply')}.click()`);
   await waitFor(`${count}.textContent === '1 results' && ${books}.querySelectorAll('tbody tr').length === 1`);
