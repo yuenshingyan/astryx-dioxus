@@ -638,22 +638,6 @@
         "open": true,
         "tasks": [
           {
-            "id": "AlertDialog:01",
-            "text": "`actionVariant`: Button alternatives `primary`, `secondary`, `ghost`, `destructive`; default `destructive`."
-          },
-          {
-            "id": "AlertDialog:02",
-            "text": "Controlled `isOpen` / `onOpenChange`: open and closed; `isInline=false` by default, or inline preview with `role=\"group\"` rather than modal semantics."
-          },
-          {
-            "id": "AlertDialog:03",
-            "text": "`isActionLoading`: spinner versus idle; `onAction` does not auto-close. Hold open during work and explicitly close after settlement."
-          },
-          {
-            "id": "AlertDialog:04",
-            "text": "Required title, consequence description, action label; configurable cancel label (default `Cancel`)."
-          },
-          {
             "id": "AlertDialog:05",
             "text": "Width default 400; omitted width on a compact coarse-pointer phone uses 320; viewport/container clamping and scrolling body."
           },
@@ -672,18 +656,6 @@
           {
             "id": "AlertDialog:09",
             "text": "Touch entrance scale/fade and exit fade; entrance blocks touch only, exit blocks every activation; reduced motion cross-fades; mouse keeps theme entrance and immediate close."
-          },
-          {
-            "id": "AlertDialog:10",
-            "text": "Imperative alternative: `useImperativeAlertDialog().show(options)` plus rendered `element`."
-          },
-          {
-            "id": "AlertDialog:11",
-            "text": "**AlertDialog — Loading** (`AlertDialogAsyncAction.doc.mjs`): pending confirmation spinner."
-          },
-          {
-            "id": "AlertDialog:12",
-            "text": "**AlertDialog — Delete** (`AlertDialogDeleteConfirmation.doc.mjs`): delete trigger and confirmation; also demonstrates imperative alert hook."
           }
         ]
       },
@@ -762,10 +734,6 @@
           {
             "id": "ListItem:10",
             "text": "Deprecated swipeActions/swipeBehavior retained (reveal default) but ignored when modern swipe provided."
-          },
-          {
-            "id": "ListItem:11",
-            "text": "`ListItemBasicItem` — **List Item — Basic**: label/description collection."
           },
           {
             "id": "ListItem:12",
@@ -2246,14 +2214,6 @@
         "open": true,
         "tasks": [
           {
-            "id": "useInteractiveRole:01",
-            "text": "Return alternatives: `link` (anchor), `button`, `inert` (noninteractive span/div)."
-          },
-          {
-            "id": "useInteractiveRole:02",
-            "text": "Precedence: `href` → `onClick` → parent interactive-trigger context → inert."
-          },
-          {
             "id": "useInteractiveRole:03",
             "text": "`isDisabled`: `false` (default) / `true` (ignore href, then use click/context/inert resolution; do not create disabled navigation)."
           },
@@ -3683,32 +3643,8 @@
         "open": true,
         "tasks": [
           {
-            "id": "AvatarGroup:01",
-            "text": "Group `size`: `xsm` (20px), `sm` (24px), `md` (36px, default), `lg` (48px), `xl` (128px), or `16`, `20`, `24`, `32`, `36`, `40`, `48`, `60`, `64`, `72`, `96`, `128`, `144`, `180`; always overrides child size, even when omitted."
-          },
-          {
-            "id": "AvatarGroup:02",
-            "text": "Group `shape`: `circle` (default), `rounded`, `square`; overrides avatars and overflow."
-          },
-          {
-            "id": "AvatarGroup:03",
-            "text": "Avatar children with their own status, callbacks, tooltips, optional final AvatarGroupOverflow; caller slices visible avatars and computes hidden count, group never slices."
-          },
-          {
             "id": "AvatarGroup:04",
             "text": "Wrapped Tooltip/HoverCard avatars still overlap; disable their built-in tooltip explicitly."
-          },
-          {
-            "id": "AvatarGroup:05",
-            "text": "Interactive group: roving tabindex, single Tab stop, arrow navigation through avatars and overflow button, announced keyboard hint."
-          },
-          {
-            "id": "AvatarGroup:06",
-            "text": "**AvatarGroup — Interactive** (`AvatarGroupInteractive.doc.mjs`): profile links, overflow opens full member list."
-          },
-          {
-            "id": "AvatarGroup:07",
-            "text": "**AvatarGroup** (`AvatarGroupShowcase.doc.mjs`): sliced facepile and server-side overflow count."
           }
         ]
       },
@@ -8094,22 +8030,6 @@
         "open": true,
         "tasks": [
           {
-            "id": "useInputStatusIcon:01",
-            "text": "`status`: type `error`, `warning`, or `success` plus message; undefined means no status."
-          },
-          {
-            "id": "useInputStatusIcon:02",
-            "text": "`statusVariant`: `attached` (default, plain glyph and separate message box), `detached` (no on-field icon; message box owns icon), `tooltip` (focusable info-tip button and message tooltip)."
-          },
-          {
-            "id": "useInputStatusIcon:03",
-            "text": "`isInGroup`: `false` (default) / `true` (InputGroup owns status rendering); allow hook to return no icon."
-          },
-          {
-            "id": "useInputStatusIcon:04",
-            "text": "`size`: `xsm`, `sm`, `md` (default), `lg`."
-          },
-          {
             "id": "useInputStatusIcon:05",
             "text": "Render `statusIcon` inside bordered input; tooltip works by keyboard, pointer, touch, and AT."
           },
@@ -8758,24 +8678,12 @@
             "text": "Enter without Shift submits, Shift+Enter does not use that submit path; IME composition never submits mid-composition. Custom onKeyDown runs after open trigger-menu handling but before Enter/history; preventDefault overrides submit, e.g. touch newline or Cmd/Ctrl+Enter."
           },
           {
-            "id": "ChatComposerInput:05",
-            "text": "`enterKeyHint`: `enter`, `done`, `go`, `next`, `previous`, `search`, `send` (default); use enter when custom touch Return inserts newline."
-          },
-          {
             "id": "ChatComposerInput:06",
             "text": "Plain paste onPaste can return true to take over; default >200-character paste becomes expandable token; `pasteAsToken=false` leaves all inline or hook customizes threshold/label."
           },
           {
             "id": "ChatComposerInput:07",
             "text": "`onFiles` handles pasted/dropped attachments. Handle methods: insertToken, expandToken, insertText, focus, getValue."
-          },
-          {
-            "id": "ChatComposerInput:08",
-            "text": "**ChatComposerInput — Controlled** (`ChatComposerInputControlledInput.doc.mjs`): live value display."
-          },
-          {
-            "id": "ChatComposerInput:09",
-            "text": "**ChatComposerInput — Disabled** (`ChatComposerInputDisabled.doc.mjs`)."
           },
           {
             "id": "ChatComposerInput:10",
@@ -8800,10 +8708,6 @@
           {
             "id": "ChatComposerInput:15",
             "text": "**useChatPasteAsToken — Long paste** (`useChatPasteAsTokenHookUsage.doc.mjs`): threshold 40/Pasted note, short paste inline (example threshold, not fixed style)."
-          },
-          {
-            "id": "ChatComposerInput:16",
-            "text": "**useSpeechRecognition — Transcript** (`useSpeechRecognitionHookUsage.doc.mjs`): support/listening, partial words, finalized onResult."
           }
         ]
       },
@@ -9975,14 +9879,6 @@
           {
             "id": "ContextMenuItem:06",
             "text": "Parent owns menu keyboard navigation and size `sm`, `md` (fallback), `lg`; item ref/host attributes target owned role menuitem row, focus/hover/tab semantics retained."
-          },
-          {
-            "id": "ContextMenuItem:07",
-            "text": "**ContextMenuItem — Basic** (`ContextMenuItemBasic.doc.mjs`): labels/secondary descriptions."
-          },
-          {
-            "id": "ContextMenuItem:08",
-            "text": "**ContextMenuItem** (`ContextMenuItemShowcase.doc.mjs`): custom icon/description rows."
           }
         ]
       },
@@ -10889,20 +10785,12 @@
         "open": true,
         "tasks": [
           {
-            "id": "Stack:07",
-            "text": "HStack cross-axis vAlign and VStack cross-axis hAlign default stretch; no spacing default is asserted by the doc."
-          },
-          {
-            "id": "Stack:08",
-            "text": "Use gap rather than child margins; fill item consumes leftover space; wrapping may avoid nested stacks."
-          },
-          {
             "id": "Stack:10",
-            "text": "[`StackDirections`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackDirections.doc.mjs) — “Stack — Directions”: horizontal/vertical **Tokens**, not Badges. Private label-only Token slice and actual Rust screenshot/geometry/paint compared with the captured original; the original usage is correctly noninteractive. Public Token and pixel identity are not claimed. Published wrap=wrap differs from pinned template; see port notes."
+            "text": "[`StackDirections`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackDirections.doc.mjs) — “Stack — Directions”: uses HStack/VStack with private noninteractive label-only **Tokens**, not Badges. Archived Rust geometry, paint and the corrected Neutral-dark raster match the captured original. Re-run the rendered comparison for the wrapper composition; public Token integration and comparisons beyond the recorded environment remain open. Published `wrap=\"wrap\"` differs from the pinned template; see port notes."
           },
           {
             "id": "Stack:11",
-            "text": "[`StackFillItem`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackFillItem.doc.mjs) — “Stack — Fill Item”: private 36px named Avatar and static/fill StackItem slices; actual Rust intrinsic layout/paint and screenshots compared to captured original. Avatar keyboard/hover tooltip, AX name, Escape, focus outline and unmount cleanup verified. Public owners, StackItem AR2, Toast presentation and pixel identity remain open."
+            "text": "[`StackFillItem`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackFillItem.doc.mjs) — “Stack — Fill Item”: rows keyed by name with private 36px named Avatar and public static/fill StackItem. Archived Rust geometry and paint match the captured original; the corrected screenshot differs by at most one channel level. Avatar keyboard/hover tooltip, AX name, Escape, focus outline and unmount cleanup were verified in the archived run. Re-run the rendered comparison for the keyed rows; public Avatar integration, StackItem AR2, full published Toast presentation parity and exact Fill raster identity remain open."
           }
         ]
       },

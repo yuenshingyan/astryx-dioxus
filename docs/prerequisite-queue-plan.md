@@ -1,0 +1,164 @@
+# Prerequisite-first recovery plan
+
+## Scope and starting point
+
+This is a planning-only pass at `6e208050cd4a619a897a4452a75babb4196e0554`.
+The integration ledger contains 209 integrated entries and 52 unintegrated entries.
+Integration does not close all checklist requirements or migration gates.
+
+The plan assigns all 2,289 open checklist requirements to 261 canonical review tasks.
+Six additional draft tasks reference those requirements without assigning them again.
+There are 267 tasks: **3 eligible and 264 held** before execution.
+No task ran when this plan was created.
+
+The eligible reviews are:
+
+| Task | Agent | Output |
+| --- | --- | --- |
+| `review-remaining-useImperativeDialog` | `agent-06` | `docs/prerequisite-reviews/useImperativeDialog.json` |
+| `review-remaining-Tooltip` | `agent-10` | `docs/prerequisite-reviews/Tooltip.json` |
+| `review-remaining-useTooltip` | `agent-01` | `docs/prerequisite-reviews/useTooltip.json` |
+
+These tasks inspect missing prerequisites and saved work. They do not repeat earlier implementation tasks.
+The other 258 reviews have explicit coordinator-selection holds.
+Selection is a dispatch policy, not an API approval or a dependency on the pilot.
+The coordinator can select an independent review without waiting for the pilot.
+The current validator permits only the three selected reviews.
+A different selection requires a reviewed plan change.
+
+## Preserve history
+
+`.pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/` contains byte-exact copies of:
+
+- The previous version-2 settings.
+- All ten previous queues, including results, failures, holds and saved worktree paths.
+- The previous task index.
+
+`.pi/prerequisite-plan.json` records SHA-256 hashes and immutable source paths.
+The validator compares every archive file against its Git source.
+The historical verification queues remain at `c3b7aefe3891848995672d225673dab257bb5000`.
+The original checkout and its historical branch remain unchanged.
+No previous assignment ID is reused. No saved result is removed to retry a task.
+
+The live task index now matches the checklist.
+The archive retains its 28 now-checked requirements and two old descriptions unchanged.
+The new queues do not reassign those checked requirements.
+
+## Requirement ownership and phases
+
+Each canonical review owns exactly its current open checklist IDs.
+It must assess each ID separately using current code and recorded evidence.
+An integrated contribution does not establish that all its requirements passed.
+A review result does not tick checklist boxes.
+
+Each selected component also has a held implementation task and a held verification task.
+Their `requirement_refs` refer to the canonical review's requirements.
+Their empty `requirements` lists prevent duplicate ownership.
+Their scopes are provisional, not permission to implement.
+
+The operational graph is:
+
+1. Integrate and check the source review.
+2. The coordinator resolves ownership and actual API questions.
+3. The coordinator approves exact implementation scopes and runtime checks.
+4. Integrate the prerequisite implementation.
+5. The coordinator integrates shared wiring.
+6. The coordinator executes focused and shared checks.
+7. The coordinator records exact-head CI and publication evidence when publication is requested.
+8. Release the independent verification task only after those prerequisites pass.
+
+The draft graph is acyclic. It does not claim that every future implementation dependency is known.
+The three reviews must identify additional owners, missing APIs and any new dependency edges.
+Unresolved scope or policy keeps implementation held.
+
+The runner ignores `requires` when it schedules tasks.
+The explicit `hold` fields enforce dispatch restrictions.
+The runner does not release holds automatically.
+The planning-only validator also rejects implementation changes and released implementation tasks.
+Do not remove a hold without replacing the planning-only checks with reviewed runtime gates.
+
+## File ownership
+
+Every review writes one distinct JSON report. Reviews have no overlapping write scopes.
+The draft implementation scopes also have no cross-agent overlaps.
+
+- Dialog owns `src/dialog/use_imperative_dialog.rs` and its dedicated fixtures/tests.
+- Tooltip owns its component API and `tests/tooltip.browser.mjs` reconciliation.
+- The hook task owns `src/tooltip/use_tooltip.rs`, its standalone controller changes and dedicated hook fixtures/tests.
+- The hook review proposes shared browser hunks. It does not edit the Tooltip-owned suite.
+
+The coordinator owns shared exports, owner-module registration, showcase registration and generated CSS.
+These include `src/lib.rs`, `src/dialog/mod.rs`, `src/tooltip/mod.rs`, and `examples/showcase.rs`.
+`assets/astryx.css` remains generated output. Cascade-order changes still require approval.
+Workers must report missing paths instead of extending their scopes.
+
+The two Tooltip reviews must reconcile render-option ownership before implementation.
+They must use the existing announcement owner and lifetime.
+They must preserve the existing one-argument `render_tooltip` API.
+No new context or announcement service is approved by this plan.
+
+## Source review contract
+
+Read `AGENTS.md`, the archived assignment and the current integration ledger.
+Read subsequent recovery proofs before using an older triage classification.
+Read `docs/saved-work-after-wiring-review.json`, including its coordinator correction.
+Inspect actual saved code and enclosing assertions, not queue-only tip commits.
+Use the upstream pin `476a3153417dbf75c565f7df05b0784e94ddd59e` for ownership comparisons.
+Do not infer current readiness from a historical report.
+
+A report has exactly these fields:
+
+| Field | Contract |
+| --- | --- |
+| `component` | Exact task component. |
+| `checkpoint` | Exact checkpoint above. |
+| `status` | `reviewed` or `blocked`. Neither means runtime verified. |
+| `requirements` | Exact assigned array, including order. |
+| `findings` | One object per assigned requirement. Each has `requirement`, `state`, `evidence`, and `next_action`. |
+| `saved_work` | Nonempty list of inspected refs/outcomes, or a specific missing-evidence explanation. |
+| `prerequisites` | Nonempty list naming actual owners, exact files, evidence and unresolved decisions. State explicitly when none are needed. |
+| `proposed_scopes` | Nonempty list separating prerequisite implementation, shared wiring and later verification. |
+| `checks` | Object with `rust`, `browser` and `execution`. Suite names are arrays. `execution` must be `not-run`. |
+| `remaining_gates` | Nonempty list retaining unsupported behavior, appearance, device, speech and parent gates as applicable. |
+
+A finding's state is `existing`, `missing`, `verification-needed`, or `blocked`.
+A finding needs concrete evidence and a next action.
+Retain all previously declared pilot suites. Add missing enclosing suites rather than silently replacing names.
+Declare fixture and shared-consumer checks separately from independent source rendering or actual speech.
+Report unavailable source evidence as blocked.
+Do not invent tests, completed checks, approvals or a migration-complete result.
+
+For Dialog, distinguish already-integrated controlled-dialog repairs from the missing hook implementation.
+For Tooltip, distinguish failed native click delivery from a controller defect.
+For useTooltip, assess identity, disabled fixtures, additive render options and once-per-hold announcements.
+Keep actual screen-reader delivery separate from DOM attributes and visibility.
+
+## Checks and dispatch
+
+Run from the plan worktree:
+
+```sh
+python3 -B scripts/index_astryx_tasks.py --check
+python3 -B scripts/check_prerequisite_queue_plan.py --check
+python3 -B -m unittest discover -s scripts -p test_check_prerequisite_queue_plan.py
+```
+
+The configured queue check validates structure, archives, ownership, graph edges, scopes and reports.
+An applied result means only that the planning report passed this check.
+It does not establish implementation, browser success, full CI or migration completion.
+There are no build, browser, cleanup, publication or background-service commands in this plan.
+
+This plan is prepared in `astryx-publish-components`, not the original historical checkout.
+Do not start `/queue-run` from the original checkout expecting this new plan.
+Commit and inspect the plan in the intended worktree before any explicit run request.
+This planning request does not authorize an agent run.
+
+## Remaining decisions
+
+The manifest retains unresolved implementation scope and ownership questions.
+Historical triage records remain historical, including their counts.
+Concrete approval cases include Lexical dependencies, deprecated Switcher inclusion,
+omission-aware parent inheritance and structured LinkProvider destination policy.
+Those decisions remain unspecified until relevant work requires them.
+Routine additive export wiring is not automatically an API-approval gate.
+No unrelated API, ownership, dependency, assertion, retry or comparator change is approved here.

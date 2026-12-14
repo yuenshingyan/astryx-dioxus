@@ -1,0 +1,986 @@
+[
+  {
+    "id": "CodeBlock",
+    "instructions": "Own Code Block (CodeBlock) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- CodeBlock:01: `size`: `sm`, `md` (default); `container`: `card` (default, muted/border/radius), `section` (transparent/no border/radius).\n- CodeBlock:02: `highlightMode`: `auto` (default), `ranges`, `spans`.\n- CodeBlock:03: Built-in language identifiers: `plaintext` (default/no highlighting), `ts`, `js`, `tsx`, `jsx`, `json`, `html`, `xml`, `svg`, `css`, `scss`, `less`, `python`, `bash`, `sh`, `zsh`, `shell`, `php`, `hack`, `yaml`, `markdown`, `c`, `cpp`, `c++`, `cc`, `cxx`, `hpp`, `hh`, `sql`, `rust`, `kotlin`, `swift`, `go`. All pinned built-in identifiers and aliases dispatch through the additive `CodeBlockWithLanguage`; full lexical and browser parity remain open. See [language support](docs/code-block-port.md#built-in-language-support).\n- CodeBlock:04: Separately imported language values: `graphql`, `java`, `thrift`, `objectiveC` (objective-c path), `toml`, `powershell`, `ruby`, `lua`, `dockerfile`; custom createCodeLanguage name/identifiers/tokenize supported, so language vocabulary is extensible, not a closed UI style set.\n- CodeBlock:05: Per-instance syntaxTheme, nearest SyntaxTheme, or theme syntax colors; deprecated tokenizer callback still wins over language, upgrade rewrites static uses.\n- CodeBlock:06: `hasLanguageLabel=true` (hidden for plaintext), `hasLineNumbers=false`, `hasCopyButton=true`, `isWrapped=false`, `isDiff=false`, `isCollapsible=false` defaults.\n- CodeBlock:07: Diff adds/removes/hunk/context and file headers over underlying language highlighting; label diff/<language> diff; copy exact source; Markdown diff/diff-lang fences select this mode.\n- CodeBlock:08: Code string and optional title/header; startLineNumber default 1/clamped to 1; highlightLines uses same file coordinates, ignores out-of-range values. Highlighted rows now use the pinned muted accent tint over both ordinary and diff rows; browser comparison remains open.\n- CodeBlock:09: Fit-content default width or arbitrary CSS/full width; maxHeight scrolls vertically; unwrapped long lines scroll horizontally.\n- CodeBlock:10: endContent controls immediately before Copy in header or own inline-end code column; never overlays code or creates header/collapse eligibility.\n- CodeBlock:11: Collapsible starts expanded, needs visible header and enough lines (threshold default 10); headerless never collapses, removing header expands collapsed content.\n- CodeBlock:12: Copy success onCopy; rejection onCopyError once, cross plus accessible announcement Failed to copy value to clipboard, error detail not shown.\n- CodeBlock:13: **Code — Snippet** (`CodeBlockBashCommand.doc.mjs`): headerless one-line terminal command/copy column.\n- CodeBlock:14: **Code — Highlighted** (`CodeBlockHighlightedLines.doc.mjs`): TypeScript focus lines.\n- CodeBlock:15: **Code — Config** (`CodeBlockJSONConfig.doc.mjs`): JSON filename header and gutter.\n- CodeBlock:16: **Code — Scrollable** (`CodeBlockScrollableBlock.doc.mjs`): max-height long file.\n- CodeBlock:17: **CodeBlock** (`CodeBlockShowcase.doc.mjs`): TypeScript title/gutter/copy.\n- CodeBlock:18: **Code — Terminal** (`CodeBlockTerminal.doc.mjs`): bash in GitHub Dark SyntaxTheme, no gutter, copy enabled.",
+    "paths": [
+      "assets/styles/components/code-and-native-controls.css",
+      "assets/styles/components/markdown.css",
+      "docs/code-block-port.md",
+      "examples/showcase/code_block.rs",
+      "src/code_block/",
+      "tests/code_block.browser.mjs",
+      "tests/code_block.rs"
+    ],
+    "requirements": [
+      "CodeBlock:01",
+      "CodeBlock:02",
+      "CodeBlock:03",
+      "CodeBlock:04",
+      "CodeBlock:05",
+      "CodeBlock:06",
+      "CodeBlock:07",
+      "CodeBlock:08",
+      "CodeBlock:09",
+      "CodeBlock:10",
+      "CodeBlock:11",
+      "CodeBlock:12",
+      "CodeBlock:13",
+      "CodeBlock:14",
+      "CodeBlock:15",
+      "CodeBlock:16",
+      "CodeBlock:17",
+      "CodeBlock:18"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4b9ceacc8d1b24f225eb75b93215fc38b5eb02a3"
+    }
+  },
+  {
+    "id": "BreadcrumbItem",
+    "instructions": "Own Breadcrumb Item (BreadcrumbItem) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\nThe missing menu trigger and sizing contracts require a shared More Menu decision.\n- BreadcrumbItem:01: Link `href`, action `onClick`, current plain location, or sibling-menu trigger; `menu` takes precedence over href/onClick.\n- BreadcrumbItem:02: `isCurrent=true` sets aria-current page; omitted auto-detects last when no explicit current; `false` opts out.\n- BreadcrumbItem:03: Children label and optional `startIcon`; custom link `as` overrides LinkProvider only for non-current items.\n- BreadcrumbItem:04: `menu`: DropdownMenuOption array or composed content; trigger chevron and aria-haspopup menu.\n- BreadcrumbItem:05: `menuSize`: `sm`, `md`, `lg`; default sm under supporting breadcrumbs, md otherwise. Enter/Space/ArrowDown opens menu, Escape closes.\n- BreadcrumbItem:06: **BreadcrumbItem — Basic** (`BreadcrumbItemBasic.doc.mjs`): linked Home / Settings and explicit Profile, in showcase; live comparison pending.\n- BreadcrumbItem:07: **BreadcrumbItem** (`BreadcrumbItemShowcase.doc.mjs`): four captioned trails (icon, current, supporting, actions) in showcase; custom link support is described by the metadata but is not a row in the pinned TSX. Live comparison pending.",
+    "paths": [
+      "assets/styles/components/breadcrumbs.css",
+      "docs/breadcrumb-item-port.md",
+      "docs/breadcrumbs-port.md",
+      "examples/showcase/breadcrumb_item.rs",
+      "examples/showcase/breadcrumbs.rs",
+      "src/breadcrumbs/",
+      "tests/breadcrumb_item.browser.mjs",
+      "tests/breadcrumb_item.rs",
+      "tests/breadcrumbs.browser.mjs",
+      "tests/breadcrumbs.rs"
+    ],
+    "requirements": [
+      "BreadcrumbItem:01",
+      "BreadcrumbItem:02",
+      "BreadcrumbItem:03",
+      "BreadcrumbItem:04",
+      "BreadcrumbItem:05",
+      "BreadcrumbItem:06",
+      "BreadcrumbItem:07"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c869b4a25a804580d244bf89bcc08b833aa55c4d"
+    }
+  },
+  {
+    "id": "SegmentedControl",
+    "instructions": "Own Segmented Control (SegmentedControl) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- SegmentedControl:01: Required controlled value/onChange and accessible radio-group label; exactly one mutually exclusive mode, not route navigation or independent toggles.\n- SegmentedControl:02: size `sm`, `md` (default), `lg`; layout `hug` (default content width capped to container, truncating labels), `fill` (equal stretched segments).\n- SegmentedControl:03: isDisabled false (default) / true; selected segment retains Tab stop/aria-disabled and cannot select another; disabledMessage describes each segment on hover/focus for group-disabled state.\n- SegmentedControl:04: Required SegmentedControlItem children; icon+label, text-only, hidden-label icon-only content patterns.\n- SegmentedControl:05: Coarse-pointer tap/key/programmatic selection slides; reduced motion crossfades without travel; selected press lifts, drag carries selection/color to release position, even beyond control bounds.\n- SegmentedControl:06: Return to selected segment or Escape cancels change; unselected press uses shared overlay without dimming; mouse/pen clicks and dragging also slide on themed duration/easing.\n- SegmentedControl:07: Named radiogroup/segments, arrow-key selection; labels retain full accessible names despite truncation.\n- SegmentedControl:08: Text 4.5:1 across rest/hover/pressed/selected and translucent-track surfaces; icon-only glyph/focus 3:1; selected indicator/boundary 3:1 when relied on; disabled exception.\n- SegmentedControl:09: **In a narrow card**: hug control in VStack remains content-sized then caps at narrow Card, labels ellipsize instead of overflow, full name retained.\n- SegmentedControl:10: `SegmentedControlDisabledItem` — **SegmentedControl — Disabled Item**: individually unavailable segment.\n- SegmentedControl:11: `SegmentedControlFillLayout` — **SegmentedControl — Fill Layout**: equal width across container.\n- SegmentedControl:12: `SegmentedControlIconOnly` — **SegmentedControl — Icon Only**: hidden visible labels/accessibly named icons.\n- SegmentedControl:13: `SegmentedControlShowcase` — **SegmentedControl**: standard group.\n- SegmentedControl:14: `SegmentedControlWithIcons` — **SegmentedControl — With Icons**: icon/label view switcher.",
+    "paths": [
+      "assets/styles/components/stepper-segmented-toggle-group.css",
+      "docs/segmented-control-item-port.md",
+      "docs/segmented-control-port.md",
+      "examples/showcase/segmented_control.rs",
+      "examples/showcase/segmented_control_item.rs",
+      "src/segmented_control/",
+      "tests/segmented_control.browser.mjs",
+      "tests/segmented_control.rs",
+      "tests/segmented_control_item.browser.mjs",
+      "tests/segmented_control_item.rs",
+      "tests/segmented_control_keyboard.mjs"
+    ],
+    "requirements": [
+      "SegmentedControl:01",
+      "SegmentedControl:02",
+      "SegmentedControl:03",
+      "SegmentedControl:04",
+      "SegmentedControl:05",
+      "SegmentedControl:06",
+      "SegmentedControl:07",
+      "SegmentedControl:08",
+      "SegmentedControl:09",
+      "SegmentedControl:10",
+      "SegmentedControl:11",
+      "SegmentedControl:12",
+      "SegmentedControl:13",
+      "SegmentedControl:14"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b36028e7b20411438af756ba23af06e11c3ff612"
+    }
+  },
+  {
+    "id": "EmptyState",
+    "instructions": "Own Empty State (EmptyState) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- EmptyState:01: `isCompact`: false (default) / true, reducing spacing and stacking actions vertically instead of horizontal default.\n- EmptyState:02: `headingLevel`: `1`, `2`, `3` (default), `4`, `5`, `6`; changes h1–h6 semantics, not title's fixed visual size.\n- EmptyState:03: Required title, optional description, decorative `icon`/illustration (`aria-hidden`), and action buttons below description.\n- EmptyState:04: Patterns: empty list, zero search results, first-time setup, cleared inbox; provide a next step, not an error-alert substitute.\n- EmptyState:05: `EmptyStateActions` — **EmptyState — Actions**: icon/message with go-back, clear-filter, or retry-query actions.\n- EmptyState:06: `EmptyStateCompact` — **EmptyState — Compact**: sidebar/card/drawer constrained empty state.\n- EmptyState:07: `EmptyStateContainer` — **EmptyState — Container**: Card-wrapped first-time/onboarding state.\n- EmptyState:08: `EmptyStateShowcase` — **EmptyState**: no-results icon, message, CTA.",
+    "paths": [
+      "assets/styles/components/timer-empty-state-metadata-list.css",
+      "docs/empty-state-port.md",
+      "examples/showcase/empty_state.rs",
+      "src/empty_state/",
+      "tests/empty_state.browser.mjs",
+      "tests/empty_state.rs"
+    ],
+    "requirements": [
+      "EmptyState:01",
+      "EmptyState:02",
+      "EmptyState:03",
+      "EmptyState:04",
+      "EmptyState:05",
+      "EmptyState:06",
+      "EmptyState:07",
+      "EmptyState:08"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2f8ec0e6d5d62dd45471dab80a1136fcdecda639"
+    }
+  },
+  {
+    "id": "InfoTip",
+    "instructions": "Own Info Tip (InfoTip) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- InfoTip:01: `size`: `xsm` (12px), `sm` (default, 16px), `md` (20px), `lg` (24px).\n- InfoTip:02: Required concise non-interactive content; accessible button label defaults to translated `More information`, caller can specialize it.\n- InfoTip:03: Hover/focus previews; click/tap/Enter/Space pins open; second press, Escape, outside press, or focus leaving dismisses.\n- InfoTip:04: Real Tab-reachable button owns disclosure/name; aria-expanded true when pinned, help announced once on pin; host data attributes reach button.\n- InfoTip:05: No documented color/placement/style variants; metric definitions, permissions, and field help are content patterns, not fixed styles.\n- InfoTip:06: `InfoTipMetricDefinitions` — **InfoTip — Metric Definitions**: info after each metric label.\n- InfoTip:07: `InfoTipPermissionNotes` — **InfoTip — Permission Notes**: who can change read-only settings.\n- InfoTip:08: `InfoTipShowcase` — **InfoTip**: compact info-tip showcase.",
+    "paths": [
+      "assets/styles/components/base-typeahead.css",
+      "docs/info-tip-port.md",
+      "examples/showcase/info_tip.rs",
+      "src/info_tip/",
+      "tests/info_tip.browser.mjs",
+      "tests/info_tip.rs"
+    ],
+    "requirements": [
+      "InfoTip:01",
+      "InfoTip:02",
+      "InfoTip:03",
+      "InfoTip:04",
+      "InfoTip:05",
+      "InfoTip:06",
+      "InfoTip:07",
+      "InfoTip:08"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7687593b882d7e5ee1773bdd3db9fdc82a462e64"
+    }
+  },
+  {
+    "id": "MultiSelector",
+    "instructions": "Own Multi Selector (MultiSelector) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- MultiSelector:01: `size`: `sm`, `md` (default), `lg`; `variant`: `input` (default), `secondary`, `ghost`.\n- MultiSelector:02: `triggerDisplay`: `count` (default), `labels`, `badges`; formatValue customizes count/labels only; maxBadges default 3 before +N.\n- MultiSelector:03: `indicatorPosition`: `start` (default), `end`, also moves select-all indicator.\n- MultiSelector:04: `presentation`: `popover` (default), `bottom-sheet`, `adaptive` compact-touch sheet.\n- MultiSelector:05: `status.type`: `error`, `warning`, `success`; `statusVariant`: `attached`, `detached`, `tooltip`; attached default only for input, detached default for secondary/ghost, attached requests there detach.\n- MultiSelector:06: `isReadOnly`, `hasCreate`, `hasClear`, `isDefaultOpen`: each false by default / true.\n- MultiSelector:07: `isDisabled`, `isLoading`, `isLabelHidden`, `isOptional`, `isRequired`, `hasSelectAll`, `hasSearch`: each on/off; defaults not stated in their prop entries.\n- MultiSelector:08: Read-only retains full-opacity focusable combobox/form values but removes selection/clear/disclosure surface; disabled wins, is dimmed, disabledMessage describes focusable trigger with blocked activation.\n- MultiSelector:09: Required controlled string[] value/onChange; changeAction follows onChange and can be async; one hidden input per value with htmlName.\n- MultiSelector:10: Options: strings, value/label/icon/disabled objects, dividers, sections; custom renderOption only for actual selectable rows, not headings/dividers/select-all.\n- MultiSelector:11: Option action slot changes popup into grid: Up/Down rows, inline-end arrow to action, Enter activates; pointer/touch action never changes selection.\n- MultiSelector:12: Required accessible label; helper description, startIcon, width, loading spinner; placeholders default Select... and Search..., select-all label default Select all.\n- MultiSelector:13: Search announces count/no-match politely, magnifier and query-clear button resets/focuses field; emptyText default No options, emptySearchText default No results found; rendered text announced with aria-hidden content excluded; empty initial list not shown while loading.\n- MultiSelector:14: Create requires search: first Create-query row when no case-insensitive label equals query, or Enter with no highlight; onChange appends query plus `{type:'create',query}`, caller adds matching option same update; clears search; nothing offered while loading.\n- MultiSelector:15: renderTrigger replaces entire field/status/clear/spinner with caller trigger spreading ref/ID/handlers/ARIA; popup stays named by label.\n- MultiSelector:16: Imperative handle open/close/toggle/isOpen, not mirrored controlled visibility; onOpenChange for every opening/closing path. onClick follows toggle, onFocus precedes own handling, canceled built-in key events skip caller onKeyDown.\n- MultiSelector:17: Container versus visual-control styles; container overrides ineffective in InputGroup/horizontal-labels form. Grouped multi-value display must remain single-line.\n- MultiSelector:18: `MultiSelectorBottomSheet` — **MultiSelector — Bottom Sheet**: list remains open while toggling selections.\n- MultiSelector:19: `MultiSelectorColumnVisibilitySelector` — **MultiSelector — Column Visibility**: hidden label, search, select-all, count.\n- MultiSelector:20: `MultiSelectorForm` — **MultiSelector — Form Composition**: required/optional fields.\n- MultiSelector:21: `MultiSelectorGhostToolbar` — **MultiSelector — Ghost Toolbar**: ghost buttons plus borderless trigger.\n- MultiSelector:22: `MultiSelectorSearchableMultiSelector` — **MultiSelector — Searchable**: filtering/select-all.\n- MultiSelector:23: `MultiSelectorSectionedMultiSelector` — **MultiSelector — Sectioned Permissions**: titled sections.\n- MultiSelector:24: `MultiSelectorShowcase` — **MultiSelector**: standard multi-select showcase.\n- MultiSelector:25: `useMultiComboboxHookUsage` — **useMultiCombobox — Issue Labels**: input-owned focus, arrow active option, Enter/click toggles without closing, removable selected tokens.",
+    "paths": [
+      "docs/multi-selector-port.md",
+      "examples/showcase/multi_selector.rs",
+      "src/multi_selector/",
+      "tests/multi_selector.browser.mjs",
+      "tests/multi_selector.rs"
+    ],
+    "requirements": [
+      "MultiSelector:01",
+      "MultiSelector:02",
+      "MultiSelector:03",
+      "MultiSelector:04",
+      "MultiSelector:05",
+      "MultiSelector:06",
+      "MultiSelector:07",
+      "MultiSelector:08",
+      "MultiSelector:09",
+      "MultiSelector:10",
+      "MultiSelector:11",
+      "MultiSelector:12",
+      "MultiSelector:13",
+      "MultiSelector:14",
+      "MultiSelector:15",
+      "MultiSelector:16",
+      "MultiSelector:17",
+      "MultiSelector:18",
+      "MultiSelector:19",
+      "MultiSelector:20",
+      "MultiSelector:21",
+      "MultiSelector:22",
+      "MultiSelector:23",
+      "MultiSelector:24",
+      "MultiSelector:25"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "502fb2345771a36ef7f798d43ce6ba9eea58079c"
+    }
+  },
+  {
+    "id": "FormLayout",
+    "instructions": "Own Form Layout (FormLayout) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- FormLayout:01: `direction`: `vertical` (default), `horizontal` (fractional grid tracks), `horizontal-labels` (logical-start labels, collapses vertically at viewport <=480px).\n- FormLayout:02: `defaultOptionality`: unset (per-field), `optional` (only required exceptions indicated), `required` (only optional exceptions indicated).\n- FormLayout:03: Required default supplies aria-required, not native required. CheckboxInput, Switch, CheckboxList do not inherit required; checkbox/switch require their own isRequired.\n- FormLayout:04: `defaultEntryErrorBehavior`: `complete` (also unset default), `blur-or-enter`; controls rejected-entry feedback for date/time/number fields, never caller status or validation policy.\n- FormLayout:05: Blur-or-enter defers message, invalid state, styling, announcement, error report until commit; valid/empty edits clear immediately. NumberInput commits under either mode.\n- FormLayout:06: Field policy overrides form policy; nested FormLayout replaces inherited default (unset becomes complete); layers such as Dialog reset it.\n- FormLayout:07: Children: Astryx inputs or Field-wrapped custom controls; nested horizontal rows inside vertical forms; horizontal-labels must be outermost. Layout owns no state/submission; native form remains caller-owned.\n- FormLayout:08: `FormLayoutHorizontal` — **FormLayout — Horizontal**: paired fields side by side.\n- FormLayout:09: `FormLayoutHorizontalLabels` — **FormLayout — Settings Form**: labels beside inputs.\n- FormLayout:10: `FormLayoutMixedControls` — **FormLayout — Mixed Controls**: text input, selector, checkboxes.\n- FormLayout:11: `FormLayoutNested` — **FormLayout — Nested Address Form**: mixed vertical/horizontal grouping.\n- FormLayout:12: `FormLayoutShowcase` — **FormLayout**: vertical input layout.",
+    "paths": [
+      "assets/styles/components/form-layout.css",
+      "docs/form-layout-port.md",
+      "examples/showcase/form_layout.rs",
+      "src/form_layout/",
+      "tests/form_layout.browser.mjs",
+      "tests/form_layout.rs"
+    ],
+    "requirements": [
+      "FormLayout:01",
+      "FormLayout:02",
+      "FormLayout:03",
+      "FormLayout:04",
+      "FormLayout:05",
+      "FormLayout:06",
+      "FormLayout:07",
+      "FormLayout:08",
+      "FormLayout:09",
+      "FormLayout:10",
+      "FormLayout:11",
+      "FormLayout:12"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ae47b634c14909752974ffc221077dc982030ee5"
+    }
+  },
+  {
+    "id": "TopNavMegaMenu",
+    "instructions": "Own Top Nav Mega Menu (TopNavMegaMenu) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- TopNavMegaMenu:01: No finite visual style prop documented. Desktop full-width hover panel versus inline collapsible mobile drawer via render-mode context; items adapt themselves.\n- TopNavMegaMenu:02: Trigger label; items slot usually TopNavMegaMenuItem but accepts arbitrary content; featured slot at desktop right versus below items in mobile drawer.\n- TopNavMegaMenu:03: Hover show delay default 150ms/hide delay 250ms; onOpenChange reports open/closed state, not documented controlled isOpen.\n- TopNavMegaMenu:04: [`TopNavMegaMenuBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenu/TopNavMegaMenuBasic.doc.mjs) — “TopNavMegaMenu — Basic”: rich destinations.\n- TopNavMegaMenu:05: [`TopNavMegaMenuShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenu/TopNavMegaMenuShowcase.doc.mjs) — “TopNavMegaMenu” / “Top Nav Mega Menu”: items and featured card.",
+    "paths": [
+      "assets/styles/components/app-shell-mobile-nav.css",
+      "assets/styles/components/modal-and-popover.css",
+      "assets/styles/components/navigation.css",
+      "docs/top-nav-featured-card-port.md",
+      "docs/top-nav-heading-port.md",
+      "docs/top-nav-item-port.md",
+      "docs/top-nav-mega-menu-item-port.md",
+      "docs/top-nav-mega-menu-port.md",
+      "docs/top-nav-menu-port.md",
+      "docs/top-nav-port.md",
+      "examples/showcase/top_nav.rs",
+      "examples/showcase/top_nav_featured_card.rs",
+      "examples/showcase/top_nav_heading.rs",
+      "examples/showcase/top_nav_item.rs",
+      "examples/showcase/top_nav_mega_menu.rs",
+      "examples/showcase/top_nav_mega_menu_item.rs",
+      "examples/showcase/top_nav_menu.rs",
+      "src/top_nav/",
+      "tests/top_nav.browser.mjs",
+      "tests/top_nav.rs",
+      "tests/top_nav_featured_card.browser.mjs",
+      "tests/top_nav_featured_card.rs",
+      "tests/top_nav_heading.browser.mjs",
+      "tests/top_nav_heading.rs",
+      "tests/top_nav_item.browser.mjs",
+      "tests/top_nav_item.rs",
+      "tests/top_nav_mega_menu.browser.mjs",
+      "tests/top_nav_mega_menu.rs",
+      "tests/top_nav_mega_menu_item.browser.mjs",
+      "tests/top_nav_mega_menu_item.rs",
+      "tests/top_nav_menu.browser.mjs",
+      "tests/top_nav_menu.rs"
+    ],
+    "requirements": [
+      "TopNavMegaMenu:01",
+      "TopNavMegaMenu:02",
+      "TopNavMegaMenu:03",
+      "TopNavMegaMenu:04",
+      "TopNavMegaMenu:05"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2684c9bf1f9ddaaae5a73722120a62827cde5fa2"
+    }
+  },
+  {
+    "id": "BottomSheetSwitcher",
+    "instructions": "Own Bottom Sheet Switcher (BottomSheetSwitcher) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- BottomSheetSwitcher:01: Deprecated but still functional; controlled `activeSheet` matches unique child `sheetId`, `null` closes; `onActiveSheetChange(null)` reports allowed dismissal.\n- BottomSheetSwitcher:02: `hasScrim=true` default: modal dialogs, focus containment, one scroll lock/backdrop across flow. `false`: non-modal show(), no backdrop; avoid transformed/contained/clipping ancestors.\n- BottomSheetSwitcher:03: Active child purpose `info`, `form`, `required` determines implicit dismissal; `onCancel` may prevent native Escape/platform cancellation independently.\n- BottomSheetSwitcher:04: Previous step can remain visible/inert, align down behind shorter new step, then fade; autofocus field honored, reduced motion honored, toasts remain above/pressable.\n- BottomSheetSwitcher:05: Whole modal switcher is one stack level: recedes/blocks when covered, shares one scrim, only top dismisses. Step change does not reorder level. Nested standalone sheet leaves with inactive step without rewriting isOpen.\n- BottomSheetSwitcher:06: Dialog ref follows active sheet, then exiting/last dialog; id/test-id apply only there. Open SSR carries identifiers on active dialog; closed SSR carries none until synchronous client update; other dialog props apply to every step dialog.\n- BottomSheetSwitcher:07: Inline **Replacement: the same three-step flow as standalone sheets**: one step value, guarded per-sheet onOpenChange, hug heights, Continue/Back/Done.\n- BottomSheetSwitcher:08: Migrate hasScrim to every step; no sheetId/wrapper. Standalone onOpenChange has no dismissal reason: an Escape-only veto has no equivalent; purpose is per-path policy.\n- BottomSheetSwitcher:09: Move naming to each sheet label. Standalone ref/base props target panel, not implementation dialog; query closest dialog if necessary; dialog-level styling has no equivalent.",
+    "paths": [
+      "assets/styles/components/layout.css",
+      "assets/styles/components/modal-and-popover.css",
+      "docs/bottom-sheet-port.md",
+      "docs/bottom-sheet-switcher-port.md",
+      "examples/showcase/bottom_sheet.rs",
+      "examples/showcase/bottom_sheet_switcher.rs",
+      "src/bottom_sheet/",
+      "tests/bottom_sheet.browser.mjs",
+      "tests/bottom_sheet.rs",
+      "tests/bottom_sheet_switcher.browser.mjs",
+      "tests/bottom_sheet_switcher.rs"
+    ],
+    "requirements": [
+      "BottomSheetSwitcher:01",
+      "BottomSheetSwitcher:02",
+      "BottomSheetSwitcher:03",
+      "BottomSheetSwitcher:04",
+      "BottomSheetSwitcher:05",
+      "BottomSheetSwitcher:06",
+      "BottomSheetSwitcher:07",
+      "BottomSheetSwitcher:08",
+      "BottomSheetSwitcher:09"
+    ],
+    "hold": "Upstream deprecated. Confirm inclusion before porting."
+  },
+  {
+    "id": "MetadataList",
+    "instructions": "Own Metadata List (MetadataList) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- MetadataList:01: `columns`: `single` (default), `multi`, arbitrary number; `orientation`: `vertical` (default), `horizontal` (wrapping row).\n- MetadataList:02: `label.position`: `start`, `top`; default start in vertical single-column, top in multi-column/horizontal; horizontal ignores requested position and always top.\n- MetadataList:03: Optional label width; maxNumOfItems enables collapsed/expanded show-more/less; count and widths are data, not finite styles.\n- MetadataList:04: Required MetadataListItem children; optional title does not itself name list/add heading, caller passes semantic heading if needed.\n- MetadataList:05: Each label/value remains term/definition semantics, including rich values such as tokens; no color or size enum.\n- MetadataList:06: `MetadataListBasicMetadata` — **MetadataList — Basic**: single-column key/value rows.\n- MetadataList:07: `MetadataListCollapsibleMetadata` — **MetadataList — Collapsible**: show-more threshold.\n- MetadataList:08: `MetadataListHorizontalMetadata` — **MetadataList — Horizontal**: compact inline metadata.\n- MetadataList:09: `MetadataListMultiColumnMetadata` — **MetadataList — Multi-Column**: grid with token values.\n- MetadataList:10: `MetadataListShowcase` — **MetadataList**: metadata-list showcase.",
+    "paths": [
+      "assets/styles/components/timer-empty-state-metadata-list.css",
+      "docs/metadata-list-item-port.md",
+      "docs/metadata-list-port.md",
+      "examples/showcase/metadata_list.rs",
+      "examples/showcase/metadata_list_item.rs",
+      "src/metadata_list/",
+      "tests/metadata_list.browser.mjs",
+      "tests/metadata_list.rs",
+      "tests/metadata_list_item.browser.mjs",
+      "tests/metadata_list_item.rs"
+    ],
+    "requirements": [
+      "MetadataList:01",
+      "MetadataList:02",
+      "MetadataList:03",
+      "MetadataList:04",
+      "MetadataList:05",
+      "MetadataList:06",
+      "MetadataList:07",
+      "MetadataList:08",
+      "MetadataList:09",
+      "MetadataList:10"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5f19ad1b1b8dc3f923a89779964572fb51a990be"
+    }
+  },
+  {
+    "id": "ChatComposerInput",
+    "instructions": "Own Chat Composer Input (ChatComposerInput) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- ChatComposerInput:01: Controlled value/onChange or composer-managed input; serialized string includes token placeholders. Default placeholder Type a message..., accessible label Message input, maxRows 8.\n- ChatComposerInput:02: Trigger definitions (documented @ mentions and / commands): search source/onSelect token; `hasMultiWordQuery=true` extends query through spaces to line break/~64 characters; default query ends at first space; per-trigger ReactNode emptySearchText.\n- ChatComposerInput:03: `debounceMs=150`; async suggestions. `hasHistory=true` default enables ArrowUp/Down recall; `isDisabled=false` default.\n- ChatComposerInput:04: Enter without Shift submits, Shift+Enter does not use that submit path; IME composition never submits mid-composition. Custom onKeyDown runs after open trigger-menu handling but before Enter/history; preventDefault overrides submit, e.g. touch newline or Cmd/Ctrl+Enter.\n- ChatComposerInput:06: Plain paste onPaste can return true to take over; default >200-character paste becomes expandable token; `pasteAsToken=false` leaves all inline or hook customizes threshold/label.\n- ChatComposerInput:07: `onFiles` handles pasted/dropped attachments. Handle methods: insertToken, expandToken, insertText, focus, getValue.\n- ChatComposerInput:10: **ChatComposerInput — Mentions** (`ChatComposerInputMentionTrigger.doc.mjs`): @ selection to token.\n- ChatComposerInput:11: **ChatComposerInput — Multiple Triggers** (`ChatComposerInputMultipleTriggers.doc.mjs`): @ and / with distinct token colors.\n- ChatComposerInput:12: **ChatComposerInput** (`ChatComposerInputShowcase.doc.mjs`): named showcase; metadata has no further description.\n- ChatComposerInput:13: **ChatComposerInput — Slash Commands** (`ChatComposerInputSlashCommands.doc.mjs`).\n- ChatComposerInput:14: **useChatDictation — Voice input** (`useChatDictationHookUsage.doc.mjs`): provider locale, partial ghost text, finalized phrase inserted once; unsupported stays off.\n- ChatComposerInput:15: **useChatPasteAsToken — Long paste** (`useChatPasteAsTokenHookUsage.doc.mjs`): threshold 40/Pasted note, short paste inline (example threshold, not fixed style).",
+    "paths": [
+      "assets/styles/components/item-list-toolbar-chat.css",
+      "docs/chat-composer-drawer-port.md",
+      "docs/chat-composer-input-port.md",
+      "docs/chat-composer-port.md",
+      "docs/chat-composer-token-element-port.md",
+      "docs/chat-dictation-button-port.md",
+      "docs/chat-layout-port.md",
+      "docs/chat-layout-scroll-button-port.md",
+      "docs/chat-message-bubble-port.md",
+      "docs/chat-message-list-port.md",
+      "docs/chat-message-metadata-port.md",
+      "docs/chat-message-port.md",
+      "docs/chat-send-button-port.md",
+      "docs/chat-system-message-port.md",
+      "docs/chat-tokenized-text-port.md",
+      "docs/chat-tool-calls-port.md",
+      "examples/showcase/chat_composer.rs",
+      "examples/showcase/chat_composer_drawer.rs",
+      "examples/showcase/chat_composer_input.rs",
+      "examples/showcase/chat_composer_token_element.rs",
+      "examples/showcase/chat_dictation_button.rs",
+      "examples/showcase/chat_layout.rs",
+      "examples/showcase/chat_layout_scroll_button.rs",
+      "examples/showcase/chat_message.rs",
+      "examples/showcase/chat_message_bubble.rs",
+      "examples/showcase/chat_message_list.rs",
+      "examples/showcase/chat_message_metadata.rs",
+      "examples/showcase/chat_send_button.rs",
+      "examples/showcase/chat_system_message.rs",
+      "examples/showcase/chat_tokenized_text.rs",
+      "examples/showcase/chat_tool_calls.rs",
+      "src/chat/",
+      "tests/chat_composer.browser.mjs",
+      "tests/chat_composer_drawer.browser.mjs",
+      "tests/chat_composer_drawer.rs",
+      "tests/chat_composer_input.browser.mjs",
+      "tests/chat_composer_input.rs",
+      "tests/chat_composer_token_element.browser.mjs",
+      "tests/chat_composer_token_element.rs",
+      "tests/chat_dictation_button.browser.mjs",
+      "tests/chat_dictation_button.rs",
+      "tests/chat_layout.browser.mjs",
+      "tests/chat_layout.rs",
+      "tests/chat_layout_scroll_button.browser.mjs",
+      "tests/chat_layout_scroll_button.rs",
+      "tests/chat_message.browser.mjs",
+      "tests/chat_message.rs",
+      "tests/chat_message_bubble.browser.mjs",
+      "tests/chat_message_bubble.rs",
+      "tests/chat_message_list.browser.mjs",
+      "tests/chat_message_list.rs",
+      "tests/chat_message_metadata.browser.mjs",
+      "tests/chat_message_metadata.rs",
+      "tests/chat_send_button.browser.mjs",
+      "tests/chat_send_button.rs",
+      "tests/chat_system_message.browser.mjs",
+      "tests/chat_system_message.rs",
+      "tests/chat_tokenized_text.browser.mjs",
+      "tests/chat_tokenized_text.rs",
+      "tests/chat_tool_calls.browser.mjs",
+      "tests/chat_tool_calls.rs"
+    ],
+    "requirements": [
+      "ChatComposerInput:01",
+      "ChatComposerInput:02",
+      "ChatComposerInput:03",
+      "ChatComposerInput:04",
+      "ChatComposerInput:06",
+      "ChatComposerInput:07",
+      "ChatComposerInput:10",
+      "ChatComposerInput:11",
+      "ChatComposerInput:12",
+      "ChatComposerInput:13",
+      "ChatComposerInput:14",
+      "ChatComposerInput:15"
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed: Compiling astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration)\n    Finished `test` profile [unoptimized] target(s) in 29.69s\n     Running tests/chat_composer_input.rs (target/debug/deps/chat_composer_input-e197aa09c26d7208)\nerror: test failed, to rerun pass `--test chat_composer_input`\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 188, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 176, in main\n    subprocess.run([\"cargo\", \"test\", \"--locked\", \"--offline\", *(\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        arg for name in rust for arg in (\"--test\", name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )], check=True, env=env)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--offline', '--test', 'chat_composer_input']' returned non-zero exit status 101.",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/agent-08-ChatComposerInput"
+    }
+  },
+  {
+    "id": "ContextMenu",
+    "instructions": "Own Context Menu (ContextMenu) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- ContextMenu:01: `presentation`: `popover` (default, cursor anchored), `bottom-sheet`, `adaptive` (sheet on coarse primary pointer with viewport below theme md/default 768px or height below 500px).\n- ContextMenu:02: `size`: `sm`, `md` (default), `lg`; menuWidth default 160px, label default Context menu.\n- ContextMenu:03: `triggerAs`: `div` (default block), `span` (inline); children trigger region and triggerXstyle.\n- ContextMenu:04: Exactly one of data `items` or compound `menuContent`; item kinds action, `{type:\"divider\"}`, `{type:\"section\",title?,items}`.\n- ContextMenu:05: Action label/onClick/icon/isDisabled/variant/nested items; destructive variant error color; nested items fly out in popover, drill to new view in sheet.\n- ContextMenu:06: `isDisabled=false` default; true restores native browser context menu; onOpenChange reports open/closed.\n- ContextMenu:07: Right-click pointer and long-press touch with adaptive/sheet; supply visible alternate actions for keyboard-only users and important mobile actions.\n- ContextMenu:08: **ContextMenu — Basic** (`ContextMenuBasic.doc.mjs`): adaptive long-press sheet/right-click cursor menu.\n- ContextMenu:09: **ContextMenu — Bottom Sheet** (`ContextMenuBottomSheet.doc.mjs`): forced sheet and alternate visible trigger guidance.\n- ContextMenu:10: **ContextMenu** (`ContextMenuShowcase.doc.mjs`): adaptive context target.",
+    "paths": [
+      "assets/styles/components/modal-and-popover.css",
+      "docs/context-menu-checkbox-item-port.md",
+      "docs/context-menu-group-port.md",
+      "docs/context-menu-item-port.md",
+      "docs/context-menu-port.md",
+      "docs/context-menu-radio-group-port.md",
+      "docs/context-menu-radio-item-port.md",
+      "examples/showcase/context_menu.rs",
+      "examples/showcase/context_menu_group.rs",
+      "examples/showcase/context_menu_item.rs",
+      "src/context_menu/",
+      "tests/context_menu.browser.mjs",
+      "tests/context_menu.rs",
+      "tests/context_menu_checkbox_item.browser.mjs",
+      "tests/context_menu_group.browser.mjs",
+      "tests/context_menu_item.browser.mjs",
+      "tests/context_menu_item.rs",
+      "tests/context_menu_radio_group.browser.mjs"
+    ],
+    "requirements": [
+      "ContextMenu:01",
+      "ContextMenu:02",
+      "ContextMenu:03",
+      "ContextMenu:04",
+      "ContextMenu:05",
+      "ContextMenu:06",
+      "ContextMenu:07",
+      "ContextMenu:08",
+      "ContextMenu:09",
+      "ContextMenu:10"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7224453d3d402fd9e4b0caf8d78a62fe219863a0"
+    }
+  },
+  {
+    "id": "InputGroup",
+    "instructions": "Own Input Group (InputGroup) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- InputGroup:01: `size`: `sm`, `md` (default), `lg`, inherited by inputs.\n- InputGroup:02: `isLabelHidden`, `isDisabled`, `isOptional`, `isRequired`: each false by default / true.\n- InputGroup:03: `status.type`: `warning`, `error`, `success`; optional message below group; group border does not automatically change (theme can use data-status).\n- InputGroup:04: Required accessible label and children; helper description and labelTooltip.\n- InputGroup:05: Prefix/suffix InputGroupText (text/icon), attached Button action; focused member raised so focus ring stays visible.\n- InputGroup:06: Compatible controls: TextInput, NumberInput, TimeInput, DateInput, Typeahead, Tokenizer, Selector, MultiSelector.\n- InputGroup:07: Inner specific labels combine with group label and inherit description/status; multi-value controls must remain short/summarized on fixed-height single line.\n- InputGroup:08: Not TextArea, Slider, Switch, CheckboxInput, RadioList or unrelated multiple text fields.\n- InputGroup:09: `InputGroupBasic` — **InputGroup — Basic**: currency input, static prefix and suffix.\n- InputGroup:10: `InputGroupShowcase` — **InputGroup**: connected text-input group showcase.",
+    "paths": [
+      "assets/styles/components/citation-input-group.css",
+      "docs/input-group-port.md",
+      "docs/input-group-text-port.md",
+      "examples/showcase/input_group.rs",
+      "examples/showcase/input_group_text.rs",
+      "src/input_group/",
+      "tests/input_group.browser.mjs",
+      "tests/input_group.rs",
+      "tests/input_group_text.browser.mjs",
+      "tests/input_group_text.rs"
+    ],
+    "requirements": [
+      "InputGroup:01",
+      "InputGroup:02",
+      "InputGroup:03",
+      "InputGroup:04",
+      "InputGroup:05",
+      "InputGroup:06",
+      "InputGroup:07",
+      "InputGroup:08",
+      "InputGroup:09",
+      "InputGroup:10"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7bf89822ab94b832e18d3352e42d4162fe2b69eb"
+    }
+  },
+  {
+    "id": "MetadataListItem",
+    "instructions": "Own Metadata List Item (MetadataListItem) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- MetadataListItem:05: `MetadataListItemBasic` — **MetadataListItem — Basic**: titled deployment record, text/status Badge values.\n- MetadataListItem:06: `MetadataListItemShowcase` — **MetadataListItem**: text, badges, links as values.",
+    "paths": [
+      "assets/styles/components/timer-empty-state-metadata-list.css",
+      "docs/metadata-list-item-port.md",
+      "docs/metadata-list-port.md",
+      "examples/showcase/metadata_list.rs",
+      "examples/showcase/metadata_list_item.rs",
+      "src/metadata_list/",
+      "tests/metadata_list.browser.mjs",
+      "tests/metadata_list.rs",
+      "tests/metadata_list_item.browser.mjs",
+      "tests/metadata_list_item.rs"
+    ],
+    "requirements": [
+      "MetadataListItem:05",
+      "MetadataListItem:06"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5c01822724b92d9bfb694b29ee3ed56b476c78c3"
+    }
+  },
+  {
+    "id": "SideNavCollapseButton",
+    "instructions": "Own Side Nav Collapse Button (SideNavCollapseButton) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- SideNavCollapseButton:03: Resolve the API doc's conflicting promise of visible text plus chevron and a label override via `children`.\n- SideNavCollapseButton:05: Inside SideNav reads context; outside receives the same controlled `collapsible` config (`isCollapsed`, `onCollapsedChange`, optional default/button settings). Deprecated imperative `handleRef` alternative is documented.\n- SideNavCollapseButton:06: Toggle both expanded and collapsed rail states; manually positioned button uses `hasButton: false` to suppress the built-in one.",
+    "paths": [
+      "assets/styles/components/app-shell-mobile-nav.css",
+      "assets/styles/components/nav-items-toggle-button.css",
+      "docs/side-nav-collapse-button-port.md",
+      "docs/side-nav-heading-port.md",
+      "docs/side-nav-item-port.md",
+      "docs/side-nav-port.md",
+      "docs/side-nav-section-port.md",
+      "examples/showcase/side_nav.rs",
+      "examples/showcase/side_nav_collapse_button.rs",
+      "examples/showcase/side_nav_heading.rs",
+      "examples/showcase/side_nav_item.rs",
+      "examples/showcase/side_nav_section.rs",
+      "src/side_nav/",
+      "tests/side_nav.browser.mjs",
+      "tests/side_nav.rs",
+      "tests/side_nav_collapse_button.browser.mjs",
+      "tests/side_nav_collapse_button.rs",
+      "tests/side_nav_heading.browser.mjs",
+      "tests/side_nav_heading.rs",
+      "tests/side_nav_item.browser.mjs",
+      "tests/side_nav_item.rs",
+      "tests/side_nav_section.browser.mjs",
+      "tests/side_nav_section.rs"
+    ],
+    "requirements": [
+      "SideNavCollapseButton:03",
+      "SideNavCollapseButton:05",
+      "SideNavCollapseButton:06"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9636292cc0b52f74d5a0a310b53ddadc3de3f9bd"
+    }
+  },
+  {
+    "id": "TopNavHeading",
+    "instructions": "Own Top Nav Heading (TopNavHeading) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- TopNavHeading:01: No finite style variants documented. Logo as image/NavIcon/arbitrary node; heading; optional superheading/subheading and independent href for each; trailing headerEndContent badge/status.\n- TopNavHeading:04: Menu without hrefs: the entire header opens the popover. Menu with hrefs: independent inline links plus a menu trigger. Both modes add an automatic chevron.\n- TopNavHeading:05: [`TopNavHeadingBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavHeading/TopNavHeadingBasic.doc.mjs) — “TopNavHeading — Basic”: linked logo heading.\n- TopNavHeading:06: [`TopNavHeadingShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavHeading/TopNavHeadingShowcase.doc.mjs) — “TopNavHeading” / “Top Nav Heading”: plain versus linked.",
+    "paths": [
+      "assets/styles/components/app-shell-mobile-nav.css",
+      "assets/styles/components/modal-and-popover.css",
+      "assets/styles/components/navigation.css",
+      "docs/top-nav-featured-card-port.md",
+      "docs/top-nav-heading-port.md",
+      "docs/top-nav-item-port.md",
+      "docs/top-nav-mega-menu-item-port.md",
+      "docs/top-nav-mega-menu-port.md",
+      "docs/top-nav-menu-port.md",
+      "docs/top-nav-port.md",
+      "examples/showcase/top_nav.rs",
+      "examples/showcase/top_nav_featured_card.rs",
+      "examples/showcase/top_nav_heading.rs",
+      "examples/showcase/top_nav_item.rs",
+      "examples/showcase/top_nav_mega_menu.rs",
+      "examples/showcase/top_nav_mega_menu_item.rs",
+      "examples/showcase/top_nav_menu.rs",
+      "src/top_nav/",
+      "tests/top_nav.browser.mjs",
+      "tests/top_nav.rs",
+      "tests/top_nav_featured_card.browser.mjs",
+      "tests/top_nav_featured_card.rs",
+      "tests/top_nav_heading.browser.mjs",
+      "tests/top_nav_heading.rs",
+      "tests/top_nav_item.browser.mjs",
+      "tests/top_nav_item.rs",
+      "tests/top_nav_mega_menu.browser.mjs",
+      "tests/top_nav_mega_menu.rs",
+      "tests/top_nav_mega_menu_item.browser.mjs",
+      "tests/top_nav_mega_menu_item.rs",
+      "tests/top_nav_menu.browser.mjs",
+      "tests/top_nav_menu.rs"
+    ],
+    "requirements": [
+      "TopNavHeading:01",
+      "TopNavHeading:04",
+      "TopNavHeading:05",
+      "TopNavHeading:06"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d2b25b6bb999021e36b7d82ed3a92dad2511f181"
+    }
+  },
+  {
+    "id": "SelectorOption",
+    "instructions": "Own Selector Option (SelectorOption) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- SelectorOption:01: `layout`: `stacked` (default), `inline`; InputGroup forces inline. Selector trigger padding accommodates either layout.\n- SelectorOption:02: Required ReactNode label; optional semantic icon, ReactNode description, trailing `endContent`.\n- SelectorOption:03: Use through Selector `renderOption`, not direct Selector JSX children; selection/disabled interaction belongs to the owning row, not invented helper variants.\n- SelectorOption:04: [`SelectorOptionBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SelectorOption/SelectorOptionBasic.doc.mjs) — “SelectorOption — Basic”: secondary descriptions via renderOption.\n- SelectorOption:05: [`SelectorOptionShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SelectorOption/SelectorOptionShowcase.doc.mjs) — “SelectorOption” / “Selector Option”: icons and descriptions.",
+    "paths": [
+      "assets/styles/components/fields-disclosures-navigation.css",
+      "assets/styles/components/selector.css",
+      "docs/selector-option-port.md",
+      "docs/selector-port.md",
+      "examples/showcase/selector.rs",
+      "examples/showcase/selector_option.rs",
+      "src/selector/",
+      "tests/selector.browser.mjs",
+      "tests/selector_option.browser.mjs",
+      "tests/selector_option.rs"
+    ],
+    "requirements": [
+      "SelectorOption:01",
+      "SelectorOption:02",
+      "SelectorOption:03",
+      "SelectorOption:04",
+      "SelectorOption:05"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cf42d3096f4c8fb4be0478a00721ed64e64407d3"
+    }
+  },
+  {
+    "id": "LinkProvider",
+    "instructions": "Own Link Provider (LinkProvider) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- LinkProvider:01: No finite UI variants: required `component` and children replace native anchors with framework/client-router links throughout subtree.\n- LinkProvider:02: Per-link `as` wins, otherwise nearest provider wins, then native anchor fallback; disabled Link bypasses provider.\n- LinkProvider:03: Both href/to checked under shared Link URL policy, including structured protocol without changing object identity; rejection of either makes inert content without invoking router or falling back to other destination.\n- LinkProvider:04: `LinkProviderCustomLink` — **Link Provider — Custom Link Component**: intercept navigation instead of full page load.",
+    "paths": [
+      "assets/styles/components/navigation.css",
+      "assets/styles/components/typography-link.css",
+      "docs/link-port.md",
+      "docs/link-provider-port.md",
+      "examples/showcase/link.rs",
+      "examples/showcase/link_provider.rs",
+      "src/link/",
+      "tests/fixtures/link-neutral-reference.json",
+      "tests/link.browser.mjs",
+      "tests/link.contrast.mjs",
+      "tests/link.rs",
+      "tests/link_provider.browser.mjs",
+      "tests/link_provider.rs"
+    ],
+    "requirements": [
+      "LinkProvider:01",
+      "LinkProvider:02",
+      "LinkProvider:03",
+      "LinkProvider:04"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "40878a26e3a24cf0871411473e9f88322437e4e2"
+    }
+  },
+  {
+    "id": "useCalendarConstraints",
+    "instructions": "Own useCalendarConstraints (useCalendarConstraints) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useCalendarConstraints:01: Options combine optional inclusive ISO min/max, custom native-Date predicates, minRangeSpan/maxRangeSpan and PlainDate/null rangeAnchor; no UI styles.\n- useCalendarConstraints:02: Before anchor, span rules inactive; afterward spans count both endpoints. Any predicate false disables date; before min/after max disables date.\n- useCalendarConstraints:03: Minimum-span exception: anchor itself remains enabled, so picker forbidding single-day selection must reject second anchor click itself. Maximum span bounds both directions from anchor.\n- useCalendarConstraints:04: Returns isDateDisabled plus parsed minDate/maxDate or null; synchronous per-cell predicates, not async network validation.\n- useCalendarConstraints:05: Documented patterns: recurring closed weekdays, holidays/blackout/sold-out dates, bespoke scheduling/range picker. No own named inline examples or associated templates.",
+    "paths": [
+      "assets/styles/components/calendar.css",
+      "docs/calendar-port.md",
+      "docs/use-calendar-constraints-port.md",
+      "examples/showcase/calendar.rs",
+      "examples/showcase/use_calendar_constraints.rs",
+      "src/calendar/",
+      "src/lib.rs",
+      "src/utils/use_calendar_constraints.js",
+      "src/utils/use_calendar_constraints.rs",
+      "src/utils/use_calendar_constraints/",
+      "tests/calendar.browser.mjs",
+      "tests/calendar.rs",
+      "tests/use_calendar_constraints.browser.mjs",
+      "tests/use_calendar_constraints.rs"
+    ],
+    "requirements": [
+      "useCalendarConstraints:01",
+      "useCalendarConstraints:02",
+      "useCalendarConstraints:03",
+      "useCalendarConstraints:04",
+      "useCalendarConstraints:05"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b2ca4171cc5de8713232396780d66f5f23d4cd41"
+    }
+  },
+  {
+    "id": "useHoverCard",
+    "instructions": "Own useHoverCard (useHoverCard) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useHoverCard:01: `placement`: `above` (default), `below`, `start`, `end`; logical sides mirror in inherited RTL.\n- useHoverCard:02: `alignment`: `start`, `center` (default), `end`.\n- useHoverCard:03: `delay`: hover opening delay, default `300` ms; `hideDelay`: leaving delay, default `200` ms.\n- useHoverCard:04: `focusTrigger`: `auto` (default; trigger itself or a currently focusable enclosing trigger, including roving items), `always`, `never`.\n- useHoverCard:05: `touchTrigger`: `auto` (default; opens unless trigger has its own action; aria-disabled control has none), `tap` (always opens), `none`.\n- useHoverCard:06: `isEnabled`: `true` (default) / `false` for hover/focus triggers.\n- useHoverCard:07: Controlled `isOpen=true` force-shows / `false` force-hides; omitted lets hover/focus manage visibility; `isDefaultOpen=false` by default.\n- useHoverCard:08: `onShow` / `onHide` visibility notifications; imperative `show()` / `hide()` act immediately.\n- useHoverCard:09: Combined trigger `ref` or split `positionRef` + `interactionRef`; `anchorId` supports advanced anchoring.\n- useHoverCard:10: Compose `describedBy` into trigger `aria-describedby`; `label` supplied exposes named `dialog`, omitted exposes `group`.\n- useHoverCard:11: `renderHoverCard(children, props)` accepts custom rich content but excludes `positioning` opt-out; placement/alignment always own positioning.\n- useHoverCard:12: Rich preview patterns: user profile, entity summary, link preview; safe hover/focus intent behavior. Simple text hints belong in Tooltip instead.",
+    "paths": [
+      "assets/styles/components/modal-and-popover.css",
+      "docs/hover-card-port.md",
+      "docs/use-hover-card-port.md",
+      "examples/showcase/hover_card.rs",
+      "examples/showcase/use_hover_card.rs",
+      "src/hover_card/",
+      "src/lib.rs",
+      "src/utils/use_hover_card.js",
+      "src/utils/use_hover_card.rs",
+      "src/utils/use_hover_card/",
+      "tests/hover_card.browser.mjs",
+      "tests/hover_card.rs",
+      "tests/use_hover_card.browser.mjs",
+      "tests/use_hover_card.rs"
+    ],
+    "requirements": [
+      "useHoverCard:01",
+      "useHoverCard:02",
+      "useHoverCard:03",
+      "useHoverCard:04",
+      "useHoverCard:05",
+      "useHoverCard:06",
+      "useHoverCard:07",
+      "useHoverCard:08",
+      "useHoverCard:09",
+      "useHoverCard:10",
+      "useHoverCard:11",
+      "useHoverCard:12"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2ef65e747dbf0192f4a0f4e3296e73547e61072e"
+    }
+  },
+  {
+    "id": "usePowerSearchConfig",
+    "instructions": "Own usePowerSearchConfig (usePowerSearchConfig) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- usePowerSearchConfig:01: Field types: `string`, `number`, `boolean`, `date`, `enum`, `enum_list`, `string_list`; definitions carry key/type, optional label, enumValues required for enum/enum_list. Consumer enum entries are data, not finite component styles.\n- usePowerSearchConfig:02: String operators: `contains` (default), `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `is`, `is_not`.\n- usePowerSearchConfig:03: Number operators: `equals` (default), `not_equals`, `greater_than`, `less_than`, `greater_than_or_equal`, `less_than_or_equal`.\n- usePowerSearchConfig:04: Date operators: `before`, `after` (default), `between`; boolean: `is_true` (default), `is_false`.\n- usePowerSearchConfig:05: Enum: `is` (default), `is_not`; enum-list and string-list: `is_any_of` (default), `is_none_of`.\n- usePowerSearchConfig:06: Optional `configName` defaults to `PowerSearchConfig`; return memoized config plus `applyFilters(filters,data)` for client-side predicate filtering.\n- usePowerSearchConfig:07: Declare definitions as const outside component or memoize; pass config to PowerSearch and filtered results to Table/List. No rendered UI or visual variants of its own.",
+    "paths": [
+      "assets/styles/components/power-search.css",
+      "docs/power-search-port.md",
+      "docs/use-power-search-config-port.md",
+      "examples/showcase/power_search.rs",
+      "examples/showcase/use_power_search_config.rs",
+      "src/lib.rs",
+      "src/power_search/",
+      "src/utils/use_power_search_config.js",
+      "src/utils/use_power_search_config.rs",
+      "src/utils/use_power_search_config/",
+      "tests/power_search.browser.mjs",
+      "tests/power_search.rs",
+      "tests/use_power_search_config.browser.mjs",
+      "tests/use_power_search_config.rs"
+    ],
+    "requirements": [
+      "usePowerSearchConfig:01",
+      "usePowerSearchConfig:02",
+      "usePowerSearchConfig:03",
+      "usePowerSearchConfig:04",
+      "usePowerSearchConfig:05",
+      "usePowerSearchConfig:06",
+      "usePowerSearchConfig:07"
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: power_search, use_power_search_config; browser: power_search, use_power_search_config\n\nrunning 3 tests\ntest generated_comparisons_intersect_filters_and_reject_wrong_value_types ... ok\ntest configured_search_defaults_to_a_named_combobox_with_a_polite_summary ... ok\ntest requested_sheet_starts_as_popover_and_disabled_reason_keeps_control_focusable ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 4 tests\ntest builds_canonical_fields_with_default_operators_and_consumer_choices ... ok\ntest combines_boolean_and_list_membership_and_rejects_invalid_clauses ... ok\ntest date_ranges_include_boundaries_but_before_and_after_are_strict ... ok\ntest hook_reuses_equal_config_and_rebuilds_when_definitions_or_name_change ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: power_search (showcase)\nstderr (tail):\njs v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/power_search.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-Yrx3eK/check.log",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-08-usePowerSearchConfig"
+    }
+  },
+  {
+    "id": "useTableGroupedRows",
+    "instructions": "Own useTableGroupedRows (useTableGroupedRows) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useTableGroupedRows:01: Required flat `data`, `groupBy`, caller-controlled `collapsedGroups`, `onToggleGroup`; distinct group keys become sections, not finite visual variants.\n- useTableGroupedRows:02: Expanded shows members; collapsed hides data rows but retains full-width header with chevron, label, count. Disclosure ARIA belongs to chevron button, not native table row.\n- useTableGroupedRows:03: Default header content `<groupKey> (<count>)`, or custom `renderGroupHeader(groupKey,count,collapsed)` right of chevron.\n- useTableGroupedRows:04: `getRowKey` uses stable real-row key, positional fallback if omitted; `groupOrder` explicitly orders listed groups, unlisted follow first-seen order.\n- useTableGroupedRows:05: Return `{data,plugin,idKey}` for Table data/plugins/idKey.\n- useTableGroupedRows:06: Pipeline: filter → sort → slice → group; sort group key first, user sort keys second to keep sections contiguous.\n- useTableGroupedRows:07: Appending paginated results should extend bottom, not splice above reader; mid-section cut counts only loaded members. With full result set, carry cut to section end for complete sections/total counts.",
+    "paths": [
+      "assets/styles/components/markdown.css",
+      "assets/styles/components/table.css",
+      "docs/table-body-port.md",
+      "docs/table-cell-port.md",
+      "docs/table-footer-port.md",
+      "docs/table-header-cell-port.md",
+      "docs/table-header-port.md",
+      "docs/table-port.md",
+      "docs/table-row-port.md",
+      "docs/table-selection-toolbar-port.md",
+      "docs/use-table-grouped-rows-port.md",
+      "examples/showcase/table.rs",
+      "examples/showcase/table_header.rs",
+      "examples/showcase/table_selection_toolbar.rs",
+      "examples/showcase/use_table_grouped_rows.rs",
+      "examples/toolbar_patterns/table_filter.rs",
+      "src/lib.rs",
+      "src/table/",
+      "src/utils/use_table_grouped_rows.js",
+      "src/utils/use_table_grouped_rows.rs",
+      "src/utils/use_table_grouped_rows/",
+      "tests/table.browser.mjs",
+      "tests/table.rs",
+      "tests/table_body.browser.mjs",
+      "tests/table_body.rs",
+      "tests/table_cell.browser.mjs",
+      "tests/table_cell.rs",
+      "tests/table_footer.browser.mjs",
+      "tests/table_footer.rs",
+      "tests/table_header.browser.mjs",
+      "tests/table_header.rs",
+      "tests/table_header_cell.browser.mjs",
+      "tests/table_header_cell.rs",
+      "tests/table_row.browser.mjs",
+      "tests/table_row.rs",
+      "tests/table_selection_toolbar.browser.mjs",
+      "tests/table_selection_toolbar.rs",
+      "tests/use_table_grouped_rows.browser.mjs",
+      "tests/use_table_grouped_rows.rs"
+    ],
+    "requirements": [
+      "useTableGroupedRows:01",
+      "useTableGroupedRows:02",
+      "useTableGroupedRows:03",
+      "useTableGroupedRows:04",
+      "useTableGroupedRows:05",
+      "useTableGroupedRows:06",
+      "useTableGroupedRows:07"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "66f11ffd0f8bef6058d981a1af7164565c333096"
+    }
+  },
+  {
+    "id": "useTableStickyColumns",
+    "instructions": "Own useTableStickyColumns (useTableStickyColumns) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useTableStickyColumns:01: `startKeys`: contiguous run from first column through last listed key; logical inline-start (left LTR).\n- useTableStickyColumns:02: `endKeys`: contiguous run from first listed key through final column; logical inline-end (right LTR).\n- useTableStickyColumns:03: Start only, end only, or both supported; empty `{}` explicitly valid no-op pins nothing (not arbitrary noncontiguous pinning).\n- useTableStickyColumns:04: Cumulative offsets and soft scroll-aware shadow over scrolling content; no size/color/elevation enum or separate content slots.",
+    "paths": [
+      "assets/styles/components/markdown.css",
+      "assets/styles/components/table.css",
+      "docs/table-body-port.md",
+      "docs/table-cell-port.md",
+      "docs/table-footer-port.md",
+      "docs/table-header-cell-port.md",
+      "docs/table-header-port.md",
+      "docs/table-port.md",
+      "docs/table-row-port.md",
+      "docs/table-selection-toolbar-port.md",
+      "docs/use-table-sticky-columns-port.md",
+      "examples/showcase/table.rs",
+      "examples/showcase/table_header.rs",
+      "examples/showcase/table_selection_toolbar.rs",
+      "examples/showcase/use_table_sticky_columns.rs",
+      "examples/toolbar_patterns/table_filter.rs",
+      "src/lib.rs",
+      "src/table/",
+      "src/utils/use_table_sticky_columns.js",
+      "src/utils/use_table_sticky_columns.rs",
+      "src/utils/use_table_sticky_columns/",
+      "tests/table.browser.mjs",
+      "tests/table.rs",
+      "tests/table_body.browser.mjs",
+      "tests/table_body.rs",
+      "tests/table_cell.browser.mjs",
+      "tests/table_cell.rs",
+      "tests/table_footer.browser.mjs",
+      "tests/table_footer.rs",
+      "tests/table_header.browser.mjs",
+      "tests/table_header.rs",
+      "tests/table_header_cell.browser.mjs",
+      "tests/table_header_cell.rs",
+      "tests/table_row.browser.mjs",
+      "tests/table_row.rs",
+      "tests/table_selection_toolbar.browser.mjs",
+      "tests/table_selection_toolbar.rs",
+      "tests/use_table_sticky_columns.browser.mjs",
+      "tests/use_table_sticky_columns.rs"
+    ],
+    "requirements": [
+      "useTableStickyColumns:01",
+      "useTableStickyColumns:02",
+      "useTableStickyColumns:03",
+      "useTableStickyColumns:04"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "64395014ba26e0d5339069917d2e4c2d5daa4dfa"
+    }
+  },
+  {
+    "id": "useAnnounce",
+    "instructions": "Own useAnnounce (useAnnounce) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useAnnounce:01: Optional `hasReplace`: false (default, join messages), true (withdraw this instance's not-yet-spoken message across politeness modes, replace with latest). Independent status types use separate instances.\n- useAnnounce:02: Returned announce(message, politeness): `polite` (default), `assertive` (interrupting/error urgency); empty string clears lingering/joined pending status instead of speaking.\n- useAnnounce:03: Same-frame messages join in order; duplicate identical repeats kept once. Spoken messages not retroactively withdrawn; other instances continue joining.\n- useAnnounce:04: Caller outside modal uses persistent body live region; caller inside open Astryx modal uses persistent internal region so native modal isolation does not hide speech. Delivery during dismissal routes to exposed region afterward.\n- useAnnounce:05: Regions first mount empty and remain mounted; messages clear after a couple seconds. Outcomes/result counts/loading/saved/validation status patterns, avoid duplicate announcement of already labeled content.\n- useAnnounce:06: No own named inline examples or associated template metadata.",
+    "paths": [
+      "docs/use-announce-port.md",
+      "examples/showcase/use_announce.rs",
+      "src/hooks/",
+      "src/lib.rs",
+      "src/utils/use_announce.js",
+      "src/utils/use_announce.rs",
+      "src/utils/use_announce/",
+      "tests/use_announce.browser.mjs",
+      "tests/use_announce.rs"
+    ],
+    "requirements": [
+      "useAnnounce:01",
+      "useAnnounce:02",
+      "useAnnounce:03",
+      "useAnnounce:04",
+      "useAnnounce:05",
+      "useAnnounce:06"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3fef6d02cc89e678c54b197c93ec8637d0165208"
+    }
+  },
+  {
+    "id": "useGridFocus",
+    "instructions": "Own useGridFocus (useGridFocus) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useGridFocus:01: Required `columns`; configurable `cellSelector` defaults to `button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])`.\n- useGridFocus:02: Match every grid position, including disabled/empty cells, to preserve geometry; optional `isCellFocusable` filters destinations (omitted: all matches focusable).\n- useGridFocus:03: `getFocusTarget`: focus the matched cell itself when omitted, or a resolved inner element such as a gridcell's button.\n- useGridFocus:04: `hasRovingTabIndex`: `false` (default, focus movement only) / `true` (single repaired `0` tab stop, other targets `-1`); attach `handleFocus`, seed one target at `0`.\n- useGridFocus:05: Attach `gridRef` and `handleKeyDown`; arrows navigate cells, vertical movement uses column count.\n- useGridFocus:06: Home/End reach row boundaries; Ctrl+Home/Ctrl+End reach grid boundaries.\n- useGridFocus:07: `onNavigateBefore` / `onNavigateAfter` receive column and offset for cross-grid navigation.\n- useGridFocus:08: `onPageUp` / `onPageDown` receive the key event; calendar pattern uses month navigation and Shift for a larger step such as a year.\n- useGridFocus:09: `focusCell(index)` clamps to valid range; `focusFirst()` and `focusLast()` target focusable cells.",
+    "paths": [
+      "docs/use-grid-focus-port.md",
+      "examples/showcase/use_grid_focus.rs",
+      "src/hooks/",
+      "src/lib.rs",
+      "src/utils/use_grid_focus.js",
+      "src/utils/use_grid_focus.rs",
+      "src/utils/use_grid_focus/",
+      "tests/use_grid_focus.browser.mjs",
+      "tests/use_grid_focus.rs"
+    ],
+    "requirements": [
+      "useGridFocus:01",
+      "useGridFocus:02",
+      "useGridFocus:03",
+      "useGridFocus:04",
+      "useGridFocus:05",
+      "useGridFocus:06",
+      "useGridFocus:07",
+      "useGridFocus:08",
+      "useGridFocus:09"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a9fcb85e2ceef245b01af5af22d11833e9804c3b"
+    }
+  },
+  {
+    "id": "useMergedRefs",
+    "instructions": "Own useMergedRefs (useMergedRefs) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useMergedRefs:01: No visual variations: combine up to six object refs, callback refs, or undefined entries so all receive same element.\n- useMergedRefs:02: Returned callback stays stable until an input ref changes; unrelated rerenders do not detach/reattach.\n- useMergedRefs:03: Documented pattern: forwarded consumer ref plus internal refs on one element; use hook instead of calling `mergeRefs` in JSX each render.",
+    "paths": [
+      "docs/use-merged-refs-port.md",
+      "examples/showcase/use_merged_refs.rs",
+      "src/hooks/",
+      "src/lib.rs",
+      "src/utils/use_merged_refs.js",
+      "src/utils/use_merged_refs.rs",
+      "src/utils/use_merged_refs/",
+      "tests/use_merged_refs.browser.mjs",
+      "tests/use_merged_refs.rs"
+    ],
+    "requirements": [
+      "useMergedRefs:01",
+      "useMergedRefs:02",
+      "useMergedRefs:03"
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_merged_refs; browser: use_merged_refs\n\nrunning 2 tests\ntest merges_six_slots_and_only_rebinds_when_an_input_changes ... ok\ntest auto_grow_example_renders_a_named_textarea_without_mount_notifications ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_merged_refs (showcase)\nstderr (tail):\nv22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_merged_refs.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-NbAET1/check.log",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-08-useMergedRefs"
+    }
+  },
+  {
+    "id": "useScrollOverflow",
+    "instructions": "Own useScrollOverflow (useScrollOverflow) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useScrollOverflow:01: No parameters or styles: attach `scrollRef` to horizontal overflow-auto/scroll container; expose `overflowStart`, `overflowEnd`, `hasOverflow` booleans.\n- useScrollOverflow:02: Start means left in LTR/right in RTL; end mirrors; total overflow compares scrollWidth/clientWidth with `1px` tolerance.\n- useScrollOverflow:03: Update on scrolling, resize, added/removed/resized child, gap/padding changes through scroll listeners and ResizeObserver/MutationObserver.\n- useScrollOverflow:04: Carousel/horizontal-list patterns: show/hide navigation buttons and edge fades; vertical tracking unsupported.",
+    "paths": [
+      "docs/use-scroll-overflow-port.md",
+      "examples/showcase/use_scroll_overflow.rs",
+      "src/hooks/",
+      "src/lib.rs",
+      "src/utils/use_scroll_overflow.js",
+      "src/utils/use_scroll_overflow.rs",
+      "src/utils/use_scroll_overflow/",
+      "tests/use_scroll_overflow.browser.mjs",
+      "tests/use_scroll_overflow.rs"
+    ],
+    "requirements": [
+      "useScrollOverflow:01",
+      "useScrollOverflow:02",
+      "useScrollOverflow:03",
+      "useScrollOverflow:04"
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b960a6785f1683c2c16150a535d6398af98250cb"
+    }
+  }
+]

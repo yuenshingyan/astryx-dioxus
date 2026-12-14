@@ -24,6 +24,13 @@ jobs:
         run: |
           python3 -B -m unittest discover -s scripts -p test_verify_queue_contribution.py
           python3 -B -m unittest discover -s scripts -p test_recover_terminated_queue_tasks.py
+      - name: Check prerequisite planning queues
+        run: |
+          source_commit=$(python3 -c 'import json; print(json.load(open(".pi/prerequisite-plan.json"))["checkpoint"])')
+          git cat-file -e "$source_commit^{commit}" || git fetch --no-tags --depth=1 origin "$source_commit"
+          python3 -B scripts/index_astryx_tasks.py --check
+          python3 -B scripts/check_prerequisite_queue_plan.py --check
+          python3 -B -m unittest discover -s scripts -p test_check_prerequisite_queue_plan.py
       - run: cargo fmt --check
       - run: cargo check --locked --lib --no-default-features
       - run: cargo test --locked
