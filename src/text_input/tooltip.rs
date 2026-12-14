@@ -4,6 +4,7 @@ use crate::field_status::status_icon;
 use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{Icon, IconSize, InputStatusType};
 
 /// Binds the existing tooltip manager to the wrapper or to the status button.
@@ -29,7 +30,7 @@ pub(super) fn use_text_input_tooltip(
             }
         } else if config.1.is_some() {
             let eval = document::eval(&format!(
-                "{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
+                "{INPUT_STREAM_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
                 include_str!("tooltip.js"),
             ));
             let _ = eval.send(config);

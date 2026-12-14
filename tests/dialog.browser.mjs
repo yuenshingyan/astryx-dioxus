@@ -271,6 +271,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   // The ordinary Dialog does not switch to a sheet on the same touch viewport.
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  // Coarse media does not erase remembered mouse input. Establish actual touch
+  // history for this existing fade assertion without changing its expectations.
+  const touchHistoryPoint = await evaluate(`(() => {
+    const probe = document.createElement('div'); probe.id = 'dialog-touch-history-probe';
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:24px;height:24px;z-index:2147483647';
+    document.body.append(probe);
+    const rect = probe.getBoundingClientRect();
+    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+    if (document.elementFromPoint(x,y) !== probe) throw new Error('Touch history probe is obscured');
+    return {x,y};
+  })()`);
+  try {
+    await send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{...touchHistoryPoint,id:1}]});
+    await send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  } finally {
+    await evaluate(`document.getElementById('dialog-touch-history-probe').remove()`);
+  }
   await open(trigger);
   assert.deepEqual(await evaluate(`(() => {
     const style = getComputedStyle(${modal});
@@ -304,6 +321,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(Number(frames.at(-1).opacity), 1);
   assert.ok(frames.every(frame => frame.transform === 'none'), 'no travel or scale at any fade keyframe');
   await evaluate(`${modal}.getAnimations().forEach(animation => animation.finish())`);
+  await escape();
+  await waitFor(`!${modal}`);
+  // Pointer history and keyboard focus modality are separate: a key must not
+  // turn a remembered mouse presentation into a touch entrance.
+  await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:1, y:1, buttons:0});
+  await evaluate(`${trigger}.focus()`);
+  await key('Enter', 13);
+  await waitFor(modal);
+  assert.equal(await evaluate(`${modal}.dataset.dialogEntering`), 'mouse');
+  assert.equal(await evaluate(`getComputedStyle(${modal}).animationName`), 'none');
+  assert.equal(await evaluate(`document.activeElement.matches(':focus-visible')`), true);
   await escape();
   await waitFor(`!${modal}`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});

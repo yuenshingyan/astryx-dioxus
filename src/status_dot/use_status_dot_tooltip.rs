@@ -6,6 +6,7 @@ use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
 use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::tooltip::use_tooltip::TOOLTIP_CONTROLLER;
 use crate::utils::hit_area::HIT_AREA_CONTROLLER;
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::utils::touch_hit_area::TOUCH_HIT_AREA_CONTROLLER;
 
 /// Renderer boundary for the internal StatusDot trigger. Compose caller handlers
@@ -26,7 +27,7 @@ fn start_status_dot_controller(
     mut is_standalone: Signal<bool>,
 ) -> document::Eval {
     let mut controller = document::eval(&format!(
-        "{}\n{}\n{}\n{}\n{}\n{}\n{}",
+        "{INPUT_STREAM_CONTROLLER}\n{}\n{}\n{}\n{}\n{}\n{}\n{}",
         ANNOUNCE_CONTROLLER,
         HIT_AREA_CONTROLLER,
         TOUCH_HIT_AREA_CONTROLLER,

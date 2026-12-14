@@ -8,7 +8,11 @@ const {signal} = lifetime;
 let opener;
 let isPointerInput = doc.activeElement?.matches(':focus:not(:focus-visible)') ?? false;
 let backdropPress;
-let lastPointerType;
+let releaseEntrance;
+const releaseEntranceInput = () => {
+  releaseEntrance?.();
+  releaseEntrance = undefined;
+};
 
 // Native modal focus can run before our title or explicit target is known.
 // Reapply the last-input ring without cycling focus on text-entry controls.
@@ -37,6 +41,7 @@ function focusInitialTarget() {
 }
 
 function close() {
+  releaseEntranceInput();
   const active = doc.activeElement;
   const shouldRestore = dialog.contains(active) || active === doc.body || !active?.isConnected;
   if (dialog.open) dialog.close();
@@ -52,6 +57,7 @@ function sync(settled = false) {
     return;
   }
   if (!dialog.isConnected || dialog.open) return;
+  releaseEntranceInput();
   opener = doc.activeElement;
   // AlertDialog manages its own motion without changing this modal lifecycle.
   if (!settled && !dialog.hasAttribute('data-alert-open')) {
@@ -66,10 +72,11 @@ function sync(settled = false) {
       dialog.style.removeProperty('--_dialog-enter-x');
       dialog.style.removeProperty('--_dialog-enter-y');
     }
-    dialog.setAttribute('data-dialog-entering', lastPointerType ?? '');
+    dialog.setAttribute('data-dialog-entering', getLastPointerType(view) ?? '');
   }
   dialog.showModal();
   focusInitialTarget();
+  releaseEntrance = holdEntranceInput(dialog);
 }
 
 const outside = event => {
@@ -77,15 +84,18 @@ const outside = event => {
   const {left, right, top, bottom} = dialog.getBoundingClientRect();
   return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
 };
-doc.addEventListener('pointerdown', event => {
-  isPointerInput = true;
-  lastPointerType = event.pointerType;
-}, {signal, capture: true});
-doc.addEventListener('keydown', event => {
+// Keep history live during this Dialog lifetime, before an opener starts it.
+// The shared channel records pointer data before any consumer callback.
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+  listenInput(doc, type, () => {
+    if (type === 'pointerdown') isPointerInput = true;
+  }, {signal, capture: true, passive: true});
+}
+listenInput(doc, 'keydown', event => {
   if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
       ['Alt', 'Control', 'Meta', 'Shift'].includes(event.key)) return;
+  // Focus modality changes on a key; actual pointer history does not.
   isPointerInput = false;
-  lastPointerType = undefined;
 }, {signal, capture: true});
 // Repeated Escape close requests can become uncancelable in the native close
 // watcher. Block the key's default action for required flows before it reaches

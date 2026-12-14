@@ -16,6 +16,7 @@ use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
 use crate::input_group::input_group_internal_context::InputGroupInternalContext;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{
     ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType,
     Popover, PopoverTriggerRenderProps, SizeValue, SpacingStep, Spinner, SpinnerSize,
@@ -561,7 +562,7 @@ fn replace_tooltip_controller(
         let _ = eval.send(());
     }
     let eval = document::eval(&format!(
-        "{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
+        "{INPUT_STREAM_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
         include_str!("tooltip.js")
     ));
     let _ = eval.send((owner, is_status));

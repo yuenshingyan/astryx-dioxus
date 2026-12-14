@@ -2,6 +2,8 @@
 // is copied here: presentation, interest and dismissal stay with their owners.
 use dioxus::prelude::*;
 
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
+
 const TRUNCATION_PRESENTATION: Asset = asset!("/src/tooltip/truncation_presentation.js");
 const TRUNCATION_LAYER_PRESENTATION: Asset = asset!("/src/layer/truncation_presentation.js");
 
@@ -18,7 +20,7 @@ pub(crate) fn use_pattern_tooltip(id: String, name: String) -> EventHandler<Moun
         }
         // Any mount can initialize the page controller, including this example's Avatar.
         let eval = document::eval(&format!(
-            "const truncationPresentationUrls = ['{}', '{}'];\n{}",
+            "{INPUT_STREAM_CONTROLLER}\nconst truncationPresentationUrls = ['{}', '{}'];\n{}",
             TRUNCATION_PRESENTATION,
             TRUNCATION_LAYER_PRESENTATION,
             concat!(

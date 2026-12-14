@@ -1,7 +1,9 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::layer::input_hold::ENTRANCE_INPUT_CONTROLLER;
 use crate::layout::padding::spacing_step_css;
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerContentBoundary, SizeValue, SizeValueError, SpacingStep};
 
 /// Which automatic dismissal methods a dialog allows.
@@ -165,7 +167,10 @@ pub fn Dialog(
             onclick: move |event| event.stop_propagation(),
             onmounted: move |_| {
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("dialog.js"));
+                let mut eval = document::eval(&format!(
+                    "{INPUT_STREAM_CONTROLLER}\n{ENTRANCE_INPUT_CONTROLLER}\n{}",
+                    include_str!("dialog.js"),
+                ));
                 let _ = eval.send(mount_owner.clone());
                 controller.set(Some(eval));
                 spawn(async move {

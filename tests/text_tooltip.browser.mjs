@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {openTooltipPage} from './internal/tooltip_engine.mjs';
+import {inputStreamSources} from './internal/input_stream_sources.mjs';
 const page = await openTooltipPage();
 const {evaluate, waitFor, send} = page;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const moduleUrls = await Promise.all(['src/tooltip/truncation_presentation.js', 'src/layer/truncation_presentation.js'].map(async path => `data:text/javascript;base64,${Buffer.from(await readFile(path)).toString('base64')}`));
-const scripts = await Promise.all(['src/private_attributes/layer_root.js','src/layer/layer_surface_press.js','src/utils/trigger_focus.js','src/layer/gesture_counter.js','src/layer/use_touch_trigger.js','src/text/truncation_tooltip.js','src/tooltip/use_tooltip.js','src/motion/theme_timing.js','src/hooks/use_press_feedback/press_feedback.js'].map(p=>readFile(p,'utf8')));
+const scripts = await Promise.all([...inputStreamSources, 'src/private_attributes/layer_root.js','src/layer/layer_surface_press.js','src/utils/trigger_focus.js','src/layer/gesture_counter.js','src/layer/use_touch_trigger.js','src/text/truncation_tooltip.js','src/tooltip/use_tooltip.js','src/motion/theme_timing.js','src/hooks/use_press_feedback/press_feedback.js'].map(p=>readFile(p,'utf8')));
 try {
   await evaluate(`(()=>{const truncationPresentationUrls = ${JSON.stringify(moduleUrls)};${scripts.join('\n')}
     document.body.innerHTML='<p id="caller">Caller description</p><p id="later">Later description</p><span id="text" aria-describedby="caller" style="display:block;width:80px;overflow:hidden;white-space:nowrap">A very long clipped label <a id="child" href="#">Link</a><input id="field"></span><button id="outside">Outside</button><button id="button"><span class="astryx-button__label" style="display:block;width:50px;overflow:hidden;white-space:nowrap">Save and continue to the next step<span aria-hidden="true">Hidden copy</span></span></button>';

@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "status": "partial entrance-only coordinator implementation; enclosing tasks remain held",
+  "review_checkpoint": "4787be85970b15c3089191e699d9c95f5e1c1bf4",
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "inventory": {
+    "integrated": 209,
+    "total": 261,
+    "outside_integration": 52,
+    "advanced_by_this_change": false
+  },
+  "queue": {
+    "tasks": 267,
+    "requirements": 2289,
+    "eligible": 0,
+    "held": 263,
+    "applied_read_only_reviews": 4,
+    "run_started_by_coordinator": false,
+    "draft_implementation_or_verification_released": false
+  },
+  "scope": [
+    "utils-owned shared-realm/input-stream/coarse-pointer/flat-tree/node-type bridges; Layer-owned presentation holds and finite-animation entrance helper",
+    "private Dioxus protocol keys and shape guards, not shared React Core layout/inert/modal state",
+    "Document consumers retain native event phases with a scoped shared-history lease; later native Window guards and target cancellation still precede Document callbacks",
+    "Window capture callbacks use shared channels; Window bubble/element listeners remain native; shared native cleanup-signal leases survive passivity switches",
+    "Dialog uses viewport entrance holds, actual shared pointer history, close/reopen/unmount cleanup and an already-held-input compatibility tail",
+    "existing press feedback, Tooltip and HoverCard entrypoints explicitly prepend the utils bridge once; utility ownership is not moved to those consumers",
+    "separate mounted hook-owner lifetime fixture; original functional recipe boundary and all retained assertions/tolerances preserved",
+    "Drawer, MobileNav and menu guard implementations unchanged; no new dependency, suppression, public Rust API, context owner, stylesheet/cascade or automatic retry"
+  ],
+  "upstream_sources": [
+    {
+      "path": "Layer/holdEntranceInput.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/holdEntranceInput.ts",
+      "sha256": "98a3747846b2c3fd2a9c6a210a25152fbafed590b9100e84d8e99f8299812812",
+      "bytes": 3013
+    },
+    {
+      "path": "Layer/inputHold.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/inputHold.ts",
+      "sha256": "47612e75740caf160d3abf0c06da2a088dd3ca6d1629adad21d53d4f1f5cbfb7",
+      "bytes": 35706
+    },
+    {
+      "path": "utils/inputStream.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/inputStream.ts",
+      "sha256": "c6219b7bc1023554b5753fb2b7f16d9306e5b4e96c3b9eaf19883d00cd5ca186",
+      "bytes": 9326
+    },
+    {
+      "path": "utils/sharedRealm.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/sharedRealm.ts",
+      "sha256": "8fc16b9e502fd7a39cf84ce06c5e7ae70a42f257ef55132eced5683f5e8d6542",
+      "bytes": 5640
+    },
+    {
+      "path": "utils/coarsePointer.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/coarsePointer.ts",
+      "sha256": "894101d314ca836e619da0eb053ed3151b60ee5ab049548c7b0fb3df610d911c",
+      "bytes": 2642
+    },
+    {
+      "path": "utils/flatTree.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/flatTree.ts",
+      "sha256": "53c59a9595b6af471dd66892287ef8b9939c8634f60c4f044b9933010a614e2e",
+      "bytes": 2569
+    },
+    {
+      "path": "utils/nodeType.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/nodeType.ts",
+      "sha256": "35eb6377fa8a8fd5f9ce9ee9ce9ccde92b529e5a400b1cbba5bf61feec0e1796",
+      "bytes": 2897
+    },
+    {
+      "path": "Layer/holdEntranceInput.test.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/holdEntranceInput.test.ts",
+      "sha256": "593b52f60356a459bf0e6f89a1b01a924a35f8271adb941f9bbf109c1dfe95be",
+      "bytes": 8820
+    },
+    {
+      "path": "Layer/inputHold.test.tsx",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/inputHold.test.tsx",
+      "sha256": "d216cfa937f2bed4e5395b7269bf817a39dd320830a56ee1770604952580452e",
+      "bytes": 45844
+    },
+    {
+      "path": "utils/inputStream.test.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/inputStream.test.ts",
+      "sha256": "85a43cf5206db3f3950b2ed74314ef77cbe98479caf2598254b37d7e99105969",
+      "bytes": 13184
+    },
+    {
+      "path": "Layer/__tests__/inputHold.interaction.browser.spec.ts",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/__tests__/inputHold.interaction.browser.spec.ts",
+      "sha256": "26087337776c516371ea2caba6feba21e5bb9ccacf52d9b36923313fba3e821c",
+      "bytes": 22881
+    }
+  ],
+  "source_files": [
+    {
+      "path": "examples/showcase/use_imperative_dialog.rs",
+      "sha256": "e22ac3e140ad8df7b6cb39c40591339693e8bb18065d6b043cef30fb5e0e80b6"
+    },
+    {
+      "path": "src/checkbox_input/component.rs",
+      "sha256": "533b2972e9bea2a21f74f2a48265bd98d053b759e46a3dd5ebc8f272abc97981"
+    },
+    {
+      "path": "src/checkbox_list/checkbox_list_item.rs",
+      "sha256": "d270c0c2869f76276c6f71f40696af7ee5008eee450a7bf0e148c6c6f0e921e9"
+    },
+    {
+      "path": "src/complex_selector/component.rs",
+      "sha256": "9aad18326277441334b7e1db686129d9f004b9d726af861e7a0e6a21f38c9acc"
+    },
+    {
+      "path": "src/date_range_input/component.rs",
+      "sha256": "1c2bdd9c764328c50349fddaf1a49a3160bf1417b7a1a8264608830ffa8ae9af"
+    },
+    {
+      "path": "src/dialog/component.rs",
+      "sha256": "7d817f19eab297df9c9de92dbf1c42f826975486b691ccaab1b68dd8286940e5"
+    },
+    {
+      "path": "src/dialog/dialog.js",
+      "sha256": "2d903d2a426407b4dcde9e6ce73fcd771afb5aa5aacb2eb3f51658146237df54"
+    },
+    {
+      "path": "src/hooks/use_input_status_icon.rs",
+      "sha256": "c4a0889688977dcf032f1b3d2c6cf850d21c379128f345eb6b6eb74223b39eb7"
+    },
+    {
+      "path": "src/hooks/use_press_feedback/mod.rs",
+      "sha256": "073a72bc52f62fd4bcf1d017be16817848ba1041a0c9722b554667331d10bcaa"
+    },
+    {
+      "path": "src/hooks/use_press_feedback/press_feedback.js",
+      "sha256": "aaf7b0ceb22c763e16d18b417f0bee3561f1a21cd2c43617f411559884ac08f8"
+    },
+    {
+      "path": "src/hover_card/hover_card.js",
+      "sha256": "8141a4201642933be8a63b7b0d4668b3168057d71c2eacad438304e0dce7d3ea"
+    },
+    {
+      "path": "src/hover_card/use_hover_card.rs",
+      "sha256": "d5e776ff7badb6901d88667fc840790b06762b5d2ee4ed80090f8ef62d22ead9"
+    },
+    {
+      "path": "src/info_tip/component.rs",
+      "sha256": "8917ab97d1a56a73d2dc22db47e605c85208448e8d757dc5a81a0cacc549c260"
+    },
+    {
+      "path": "src/layer/hold_entrance_input.js",
+      "sha256": "15c8da3686d55d03d93b913b76f2dd87eda859f8b7636154f450279c8d63354f"
+    },
+    {
+      "path": "src/layer/input_hold.js",
+      "sha256": "84e9e9fd86749462a0a04e8dea6a3c3128bea7950246d82a4fed444809a7aa05"
+    },
+    {
+      "path": "src/layer/input_hold.rs",
+      "sha256": "c93e9c24a5f23a32a196ec83d8029520dacec120cea6fc84fdc2b8c173075eaf"
+    },
+    {
+      "path": "src/layer/mod.rs",
+      "sha256": "cc0a1553cdce85cfd3933ada266d95853f97811f6ace1e9377f855c5590b6a74"
+    },
+    {
+      "path": "src/progress_bar/progress_bar_mark_tooltip.rs",
+      "sha256": "3955a59cb7baafcccafa9afe49f3d670a95ba4b1a8889b2de4b99d5bdf9b28e1"
+    },
+    {
+      "path": "src/status_dot/use_status_dot_tooltip.rs",
+      "sha256": "5e2c2e76636249c4815dfc98dba2acb0d6c19f415af69a823577a6ff243f6218"
+    },
+    {
+      "path": "src/switch/component.rs",
+      "sha256": "91f96edb2b8bb7a3b7008b13a7794f955d56f32a91cb9f0516b0387ac5628680"
+    },
+    {
+      "path": "src/text_input/tooltip.rs",
+      "sha256": "7df430855c2d90dd2431d0c2ee6080cababcbd1a3176a386a1cb558a643eaa25"
+    },
+    {
+      "path": "src/tooltip/pattern_tooltip.rs",
+      "sha256": "5a7886b90a4a7d19095f6106db0f956c00795adf2225af84ae415b772c1bed63"
+    },
+    {
+      "path": "src/tooltip/standalone_tooltip.js",
+      "sha256": "ae8c9542b4a1279ac909a158fbb4021748f5170c4ae79c8fc3c36e89085442b9"
+    },
+    {
+      "path": "src/tooltip/use_tooltip.rs",
+      "sha256": "d70fbea05ae7682ab498249ed3369988c3f0fca6611cf99c08502ddb85f0c7f3"
+    },
+    {
+      "path": "src/utils/coarse_pointer.js",
+      "sha256": "c1df7429a0d16cbc4958f67cfa9a97640bec02bb499387e0e8eef6f503e1b6b8"
+    },
+    {
+      "path": "src/utils/flat_tree.js",
+      "sha256": "5aa1875f832a0654e441d2bfa12071acf7c2a61112e6a6c70d497a245261f442"
+    },
+    {
+      "path": "src/utils/input_stream.js",
+      "sha256": "cebdcb6002e7c32bff7d7ade4b1cfc3ce2b69f943b259be2969acc4e3427de69"
+    },
+    {
+      "path": "src/utils/input_stream.rs",
+      "sha256": "5fda4840ae0a143378598a77fe48181b2bd11d5d19dbfb76e6b87e90309e8f7a"
+    },
+    {
+      "path": "src/utils/mod.rs",
+      "sha256": "5688d798bfa396f95cc664a7b97f4de12b91ed0a85489f68f45cff0778adbfad"
+    },
+    {
+      "path": "src/utils/node_type.js",
+      "sha256": "ada9809ad546a7b70e3c058c15491366405a0b2b9acda5dbedc7ccb116a95214"
+    },
+    {
+      "path": "src/utils/shared_realm.js",
+      "sha256": "65c0b65f09248a252201ad83f860570564dd095c5304416a4c21a27004d860ec"
+    },
+    {
+      "path": "tests/dialog.browser.mjs",
+      "sha256": "25f51b9537ef9d5f6fb339fafd0c1fd0d7ed4ce50731409347d1bc9062df3fcb"
+    },
+    {
+      "path": "tests/dialog_entrance_input.browser.mjs",
+      "sha256": "2b5b58b0c5f695044ea4df9d16b987e0469acb4062d344d0146daf15cf7d89b8"
+    },
+    {
+      "path": "tests/hold_entrance_input.browser.mjs",
+      "sha256": "5c3a8d873b141b35581ece3bc40babcf76633618a52cc1872ff636178c67a855"
+    },
+    {
+      "path": "tests/input_hold.browser.mjs",
+      "sha256": "28bf5591fbde38f14dedfb4f768f6f753c9a2ae994e964600ac4fe184e0a56f6"
+    },
+    {
+      "path": "tests/input_hold_interaction.browser.mjs",
+      "sha256": "84817c7e0a101d037f0f7fe695315186fba62c7fb56fb18d0a755d7ebcdba78c"
+    },
+    {
+      "path": "tests/input_stream.browser.mjs",
+      "sha256": "d719bd957710431b29acba84cec0a72fefe97697432c38dd0497f633aceaaeea"
+    },
+    {
+      "path": "tests/internal/input_stream_sources.mjs",
+      "sha256": "082323377066c147888335a66c381d34a2d2fc9fe6a823a236eec1e8d389c4db"
+    },
+    {
+      "path": "tests/status_dot_tooltip.browser.mjs",
+      "sha256": "1f5bc26768cf18b47d65475775279c73789f29eb44b7f4df977420c2366cb592"
+    },
+    {
+      "path": "tests/text_tooltip.browser.mjs",
+      "sha256": "793c9f97e8d90b518a4ce2cb7b21fffbf032dfa2a2f046bb8ec8a09cf7ab3447"
+    },
+    {
+      "path": "tests/tooltip_presentation.browser.mjs",
+      "sha256": "b23d495bfef944514d595208f9378e0e0cb9132a71e658a157d1a6a9b0191eb1"
+    },
+    {
+      "path": "tests/use_press_feedback.browser.mjs",
+      "sha256": "4c35b98ac95e471fed311673ae2032a7a2fad6f4e3b68eab580760944aad73a1"
+    },
+    {
+      "path": "tests/use_tooltip_controller.browser.mjs",
+      "sha256": "0f47ca11401f8adf01349b7c4e580c8c869c45dcc20665566f4313c269ba3763"
+    }
+  ],
+  "source_fingerprint_algorithm": "SHA-256 of sorted UTF-8 path + NUL + lowercase file SHA-256 + newline",
+  "source_fingerprint": "09d78e3405e12675f5ecc013854860c69406865c8fa5d8d974bde5768a0e3ba4",
+  "checks": {
+    "resources": {
+      "build_jobs": 2,
+      "incremental": false,
+      "dev_debug": 0,
+      "test_debug": 0,
+      "network": "Cargo locked/offline; owned finite localhost preview/CDP; browser fixtures block external HTTPS"
+    },
+    "rust": {
+      "focused_targets": [
+        "dialog",
+        "dialog_header",
+        "alert_dialog",
+        "use_imperative_dialog",
+        "tooltip",
+        "use_tooltip",
+        "use_tooltip_closure",
+        "use_press_feedback",
+        "hover_card",
+        "checkbox_input",
+        "checkbox_list_item",
+        "complex_selector",
+        "date_range_input",
+        "info_tip",
+        "progress_bar",
+        "status_dot",
+        "switch",
+        "text_input",
+        "use_input_status_icon"
+      ],
+      "focused_tests_passed": 95,
+      "library_unit_tests_passed": 77,
+      "rustdoc_tests_passed": 22,
+      "no_default_feature_library": "passed",
+      "focused_strict_clippy": "passed for lib, showcase and all listed Rust targets",
+      "showcase_wasm": "passed"
+    },
+    "browser": {
+      "passed_suites": [
+        "input_stream",
+        "input_hold",
+        "hold_entrance_input",
+        "input_hold_interaction",
+        "dialog_entrance_input",
+        "use_press_feedback",
+        "tooltip",
+        "use_tooltip_closure",
+        "hover_card",
+        "drawer",
+        "mobile_nav",
+        "dropdown_menu",
+        "dialog",
+        "dialog_header",
+        "alert_dialog",
+        "use_imperative_dialog_closure",
+        "text_tooltip",
+        "status_dot_tooltip",
+        "tooltip_presentation",
+        "switch",
+        "checkbox_input",
+        "checkbox_list_item",
+        "complex_selector",
+        "date_range_input",
+        "text_input",
+        "info_tip",
+        "status_dot",
+        "use_input_status_icon",
+        "mobile_nav_toggle",
+        "dropdown_menu_link_rows",
+        "dropdown_sub_menu"
+      ],
+      "passed_suite_count": 31,
+      "input_hold_named_native_cases": 10,
+      "mounted_dialog_cases": 3,
+      "press_feedback_source_derived_png_comparisons": 30,
+      "engine": "Chrome/158.0.8127.109",
+      "suite_budget_seconds": 75,
+      "table_header_cell_existing_exception_seconds": 120,
+      "failed_suite": "progress_bar",
+      "independent_upstream_renderer_executed": false,
+      "physical_device_or_speech_proof": false
+    },
+    "tooling": {
+      "fmt": "passed",
+      "css_bundle": "passed, no stylesheet edits",
+      "diff": "passed",
+      "queue_plan": "passed, zero eligible and 263 held",
+      "queue_validator_regressions": 14
+    },
+    "not_run": [
+      "full local Rust suite",
+      "all-target local Clippy",
+      "exact-head remote CI at receipt creation",
+      "independent upstream-renderer comparison",
+      "physical devices",
+      "cross-engine execution",
+      "actual speech"
+    ]
+  },
+  "failures_retained": [
+    {
+      "suite": "input_hold",
+      "failure": "clip-path CSSOM serialized 0px, while the new expected string used 0",
+      "resolution": "new expectation uses canonical 0px serialization; exact coordinates unchanged; suite subsequently passed"
+    },
+    {
+      "suite": "dialog",
+      "failure": "coarse reduced-motion assertion expected fade/0.2s/none but remembered mouse selected none/0s/none",
+      "resolution": "trusted touch preconditioning establishes the intended history; original expected tuple unchanged; new mouse-then-keyboard assertion verifies history is not erased"
+    },
+    {
+      "suite": "use_press_feedback",
+      "failure": "first mount live cleanup-signal/document-window listener assertion failed after stream wiring",
+      "resolution": "native channel owns a signal lease across passivity changes; harness observes one-shot AbortSignal bookkeeping separately while retaining all original input listener/cleanup assertions; additional cleanup assertions pass"
+    },
+    {
+      "suite": "input_stream",
+      "failure": "new exact native-options expectation omitted the channel signal",
+      "resolution": "capture/passive expectations retained; new live/shared/aborted lease checks added and passed"
+    },
+    {
+      "suite": "use_press_feedback",
+      "failure": "caller-cancelled Space painted on rather than null because capture delivery preceded target cancellation",
+      "resolution": "Document callbacks retain native phases; cancellation regression and later Window guard precedence regression pass, without modifying the retained Space assertion"
+    },
+    {
+      "suite": "progress_bar",
+      "failure": "unchanged idle UpdateLayoutTree count exceeded <= 2; actual count not printed by original assertion",
+      "status": "unresolved pre-existing shared-suite failure; not passed or retried away",
+      "baseline": {
+        "head": "212adb70bd7d07a3bf18556173b88283afce93a4",
+        "code_equal_to_review_checkpoint": true,
+        "suite": "progress_bar",
+        "budget_unchanged": true,
+        "status": "failed",
+        "error": "CalledProcessError(1, ['node', 'tests/progress_bar.browser.mjs'])"
+      },
+      "test_changed": false,
+      "threshold_changed": false
+    }
+  ],
+  "static_reviews": [
+    {
+      "scope": "utils/input stream",
+      "method": "independent read-only static review; no builds or runtime execution",
+      "report": "No concrete correctness findings in the scoped utility, Rust bridge, and input-stream test review against the pinned sources and manifest.\n\nRead-only review only; no files changed, builds, browsers, or tests run. Runtime success and deferred fidelity gates remain unverified."
+    },
+    {
+      "scope": "Layer/Dialog/controller wiring",
+      "method": "independent read-only static review; no builds or runtime execution",
+      "report": "- **P2 — Surface holds miss presses inside shadow roots** — `src/layer/input_hold.js:600` (containment check at line 512). Window listeners receive the retargeted `event.target` (the shadow host), so a held layer inside that shadow root is not recognized. Reproduction: place a layer/button inside an open shadow root, record mouse movement so its surface shield becomes non-hit-testing, start a `surface` hold, then dispatch composed touch/pen pointerdown, pointerup and click on the button. They pass through despite the hold. Use the original composed-path target for containment. This issue is also present in the pinned source.\n\nRead-only review; no files changed, tests/builds/browsers run, or runtime success inferred."
+    }
+  ],
+  "remaining_gates": [
+    "Static P2: surface-held layer inside a shadow root can be missed because Window event.target is retargeted to its host; pinned source has same pattern. Not independently runtime reproduced here. Public Dialog wiring uses viewport holds; no shadow-surface delivery claim.",
+    "Full inputHold dismissal/focus/inert policies, modalOutlet, Layer renderer/lifecycle/stacking and complete gesture-host integration",
+    "Automatic Dialog title/naming, Layer resets/provider audit, original MyContent/bash examples and closed-inline compatibility",
+    "ProgressBar existing idle-style budget failure retained on changed and untouched baseline trees",
+    "Exact-head publication CI and guarded merge; independent source/visual/physical-device/cross-engine/hydration/speech/parent gates"
+  ],
+  "history_policy": "Existing read-only reports, immutable saved work, archived results, original failures, checklist boxes, parent holds and earlier coordinator receipts unchanged."
+}
