@@ -111,6 +111,9 @@ def validate(root=ROOT):
     tasks = {task["id"]: task for _, task in lanes}
     if len(tasks) != len(lanes):
         raise ValueError("Task IDs must be globally unique")
+    selected = plan.get("selected_reviews", sorted(PILOT))
+    if len(set(selected)) != len(selected) or not set(selected) <= {entry["id"] for entry in entries}:
+        raise ValueError("Selected reviews must name unique canonical components")
     reviews = [task for _, task in lanes if task["phase"] == "review"]
     if Counter(task["component"] for task in reviews) != Counter(entry["id"] for entry in entries):
         raise ValueError("Each checklist component needs exactly one canonical review")
@@ -158,7 +161,7 @@ def validate(root=ROOT):
         else:
             raise ValueError(f"Unknown task phase: {task['phase']}")
         if not task.get("hold"):
-            if task["phase"] != "review" or component not in PILOT or task["requires"]:
+            if task["phase"] != "review" or component not in selected or task["requires"]:
                 raise ValueError(f"Task is not authorized for this planning pass: {task['id']}")
             if not task.get("result"):
                 eligible.append(task["id"])

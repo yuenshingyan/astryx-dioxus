@@ -20,11 +20,11 @@ The eligible reviews are:
 | `review-remaining-useTooltip` | `agent-01` | `docs/prerequisite-reviews/useTooltip.json` |
 
 These tasks inspect missing prerequisites and saved work. They do not repeat earlier implementation tasks.
-The other 258 reviews have explicit coordinator-selection holds.
+Initially, the other 258 reviews had explicit coordinator-selection holds.
 Selection is a dispatch policy, not an API approval or a dependency on the pilot.
 The coordinator can select an independent review without waiting for the pilot.
-The current validator permits only the three selected reviews.
-A different selection requires a reviewed plan change.
+The validator permits only the reviewed selection recorded in the manifest.
+The initial three reviews are complete. The current selection adds the Layer review described below.
 
 ## Preserve history
 
@@ -37,7 +37,7 @@ A different selection requires a reviewed plan change.
 `.pi/prerequisite-plan.json` records SHA-256 hashes and immutable source paths.
 The validator compares every archive file against its Git source.
 The historical verification queues remain at `c3b7aefe3891848995672d225673dab257bb5000`.
-The original checkout and its historical branch remain unchanged.
+The original verification branch and immutable historical checkpoints remain unchanged.
 No previous assignment ID is reused. No saved result is removed to retry a task.
 
 The live task index now matches the checklist.
@@ -148,15 +148,20 @@ An applied result means only that the planning report passed this check.
 It does not establish implementation, browser success, full CI or migration completion.
 There are no build, browser, cleanup, publication or background-service commands in this plan.
 
-This plan is prepared in `astryx-publish-components`, not the original historical checkout.
-Do not start `/queue-run` from the original checkout expecting this new plan.
-Commit and inspect the plan in the intended worktree before any explicit run request.
-This planning request does not authorize an agent run.
+The plan is now available in the current session checkout on its task branch.
+An older worktree can still contain the historical verification plan.
+Check the branch and run the validator in the intended checkout before `/queue-run`.
+Commit and inspect plan changes before requesting another queue run.
+This coordinator follow-up does not start a queue automatically.
 
 ## Completed reviews and coordinator follow-up
 
 All three selected reviews applied and passed the planning checks.
-There are now zero eligible assignments, three recorded review results and 264 held tasks.
+There are three recorded review results. The next selection has one eligible review and 263 held tasks.
+`agent-06` owns `review-remaining-useLayer` and writes only `docs/prerequisite-reviews/useLayer.json`.
+It must resolve the actual Layer entrance/inputStream/modalOutlet dependencies before full Dialog recovery.
+Its canonical requirements remain assigned once. The Dialog scope milestone now depends explicitly on that review.
+No implementation or policy choice is approved by selecting this read-only review.
 Do not rerun the old implementation assignments or remove their holds to consume the queue.
 
 The coordinator recovered compatible hook prerequisites and ran separate runtime checks.
