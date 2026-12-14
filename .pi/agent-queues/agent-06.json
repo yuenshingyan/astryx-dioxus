@@ -698,7 +698,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-06.json",
       "task_id": "useLayer"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "400e0d1faed6d3fe480b159ce5de4fcac49c03d8"
+    }
   },
   {
     "id": "review-remaining-useMultiCombobox",
