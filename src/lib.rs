@@ -226,8 +226,9 @@ pub use date_time_input::{
     DateTimeInput, DateTimeInputChangeAction, DateTimeInputDateConstraint, DateTimeInputProps,
 };
 pub use dialog::{
-    Dialog, DialogHeader, DialogHeaderEdgeCompensation, DialogHeaderProps, DialogProps,
-    DialogPurpose, DialogVariant,
+    Dialog, DialogHeader, DialogHeaderEdgeCompensation, DialogHeaderProps, DialogPosition,
+    DialogProps, DialogPurpose, DialogVariant, ImperativeDialog, ImperativeDialogOptions,
+    use_imperative_dialog, use_imperative_dialog_with_options,
 };
 pub use divider::{
     Divider, DividerLabel, DividerOrientation, DividerVariant, InvalidDividerVariant,
@@ -560,7 +561,7 @@ pub use tokenizer::{
     TokenizerTokenRenderProps, TokenizerWithClear, TokenizerWithOptions, TokenizerWithOptionsProps,
 };
 pub use toolbar::{Toolbar, ToolbarOrientation, ToolbarProps};
-pub use tooltip::{Tooltip, TooltipProps};
+pub use tooltip::{Tooltip, TooltipHandle, TooltipProps, TooltipRenderOptions, use_tooltip};
 pub use top_nav::{
     TopNav, TopNavHeading, TopNavHeadingProps, TopNavItem, TopNavItemProps, TopNavMegaMenu,
     TopNavMegaMenuFeaturedCard, TopNavMegaMenuFeaturedCardProps, TopNavMegaMenuItem,

@@ -2010,10 +2010,17 @@
     "draft_implementation_tasks": 3,
     "draft_verification_tasks": 3,
     "requirements": 2289,
-    "eligible": 3,
+    "eligible": 0,
     "held": 264,
     "integrated_inventory_entries": 209,
     "unintegrated_inventory_entries": 52,
-    "runtime_verification_performed": false
+    "runtime_verification_performed": false,
+    "recorded_planning_results": 3
+  },
+  "coordinator_followup": {
+    "evidence": "docs/prerequisite-implementation/coordinator-recovery.json",
+    "status": "partial-prerequisites; coordinator local verification recorded",
+    "queue_runtime_execution": false,
+    "note": "All three source reviews applied. Subsequent runtime checks were coordinator-owned, not the planning queue. Draft implementations and independent verification remain held for their complete enclosing prerequisites."
   }
 }

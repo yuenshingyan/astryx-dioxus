@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "status": "partial-prerequisites; local verification recorded",
+  "base_review_commit": "7b6bb719",
+  "source_checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+  "source_files": [
+    "examples/showcase.rs",
+    "examples/showcase/tooltip.rs",
+    "examples/showcase/use_imperative_dialog.rs",
+    "src/dialog/mod.rs",
+    "src/dialog/use_imperative_dialog.rs",
+    "src/lib.rs",
+    "src/tooltip/component.rs",
+    "src/tooltip/mod.rs",
+    "src/tooltip/standalone_tooltip.js",
+    "src/tooltip/use_tooltip.rs",
+    "tests/tooltip.browser.mjs",
+    "tests/use_imperative_dialog.rs",
+    "tests/use_imperative_dialog_closure.browser.mjs",
+    "tests/use_tooltip.rs",
+    "tests/use_tooltip_binding.browser.mjs",
+    "tests/use_tooltip_closure.browser.mjs",
+    "tests/use_tooltip_closure.rs",
+    "tests/use_tooltip_controller.browser.mjs",
+    "tests/use_tooltip_hold.browser.mjs"
+  ],
+  "source_fingerprint_sha256": "5518f265c33e0c1bd063c3dabc4dc4c661ee1003f500ccafdf495d34891485ef",
+  "scope": {
+    "useImperativeDialog": "Saved hook/options core, retained Rust assertions plus added coverage, coordinator exports including existing DialogPosition, actual functional matrix and its enclosing browser. Existing Dialog remains unchanged.",
+    "useTooltip": "Compatible unique mounted IDs, binding/render APIs and matching surface identity; disabled/toggle/controlled fixtures outside original boundaries; union of two saved hook browser bodies. Existing announcer owns rendered text and channel policy; Tooltip supplies visible-hold state through an owner-scoped boolean observer.",
+    "Tooltip": "Existing geometry fallback now protects a trigger overlapped by native anchor-centered fallback. Shared native input suite retains original assertions and adds fresh hit targets, no scrolling between taps, two completed trusted click sequences and no pointercancel."
+  },
+  "diagnosis": [
+    {
+      "failure": "Original shared tooltip browser timed out at second forced-tap closure.",
+      "evidence": "Fresh hit test identified the hint intercepting the trigger center. Trigger rect [228.453125,789.46875,82.703125,21]; hint rect [179.03125,785.96875,181.5625,28]; computed area none with matching CSS anchor. Additional frames did not fix overlap.",
+      "repair": "Reuse existing viewport-aware position fallback only when native geometry overlaps the trigger. Keep native input and strict event/click assertions."
+    },
+    {
+      "failure": "New controlled-hold rearm test timed out waiting for the second controlled live-region write.",
+      "evidence": "Closed controlled props repeated during request-callback rerender called setVisible(false) and erased the pending imperative hold.",
+      "repair": "Synchronize controlled visibility only on actual visibility changes; preserve the pending hold until caller commit or explicit dismissal. Exact thirteen-request callback sequence passes."
+    }
+  ],
+  "checks": {
+    "rust_targets": [
+      "dialog",
+      "dialog_closure",
+      "dialog_header",
+      "alert_dialog",
+      "tooltip",
+      "tooltip_inline",
+      "use_tooltip",
+      "use_tooltip_closure",
+      "use_imperative_dialog"
+    ],
+    "focused_rust_tests": 38,
+    "private_library_tests": 77,
+    "rustdoc_tests": 22,
+    "browser_entrypoints": [
+      "use_tooltip_hold",
+      "tooltip",
+      "tooltip_inline",
+      "use_tooltip_closure",
+      "use_imperative_dialog_closure",
+      "dialog",
+      "dialog_header",
+      "alert_dialog",
+      "announcement",
+      "use_announce",
+      "use_announce_closure",
+      "text_tooltip",
+      "status_dot_tooltip",
+      "tooltip_presentation"
+    ],
+    "result": "passed locally",
+    "other": [
+      "strict focused Clippy",
+      "no-default-feature library check",
+      "cargo fmt --check",
+      "bundle_styles.py --check",
+      "git diff --check"
+    ],
+    "full_local_suite": "not rerun",
+    "full_ci": "Required at the exact publication head. Results belong to PR checks, not local-test claims.",
+    "evidence_limits": "Controller fixture, real mounted app, geometry, source-derived reference presentation and observable live-region writes are separate evidence. None establishes independent executed-upstream rendering, physical devices or actual speech."
+  },
+  "independent_static_review": {
+    "result": "No actionable correctness finding",
+    "limits": "Read-only review; no independent runtime execution. Deferred source/identity/speech gates remain."
+  },
+  "remaining": [
+    "Dialog automatic naming/title IDs and explicit precedence, Layer text/structure resets and provider audit, Layer-owned entrance holds with inputStream/modalOutlet reconciliation, both original source examples and their separate source browser.",
+    "Full standalone hook fixture/browser and all three different original Tooltip closure variants remain to be recovered without losing enclosing coverage.",
+    "Deterministic cross-runtime hydration and complete lifecycle/physical-input/cross-engine coverage.",
+    "Independent executed-upstream appearance, actual Safari/VoiceOver and screen-reader speech, parent reviews.",
+    "The original three planning reports, applied queue results, historical failures/interruptions, all archive files, requirements and parent holds remain unchanged.",
+    "Inventory remains 209 integrated / 261. These are partial prerequisite contributions, not completed enclosing recoveries."
+  ],
+  "policy": "No new dependency, diagnostic suppression, context/service, ownership relocation, retry, comparator, process budget, cascade order or existing public API break. Existing visibility callback wire remains boolean. Shared announcement helper/initial-render policy remain unchanged."
+}
