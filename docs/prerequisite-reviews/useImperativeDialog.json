@@ -1,0 +1,190 @@
+{
+  "component": "useImperativeDialog",
+  "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+  "status": "reviewed",
+  "requirements": [
+    "useImperativeDialog:01",
+    "useImperativeDialog:02",
+    "useImperativeDialog:03",
+    "useImperativeDialog:04",
+    "useImperativeDialog:05",
+    "useImperativeDialog:06",
+    "useImperativeDialog:07",
+    "useImperativeDialog:08",
+    "useImperativeDialog:09",
+    "useImperativeDialog:10",
+    "useImperativeDialog:11"
+  ],
+  "findings": [
+    {
+      "requirement": "useImperativeDialog:01",
+      "state": "missing",
+      "evidence": "Checkpoint has only component.rs, dialog.js, dialog_header.rs and mod.rs under src/dialog; no hook, hook fixture or focused suites. Pinned packages/core/src/Dialog/useImperativeDialog.tsx owns initially false state, arbitrary ReactNode content, replacement show, hide and rendered element. c1c90e203e065751729d1d2b21b510c8e849d59c:src/dialog/use_imperative_dialog.rs supplies an additive Dioxus Element/callback implementation, not a finite content enum.",
+      "next_action": "Recover the Dialog-owned hook and tests/use_imperative_dialog.rs, retaining initial closed state and replacement/hide/reopen assertions; coordinator wires exports and actual mounted fixtures before execution. Do not repeat controlled Dialog repairs."
+    },
+    {
+      "requirement": "useImperativeDialog:02",
+      "state": "missing",
+      "evidence": "Pinned hook defines Omit<DialogProps, isOpen | onOpenChange | children>, initializes stored options from defaultOptions, shallow-merges show patches, and renders defaults followed by stored options. Own doc omits defaultOptions. Saved c1c90e20 includes use_imperative_dialog_with_options, retained options, three compile-fail examples, attribute replacement by name/namespace and explicit false/zero tests; none exists at checkpoint.",
+      "next_action": "Recover compatible additive no-argument/with-options entry points and typed presentation options. Verify changing defaults versus retained stored options, per-field/attribute replacement, exclusion of owned attributes, false/zero overrides and persistence through hide. No established public API break requires user approval."
+    },
+    {
+      "requirement": "useImperativeDialog:03",
+      "state": "missing",
+      "evidence": "src/dialog/component.rs already defines default Standard and Fullscreen; modal-and-popover.css supplies fullscreen geometry. Missing hook cannot delegate these options. c1c90e20 Rust suite asserts default standard and fullscreen-to-standard patch; its closure browser asserts fullscreen bounds within 1px and persistence.",
+      "next_action": "Forward existing DialogVariant, recover those exact assertions, and independently verify appearance. Do not replace existing geometry or classify integration as variant fidelity."
+    },
+    {
+      "requirement": "useImperativeDialog:04",
+      "state": "missing",
+      "evidence": "Existing DialogPurpose and dialog.js implement Info Escape/backdrop, Form Escape with backdrop always protected, and Required implicit-dismissal blocking. Pinned Dialog.tsx uses allowBackdropClick = purpose === info, stronger than the doc's after-interaction wording. c1c90e20 closure suite tests Info both ways, Form before/after editing and Escape, Required Escape/backdrop, explicit hide and retained Required across replacement/reopen. Hook/suite absent at checkpoint.",
+      "next_action": "Recover hook delegation and the complete purpose matrix without weakening before-interaction Form protection or the current Required keydown/cancel repair. This source/doc discrepancy is evidence, not a newly invented user-policy decision."
+    },
+    {
+      "requirement": "useImperativeDialog:05",
+      "state": "missing",
+      "evidence": "Dialog already accepts Option<SpacingStep> and emits spacing_step_css; tests/dialog.rs::every_documented_padding_step_is_an_explicit_token_override covers all eleven steps. Saved options forward padding and tests distinguish omitted from Zero and retain explicit zero after reopen. No hook forwarding currently exists.",
+      "next_action": "Recover forwarding; retain all eleven existing Dialog token assertions, add hook-level delegation checks for the complete scale, and preserve omitted theme fallback versus explicit zero. Generated CSS stays coordinator-owned."
+    },
+    {
+      "requirement": "useImperativeDialog:06",
+      "state": "missing",
+      "evidence": "Dialog defaults to 400px/75dvh and accepts open-ended SizeValue plus optional logical DialogPosition. CSS clamps to min(container, dynamic viewport minus spacing-4 gutters). Private position tests retain finite negative offsets and validation. DialogPosition is absent from both src/dialog/mod.rs and root exports. Saved hook requires it via super; 17fbb1a6 example/browser additionally exercises 36rem output, logical start/top at 320px LTR/RTL with <1px comparisons and gutter width +1px allowance.",
+      "next_action": "Coordinator additively exports existing DialogPosition and hook API, then recover dimension/position forwarding and source-output geometry fixture. Preserve exact tolerances, centering and ignored inline/fullscreen positions; verify both logical sides and block offsets as well as defaults. No size presets or ownership relocation."
+    },
+    {
+      "requirement": "useImperativeDialog:07",
+      "state": "missing",
+      "evidence": "Dialog renders native modal by default and a hidden/nonmodal div for inline; existing tests/dialog.rs asserts inline has no modal semantics and component tests ignore offsets inline. Saved hook uses Option<bool> and Rust test patches true to false. Pinned Dialog inline closed path returns null, unlike current hidden div: full source parity is not established.",
+      "next_action": "Recover inline option forwarding and false override test; verify inline has no backdrop, modal registration, trapping, Escape handling or managed autofocus. Retain current public Dialog behavior; separately assess closed-inline DOM discrepancy rather than silently importing a behavior change."
+    },
+    {
+      "requirement": "useImperativeDialog:08",
+      "state": "missing",
+      "evidence": "Controlled Dialog already has explicit title IDs, title-focus/input-focus precedence, background blocking and close/footer fixtures. Its keyboard helper includes Enter carriage-return text. Arbitrary hook composition and automatic default title naming are absent: current DialogHeader title_id is optional without generation and dialog.js does not synchronize default aria-labelledby. 17fbb1a6's MyContent fixture relies on automatic naming and tests Workspace details AX name, dynamic title-ID removal/readdition, focus, inert background and return focus. c1c90e20's separate functional fixture has an explicit label and does not replace that coverage.",
+      "next_action": "Dialog owner recover additive automatic title naming/ID support while preserving explicit label/labelled_by precedence and all current focus contracts; retain existing DialogFocusOwner ownership, do not invent a merged context. Compose both dedicated fixtures and retain header/subtitle/list/layout/footer/close tests. Recheck inline autofocus and dynamically replaced content."
+    },
+    {
+      "requirement": "useImperativeDialog:09",
+      "state": "missing",
+      "evidence": "Dialog already wraps content in LayerContentBoundary; src/layer/layer_scoped_context.rs resets whole known group values and permits intentional inner providers. However checkpoint .astryx-dialog CSS lacks pinned layerTextReset and the two structural custom-property resets. 17fbb1a6 supplies the missing body-token baseline and --step-connector-gap/--_astryx-text-overflow-wrap resets; c1c90e20 Rust tests retain outer disabled/large versus inner standalone medium and explicit small group. Saved browser hostile-ancestor typography assertions are absent.",
+      "next_action": "Recover Dialog CSS baseline under the pinned Layer reset contract, keeping theme/writing context and explicit props intact. Reuse existing boundary; audit complete group coverage with its Layer owner, not a new hook context. Execute exact hostile-ancestor computed-style assertions separately from source rendering and actual speech."
+    },
+    {
+      "requirement": "useImperativeDialog:10",
+      "state": "missing",
+      "evidence": "Checkpoint CSS already has no-motion mouse and 200ms coarse reduced fade; controlled suite checks real-touch keyframes with no travel/scale. But dialog.js lacks entrance pointer/touch hold and clears lastPointerType on keyboard. 17fbb1a6 saved controller contains hold/held-release/compatibility-click handling and preserves pointer history across keyboard; saved hook browser tests stationary mouse after touch, mouse movement recovery, last mouse after a key, drag suppression, held release, keyboard and detail-zero activation. None of that establishes device or AT success. Pinned shared implementation belongs to Layer/holdEntranceInput.ts and Layer/inputHold.ts, not the hook.",
+      "next_action": "Coordinator resolve a Layer-owned input-hold prerequisite before Dialog integration; use saved controller only as behavioral evidence, not a wholesale replacement that loses Required Escape repair. Preserve 200ms ceiling, held release and last-pointer semantics; keep keyboard/AT live, clean up on close/unmount. Verify shared consumers separately."
+    },
+    {
+      "requirement": "useImperativeDialog:11",
+      "state": "missing",
+      "evidence": "Pinned hook TSX contains Open with MyContent and CodeBlock output language=bash, both rendering dialog.element. 17fbb1a6:examples/showcase/use_imperative_dialog.rs implements these using CodeBlockWithLanguage and two hooks; its browser verifies output and geometry. c1c90e20 replaces this enclosing fixture with a purpose/lifecycle matrix and drops tests/use_imperative_dialog.browser.mjs. Neither fixture nor suite exists at checkpoint.",
+      "next_action": "Recover both source examples and the functional matrix additively in the dedicated showcase file with distinct root/trigger IDs. Keep tests/use_imperative_dialog.browser.mjs and tests/use_imperative_dialog_closure.browser.mjs as separately declared suites targeting their own enclosing fixtures; do not substitute one for the other."
+    }
+  ],
+  "saved_work": [
+    {
+      "reference": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-06.json#useImperativeDialog",
+      "outcome": "Read assignment, paths, all eleven requirements and saved failed result. Historical focused Rust dialog/dialog_header/use_imperative_dialog reported 3/4/3 passes; controlled dialog browser then exited 1 after two repair attempts. Those are historical reports, not checkpoint checks; hook browser was not reached. Saved worktree path is recorded, but review uses available immutable Git objects."
+    },
+    {
+      "reference": "17fbb1a6f434822b6798cff05db3d0ca92b06f67",
+      "outcome": "Inspected actual commit and enclosing hook implementation, source-example showcase and use_imperative_dialog.browser.mjs, including exact styles, AX naming, geometry, 0.2s fade, held pointer/drag/keyboard assertions. Compared production Dialog JS/CSS/header hunks against checkpoint: missing automatic naming, text resets and input hold are real prerequisites; the saved tree also deletes a current private positioning test and lacks the Required keydown repair. Reject wholesale replacement. Native Enter hunk in controlled Dialog is already integrated."
+    },
+    {
+      "reference": "c1c90e203e065751729d1d2b21b510c8e849d59c",
+      "outcome": "Inspected actual status repair and enclosing src/dialog/use_imperative_dialog.rs, tests/use_imperative_dialog.rs, tests/use_imperative_dialog_closure.browser.mjs, functional showcase, port notes and closure-01 evidence. It adds compile-fail option exclusions and exact lifecycle/purpose/variant coverage, but omits the older source-example browser and replaces its fixture. Recover their union, not a rename. Evidence reports d0661ce7 stopped at controlled keyboard-open/title-focus readiness and 607beb62 failed broad deletion-status selection before hook execution. Current dialog-deletion-status role/status plus exact Marketing Dashboard was deleted from this example. and Cancel-does-not-delete assertions supersede saved dialog-confirmation-status compatibly."
+    },
+    {
+      "reference": "f7c1b1bdb1e558b4aa507d5ae888a56a1a95f7b3",
+      "outcome": "Inspected diff: queue-state-only exit-143 record, no extractable implementation. Preserve all three exit-143 terminations, not successful verification or assertion failures. No queue hunk proposed."
+    },
+    {
+      "reference": "docs/component-integration.json; docs/blocked-work-recovery.json; docs/remaining-work-triage.json; docs/followup-work-review.json; docs/saved-work-after-wiring-review.json",
+      "outcome": "Ledger still marks hook pending-review and parent held; no saved applied hook assignment. Older triage understated missing enclosing prerequisites. Applied coordinator corrections: controlled native Enter, title focus, exact deletion status and Cancel are already covered; additive Dialog-owned recovery precedes hypothetical API approval. Read subsequent extraction/shared-wiring/saved-contribution/table-filtering recovery inventories: no hook recovery proof. Their merged other-component contributions do not close this parent or authorize repeating controlled Dialog work."
+    },
+    {
+      "reference": "97fc3e190b53ed2b47984e7048ae434460815d84; docs/dialog-port.md; docs/component-integration.json#Dialog",
+      "outcome": "Inspected integrated Dialog extraction and checkpoint assertions: exact status, native activation, focus, dimensions, adaptive boundaries, keyframes, Required Escape and private positioning tests must survive. Ledger records Dialog PR 425 merged at faf89b6a21f1abc77af39fbf69d847e6cbb1c124; historical failed/applied records and Dialog parent/manual gates remain. No new execution performed."
+    },
+    {
+      "reference": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/",
+      "outcome": "Read pinned Dialog/useImperativeDialog.tsx, useImperativeDialog.doc.mjs, Dialog.tsx, Dialog.doc.mjs, DialogHeader.tsx, DialogContext.ts, Layer/layerScopedContext.tsx, layerTextReset.stylex.ts, layerStructureReset.stylex.ts, holdEntranceInput.ts and inputHold.ts via read-only HTTP. DialogContext.tsx was 404; corrected .ts source was available and inspected. Hook and Dialog context remain Dialog-owned; generic reset and entrance helpers remain Layer-owned. Pinned inputHold additionally owns per-document stacked shields, held press release, 800ms compatibility clicks, 10s stray-press cleanup, pinch-zoom preservation and keyboard/AT detail-zero bypass. Its shared inputStream/modalOutlet dependencies require separate owner reconciliation; the older Dialog-local saved hold is not equivalent to the complete pinned helper."
+    }
+  ],
+  "prerequisites": [
+    {
+      "owner": "Dialog/useImperativeDialog",
+      "files": ["src/dialog/use_imperative_dialog.rs", "tests/use_imperative_dialog.rs", "examples/showcase/use_imperative_dialog.rs", "tests/use_imperative_dialog.browser.mjs", "tests/use_imperative_dialog_closure.browser.mjs", "docs/use-imperative-dialog-port.md"],
+      "evidence": "Both saved enclosing implementations/fixtures are available and absent at checkpoint. Recover hook/options and compose source examples plus purpose matrix rather than recovering activation diffs alone.",
+      "unresolved_decisions": "No demonstrated API break, dependency addition or owner change. Exact additive implementation/fixture scope awaits coordinator approval; fixture ID reconciliation is implementation work, not user policy."
+    },
+    {
+      "owner": "Dialog and DialogHeader",
+      "files": ["src/dialog/component.rs", "src/dialog/dialog.js", "src/dialog/dialog_header.rs", "tests/dialog.rs", "tests/dialog_header.rs", "tests/dialog.browser.mjs", "tests/dialog_header.browser.mjs"],
+      "evidence": "Automatic title ID/name support is missing while explicit controlled naming/focus is integrated. Saved support can be additive with explicit overrides and existing focus owner retained. Do not replace current positioning tests or Required handling.",
+      "unresolved_decisions": "Coordinator selects compatible naming hunks and verification scope. No new merged context or replacement public Dialog API proposed; any actual structural adaptation needs prior approval."
+    },
+    {
+      "owner": "Layer text/structure reset contract, consumed by Dialog",
+      "files": ["assets/styles/components/modal-and-popover.css", "src/layer/layer_scoped_context.rs", "tests/use_imperative_dialog.rs", "tests/use_imperative_dialog.browser.mjs"],
+      "evidence": "Pinned Layer resets name exact text properties and two structural variables; saved .astryx-dialog CSS adds these without changing existing geometry. Existing LayerContentBoundary already resets known whole context values.",
+      "unresolved_decisions": "No boundary rewrite justified. Reconcile complete reset coverage with Layer owner; do not move independent context ownership into Dialog. No cascade reorder approved."
+    },
+    {
+      "owner": "Layer/holdEntranceInput and Layer/inputHold, integrated by Dialog",
+      "files": ["src/layer/hold_entrance_input.js", "src/layer/input_hold.js", "src/dialog/dialog.js", "tests/use_imperative_dialog.browser.mjs", "assets/styles/components/modal-and-popover.css"],
+      "evidence": "Proposed new Layer helper paths follow pinned shared owners; neither exists. Saved Dialog-local hold proves missing behavior but is not permission to duplicate upstream shared infrastructure under Dialog. Current CSS already meets part of reduced-motion contract, so retain it unless exact reconciliation proves a change necessary.",
+      "unresolved_decisions": "Coordinator must reconcile pinned inputHold's shared inputStream/modalOutlet dependencies and consumer/tests before approving exact helper/bridge registration and shared-consumer regression files. No claim that the saved local hold implements the complete shared shield contract. Do not infer order from reservations or lane order. No new API/context service required by this review."
+    },
+    {
+      "owner": "Coordinator shared wiring and generated assets",
+      "files": ["src/dialog/mod.rs", "src/lib.rs", "examples/showcase.rs", "assets/astryx.css"],
+      "evidence": "Hook module, public hook/options/return exports, existing DialogPosition export and showcase registration are absent. CSS output is generated, not worker-owned.",
+      "unresolved_decisions": "Routine additive export wiring is not an API-approval blocker. Coordinator must select exact implementation and runtime scopes and regenerate via existing bundle script; no order.txt reorganization proposed."
+    }
+  ],
+  "proposed_scopes": [
+    {
+      "phase": "prerequisite implementation, not authorized here",
+      "owner": "Dialog hook worker",
+      "files": ["src/dialog/use_imperative_dialog.rs", "tests/use_imperative_dialog.rs", "examples/showcase/use_imperative_dialog.rs", "tests/use_imperative_dialog.browser.mjs", "tests/use_imperative_dialog_closure.browser.mjs", "docs/use-imperative-dialog-port.md"],
+      "scope": "Recover additive saved hook/options and union of both fixtures/enclosing suites. Keep arbitrary Elements, defaults and stored patches, exclusions, replacement/reopen, source examples and purpose matrix. This can be prepared independently; successful source-example runtime verification depends on naming/reset/hold prerequisites and wiring."
+    },
+    {
+      "phase": "separate owner prerequisites, coordinator-selected scopes",
+      "owner": "Dialog naming; Layer resets and input hold",
+      "files": ["src/dialog/component.rs", "src/dialog/dialog_header.rs", "src/dialog/dialog.js", "assets/styles/components/modal-and-popover.css", "src/layer/layer_scoped_context.rs", "src/layer/hold_entrance_input.js", "src/layer/input_hold.js", "tests/dialog.rs", "tests/dialog_header.rs", "tests/dialog.browser.mjs", "tests/dialog_header.browser.mjs"],
+      "scope": "Recover only absent naming/reset behavior; retain existing Layer boundary unless review finds a concrete gap. Scope generic input hold under Layer after shared-dependency/consumer review; the pinned helper itself was inspected. Serialize Dialog bridge integration with current native focus/dismissal repairs. Do not copy saved JS wholesale, delete tests, weaken assertions or add suppressions/dependencies."
+    },
+    {
+      "phase": "shared wiring and generated output",
+      "owner": "Coordinator",
+      "files": ["src/dialog/mod.rs", "src/lib.rs", "examples/showcase.rs", "assets/astryx.css"],
+      "scope": "Register/export hook, options, return and existing DialogPosition; register both example roots. Generate CSS after approved source edits. These are data-flow dependencies, not prerequisites inferred from lane ordering."
+    },
+    {
+      "phase": "later independent verification",
+      "owner": "Coordinator execution then independent verifier",
+      "files": ["tests/dialog.rs", "tests/dialog_closure.rs", "tests/dialog_header.rs", "tests/use_imperative_dialog.rs", "tests/dialog.browser.mjs", "tests/dialog_header.browser.mjs", "tests/use_imperative_dialog.browser.mjs", "tests/use_imperative_dialog_closure.browser.mjs"],
+      "scope": "Run all declared suites and library position units/rustdoc exclusions after prerequisite integration. First hook browser retains source examples, AX/focus/name mutation, reset, RTL geometry and entrance assertions; closure browser separately retains lifecycle/options/purpose/variant matrix. Controlled Dialog suite remains an independent regression gate, including exact deletion/Cancel assertions. Determine and run shared Dialog/AlertDialog and Layer-consumer checks separately; no generic fixture result proves independent source rendering, paint, speech or physical input. Shared full CI remains required."
+    }
+  ],
+  "checks": {
+    "rust": ["dialog", "dialog_closure", "dialog_header", "use_imperative_dialog"],
+    "browser": ["dialog", "dialog_header", "use_imperative_dialog", "use_imperative_dialog_closure"],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "No Cargo, dx, Chrome, runtime suite, background service or other agent was run. Suite arrays declare future checks, not passes. This report uses static checkpoint/Git/source inspection only; coordinator runs planning validation and shared checks.",
+    "Implementation remains held pending coordinator scope/ownership resolution. Layer input-hold dependency/consumer reconciliation is not yet an approved implementation scope; no unavailable raster, device or speech evidence is represented as successful verification.",
+    "Preserve historical original failed integration, d0661ce7 controlled focus timeout, 607beb62 unrelated-status selection failure, and three exit-143 interruptions. Keep all assertions, suite names, budgets and thresholds; no retries, broad regex, comparator relaxation or fallback activation.",
+    "Keep Enter keyDown text carriage return; controlled Dialog title/input focus, background blocking, explicit and implicit dismissal; dialog-deletion-status role/status and exact Marketing Dashboard was deleted from this example.; Cancel does not report deletion and form Cancel does not save. Never restore dialog-confirmation-status or remove current Required Escape prevention/private position tests.",
+    "Unsupported/unverified details remain: full title naming and override precedence, complete group/provider reset, current closed-inline hidden DOM versus source null, dynamic defaults, per-field option persistence, inline autofocus, hold release/cleanup, mixed mouse/keyboard/pointer history and shared-consumer regressions. Test these rather than marking delegated behavior complete.",
+    "Blocked appearance evidence: reproducible independent pinned React rendering/captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport, DPR, theme/tokens, fonts, renderer and state metadata plus actual reference/port comparison are unavailable. SSR strings, AX nodes, keyframes, bounding boxes and functional matrix are not raster parity.",
+    "Physical touch/pen/trackpad, cross-engine native focus/activation, actual AT keyboard access and spoken announcements remain unexecuted independent gates. DOM labels/visibility do not establish actual speech delivery.",
+    "Actual user decisions: none established for additive hook/export recovery. Ask only if implementation review reveals a real public API break, ownership adaptation, dependency or policy change; do not demand approval for hypothetical breakage. Coordinator dispatch/scope selection is still required.",
+    "Hook parent review, Dialog parent/manual gates, exact-head full CI and any requested publication evidence remain independent. An applied planning report or integrated contribution does not check any migration box or establish completion."
+  ]
+}
