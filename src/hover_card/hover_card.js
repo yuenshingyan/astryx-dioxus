@@ -7,7 +7,7 @@ const view = doc.defaultView;
 const data = card.dataset;
 const lifecycle = new AbortController();
 const listen = (node, type, callback, options) =>
-  node.addEventListener(type, callback, { ...options, signal: lifecycle.signal });
+  listenInput(node, type, callback, { ...options, signal: lifecycle.signal });
 const capture = { capture: true };
 const isOpen = () => card.matches(':popover-open');
 const isControlled = () => data.hoverControlled === 'true';

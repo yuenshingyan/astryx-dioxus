@@ -40,7 +40,7 @@ if (!document[runtimeKey]) {
     return boundary?.hasAttribute('data-astryx-button-group') ? boundary : null;
   };
   const isMenu = element => ['true', 'menu', 'listbox'].includes(element.getAttribute('aria-haspopup'));
-  const listen = (target, name, handler, options = {}) => target.addEventListener(name, handler, { ...options, signal });
+  const listen = (target, name, handler, options = {}) => listenInput(target, name, handler, { ...options, signal });
   const exitTiming = element => readThemeTimingTokens(element, '--duration-exit', '--ease-exit', {
     duration: '175ms', milliseconds: 175, missingDuration: 'var(--duration-fast, 175ms)', easing: 'cubic-bezier(0.3, 0, 0.6, 0.6)',
   });

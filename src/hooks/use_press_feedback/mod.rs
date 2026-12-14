@@ -7,6 +7,7 @@ use dioxus::prelude::*;
 use crate::tooltip::use_tooltip::{
     TOOLTIP_CONTROLLER, TRUNCATION_LAYER_PRESENTATION, TRUNCATION_PRESENTATION,
 };
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 
 pub(crate) const PRESS_FEEDBACK_CONTROLLER: &str = concat!(
     include_str!("../../motion/theme_timing.js"),
@@ -29,7 +30,7 @@ type WireConfig = (String, String, Option<String>, bool, bool, bool, bool);
 
 fn start_controller(config: &WireConfig) -> document::Eval {
     let controller = document::eval(&format!(
-        "const truncationPresentationUrls = ['{}', '{}'];\n{}\n{}\n{}",
+        "{INPUT_STREAM_CONTROLLER}\nconst truncationPresentationUrls = ['{}', '{}'];\n{}\n{}\n{}",
         TRUNCATION_PRESENTATION,
         TRUNCATION_LAYER_PRESENTATION,
         TOOLTIP_CONTROLLER,

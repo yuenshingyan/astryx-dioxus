@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 import { assertMatchingPaint } from './fixtures/use-press-feedback-closure/compare-png.mjs';
+import {inputStreamSources} from './internal/input_stream_sources.mjs';
 
 const sources = await Promise.all([
+  ...inputStreamSources,
   'src/private_attributes/layer_root.js', 'src/layer/layer_surface_press.js',
   'src/utils/trigger_focus.js', 'src/layer/gesture_counter.js', 'src/layer/use_touch_trigger.js',
   'src/text/truncation_tooltip.js', 'src/tooltip/use_tooltip.js', 'src/motion/theme_timing.js',
@@ -93,9 +95,16 @@ try {
     // Observe real listener registrations, not just the singleton's identity.
     // Keep tracking scoped to production mounts; CDP and test listeners are excluded.
     window.mountListeners = [];
+    window.mountAbortSubscriptions = [];
     const addListener = EventTarget.prototype.addEventListener;
     EventTarget.prototype.addEventListener = function (type, handler, options) {
-      if (window.isTrackingMount) mountListeners.push({ target: this, type, signal: options?.signal });
+      if (window.isTrackingMount) {
+        // Signal-to-subscription cleanup is not an element input listener.
+        // Keep it visible separately; all actual input registrations retain
+        // the original document/window-only and live-signal assertions.
+        if (this instanceof AbortSignal) mountAbortSubscriptions.push({target:this,type,once:options?.once});
+        else mountListeners.push({target:this,type,signal:options?.signal});
+      }
       return addListener.call(this, type, handler, options);
     };
     const mountProduction = window.mount;
@@ -124,6 +133,8 @@ try {
       && mountListeners.every(({ target, signal }) =>
         (target === document || target === window) && signal && !signal.aborted);
   })()`), true, 'first mount installs only shared document/window listeners with live cleanup signals');
+  assert.equal(await evaluate(`mountAbortSubscriptions.length > 0 && mountAbortSubscriptions.every(entry => entry.type === 'abort' && entry.once === true && !entry.target.aborted)`), true,
+    'shared subscriptions retain one-shot live consumer cleanup');
   assert.equal(await evaluate('window.firstRuntime = runtime(); mount("outer")'), true);
   assert.equal(await evaluate('mount("delayed")'), true);
   assert.equal(await evaluate('runtime() === firstRuntime'), true);
@@ -223,6 +234,8 @@ try {
   assert.equal(await evaluate('(async () => { await unmount.delayed(); await unmount.outer(); return Boolean(runtime()); })()'), false);
   assert.equal(await evaluate('mountListeners.every(({ signal }) => signal.aborted)'), true,
     'last unmount aborts every listener installed by the first mount');
+  assert.equal(await evaluate('mountAbortSubscriptions.every(entry => entry.target.aborted)'), true,
+    'last unmount also closes every consumer-to-stream cleanup subscription');
   assert.equal(await evaluate('pointer("outer", "down")'), null, 'the last release removes the delegated writer');
   assert.equal(await evaluate('mount("outer")'), true);
   assert.equal(await evaluate('runtime() !== firstRuntime && pointer("outer", "down") === "on"'), true);

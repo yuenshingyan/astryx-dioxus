@@ -3,6 +3,7 @@
 // StatusDot showcase suite separately covers the Rust renderer event boundary.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import {inputStreamSources} from './internal/input_stream_sources.mjs';
 
 const endpoint = process.env.CDP_URL ?? 'http://127.0.0.1:9222';
 const target = await (await fetch(`${endpoint}/json/new?about:blank`, { method: 'PUT' })).json();
@@ -43,6 +44,7 @@ async function waitFor(expression) {
   assert.fail(`Timed out: ${expression}`);
 }
 const scripts = await Promise.all([
+  ...inputStreamSources,
   'src/hooks/use_announce/use_announce.js',
   'src/utils/hit_area.js', 'src/utils/touch_hit_area.js',
   'src/status_dot/status_dot.js', 'src/private_attributes/layer_root.js', 'src/layer/layer_surface_press.js', 'src/utils/trigger_focus.js', 'src/layer/gesture_counter.js', 'src/layer/use_touch_trigger.js', 'src/text/truncation_tooltip.js', 'src/tooltip/use_tooltip.js',

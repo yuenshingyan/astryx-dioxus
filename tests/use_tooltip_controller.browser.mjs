@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {withTarget} from './card_metrics.mjs';
+import {inputStreamSources} from './internal/input_stream_sources.mjs';
 
 const owners = [
+  ...inputStreamSources,
   'src/private_attributes/layer_root.js', 'src/layer/layer_surface_press.js',
   'src/utils/trigger_focus.js', 'src/layer/gesture_counter.js',
   'src/layer/use_touch_trigger.js', 'src/tooltip/use_tooltip.js',

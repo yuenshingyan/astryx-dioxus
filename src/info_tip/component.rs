@@ -5,6 +5,7 @@ use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
 use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{Icon, IconSize};
 
 const DEFAULT_LABEL: &str = "More information";
@@ -64,7 +65,7 @@ pub fn InfoTip(
             onmounted: move |event| {
                 if let Some(previous) = *controller.peek() { let _ = previous.send("dispose"); }
                 let eval = document::eval(&format!(
-                    "{ANNOUNCE_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
+                    "{INPUT_STREAM_CONTROLLER}\n{ANNOUNCE_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
                     include_str!("info_tip.js"),
                 ));
                 let _ = eval.send((mount_id.clone(), mount_content.clone()));

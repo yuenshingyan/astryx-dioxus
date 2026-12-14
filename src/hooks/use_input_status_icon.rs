@@ -8,6 +8,7 @@ use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
 use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{FieldStatusInput, Icon, IconSize, InputStatusType};
 
 static NEXT_ANCHOR_ID: AtomicUsize = AtomicUsize::new(0);
@@ -128,7 +129,7 @@ fn StatusTooltip(
             onmounted: move |_| {
                 if let Some(previous) = *controller.peek() { let _ = previous.send("dispose"); }
                 let eval = document::eval(&format!(
-                    "{ANNOUNCE_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
+                    "{INPUT_STREAM_CONTROLLER}\n{ANNOUNCE_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
                     include_str!("use_input_status_icon.js"),
                 ));
                 let _ = eval.send(&mount_id);

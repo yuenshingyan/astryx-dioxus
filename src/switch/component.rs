@@ -9,6 +9,7 @@ use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
 use crate::utils::hit_area::HIT_AREA_CONTROLLER;
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::utils::touch_hit_area::TOUCH_HIT_AREA_CONTROLLER;
 use crate::{
     FieldLabel, FieldStatus, FieldStatusInput, FieldStatusVariant, IndicatorSize, InputStatusType,
@@ -147,7 +148,7 @@ pub fn Switch(
                             let owner = owner.clone();
                             move |event| {
                                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                                let eval = document::eval(&format!("{}\n{}\n{}\n{}\n{}\n{}",
+                                let eval = document::eval(&format!("{INPUT_STREAM_CONTROLLER}\n{}\n{}\n{}\n{}\n{}\n{}",
                                     ANNOUNCE_CONTROLLER, HIT_AREA_CONTROLLER, TOUCH_HIT_AREA_CONTROLLER,
                                     TOOLTIP_CONTROLLER, PRESS_FEEDBACK_CONTROLLER, include_str!("sync_switch.js"),
                                 ));
