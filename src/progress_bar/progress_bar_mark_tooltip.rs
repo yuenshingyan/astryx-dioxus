@@ -4,10 +4,11 @@ use dioxus::prelude::*;
 
 use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::tooltip::use_tooltip::TOOLTIP_CONTROLLER;
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 
 fn start_controller(config: &(String, String)) -> document::Eval {
     let controller = document::eval(&format!(
-        "{}\n{}\n{}",
+        "{INPUT_STREAM_CONTROLLER}\n{}\n{}\n{}",
         TOOLTIP_CONTROLLER,
         PRESS_FEEDBACK_CONTROLLER,
         include_str!("progress_bar_mark_tooltip.js")

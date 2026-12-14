@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 
 use super::component::{TooltipAnchor, TooltipOptions, TooltipWithOptions};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerPlacement, PopoverAlignment};
 
 pub(crate) const TRUNCATION_PRESENTATION: Asset = asset!("/src/tooltip/truncation_presentation.js");
@@ -189,7 +190,9 @@ pub(super) fn use_standalone_tooltip(
         if let Some(eval) = *controller.peek() {
             let _ = eval.send("dispose");
         }
-        let mut eval = document::eval(STANDALONE_TOOLTIP_CONTROLLER);
+        let mut eval = document::eval(&format!(
+            "{INPUT_STREAM_CONTROLLER}\n{STANDALONE_TOOLTIP_CONTROLLER}"
+        ));
         if eval.send(&id).is_err() {
             return;
         }

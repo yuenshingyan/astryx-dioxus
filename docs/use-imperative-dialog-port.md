@@ -64,12 +64,24 @@ Local evidence passed:
 The combined focused run contains 38 tests across nine targets, plus 22 rustdoc tests.
 The full local Rust suite was not rerun. Full exact-head CI remains required before merge.
 
+## Entrance-only follow-up
+
+The separate [Layer entrance receipt](prerequisite-implementation/layer-entrance-input.json)
+records the later implementation and its checks without replacing the earlier
+38-test recovery record. A sibling owner-lifetime fixture adds actual mounted
+hold/keyboard/release/unmount/remount coverage without expanding the original
+functional recipe boundary. ProgressBar's unchanged idle-trace budget failed on
+both the changed tree and untouched main; it remains recorded, not passed.
+
 ## Explicit remaining prerequisites
 
 - Automatic title IDs/naming and dynamic name synchronization, preserving explicit precedence and focus ownership.
 - Layer-owned text/structure resets and a complete provider-boundary audit.
-- Layer-owned entrance holds and inputStream/modalOutlet dependency reconciliation.
-  Do not copy the older Dialog-local hold implementation wholesale.
+- Full Layer input-hold and modalOutlet dependency reconciliation.
+  The [entrance-only prerequisite](layer-entrance-input-port.md) now supplies native
+  Dialog viewport holds and scoped shared-input wiring. It does not supply
+  dismissal/focus/inert, hosting or the full Layer lifecycle. The older Dialog-local
+  hold implementation was not copied wholesale.
 - Both source examples: MyContent and bash CodeBlock output.
   Their separate `tests/use_imperative_dialog.browser.mjs` must coexist with the functional matrix.
 - Current closed-inline hidden DOM versus upstream null behavior needs separate compatibility assessment.

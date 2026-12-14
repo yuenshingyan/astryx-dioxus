@@ -6,6 +6,7 @@ use crate::hooks::use_clickable_container::INTERACTIVE_SELECTORS;
 use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
 use crate::tooltip::use_tooltip::TOOLTIP_CONTROLLER;
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::utils::is_renderable::is_renderable;
 use crate::{
     CheckboxIndicatorState, CheckboxInput, FieldStatusInput, IndicatorSize, InputStatusType,
@@ -185,7 +186,7 @@ pub fn CheckboxListItem(
                     is_label_hidden: true, is_disabled, is_read_only, is_loading: is_busy, size, status, on_change,
                     onmounted: move |_| {
                         if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                        let eval = document::eval(&format!("{}\n{}\n{}", TOOLTIP_CONTROLLER, PRESS_FEEDBACK_CONTROLLER,
+                        let eval = document::eval(&format!("{INPUT_STREAM_CONTROLLER}\n{}\n{}\n{}", TOOLTIP_CONTROLLER, PRESS_FEEDBACK_CONTROLLER,
                             include_str!("checkbox_list_item.js")));
                         let _ = eval.send((mount_id.clone(), INTERACTIVE_SELECTORS));
                         controller.set(Some(eval));

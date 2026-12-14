@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerPlacement, PopoverAlignment};
 
 pub(super) const DEFAULT_DELAY: u32 = 300;
@@ -306,7 +307,7 @@ pub fn use_hover_card_with_events(
         if let Some(eval) = *controller.peek() {
             let _ = eval.send("dispose");
         }
-        let mut eval = document::eval(CONTROLLER);
+        let mut eval = document::eval(&format!("{INPUT_STREAM_CONTROLLER}\n{CONTROLLER}"));
         if eval.send(&mount_id).is_err() {
             return;
         }

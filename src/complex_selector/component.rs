@@ -10,6 +10,7 @@ use crate::i18n::use_message;
 use crate::popover::use_popover;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
+use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{
     ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType,
     LayerPlacement, PopoverAlignment, SizeValue, Spinner, SpinnerSize, VisuallyHidden,
@@ -206,7 +207,7 @@ fn use_trigger_bridge(
         }
         if revision != 0 && (config.1.is_some() || config.2.is_some()) {
             let eval = document::eval(&format!(
-                "{TOOLTIP_CONTROLLER}\n{}",
+                "{INPUT_STREAM_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{}",
                 include_str!("trigger.js"),
             ));
             let _ = eval.send(config);

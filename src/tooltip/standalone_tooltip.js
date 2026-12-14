@@ -6,7 +6,7 @@ if (!tip || typeof tip.showPopover !== 'function') return;
 const data = tip.dataset;
 delete data.tooltipHeldVisible;
 const lifetime = new AbortController();
-const listen = (node, type, fn, options = {}) => node.addEventListener(type, fn, {
+const listen = (node, type, fn, options = {}) => listenInput(node, type, fn, {
   ...options, signal: lifetime.signal,
 });
 const capture = { capture: true };
