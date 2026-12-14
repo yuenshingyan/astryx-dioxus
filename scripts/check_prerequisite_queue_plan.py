@@ -88,8 +88,8 @@ def validate(root=ROOT):
     command = ["python3", "-B", "scripts/check_prerequisite_queue_plan.py", "--check"]
     if settings.get("checks") != [command] or settings.get("prepare") or settings.get("cleanup"):
         raise ValueError("Planning checks must not build, launch services, or clean caches")
-    if settings.get("generated") != ["assets/astryx.css"]:
-        raise ValueError("Generated CSS must remain coordinator-owned")
+    if settings.get("generated"):
+        raise ValueError("Planning-only queues must not declare generated output without preparation")
     if plan["mode"] != "planning-only":
         raise ValueError("Implementation needs a separately reviewed runtime-check plan")
     for item in plan["archive"]:

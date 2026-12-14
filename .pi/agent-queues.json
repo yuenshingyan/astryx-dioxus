@@ -14,9 +14,6 @@
     "agent-09",
     "agent-10"
   ],
-  "generated": [
-    "assets/astryx.css"
-  ],
   "checks": [
     [
       "python3",

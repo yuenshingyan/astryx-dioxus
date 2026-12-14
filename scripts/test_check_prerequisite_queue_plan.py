@@ -33,6 +33,9 @@ class PlanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.validate()
 
+    def test_generated_output_without_preparation_is_rejected(self):
+        self.validate_mutation("agent-queues.json", lambda settings: settings.update(generated=["assets/astryx.css"]))
+
     def test_duplicate_requirement_is_rejected(self):
         self.validate_mutation("agent-01.json", lambda tasks: tasks[0]["requirements"].append(tasks[0]["requirements"][0]))
 
