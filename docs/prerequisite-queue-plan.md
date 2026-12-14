@@ -153,6 +153,22 @@ Do not start `/queue-run` from the original checkout expecting this new plan.
 Commit and inspect the plan in the intended worktree before any explicit run request.
 This planning request does not authorize an agent run.
 
+## Completed reviews and coordinator follow-up
+
+All three selected reviews applied and passed the planning checks.
+There are now zero eligible assignments, three recorded review results and 264 held tasks.
+Do not rerun the old implementation assignments or remove their holds to consume the queue.
+
+The coordinator recovered compatible hook prerequisites and ran separate runtime checks.
+See [the partial recovery record](prerequisite-implementation/coordinator-recovery.json).
+Those runtime results do not come from the planning-only queue check.
+The original review reports and queue results remain unchanged.
+
+The imperative Dialog core and functional matrix do not supply its missing Layer resets/input holds,
+automatic naming or both source examples. Tooltip recovery does not supply deterministic hydration,
+all original enclosing suites, independent upstream paint, actual speech or completed parent review.
+The draft tasks remain held until their full enclosing scopes and checks are satisfied.
+
 ## Remaining decisions
 
 The manifest retains unresolved implementation scope and ownership questions.

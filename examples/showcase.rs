@@ -374,6 +374,8 @@ mod use_clickable_container;
 mod use_collator;
 #[path = "showcase/use_hotkeys.rs"]
 mod use_hotkeys;
+#[path = "showcase/use_imperative_dialog.rs"]
+mod use_imperative_dialog;
 #[path = "showcase/use_input_container.rs"]
 mod use_input_container;
 #[path = "showcase/use_input_status_icon.rs"]
@@ -569,6 +571,7 @@ use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
 use use_clickable_container::UseClickableContainerExamples;
 use use_hotkeys::UseHotkeysExamples;
+use use_imperative_dialog::ImperativeDialogExamples;
 use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
@@ -1095,6 +1098,7 @@ fn App() -> Element {
             LightboxExamples {}
             DialogHeaderExamples {}
             DialogExamples {}
+            ImperativeDialogExamples {}
             AlertDialogExamples {}
             PopoverExamples {}
             LayerProviderExamples {}

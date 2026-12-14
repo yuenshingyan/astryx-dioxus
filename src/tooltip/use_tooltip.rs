@@ -1,10 +1,12 @@
 // Adapted from Astryx Tooltip/useTooltip. See THIRD_PARTY_NOTICES.md.
 
-use dioxus::core::current_scope_id;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use dioxus::prelude::*;
 
 use super::component::{TooltipAnchor, TooltipOptions, TooltipWithOptions};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
+use crate::{LayerPlacement, PopoverAlignment};
 
 pub(crate) const TRUNCATION_PRESENTATION: Asset = asset!("/src/tooltip/truncation_presentation.js");
 pub(crate) const TRUNCATION_LAYER_PRESENTATION: Asset =
@@ -26,6 +28,20 @@ pub(crate) const TOOLTIP_CONTROLLER: &str = concat!(
     include_str!("use_tooltip.js")
 );
 
+const HELD_STATE_CONTROLLER: &str = r#"
+const id = await dioxus.recv();
+const tip = document.getElementById(id);
+if (!tip) return;
+let previous = false;
+const report = () => {
+  const next = tip.isConnected && tip.dataset.tooltipHeldVisible === 'true' && tip.matches(':popover-open');
+  if (next !== previous) { previous = next; dioxus.send(next); }
+};
+const observer = new MutationObserver(report);
+observer.observe(tip, {attributes:true, attributeFilter:['data-tooltip-held-visible']});
+try { report(); await dioxus.recv(); } finally { observer.disconnect(); }
+"#;
+
 const STANDALONE_TOOLTIP_CONTROLLER: &str = concat!(
     include_str!("../private_attributes/layer_root.js"),
     "\n",
@@ -43,10 +59,21 @@ const STANDALONE_TOOLTIP_CONTROLLER: &str = concat!(
 );
 
 /// One caller-owned trigger and tooltip, with optional programmatic control.
+///
+/// Use brief labels for icon buttons, truncated text, abbreviations, and compact
+/// controls. Keep an independent accessible name on controls. Tooltip content
+/// must not contain actions or links: use Popover or HoverCard instead. Prefer
+/// Tooltip for ordinary wrapping and InfoTip for an information-icon pattern.
 #[derive(Clone, PartialEq)]
 pub struct TooltipHandle {
-    /// Assign this ID to the element that anchors the tooltip.
+    /// Combined positioning/interaction binding: assign this DOM ID to the trigger.
+    /// This is the ID-based Dioxus equivalent of the upstream combined `ref`.
     pub trigger_id: String,
+    /// CSS anchor name used while the tooltip is visible.
+    pub anchor_id: String,
+    /// Tooltip ID to compose into the trigger's `aria-describedby`.
+    /// Toggle triggers also use this for `aria-controls`.
+    pub described_by: String,
     controller: Signal<Option<document::Eval>>,
     options: TooltipOptions,
 }
@@ -62,6 +89,23 @@ impl TooltipHandle {
                 content: Some(content),
             }
         }
+    }
+
+    /// Render with per-surface placement/alignment overrides, never custom positioning.
+    /// No positioning opt-out is accepted; the surface always remains anchored.
+    pub fn render_tooltip_with_options(
+        &self,
+        content: Element,
+        options: TooltipRenderOptions,
+    ) -> Element {
+        let mut handle = self.clone();
+        if let Some(placement) = options.placement {
+            handle.options.placement = placement;
+        }
+        if let Some(alignment) = options.alignment {
+            handle.options.alignment = alignment;
+        }
+        handle.render_tooltip(content)
     }
 
     /// Hold open until dismissed or hidden. In controlled mode, request opening.
@@ -81,10 +125,39 @@ impl TooltipHandle {
     }
 }
 
+/// Per-render positioning overrides. Custom positioning is intentionally excluded.
+///
+/// ```compile_fail
+/// use astryx_dioxus::TooltipRenderOptions;
+/// let options = TooltipRenderOptions {
+///     positioning: false,
+///     ..Default::default()
+/// };
+/// ```
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TooltipRenderOptions {
+    /// Override the hook's placement for this surface.
+    pub placement: Option<LayerPlacement>,
+    /// Override the hook's alignment for this surface.
+    pub alignment: Option<PopoverAlignment>,
+}
+
 /// Set up one tooltip around a caller-rendered trigger and sibling surface.
+/// Existing description IDs are preserved by the mounted bridge. Callers can
+/// also compose `described_by` declaratively (including during SSR).
+///
+/// IDs are stable for the mounted hook and unique within this running instance.
+/// The process-local allocator does not guarantee matching server/client IDs
+/// during hydration or across independently loaded application instances.
 pub fn use_tooltip(options: TooltipOptions) -> TooltipHandle {
+    static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
+    // Allocate once per hook, not per scope: sibling calls can share a scope.
+    let instance_id = use_hook(|| NEXT_ID.fetch_add(1, Ordering::Relaxed));
+    let described_by = format!("astryx-tooltip-hook-{instance_id}");
     TooltipHandle {
-        trigger_id: use_hook(|| format!("astryx-tooltip-trigger-{}", current_scope_id().0)),
+        trigger_id: format!("astryx-tooltip-trigger-{instance_id}"),
+        anchor_id: format!("--{described_by}"),
+        described_by,
         controller: use_signal(|| None),
         options,
     }
@@ -93,9 +166,11 @@ pub fn use_tooltip(options: TooltipOptions) -> TooltipHandle {
 pub(super) fn use_standalone_tooltip(
     id: String,
     handle: Option<TooltipHandle>,
+    mut is_hold_visible: Signal<bool>,
     on_open_change: Option<EventHandler<bool>>,
 ) -> EventHandler<MountedEvent> {
     let mut controller = use_signal(|| None::<document::Eval>);
+    let mut held_controller = use_signal(|| None::<document::Eval>);
     let report = use_callback(move |is_open| {
         if let Some(handler) = on_open_change {
             handler.call(is_open);
@@ -103,6 +178,9 @@ pub(super) fn use_standalone_tooltip(
     });
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
+            let _ = eval.send("dispose");
+        }
+        if let Some(eval) = *held_controller.peek() {
             let _ = eval.send("dispose");
         }
     });
@@ -118,6 +196,18 @@ pub(super) fn use_standalone_tooltip(
         controller.set(Some(eval));
         if let Some(mut external) = external {
             external.set(Some(eval));
+            if let Some(previous) = *held_controller.peek() {
+                let _ = previous.send("dispose");
+            }
+            let mut held = document::eval(HELD_STATE_CONTROLLER);
+            if held.send(&id).is_ok() {
+                held_controller.set(Some(held));
+                spawn(async move {
+                    while let Ok(is_active) = held.recv::<bool>().await {
+                        is_hold_visible.set(is_active);
+                    }
+                });
+            }
         }
         spawn(async move {
             while let Ok(is_open) = eval.recv::<bool>().await {

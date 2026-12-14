@@ -2,6 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::use_tooltip::{TooltipHandle, use_standalone_tooltip, use_tooltip};
+use crate::hooks::use_announce_rendered_text::use_announce_rendered_text;
 use crate::{LayerPlacement, PopoverAlignment};
 
 /// Which focus arrivals reveal the tooltip. Touch focus never counts.
@@ -180,12 +181,25 @@ pub fn TooltipWithOptions(
     /// Optional controller returned by the Tooltip hook.
     controller: Option<TooltipHandle>,
 ) -> Element {
-    let id = use_hook(|| format!("astryx-tooltip-{}", current_scope_id().0));
+    let fallback_id = use_hook(|| format!("astryx-tooltip-{}", current_scope_id().0));
+    let id = controller
+        .as_ref()
+        .map(|handle| handle.described_by.clone())
+        .unwrap_or(fallback_id);
     let host_id = format!("{id}-host");
     let is_text = matches!(anchor, TooltipAnchor::Text(_));
     let is_described = content.is_some() && (options.is_enabled || options.is_open == Some(true));
     let has_indication = is_described && options.has_hover_indication.unwrap_or(is_text);
-    let mount = use_standalone_tooltip(id.clone(), controller, options.on_open_change);
+    let is_hold_visible = use_signal(|| false);
+    let announce =
+        use_announce_rendered_text(format!("[id={id:?}]"), is_hold_visible(), String::new());
+    let has_controller = controller.is_some();
+    let mount = use_standalone_tooltip(
+        id.clone(),
+        controller,
+        is_hold_visible,
+        options.on_open_change,
+    );
     let (trigger, external_id, wraps_element) = match anchor {
         TooltipAnchor::Text(text) => (
             Some(rsx! {
@@ -241,7 +255,12 @@ pub fn TooltipWithOptions(
                 "data-alignment": options.alignment.as_str(),
                 "data-tooltip-delay": options.delay.to_string(),
                 "data-tooltip-hide-delay": options.hide_delay.to_string(),
-                onmounted: mount,
+                onmounted: move |event: MountedEvent| {
+                    if has_controller {
+                        announce.call(event.clone());
+                    }
+                    mount.call(event);
+                },
                 {content}
             }
         }

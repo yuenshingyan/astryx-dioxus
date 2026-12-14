@@ -4,13 +4,14 @@ const id = await dioxus.recv();
 const tip = document.getElementById(id);
 if (!tip || typeof tip.showPopover !== 'function') return;
 const data = tip.dataset;
+delete data.tooltipHeldVisible;
 const lifetime = new AbortController();
 const listen = (node, type, fn, options = {}) => node.addEventListener(type, fn, {
   ...options, signal: lifetime.signal,
 });
 const capture = { capture: true };
 const anchorName = `--${id}`;
-const nativePosition = CSS.supports('position-area: self-inline-start') && CSS.supports('position-anchor: --probe');
+let nativePosition = CSS.supports('position-area: self-inline-start') && CSS.supports('position-anchor: --probe');
 const canReveal = () => data.tooltipEnabled === 'true' && !!anchor?.isConnected;
 const isControlled = () => data.tooltipOpen !== undefined;
 const isOpen = () => tip.matches(':popover-open');
@@ -18,6 +19,8 @@ const isTapPointer = event => ['touch', 'pen'].includes(event.pointerType);
 const isInside = target => anchor?.contains(target) || tip.contains(target);
 const startsOpen = data.tooltipDefaultOpen === 'true';
 let initial = true;
+let reportedHold = false;
+let isDisposing = false;
 let anchor, timer, isTapOpen, isHeld, isTouchInteraction, ownsDescription, countedFocus;
 let ownedIndication = false;
 let previousIntentConfig;
@@ -39,6 +42,30 @@ function anchorNames(add) {
 
 function position() {
   if (!anchor?.isConnected || !isOpen()) return;
+  if (nativePosition) {
+    const trigger = anchor.getBoundingClientRect();
+    const surface = tip.getBoundingClientRect();
+    const overlapsTrigger = surface.left < trigger.right && surface.right > trigger.left
+      && surface.top < trigger.bottom && surface.bottom > trigger.top;
+    if (overlapsTrigger) {
+      // Native slide fallback can cover the trigger and intercept its next tap.
+      // Reuse the existing viewport-aware fallback instead of bypassing input.
+      anchorNames(false);
+      nativePosition = false;
+      delete tip.dataset.tooltipNativePosition;
+      tip.dataset.tooltipPositionFallback = 'trigger-overlap';
+      tip.style.positionAnchor = 'auto';
+      tip.style.positionArea = 'none';
+      tip.style.positionTryFallbacks = 'none';
+      tip.style.placeSelf = 'auto';
+      tip.style.margin = '0';
+      if (typeof ResizeObserver === 'function') {
+        sizeObserver = new ResizeObserver(position);
+        sizeObserver.observe(anchor);
+        sizeObserver.observe(tip);
+      }
+    }
+  }
   if (!nativePosition) {
     const gap = parseFloat(getComputedStyle(tip).paddingBlockStart) || 0;
     positionTooltipFallback(anchor, tip, data.placement, data.alignment, gap);
@@ -55,6 +82,15 @@ function updateTheme() {
   }
 }
 
+function reportHold() {
+  const next = !!isHeld && canReveal() && isOpen();
+  if (isDisposing || next === reportedHold) return;
+  reportedHold = next;
+  // Keep visibility callbacks boolean. The owner observes this separate state
+  // to activate its existing rendered-text announcer without another service.
+  data.tooltipHeldVisible = next.toString();
+}
+
 function setVisible(next, notify = true) {
   if (!next) {
     isTapOpen = isHeld = false;
@@ -62,7 +98,7 @@ function setVisible(next, notify = true) {
     layerSurfaceOwners.delete(tip);
     anchorNames(false);
   }
-  if (next === isOpen() || (next && !anchor?.isConnected)) return;
+  if (next === isOpen() || (next && !anchor?.isConnected)) { reportHold(); return; }
   if (next) {
     updateTheme();
     anchorNames(true);
@@ -77,6 +113,7 @@ function setVisible(next, notify = true) {
     tip.hidePopover();
   }
   if (notify) dioxus.send(next);
+  reportHold();
 }
 
 function request(next, reportWhileControlled = false) {
@@ -85,6 +122,7 @@ function request(next, reportWhileControlled = false) {
   if (!next) isTapOpen = isHeld = false;
   if (!isControlled()) setVisible(next);
   else if (reportWhileControlled) dioxus.send(next);
+  reportHold();
 }
 
 function removeDescription() {
@@ -168,8 +206,12 @@ function sync() {
   if (config !== previousIntentConfig) { clearTimeout(timer); tap.forget(); previousIntentConfig = config; }
   syncDescription();
   syncIndication();
-  if (isControlled()) setVisible(data.tooltipOpen === 'true');
-  else if (!canReveal()) setVisible(false);
+  if (isControlled()) {
+    const next = data.tooltipOpen === 'true';
+    // Repeated closed props must not erase a pending imperative hold request.
+    if (next !== isOpen()) setVisible(next);
+    else reportHold();
+  } else if (!canReveal()) setVisible(false);
   else if (initial && startsOpen) setVisible(true);
   if (isOpen()) { updateTheme(); position(); }
   initial = false;
@@ -228,7 +270,7 @@ if (window.visualViewport) {
   listen(window.visualViewport, 'resize', position, { passive: true });
   listen(window.visualViewport, 'scroll', position, { passive: true });
 }
-const sizeObserver = !nativePosition && typeof ResizeObserver === 'function' ? new ResizeObserver(position) : null;
+let sizeObserver = !nativePosition && typeof ResizeObserver === 'function' ? new ResizeObserver(position) : null;
 const configObserver = new MutationObserver(sync);
 configObserver.observe(tip, { attributes: true, attributeFilter: [
   'data-tooltip-anchor', 'data-tooltip-wraps-element', 'data-tooltip-indication', 'data-tooltip-enabled',
@@ -253,6 +295,7 @@ try {
     else if (command === 'dispose' || command == null) break;
   }
 } finally {
+  isDisposing = true;
   configObserver.disconnect();
   anchors.disconnect();
   lifetime.abort();
