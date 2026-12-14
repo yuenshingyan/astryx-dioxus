@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Check the planning-only queues without running agents, builds, or browsers."""
+
+import argparse
+from collections import Counter
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+PILOT = {"Tooltip", "useTooltip", "useImperativeDialog"}
+SHARED = {
+    "src/lib.rs", "src/dialog/mod.rs", "src/tooltip/mod.rs",
+    "examples/showcase.rs", "assets/astryx.css", "assets/styles/order.txt",
+}
+REPORT_FIELDS = {
+    "component", "checkpoint", "status", "requirements", "findings",
+    "saved_work", "prerequisites", "proposed_scopes", "checks", "remaining_gates",
+}
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def overlaps(left, right):
+    left, right = left.rstrip("/"), right.rstrip("/")
+    return left == right or left.startswith(right + "/") or right.startswith(left + "/")
+
+
+def check_graph(graph):
+    visiting, visited = set(), set()
+
+    def visit(node):
+        if node not in graph:
+            raise ValueError(f"Missing prerequisite: {node}")
+        if node in visiting:
+            raise ValueError(f"Prerequisite cycle at {node}")
+        if node in visited:
+            return
+        visiting.add(node)
+        for dependency in graph[node]:
+            visit(dependency)
+        visiting.remove(node)
+        visited.add(node)
+
+    for node in graph:
+        visit(node)
+
+
+def check_report(report, task, checkpoint):
+    if set(report) != REPORT_FIELDS:
+        raise ValueError(f"Report fields do not match the contract: {task['id']}")
+    if report["component"] != task["component"] or report["checkpoint"] != checkpoint:
+        raise ValueError(f"Report identity does not match its task: {task['id']}")
+    if report["status"] not in {"reviewed", "blocked"}:
+        raise ValueError("A planning report cannot claim runtime verification")
+    if report["requirements"] != task["requirements"]:
+        raise ValueError(f"Report omitted or changed requirements: {task['id']}")
+    findings = report["findings"]
+    if not isinstance(findings, list) or Counter(f.get("requirement") for f in findings) != Counter(task["requirements"]):
+        raise ValueError("Give each assigned requirement exactly one finding")
+    for finding in findings:
+        if finding.get("state") not in {"existing", "missing", "verification-needed", "blocked"}:
+            raise ValueError("A finding must separate implementation from verification")
+        if not finding.get("evidence") or not finding.get("next_action"):
+            raise ValueError("Each finding needs evidence and a next action")
+    for key in ("saved_work", "prerequisites", "proposed_scopes", "remaining_gates"):
+        if not isinstance(report[key], list) or not report[key]:
+            raise ValueError(f"Report needs a nonempty {key} list")
+    if not isinstance(report["checks"], dict) or set(report["checks"]) != {"rust", "browser", "execution"}:
+        raise ValueError("Declare Rust/browser suites and execution limits")
+    if report["checks"]["execution"] != "not-run":
+        raise ValueError("This queue does not execute runtime checks")
+    for kind in ("rust", "browser"):
+        if not isinstance(report["checks"][kind], list) or any(not isinstance(suite, str) for suite in report["checks"][kind]):
+            raise ValueError("Suite declarations must be arrays of names")
+
+
+def validate(root=ROOT):
+    settings = read_json(root / ".pi/agent-queues.json")
+    plan = read_json(root / ".pi/prerequisite-plan.json")
+    agents = [f"agent-{number:02}" for number in range(1, 11)]
+    if settings["version"] != 2 or settings["agents"] != agents:
+        raise ValueError("Use version 2 with the ten recorded agent IDs")
+    command = ["python3", "-B", "scripts/check_prerequisite_queue_plan.py", "--check"]
+    if settings.get("checks") != [command] or settings.get("prepare") or settings.get("cleanup"):
+        raise ValueError("Planning checks must not build, launch services, or clean caches")
+    if settings.get("generated"):
+        raise ValueError("Planning-only queues must not declare generated output without preparation")
+    if plan["mode"] != "planning-only":
+        raise ValueError("Implementation needs a separately reviewed runtime-check plan")
+    for item in plan["archive"]:
+        data = (root / item["path"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != item["sha256"]:
+            raise ValueError(f"Historical archive changed: {item['path']}")
+        original = subprocess.check_output(
+            ["git", "show", f"{plan['checkpoint']}:{item['source_path']}"], cwd=root
+        )
+        if data != original:
+            raise ValueError(f"Archive differs from its immutable source: {item['path']}")
+    spec = importlib.util.spec_from_file_location("astryx_index", root / "scripts/index_astryx_tasks.py")
+    index = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(index)
+    entries = index.inventory((root / "COMPONENT_CHECKLIST.md").read_text())
+    expected = {task["id"] for entry in entries for task in entry["tasks"]}
+    lanes = [(agent, task) for agent in agents
+             for task in read_json(root / f".pi/agent-queues/{agent}.json")]
+    tasks = {task["id"]: task for _, task in lanes}
+    if len(tasks) != len(lanes):
+        raise ValueError("Task IDs must be globally unique")
+    reviews = [task for _, task in lanes if task["phase"] == "review"]
+    if Counter(task["component"] for task in reviews) != Counter(entry["id"] for entry in entries):
+        raise ValueError("Each checklist component needs exactly one canonical review")
+    for phase in ("implementation", "verification"):
+        if Counter(task["component"] for _, task in lanes if task["phase"] == phase) != Counter(PILOT):
+            raise ValueError("Only the three pilot components may have draft work")
+    assigned = Counter(req for _, task in lanes for req in task["requirements"])
+    if set(assigned) != expected or any(count != 1 for count in assigned.values()):
+        raise ValueError("Each open checklist requirement needs exactly one owner")
+    milestones = plan["coordinator_milestones"]
+    if set(tasks) & set(milestones):
+        raise ValueError("Task and milestone IDs overlap")
+    graph = {key: value["requires"] for key, value in milestones.items()}
+    graph.update({key: task["requires"] for key, task in tasks.items()})
+    check_graph(graph)
+    eligible = []
+    for agent, task in lanes:
+        component = task["component"]
+        if task["owner"] != agent or task["checkpoint"] != plan["checkpoint"]:
+            raise ValueError(f"Task owner or checkpoint mismatch: {task['id']}")
+        if not task.get("paths") or any(overlaps(path, shared) for path in task["paths"] for shared in SHARED):
+            raise ValueError(f"Shared or unbounded worker scope: {task['id']}")
+        if any(Path(path).is_absolute() or ".." in Path(path).parts for path in task["paths"]):
+            raise ValueError(f"Invalid worker path: {task['id']}")
+        review_path = f"docs/prerequisite-reviews/{component}.json"
+        if task["phase"] == "review":
+            if task["paths"] != [review_path]:
+                raise ValueError(f"Review must write only its report: {task['id']}")
+            path = root / review_path
+            if path.exists():
+                report = read_json(path)
+                check_report(report, task, plan["checkpoint"])
+                if component in PILOT:
+                    recorded = read_json(root / "docs/saved-work-after-wiring-review.json")
+                    prior = next(row for row in recorded["entries"] if row["component"] == component)
+                    for kind, suites in prior["declared_suites"].items():
+                        if not set(suites) <= set(report["checks"][kind]):
+                            raise ValueError(f"Report omitted a retained {kind} suite: {component}")
+        elif task["phase"] in {"implementation", "verification"}:
+            if task["requirements"] or not task.get("hold"):
+                raise ValueError("Draft work must stay held and reference its canonical review owner")
+            owner = tasks[task["requirement_owner"]]
+            if task["requirement_refs"] != owner["requirements"]:
+                raise ValueError(f"Draft work changed requirement references: {task['id']}")
+        else:
+            raise ValueError(f"Unknown task phase: {task['phase']}")
+        if not task.get("hold"):
+            if task["phase"] != "review" or component not in PILOT or task["requires"]:
+                raise ValueError(f"Task is not authorized for this planning pass: {task['id']}")
+            if not task.get("result"):
+                eligible.append(task["id"])
+    for position, (agent, task) in enumerate(lanes):
+        for other_agent, other in lanes[position + 1:]:
+            if agent != other_agent and any(overlaps(a, b) for a in task["paths"] for b in other["paths"]):
+                raise ValueError(f"Unresolved scope conflict: {task['id']} and {other['id']}")
+    return {"tasks": len(tasks), "requirements": len(expected), "eligible": len(eligible),
+            "held": sum(bool(task.get("hold")) for _, task in lanes), "eligible_ids": eligible}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Validate only; never rewrite plans")
+    parser.parse_args()
+    result = validate()
+    # Runner checks may see a staged report from one task or several tasks.
+    changed = subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=ROOT, text=True).splitlines()
+    for path in changed:
+        if path.startswith(("src/", "tests/", "examples/", "assets/")):
+            raise ValueError(f"Planning-only checks reject implementation changes: {path}")
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

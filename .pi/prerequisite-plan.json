@@ -1,0 +1,2019 @@
+{
+  "version": 1,
+  "mode": "planning-only",
+  "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+  "upstream": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "archive": [
+    {
+      "source_path": ".pi/agent-queues.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues.json",
+      "sha256": "4c3206d3af2f3455542555c9b323a5a09df8ca4cea52aca45ba5b0fecbefe26c"
+    },
+    {
+      "source_path": ".pi/astryx-batches.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/astryx-batches.json",
+      "sha256": "d7ac02136416dd449441a43784781f939d7e2191c72a457839f0065b8bfe5b07"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-01.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-01.json",
+      "sha256": "d1f726396478a6e51f74e2e075308d9449ce742303c8922ee701497356fad888"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-02.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-02.json",
+      "sha256": "4a19bdb90abb6941b829347bf5f4c075769177532316b45cc06d138c644edbce"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-03.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-03.json",
+      "sha256": "6108949cc2e4194d48ca68cb4fab2aa4e37b284600e6f95776edb9a4618967e0"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-04.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-04.json",
+      "sha256": "b411308ba739d742aa3a1de2f174090d14f2c7340dc276320edb05e4320bc5bf"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-05.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-05.json",
+      "sha256": "bff9ce7435d89a5b6816eca9a064157247e4ffc964fb60e185e30e006bea1ca3"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-06.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-06.json",
+      "sha256": "cfc959308d225a97f29230c1622a6034628310b18ab9b1b076adf7ba56d3fee9"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-07.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json",
+      "sha256": "0651be59a59686ac817c8e2a5a93a2890e11f572f3af18af70151242644aa206"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-08.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-08.json",
+      "sha256": "d2a7a1e57221392559d6aec7747005b891d1ea9934fbe4b042210d5294a6522a"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-09.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-09.json",
+      "sha256": "eb9206e01425010546c0ac30a9a35f46c568b3c6009d5d06dca6f55b9a3f9144"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-10.json",
+      "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-10.json",
+      "sha256": "0623b5b3b8e1a40aa55cb614ac4caa741f8d6b4623cea822768411f3f5aca9e1"
+    }
+  ],
+  "historical_verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "canonical_requirement_ownership": "Exactly one review owns each open checklist ID. Draft implementation/verification tasks reference those IDs without owning them again.",
+  "initial_eligible": [
+    "review-remaining-useImperativeDialog",
+    "review-remaining-Tooltip",
+    "review-remaining-useTooltip"
+  ],
+  "coordinator_paths": [
+    "src/lib.rs",
+    "src/dialog/mod.rs",
+    "src/tooltip/mod.rs",
+    "examples/showcase.rs",
+    "assets/astryx.css",
+    "assets/styles/order.txt"
+  ],
+  "coordinator_milestones": {
+    "coordinator:select:DropdownMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:MoreMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SegmentedControl": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ToggleButton": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ToggleButtonGroup": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Toolbar": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatComposer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatLayout": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatMessage": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatMessageMetadata": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatSystemMessage": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatToolCalls": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Carousel": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Collapsible": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Avatar": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:AvatarGroup": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Citation": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Code": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CodeBlock": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:EmptyState": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Heading": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Icon": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Markdown": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Text": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Thumbnail": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Timer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Timestamp": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Token": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:RichTextView": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Banner": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:InfoTip": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Calendar": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CheckboxInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ComplexSelector": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DateInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DateRangeInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DateTimeInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Field": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:FileInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:MultiSelector": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:NumberInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:PowerSearch": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:RadioList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Selector": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Slider": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Switch": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TextArea": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TextInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TimeInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Tokenizer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Typeahead": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TypeaheadItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:RichTextEditor": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:RichTextEditorAutoLinkPlugin": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:RichTextEditorToolbar": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:AppShell": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Divider": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:FormLayout": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Grid": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Layout": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ResizeHandle": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ScrollableArea": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Section": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Stack": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Breadcrumbs": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Outline": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Pagination": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SideNav": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Stepper": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TabList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TopNav": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TopNavMegaMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TopNavMegaMenuFeaturedCard": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TopNavMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:BottomSheet": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:BottomSheetSwitcher": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CommandPalette": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Dialog": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Drawer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:HoverCard": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Lightbox": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Overlay": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Popover": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Toast": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:List": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:MetadataList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:OverflowList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Table": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TableSelectionToolbar": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TreeList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:VisuallyHidden": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:AvatarGroupOverflow": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:AvatarStatusDot": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:BreadcrumbItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatComposerDrawer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatComposerInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatComposerTokenElement": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatDictationButton": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatLayoutScrollButton": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatMessageBubble": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatMessageList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatSendButton": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ChatTokenizedText": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CheckboxList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CheckboxListItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CollapsibleGroup": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CommandPaletteEmpty": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CommandPaletteFooter": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CommandPaletteGroup": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CommandPaletteInput": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CommandPaletteItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CommandPaletteList": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ContextMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ContextMenuItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:AlertDialog": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DialogHeader": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DrawerHeader": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DropdownMenuCheckboxItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DropdownMenuDivider": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DropdownMenuGroup": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DropdownMenuItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DropdownMenuRadioGroup": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DropdownMenuRadioItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:DropdownMenuSubMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:FieldLabel": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:FieldStatus": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:InputGroup": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:InputGroupText": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CheckboxIndicator": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:CheckIndicator": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:RadioIndicator": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Item": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Center": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:GridSpan": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:HStack": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:LayoutContent": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:LayoutFooter": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:LayoutHeader": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:LayoutPanel": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:StackItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:VStack": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:ListItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:MetadataListItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:MobileNav": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:MobileNavToggle": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:NavHeadingMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:NavIcon": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SideNavCollapseButton": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SideNavHeading": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SideNavItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SideNavSection": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TopNavHeading": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TopNavItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TopNavMegaMenuItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:RadioListItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SegmentedControlItem": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SelectorOption": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Step": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TableBody": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TableCell": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TableFooter": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TableHeader": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TableHeaderCell": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TableRow": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Tab": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:TabMenu": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:BaseTypeahead": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:InternationalizationProvider": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:LayerProvider": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:LinkProvider": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:MediaTheme": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:SyntaxTheme": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:Theme": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useAppShellMobile": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useCalendarConstraints": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useCalendarDays": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useCalendarNavigation": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useCollapsible": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useImperativeAlertDialog": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useHoverCard": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useLinkComponent": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useLinkify": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useOutlineFromDOM": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useOutlineFromMarkdown": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useOverlay": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:usePopover": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useResizable": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useCombobox": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useToast": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useIcon": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useLightbox": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useMultiCombobox": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:usePowerSearchConfig": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useSnapPaging": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTruncation": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableColumnResize": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableColumnSettings": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableColumnSettingsState": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableColumnsVirtualization": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableFiltering": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableFilterState": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableGroupedRows": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableInfiniteScroll": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTablePagination": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableRowExpansion": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableRowIndex": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableRowStatus": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableRowsVirtualization": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableSelection": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableSelectionState": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableSortable": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableSortableState": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableStickyColumns": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableTreeData": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTableTreeState": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:createAnimator": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:createDragToSnapPoints": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:createPanGesture": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:createReorderable": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useAnimatedLayout": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useAnimator": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useAnnounce": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useClickableContainer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useClipboard": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useCollator": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useContainerReveal": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useDevWarning": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useDirection": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useDragToSnapPoints": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useEntryAnimation": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useFocusTrap": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useGridFocus": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useHotkeys": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useImageMode": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useIndicatorFocusRing": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useInputContainer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useInputStatusIcon": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useInteractiveRole": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useKeyboardHint": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useLayer": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useListFocus": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useLocale": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useLongPress": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useMediaQuery": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useMenuPress": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useMergedRefs": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useOverflow": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:usePanGesture": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:usePressFeedback": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useScrollableArea": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useScrollLock": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useScrollOverflow": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useStreamingText": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTheme": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useThemeName": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTranslator": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTreeFocus": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:select:useTypeahead": {
+      "owner": "coordinator",
+      "kind": "dispatch-selection",
+      "requires": [],
+      "state": "pending",
+      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+    },
+    "coordinator:scope:useImperativeDialog": {
+      "owner": "coordinator",
+      "kind": "implementation-scope",
+      "requires": [
+        "review-remaining-useImperativeDialog"
+      ],
+      "state": "pending",
+      "note": "Integrate and validate the review. Resolve actual ownership/API choices. Amend this planning-only check configuration before implementation dispatch."
+    },
+    "coordinator:wiring:useImperativeDialog": {
+      "owner": "coordinator",
+      "kind": "shared-wiring",
+      "requires": [
+        "implement-prerequisite-useImperativeDialog"
+      ],
+      "state": "pending",
+      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed."
+    },
+    "coordinator:focused-checks:useImperativeDialog": {
+      "owner": "coordinator",
+      "kind": "runtime-evidence",
+      "requires": [
+        "coordinator:wiring:useImperativeDialog"
+      ],
+      "state": "pending",
+      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions."
+    },
+    "coordinator:exact-head-ci:useImperativeDialog": {
+      "owner": "coordinator",
+      "kind": "exact-head-ci",
+      "requires": [
+        "coordinator:focused-checks:useImperativeDialog"
+      ],
+      "state": "pending",
+      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested."
+    },
+    "coordinator:scope:Tooltip": {
+      "owner": "coordinator",
+      "kind": "implementation-scope",
+      "requires": [
+        "review-remaining-Tooltip"
+      ],
+      "state": "pending",
+      "note": "Integrate and validate the review. Resolve actual ownership/API choices. Amend this planning-only check configuration before implementation dispatch."
+    },
+    "coordinator:wiring:Tooltip": {
+      "owner": "coordinator",
+      "kind": "shared-wiring",
+      "requires": [
+        "implement-prerequisite-Tooltip"
+      ],
+      "state": "pending",
+      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed."
+    },
+    "coordinator:focused-checks:Tooltip": {
+      "owner": "coordinator",
+      "kind": "runtime-evidence",
+      "requires": [
+        "coordinator:wiring:Tooltip"
+      ],
+      "state": "pending",
+      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions."
+    },
+    "coordinator:exact-head-ci:Tooltip": {
+      "owner": "coordinator",
+      "kind": "exact-head-ci",
+      "requires": [
+        "coordinator:focused-checks:Tooltip"
+      ],
+      "state": "pending",
+      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested."
+    },
+    "coordinator:scope:useTooltip": {
+      "owner": "coordinator",
+      "kind": "implementation-scope",
+      "requires": [
+        "review-remaining-useTooltip"
+      ],
+      "state": "pending",
+      "note": "Integrate and validate the review. Resolve actual ownership/API choices. Amend this planning-only check configuration before implementation dispatch."
+    },
+    "coordinator:wiring:useTooltip": {
+      "owner": "coordinator",
+      "kind": "shared-wiring",
+      "requires": [
+        "implement-prerequisite-useTooltip"
+      ],
+      "state": "pending",
+      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed."
+    },
+    "coordinator:focused-checks:useTooltip": {
+      "owner": "coordinator",
+      "kind": "runtime-evidence",
+      "requires": [
+        "coordinator:wiring:useTooltip"
+      ],
+      "state": "pending",
+      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions."
+    },
+    "coordinator:exact-head-ci:useTooltip": {
+      "owner": "coordinator",
+      "kind": "exact-head-ci",
+      "requires": [
+        "coordinator:focused-checks:useTooltip"
+      ],
+      "state": "pending",
+      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested."
+    }
+  },
+  "unresolved": [
+    "Draft implementation scopes and additional prerequisite edges require the three source reviews.",
+    "Tooltip component options and hook render-option APIs need one explicit ownership decision before implementation.",
+    "Shared Tooltip browser input changes belong to the Tooltip implementation task. The hook task proposes shared hunks without editing that file.",
+    "Use the existing announcement owner. Actual announcement delivery and screen-reader speech are separate gates.",
+    "Historical API classifications are hints. Request only concrete consequential approvals.",
+    "Other independent reviews can be selected without waiting for the pilot. No automatic hold release exists."
+  ],
+  "summary": {
+    "tasks": 267,
+    "canonical_review_tasks": 261,
+    "draft_implementation_tasks": 3,
+    "draft_verification_tasks": 3,
+    "requirements": 2289,
+    "eligible": 3,
+    "held": 264,
+    "integrated_inventory_entries": 209,
+    "unintegrated_inventory_entries": 52,
+    "runtime_verification_performed": false
+  }
+}
