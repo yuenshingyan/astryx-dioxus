@@ -1758,8 +1758,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "authorized-read-only-review",
+      "note": "Coordinator selected Layer entrance/input dependency reconciliation after the Dialog review identified actual missing shared owners. No implementation or policy approval is implied."
     },
     "coordinator:select:useListFocus": {
       "owner": "coordinator",
@@ -1891,7 +1891,8 @@
       "owner": "coordinator",
       "kind": "implementation-scope",
       "requires": [
-        "review-remaining-useImperativeDialog"
+        "review-remaining-useImperativeDialog",
+        "review-remaining-useLayer"
       ],
       "state": "pending",
       "note": "Integrate and validate the review. Resolve actual ownership/API choices. Amend this planning-only check configuration before implementation dispatch."
@@ -2010,8 +2011,8 @@
     "draft_implementation_tasks": 3,
     "draft_verification_tasks": 3,
     "requirements": 2289,
-    "eligible": 0,
-    "held": 264,
+    "eligible": 1,
+    "held": 263,
     "integrated_inventory_entries": 209,
     "unintegrated_inventory_entries": 52,
     "runtime_verification_performed": false,
@@ -2021,6 +2022,17 @@
     "evidence": "docs/prerequisite-implementation/coordinator-recovery.json",
     "status": "partial-prerequisites; coordinator local verification recorded",
     "queue_runtime_execution": false,
-    "note": "All three source reviews applied. Subsequent runtime checks were coordinator-owned, not the planning queue. Draft implementations and independent verification remain held for their complete enclosing prerequisites."
-  }
+    "note": "All three source reviews applied. Subsequent runtime checks were coordinator-owned, not the planning queue. Draft implementations and independent verification remain held for their complete enclosing prerequisites.",
+    "next_review": {
+      "id": "review-remaining-useLayer",
+      "owner": "agent-06",
+      "reason": "Resolve the actual Layer/inputStream/modalOutlet prerequisites before releasing the full Dialog implementation scope."
+    }
+  },
+  "selected_reviews": [
+    "useImperativeDialog",
+    "Tooltip",
+    "useTooltip",
+    "useLayer"
+  ]
 }

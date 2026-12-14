@@ -8,15 +8,16 @@ import check_prerequisite_queue_plan as gate
 
 
 class PlanTests(unittest.TestCase):
-    def test_committed_plan_has_exact_coverage_and_only_three_ready_reviews(self):
+    def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
         self.assertEqual(result["requirements"], 2289)
-        self.assertEqual(result["held"], 264)
+        self.assertEqual(result["held"], 263)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-useImperativeDialog",
             "review-remaining-Tooltip",
             "review-remaining-useTooltip",
+            "review-remaining-useLayer",
         })
 
     def validate_mutation(self, filename, mutate):
@@ -59,6 +60,9 @@ class PlanTests(unittest.TestCase):
 
     def test_owner_mismatch_is_rejected(self):
         self.validate_mutation("agent-01.json", lambda tasks: tasks[0].update(owner="agent-10"))
+
+    def test_unknown_selected_review_is_rejected(self):
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan["selected_reviews"].append("UnknownComponent"))
 
     def test_archive_hash_change_is_rejected(self):
         def mutate(plan):
