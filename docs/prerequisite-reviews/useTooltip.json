@@ -1,0 +1,181 @@
+{
+  "component": "useTooltip",
+  "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+  "status": "reviewed",
+  "requirements": ["useTooltip:01", "useTooltip:02", "useTooltip:03", "useTooltip:04", "useTooltip:05", "useTooltip:06", "useTooltip:07", "useTooltip:08", "useTooltip:09", "useTooltip:10", "useTooltip:11", "useTooltip:12"],
+  "findings": [
+    {
+      "requirement": "useTooltip:01",
+      "state": "verification-needed",
+      "evidence": "src/tooltip/component.rs defaults to Above and forwards LayerPlacement; standalone_tooltip.js updateTheme inherits direction and position uses placement/alignment with native anchors or positionTooltipFallback. tests/tooltip.browser.mjs currently checks inherited RTL start/end with <2px alignment. Saved 9dd48cb2 tests/use_tooltip.rs has the 12-case serialized matrix and tests/use_tooltip_closure.browser.mjs has 24 LTR/RTL geometry cases; neither suite exists at the checkpoint. Pinned Tooltip/useTooltip.tsx blob bed87b68b5542c1f7e1177d8bc544b22ad2ee16d delegates to Layer and derives placement from render props or hook defaults.",
+      "next_action": "Recover hook serialization and geometry coverage, preserving all four placements, three alignments, inherited directions and <2px tolerance. Existing implementation is not an independent appearance comparison."
+    },
+    {
+      "requirement": "useTooltip:02",
+      "state": "verification-needed",
+      "evidence": "TooltipOptions defaults Center/200/0. standalone_tooltip.js scheduleHide uses a 100ms pointer bridge at zero hideDelay and 0ms counted-focus exit, matching pinned HOVER_BRIDGE_DELAY=100. Saved closure-01 intercepts controller-local timers and asserts closed at 199ms/open at 200ms, bridge 100ms and focus exit 0ms; current tests/tooltip.rs covers default rendering but not that full timing contract.",
+      "next_action": "Recover exact timer boundaries and alignment matrix; retain pointer bridge rather than misclassifying default 0ms as a requirement to remove it. Do not replace assertions with sleeps."
+    },
+    {
+      "requirement": "useTooltip:03",
+      "state": "verification-needed",
+      "evidence": "component.rs exposes Auto/Always/Never; standalone_tooltip.js focusCounts consults isFocusOnTrigger and remembers countedFocus at arrival, then gates on keyboard focus-visible and non-touch modality. Saved 9dd48cb2 enclosing closure browser covers trigger focus, nonfocusable parent exclusion, roving tabindex changes, Always descendants and Never exclusions. Current shared browser checks only a controlled focus path.",
+      "next_action": "Restore full real-focus matrix in dedicated hook checks, including focus departure after roving tabindex changes; retain native keyboard modality checks."
+    },
+    {
+      "requirement": "useTooltip:04",
+      "state": "verification-needed",
+      "evidence": "standalone_tooltip.js uses production createTruncationTapRecognizer, excludes working actions under auto, treats disabled/aria-disabled actions as having no action, and implements tap/none. Current shared browser already checks action click count, disabled reason, forced second-tap close and none. Saved tests distinguish completed click delivery from visibility. Historical missing second native click does not establish a toggle-controller defect.",
+      "next_action": "Tooltip owner reconciles one shared input helper and preserves action click count=1, forced completed clicks=1 then 2, open-before-second-tap, exact hit target and final closed assertion. Recover controller policy coverage separately from native input. No retries, fallback clicks or stacked 350/600/750ms variants; isolated touch-action:none must restore original state and cannot replace default browser-input coverage."
+    },
+    {
+      "requirement": "useTooltip:05",
+      "state": "missing",
+      "evidence": "Options already default enabled=true/default-open=false; canReveal rejects disabled show and sync closes disabled uncontrolled surfaces. However use_tooltip.rs derives trigger_id only from current_scope_id, so two calls in one component collide. Saved 9935e1c6 repairs this with AtomicUsize inside use_hook and tests distinct anchors/one enabled and one disabled surface. Current TooltipHookUsage has only one hook: no Disabled hook trigger, disabled surface or tooltip-hook-disabled-show fixture.",
+      "next_action": "Recover compatible per-hook identity and exact disabled fixture/test coverage; test stable identity over rerenders and SSR/hydration before selecting allocator details. Preserve enabled=false and exactly-one-disabled-surface assertions, not a selector workaround. No new context is approved."
+    },
+    {
+      "requirement": "useTooltip:06",
+      "state": "verification-needed",
+      "evidence": "standalone_tooltip.js sync applies controlled true/false before default-open; focusin request(true,true) reports when controlled false without opening. Current shared browser asserts force-open/close, focus request while closed and Escape request while remaining open. Existing on_open_change(bool) adapts the upstream onShow/onHide notifications. Saved closure-05's deterministic suite checks callback sequence [true,true,false,false] across focus/open/Escape/close. Imperative controlled counts remain incomplete at checkpoint.",
+      "next_action": "Retain existing controlled behavior and callback adapter; add exact imperative request counts and explicit controlled true/false versus omitted/default-open combinations. Preserve false-default attribute absence, not a literal false attribute expectation."
+    },
+    {
+      "requirement": "useTooltip:07",
+      "state": "missing",
+      "evidence": "show command already sets isHeld, immediately requests visibility, rejects disabled requests and suppresses pointer-leave hiding; Escape/outside release/focus departure/scroll can end a hold. There is no announcement integration in current standalone_tooltip.js or use_standalone_tooltip. Saved 9935e1c6 retains 250ms pointer-leave and dismissal assertions with pre-show settled scroll and cached coordinates. Pinned useTooltip invokes useAnnounceRenderedText(contentRef,isHoldShown,'pinned'); upstream show establishes hold even when controlled and only notifies onShow. Repeated uncontrolled show while already visible returns through setVisible without reporting; do not call this a defect without comparing Layer transition guards. Controlled commands explicitly report each request; exact count coverage is missing.",
+      "next_action": "Implement once-per-visible-hold rendered-text announcement through existing hooks/use_announce_rendered_text and use_announce ownership/lifetime. Wire hold-state transitions without creating a second service. Verify repeated show, preview-to-hold, hide/reopen, controlled false silence, controlled visible holds, disabled silence, callback counts and disposal. Keep speech delivery an independent manual gate."
+    },
+    {
+      "requirement": "useTooltip:08",
+      "state": "verification-needed",
+      "evidence": "Handle hide sends a command and request(false,true) reports controlled requests without committing controlled visibility. Uncontrolled request delegates to setVisible, which early-returns when already closed. Rechecked pinned Layer/useLayer.tsx hide: onHide is guarded by isOpenRef.current, so hide-on-already-closed is not an established source defect. Upstream controlled releaseHold calls onHide directly, matching request-only behavior. Saved closure-05 explicitly leaves controlled imperative callback counts unfinished. Historical b8101bba includes exact request-count fixtures, but its original focused browser failed and is not integrated.",
+      "next_action": "Add controller-owned exact callback tests before proposing a notification repair; preserve upstream transition guards for uncontrolled calls and per-command notifications when controlled. Retain current focus/Escape assertions and test disabled hide separately from disabled show. No callback defect is proven by absent count tests."
+    },
+    {
+      "requirement": "useTooltip:09",
+      "state": "missing",
+      "evidence": "Current trigger_id plus External anchor implements the combined-ID alternative, and mounted syncDescription composes/removes only owned tokens. Public handle lacks describedBy/anchorId access and split positioning/interaction binding. Saved 0ce48e17 adds described_by/anchor_id and component surface identity wiring; its enclosing Rust suite asserts real description ID, existing token composition and anchor name. Saved b8101bba includes additive with_trigger_ids, anchor_id()/described_by() and a split fixture, but is failed work, not a verified replacement.",
+      "next_action": "Recover compatible additive identity/description access and actual surface-ID wiring with Tooltip component owner. Combined binding satisfies the stated combined-or-split alternative; assess split binding as a separate additive scope, not permission to replace current API. Preserve existing caller description restoration and test caller mutation without duplicate tokens."
+    },
+    {
+      "requirement": "useTooltip:10",
+      "state": "missing",
+      "evidence": "render_tooltip(content) already always anchors using hook placement/alignment and has no opt-out. It lacks per-render props. Saved 0ce48e17 supplies additive TooltipRenderOptions and render_tooltip_with_options while preserving one-argument render_tooltip; saved Rust/compile-fail/browser coverage tests Below/Start overrides, no positioning field and <2px geometry. Its branch still uses scope-only identity and must not overwrite the sibling-ID repair. Historical b8101bba offers differently named TooltipRenderProps/render_tooltip_with; these are alternatives, not APIs to stack blindly.",
+      "next_action": "Reconcile additive render-option type/method ownership with Tooltip review before implementation: hook owns handle wrapper; Tooltip owns component rendering/actual surface identity. Keep render_tooltip(content), anchor semantics and no custom-positioning opt-out. No demonstrated API break requires user approval."
+    },
+    {
+      "requirement": "useTooltip:11",
+      "state": "verification-needed",
+      "evidence": "Current TooltipOptions docs already direct short noninteractive help to Tooltip and interactive content to HoverCard/Popover, but handle docs do not cover all brief-label uses. Saved closure-09 adds public guidance for icon buttons/truncated text/abbreviations/compact controls and its real toggle recipe asserts zero interactive descendants. Arbitrary Element content is author guidance, not sanitized by the renderer.",
+      "next_action": "Recover author guidance and observable named fixture assertions without restricting arbitrary Elements or inventing runtime sanitization. Keep actual accessible name independent of tooltip content."
+    },
+    {
+      "requirement": "useTooltip:12",
+      "state": "missing",
+      "evidence": "Current TooltipHookUsage only has separate Show/Hide controls; no custom toggle recipe/expanded state/control linkage exists. Saved 0ce48e17 TooltipToggleTrigger uses show/hide on press, described_by for controls and composed description, independent Toggle shortcut hint name, and on_open_change(false) to reset expanded after Escape/focus departure. Its Rust and browser enclosing suites are absent at checkpoint; browser suite did not run after historical shared-suite failure.",
+      "next_action": "Recover actual toggle recipe after additive describedBy/render APIs, keeping independent name, exact tokens, noninteractive help, expanded reset on onHide adapter, repeated press/Escape/focus tests and InfoTip guidance for info icons. DOM linkage is not spoken-output proof."
+    }
+  ],
+  "saved_work": [
+    {
+      "ref": "archived agent-01.json ID useTooltip; saved worktree tip b8101bbab18d6409104025f2769a43d34479b302",
+      "outcome": "Read archived instructions/result and actual saved hook plus tests/use_tooltip.browser.mjs. Original assignment failed verification after two repairs: tooltip Rust 4 and use_tooltip Rust 2 reported passing, shared tooltip browser reported passing, dedicated use_tooltip browser strict equality actual=false expected=true failed. These are historical results, not rerun checks. Saved split/roving/controlled-count/announcement fixture cannot be imported without its APIs and showcase. Physical worktree is prunable/missing; Git objects are available. Saved context-based ID allocator is not approval for a new context."
+    },
+    {
+      "ref": "9dd48cb251399e726ddd071af4985428cf24c716",
+      "outcome": "Inspected full enclosing tests/use_tooltip.rs and tests/use_tooltip_closure.browser.mjs, shared browser repair and closure-01 evidence. Absent at checkpoint: serialization matrix, 24-case geometry/timer/focus/completed-tap controller fixture and settled-scroll native click-count assertions. ad629d48/4109f8df failed second-tap close/click waits; 750ms separation remained unverified, not a successful fix."
+    },
+    {
+      "ref": "9935e1c60d4a097f0295cfa6534a33b2d697a1bf",
+      "outcome": "Inspected AtomicUsize/use_hook change, sibling Rust assertion, entire shared hold/disabled assertion region, exact disabled showcase prerequisite and closure-05 evidence. All absent at checkpoint. bc6eea18 failed pointer-leave hold check with intervening scroll; 9169b278 failed disabled tooltipEnabled true versus false. Preserve both failures and exact assertions. No tests/use_tooltip_closure.rs exists at this ref; its evidence declares tooltip Rust/browser, not that later suite. Announcement and controlled imperative counts explicitly unfinished."
+    },
+    {
+      "ref": "0ce48e17027716947538734f44d72294d17c1f27",
+      "outcome": "Inspected actual additive handle/type API, component described_by ID wiring, actual toggle showcase, full tests/use_tooltip_closure.rs and tests/use_tooltip_closure.browser.mjs plus closure-09 evidence and shared scroll-isolation diff. These prerequisites/suites are absent at checkpoint. This same browser filename contains different enclosing coverage from closure-01: combine both matrices and toggle recipe rather than replacing one with the other. 737a04b2 passed three closure Rust assertions and four tooltip Rust tests historically, then stopped at shared tooltip second-tap close before hook closure browser execution. Scope-only IDs in this branch must not regress the independent identity recovery."
+    },
+    {
+      "ref": "8bf9d324ef53d3baad4ec4535e96f4302897bd70; c86281ed2e387105df72cadf3a3e0a25a9118ed1; ea1968b9661afc701abb90fd0571b6a38cde1e03",
+      "outcome": "Rechecked Tooltip sibling review references against checkpoint, including enclosing tooltip_closure.browser.mjs variants: real showcase repeated hook/inline behavior, offline real-controller geometry/focus/touch/enablement, and Node VM default/controlled/timer/description/disposal/completed-gesture cases. All are absent and must be reconciled without losing enclosing coverage. ea1968b9 uses actual gesture_counter.js, not the earlier stub. c86281ed adds trusted input diagnostics and temporary touch-action isolation, not a proven production repair. Historical 6c6b9f34/264f3156/8d5e135e/bbb688e253 stopped at second forced-tap close; da5b8b48 stopped at tooltipForcedClicks===2 before closure. Retain corrected false-default absence assertion and controlled true/false assertions."
+    },
+    {
+      "ref": "docs/component-integration.json; docs/blocked-work-recovery.json; docs/extraction-recovery-plan.json; docs/shared-wiring-recovery.json; docs/saved-contribution-recovery.json; docs/table-filtering-recovery.json; docs/saved-work-after-wiring-review.json",
+      "outcome": "Ledger keeps useTooltip pending-review, three failed closures with recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and held parent. Inspected that recovery ref: it is a Table-closure-13 integration merge, not an extractable hook implementation. Blocked-work ledger retains three exit-143 interruptions, not passes. Subsequent extraction/shared-wiring/saved-contribution recovery candidate lists do not integrate Tooltip/useTooltip. Shared announcement/locale/merged-ref/consumer repairs are not permission to replay integrated work or infer parent completion. Read coordinator correction for usePowerSearchConfig: actual missing typed generator/fixture prerequisites, not export-only wiring; apply the same actual-enclosing-source discipline here. Earlier followup review's claim of current description/render APIs is superseded by direct checkpoint comparison in saved-work-after-wiring-review."
+    },
+    {
+      "ref": "upstream 476a3153417dbf75c565f7df05b0784e94ddd59e packages/core/src/Tooltip/useTooltip.tsx and hooks/useAnnounceRenderedText.ts",
+      "outcome": "Read pinned hook in full via raw source and verified Git blob hash bed87b68b5542c1f7e1177d8bc544b22ad2ee16d against documented authority. Read announcement helper including dedupe/rearm tail: rendered text uses existing shared announcement owner, pinned occasion, visible-hold state, cleanup and caller-owned lifetime. Ownership remains Tooltip, Layer, hooks and utils as imported upstream; no new context/service or ownership relocation is proposed. First attempted incorrect packages/astryx source URL failed; corrected packages/core source succeeded. Independent executed-upstream render/raster and speech evidence are unavailable and blocked, not fabricated."
+    }
+  ],
+  "prerequisites": [
+    {
+      "owner": "Tooltip/useTooltip hook owner",
+      "files": ["src/tooltip/use_tooltip.rs", "tests/tooltip.rs", "tests/use_tooltip.rs", "tests/use_tooltip_closure.rs", "examples/showcase/tooltip.rs", "docs/use-tooltip-port.md"],
+      "evidence": "Per-hook identity, additive description/render options, actual disabled and toggle fixtures are absent. Saved refs provide compatible candidates, not finished implementation.",
+      "unresolved_decisions": "Coordinator chooses exact additive type/method naming and allocator after hydration/stability review. No API break, dependency, diagnostic suppression or new context is justified. Combined binding can be recovered without requiring split binding first."
+    },
+    {
+      "owner": "Tooltip component/controller owner, coordinated with hook owner",
+      "files": ["src/tooltip/component.rs", "src/tooltip/standalone_tooltip.js", "tests/tooltip_closure.rs", "tests/tooltip_closure.browser.mjs", "tests/use_tooltip_closure.browser.mjs"],
+      "evidence": "Actual surface ID must match describedBy; current controller has no announcement and conflates imperative notifications with visibility-transition notifications. Existing shared announcement services already exist.",
+      "unresolved_decisions": "Coordinate render-option boundary and event protocol for hold state/callback reports before implementation. Preserve existing notification adapter and public one-argument rendering API. No wholesale production-controller replacement."
+    },
+    {
+      "owner": "hooks/useAnnounceRenderedText and hooks/useAnnounce owners; Tooltip consumes them",
+      "files": ["src/hooks/use_announce_rendered_text/mod.rs", "src/hooks/use_announce_rendered_text/use_announce_rendered_text.js", "src/hooks/use_announce/mod.rs", "src/hooks/use_announce/use_announce.js", "src/tooltip/use_tooltip.rs", "src/tooltip/standalone_tooltip.js"],
+      "evidence": "Existing rendered-text hook already owns live-region text policy and disposal. It reads DOM-only reveals on the next owner render, so wiring only aria-describedby or visibility does not trigger held announcements.",
+      "unresolved_decisions": "Prefer Tooltip-owned hold-state notification into existing hook lifetime. If shared helper capability must be extended, obtain that owner's exact scope approval; do not fork the announcer or automatically add shared helper edits. Actual speech remains an independent evidence gate."
+    },
+    {
+      "owner": "Tooltip review agent-10 / subsequent Tooltip implementation owner",
+      "files": ["tests/tooltip.browser.mjs", "tests/tooltip_closure.browser.mjs", "src/layer/gesture_counter.js", "tests/internal/tooltip_engine.mjs"],
+      "evidence": "Shared native-input assertions precede hook closure checks; failures can stop later suites. Reconcile settled scrolling, non-scrolling coordinates, exact completed clicks/trusted events and disabled/held cases once.",
+      "unresolved_decisions": "Ownership proposal only: agent-01 supplies hook hunks; agent-10 owns shared suite reconciliation; coordinator confirms combined scope. No other agent was invoked and no agreement is claimed. Gesture production source should be composed in fixtures, not replaced to solve missing native click delivery."
+    }
+  ],
+  "proposed_scopes": [
+    {
+      "phase": "prerequisite-implementation",
+      "owner": "hook owner",
+      "files": ["src/tooltip/use_tooltip.rs", "examples/showcase/tooltip.rs", "tests/tooltip.rs", "tests/use_tooltip.rs", "tests/use_tooltip_closure.rs", "docs/use-tooltip-port.md"],
+      "scope": "Recover compatible per-hook identity and actual disabled fixtures; add description/anchor access, additive render options and toggle fixture. Preserve render_tooltip(content). Recover both old focused use_tooltip and later closure assertions rather than substituting suite names. No ordering is inferred from lane/path reservations."
+    },
+    {
+      "phase": "prerequisite-implementation",
+      "owner": "Tooltip component/controller owner with hook/announcement owner review",
+      "files": ["src/tooltip/component.rs", "src/tooltip/standalone_tooltip.js", "tests/tooltip_closure.rs", "tests/tooltip_closure.browser.mjs", "tests/use_tooltip_closure.browser.mjs"],
+      "scope": "Wire actual describedBy surface identity, explicit hold transitions into existing announcement lifetime, exact imperative notification tests and any source-proven repair. API/fixture prerequisites precede API-consuming tests; notification/hold wiring precedes announcement verification. Preserve defaults, native focus, RTL, theme, cleanup and all controlled semantics."
+    },
+    {
+      "phase": "shared-wiring",
+      "owner": "coordinator",
+      "files": ["src/lib.rs", "src/tooltip/mod.rs", "examples/showcase.rs", "assets/astryx.css"],
+      "scope": "Only required additive exports/registration after owner implementations. Current showcase already mounts TooltipExamples; do not duplicate registration. Generated CSS stays coordinator-owned; no CSS source/cascade change is established by this review. Routine additive exports are not an API-break approval gate."
+    },
+    {
+      "phase": "shared-browser-reconciliation",
+      "owner": "Tooltip owner, with hook hunks supplied for coordinator reconciliation",
+      "files": ["tests/tooltip.browser.mjs", "tests/tooltip_closure.browser.mjs", "tests/use_tooltip_closure.browser.mjs"],
+      "scope": "One shared input helper; combine all enclosing assertions. Separate trusted native delivery from synthetic/controller contracts and isolated completed-tap cases. Keep native default-input coverage, setup scroll isolation, unchanged 250ms hold assertion, exact disabled checks, click counts, trusted pointerdown/up/click ordering, no pointercancel and <2px geometry. No delays as assertion substitutes, fallback clicks, retries or threshold weakening."
+    },
+    {
+      "phase": "later-verification",
+      "owner": "coordinator execution, then independent verification owner",
+      "files": ["tests/tooltip.rs", "tests/tooltip_inline.rs", "tests/use_tooltip.rs", "tests/tooltip_closure.rs", "tests/use_tooltip_closure.rs", "tests/tooltip.browser.mjs", "tests/tooltip_inline.browser.mjs", "tests/use_tooltip.browser.mjs", "tests/tooltip_closure.browser.mjs", "tests/use_tooltip_closure.browser.mjs", "tests/tooltip_presentation.browser.mjs", "tests/tooltip_safari.browser.mjs", "tests/text_tooltip.browser.mjs", "tests/status_dot_tooltip.browser.mjs"],
+      "scope": "Execute recovered enclosing suites and current shared consumers separately. Dedicated original use_tooltip browser needs its actual examples/showcase/use_tooltip.rs fixture and coordinator registration before release if recovered. Confirm controlled imperative exact counts and once-per-hold live-region dedupe, disabled silence, disposal and rerender/identity stability. Independently obtain executed pinned upstream rendering, physical device/native input and spoken-output evidence. Only after prerequisite integration/shared checks may independent verification be released."
+    }
+  ],
+  "checks": {
+    "rust": ["tooltip", "tooltip_inline", "use_tooltip", "tooltip_closure", "use_tooltip_closure"],
+    "browser": ["tooltip", "tooltip_inline", "use_tooltip", "tooltip_closure", "use_tooltip_closure", "tooltip_presentation", "tooltip_safari", "text_tooltip", "status_dot_tooltip"],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Planning review only: no Cargo, dx, Chrome, Node runtime, browser, other agents or shared check execution. Static Git/source inspection is not a successful verification check. Coordinator retains full CI, exact-head and publication gates when applicable.",
+    "Missing implementation: stable independent per-hook identity, additive description/render API and matching surface identity, actual disabled/toggle fixtures, held rendered-text announcement integration. Exact imperative callback counts are verification-needed, not an established controller defect. Compatible additive recovery precedes any hypothetical request for public API break approval.",
+    "Unexecuted checks: retain all historical pilot suites and recover absent enclosing suites first; tooltip_closure and use_tooltip_closure filenames each represent multiple saved bodies, not interchangeable proofs. Fixture/controller and shared-consumer checks do not certify independent upstream rendering or actual speech.",
+    "Historical failures remain immutable: original useTooltip focused-browser false/true assertion failure, ad629d48/4109f8df second-tap waits, bc6eea18 scroll-confounded hold assertion, 9169b278 disabled true/false assertion, 737a04b2 pre-closure shared-browser failure and three exit-143 interruptions; Tooltip sibling native click and close failures remain as recorded. Applied/integrated contribution does not close requirements or parent.",
+    "Blocked unavailable evidence: reproducible executed-upstream raster captures/comparison with matching pin, theme, fonts, viewport, engine and state; physical touch/pen and cross-engine default-input evidence; actual screen-reader speech/deduplication. DOM visibility, ARIA linkage, synthetic completion and geometry cannot substitute for those independent gates.",
+    "Actual coordination decisions: exact additive render-option naming/boundary and shared-browser reconciliation scope await coordinator/Tooltip owner agreement. No consequential user policy question, API break, new context, new service, dependency or ownership relocation has been demonstrated. Keep parent useTooltip and Tooltip reviews open."
+  ]
+}
