@@ -180,7 +180,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-06.json",
       "task_id": "CommandPaletteGroup"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "12d1588b7bc9272da543ca2b88d179b64f2fd2a3"
+    }
   },
   {
     "id": "review-remaining-DateRangeInput",
