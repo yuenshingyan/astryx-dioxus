@@ -14,6 +14,26 @@ const releaseEntranceInput = () => {
   releaseEntrance = undefined;
 };
 
+function syncName() {
+  const mode = dialog.getAttribute('data-dialog-name-mode');
+  if (mode === 'reference') return;
+  if (mode === 'label') {
+    // The VDOM did not create an automatic reference, so changing to an
+    // explicit label cannot rely on a VDOM diff to remove that reference.
+    if (dialog.hasAttribute('aria-labelledby')) dialog.removeAttribute('aria-labelledby');
+    return;
+  }
+  if (mode !== 'automatic') return;
+  const titleOwner = `${id}-title`;
+  const title = Array.from(dialog.querySelectorAll(
+    `h2[data-dialog-title-owner="${CSS.escape(titleOwner)}"]`,
+  )).find(node => node.closest('dialog') === dialog && node.id);
+  const titleId = title?.id ?? null;
+  if (dialog.getAttribute('aria-labelledby') === titleId) return;
+  if (titleId === null) dialog.removeAttribute('aria-labelledby');
+  else dialog.setAttribute('aria-labelledby', titleId);
+}
+
 // Native modal focus can run before our title or explicit target is known.
 // Reapply the last-input ring without cycling focus on text-entry controls.
 function focusForLastInput(target) {
@@ -74,6 +94,8 @@ function sync(settled = false) {
     }
     dialog.setAttribute('data-dialog-entering', getLastPointerType(view) ?? '');
   }
+  // Name the actual rendered title before native focus/AX entry.
+  syncName();
   dialog.showModal();
   focusInitialTarget();
   releaseEntrance = holdEntranceInput(dialog);
@@ -126,9 +148,18 @@ dialog.addEventListener('click', event => {
   backdropPress = undefined;
 }, {signal});
 
-const observer = new MutationObserver(() => sync());
-observer.observe(dialog, {attributes: true, attributeFilter: ['data-open']});
+const observer = new MutationObserver(records => {
+  syncName();
+  if (records.some(record => record.target === dialog && record.attributeName === 'data-open')) sync();
+});
+observer.observe(dialog, {
+  attributes: true,
+  attributeFilter: ['data-open', 'data-dialog-name-mode', 'aria-labelledby', 'id', 'data-dialog-title-owner'],
+  childList: true,
+  subtree: true,
+});
 try {
+  syncName();
   sync(true);
   await dioxus.recv();
 } finally {

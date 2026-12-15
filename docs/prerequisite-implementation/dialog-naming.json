@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "status": "approved API change and partial Dialog-owned automatic naming prerequisite; not migration completion",
+  "base": "d1863bbc930f2d1e23515cd6d65b2bbd44fd412f",
+  "approval": {
+    "proposal": "Dialog.label: String to Option<String>; None permits own title naming, explicit labels remain authoritative; existing string RSX stays valid but direct props require Some",
+    "user_response": "ok",
+    "other_public_api_changes": false
+  },
+  "upstream_sources": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "sources": [
+      {
+        "path": "Dialog/Dialog.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Dialog/Dialog.tsx",
+        "sha256": "1813000c0f0e96da5d23b01ed443a79a4ce381477c23f95ffb6011a821c4f485",
+        "bytes": 38026
+      },
+      {
+        "path": "Dialog/DialogHeader.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Dialog/DialogHeader.tsx",
+        "sha256": "c21d935954f6b0dfb955f6c474393aeefd3fad9b17c67e84237ce7bd19f59b77",
+        "bytes": 9738
+      },
+      {
+        "path": "Dialog/DialogContext.ts",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Dialog/DialogContext.ts",
+        "sha256": "ace1c943b93a8c04b2f4b8761a29b2e611fd21b3f0ea595cd400f62f19c89de3",
+        "bytes": 1445
+      }
+    ]
+  },
+  "ownership": {
+    "context": "Dialog-owned private title metadata and reactive inline memo",
+    "focus_owner": "existing DialogFocusOwner retained separately",
+    "name_sync": "existing Dialog controller/observer; no second focus, visibility or announcement controller",
+    "layers": "no new Layer provider, renderer, modal host or context-chain rewrite",
+    "id_scope": "mount-stable, process-local atomic Dialog namespace plus Header scope; simultaneous VirtualDom regression; no hydration or cross-bundle identity claim",
+    "dependencies_suppressions_styles_added": false
+  },
+  "source_files": [
+    {
+      "path": "examples/showcase/use_imperative_dialog.rs",
+      "sha256": "5aa361791e790ec02551cf5d0f115b4f8cca0db71973d17d9a5eb39778bdac37"
+    },
+    {
+      "path": "src/dialog/component.rs",
+      "sha256": "7a44e4355be4e3f0628bbe1face7ec4313177155dd3540935dbfbfac9010a0b0"
+    },
+    {
+      "path": "src/dialog/dialog.js",
+      "sha256": "7d35820938dd81adcdd6f384321283b44bce279a00a1be94f9c19673735deeb5"
+    },
+    {
+      "path": "src/dialog/dialog_context.rs",
+      "sha256": "d894fdf5c9f3b0da567391ed7e5b9b7f3216e21526aefe07efc2bba5a73ae917"
+    },
+    {
+      "path": "src/dialog/dialog_header.rs",
+      "sha256": "849496eb78ed4c8fbe7929c88584a0e24bfbf392ab390cd0f22d618b1f2dd8ae"
+    },
+    {
+      "path": "src/dialog/mod.rs",
+      "sha256": "976c34263932d1634d0163861a1dc745819b36d94fae616be8b9814cb9ba8516"
+    },
+    {
+      "path": "src/dialog/use_imperative_dialog.rs",
+      "sha256": "f74bc160200e1cd45beaac4099318b95d92bcaee1c3066a0919e0632fbcc4a1e"
+    },
+    {
+      "path": "tests/dialog_naming.browser.mjs",
+      "sha256": "2f88294ca0f5ebe7e8222289b3d2927d2b3c1f877d8dc2a5ddc6aadf69789a47"
+    },
+    {
+      "path": "tests/dialog_naming.rs",
+      "sha256": "ed695c70fcab7043c89c0b528028ade92eb38a623f8122b07462494d83e18475"
+    },
+    {
+      "path": "tests/lightbox.browser.mjs",
+      "sha256": "ee75d64197b8477342db6e141f09bc16b97a3aa15fc8d006c99c811a52242f0d"
+    }
+  ],
+  "source_fingerprint": "b512a96bf80e1bc910984a98ed1b02e4ebfaf9e763e0fee704065cf2fa8e3780",
+  "checks": {
+    "focused_rust_targets": [
+      "dialog_naming",
+      "dialog",
+      "dialog_header",
+      "dialog_closure",
+      "dialog_header_closure",
+      "use_imperative_dialog",
+      "alert_dialog",
+      "layer_resets",
+      "button_group_complete",
+      "text_complete",
+      "command_palette",
+      "lightbox",
+      "tokenizer"
+    ],
+    "focused_rust_tests": 61,
+    "library_units": 77,
+    "rustdoc_tests": 22,
+    "no_default_library": "passed locked offline",
+    "strict_clippy": "passed locked offline lib, showcase and the 13 listed test targets with -D warnings",
+    "wasm": "passed locked offline showcase check",
+    "format": "cargo fmt --check passed",
+    "css": "python3 scripts/bundle_styles.py --check passed",
+    "plan": "267 tasks, 2289 requirements, zero eligible, 263 held; checker and 14 regressions passed",
+    "whitespace": "git diff --check passed",
+    "browser_suites": [
+      "dialog_naming",
+      "dialog",
+      "dialog_header",
+      "dialog_header_closure",
+      "alert_dialog",
+      "use_imperative_dialog_closure",
+      "dialog_entrance_input",
+      "layer_resets",
+      "input_hold_interaction",
+      "tooltip",
+      "use_tooltip_closure",
+      "hover_card",
+      "use_press_feedback",
+      "command_palette",
+      "lightbox",
+      "tokenizer",
+      "drawer",
+      "mobile_nav",
+      "dropdown_menu"
+    ],
+    "browser_suite_count": 19,
+    "browser_budget_seconds": 75,
+    "browser_engine": "Google Chrome 159.0.8154.59 via desktop CDP",
+    "final_browser_run": "all 19 passed together after forced current-library freshness; earlier post-baseline runs are not candidate coverage",
+    "local_full_rust_all_target_clippy": "not run; exact-head full CI is a separate publication gate"
+  },
+  "failures_retained": [
+    {
+      "case": "simultaneous VirtualDom SSR namespace",
+      "result": "new regression exposed repeated scope-derived owner/title namespaces",
+      "repair": "mount-stable process-local atomic namespace; no hydration/cross-bundle claim"
+    },
+    {
+      "case": "browser fixture authoring",
+      "result": "invalid optional-chain assignment; undefined versus null presence check",
+      "repair": "valid assignment and explicit Boolean presence; name, focus, AX and lifecycle assertions retained"
+    },
+    {
+      "case": "format",
+      "result": "initial comprehensive command stopped on formatting",
+      "repair": "cargo fmt; final format and complete focused verification passed"
+    },
+    {
+      "case": "Lightbox unchanged original suite on untouched main",
+      "receipt": {
+        "head": "d1863bbc930f2d1e23515cd6d65b2bbd44fd412f",
+        "suite": "lightbox",
+        "test_unchanged": true,
+        "test_sha256": "23a0dc580f93c3cb849cda557b25c217d2d6ddf7981a2bddf7da9574a966dc21",
+        "budget_seconds": 75,
+        "status": "failed",
+        "error": "CalledProcessError(1, ['node', 'tests/lightbox.browser.mjs'])"
+      },
+      "same_candidate_failure": "waitFor closed modal and original trigger focus at original line 153",
+      "diagnostic": {
+        "copy": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/astryx-lightbox-naming-diagnostic-ljeu6otm.mjs",
+        "requested_open": "true",
+        "entering": "touch",
+        "animation": "astryx-dialog-fade",
+        "play_state": "running",
+        "duration_ms": 550,
+        "current_time_ms": 200.02200000772064
+      },
+      "repair": "openBy waits for actual own entrance animation completion before post-entry gestures; original assertions, motion, input sequence and 75s budget retained; no gesture retry"
+    },
+    {
+      "case": "shared target baseline artifact reuse",
+      "result": {
+        "candidate_template_mode": "absent",
+        "inline_generated_title_id": "empty",
+        "owner": "astryx-dialog-13411",
+        "initial_label": "empty string, matching baseline hook conversion"
+      },
+      "classification": "rejected run against stale baseline library, not candidate behavior",
+      "repair": "force current component input freshness without source-byte change, cargo build --locked --offline --lib --target wasm32-unknown-unknown, then rebuild preview; new naming/transition suite and Lightbox passed, followed by the entire final 19-suite run"
+    },
+    {
+      "case": "historical ProgressBar idle style budget",
+      "result": "earlier unchanged <=2 failure on both candidate and untouched main remains recorded",
+      "this_slice": "not rerun or marked passed"
+    }
+  ],
+  "independent_static_review": {
+    "result": "no concrete correctness findings; read-only, not runtime evidence",
+    "log_sha256": "966970d650d002c3a2763dacc611c893d91a730894b6446e4e8e91b7426a2c22",
+    "initial_gaps": [
+      "live modal/inline transitions",
+      "inline Dialog nested in modal"
+    ],
+    "gap_followup": "coordinator added both fixture cases and strict native name/focus/marker assertions; final suite passed; production code unchanged after review"
+  },
+  "remaining": [
+    "SSR/client hydration and cross-bundle naming identity",
+    "complete provider/context/reset-registry audit",
+    "full Layer renderer, modalOutlet, hosting, dismissal/focus/inert and lifecycle",
+    "original MyContent/bash examples and separate recipe union",
+    "closed-inline compatibility",
+    "independently executed upstream appearance",
+    "physical devices, other engines, actual speech and parent review"
+  ],
+  "inventory": {
+    "integrated": 209,
+    "total": 261,
+    "advanced": false,
+    "parent_holds_cleared": false,
+    "historical_reports_modified": false
+  },
+  "publication_gate": "unchanged exact head; successful push and pull_request CI; checked/proposed/actual tree equality; GitHub MERGED; fetched-main ancestry; recorded separately after publication"
+}

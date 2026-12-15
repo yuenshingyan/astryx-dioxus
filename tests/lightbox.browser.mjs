@@ -84,6 +84,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const openBy = async element => {
     await evaluate(`${element}.focus(); ${element}.click()`);
     await waitFor(panel);
+    // A cached image can load while the entrance still holds touch input.
+    // These cases test gestures after entry, not the separate entrance guard.
+    await waitFor(`${panel}.getAnimations().every(animation => animation.playState === 'finished' || animation.playState === 'idle')`);
   };
   const waitForItem = async (alt, position) => {
     try {
