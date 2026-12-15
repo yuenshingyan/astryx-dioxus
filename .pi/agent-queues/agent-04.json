@@ -336,7 +336,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-04.json",
       "task_id": "Table"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "8026a94f6e8ec38dcf12d262779d1811cc65e9bc"
+    }
   },
   {
     "id": "review-remaining-TableBody",

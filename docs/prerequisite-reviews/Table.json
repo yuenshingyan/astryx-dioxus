@@ -1,0 +1,315 @@
+{
+  "component": "Table",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "blocked",
+  "requirements": [
+    "Table:01", "Table:02", "Table:03", "Table:04", "Table:05", "Table:06", "Table:07", "Table:08", "Table:09", "Table:10",
+    "Table:11", "Table:12", "Table:13", "Table:14", "Table:15", "Table:16", "Table:17", "Table:18", "Table:19", "Table:20",
+    "Table:21", "Table:22", "Table:23", "Table:24", "Table:25", "Table:26", "Table:27", "Table:28", "Table:29", "Table:30",
+    "Table:31", "Table:32", "Table:33", "Table:34", "Table:35", "Table:36", "Table:37", "Table:38", "Table:39", "Table:40"
+  ],
+  "findings": [
+    {
+      "requirement": "Table:01",
+      "state": "verification-needed",
+      "evidence": "src/table/component.rs already exposes all three densities and four divider choices with balanced/rows defaults; assets/styles/components/table.css applies their tokens. ba9a1f0b:docs/closure-evidence/Table-closure-01.json and its enclosing tests/table.rs retain the 288-combination owner-attribute assertions, absent from current tests/table.rs. Current cell/header suites and source-replay rasters cover narrower inherited treatment. The historical header raster failure is not erased by those implementations.",
+      "next_action": "Recover only missing default/matrix assertions from saved Table-closure-01, preserving current naming tests; independently execute the complete declared cell/header/row suite union. Keep exact RGBA comparison and full Table appearance gates open."
+    },
+    {
+      "requirement": "Table:02",
+      "state": "missing",
+      "evidence": "Alignment and wrap/truncate enums and CSS exist in component.rs/table.css; headers always use nowrap/ellipsis. data.rs accepts opaque Element cells only, with no default-value versus custom-renderer distinction and no automatic clipped-default-text tooltip. ba9a1f0b:tests/table.browser.mjs adds clipped-header/body and wrapped-height probes, not automatic tooltip behavior.",
+      "next_action": "Table/data owner should propose an additive default-value/custom-cell representation preserving Element callers, then reuse Text/truncation ownership for fitting, clipped, wrap and custom-renderer cases. Extract the saved CSS probes without replacing current scrolling/AX assertions; do not redo Tooltip repairs."
+    },
+    {
+      "requirement": "Table:03",
+      "state": "verification-needed",
+      "evidence": "component.rs defaults both flags to false; table.css counts even non-detail rows, and existing row suites exercise hover opt-out, disabled/header exclusions and detail parity. Saved closure-01 default/matrix assertions are not in current tests/table.rs. tests/table_row_closure.browser.mjs is a scoped source-derived replay, not independently executed upstream Table appearance.",
+      "next_action": "Recover the missing flag assertions; verify real pointer hover and exact light/dark row paint with current production code. Retain coarse/physical-device and full striped-recipe appearance gates."
+    },
+    {
+      "requirement": "Table:04",
+      "state": "verification-needed",
+      "evidence": "data.rs generates TableHeader/TableRow and TableBody/TableRow explicitly, uses an explicit header in preference to columns, and never generates a footer. Children mode passes supplied sections through. Current tests/table_header.rs, table_body.rs and table_footer.rs cover these native contracts, including empty-data headers and no data-mode footer. Bare caller tr nodes remain possible; SSR strings do not establish live hydration safety.",
+      "next_action": "Retain current section/precedence regressions and verify browser parsing plus actual SSR-to-client hydration for valid sectioned compositions. Document the caller obligation instead of asserting that opaque children have been validated."
+    },
+    {
+      "requirement": "Table:05",
+      "state": "missing",
+      "evidence": "Current TableColumn in src/table/data.rs has only key and rich Element header; TableDataRow contains positional Element cells. There is no record inference, column align/renderCell or base width field. Pixel/proportional geometry belongs to plugins/column_resize, not ordinary Table. Pinned Table/columnUtils.ts and types.ts own inference, fixed/weighted widths and omitted 60px versus explicit proportional 120px floors. Saved 09c413e0:data.rs instead requires width:f64 and String headers, an incompatible replacement.",
+      "next_action": "Scope additive Table-owned column/data/width helpers preserving current struct literals and rich headers, with an explicit migration proposal if that is impossible. Test inferred order, rich rendering, fixed/equal/weighted geometry and overridden floors before using width-dependent catalog fixtures. Do not silently install the historical incompatible column type."
+    },
+    {
+      "requirement": "Table:06",
+      "state": "missing",
+      "evidence": "data.rs keys unique nonblank String row IDs with id: and falls back to index: for blank/duplicate IDs. It has no property/function selector or finite-number identity contract. 41363a7a and 45001741:tests/table_closure.rs preserve source-order SSR assertions for blank, whitespace, duplicate and index-like IDs, not keyed DOM retention or window admission. Pinned tableIdentity.ts distinguishes explicit canonical identity and legacy fallback.",
+      "next_action": "Have the Table identity owner define additive selector/string/numeric semantics and test invalid/duplicate admission, reordering and actual DOM retention. Keep hydration/cross-bundle identity separately unverified; scope-derived viewport IDs and process-local counters cannot prove it."
+    },
+    {
+      "requirement": "Table:07",
+      "state": "missing",
+      "evidence": "src/table/plugins/mod.rs exposes TablePlugins with only infinite_scroll; sorting, selection, filtering, grouped/tree and column helpers use separate props or caller transforms. Optional filtering is already integrated, approved and checked by docs/table-filtering-recovery.json; its absence in historical triage is obsolete. Pinned Table.tsx/useBaseTablePlugins and BaseTable.tsx implement named ordered transforms, including context, columns, cells, rows and wrapper chrome. Independent helpers are not that pipeline.",
+      "next_action": "Propose a compatible additive named composition boundary under Table, preserving all existing props and filtering provider order. Resolve the actual pagination adapter/slot question with its owner, then verify order, selective opt-in, slot composition, removal and nested isolation. Do not repeat filtering implementation or treat lane reservations as dependencies."
+    },
+    {
+      "requirement": "Table:08",
+      "state": "missing",
+      "evidence": "Current Table has no virtualization prop, capability resolver or pre-cell row/column planner; data.rs constructs all rows and cells. Historical 307902af/09c413e0 provides a column-only candidate, whose TableVirtualization::column_seed accepts exactly one column capability. It neither supplies a combined axis contract nor preserves current column API. Pinned BaseTable.tsx resolves invalid capability lists and validates identity, row model, positive finite geometry and owned viewport before windowing.",
+      "next_action": "Coordinate Table, useTableRowsVirtualization, useTableColumnsVirtualization and shared useScrollableArea owners. Specify an additive at-most-one-per-axis capability union and admission first; implement row planning and adapt compatible column recovery. Test invalid lists, finite geometry, complete flat data, bounded/unbounded parents, both axes and cleanup. Unconditional full rendering is not a tested fallback."
+    },
+    {
+      "requirement": "Table:09",
+      "state": "missing",
+      "evidence": "Current sticky_columns supports logical pins but data.rs still mounts every cell. Saved 09c413e0 includes column_sections and virtualization/column_window code; mandatory numeric widths and String headers conflict with current rich Element API, and its column-only admission is incomplete for this requirement. Pinned BaseTable.tsx and plugins/virtualization separate geometry capability from structural plugins and default virtualized truncation.",
+      "next_action": "Adapt the saved planner only after compatible column/identity/viewport contracts are settled. Verify nearby unpinned mounting, permanent pins, scroll/focus anchoring, removal and full-render fallbacks for wrapping, custom renderers, structural models, offsets and unrepresentable geometry. Retain all caller definitions/data."
+    },
+    {
+      "requirement": "Table:10",
+      "state": "verification-needed",
+      "evidence": "Current Table creates a native semantic table in an inline-only use_scrollable_area viewport. Existing tests/table.browser.mjs checks overflow, tab order and AX names. Saved 45001741:tests/table_closure.browser.mjs adds direct native parents, ArrowRight movement, overflow-loss tabindex removal without losing focus. Block-axis windowing and its keyboard route do not exist.",
+      "next_action": "Extract the saved native/keyboard assertions, keeping current naming coverage. After row-window integration verify both-axis overflow, bounded vertical keyboard access and focus retention through range changes; do not present current horizontal coverage as vertical completion."
+    },
+    {
+      "requirement": "Table:11",
+      "state": "missing",
+      "evidence": "Existing sortable/selection plugins and their state suites supply native sort/check controls; Element cells support rich components. Saved 557e4ee9/45001741:table_closure.rs constructs Avatar/Link/Badge/StatusDot inside VirtualDom, and the browser suite asserts differing direction glyphs. No current detail-panel plugin or replaceable/disableable compact default empty-state API exists. Tree disclosure and caller-written details are not the pinned rowExpansion owner.",
+      "next_action": "Recover the compatible rich-cell/glyph assertions, not old production trees. Have rowExpansion supply its own detail behavior and Table supply default/replaced/disabled/loading-aware empty states. Verify all controls with existing sorting/selection suites and later detail-specific suites."
+    },
+    {
+      "requirement": "Table:12",
+      "state": "missing",
+      "evidence": "component.rs has no row_index_start/row_count props; data.rs creates no global ordinal metadata. The visible row_index plugin is independent. Saved table_closure.rs explicitly asserts ordinary data does not invent counts, not offset support. Pinned BaseTable.tsx distinguishes explicit legacy offsets from windowed logical header-inclusive positions and rejects incompatible offsets when windowing.",
+      "next_action": "Add scoped Table-owned global ordinal support without tying it to visible numbering. Test defaults, explicit offset/known total, unknown -1 total, header positions and virtualized metadata/conflicts against pinned code. Keep actual screen-reader table navigation separate from ARIA attribute assertions."
+    },
+    {
+      "requirement": "Table:13",
+      "state": "blocked",
+      "evidence": "Pinned Table.doc.mjs explicitly permits function-free data/pixel/proportional definitions across React RSC boundaries, with client wrappers for renderCell/functions. This Rust/Dioxus library has no React RSC bridge or serialization boundary. Saved 68c51878:table_closure.rs tests only pure resize configuration constructed outside a Dioxus scope and native SSR output; it cannot prove RSC interoperability.",
+      "next_action": "Request a bounded governing-contract decision: document a Rust SSR/pure-data adaptation and its exclusions, or identify a real React bridge target requiring separately approved integration. Do not add dependencies or claim Element/Callback is serializable. This decision need not block unrelated current-behavior assertions."
+    },
+    {
+      "requirement": "Table:14",
+      "state": "missing",
+      "evidence": "examples/showcase/table.rs renders Team members in children mode with three users and hover, without the pinned TableShowcase.tsx 600px Card or 1:2:1 plus 80px width configuration. Pinned source and current fixture were compared; the named heading is not the full recipe. Saved closure-13 is an audit, not an implementation of those widths.",
+      "next_action": "After Table base geometry is available, add the exact data-driven Card recipe in examples/showcase/table.rs and compare all records, widths and hover. Obtain independent pinned upstream resting/hover renders and executable full-recipe comparisons."
+    },
+    {
+      "requirement": "Table:15",
+      "state": "verification-needed",
+      "evidence": "examples/showcase/use_table_column_resize.rs and current use_table_column_resize suites cover real preview/release commits, exact changed-key patches and terminal proportional handling. Saved 68c51878/45001741:table_closure.browser.mjs adds responsive RTL shrink by 60px, fixed Name=160, Email shrinking 40, Role shrinking 20, no last splitter and no layout-only commit, with <1px geometry tolerance.",
+      "next_action": "Recover that complementary responsive assertion without replacing existing drag/keyboard/cancel tests. Run both enclosing suites with unchanged tolerances; separately compare the pinned Draggable Columns recipe appearance. No new resize implementation is indicated by this evidence."
+    },
+    {
+      "requirement": "Table:16",
+      "state": "missing",
+      "evidence": "No current Wide Table fixture or column-window runtime exists. Pinned ColumnsVirtualizationHookUsage.tsx keeps Sensor plus 120 month columns, uses pixel(160)/pixel(110), initialViewportWidth=960 and a pinned Sensor. Historical column recovery is real code, but incompatible, column-only and not verified on the current API.",
+      "next_action": "Let the column virtualization owner adapt its historical implementation and tests under src/table/plugins/virtualization/ after the Table contracts; add examples/showcase/use_table_columns_virtualization.rs. Verify changing mounted windows, pinned Sensor, retained complete data/columns and fallback cases, then independent full-recipe appearance."
+    },
+    {
+      "requirement": "Table:17",
+      "state": "verification-needed",
+      "evidence": "Current infinite_scroll owner and examples/showcase/use_table_infinite_scroll.rs implement caller-owned Future/Result, loading and accumulated product rows. Existing suites cover automatic loading/rejection/terminal batches. Saved e5d6a248/45001741:table_closure.browser.mjs disables IntersectionObserver before navigation and asserts manual batches 4,8,12,16,20 with every product in order and no terminal command/sentinel.",
+      "next_action": "Recover only missing manual-batch assertions while preserving current lifecycle coverage and the pre-navigation observer override. Independently execute automatic and manual cases; do not move caller fetch/cancellation ownership into Table. Full source recipe rendering remains separate."
+    },
+    {
+      "requirement": "Table:18",
+      "state": "missing",
+      "evidence": "Current Table is inline-scroll/full-rendered, with no row range/gap/pitch/anchor implementation. The saved row-virtualization closure refs are audits, not that implementation. Pinned RowsVirtualizationHookUsage.tsx specifies 56px rows, initialViewportHeight=320, bounded parent and complete 1000-product input.",
+      "next_action": "Implement the separately scoped row capability/planner and shared viewport geometry integration first. Add examples/showcase/use_table_rows_virtualization.rs and focused row suites proving bounded visible mounting, unbounded full rendering, retained caller data, header-inclusive ordinals, focus and anchor preservation."
+    },
+    {
+      "requirement": "Table:19",
+      "state": "verification-needed",
+      "evidence": "Current plugins/sticky_columns and examples/showcase/use_table_sticky_columns.rs exist. tests/use_table_sticky_columns.browser.mjs measures cumulative insets, LTR/RTL edges, central motion, seam shadows, resize, pin clearing and no overflow. Pinned StickyColumnsHookUsage.tsx uses seven pixel columns in a 560px capped viewport. Pinning tests do not establish virtualization or independently rendered source appearance.",
+      "next_action": "Retain and execute current pin/shadow suites, including the saved declared Rust use_table_sticky_columns_closure prerequisite when recovered by its owner. Compare matching pinned full-recipe states independently; no duplicate pinning implementation is proposed."
+    },
+    {
+      "requirement": "Table:20",
+      "state": "verification-needed",
+      "evidence": "Current TableSelectionToolbar and its showcase supply controlled in-flow actions/count/clear. Saved e5d6a248 adds Export-without-clearing and Delete-clears assertions while retaining three caller report rows. The current report fixture is not the pinned five-user weighted-column selection-plugin recipe; saved table_selection_toolbar_closure.rs provides a separate real shared-state integration contract, not exact catalog parity.",
+      "next_action": "Extract missing action assertions only after comparing current toolbar suite; retain keyboard clear, RTL ordering and cross-page counts. Add the matching five-user fixture after base widths and verify selection/helper/plugin/toolbar integration, then independently compare full recipe appearance."
+    },
+    {
+      "requirement": "Table:21",
+      "state": "verification-needed",
+      "evidence": "Current column_settings/state implementation, examples and tests already exercise essential Name, visibility projection, restoration at end and controlled caller definitions. Pinned TableColumnSettingsTable.tsx additionally declares five weighted columns and picker composition. Existing native MultiSelector adaptation is behavior evidence, not upstream picker appearance.",
+      "next_action": "Keep current visibility implementation; verify exact definitions/data/order and picker behavior against the pinned recipe. Reconcile the named fixture and base widths, and independently render closed/open/modified picker states. No missing filtering or Item prerequisite is inferred."
+    },
+    {
+      "requirement": "Table:22",
+      "state": "verification-needed",
+      "evidence": "Optional filtering, contexts, keyed header controls and mounted filtering fixture are already merged (docs/table-filtering-recovery.json, #472). Current use_table_filtering_closure covers draft/Apply/Reset. Saved 45001741:table_closure.browser.mjs adds exact header icon/label/no-visible-text and native Enter/Escape plus :popover-open assertions. Current Name/Status/Team/Joined/Score/ID two-member fixture differs from pinned five-employee Name/Email/Role/Department recipe.",
+      "next_action": "Do not restore filtering. Recover only nonduplicated header interaction assertions and add the exact fixture in examples/showcase/use_table_filtering.rs with its owner after base widths. Retain current shared-data/nested/removal regressions and verify independent open-popover appearance and native focus."
+    },
+    {
+      "requirement": "Table:23",
+      "state": "verification-needed",
+      "evidence": "Current examples/showcase/table_selection_toolbar.rs has caller-sticky reserved-space placement. Saved 61bddb88:tests/table_selection_toolbar.browser.mjs repairs the assertion to include clientTop + paddingBlockStart + insetBlockStart + marginBlockStart, preserving stationary-bar/moving-table and clear-while-scrolled checks. Historical ab77f164 failed with afterBar=32 versus expectedBar=16; that is not proven fixed by static review. Current 16rem/15-report/md adaptation differs from pinned 640px/40-user/sm recipe with metric cards.",
+      "next_action": "Reconcile the saved measured-inset assertion with the current suite without changing production placement or relaxing geometry. Verify capped overflow, no selection layout shift and clearing while scrolled; add the exact named floating recipe and independent renders separately."
+    },
+    {
+      "requirement": "Table:24",
+      "state": "verification-needed",
+      "evidence": "Current quarterly-table is compact/grid and contains the five pinned metric rows. Saved closure-21 compares every heading/value and logical-end numeric body alignment. Pinned TableGridDividersTable.tsx uses Metric proportional(2) plus four pixel(90), align=end columns; current children-mode min-width:480px and headings omit that column contract.",
+      "next_action": "Recover missing exact-value assertions, retain existing padding/border/overflow tests and add true base column geometry and heading alignment after Table sizing. Compare full numeric-grid appearance independently rather than treating cell-only replay as the full recipe."
+    },
+    {
+      "requirement": "Table:25",
+      "state": "verification-needed",
+      "evidence": "Current grouped_rows implementation and focused browser suite verify six people, exact labels/counts, full-span group cells, keyboard collapse/focus and measured full width under overflow. Pinned TableGroupedRowsTable.tsx uses Name proportional(2) and Role pixel(140); existing styling is not the base width API. Saved dedbc10d supplies an audit, not another grouping implementation.",
+      "next_action": "Retain current grouping; verify the matching named recipe after base column sizing. Independently compare expanded/collapsed full-recipe paint and preserve group-count and width assertions."
+    },
+    {
+      "requirement": "Table:26",
+      "state": "missing",
+      "evidence": "No TableInCard fixture appears in examples/showcase/table.rs. Pinned TableInCard.tsx is a 520px Card with Team Members heading, four users and 1:1:2 widths. Pinned Table.tsx consumes published logical padding/block bleed and corners; current wrapper CSS lacks this consumption and component.rs resets content padding variables to zero. Card's existing published inset contract is not itself Table bleed behavior.",
+      "next_action": "Table owns wrapper inset/edge compensation in component.rs and table.css; reuse Card-published values rather than reimplementing Card. Add exact fixture after widths; verify direct-first/last versus nested/wrapped cases, RTL, corners/focus ring and sibling non-overlap before independent appearance comparison."
+    },
+    {
+      "requirement": "Table:27",
+      "state": "verification-needed",
+      "evidence": "Current filtering fixture and plugin already render controls below headings, including ID spacer and compact sizing. Saved dedbc10d/45001741:table_closure.browser.mjs measures editor boxes below actual heading Ranges and inside each th. Pinned TableInlineFilterTable.tsx uses five employees and Name/Email/Role filters with weighted columns, unlike current two-member multi-editor fixture.",
+      "next_action": "Keep current filtering implementation and tests; reconcile the saved below-heading geometry assertions and add the exact named fixture through examples/showcase/use_table_filtering.rs ownership. Verify editor commits, clear, choices and spacer alongside full independent recipe rendering."
+    },
+    {
+      "requirement": "Table:28",
+      "state": "missing",
+      "evidence": "Current Table has no leading-mark automation recipe and src/hooks has no use_container_reveal implementation. Pinned TableLeadingMarkSelection.tsx uses useContainerReveal, Avatar tooltip=false, caller checkboxes, any-selection forceVisibility and NO selection plugin. Saved table_closure.rs tests only that a caller checkbox does not enable aria-selected/data-selected/utility cells; it cannot prove reveal or touch paint.",
+      "next_action": "Have useContainerReveal owner port the actual shared hook/CSS first, not a Table-local substitute; then add the four-automation recipe with existing selection state and no selection plugin. Verify hover/focus/any-selection/coarse behavior, hidden hit targets, Avatar tooltip suppression and absence of selected-row highlighting."
+    },
+    {
+      "requirement": "Table:29",
+      "state": "missing",
+      "evidence": "Current plugins/mod.rs has no pagination module/slot or mounted pagination fixture. Historical c105df66 has a slot-based implementation; ec5ee244 and 21bf7680 preserve a compatible separate TablePaginationLayout adaptation and tests, explicitly leaving slot parity unresolved. Pinned TablePaginatedTable.tsx slices twenty named users into five-row pages with paginateData and 1:2:1 columns; the saved thirteen-retained-row adapter fixture does not prove that recipe.",
+      "next_action": "Pagination owner should reconcile saved adapter versus additive named pipeline under an explicitly approved compatibility policy, retaining caller row/fetch ownership. Add pure pagination slicing and exact twenty-user recipe after widths; recover pagination suites, including the corrected selector placeholder assertion, then verify every page and independent appearance."
+    },
+    {
+      "requirement": "Table:30",
+      "state": "verification-needed",
+      "evidence": "Current resize implementation/fixture and focused tests cover preview, exact release patch, constraints and RTL cancel/keyboard behavior. Saved ae80b64d/45001741:table_closure.browser.mjs compares all keyed Name/Email/Role headings, fifteen five-user values and hover opt-in in column-resize-demo. Pinned TableResizableTable.tsx uses the same resize owner; no evidence justifies rewriting it.",
+      "next_action": "Recover the exact-data assertion and execute it with the existing drag/geometry suites, retaining the additional responsive-flex case. Verify full named recipe appearance independently; do not substitute data equality for paint."
+    },
+    {
+      "requirement": "Table:31",
+      "state": "missing",
+      "evidence": "Element cells already compose Link and Badge. Saved ae80b64d:tests/table_closure.rs verifies all five users, native column positions, mailto destinations and blue/purple/green badges within VirtualDom. The mounted TableRichCellTable recipe and base renderCell/weighted Email/80px Age sizing are absent. Pinned TableRichCellTable.tsx confirms those ownership boundaries.",
+      "next_action": "Recover the rich-cell SSR test without regressing its runtime construction repair. After additive Table renderer/width support, add the exact mounted email-Link/role-Badge recipe and browser checks, then independent full-recipe rendering. Do not redo shared Link/Badge implementations."
+    },
+    {
+      "requirement": "Table:32",
+      "state": "blocked",
+      "evidence": "Canonical metadata describes inherited-column tree indentation and chevron/right-click expansion, but pinned TableRowExpansionTable.tsx actually uses useTableRowExpansion for Ada/Alan/Grace order detail panels with ord-1001 initially open. Pinned plugins/rowExpansion/useTableRowExpansion.tsx explicitly distinguishes detail panels from tree hooks and contributes a right-click action. Current tree implementation supplies inherited cells, not that detail plugin; historical 6d55b667/27c8dffa/6895a336 contains a real detail candidate but is not installed or motion-complete.",
+      "next_action": "Coordinator must resolve the metadata/source governing contract without rewriting the canonical requirement. Preserve both interpretations as open: recover detail behavior under rowExpansion and verify the exact orders template; retain inherited-column/tree assertions separately and add real context-menu interaction if required. Motion stays with its upstream shared owner, not Table."
+    },
+    {
+      "requirement": "Table:33",
+      "state": "verification-needed",
+      "evidence": "Current row_index implementation, track recipe and focused tests verify exact track numbers, header scope, logical end gaps, monospace and tabular numerals. tests/use_table_row_index_closure.browser.mjs compares scoped index-column RGBA/bounds against a source-derived replay. Pinned TableRowIndexTable.tsx also uses weighted title/artist and pixel(90) Plays; the scoped replay is neither that full recipe nor executed upstream React.",
+      "next_action": "Retain current numbering and scoped comparator; verify matching base column widths and full track recipe states independently. Keep visible index separate from global ARIA ordinal implementation and speech."
+    },
+    {
+      "requirement": "Table:34",
+      "state": "verification-needed",
+      "evidence": "Current row_status plugin and job recipe already provide semantic/custom markers and tooltip routing. Saved 191304fc/45001741:table_closure.browser.mjs adds exact six-job/four-heading data, Queued 8x8 dot/no SVG and two injected gray paints while preserving the semantic error glyph. Injected paint tests routing, not shipped icon palette or active-theme artwork parity.",
+      "next_action": "Extract missing job/dot assertions; audit shared Icon/theme token support at the checked head before requesting any missing theme-slot work from that owner. Verify current row-status suites, actual tooltip behavior and independent matching theme renders; do not repeat Tooltip repairs or infer speech from descriptions."
+    },
+    {
+      "requirement": "Table:35",
+      "state": "verification-needed",
+      "evidence": "Current selection implementation and suites cover Space, mixed/all/none select-all, names, disabled/omitted rows, selected attributes and focus retention. The mounted Alice/Bob/disabled Charlie/Summary fixture differs from pinned TableSelectableTable.tsx five-user Name/Email/Role selection recipe. Saved closure-33 correctly treats those contracts separately.",
+      "next_action": "Keep selection behavior unchanged; add the exact five-user named recipe after base widths, run current selection/state/closure suites and compare matching selection states independently. Preserve disabled and summary coverage rather than replacing the richer regression fixture."
+    },
+    {
+      "requirement": "Table:36",
+      "state": "verification-needed",
+      "evidence": "Current sortable/state suites verify exact order, Enter/click, aria-sort, priority and focus. Saved table_closure browser adds distinct ascending/descending SVG markup. Pinned TableSortableTable.tsx uses five employees initially Name-ascending, weighted Email and pixel(80) Age; current Orders/locale fixtures are not that named recipe or column sortable declaration API.",
+      "next_action": "Preserve current sorting/locale/priority behavior and add exact initial-ascending employee recipe after compatible column/pipeline support. Recover the complementary glyph assertion, then independently verify full sort-state appearance."
+    },
+    {
+      "requirement": "Table:37",
+      "state": "verification-needed",
+      "evidence": "Current row stripe/hover behavior and row replay suites exist; saved closure-37 supplies a contact-sheet timeout repair, not a new stripe implementation. Pinned TableStripedTable.tsx is a five-user weighted Email/80px Age recipe absent from current TableExamples. Scoped exact row-paint comparison does not prove full-recipe layout.",
+      "next_action": "Preserve real-pointer row tests and exact tile comparisons, reconcile saved atlas changes only if absent, and verify within unchanged ordinary suite budget. Add exact striped recipe after widths; obtain independent resting/hover upstream renders."
+    },
+    {
+      "requirement": "Table:38",
+      "state": "verification-needed",
+      "evidence": "Current use_table_tree_state/use_table_tree_data and mounted file tree already compose nested state with inherited cells and aggregate expansion. Saved 45001741:table_closure.browser.mjs adds all initial/expanded Name/Kind/Size values, aggregate labels, exact root collapse and disconnection of four removed rows. Existing state tests also cover fresh draft remounts and descendant expansion memory. Pinned tree template declares Name proportional(2), Kind/Size pixel(90), not only manually styled headings.",
+      "next_action": "Recover missing exact-data/disconnection assertions without rewriting tree state; preserve current draft and collapse-memory tests. Verify full width contract and independent expanded/collapsed tree appearance. Do not substitute this tree for rowExpansion detail panels."
+    },
+    {
+      "requirement": "Table:39",
+      "state": "verification-needed",
+      "evidence": "Current column-settings-state showcase and browser suite already exercise Columns dialog, three checkboxes, essential Name protection, Space projection, append-on-restore, Reset restoring all three members/default order and Escape/focus return. Rust tests cover config handoff/default reset. Pinned useTableColumnSettingsStateHookUsage.tsx was inspected; no new state implementation is indicated.",
+      "next_action": "Retain and independently execute existing hook/consumer suites; compare full closed/open/modified/reset picker states against independently executed pinned source. Do not turn routine showcase registration into an API decision."
+    },
+    {
+      "requirement": "Table:40",
+      "state": "verification-needed",
+      "evidence": "Current use_table_sortable_state suites cover Shift priority steps/removal and readout. Saved 45001741:table_closure.browser.mjs adds actual CDP Customer click then Shift-Total click, all seven order IDs, priority 1/2 descriptions, end-aligned totals and ordinary Total replacement. Its one-target/eight-scenario repair preserves assertions after a historical 75-second timeout but has no runtime proof here.",
+      "next_action": "Recover the complete enclosing one-navigation suite, preserving observer setup and the final Total-to-none reset shared with the glyph scenario. Verify within unchanged budget and independently render matching none/primary/multisort states; offline dispatcher success is not browser execution."
+    }
+  ],
+  "saved_work": [
+    "Read canonical Table texts from .pi/astryx-batches.json in order, original .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-04.json Table assignment/result, predecessor 98610ba1 archive review context, docs/component-integration.json, prerequisite-reconciliation.json and historical triage. Table remains pending-review with nine applied closure audits, one failed closure and a held parent; applied research is not implementation completion. Source files inspected here match the requested 98610ba1 assessment for the reviewed Table paths; the worktree starts at later planning-only d94867a6.",
+    "Original Table worker failed with exit 143; its /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-T0xVq1/agent-04-Table path is registered prunable, with registered tip 4159dea6434e1e202e8a44d25b2f2bc6bb43b4f9. That tip is an AlertDialog integration, not proof that interrupted uncommitted Table work survives. Actual unsaved original worktree contents/check log are unavailable: blocked, not discarded or reconstructed.",
+    "Inspected Git objects for all nine saved results: 41363a7ae375f73b12e9ce0aadcc4b841df4ef6c (column/identity/pipeline/window audit plus SSR assertions); 557e4ee9c628e21398d074cf05b0c7c355631ff8 (VirtualDom rich-cell fixture repair); 68c518787d53979ce26afca6d553bda8b08a10f2 (RSC/recipe audit and responsive width assertion); e5d6a2482c2039ab2549be4a8d92e3086ad27747 (command batches/bulk actions); 61bddb88db6f645cdc08718e31ac7cefc42dd542 (sticky scrollport-padding assertion); dedbc10d4cce62fb0d9fdd76ff9facf92fefe025 (inline filters/no implicit selection); ae80b64d532358838355d5eeb994c1b66ed27610 (rich email cells and recipe data); 191304fcea6c4f115e36db10ff04f0461cb8ca60 (job/status audit/assertions); 45001741f4b70d7e40f85c972a859ee017073f36 (eight-scenario shared-mount repair). Read the actual combined tests/table_closure.rs and tests/table_closure.browser.mjs at 45001741 and enclosing docs/table-port.md, not just tip diffs. These suites are absent at the current checkpoint and are recoverable verification work, not production completion.",
+    "Read ba9a1f0b2c83ff4b16c19315fee7e024356e1218 closure-01 evidence and saved table/browser assertions; ec5ee2441d4a69e1abf40c443bc815e0a19dfb33 original closure-01 assignment/result preserves header-cell pixel mismatch at case index 1, x=140,y=15, expected [39,39,39,255], actual [40,40,40,255]. The result failed after two repairs, and its original exit-143 recovery record remains. Atlas IIFE/timeout repairs are not proof of resolution. No assertion or tolerance change is proposed.",
+    "Read the saved closure-21 and closure-37 enclosing notes: ab77f164fd8bd287f020e588a01c246d48bff722 toolbar inset failure, de608b135118aa3590f280113a230ff88f12cc1a row-raster 75-second timeout and 3a6cfcb699cbda5ff714faea580a55404b279326 shared behavioral 75-second timeout remain recorded. Saved repairs reduce redundant screenshots/mounts, retain exact RGBA, tile fit/blank checks, pointer coverage and all scenario assertions, and do not establish real runtime timing. Current scripts/verify_queue_contribution.py grants 120 seconds only to table_header_cell_closure; preserve that exception and ordinary 75-second budgets, no retries.",
+    "Historical geometry recovery 307902af plus 09c413e03ff63daf0be7a4cbe95591be4dddc66b was inspected through actual data.rs and virtualization module: real column capability/window construction, but String header/required width and column-only list admission. Not safe wholesale extraction into current Element headers or evidence of row/combined windowing. Separately inspect its full browser body (including reported stray EOF/removal-focus gaps) before any future extraction; it was not executed here.",
+    "Historical c105df669530169555572ccad8145748f2c7e663 pagination module is real code with TablePlugins::pagination, whereas ec5ee244:docs/use-table-pagination-port.md preserves the later separate-layout adaptation and selector-placeholder test repair. Neither is installed here. Historical row-expansion module/config at 6895a3365981dcd09dd2c929d149996276466263 was inspected with the 6d55b667/27c8dffa recovery context: real detail-panel candidate, not current integration or AnimatedLayout completion. Saved closure-only results for row virtualization/reveal are not an implementation substitute.",
+    "docs/table-filtering-recovery.json is newer partial proof: optional Table.filtering, separate store/variant ownership, generated headers, nested masking, shared data/reactive removal regressions and exact-head CI are recorded merged in #472. Do not restore filtering or broaden its approval to new TableColumn/TablePlugins changes. docs/saved-work-after-wiring-review.json was read including the PowerSearch correction; it contains no independent Table completion result. No saved result, failure, worktree registration or parent hold was edited.",
+    "Pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e was read via immutable raw source URLs: packages/core/src/Table/Table.tsx, BaseTable.tsx, Table.doc.mjs, index.ts, types.ts, columnUtils.ts, tableIdentity.ts, virtualization/index.ts, virtualization/useTableRowsVirtualization.ts, virtualization/useTableColumnsVirtualization.ts (the initial .tsx lookup returned 404; the correct .ts owner was then retrieved), useBaseTablePlugins.ts, hooks/useContainerReveal.ts, pagination/useTablePagination.tsx, rowExpansion/useTableRowExpansion.tsx, plus each of the 27 assigned CLI Table template TSX owners. This was source inspection, not an upstream application build or appearance capture. Missing original local logs/uncommitted work and independent upstream renders remain blocked."
+  ],
+  "prerequisites": [
+    "Table data/geometry owner: pinned packages/core/src/Table/types.ts, columnUtils.ts, tableIdentity.ts and BaseTable.tsx map to current src/table/data.rs and src/table/component.rs. Current key/header-only positional API lacks default-value/custom-renderer separation, base widths/floors, selectors and ARIA offsets. Propose additive configuration/helpers before any breaking struct change; approval is needed only for actual incompatibility or changed upstream ownership, not ordinary additive exports. Preserve existing rich Element headers, exhaustive literals and children/data precedence.",
+    "Table pipeline owner: pinned Table/useBaseTablePlugins.ts and BaseTable transforms map to src/table/plugins/mod.rs and Table-owned render integration. Current TablePlugins only has infinite_scroll. Decide compatible named composition versus existing separate props together with pagination; retaining current APIs/provider order is mandatory. Filtering owner src/table/plugins/filtering/mod.rs and use_table_filtering.rs is already integrated, not a missing gate. Its approved scope expressly excluded TableColumn/TablePlugins changes.",
+    "Virtualization owners: pinned packages/core/src/Table/plugins/virtualization/useTableRowsVirtualization.ts, useTableColumnsVirtualization.ts, useTableWindow.ts and TableColumnWindow own capabilities/window planning; parent Table/tableRuntime.ts, tableColumnWindowing.ts and tableColumnAdmission.ts retain their separate runtime/consumption/admission seams. Proposed Rust files are src/table/plugins/virtualization/mod.rs, use_table_window.rs and table_column_window.rs, with parent src/table/table_runtime.rs, table_column_windowing.rs and table_column_admission.rs as needed, not a new catch-all utility. Current virtualization directories/seams are absent; reconcile historical column_window.rs without collapsing upstream boundaries. Historical references to src/utils/use_table_rows_virtualization.rs are candidates, not ownership permission; any departure from pinned ownership requires approval. useTableRowsVirtualization (canonical review agent-10) must supply real row planning; useTableColumnsVirtualization (agent-04) can adapt historical column work. Neither lane position supplies the other axis.",
+    "Shared viewport owner useScrollableArea: src/hooks/use_scrollable_area.rs, src/hooks/use_scrollable_area.js and src/hooks/use_scrollable_area/standalone.rs expose the existing mount/controller and public standalone state. Current Table consumes only inline mount behavior. Review a compatible single-owner geometry subscription for viewport/table/body/pitch and both-axis access before adding Table observers; no second Table-local scroll controller. Bounded scope authorization is needed for those exact shared files, not a dependency on a queue reservation.",
+    "Pagination owner useTablePagination (agent-09): pinned Table/plugins/pagination/useTablePagination.tsx and paginateData map to missing src/table/plugins/pagination/mod.rs, examples/showcase/use_table_pagination.rs, tests/use_table_pagination.rs and tests/use_table_pagination.browser.mjs. Recover compatible saved implementation only after deciding whether the separate TablePaginationLayout satisfies the upstream slot contract or an additive named pipeline is required. Keep caller slicing/fetch/loading responsibility and add pure slicing separately; do not add a required TablePlugins field without approval.",
+    "Detail owner useTableRowExpansion (agent-03): missing src/table/plugins/row_expansion/mod.rs and use_table_row_expansion.rs, examples/showcase/use_table_row_expansion.rs, tests/use_table_row_expansion.rs, tests/use_table_row_expansion.browser.mjs and tests/use_table_row_expansion_closure.rs. Current tree owner src/table/plugins/tree/ already exists and must remain separate. Resolve Table:32 metadata versus TSX explicitly. Shared AnimatedLayout must come from its motion owner (pinned motion/animatedLayout.ts and LayoutChangeSnapshot), not Table; historical src/utils/use_animated_layout.rs reference does not approve relocating that ownership.",
+    "Reveal owner useContainerReveal (agent-10): pinned packages/core/src/hooks/useContainerReveal.ts and hooks/containerReveal.stylex.ts must supply missing src/hooks/use_container_reveal.rs, its scoped CSS, examples/showcase/use_container_reveal.rs and focused tests under the hook owner before Table's leading-mark consumer. Stylesheet placement/order must be resolved by that owner/coordinator after source inspection; do not invent a Table-only reveal rule. Avatar, selection state and existing Item are present; no repeat of their repairs is requested.",
+    "Table empty/inset/rendering owner: src/table/component.rs, data.rs and assets/styles/components/table.css should reuse shared EmptyState, Text/truncation and Card-published container padding/corners rather than relocating those owners. Missing empty-state default/replacement/disable and wrapper bleed are separate from virtualization. For status appearance, audit current src/icon/ and assets/styles token owners before proposing any missing theme slot/palette implementation; injected gray or fallback glyph tests cannot settle shipped artwork fidelity.",
+    "Verification evidence owner: tests/table_closure.rs and tests/table_closure.browser.mjs are recoverable saved enclosing tests; current tests/fixtures/table-header-cell-closure/reference.mjs already exists. No new fixture prerequisite should be invented from old triage. Independent execution of upstream 476a315 source, full-recipe references and actual hydration/device/speech evidence are unavailable in this review. The RSC adaptation and Table:32 governing contract are real consequential decisions; ordinary fixture/export registration is not.",
+    "Coordinator owns src/lib.rs, src/table/mod.rs and other owner-module registration, src/hooks/mod.rs, examples/showcase.rs, Table showcase submodule registration in examples/showcase/table.rs, assets/styles/order.txt and generated assets/astryx.css. Separate fixture-body edits from registration hunks. No approval to change cascade order, add dependencies, weaken comparators, publish, or release implementation/verification/parent holds is implied."
+  ],
+  "proposed_scopes": [
+    "Prerequisite implementation A, Table-only additive design: src/table/data.rs and component.rs with narrowly scoped new Table-owned helpers/tests for base widths/floors, optional default data/renderer distinction, identity and global ARIA indexing. Preserve existing positional data and rich headers; require explicit approval only for an unavoidable public break. Establish exact signatures before adapting saved geometry. Empty-state and container-bleed work should be separate small Table scopes, not prerequisites to recovering unrelated assertions.",
+    "Prerequisite implementation B, virtual geometry: shared useScrollableArea owner supplies one compatible geometry subscription; Table parent owns runtime/identity/admission seams and the virtualization plugin owner supplies capability union, row planning/pitch/anchor and compatible recovered column planning under src/table/plugins/virtualization/, preserving the separate parent files named above. Coordinate exact Table integration hunks, not whole-file restores. Row and column fixtures/tests remain separate; test their union after both exist. Do not treat this read-only review as approval to port the historical mandatory-width/String-header API.",
+    "Prerequisite implementation C, plugin consumers: independently scope pagination/layout/slicing recovery under pagination and detail-panel recovery under row_expansion, preserving current filtering/selection/tree/resize/infinite-scroll behavior. Resolve named-pipeline compatibility and Table:32 contract before affected API work. Shared AnimatedLayout and useContainerReveal stay with their own pinned owners, with dedicated tests before Table consumers. No new component implementation is claimed by audit extraction.",
+    "Recoverable verification scope now: reconcile ba9a1f0b and all nine saved Table closure bodies with current tests/table.rs, table.browser.mjs, table_selection_toolbar.browser.mjs and the current cell/header/row raster suites; add absent table_closure.rs/browser only as complete enclosing suites. Preserve VirtualDom rich-cell construction, exact data arrays, native key/pointer paths, observer-before-navigation, sort reset, measured sticky padding and all current regressions. Do not restore already-integrated filtering, Item or tooltip/announcement fixes from the broad saved tree.",
+    "Fixture implementation scope after relevant APIs: exact Table recipe bodies in examples/showcase/table.rs or dedicated Table-owned example modules; edits to use_table_filtering.rs, use_table_pagination.rs, use_table_row_expansion.rs and the virtualization/reveal fixtures require those explicit owners. Keep existing richer regression fixtures and add exact catalog recipes, rather than replace disabled/locale/draft/cross-page coverage. Base width contracts, not resize used as a surrogate, must drive ordinary data examples.",
+    "Shared wiring scope, coordinator only: exports/owner-module declarations, showcase registration and CSS bundling after reviewed owner commits. Table.filtering wiring and existing TableColumn exports are already present. Routine additive wiring does not require a fictional API approval; intentional public breaks, ownership changes, cascade changes and dependencies do. Path reservations serialize writes but are not runtime prerequisite edges.",
+    "Later focused verification: execute the complete declared Rust/browser union below on the combined implementation head, recovering missing enclosing suites first. Explicitly include shared-consumer regressions for nested Tables, generated versus explicit headers, filtering/tree/resize wrapper composition, caller row ownership, removal/unmount and both-axis focus. Existing pure/SSR and controller tests do not replace mounted DOM/layout, hydration or independently executed source checks.",
+    "Independent verification scope: independently build/render the pinned upstream recipes with recorded revision/font/theme/viewport/DPR/state, compare matching complete port captures using preserved comparators, and obtain physical pointer/touch and assistive-technology navigation/spoken-output evidence. Keep scoped HTML/CSS replays as scoped evidence only. Coordinator retains exact-head full CI, publication authorization and all parent closure decisions. No execution is authorized or performed by this report."
+  ],
+  "checks": {
+    "rust": [
+      "table", "table_header", "table_body", "table_footer", "table_cell", "table_header_cell", "table_row", "table_closure",
+      "use_table_column_resize", "use_table_infinite_scroll", "use_table_sticky_columns_closure", "table_selection_toolbar", "table_selection_toolbar_closure",
+      "use_table_column_settings", "use_table_filtering_closure", "use_table_grouped_rows", "use_table_pagination", "use_table_row_expansion_closure",
+      "use_table_row_index", "use_table_row_status", "use_table_selection", "use_table_selection_closure", "use_table_selection_state",
+      "use_table_sortable_state", "use_table_sortable_closure", "use_table_sortable_state_closure", "use_table_tree_data", "use_table_tree_data_closure",
+      "use_table_tree_state", "use_table_column_settings_state", "use_table_filter_state"
+    ],
+    "browser": [
+      "table", "table_cell", "table_header_cell", "table_row", "table_body", "table_footer", "table_cell_closure", "table_header_cell_closure", "table_row_closure",
+      "table_closure", "use_table_sortable_state", "use_table_selection", "use_table_column_resize", "use_table_infinite_scroll", "use_table_infinite_scroll_closure",
+      "use_table_sticky_columns", "table_selection_toolbar", "use_table_column_settings", "use_table_filtering_closure", "use_table_grouped_rows", "use_table_pagination",
+      "use_table_tree_data", "use_table_row_index", "use_table_row_index_closure", "use_table_row_status", "use_table_tree_state", "use_table_column_settings_state",
+      "table_header", "use_table_filter_state", "use_table_selection_state"
+    ],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "All forty IDs remain individually open. This blocked source assessment neither changes checklist boxes nor completes a port. No builds, tests, browsers, services, queues or other agents were run; listed suites are preserved planned verification, not reported passes. Full CI and WebAssembly checks were not run by this review.",
+    "Missing enclosing test evidence must be recovered before execution: current table_closure.rs/browser, use_table_pagination.rs/browser, use_table_row_expansion_closure.rs, use_table_sticky_columns_closure.rs and use_table_infinite_scroll_closure.browser.mjs are absent at the checkpoint. Preserve these historical declared names rather than silently substitute current related suites; owner reconciliation may reveal further enclosing fixtures. Actual original interrupted worktree/log contents remain unavailable and blocked.",
+    "Base record/default renderer/width floors, selector identity, named plugin composition, row/column/both-axis admission/windowing, global ARIA ordinals, default empty-state and container bleed remain implementation gaps. Existing optional filtering and TableColumn/root export are not missing; do not repeat merged hook/naming/filtering/Item/reset/entrance/open-shadow/tooltip/announcement work.",
+    "Real unresolved decisions: additive versus actually breaking column/identity/pipeline design, pagination adapter acceptance versus named slot parity, Rust/Dioxus interpretation of RSC boundaries, and Table:32 metadata/tree versus pinned detail-panel TSX. Require approval before actual public API/ownership/dependency/cascade changes, not before routine source-compatible wiring. Reservations, lane order and coordinator selection are not API dependency gates.",
+    "Preserve historical Table-closure-01 one-level RGBA mismatch, toolbar inset failure, row-paint/shared-mount 75-second failures and all exit-143 interruptions. Preserve exact RGBA, blank/fit rejection, <1px responsive geometry tolerance, native pointer/keyboard assertions and timing budgets. Current 120-second allowance applies only to table_header_cell_closure. Saved repair commits and applied audits do not prove those failures resolved on this head; no retry/tolerance/budget relaxation is proposed.",
+    "Independent upstream full-recipe appearance evidence is unavailable. Current source-derived replay fixtures, independently coded HTML/CSS references, DOM arrays, injected token paint and computed geometry are useful bounded tests but not independently executed pinned upstream appearance. All assigned named recipes retain full-recipe reference/capture/comparison gates with revision, font/theme, viewport/DPR and relevant hover/filter/picker/page/selection/sort/scroll/expansion states.",
+    "Live SSR hydration, canonical row-key stability across mounted updates, deterministic identity across server/client and cross-bundle contexts remain unproven; process-local/scope IDs cannot close these gates. Native semantic section output alone is not hydration execution. Preserve full source ownership and cleanup requirements for new observers/listeners/windowing.",
+    "Physical mouse/pen/touch, cross-engine scroll/focus behavior and actual screen-reader table navigation/spoken output remain unsupported. ARIA attributes, announcement writes, visibility and accessibility-tree assertions do not prove speech. Device/speech checks must use the completed relevant behavior and matching recipes, not placeholders.",
+    "Table-parent-review remains coordinator-held: Resolve every listed requirement and any prose-only or manual closure gate first. Related owner parent holds, historical results and saved worktrees remain untouched. Require exact-tree focused/shared checks and exact-head CI before independent verification or any later separately authorized publication; nothing is published by this task."
+  ]
+}
