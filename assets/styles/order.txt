@@ -42,6 +42,8 @@ components/base-typeahead.css
 components/tokenizer.css
 components/power-search.css
 components/nav-heading-menu.css
+layer/layer-text-reset.css
+layer/layer-structure-reset.css
 components/modal-and-popover.css
 components/layer-inset.css
 components/item-list-toolbar-chat.css

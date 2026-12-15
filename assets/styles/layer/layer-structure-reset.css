@@ -1,0 +1,10 @@
+/* Layer/layerStructureReset.stylex.ts, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * Name structural channels; do not clear theme tokens or writing context.
+ */
+@layer astryx-base {
+  :where(.astryx-layer-structure-reset) {
+    --step-connector-gap: initial;
+    --_astryx-text-overflow-wrap: initial;
+  }
+}

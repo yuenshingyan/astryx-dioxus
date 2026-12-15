@@ -76,7 +76,9 @@ both the changed tree and untouched main; it remains recorded, not passed.
 ## Explicit remaining prerequisites
 
 - Automatic title IDs/naming and dynamic name synchronization, preserving explicit precedence and focus ownership.
-- Layer-owned text/structure resets and a complete provider-boundary audit.
+- A complete Layer provider-boundary audit and cross-copy reset-registry parity.
+  The [named text/structure CSS resets](layer-resets-port.md) now apply to both
+  Dialog modes under their Layer owners; the existing context chain is unchanged.
 - Full Layer input-hold and modalOutlet dependency reconciliation.
   The [entrance-only prerequisite](layer-entrance-input-port.md) now supplies native
   Dialog viewport holds and scoped shared-input wiring. It does not supply

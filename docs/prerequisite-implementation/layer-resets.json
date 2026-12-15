@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "status": "partial Layer-owned styling prerequisite consumed by Dialog; not migration completion",
+  "base": "2c63854ef6daa675db072f06c598392fef7f6115",
+  "upstream_sources": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "sources": [
+      {
+        "path": "Layer/layerTextReset.stylex.ts",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerTextReset.stylex.ts",
+        "sha256": "8b7f8b9a81a0b0b1bee4ae8a833ff5f1fea804c430016daf828ece9c98d1738d",
+        "bytes": 1242
+      },
+      {
+        "path": "Layer/layerStructureReset.stylex.ts",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerStructureReset.stylex.ts",
+        "sha256": "3629ac9d4ceb06e6c9ca8550eaa90fa4c2ab6474f7375f42468068d0f0efa79e",
+        "bytes": 1635
+      },
+      {
+        "path": "Layer/layerScopedContext.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerScopedContext.tsx",
+        "sha256": "4a3af8b04ec42b4c51ed1e1bfc0c1b142baaa3480a851b53ce9b7cc6fc59087b",
+        "bytes": 2069
+      },
+      {
+        "path": "Dialog/Dialog.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Dialog/Dialog.tsx",
+        "sha256": "1813000c0f0e96da5d23b01ed443a79a4ce381477c23f95ffb6011a821c4f485",
+        "bytes": 38026
+      }
+    ],
+    "preparation_note": "Broad archive exceeded the explicit 64 MiB download bound; no archive extracted. Retrieved only the four selected immutable source files instead."
+  },
+  "contract": {
+    "text_properties": [
+      "fontFamily",
+      "fontSize",
+      "fontWeight",
+      "lineHeight",
+      "fontStyle",
+      "textAlign",
+      "textAlignLast",
+      "textIndent",
+      "textTransform",
+      "letterSpacing",
+      "wordSpacing",
+      "textShadow",
+      "whiteSpace",
+      "wordBreak",
+      "overflowWrap",
+      "hyphens"
+    ],
+    "text_property_count": 16,
+    "additional_browser_comparison": "Dialog existing primary color, not a seventeenth text reset",
+    "structural_properties": [
+      "--step-connector-gap",
+      "--_astryx-text-overflow-wrap"
+    ],
+    "structural_value": "initial",
+    "selectors": "zero-specificity named Layer classes in existing astryx-base cascade layer",
+    "consumers": "Dialog modal and inline; other consumers not silently wired"
+  },
+  "ownership": {
+    "styles": "assets/styles/layer/",
+    "context_boundary_unchanged": "src/layer/layer_scoped_context.rs",
+    "complete_context_audit": "deferred",
+    "existing_stylesheet_order_preserved": true,
+    "new_entries_before_existing_dialog_styles": [
+      "layer/layer-text-reset.css",
+      "layer/layer-structure-reset.css"
+    ],
+    "generated_asset": "assets/astryx.css regenerated with scripts/bundle_styles.py",
+    "caller_class_prefix": "astryx-dialog caller-class preserved",
+    "dialog_style_filter": "unchanged; no public style prop added",
+    "dependency_api_suppression_changes": false
+  },
+  "checked_source_files": [
+    {
+      "path": "assets/astryx.css",
+      "sha256": "a80c9e89ac12c8c1c3a7b62d1314626ac202548bac2115dda36fdbcb715543b3"
+    },
+    {
+      "path": "assets/styles/layer/layer-structure-reset.css",
+      "sha256": "687159119937bd1a28cadafa30076f3dd3c66aa7cd98c0af3ac85ac191438676"
+    },
+    {
+      "path": "assets/styles/layer/layer-text-reset.css",
+      "sha256": "1ffbd44202394149e72db0817ab2b9d7b7b5f7afb35b1288099d11256fde42e5"
+    },
+    {
+      "path": "assets/styles/order.txt",
+      "sha256": "580226b92e609675491c4514b7b5907c155eecf1f8441ee705e2d73492d07f2d"
+    },
+    {
+      "path": "examples/showcase/use_imperative_dialog.rs",
+      "sha256": "eb3e329ae491504b973df36adc869b35f27b37047ceca0e05f522f9cab450528"
+    },
+    {
+      "path": "src/dialog/component.rs",
+      "sha256": "c38acb3f0ca7f8635a29e60c45270048337b34df84aa81644a7440c8a3415f44"
+    },
+    {
+      "path": "tests/dialog.browser.mjs",
+      "sha256": "4aa951ceb294a49e3b7a33a4cb68475c20bf626cd562ecd080fc9a7e4d3333e4"
+    },
+    {
+      "path": "tests/layer_resets.browser.mjs",
+      "sha256": "9d2657d7489a67e875e70d872b9f83c4c3067620020f6fe8083ee19f70b1fcad"
+    },
+    {
+      "path": "tests/layer_resets.rs",
+      "sha256": "ed838a095aa8b3d2194e0bd8b808d1d2f53e9a968c452919ce979a30f7f7b579"
+    }
+  ],
+  "source_fingerprint_algorithm": "SHA-256 of sorted UTF-8 path + NUL + lowercase file SHA-256 + newline",
+  "source_fingerprint": "21d4670af36d979714fe2ed65e53be122ccac4b894b383968076d4d159dcbd3d",
+  "checks": {
+    "resources": {
+      "build_jobs": 2,
+      "incremental": false,
+      "dev_debug": 0,
+      "test_debug": 0,
+      "cargo": "locked/offline",
+      "browser": "finite owned preview and Chrome/CDP; external HTTPS blocked"
+    },
+    "rust": {
+      "focused_tests_passed": 28,
+      "targets": [
+        "layer_resets",
+        "dialog",
+        "dialog_header",
+        "alert_dialog",
+        "use_imperative_dialog",
+        "button_group_complete",
+        "text_complete"
+      ],
+      "library_units_passed": 77,
+      "rustdoc_passed": 22,
+      "no_default_feature_lib": "passed",
+      "strict_focused_clippy": "passed for lib/showcase/listed targets",
+      "showcase_wasm": "passed"
+    },
+    "browser": {
+      "passed_suites": [
+        "layer_resets",
+        "dialog",
+        "dialog_header",
+        "alert_dialog",
+        "use_imperative_dialog_closure",
+        "dialog_entrance_input",
+        "input_hold_interaction",
+        "tooltip",
+        "use_tooltip_closure",
+        "hover_card",
+        "text_tooltip",
+        "status_dot_tooltip",
+        "tooltip_presentation",
+        "use_press_feedback",
+        "drawer",
+        "mobile_nav",
+        "dropdown_menu"
+      ],
+      "passed_suite_count": 17,
+      "engine": "Chrome/159.0.8154.59",
+      "new_fixture": "separate sibling actual imperative Dialog plus visible inline preview, source-derived reference, hostile ancestor, explicit inner overrides, local live tokens and caller-class controls",
+      "native_fixture_actions": "11 exact once-per-request trusted mouse/keyboard activations",
+      "comparisons": "sixteen pinned text properties plus existing Dialog color; named reset channels, Text fallback, writing context, unrelated custom properties, reactive tokens, caller overrides and reopen",
+      "retained_native_hold_cases": 14,
+      "retained_press_feedback_source_derived_png_comparisons": 30,
+      "suite_budget_seconds": 75,
+      "table_header_cell_existing_exception_seconds": 120,
+      "independent_upstream_renderer_or_device_speech_proof": false
+    },
+    "tooling": {
+      "format": "passed",
+      "css_bundle": "passed",
+      "existing_order_subsequence": "exactly preserved",
+      "queue_validator": "passed",
+      "queue_validator_tests": 14
+    },
+    "not_run": [
+      "full local Rust suite",
+      "all-target local Clippy",
+      "ProgressBar browser suite",
+      "complete layer-scoped provider audit",
+      "independent upstream rendering",
+      "physical devices",
+      "cross-engine execution",
+      "hydration replay",
+      "actual speech"
+    ],
+    "publication": "exact-head push/PR full CI and guarded merge remain separate gates at receipt creation"
+  },
+  "failures_retained": [
+    {
+      "suite": "layer_resets Rust",
+      "stage": "before implementation",
+      "failure": "SSR class was astryx-dialog caller-reset without Layer markers",
+      "resolution": "both modes/variants now attach named reset classes and keep caller tokens"
+    },
+    {
+      "suite": "layer_resets browser",
+      "stage": "before implementation",
+      "failure": "layer-reset-modal fontFamily cursive != serif",
+      "resolution": "native modal and inline now use active body tokens and exact named formatting resets"
+    },
+    {
+      "suite": "use_imperative_dialog Rust",
+      "stage": "first shared run",
+      "failure": "two retained assertions lost contiguous astryx-dialog caller-surface/fresh-default prefix after inserting classes",
+      "resolution": "append reset markers after original component/caller prefix; retained test file unchanged"
+    },
+    {
+      "suite": "dialog browser",
+      "stage": "shared regression",
+      "failure": "coarse reduced tuple standard/none/0s/none differed from unchanged standard/astryx-dialog-fade/0.2s/none expectation",
+      "resolution": "replace indirect touch-history primer plus programmatic click with fresh-hit-tested trusted touch opener and explicit touch-mode assertion; original tuple/keyframes/mouse-after-key assertions and budget retained; no precise event-race cause claimed"
+    },
+    {
+      "suite": "progress_bar",
+      "stage": "historical",
+      "status": "earlier changed/baseline idle UpdateLayoutTree <= 2 failures retained in original receipt; not rerun or marked passed here"
+    }
+  ],
+  "static_review": {
+    "method": "independent read-only source review; no runtime executed by reviewer",
+    "report": "No findings within the requested scope.\n\nThe CSS matches the pinned sixteen text resets and two named structural properties. Dialog consumes both zero-specificity classes without changing style filtering or boundary behavior. Existing stylesheet entries retain their relative order.\n\nReviewed all requested files and verified pinned-source manifest hashes. No edits, builds, tests, or browsers run; this is static-review evidence only.",
+    "note": "Caller-prefix ordering compatibility repair and native input setup follow-up were subsequently verified by coordinator retained tests."
+  },
+  "remaining_gates": [
+    "Full provider/cross-copy reset-registry audit, automatic naming and original MyContent/bash fixtures",
+    "Closed-inline compatibility and full Layer renderer/hosting/dismissal/focus/inert",
+    "Closed shadow, hydration, executed upstream appearance, physical input, cross-engine, actual speech and parent review",
+    "Historical ProgressBar failure remains independent"
+  ],
+  "inventory": {
+    "integrated": 209,
+    "total": 261,
+    "outside_integration": 52,
+    "advanced": false
+  },
+  "queue": {
+    "tasks": 267,
+    "requirements": 2289,
+    "eligible": 0,
+    "held": 263,
+    "applied_read_only_reviews": 4,
+    "run_started": false,
+    "holds_released": false
+  },
+  "history_policy": "Original review reports, earlier implementation receipts, failures, saved work, checklist boxes and parent holds unchanged."
+}

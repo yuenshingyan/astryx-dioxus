@@ -1,0 +1,24 @@
+/* Layer/layerTextReset.stylex.ts, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * Keep the baseline weaker than component and caller styles.
+ */
+@layer astryx-base {
+  :where(.astryx-layer-text-reset) {
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    font-weight: var(--text-body-weight);
+    line-height: var(--text-body-leading);
+    font-style: normal;
+    text-align: start;
+    text-align-last: auto;
+    text-indent: 0;
+    text-transform: none;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-shadow: none;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+}
