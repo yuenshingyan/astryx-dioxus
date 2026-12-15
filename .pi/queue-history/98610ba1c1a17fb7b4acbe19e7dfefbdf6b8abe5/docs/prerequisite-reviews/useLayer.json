@@ -1,0 +1,224 @@
+{
+  "component": "useLayer",
+  "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+  "status": "reviewed",
+  "requirements": ["useLayer:01", "useLayer:02", "useLayer:03", "useLayer:04", "useLayer:05", "useLayer:06", "useLayer:07", "useLayer:08", "useLayer:09", "useLayer:10", "useLayer:11", "useLayer:12"],
+  "findings": [
+    {
+      "requirement": "useLayer:01",
+      "state": "missing",
+      "evidence": "COMPONENT_CHECKLIST.md assigns required context/fixed modes. At checkpoint and current head src/layer/use_layer.rs contains only LayerPlacement and as_str; src/layer/mod.rs exports no hook. Pinned Layer/useLayer.tsx discriminates context/fixed options and returns undefined ref for fixed. Earlier cf938e598b13d942e5b080113f2554120bb8397f does contain LayerMode, LayerHandle, trigger_ref, required FixedLayerProps x/y and mode validation; the later ec5ee244 saved wave contains audits instead. Thus the old implementation is available but not integrated or verified.",
+      "next_action": "Layer owner assess compatible recovery of the earlier hook/trigger/surface implementation, preserving existing LayerPlacement consumers. Do not repeat the recovered Dialog/Tooltip hook cores or mistake root export wiring for the missing implementation. Verify fixed has no trigger association and rejects nonfinite coordinates/mismatched render mode."
+    },
+    {
+      "requirement": "useLayer:02",
+      "state": "missing",
+      "evidence": "Existing LayerPlacement has all four spellings and Above default. No context renderer or alignment API exists. Pinned renderContext defaults above/center. cf938e598 supplies LayerAlignment and defaults; ec5ee244:tests/use_layer_closure.rs only asserts Above/above, while text_complete tests enum delegation, not hook geometry.",
+      "next_action": "Retain enum/default assertions, recover alignment under Layer, then exercise four placements by three alignments through the actual hook. Preserve Popover's independently owned Below default."
+    },
+    {
+      "requirement": "useLayer:03",
+      "state": "missing",
+      "evidence": "Pinned custom mode retains position-anchor and suppresses derived area/fallback/margins/viewport styles; caller inline styles merge last and own RTL. No current Layer render API implements this. cf938e598 SurfacePosition::Custom and cover fixture are candidates, not a runtime proof.",
+      "next_action": "Recover Layer-owned anchor/custom alternatives without inventing geometry presets. Retain saved custom anchor-size cover and removal-of-old-insets assertions, with placement/alignment ignored and caller RTL/style precedence explicitly checked."
+    },
+    {
+      "requirement": "useLayer:04",
+      "state": "missing",
+      "evidence": "Pinned toCssLength converts numbers to px, base clears UA margins, placement margins carry flush/offset clearance through flips; context defaults div and accepts span. Current enum supplies none of these. cf938e598 has SizeValue validation, LayerTag and Layer-owned style rules; saved browser uses numeric 12px gap with <=1px comparison, live CSS-length gap, span tooltip and vertical writing mode.",
+      "next_action": "Review/recover exact Layer render/style paths and maintain all saved validation/gap/tag assertions. Add omitted zero and flip-safe offset checks on both axes; keep generated CSS coordinator-owned and do not reorganize cascade order."
+    },
+    {
+      "requirement": "useLayer:05",
+      "state": "missing",
+      "evidence": "Pinned getPositionArea uses self-* logical keywords; getPositionTryFallbacks includes flips, centered one-sided spans and named same/opposite full-axis slides. Current LayerProvider/Popover reservation tests are not useLayer. cf938e598 layer_slide_rules.js offers a shorter fallback list than the pinned centered list; saved browser asserts RTL/start/end, a flipped 12px gap and on-screen centered slide, not all pinned fallback choices.",
+      "next_action": "Layer owner reconcile exact pinned fallback behavior rather than accepting saved CSS wholesale. Test inherited RTL, vertical writing, edge overflow, centered sliding and reserved gutters through useLayer; preserve related LayerProvider assertions independently."
+    },
+    {
+      "requirement": "useLayer:06",
+      "state": "missing",
+      "evidence": "Pinned manual/auto Popover lifecycle, onShow/onHide and imperative state are absent from the public hook. Saved cf938e598 has requested sequence/open-state synchronization and toggle reconciliation, but lacks pinned popover-operation ledger, same-gesture reopen prevention and release-in-flight replay. Existing gesture_counter.js is only a truncation tap recognizer, not the complete pinned gesture API.",
+      "next_action": "Recover compatible Layer lifecycle and add exact once-per-transition callback/state assertions, native outside/Escape/manual persistence, close/reopen/remount and release-originated shows. Preserve native activation rather than masking failures with fallback clicks. Entrance input hold is a separate Layer helper, not an implicit new useLayer public option."
+    },
+    {
+      "requirement": "useLayer:07",
+      "state": "missing",
+      "evidence": "Pinned ContextLayerSlot has server/hydrating marker-only snapshots, eager post-hydration resolution and lazy mount-on-show/unmount-on-hide with marker retained. No current slot exists. cf938e598 LayerSlot uses onmounted and a staging template; saved Rust/browser assert initial marker-only output, eager closed DOM and lazy transitions, but do not execute SSR-to-client hydration.",
+      "next_action": "Review renderer lifetime before recovering this slot. Add actual deterministic hydration replay, pending show/hide before attachment, rapid reopen and moved-render-host tests; SSR strings alone do not verify hydration or cleanup."
+    },
+    {
+      "requirement": "useLayer:08",
+      "state": "missing",
+      "evidence": "Pinned Layer/layerHost.ts walks every unsafe ancestor up to native dialog, accounts for explicit renderer-managed roots and marked layer-owned scopes. Current Layer has neither resolver nor marker. cf938e598 layer_host.js instead stops at dialog or data-dioxus-id=0 and use_layer.js relocates renderer-owned content out of staging; it is a proposed Dioxus adaptation, not the pinned createPortal ownership model.",
+      "next_action": "BLOCKED on coordinator/user approval if recovery retains a renderer-ownership adaptation. Establish safe renderer-owned mounting, removal/event routing and root-boundary behavior first. Test safe div nested inside unsafe link, paragraph/button/inline/restricted chains, nested layer roots, native dialogs, moved markers and real parsed SSR hydration. Do not silently authorize imperative relocation or body portaling."
+    },
+    {
+      "requirement": "useLayer:09",
+      "state": "missing",
+      "evidence": "Pinned readPortalWritingContext copies only lost direction/writingMode, never custom-property snapshots; showPopover supplies HTML invoker source. Current tooltip/popover presenters are independent consumers, not the hook. cf938e598 preserves live safe-host variables, observes writing-context attributes and supplies source; its browser asserts Tab to portaled content and hit testing outside overflow-hidden host. No independent hydration/cross-engine proof exists.",
+      "next_action": "Keep nearest safe host inheritance and theme live, verify first-frame writing context, invoker focus order and actual top-layer hit testing separately. Check host changes, caller overrides, foreign-document HTML versus SVG triggers, nested modal boundaries and cleanup. Do not replace natural focus order with a new trap."
+    },
+    {
+      "requirement": "useLayer:10",
+      "state": "missing",
+      "evidence": "Pinned renderContext/renderFixed accept arbitrary ReactNode and styles; context forwards role/name and mouse enter/leave. Saved cf938e598 adapts to arbitrary Dioxus Element, class/inline styles and pointer callbacks, with rich four-pattern showcase. Current hook renderer and showcase are absent. Existing higher-level Tooltip binding/render methods were additively recovered at 8561f351 and must remain.",
+      "next_action": "Review the class/inline and pointer-event adaptation against the public requirement, then recover hook-specific API/fixtures without altering existing Tooltip APIs. Verify style precedence/removal and exact hover handoff plus role/accessible name; applications still own full ARIA pattern."
+    },
+    {
+      "requirement": "useLayer:11",
+      "state": "missing",
+      "evidence": "LayerContentBoundary already resets separate known whole context values and allows inner providers; button_group_complete tests retained application routing, medium icon defaults, explicit elevation/large size and grouped/disabled counts. Neither mode has an ID/render API or shared body/structure reset. Pinned reset files specify body font/leading/weight plus text-format reset and exactly --step-connector-gap/--_astryx-text-overflow-wrap, without resetting theme/writing context. cf938e598 supplies candidate styles and scope-plus-ordinal IDs, not deterministic hydration proof.",
+      "next_action": "Reuse existing boundary, audit its list against each original context owner rather than merging contexts. Recover unique sibling IDs/anchor composition and named text/structure resets in both modes; test retained explicit props, unrelated routing, intentional inner groups and reactive theme tokens. Missing ID API is implementation; additive exports are routine wiring."
+    },
+    {
+      "requirement": "useLayer:12",
+      "state": "missing",
+      "evidence": "Pinned useLayer.doc.mjs explicitly describes custom popover, hover card, tooltip and fixed overlay and assigns complete accessibility to caller. cf938e598:examples/showcase/use_layer.rs contains all four actual-hook patterns and tests/use_layer.browser.mjs encloses them. Neither file exists at checkpoint/current head. Later applied closure audits did not implement these examples.",
+      "next_action": "Recover/reconcile these examples only after actual Layer API and renderer prerequisite selection, with coordinator mount registration. Keep their enclosing suite, then assess caller-owned focus/keyboard/hover/ARIA independently from source appearance and speech."
+    }
+  ],
+  "saved_work": [
+    {
+      "reference": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-06.json#useLayer",
+      "outcome": "Read original assignment, twelve ordered requirements, paths and failed result: layer_provider Rust 2 and use_layer Rust 3 historically passed; layer_provider browser exited 1 after two repair attempts, before use_layer browser. Saved result tail contains no enclosing failed assertion, so its precise failure diagnosis is BLOCKED, not inferred from current provider behavior. Original worktree path is historical; immutable Git source was inspected instead. Preserve original suite names and failure."
+    },
+    {
+      "reference": "474697b440; e2dad3e41; cf938e598b13d942e5b080113f2554120bb8397f",
+      "outcome": "Inspected earlier actual hook implementation at cf938e598, including use_layer.rs, surface.rs, trigger.rs, use_layer.js, layer_host.js, layer_slide_rules.js, tests/use_layer.rs and full enclosing tests/use_layer.browser.mjs, plus four-pattern showcase and port note. The two repair commits adjust event/slot rendering and attribute/spread order. Candidate recovery is real but failed integration and contains renderer adaptation/fallback/lifecycle gaps; do not call the old port note's Implemented section fidelity proof. Saved browser preserves <=1px comparisons, exact 12px gap, fixed [32,48], 200ms hover-handoff wait, callback counts Shown 1/2/3 and hidden 1/2/3, style removal, native dismissal and exception-free completion."
+    },
+    {
+      "reference": "10b38b45dcb62a72acd00211730bc9ff2aa8a678; 2052f8bc13f0abdeb709329fdb781d28a77fbc00; da00cf8d1962fa25985aa4b130544fced7070b33; ec5ee2441d4a69e1abf40c443bc815e0a19dfb33; 523a9201d72a06aa75ef251dfafd839a96b1f094",
+      "outcome": "Read actual later closure audit diffs/port notes and enum-only test, and blocked preparation report. Applied closure-01/05/09 were audits, retaining prior worker exit 143 for each, not hook implementations. Their inspected f8e2af3084dc5cf820d73b6f300644979d4c2bbb is indeed Stack Toast verifier-only. Their no-hook-in-saved-source conclusion applies to that later wave, not every older Git object: cf938e598 is an additional candidate, not a recovered success. No repeat extraction of already-integrated enum/provider contributions is justified."
+    },
+    {
+      "reference": "docs/component-integration.json; docs/blocked-work-recovery.json; docs/remaining-work-triage.json; docs/followup-work-review.json; docs/saved-work-after-wiring-review.json",
+      "outcome": "Ledger retains 209 integrated/261, useLayer pending-review with three applied audits and parent held; LayerProvider merged PR329 is not hook completion. Read historical triage and coordinator correction: actual APIs/fixtures can be missing even when static review says configuration is covered. The absent public Layer runtime remains real on source inspection. Do not derive dependencies from longest-match reservations, historical lane order or parent holds."
+    },
+    {
+      "reference": "docs/extraction-recovery-plan.json; docs/shared-wiring-recovery.json; docs/saved-contribution-recovery.json; docs/table-filtering-recovery.json; docs/extraction-recovery-evidence/MobileNav.json",
+      "outcome": "Inspected subsequent recovery inventories, including verified MobileNav extraction, four shared-wiring recoveries, AlertDialog/Switch/PowerSearch/hook recoveries and separately approved Table filtering. None supplies public useLayer, shared inputStream or Layer/inputHold/modalOutlet. MobileNav's existing local shield/550ms cap and Drawer local 800ms release guard must not be forgotten or duplicated as if absent. Their merged checks are historical records, not new execution or approval for a Layer rewrite."
+    },
+    {
+      "reference": "docs/prerequisite-reviews/useImperativeDialog.json; docs/prerequisite-implementation/coordinator-recovery.json; 8561f3517abefadacff50af560977c15997fbbb0",
+      "outcome": "Read Dialog review and partial recovery proof and inspected recovered hook/export/controller changes. 8561f351 already adds Dialog hook/options, DialogPosition exports, functional matrix and enclosing closure browser, and Tooltip identity/render/binding/visible-hold observer/announcement recovery. Proof records 38 focused Rust tests, 77 private tests, 22 rustdoc tests and fourteen browser entrypoints locally passed, not full CI or source rendering. Current Layer and Dialog JS are unchanged from checkpoint: automatic naming, resets, original Dialog source fixture/browser and Layer entrance holds remain. Do not recover these hook cores again."
+    },
+    {
+      "reference": "17fbb1a6f434822b6798cff05db3d0ca92b06f67:tests/use_imperative_dialog.browser.mjs; c1c90e203e065751729d1d2b21b510c8e849d59c",
+      "outcome": "Inspected saved entrance assertions and earlier Dialog review's enclosing matrix distinction. Retain source-example browser and closure browser as separate scopes. Saved stationary-mouse-after-touch rejection versus pinned inputHold's known-mouse-point opening needs explicit fixture-history reconciliation, not silent assertion removal or a Dialog-local approximation. Keep 0.2s reduced fade, no scale/travel, held release/drag suppression, mouse movement recovery, last mouse after key, keyboard/detail-zero activation. Preserve historical d0661ce7 focus timeout, 607beb62 unrelated-status selection failure and three exit-143 interruptions."
+    },
+    {
+      "reference": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/",
+      "outcome": "Read pinned Layer/useLayer.tsx and doc, layerHost.ts, layerScopedContext.tsx, layerTextReset.stylex.ts, layerStructureReset.stylex.ts, full holdEntranceInput.ts, inputHold.ts and modalOutlet.ts; actual inputStream import is ../utils/inputStream, whose full source was read. Layer/inputStream.ts returned 404, corrected to utils/inputStream.ts, not a missing upstream dependency. Read utilities coarsePointer/flatTree/nodeType/sharedRealm/focusableSelector and layerRoot owner, and inspected pinned entrance call sites in Dialog, Drawer, MobileNav and DropdownMenu plus input-hold/entrance test case contracts and native interaction cases. No upstream test or render was executed."
+    }
+  ],
+  "prerequisites": [
+    {
+      "owner": "Layer/holdEntranceInput and Layer/inputHold",
+      "files": ["src/layer/hold_entrance_input.js", "src/layer/input_hold.js", "tests/hold_entrance_input.browser.mjs", "tests/input_hold.browser.mjs", "tests/input_hold_interaction.browser.mjs"],
+      "evidence": "Both helpers are absent. Pinned entrance helper checks all finite running animations on the designated element, gates coarse primary pointer at open, defaults modal viewport scope, supports nonmodal surface scope and caller cap; returns early release or null. inputHold owns per-document stacked scopes/shields, not Dialog. Required queries include holdsTouch, isInHeldLayer and isInputShield for other consumers/hit tests. Entrance calls need viewport/surface only; modalOutlet notification occurs in the layer-dismissal branch, not on presentation. Full upstream inputHold additionally implements layer dismissal, inert restoration/live-region/nested-layer exceptions and kept-inside focus dismissal.",
+      "unresolved_decisions": "Smallest compatible immediate scope is Layer-owned viewport/surface entrance hold plus shared stream and query/cleanup contracts, with Dialog bridge; it need not wait for full public use_layer. Coordinator must explicitly choose entrance-only partial recovery versus full inputHold port. If entrance-only, leave unsupported layer/kept-inside scopes unexposed and full-dismissal parity blocked, never a stub success or invented focus policy. Retain distinct modal/dismissal/context owners. No approval to replace existing local consumer shields wholesale."
+    },
+    {
+      "owner": "utils/inputStream and utils/sharedRealm",
+      "files": ["src/utils/input_stream.js", "src/utils/shared_realm.js", "src/hooks/use_press_feedback/press_feedback.js", "src/layer/gesture_counter.js", "tests/input_stream.browser.mjs", "tests/use_press_feedback.browser.mjs"],
+      "evidence": "No shared stream exists. Existing press-feedback runtime uses a document Symbol and direct listeners; gesture_counter is truncation-only. Pinned stream has one window-capture native channel per type, first/cancels subscriptions, true-return claiming only for first subscribers, passive switching, stable dispatch under subscribe/unsubscribe, error isolation and idempotent teardown. It records last pointer type, last mouse point and down touch/pen coordinates before subscribers; key events do not erase pointer history. Reading history creates no listeners. sharedRealm is a separate versioned realm-state utility, not a new UI context or Toast service.",
+      "unresolved_decisions": "Stream must hear history before entrance, including stationary mouse and earlier down press; installing it only when the hold starts loses required evidence. Coordinator selects narrow press-feedback/gesture subscription integration preserving current cleanup/native behavior. Do not claim first-subscriber ordering while leaving those consumers on earlier window listeners. A new cross-copy state key/protocol must be reviewed, not silently reuse an unrelated runtime object's shape."
+    },
+    {
+      "owner": "utils/coarsePointer, utils/flatTree, utils/nodeType; hooks/focusableSelector; privateAttributes/layerRoot; utils/sharedMutationObserver",
+      "files": ["src/utils/coarse_pointer.js", "src/utils/touch_queries.js", "src/utils/flat_tree.js", "src/utils/node_type.js", "src/hooks/focusable_selector.js", "src/hooks/use_focus_trap/dom.js", "src/private_attributes/layer_root.js", "src/utils/shared_mutation_observer.js"],
+      "evidence": "Pinned inputHold imports flat-tree containment/deep focus, cross-realm node guards, observeMutations and canonical focusability; entrance imports coarsePointer which imports touchQueries. Current touch_queries.js exists, but no coarsePointer/flatTree/nodeType utility. FocusTrap's FOCUSABLE and trigger_focus helpers are not flat-tree traversal or the pinned shared selector. Existing layer_root.js lacks hasLayerRootWithin; adding it at its original owner is normal internal helper completion. Existing shared_mutation_observer.js only observes content/character data, not pinned attribute-filter registrations required for kept-inside dismissal.",
+      "unresolved_decisions": "Port only utility functions actually needed by selected scope under these owners; preserve existing functions/exports and unrelated focus behavior. Full kept-inside dismissal needs separate selector/mutation extension and tests; do not replace focus-trap algorithms or reset contexts as a shortcut. No dependency addition is established."
+    },
+    {
+      "owner": "Layer/modalOutlet; modal owners supply outlets; ToastViewport subscribes",
+      "files": ["src/layer/modal_outlet.js", "src/dialog/dialog.js", "src/drawer/use_drawer_dialog_presence.js", "src/mobile_nav/mobile_nav.js", "src/bottom_sheet/host.js", "src/bottom_sheet/stack.js", "src/toast/toast_viewport.js", "src/layer/toast_host.rs", "tests/modal_outlet.browser.mjs", "tests/toast.browser.mjs", "tests/toast_host.rs"],
+      "evidence": "Pinned modalOutlet owns ordered outlets and synchronous outlet/entry notifications across roots/copies; grouped resupply stays beneath foreign newer modals, native stale close is ignored if reopened, withdraw precedes renderer removal. inputHold notifies entry only for dismissal shield so passive nested hosts re-enter above it. Current ToastQueue/ToastHostOutlet own queue/rendering, not this registry. ToastViewport infers active modal via focus/sole-modal scans; BottomSheet's separate registry owns its sheet ordering, not a generic cross-component outlet. No equivalent general Layer API exists.",
+      "unresolved_decisions": "Not a prerequisite for entrance-only viewport/surface behavior; mandatory before claiming full dismissal/nested global-host parity. BLOCKED: Dioxus lifecycle/renderer-safe global-host placement across separate roots and synchronous withdrawal need explicit scope/structural approval if adaptation changes ownership. Do not move Toast rows imperatively, create a Toast-owned modal service, infer topmost order from DOM/focus, or merge BottomSheet/Layer contexts. Existing announcement/modal-announcement owner must remain separate."
+    },
+    {
+      "owner": "Dialog bridge; shared entrance consumers Drawer, MobileNav, DropdownMenu",
+      "files": ["src/dialog/dialog.js", "src/dialog/component.rs", "src/drawer/use_drawer_dialog_presence.js", "src/drawer/component.rs", "src/mobile_nav/mobile_nav.js", "src/mobile_nav/component.rs", "src/dropdown_menu/dropdown_menu.js", "src/dropdown_menu/component.rs", "tests/dialog.browser.mjs", "tests/alert_dialog.browser.mjs", "tests/drawer.browser.mjs", "tests/mobile_nav.browser.mjs", "tests/mobile_nav_controller.mjs", "tests/dropdown_menu.browser.mjs", "tests/dropdown_menu_closure.browser.mjs"],
+      "evidence": "Pinned Dialog returns entrance release on close/unmount. Drawer passes isModal, MobileNav uses separate animated panel plus cap 550ms, DropdownMenu holds popover with inner entrance for uikit press model and releases on hide/unmount. Current Dialog has no hold and clears lastPointerType on keydown; Drawer already has local held pointers/touches and 800ms compatibility logic; MobileNav has local 550ms shield/release; DropdownMenu has its own press timing/controller without the shared helper. These existing contributions must survive.",
+      "unresolved_decisions": "Smallest bridge change is additive Dialog use of Layer helper and separate pointer-history versus keyboard focus modality, with alert_dialog regression. Other callers are shared-consumer verification/compatibility scopes first; actual replacement of local guards must be separately approved and reconciled, avoiding overlapping double-swallowing and lost current dismissal repairs. Public component API changes are not needed merely to include private helpers."
+    },
+    {
+      "owner": "Layer/useLayer, layerHost, layerSlideRules, anchorName, gestureCounter and popoverOperations",
+      "files": ["src/layer/use_layer.rs", "src/layer/use_layer.js", "src/layer/use_layer/surface.rs", "src/layer/use_layer/trigger.rs", "src/layer/layer_host.js", "src/layer/layer_slide_rules.js", "src/layer/anchor_name.js", "src/layer/gesture_counter.js", "src/layer/popover_operations.js", "tests/use_layer.rs", "tests/use_layer_closure.rs", "tests/use_layer.browser.mjs", "examples/showcase/use_layer.rs", "docs/use-layer-port.md"],
+      "evidence": "Public hook, renderer and safe-host/runtime helpers are missing; LayerPlacement is present. cf938e598 is candidate implementation/fixture code, whereas later audits/enum tests are not. Pinned useLayer imports independent Layer helpers; complete gesture tracking/anchor readiness/operation ordering cannot be supplied by Tooltip-local or Dialog-local services. Public hook work is not required to implement the private entrance prerequisite.",
+      "unresolved_decisions": "BLOCKED renderer-adaptation approval for staging/imperative relocation if proposed, and exact recovery scope selection. Keep these upstream owners distinct; do not create catch-all support/context module. Additional pinned internal keyboard-clearance/entrance-side/viewport helpers remain outside the narrow entrance recovery and need their own scope before claiming full runtime parity."
+    },
+    {
+      "owner": "Layer text/structure and surface-context boundary; each original context owner; Dialog consumes reset",
+      "files": ["src/layer/layer_scoped_context.rs", "assets/styles/components/modal-and-popover.css", "src/avatar_group/avatar_group_context.rs", "src/button_group/button_group_context.rs", "src/input_group/input_group_internal_context.rs", "src/layout/layout_area_context.rs", "src/layout/layout_divider_context.rs", "src/layout/layout_slots_context.rs", "tests/button_group_complete.rs", "tests/use_imperative_dialog.rs", "tests/use_imperative_dialog.browser.mjs", "tests/use_layer.rs"],
+      "evidence": "Existing boundary preserves separate contexts and whole-value reset; pinned layerScopedContext reset registry is not permission to merge or relocate owners. Pinned body/structure reset named properties are missing from Dialog CSS; partial recovery explicitly leaves these open. Earlier saved Layer style baseline and Dialog saved reset hunks are candidates.",
+      "unresolved_decisions": "Audit all known layer-scoped contexts at original owners, not only example groups; no generic new context or boundary rewrite justified. Worker source-CSS path for shared reset reuse must be chosen without unapproved cascade reorganization. Any added context reset affecting established inheritance requires concrete source evidence and approval where structurally consequential."
+    },
+    {
+      "owner": "Coordinator additive wiring and generated output",
+      "files": ["src/layer/mod.rs", "src/utils/mod.rs", "src/hooks/mod.rs", "src/lib.rs", "examples/showcase.rs", "assets/astryx.css"],
+      "evidence": "New private JS helpers require correct include/module bridge integration; public Layer hook requires selected exports and actual showcase mount. Existing DialogPosition/hook and Tooltip exports were already recovered. Missing hooks/services themselves are genuine prerequisites, unlike ordinary additive module/export registration.",
+      "unresolved_decisions": "Coordinator chooses exact approved scopes/runner entrypoints and bundles styles only after source integration. No shared exports or generated CSS edited by this review; no cascade-order or dependency change approved."
+    }
+  ],
+  "proposed_scopes": [
+    {
+      "phase": "prerequisite implementation: smallest entrance slice, not authorized here",
+      "owner": "Layer/inputHold and holdEntranceInput; utils stream/realm/DOM utility owners",
+      "files": ["src/layer/hold_entrance_input.js", "src/layer/input_hold.js", "src/utils/input_stream.js", "src/utils/shared_realm.js", "src/utils/coarse_pointer.js", "src/utils/flat_tree.js", "src/utils/node_type.js", "src/hooks/use_press_feedback/press_feedback.js", "src/layer/gesture_counter.js", "src/private_attributes/layer_root.js"],
+      "scope": "Implement viewport/surface presentation holds with shared per-document stacked lifetime, shield queries and stream-first claiming, early-history subscription where actual press/gesture consumers already own input. Preserve per-event touch/pen versus mouse, remembered mouse point and earlier presses. Await every finite running entrance; no hold for fine primary, missing, finished or endless entrance; support caller cap and explicit idempotent release. Release rejects/close/unmount/reopen and stale completion safely. Keep held press tracking beyond entrance end: 800ms compatibility window and 10000ms stray-press bound, next free press clears suppression; listeners terminate when holds and trailing press/click ownership end. Do not expose unsupported dismissal scopes if coordinator selects partial slice. Public use_layer and modal outlet port are separate scopes, not entrance dependencies inferred from lane order."
+    },
+    {
+      "phase": "consumer implementation bridge, after shared lifetime contract selection",
+      "owner": "Dialog; later independently selected Drawer/MobileNav/DropdownMenu owners",
+      "files": ["src/dialog/dialog.js", "src/dialog/component.rs", "src/drawer/use_drawer_dialog_presence.js", "src/mobile_nav/mobile_nav.js", "src/dropdown_menu/dropdown_menu.js"],
+      "scope": "Integrate Dialog entrance release on close/unmount and on interrupted/reopened entry, preserving native title/input focus, Required Escape prevention, Info/Form/Required and explicit hide behavior. Keyboard focus-modality updates must not erase pointer history. AlertDialog shares Dialog lifecycle but owns motion. Review other consumer guard compatibility before any replacement: preserve Drawer nonmodal page-live behavior, MobileNav inner entrance/550ms cap and DropdownMenu press model/timing. Never transplant saved Dialog-local shield or duplicate Toast service. Do not recover already-integrated hook cores."
+    },
+    {
+      "phase": "separate full-dismissal infrastructure implementation, held",
+      "owner": "Layer/inputHold and modalOutlet, utils mutation, hooks focusability; modal/host consumers",
+      "files": ["src/layer/input_hold.js", "src/layer/modal_outlet.js", "src/hooks/focusable_selector.js", "src/utils/shared_mutation_observer.js", "src/private_attributes/layer_root.js", "src/dialog/dialog.js", "src/drawer/use_drawer_dialog_presence.js", "src/mobile_nav/mobile_nav.js", "src/bottom_sheet/host.js", "src/bottom_sheet/stack.js", "src/toast/toast_viewport.js"],
+      "scope": "Only if full inputHold is selected: implement layer and kept-inside scopes with exact inert/aria/pointer restoration, flat-tree focus checks and removed-focused-node observation; keep text-only live regions and independently nested layer roots live. Layer owns ordered modal outlets and entry notifications; modal owners supply/withdraw synchronously and Toast subscribes without owning registry. Preserve sheet ordering and announcement ownership. Renderer-safe host movement and cross-root lifecycle adaptation remain blocked pending actual approval; no inert-all or focus-policy substitute."
+    },
+    {
+      "phase": "separate public hook and reset implementation, held",
+      "owner": "Layer public hook/helpers and reset contracts; Dialog reset consumer",
+      "files": ["src/layer/use_layer.rs", "src/layer/use_layer.js", "src/layer/use_layer/surface.rs", "src/layer/use_layer/trigger.rs", "src/layer/layer_host.js", "src/layer/layer_slide_rules.js", "src/layer/anchor_name.js", "src/layer/popover_operations.js", "src/layer/layer_scoped_context.rs", "assets/styles/components/modal-and-popover.css", "examples/showcase/use_layer.rs", "docs/use-layer-port.md"],
+      "scope": "Review cf938e598 owner-specific hunks as candidates, reconcile pinned lifecycle/fallback/hosting rather than transplanting tree. Preserve LayerPlacement and existing context ownership. Need approved renderer-safe portal/lazy hydration strategy, deterministic IDs, caller styles/ARIA/hover, complete text/structure reset and four actual-hook examples. This broader public hook recovery does not gate private entrance slice."
+    },
+    {
+      "phase": "shared wiring and generated output",
+      "owner": "Coordinator",
+      "files": ["src/layer/mod.rs", "src/utils/mod.rs", "src/hooks/mod.rs", "src/lib.rs", "examples/showcase.rs", "assets/astryx.css"],
+      "scope": "Register selected private bridges, additive public exports and dedicated fixtures, retaining recovered Dialog/Tooltip APIs. Coordinate shared consumer include order so stream/shield singletons are genuinely shared. Regenerate CSS through existing bundler after approved source edits; no worker output edits, cascade reorder or prerequisite order inferred from reservations."
+    },
+    {
+      "phase": "later deterministic fixture verification, proposed new suites not yet present",
+      "owner": "Coordinator execution and independent verifier; original utility/Layer test owners",
+      "files": ["tests/input_stream.browser.mjs", "tests/input_hold.browser.mjs", "tests/hold_entrance_input.browser.mjs", "tests/input_hold_interaction.browser.mjs", "tests/modal_outlet.browser.mjs"],
+      "scope": "Separate isolated controller/lifetime fixtures from native interaction: channel passivity/first claiming/history before subscriber/teardown; stacking/multiple docs and copies; all animation settlement/rejection/cap/early release; detached layer and pending callback cleanup; held release after shield removal, touchcancel/pointercancel, reused IDs and free next press, exact 800ms/10000ms boundaries. Keyboard and detail-zero activation stay live on presentation; one-finger pan suppressed without canceling touchstart or two-finger pinch; trusted native pinch zoom needs its own check. Test stationary known mouse point after touch, mouse after keyboard, no-button movement versus button-held movement, earlier down press openings, synthetic capture safety, pen, surface versus viewport, nested holds and hit-testing through shield. Full-dismissal suites additionally verify inert restoration/live-region/nested-host exceptions, kept-inside Tab-only behavior and ordered outlet/entry notifications. These new names are proposed, not existing successful tests."
+    },
+    {
+      "phase": "later actual shared-consumer verification and independent gates",
+      "owner": "Coordinator then independent verifier",
+      "files": ["tests/use_layer.rs", "tests/use_layer_closure.rs", "tests/use_layer.browser.mjs", "tests/layer_provider.rs", "tests/layer_provider_closure.rs", "tests/layer_provider.browser.mjs", "tests/text_complete.rs", "tests/button_group_complete.rs", "tests/dialog.rs", "tests/dialog_closure.rs", "tests/dialog_header.rs", "tests/dialog.browser.mjs", "tests/dialog_header.browser.mjs", "tests/alert_dialog.rs", "tests/alert_dialog.browser.mjs", "tests/use_imperative_dialog.rs", "tests/use_imperative_dialog.browser.mjs", "tests/use_imperative_dialog_closure.browser.mjs", "tests/drawer.browser.mjs", "tests/mobile_nav.browser.mjs", "tests/mobile_nav_controller.mjs", "tests/dropdown_menu.browser.mjs", "tests/dropdown_menu_closure.browser.mjs", "tests/use_press_feedback.browser.mjs", "tests/use_focus_trap.browser.mjs", "tests/toast.browser.mjs", "tests/toast_host.rs", "tests/tooltip.browser.mjs", "tests/use_tooltip_hold.browser.mjs"],
+      "scope": "Keep original layer_provider/use_layer suites and later enum/boundary suites rather than replacing with generic hold fixtures. Recover missing original Dialog source-example fixture/browser separately from already-integrated functional closure suite. Reconcile historical stationary-mouse rejection assertion with pinned known-mouse-opening history without dropping either contract; incompatible enclosing fixture assumptions must be diagnosed, not relaxed. Execute real mounted Dialog/AlertDialog and existing Drawer/MobileNav/menu/press/Tooltip regressions, and Toast/modal host regressions if full dismissal selected. Retain exact callback/status/focus/geometry/keyframe assertions and all historical budgets. Isolated fixtures and mounted port behavior are not independent pinned React rendering, physical input or actual speech. Full CI and parent review remain separate."
+    }
+  ],
+  "checks": {
+    "rust": ["layer_provider", "use_layer", "use_layer_closure", "layer_provider_closure", "text_complete", "button_group_complete", "dialog", "dialog_closure", "dialog_header", "alert_dialog", "use_imperative_dialog", "drawer", "mobile_nav", "mobile_nav_toggle", "mobile_nav_toggle_closure", "dropdown_menu", "dropdown_menu_closure", "toast", "toast_host", "use_press_feedback", "use_focus_trap", "tooltip", "tooltip_inline", "use_tooltip", "use_tooltip_closure"],
+    "browser": ["layer_provider", "use_layer", "dialog", "dialog_header", "alert_dialog", "use_imperative_dialog", "use_imperative_dialog_closure", "drawer", "mobile_nav", "dropdown_menu", "dropdown_menu_closure", "toast", "use_press_feedback", "use_focus_trap", "tooltip", "tooltip_inline", "tooltip_closure", "use_tooltip_closure", "use_tooltip_hold", "use_tooltip_binding", "use_tooltip_controller", "input_stream", "hold_entrance_input", "input_hold", "input_hold_interaction", "modal_outlet"],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Static source/Git inspection, report JSON parsing and git diff --check only; JSON parsed and diff check reported no errors. No Cargo, dx, Node runtime checks, Chrome/browser, builds, background service, other agent, publication or full shared checks executed. Suite arrays retain historical/future verification targets, including absent suites requiring fixture recovery; they are not passes. Coordinator runs planning validation and all shared checks.",
+    "Historical failures remain: original useLayer verification exited 1 in layer_provider browser after two repairs, its precise enclosing assertion is unavailable/blocked; three later useLayer closure histories each retain worker exit 143. Applied audits, LayerProvider's merged reservation behavior and 8561f351 partial hook recovery do not close any useLayer requirement or migration parent.",
+    "Actual consequential choices remain blocked: coordinator scope selection of entrance-only compatible partial hold versus full inputHold recovery; user approval of a Dioxus renderer-safe portal/global-host adaptation if ownership/lifetime boundaries change. Historical stationary-mouse fixture versus pinned history reconciliation is a source/test investigation, not a user pointer-policy choice. No other user policy decision is established; do not invent focus, dismissal, ARIA or pointer policies. Ordinary additive private/helper/export wiring needs no hypothetical public-API-break approval. Ask before any actual break, dependency, suppression or ownership adaptation.",
+    "Pinned source requires presentation mouse access at remembered mouse point even after a finger, held touch/pen through release and compatibility click, pinch preserved, keyboard/AT detail-zero live. A media-query-only overlay, keyboard clearing pointer history, Dialog-local shield, Toast-owned registry or local direct-listener ordering does not meet that shared contract. End shields immediately on release but follow already-held press/click ownership to settlement; cleanup must not either leak subscriptions or allow click-through.",
+    "Preserve exact existing native Enter carriage return, Required Escape prevention, explicit title/input focus, Info/Form/Required dismissal, dialog-deletion-status exact Marketing Dashboard was deleted from this example. and Cancel-no-delete/form-no-save, private position tests, reduced 200ms/no-travel fade, MobileNav 550ms cap, Drawer 800ms compatibility window and saved useLayer <=1px/12px/[32,48]/callback assertions. No retries, fallback clicks, comparator/budget relaxation, renamed or silently substituted enclosing suites. Full inputHold additionally retains 800ms click ownership and 10000ms stray-press cleanup, not an invented new timeout policy.",
+    "Missing public hook/runtime and shared input/hold APIs must be implemented before their browser claims can be verified; missing exports alone are not the explanation. Separate contexts for group membership, Dialog focus, Layer reservation, sheet stack and announcements remain owned independently. Complete reset/provider audit, deterministic SSR hydration, renderer removal/event delegation and moved markers remain unverified.",
+    "BLOCKED independent appearance evidence: reproducible executed pinned React reference captures with viewport/DPR, theme/tokens, fonts, direction/writing-mode, renderer and state/animation metadata and actual reference/port comparison unavailable. Port-computed boxes, source-derived fixtures, SSR strings and isolated shields are not visual parity.",
+    "Unexecuted independent device/engine gates: real touch/pen/trackpad/mixed-history hardware, native pan/pinch and WebKit release re-hit-testing, Firefox/Safari focus/popover fallback, cross-document/shadow/slot behavior, actual keyboard/AT activation and spoken delivery. Visible DOM/AX names/live regions do not prove speech. Keep Tooltip source identity/hydration/all original closure variants and actual speech gates from pilot reviews; no new Layer result closes them.",
+    "useLayer parent, LayerProvider parent, Dialog/Tooltip/manual parent gates, exact-head full CI and any separately requested publication remain open. This report proposes scopes only, does not authorize implementation or tick checklist boxes."
+  ]
+}

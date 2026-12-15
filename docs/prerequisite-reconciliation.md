@@ -1,0 +1,181 @@
+# Current prerequisite reconciliation
+
+Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
+This is a **planning-only** update. No queue, implementation, browser, build or
+publication run is authorized by this document.
+
+## What the numbers mean
+
+Counts below are the reconciliation snapshot, not auto-updated runner status.
+Use the validator or `/queue-status` for later execution results. Of the 52 entries
+outside integration, 38 have historical applied work (sometimes audit-only);
+14 do not. None of those saved states establishes current integration or completion.
+
+| Unit | Count | Meaning |
+| --- | ---: | --- |
+| Integrated inventory entries | 209 / 261 | Saved contribution integration, not migration completion |
+| Entries outside integration | 52 | May already contain starter code or newer partial prerequisites |
+| Unchecked detailed requirements | 2,289 | Checklist IDs, not implementation steps |
+| Canonical review tasks | 261 | Each requirement belongs to exactly one review |
+| Historical applied reviews | 4 | Research integrated, not runtime/migration completion |
+| Reviews still to complete | 257 | Ten selected now; 247 selection-held |
+| Existing implementation drafts | 3 | Narrowed to missing source recipe/fixture unions; all held |
+| Existing verification drafts | 3 | All held for their full enclosing prerequisites |
+| Runner-eligible tasks | 10 | Read-only report tasks, **not started** |
+| Held tasks | 253 | 247 other reviews plus six drafts |
+
+The 52 outside entries are partitioned into **15 discovery workstreams** below.
+Those workstreams are not fifteen guaranteed implementation steps. The 209
+integrated entries also have open behavior and independent verification gates.
+A full completion estimate still requires current owner-level decomposition;
+this plan does not turn unchecked IDs or review counts into a false estimate.
+
+Machine-readable ownership, saved commit references, current partial-evidence
+updates and every component's audit status are in
+[`prerequisite-reconciliation.json`](prerequisite-reconciliation.json).
+All 261 components have one row. Unassessed requirements remain explicitly
+unassessed. No checklist box or parent gate is closed.
+
+## Do not repeat merged work
+
+Five immutable implementation receipts record recovered Dialog/Tooltip cores,
+Layer entrance input, the open-shadow correction, named CSS resets and approved
+Dialog naming. The reconciliation links their exact hashes and requirement
+references separately from the original reports.
+
+- Dialog hook/options/exports, automatic naming, CSS resets and entrance holds
+  are not new missing implementations. IDs remain process-local, not a hydration
+  or cross-bundle identity protocol.
+- Existing Item and optional Table filtering are present. Old hints saying they
+  are missing are historical, not current diagnoses.
+- Tooltip identity/binding/render-option and visible-hold announcement repairs
+  are not reassigned. DOM announcement writes are not actual speech.
+- Saved applied code, audit-only contributions, failed/blocked results and
+  missing/prunable worktree references remain distinguishable. Nothing is
+  restored, discarded or cleared merely to run another task.
+
+## Next selection: ten independent read-only reviews
+
+These existing canonical tasks retain their original agents. Their report write
+paths are distinct. Read-only reviews can inspect missing APIs without waiting
+for those APIs to be implemented; future dependent implementation stays held.
+Lane order is not dependency order. Seven lanes have selected tasks; repeated
+owners serialize their own reviews. `/queue-run 1` would run only one selected
+task per lane, not necessarily all ten tasks.
+
+| Component/task suffix | Agent | What must be resolved |
+| --- | --- | --- |
+| `Table` | agent-04 | Recovered filtering versus missing geometry/windowing/plugin capability |
+| `createAnimator` | agent-07 | Saved audit versus actual runtime factory, original ownership |
+| `createPanGesture` | agent-01 | Recognizer/host boundary before snap/reorder consumers |
+| `useResizable` | agent-09 | Saved sizing recovery, compatible percentage API and pane lending |
+| `CommandPaletteGroup` | agent-06 | Saved parent and Typeahead prerequisites, not another grouping rewrite |
+| `LayerProvider` | agent-07 | Complete original-context reset/boundary and host audit |
+| `Dialog` | agent-03 | Current naming/entrance deltas, remaining source/inline/adaptive contracts |
+| `ChatComposerTokenElement` | agent-01 | Saved editor series through ChatComposerInput's original owner |
+| `DateInput` | agent-02 | Existing date fixes versus rendered Calendar/FieldStatus prerequisites |
+| `RichTextEditor` | agent-09 | Bounded Lexical/runtime/bridge approval proposal, no dependency installation |
+
+Every exact task ID is `review-remaining-<suffix>`. Each writes only
+`docs/prerequisite-reviews/<suffix>.json`, uses assessment checkpoint `98610ba1...`,
+and declares `checks.execution = "not-run"`. Runtime success is not an allowed
+report state. Unsupported or unavailable evidence must be reported as blocked.
+
+## Narrowed held drafts
+
+- **agent-06 / useImperativeDialog:** recover original MyContent and bash
+  CodeBlock recipes and the separate original browser suite. Its focus is
+  `useImperativeDialog:11`; other requirement references are enclosing context,
+  not permission to recreate the core. Preserve current functional, naming,
+  owner-unmount and reset fixtures.
+- **agent-01 / useTooltip:** recover missing original standalone fixture/browser
+  and enclosing assertions, retaining current controller/binding/hold coverage.
+- **agent-10 / Tooltip:** reconcile all three saved closure bodies and exact
+  recipe/policy/lifecycle assertions, retaining the completed native click
+  sequences and component-owned shared helper.
+
+Both Tooltip drafts explicitly include `examples/showcase/tooltip.rs` because
+both fixture unions may need it. This is the sole intentional cross-agent write
+overlap. Runner path reservations must serialize it through integration/failure;
+it is **not** an API prerequisite edge. Other overlapping directory/file scopes
+are rejected. Shared exports, registration, cascade order and generated assets
+remain coordinator-owned.
+
+All drafts stay held until exact missing scopes and a runtime-check plan are
+approved. New production defects require a scoped amendment, not opportunistic
+rewriting. Later verification also requires complete Layer boundary/renderer,
+owner-specific hydration identity, closed-inline compatibility where applicable,
+exact-tree checks/CI and independent source/device/speech/parent evidence.
+Partial receipt passes do not satisfy the full enclosing gates.
+
+## Fifteen workstreams for the 52 entries outside integration
+
+| Discovery workstream | Entries |
+| --- | ---: |
+| Layer, native presentation and hints | 7 |
+| Popover | 2 |
+| Motion, gestures, reorder and reveal | 10 |
+| Resize and pane lending | 3 |
+| Table geometry, pagination and expansion | 7 |
+| Theme artwork and status paint | 2 |
+| Rich editor runtime | 3 |
+| Chat editor and density | 2 |
+| Command palette and combobox | 3 |
+| Navigation providers/recovery | 3 |
+| Calendar-backed DateInput | 1 |
+| Markdown-derived outline identity | 2 |
+| Mounted showcase wiring | 3 |
+| Policy and API-specific work | 3 |
+| Unresolved indicator recovery diagnosis | 1 |
+| **Total** | **52** |
+
+The JSON lists every member and canonical owner. These are discovery partitions,
+not a claim that internal implementation prerequisites are all known or acyclic.
+Unknown edges remain selection/scope-held. The currently declared task/milestone
+graph is checked for missing nodes and cycles.
+
+Concrete decision cases remain: Lexical/runtime and bridge, deprecated Switcher
+inclusion, omission-aware Chat/CommandPalette inheritance, structured Link
+security/identity, and any actual incompatible percentage/portal/ICU/inline
+adaptation. Routine additive showcase/export wiring needs no invented API gate.
+No decision is implicitly approved by selecting its source review.
+
+## Historical integrity and checkpoint handling
+
+The original archive at `6e208050...` remains byte-identical. A second archive at
+`.pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/` preserves predecessor
+settings, all queues, the index/manifest and the four applied reports.
+
+The four applied task objects, result commits and report bytes are unchanged.
+They retain their original checkpoint. Only unapplied tasks target the new
+assessment checkpoint. Future applied results keep that new checkpoint; they are
+not mistaken for the four preserved historical results. The validator compares
+archives with their immutable Git sources and verifies one canonical owner per
+open requirement, full component/workstream coverage and valid partial references.
+
+The ProgressBar baseline budget failure and the Lightbox readiness/stale-build
+rejection remain in their original receipts. No assertion, tolerance, suite budget,
+source comparison, saved result or parent hold is weakened by this plan.
+
+## Validation and dispatch boundary
+
+Run from the current plan checkout:
+
+```sh
+python3 -B scripts/index_astryx_tasks.py --check
+python3 -B scripts/check_prerequisite_queue_plan.py --check
+python3 -B -m unittest discover -s scripts -p test_check_prerequisite_queue_plan.py
+```
+
+Also parse the actual files with the installed runner's `parsePlan`, without
+calling the runner. Commit the plan before a future user-requested queue run.
+Configured checks remain planning-only, with no generated output, services,
+prepare/cleanup commands or runtime validation. The runner ignores `requires`;
+`hold` controls dispatch and is never released automatically.
+
+The reconciliation passed the index/plan checks, 26 planning-gate regressions,
+the installed version-2 parser (10 agents, 267 tasks, 10 eligible, 253 held,
+four recorded results), format/CSS and whitespace checks. A separate read-only
+static reviewer found no concrete plan defect. No application build, Rust test,
+browser suite or queue execution was performed for this planning task.
+See [validation evidence](prerequisite-reconciliation-validation.json).

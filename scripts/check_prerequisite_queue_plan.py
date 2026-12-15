@@ -79,6 +79,66 @@ def check_report(report, task, checkpoint):
             raise ValueError("Suite declarations must be arrays of names")
 
 
+def check_reconciliation(root, plan, tasks):
+    checkpoint = plan.get("assessment_checkpoint")
+    if not checkpoint:
+        return {}
+    archive = f".pi/queue-history/{checkpoint}"
+    historical = {}
+    for agent in (f"agent-{number:02}" for number in range(1, 11)):
+        path = root / f"{archive}/agent-queues/{agent}.json"
+        if not path.exists():
+            raise ValueError("Current assessment needs its immutable predecessor queues")
+        historical.update((task["id"], task) for task in read_json(path) if task.get("result"))
+    preserved = plan.get("preserved_review_results", {})
+    if set(preserved) != set(historical):
+        raise ValueError("Preserve every recorded predecessor result exactly once")
+    for ident, prior in historical.items():
+        row = preserved[ident]
+        report = f"docs/prerequisite-reviews/{prior['component']}.json"
+        if (tasks.get(ident) != prior or row.get("agent") != prior["owner"]
+                or row.get("checkpoint") != prior["checkpoint"]
+                or row.get("archive_queue") != f"{archive}/agent-queues/{prior['owner']}.json"
+                or row.get("report") != report or row.get("archive_report") != f"{archive}/{report}"):
+            raise ValueError(f"Historical applied task changed: {ident}")
+        if (root / report).read_bytes() != (root / f"{archive}/{report}").read_bytes():
+            raise ValueError(f"Historical applied report changed: {ident}")
+    if plan.get("reconciliation") != "docs/prerequisite-reconciliation.json":
+        raise ValueError("Declare the current reconciliation ledger")
+    ledger = read_json(root / plan["reconciliation"])
+    if ledger.get("assessment_checkpoint") != checkpoint:
+        raise ValueError("Reconciliation checkpoint does not match the plan")
+    reviews = {task["component"]: task for task in tasks.values() if task["phase"] == "review"}
+    rows = ledger.get("components", [])
+    if Counter(row["component"] for row in rows) != Counter(reviews.keys()):
+        raise ValueError("Reconciliation must cover every canonical component once")
+    integration = {row["component"]: row for row in read_json(root / "docs/component-integration.json")["components"]}
+    for row in rows:
+        task = reviews[row["component"]]
+        if (row.get("requirement_owner") != task["id"] or row.get("agent") != task["owner"]
+                or row.get("open_requirement_count") != len(task["requirements"])
+                or row.get("integration_status") != integration[row["component"]]["integration_status"]
+                or row.get("requirement_closure_claimed") is not False):
+            raise ValueError(f"Reconciliation ownership/closure mismatch: {task['id']}")
+    pending = {name for name, row in integration.items() if row["integration_status"] != "merged"}
+    grouped = Counter(name for group in ledger.get("workstreams", []) for name in group["components"])
+    if set(grouped) != pending or any(count != 1 for count in grouped.values()):
+        raise ValueError("Workstreams must partition the nonintegrated entries exactly once")
+    for group in ledger["workstreams"]:
+        if group["component_count"] != len(group["components"]):
+            raise ValueError("Workstream count does not match its entries")
+    requirements = {req for task in reviews.values() for req in task["requirements"]}
+    for update in ledger.get("requirement_evidence_updates", []):
+        if (update.get("closes_requirement") is not False or not update.get("remaining")
+                or not update.get("requirement_refs")
+                or not set(update["requirement_refs"]) <= requirements):
+            raise ValueError("Partial evidence must retain valid references and remaining clauses")
+    for receipt in ledger.get("completed_slice_receipts", []):
+        if hashlib.sha256((root / receipt["path"]).read_bytes()).hexdigest() != receipt["sha256"]:
+            raise ValueError(f"Historical slice receipt changed: {receipt['path']}")
+    return preserved
+
+
 def validate(root=ROOT):
     settings = read_json(root / ".pi/agent-queues.json")
     plan = read_json(root / ".pi/prerequisite-plan.json")
@@ -97,7 +157,7 @@ def validate(root=ROOT):
         if hashlib.sha256(data).hexdigest() != item["sha256"]:
             raise ValueError(f"Historical archive changed: {item['path']}")
         original = subprocess.check_output(
-            ["git", "show", f"{plan['checkpoint']}:{item['source_path']}"], cwd=root
+            ["git", "show", f"{item.get('checkpoint', plan['checkpoint'])}:{item['source_path']}"], cwd=root
         )
         if data != original:
             raise ValueError(f"Archive differs from its immutable source: {item['path']}")
@@ -123,6 +183,7 @@ def validate(root=ROOT):
     assigned = Counter(req for _, task in lanes for req in task["requirements"])
     if set(assigned) != expected or any(count != 1 for count in assigned.values()):
         raise ValueError("Each open checklist requirement needs exactly one owner")
+    preserved = check_reconciliation(root, plan, tasks)
     milestones = plan["coordinator_milestones"]
     if set(tasks) & set(milestones):
         raise ValueError("Task and milestone IDs overlap")
@@ -132,7 +193,9 @@ def validate(root=ROOT):
     eligible = []
     for agent, task in lanes:
         component = task["component"]
-        if task["owner"] != agent or task["checkpoint"] != plan["checkpoint"]:
+        checkpoint = (preserved[task["id"]]["checkpoint"] if task["id"] in preserved
+                      else plan.get("assessment_checkpoint", plan["checkpoint"]))
+        if task["owner"] != agent or task["checkpoint"] != checkpoint:
             raise ValueError(f"Task owner or checkpoint mismatch: {task['id']}")
         if not task.get("paths") or any(overlaps(path, shared) for path in task["paths"] for shared in SHARED):
             raise ValueError(f"Shared or unbounded worker scope: {task['id']}")
@@ -143,9 +206,11 @@ def validate(root=ROOT):
             if task["paths"] != [review_path]:
                 raise ValueError(f"Review must write only its report: {task['id']}")
             path = root / review_path
+            if task.get("result", {}).get("state") == "applied" and not path.exists():
+                raise ValueError(f"Applied review needs its report: {task['id']}")
             if path.exists():
                 report = read_json(path)
-                check_report(report, task, plan["checkpoint"])
+                check_report(report, task, task["checkpoint"])
                 if component in PILOT:
                     recorded = read_json(root / "docs/saved-work-after-wiring-review.json")
                     prior = next(row for row in recorded["entries"] if row["component"] == component)
@@ -158,6 +223,9 @@ def validate(root=ROOT):
             owner = tasks[task["requirement_owner"]]
             if task["requirement_refs"] != owner["requirements"]:
                 raise ValueError(f"Draft work changed requirement references: {task['id']}")
+            focus = task.get("focus_requirement_refs", task["requirement_refs"])
+            if not focus or not set(focus) <= set(task["requirement_refs"]):
+                raise ValueError(f"Draft focus is outside its canonical references: {task['id']}")
         else:
             raise ValueError(f"Unknown task phase: {task['phase']}")
         if not task.get("hold"):
@@ -165,12 +233,34 @@ def validate(root=ROOT):
                 raise ValueError(f"Task is not authorized for this planning pass: {task['id']}")
             if not task.get("result"):
                 eligible.append(task["id"])
+    allowed = set()
+    for declaration in plan.get("intentional_overlaps", []):
+        pair = frozenset(declaration.get("tasks", []))
+        if len(pair) != 2 or not pair <= set(tasks) or not declaration.get("reason"):
+            raise ValueError("Intentional overlap needs two existing tasks and a reason")
+        for path in declaration.get("paths", []):
+            if any(path not in tasks[ident]["paths"] for ident in pair):
+                raise ValueError("Intentional overlap must list the exact shared scope in both tasks")
+            allowed.add((pair, path))
+    used = set()
     for position, (agent, task) in enumerate(lanes):
         for other_agent, other in lanes[position + 1:]:
-            if agent != other_agent and any(overlaps(a, b) for a in task["paths"] for b in other["paths"]):
-                raise ValueError(f"Unresolved scope conflict: {task['id']} and {other['id']}")
+            if agent == other_agent:
+                continue
+            for left in task["paths"]:
+                for right in other["paths"]:
+                    if not overlaps(left, right):
+                        continue
+                    key = (frozenset((task["id"], other["id"])), left)
+                    if left != right or key not in allowed:
+                        raise ValueError(f"Unresolved scope conflict: {task['id']} and {other['id']}")
+                    used.add(key)
+    if used != allowed:
+        raise ValueError("Intentional overlap declarations must match actual cross-agent conflicts")
     return {"tasks": len(tasks), "requirements": len(expected), "eligible": len(eligible),
-            "held": sum(bool(task.get("hold")) for _, task in lanes), "eligible_ids": eligible}
+            "held": sum(bool(task.get("hold")) for _, task in lanes),
+            "recorded_results": sum(bool(task.get("result")) for _, task in lanes),
+            "eligible_ids": eligible}
 
 
 def main():

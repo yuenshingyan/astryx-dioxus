@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "kind": "planning-only-validation",
+  "assessment_checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "source_files": [
+    {
+      "path": ".pi/agent-queues.json",
+      "sha256": "b086d641ace26ff1aee0cb5def0f893d400006247bf1603f16df88abfa1b7bed"
+    },
+    {
+      "path": ".pi/agent-queues/agent-01.json",
+      "sha256": "137f6b74e9f1d5321fcb3bd0b5af896725c2f649280e97e998626efac5a04650"
+    },
+    {
+      "path": ".pi/agent-queues/agent-02.json",
+      "sha256": "a9a190b4e51df454740c4ef9f16432ca4ba09fc0aeef1cd2a9b5332a6744d3d4"
+    },
+    {
+      "path": ".pi/agent-queues/agent-03.json",
+      "sha256": "47d59483fff4fbe12cf6d140b80d161dc6e1be5511f7254ce54f974306f11aed"
+    },
+    {
+      "path": ".pi/agent-queues/agent-04.json",
+      "sha256": "9c0998e73ab23258b19446ffe0a4b0ef79234fe60deb53a524bd57b43761f757"
+    },
+    {
+      "path": ".pi/agent-queues/agent-05.json",
+      "sha256": "f88ce71641ac882890e3981b878bd932511c67d09bc84784963973b3a822a164"
+    },
+    {
+      "path": ".pi/agent-queues/agent-06.json",
+      "sha256": "883fc0e16b66827eb99d5c21ad16ef46117133bff9b0363382c5db4406981208"
+    },
+    {
+      "path": ".pi/agent-queues/agent-07.json",
+      "sha256": "f6387b5e38250483a3e41ce9a0a56895910f5799db473fa489b0e2e27dd4de9d"
+    },
+    {
+      "path": ".pi/agent-queues/agent-08.json",
+      "sha256": "5c66b68f8947bca4c7e7cfbc1e40f4ccfc7a6960048c14c72a5639be2cd59326"
+    },
+    {
+      "path": ".pi/agent-queues/agent-09.json",
+      "sha256": "040d270ef8155ef7e1fb9288cf2bcb227b98f298d792c21c6d18f5fac554680e"
+    },
+    {
+      "path": ".pi/agent-queues/agent-10.json",
+      "sha256": "e972a8e8452cea0276f940d4196392549254bd982ff0ded528c5778f96232fe9"
+    },
+    {
+      "path": ".pi/astryx-batches.json",
+      "sha256": "88eae1afe9792a6420690d98f82e1b8e8314977bbaeb4db1034e9799e744d910"
+    },
+    {
+      "path": ".pi/prerequisite-plan.json",
+      "sha256": "25f6f765fe98fff7d207b81da0c9155b857dcfa772b8cb914c5956d19e9f70f7"
+    },
+    {
+      "path": "README.md",
+      "sha256": "aa7b9584c08e3597cb743014a6e9e370a6065564b8218d0d2ae4fdb0c427467b"
+    },
+    {
+      "path": "docs/prerequisite-queue-plan.md",
+      "sha256": "b1e830de075f7a73652067966a6cb419dd83822b11a46b40f2703d8808121aa9"
+    },
+    {
+      "path": "docs/prerequisite-reconciliation.json",
+      "sha256": "c42b2c1586a73b1c37d91684b921f6c3a702bb8f7fdfb3b5c4090ec52c1fa966"
+    },
+    {
+      "path": "docs/prerequisite-reconciliation.md",
+      "sha256": "98db84b73a482e41d3356ce8214f3548b1e4450c19bb7dd15a79f3f4996031f0"
+    },
+    {
+      "path": "scripts/check_prerequisite_queue_plan.py",
+      "sha256": "f26212b2333d927be98360d280e01fb6228add6b019e9f3b2cb6888ac7097f0b"
+    },
+    {
+      "path": "scripts/test_check_prerequisite_queue_plan.py",
+      "sha256": "6a7313fdbbbb6c767608b5f2effe411747f84318094db1857ef88fb800379006"
+    }
+  ],
+  "source_fingerprint": "2f56490542b2e6153347cb5e4743061fa3b40db52154e125c401469b02f7aacd",
+  "checks": {
+    "index": "261 entries / 2289 open IDs, current",
+    "plan": "267 tasks; 10 eligible read-only / 253 held / 4 recorded results",
+    "regressions": 26,
+    "actual_installed_runner_parser": "parsePlan body from /Users/yuenshingyanhindy/vscode/pi-package/pi-agent-queues/extensions/queues.ts; TypeScript stripped with Node; no extension registration or runner call; version2,10 agents,267 tasks,10 eligible,253 held,4 results accepted",
+    "archives": "30 entries match SHA256 and immutable Git source; four original task objects and report bytes unchanged",
+    "graph": "declared nodes complete and acyclic; unknown implementation dependencies remain held",
+    "scope": "eligible report writes disjoint; one exact declared shared Tooltip fixture path, both implementation drafts held",
+    "format_css_whitespace": "passed"
+  },
+  "static_review": {
+    "result": "no concrete plan defects found; independent read-only research, not runtime",
+    "log_sha256": "459885f8d1b95b7f3248876a39c0349fcc060af37490958cd35bc25cf6397e26"
+  },
+  "not_run": [
+    "application builds",
+    "Rust tests",
+    "application Clippy",
+    "WASM compile",
+    "browser suites",
+    "queue dispatch",
+    "implementation execution"
+  ],
+  "limits": "No requirement, parent hold, failure or saved result closed/cleared. Workstreams and review counts are not a completion estimate. Exact-head CI/publication, if requested, is separate evidence."
+}

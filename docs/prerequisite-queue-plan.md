@@ -1,8 +1,23 @@
 # Prerequisite-first recovery plan
 
-## Scope and starting point
+## Current selection
 
-This is a planning-only pass at `6e208050cd4a619a897a4452a75babb4196e0554`.
+The [current reconciliation](prerequisite-reconciliation.md) assesses merged
+`98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5`. It preserves four applied historical
+reviews and selects ten new read-only reviews: **10 eligible, 253 held, 4 recorded
+results** among 267 tasks. No queue run is started by the planning update.
+All 2,289 open IDs remain assigned once; 52 nonintegrated entries are partitioned
+into 15 discovery workstreams, not fifteen guaranteed implementation steps.
+The three implementation drafts now exclude already-merged cores and propose
+only missing original recipe/fixture unions. See the reconciliation for exact
+scopes, current partial evidence and remaining gates.
+
+The settings remain planning-only. Do not regenerate the live queues with the
+historical implementation generator or clear recorded results to repeat work.
+
+## Historical scope and starting point
+
+This plan began as a planning-only pass at `6e208050cd4a619a897a4452a75babb4196e0554`.
 The integration ledger contains 209 integrated entries and 52 unintegrated entries.
 Integration does not close all checklist requirements or migration gates.
 
@@ -24,7 +39,8 @@ Initially, the other 258 reviews had explicit coordinator-selection holds.
 Selection is a dispatch policy, not an API approval or a dependency on the pilot.
 The coordinator can select an independent review without waiting for the pilot.
 The validator permits only the reviewed selection recorded in the manifest.
-The initial three reviews are complete. The current selection adds the Layer review described below.
+The initial three reviews and subsequent Layer review are complete. Their
+selection history is described below; the current ten-review selection is above.
 
 ## Preserve history
 
@@ -80,7 +96,9 @@ Do not remove a hold without replacing the planning-only checks with reviewed ru
 ## File ownership
 
 Every review writes one distinct JSON report. Reviews have no overlapping write scopes.
-The draft implementation scopes also have no cross-agent overlaps.
+The current Tooltip drafts intentionally share only `examples/showcase/tooltip.rs`.
+Both list that file, and runner path reservations must serialize their writes.
+The explicit declaration is checked; it is not an API prerequisite edge.
 
 - Dialog owns `src/dialog/use_imperative_dialog.rs` and its dedicated fixtures/tests.
 - Tooltip owns its component API and `tests/tooltip.browser.mjs` reconciliation.
@@ -111,7 +129,7 @@ A report has exactly these fields:
 | Field | Contract |
 | --- | --- |
 | `component` | Exact task component. |
-| `checkpoint` | Exact checkpoint above. |
+| `checkpoint` | The task's exact checkpoint: the current assessment for new reports; preserved historical reports retain their original value. |
 | `status` | `reviewed` or `blocked`. Neither means runtime verified. |
 | `requirements` | Exact assigned array, including order. |
 | `findings` | One object per assigned requirement. Each has `requirement`, `state`, `evidence`, and `next_action`. |
@@ -128,7 +146,9 @@ Declare fixture and shared-consumer checks separately from independent source re
 Report unavailable source evidence as blocked.
 Do not invent tests, completed checks, approvals or a migration-complete result.
 
-For Dialog, distinguish already-integrated controlled-dialog repairs from the missing hook implementation.
+For Dialog, distinguish already-integrated controlled-dialog, hook/options,
+naming/reset/entrance repairs from the missing original recipe union and full
+Layer/identity/compatibility gates.
 For Tooltip, distinguish failed native click delivery from a controller defect.
 For useTooltip, assess identity, disabled fixtures, additive render options and once-per-hold announcements.
 Keep actual screen-reader delivery separate from DOM attributes and visibility.
@@ -154,9 +174,10 @@ Check the branch and run the validator in the intended checkout before `/queue-r
 Commit and inspect plan changes before requesting another queue run.
 This coordinator follow-up does not start a queue automatically.
 
-## Completed reviews and coordinator follow-up
+## Historical completed reviews and coordinator follow-up
 
-All three selected reviews applied and passed the planning checks.
+The following records the earlier selection, not today's eligible count.
+All three initially selected reviews applied and passed the planning checks.
 There are three recorded review results. The next selection has one eligible review and 263 held tasks.
 `agent-06` owns `review-remaining-useLayer` and writes only `docs/prerequisite-reviews/useLayer.json`.
 It must resolve the actual Layer entrance/inputStream/modalOutlet dependencies before full Dialog recovery.
@@ -169,8 +190,11 @@ See [the partial recovery record](prerequisite-implementation/coordinator-recove
 Those runtime results do not come from the planning-only queue check.
 The original review reports and queue results remain unchanged.
 
-The imperative Dialog core and functional matrix do not supply its missing Layer resets/input holds,
-automatic naming or both source examples. Tooltip recovery does not supply deterministic hydration,
+At that recovery point, the imperative core and functional matrix did not yet
+supply Layer resets/input holds, automatic naming or both source examples.
+Later receipts now cover the partial resets, entrance holds and naming core;
+the current reconciliation distinguishes those from the remaining full Layer,
+identity and original-example gates. Tooltip recovery does not supply deterministic hydration,
 all original enclosing suites, independent upstream paint, actual speech or completed parent review.
 The draft tasks remain held until their full enclosing scopes and checks are satisfied.
 

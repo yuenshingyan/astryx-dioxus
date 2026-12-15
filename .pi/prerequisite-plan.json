@@ -63,6 +63,114 @@
       "source_path": ".pi/agent-queues/agent-10.json",
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-10.json",
       "sha256": "0623b5b3b8e1a40aa55cb614ac4caa741f8d6b4623cea822768411f3f5aca9e1"
+    },
+    {
+      "source_path": ".pi/agent-queues.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues.json",
+      "sha256": "b086d641ace26ff1aee0cb5def0f893d400006247bf1603f16df88abfa1b7bed",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/prerequisite-plan.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/prerequisite-plan.json",
+      "sha256": "dda5291df021b91346a436f0db4cd44367941ed10c2777e3a8dcc85d42d33a0a",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/astryx-batches.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/astryx-batches.json",
+      "sha256": "88eae1afe9792a6420690d98f82e1b8e8314977bbaeb4db1034e9799e744d910",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-01.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-01.json",
+      "sha256": "c5e8091b8a8f9d38fdf1da51824b5533e05ae4232ae6e9dea70ffc698aac91df",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-02.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-02.json",
+      "sha256": "4e196e41cedbda9ad3afa43be61f55045c581f61858eaf5fad480ff0f0eb7290",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-03.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-03.json",
+      "sha256": "c750f216eec7b59aab87cce5fc65de09fbc954ebc666d109e9af915f342f58da",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-04.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-04.json",
+      "sha256": "545fa94742e666d091c630a0c5babfc655408a628c7c4971f73e2505104c78cf",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-05.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-05.json",
+      "sha256": "160c94f5eb51397077bbca3af7abdb4df8a83dbf9c5c1d000aa588b8cdc67f1a",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-06.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-06.json",
+      "sha256": "6eaf63cb845008b2b30eacf7b9b49098468aec997670bdfab37d993895cbda17",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-07.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-07.json",
+      "sha256": "2e79d9dbf4daf1f49ead9dbd989a2a81aeb1534ec2dcdf0ccb8a183f8885a9c3",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-08.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-08.json",
+      "sha256": "cf1c4837e3f48a30aaea7c91b3b691b7e087af51cb49b2deac38738606d6acc7",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-09.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-09.json",
+      "sha256": "50bea9b56a63d5d9fdab01c728bbbae64ad680aa234f839e70ff4e57cba492c6",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": ".pi/agent-queues/agent-10.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-10.json",
+      "sha256": "8dd3e76d2241743fda33ab26c3724871b207a5f14b465f2fb841b4e978b680a8",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": "docs/prerequisite-reviews/useLayer.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/useLayer.json",
+      "sha256": "81f0e56c9b4557dd844f822303733c126d1d015912b8ac2319a2094737c19312",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": "docs/prerequisite-reviews/useImperativeDialog.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/useImperativeDialog.json",
+      "sha256": "ad5e07c331b93039f205b1d484e3be8d382170f2f39cae9fd48f1645a57f2021",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": "docs/prerequisite-reviews/Tooltip.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/Tooltip.json",
+      "sha256": "6f1d94411e29defc2c1f261391940208d3d31b4bbc5a4edc571c055b58f474a9",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": "docs/prerequisite-reviews/useTooltip.json",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/useTooltip.json",
+      "sha256": "59e6ce5ee5b76284b3307ee6be913ce08c2b9a0cb54e8955a82c3b713a4429c1",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
+    },
+    {
+      "source_path": "docs/prerequisite-queue-plan.md",
+      "path": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-queue-plan.md",
+      "sha256": "d4745dd51abf4745e7e21efa5bb8814483ac87ef3749b11dd0389e9f86473785",
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"
     }
   ],
   "historical_verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
@@ -323,8 +431,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:DateRangeInput": {
       "owner": "coordinator",
@@ -449,8 +557,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:RichTextEditorAutoLinkPlugin": {
       "owner": "coordinator",
@@ -624,8 +732,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:Drawer": {
       "owner": "coordinator",
@@ -694,8 +802,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:TableSelectionToolbar": {
       "owner": "coordinator",
@@ -757,8 +865,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:ChatDictationButton": {
       "owner": "coordinator",
@@ -841,8 +949,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:CommandPaletteInput": {
       "owner": "coordinator",
@@ -1261,8 +1369,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:LinkProvider": {
       "owner": "coordinator",
@@ -1387,8 +1495,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:useCombobox": {
       "owner": "coordinator",
@@ -1590,8 +1698,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:createDragToSnapPoints": {
       "owner": "coordinator",
@@ -1604,8 +1712,8 @@
       "owner": "coordinator",
       "kind": "dispatch-selection",
       "requires": [],
-      "state": "pending",
-      "note": "Select this independent review and confirm its scope. This is not an API approval or a dependency on the pilot."
+      "state": "selected-for-read-only-review",
+      "note": "Selected by the reconciliation plan; no implementation, runtime execution, API change or queue run authorized."
     },
     "coordinator:select:createReorderable": {
       "owner": "coordinator",
@@ -1892,10 +2000,10 @@
       "kind": "implementation-scope",
       "requires": [
         "review-remaining-useImperativeDialog",
-        "review-remaining-useLayer"
+        "review-remaining-Dialog"
       ],
       "state": "pending",
-      "note": "Integrate and validate the review. Resolve actual ownership/API choices. Amend this planning-only check configuration before implementation dispatch."
+      "note": "Approve only the narrowed recipe/fixture union after current saved-code review; choose exact runtime gates before releasing a draft. Earlier partial core recovery is not repeated."
     },
     "coordinator:wiring:useImperativeDialog": {
       "owner": "coordinator",
@@ -1904,7 +2012,7 @@
         "implement-prerequisite-useImperativeDialog"
       ],
       "state": "pending",
-      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed."
+      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:focused-checks:useImperativeDialog": {
       "owner": "coordinator",
@@ -1913,7 +2021,7 @@
         "coordinator:wiring:useImperativeDialog"
       ],
       "state": "pending",
-      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions."
+      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:exact-head-ci:useImperativeDialog": {
       "owner": "coordinator",
@@ -1922,16 +2030,17 @@
         "coordinator:focused-checks:useImperativeDialog"
       ],
       "state": "pending",
-      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested."
+      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:scope:Tooltip": {
       "owner": "coordinator",
       "kind": "implementation-scope",
       "requires": [
-        "review-remaining-Tooltip"
+        "review-remaining-Tooltip",
+        "coordinator:reconcile:tooltip-fixtures"
       ],
       "state": "pending",
-      "note": "Integrate and validate the review. Resolve actual ownership/API choices. Amend this planning-only check configuration before implementation dispatch."
+      "note": "Approve only the narrowed recipe/fixture union after current saved-code review; choose exact runtime gates before releasing a draft. Earlier partial core recovery is not repeated."
     },
     "coordinator:wiring:Tooltip": {
       "owner": "coordinator",
@@ -1940,7 +2049,7 @@
         "implement-prerequisite-Tooltip"
       ],
       "state": "pending",
-      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed."
+      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:focused-checks:Tooltip": {
       "owner": "coordinator",
@@ -1949,7 +2058,7 @@
         "coordinator:wiring:Tooltip"
       ],
       "state": "pending",
-      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions."
+      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:exact-head-ci:Tooltip": {
       "owner": "coordinator",
@@ -1958,16 +2067,17 @@
         "coordinator:focused-checks:Tooltip"
       ],
       "state": "pending",
-      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested."
+      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:scope:useTooltip": {
       "owner": "coordinator",
       "kind": "implementation-scope",
       "requires": [
-        "review-remaining-useTooltip"
+        "review-remaining-useTooltip",
+        "coordinator:reconcile:tooltip-fixtures"
       ],
       "state": "pending",
-      "note": "Integrate and validate the review. Resolve actual ownership/API choices. Amend this planning-only check configuration before implementation dispatch."
+      "note": "Approve only the narrowed recipe/fixture union after current saved-code review; choose exact runtime gates before releasing a draft. Earlier partial core recovery is not repeated."
     },
     "coordinator:wiring:useTooltip": {
       "owner": "coordinator",
@@ -1976,7 +2086,7 @@
         "implement-prerequisite-useTooltip"
       ],
       "state": "pending",
-      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed."
+      "note": "Integrate required owner module/export/showcase wiring and regenerate CSS if source styles changed. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:focused-checks:useTooltip": {
       "owner": "coordinator",
@@ -1985,7 +2095,7 @@
         "coordinator:wiring:useTooltip"
       ],
       "state": "pending",
-      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions."
+      "note": "Run every retained focused and shared suite on the exact integrated code. Preserve failed outcomes and assertions. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
     },
     "coordinator:exact-head-ci:useTooltip": {
       "owner": "coordinator",
@@ -1994,16 +2104,71 @@
         "coordinator:focused-checks:useTooltip"
       ],
       "state": "pending",
-      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested."
+      "note": "Record full exact-head push/PR CI and tree equality. Publish serially with ancestry guards if publication is requested. Applies to the future narrowed delta, not a denial of already-recorded core recovery or CI."
+    },
+    "coordinator:remaining:layer-boundary": {
+      "owner": "agent-07",
+      "kind": "remaining-owner-prerequisite",
+      "requires": [
+        "review-remaining-LayerProvider"
+      ],
+      "state": "pending",
+      "note": "Layer plus each original context owner must audit the complete provider/reset registry. The sixteen text properties and two structural resets are already implemented."
+    },
+    "coordinator:remaining:layer-renderer": {
+      "owner": "agent-06",
+      "kind": "remaining-owner-prerequisite",
+      "requires": [
+        "review-remaining-useLayer",
+        "coordinator:remaining:layer-boundary"
+      ],
+      "state": "pending",
+      "note": "Layer owns the still-missing public renderer/hosting/lazy-mount contract, modalOutlet, dismissal/focus/inert and lifecycle; existing entrance/open-shadow helpers are partial prerequisites."
+    },
+    "coordinator:remaining:identity": {
+      "owner": "coordinator",
+      "kind": "remaining-owner-prerequisite",
+      "requires": [
+        "review-remaining-useLayer",
+        "review-remaining-useTooltip",
+        "review-remaining-Dialog"
+      ],
+      "state": "pending",
+      "note": "Review separate Layer, Dialog and Tooltip SSR/client and cross-bundle identity contracts. No combined context or new global identity service is approved."
+    },
+    "coordinator:remaining:closed-inline": {
+      "owner": "agent-03",
+      "kind": "remaining-owner-prerequisite",
+      "requires": [
+        "review-remaining-Dialog"
+      ],
+      "state": "pending",
+      "note": "Resolve hidden closed inline DOM versus pinned null behavior; any consequential compatibility change requires explicit approval."
+    },
+    "coordinator:reconcile:tooltip-fixtures": {
+      "owner": "coordinator",
+      "kind": "remaining-owner-prerequisite",
+      "requires": [
+        "review-remaining-Tooltip",
+        "review-remaining-useTooltip"
+      ],
+      "state": "pending",
+      "note": "Inspect all saved standalone/component closure bodies against current fixtures and allocate only missing union hunks. Read-only historical reports do not establish this union."
+    },
+    "coordinator:remaining:independent": {
+      "owner": "coordinator",
+      "kind": "remaining-owner-prerequisite",
+      "requires": [],
+      "state": "pending",
+      "note": "Record component-specific independent executed-upstream, physical/cross-engine, speech where applicable and parent evidence. DOM/AX or announcement writes do not satisfy these gates."
     }
   },
   "unresolved": [
-    "Draft implementation scopes and additional prerequisite edges require the three source reviews.",
-    "Tooltip component options and hook render-option APIs need one explicit ownership decision before implementation.",
-    "Shared Tooltip browser input changes belong to the Tooltip implementation task. The hook task proposes shared hunks without editing that file.",
-    "Use the existing announcement owner. Actual announcement delivery and screen-reader speech are separate gates.",
-    "Historical API classifications are hints. Request only concrete consequential approvals.",
-    "Other independent reviews can be selected without waiting for the pilot. No automatic hold release exists."
+    "Ten current-base read-only reviews are selected; execution is not requested. All other reviews require explicit selection.",
+    "Only the missing original Dialog/Tooltip recipe and fixture unions are proposed in the three existing implementation drafts. No already-merged core is reassigned.",
+    "Complete Layer boundary/public renderer/modalOutlet behavior, identity, closed-inline compatibility and independent gates remain explicit graph nodes.",
+    "Lexical/runtime, deprecated Switcher inclusion, omission-aware Chat/CommandPalette inheritance, structured Link policy and any actual dependency/ownership changes require concrete decisions. Routine additive wiring is not an approval gate.",
+    "The 52 nonintegrated entries form 15 discovery workstreams, not 15 guaranteed implementation steps. The 2289 unchecked IDs remain canonical; unassessed work is explicit."
   ],
   "summary": {
     "tasks": 267,
@@ -2011,28 +2176,87 @@
     "draft_implementation_tasks": 3,
     "draft_verification_tasks": 3,
     "requirements": 2289,
-    "eligible": 1,
-    "held": 263,
+    "eligible": 10,
+    "held": 253,
+    "recorded_planning_results": 4,
+    "unreviewed_canonical_tasks": 257,
     "integrated_inventory_entries": 209,
     "unintegrated_inventory_entries": 52,
     "runtime_verification_performed": false,
-    "recorded_planning_results": 3
+    "counts_are_reconciliation_snapshot": true,
+    "unintegrated_with_historical_applied": 38,
+    "unintegrated_without_historical_applied": 14
   },
   "coordinator_followup": {
-    "evidence": "docs/prerequisite-implementation/coordinator-recovery.json",
-    "status": "partial-prerequisites; coordinator local verification recorded",
+    "evidence": [
+      "docs/prerequisite-implementation/coordinator-recovery.json",
+      "docs/prerequisite-implementation/layer-entrance-input.json",
+      "docs/prerequisite-implementation/layer-shadow-surface-input.json",
+      "docs/prerequisite-implementation/layer-resets.json",
+      "docs/prerequisite-implementation/dialog-naming.json"
+    ],
+    "status": "newer partial implementation/local proof reconciled; historical reviews/results preserved",
     "queue_runtime_execution": false,
-    "note": "All three source reviews applied. Subsequent runtime checks were coordinator-owned, not the planning queue. Draft implementations and independent verification remain held for their complete enclosing prerequisites.",
-    "next_review": {
-      "id": "review-remaining-useLayer",
-      "owner": "agent-06",
-      "reason": "Resolve the actual Layer/inputStream/modalOutlet prerequisites before releasing the full Dialog implementation scope."
-    }
+    "note": "A source-owned delta matrix records what not to repeat and what remains. No parent/checklist gate is cleared. Selected next reviews assess the current base, not the older archive checkpoint."
   },
   "selected_reviews": [
     "useImperativeDialog",
     "Tooltip",
     "useTooltip",
-    "useLayer"
+    "useLayer",
+    "Table",
+    "createAnimator",
+    "createPanGesture",
+    "useResizable",
+    "CommandPaletteGroup",
+    "LayerProvider",
+    "Dialog",
+    "ChatComposerTokenElement",
+    "DateInput",
+    "RichTextEditor"
+  ],
+  "assessment_checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "reconciliation": "docs/prerequisite-reconciliation.json",
+  "preserved_review_results": {
+    "review-remaining-useTooltip": {
+      "agent": "agent-01",
+      "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+      "archive_queue": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-01.json",
+      "report": "docs/prerequisite-reviews/useTooltip.json",
+      "archive_report": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/useTooltip.json"
+    },
+    "review-remaining-useImperativeDialog": {
+      "agent": "agent-06",
+      "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+      "archive_queue": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-06.json",
+      "report": "docs/prerequisite-reviews/useImperativeDialog.json",
+      "archive_report": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/useImperativeDialog.json"
+    },
+    "review-remaining-useLayer": {
+      "agent": "agent-06",
+      "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+      "archive_queue": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-06.json",
+      "report": "docs/prerequisite-reviews/useLayer.json",
+      "archive_report": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/useLayer.json"
+    },
+    "review-remaining-Tooltip": {
+      "agent": "agent-10",
+      "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
+      "archive_queue": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-10.json",
+      "report": "docs/prerequisite-reviews/Tooltip.json",
+      "archive_report": ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/docs/prerequisite-reviews/Tooltip.json"
+    }
+  },
+  "intentional_overlaps": [
+    {
+      "tasks": [
+        "implement-prerequisite-useTooltip",
+        "implement-prerequisite-Tooltip"
+      ],
+      "paths": [
+        "examples/showcase/tooltip.rs"
+      ],
+      "reason": "Both original fixture unions need this existing owner file. Runner reservations must serialize writes through integration/failure. This is not an implementation prerequisite and is not authorized for execution."
+    }
   ]
 }

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "checkConcurrency": 2,
+  "integrationBatchSize": 1,
+  "agents": [
+    "agent-01",
+    "agent-02",
+    "agent-03",
+    "agent-04",
+    "agent-05",
+    "agent-06",
+    "agent-07",
+    "agent-08",
+    "agent-09",
+    "agent-10"
+  ],
+  "checks": [
+    [
+      "python3",
+      "-B",
+      "scripts/check_prerequisite_queue_plan.py",
+      "--check"
+    ]
+  ]
+}

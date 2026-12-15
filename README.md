@@ -372,19 +372,25 @@ version 2 plan support. For a local checkout with that support, run
 `pi-bolt install /path/to/pi-agent-queues`. Run `/reload` in an existing session
 before using `/queue-run`, `/queue-status`, or `/queue-stop`.
 
-The [queue settings](.pi/agent-queues.json) allow two concurrent checks in
-separate worktrees and batch up to two ready contributions per check. Each
-contribution must still have focused test coverage. Only one verified batch
-updates the task branch at a time.
-Each agent owns a
-file under [`.pi/agent-queues/`](.pi/agent-queues/). The plans assign every open
-checklist entry and requirement. Regenerate and check coverage after changes:
+The current [prerequisite reconciliation](docs/prerequisite-reconciliation.md)
+is **planning-only**: ten read-only reviews are selected, 253 tasks are held and
+four historical review results are preserved. No queue runs automatically.
+The [settings](.pi/agent-queues.json) use two concurrent planning checks and one
+contribution per integration. Each agent owns a file under
+[`.pi/agent-queues/`](.pi/agent-queues/); each open checklist ID has one canonical
+review owner. Check the current plan without replacing saved results:
 
 ```sh
-python3 -B scripts/build_astryx_queues.py
-python3 -B scripts/build_astryx_queues.py --check
+python3 -B scripts/index_astryx_tasks.py --check
+python3 -B scripts/check_prerequisite_queue_plan.py --check
 ```
 
+Do not run the historical `build_astryx_queues.py` generator to overwrite these
+review queues. Commit and validate any selection change before a user-requested
+`/queue-run`. Holds, not path reservations or custom `requires`, enforce dispatch.
+
+The following describes the separate runtime-check workflow, **not** the current
+planning checks. Its scopes and gates must be reviewed before implementation.
 The runner dispatches disjoint file scopes in parallel. It waits to dispatch
 an overlapping scope until the previous assignment releases it. The integration
 worktree regenerates `assets/astryx.css` after combining stylesheet changes.
@@ -407,5 +413,5 @@ checklist. The runner records outcomes only in the assigned agent's file. A
 new run skips recorded results and holds. Review saved work and any remaining
 requirements before clearing a result.
 
-The [old task index](.pi/astryx-batches.json) supplies historical agent ownership
-to the generator. The runner does not read it.
+The [canonical task index](.pi/astryx-batches.json) supplies open requirement text
+and stable agent ownership to planning tools. The runner does not read it.

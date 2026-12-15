@@ -12,12 +12,14 @@ class PlanTests(unittest.TestCase):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
         self.assertEqual(result["requirements"], 2289)
-        self.assertEqual(result["held"], 263)
-        self.assertLessEqual(set(result["eligible_ids"]), {
-            "review-remaining-useImperativeDialog",
-            "review-remaining-Tooltip",
-            "review-remaining-useTooltip",
-            "review-remaining-useLayer",
+        self.assertEqual(result["held"], 253)
+        self.assertEqual(result["recorded_results"], 4)
+        self.assertEqual(set(result["eligible_ids"]), {
+            "review-remaining-Table", "review-remaining-createAnimator",
+            "review-remaining-createPanGesture", "review-remaining-useResizable",
+            "review-remaining-CommandPaletteGroup", "review-remaining-LayerProvider",
+            "review-remaining-Dialog", "review-remaining-ChatComposerTokenElement",
+            "review-remaining-DateInput", "review-remaining-RichTextEditor",
         })
 
     def validate_mutation(self, filename, mutate):
@@ -25,7 +27,7 @@ class PlanTests(unittest.TestCase):
 
         def read(path):
             value = original(path)
-            if path.as_posix().endswith(filename):
+            if path.as_posix().endswith(filename) and "/queue-history/" not in path.as_posix():
                 value = deepcopy(value)
                 mutate(value)
             return value
@@ -71,6 +73,64 @@ class PlanTests(unittest.TestCase):
 
     def test_unknown_prerequisite_is_rejected(self):
         self.validate_mutation("agent-01.json", lambda tasks: tasks[0]["requires"].append("missing-task"))
+
+    def test_unreviewed_task_cannot_keep_the_historical_checkpoint(self):
+        def mutate(tasks):
+            next(task for task in tasks if not task.get("result"))["checkpoint"] = "6e208050cd4a619a897a4452a75babb4196e0554"
+        self.validate_mutation("agent-01.json", mutate)
+
+    def test_preserved_applied_task_cannot_be_reworded(self):
+        def mutate(tasks):
+            next(task for task in tasks if task.get("result"))["instructions"] += " Changed."
+        self.validate_mutation("agent-01.json", mutate)
+
+    def test_preserved_result_cannot_be_removed_from_manifest(self):
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan["preserved_review_results"].popitem())
+
+    def test_historical_report_bytes_cannot_be_changed(self):
+        original = gate.Path.read_bytes
+        target = gate.ROOT / "docs/prerequisite-reviews/useTooltip.json"
+
+        def read(path):
+            data = original(path)
+            return data + b"\n" if path == target else data
+
+        with patch.object(gate.Path, "read_bytes", read):
+            with self.assertRaises(ValueError):
+                gate.validate()
+
+    def test_reconciliation_cannot_duplicate_a_component(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["components"].append(ledger["components"][0]))
+
+    def test_workstreams_cannot_omit_an_unintegrated_entry(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["workstreams"][0]["components"].pop())
+
+    def test_partial_evidence_cannot_claim_requirement_closure(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["requirement_evidence_updates"][0].update(closes_requirement=True))
+
+    def test_partial_evidence_cannot_lose_remaining_clauses(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["requirement_evidence_updates"][0].update(remaining=""))
+
+    def test_intentional_overlap_must_be_declared(self):
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan.update(intentional_overlaps=[]))
+
+    def test_intentional_overlap_cannot_expand_to_a_directory(self):
+        def mutate(tasks):
+            task = next(task for task in tasks if task["phase"] == "implementation")
+            task["paths"][0] = "examples/showcase/"
+        self.validate_mutation("agent-01.json", mutate)
+
+    def test_draft_focus_cannot_escape_canonical_references(self):
+        def mutate(tasks):
+            next(task for task in tasks if task["phase"] == "implementation")["focus_requirement_refs"] = ["Dialog:01"]
+        self.validate_mutation("agent-01.json", mutate)
+
+    def test_new_applied_review_requires_its_report(self):
+        def mutate(tasks):
+            next(task for task in tasks if not task.get("hold") and not task.get("result"))["result"] = {
+                "state": "applied", "commit": "0" * 40,
+            }
+        self.validate_mutation("agent-01.json", mutate)
 
     def test_report_cannot_claim_runtime_success(self):
         task = {"id": "review-test", "component": "Test", "requirements": ["Test:01"]}
