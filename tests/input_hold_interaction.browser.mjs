@@ -1,6 +1,7 @@
 // Separately named native Chrome/CDP cases derived from pinned 476a315
-// Layer/__tests__/inputHold.interaction.browser.spec.ts. No page network/build.
-// Not a gesture-host integration, pinned React capture, WebKit or hardware proof.
+// Layer/__tests__/inputHold.interaction.browser.spec.ts. Added open-shadow
+// regressions cover a Dioxus correction beyond that source pattern.
+// No page network/build, gesture-host, pinned React, WebKit or hardware proof.
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 import {fixtureSource} from './input_hold.browser.mjs';
@@ -35,6 +36,28 @@ function mount(source) {
     point(id){const r=document.getElementById(id).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};},
     hit(point,past=false){const nodes=document.elementsFromPoint(point.x,point.y);return name(past?nodes.find(n=>!api.isInputShield(n)):nodes[0]);},
     clear(){for(const values of Object.values(log))values.length=0;},
+    mountShadow(kind='ordinary'){
+      const host=document.createElement('div');host.id='shadow-host';
+      host.style.cssText='position:fixed;left:40px;top:140px;width:300px;height:420px';
+      document.body.append(host);let root=host.attachShadow({mode:'open'});
+      if(kind==='nested'){
+        const inner=document.createElement('div');root.append(inner);root=inner.attachShadow({mode:'open'});
+      }
+      root.innerHTML='<style>button{width:140px;height:60px}#shadow-layer{position:relative;width:280px;height:220px;background:white}#shadow-beside{margin-top:30px}</style><div id="shadow-layer"><button id="shadow-action">Shadow action</button></div><button id="shadow-beside">Beside layer</button>';
+      if(kind==='slotted'){
+        const action=root.getElementById('shadow-action');action.replaceWith(document.createElement('slot'));host.append(action);
+      }
+      this.shadow=root;
+      for(const id of ['shadow-action','shadow-beside']) this.shadowElement(id).addEventListener('click',()=>log.clicks.push(id));
+      this.shadowEvents=[];
+      document.addEventListener('touchstart',event=>this.shadowEvents.push({
+        target:event.target.id,path:event.composedPath()[0]?.id,
+        changed:Array.from(event.changedTouches,touch=>({target:touch.target.id,x:touch.clientX,y:touch.clientY})),
+      }));
+    },
+    shadowElement(id){return this.shadow.getElementById(id)??document.getElementById(id);},
+    shadowPoint(id){const r=this.shadowElement(id).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};},
+    shadowHold(){release=api.holdInput(this.shadow.getElementById('shadow-layer'),{scope:'surface',until:new Promise(()=>{})});},
     stop(){release?.();stops.forEach(stop=>stop());},
   };
 }
@@ -152,6 +175,64 @@ for(const rootStyle of ['pointer-events:none','visibility:hidden']) {
     assert.equal(await act(`hit(${JSON.stringify(upper)},true)`),'aboveAction');
   });
 }
+
+for(const kind of ['ordinary','nested','slotted']) {
+await nativeCase(`native ${kind} open-shadow surface touch, keyboard, pen and outside input`,async({act,touch,tap,mouse,send,evaluate})=>{
+  await act(`mountShadow(${JSON.stringify(kind)})`);
+  const inside=await act("shadowPoint('shadow-action')"),outside=await act("shadowPoint('shadow-beside')");
+  // Observe native changed-target grouping before the hold; do not infer a
+  // Touch target from a retargeted Window event or from another changed touch.
+  await touch('touchStart',[{...inside,id:1},{...outside,id:2}]);await touch('touchEnd');
+  assert.deepEqual(await act('shadowEvents.map(event=>[event.path,event.changed.map(touch=>touch.target===event.target)])'),
+    [['shadow-action',[true]],['shadow-beside',[true]]],'native changed touches retain their own dispatch groups');
+  await act('clear()');await mouse('mouseMoved',inside);await act('shadowHold()');
+  await tap(inside);
+  assert.deepEqual(await act('log.presses'),[],'held shadow press must not reach Document Core listeners');
+  assert.deepEqual(await act('log.clicks'),[],'held shadow touch must not activate content');
+  await act('shadowEvents.splice(0)');
+  await touch('touchStart',[{...inside,id:1},{...outside,id:2}]);
+  assert.deepEqual(await act('shadowEvents.map(event=>event.path)'),['shadow-beside'],
+    'simultaneous held/free touches in one host preserve the free dispatch target');
+  await touch('touchEnd');await act('clear()');
+  await evaluate("fixture.shadowElement('shadow-action').focus()");
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  assert.deepEqual(await act('log.clicks'),['shadow-action'],'keyboard remains live');
+  await tap(outside);
+  assert.deepEqual(await act('log.clicks'),['shadow-action','shadow-beside'],'outside sibling in the same host remains live');
+  await act('clear()');await mouse('mouseMoved',inside);
+  await mouse('mousePressed',inside,1,'pen');
+  assert.deepEqual(await act('log.presses'),[],'trusted shadow pen is held before Core delivery');
+  await act('release()');await mouse('mouseReleased',inside,0,'pen');
+  assert.deepEqual(await act('log.clicks'),[],'held pen release cannot activate after hold release');
+  await tap(inside);assert.deepEqual(await act('log.clicks'),['shadow-action']);
+});
+}
+
+await nativeCase('native shadow surface pan scope and two-finger pinch',async({act,touch,mouse,evaluate,pause})=>{
+  await act('mountShadow()');
+  const inside={x:250,y:330},outside=await act("shadowPoint('shadow-beside')");
+  const pan=async point=>{
+    await touch('touchStart',[point]);
+    for(let i=1;i<=8;i++){await touch('touchMove',[{x:point.x,y:point.y-i*20}]);await pause(16);}
+    await pause(150);await touch('touchEnd');await pause(250);
+  };
+  await pan(inside);assert.ok(await evaluate('scrollY')>0,'unheld shadow baseline scrolls');
+  await evaluate('scrollTo(0,0)');await pause(250);await act('clear()');
+  await mouse('mouseMoved',inside);await act('shadowHold()');
+  await pan(inside);assert.equal(await evaluate('scrollY'),0,'held shadow pan must not scroll');
+  assert.deepEqual(await act('log.touches'),[],'held shadow Touch events do not reach Core');
+  await pan(outside);assert.ok(await evaluate('scrollY')>0,'same-host outside pan stays live');
+  await evaluate('scrollTo(0,0)');await pause(250);await act('clear()');
+  await mouse('mouseMoved',inside);
+  await touch('touchStart',[{id:1,x:130,y:300},{id:2,x:190,y:300}]);
+  for(let i=1;i<=12;i++){
+    await touch('touchMove',[{id:1,x:130-i*7,y:300},{id:2,x:190+i*7,y:300}]);await pause(16);
+  }
+  await touch('touchEnd');await pause(250);
+  assert.ok(await evaluate('visualViewport.scale')>1.2,'held shadow pinch must actually zoom');
+  assert.deepEqual(await act('log.touches'),[]);
+});
 
 await nativeCase('native one-finger pan blocked and two-finger pinch zoom preserved',async({act,touch,evaluate,pause})=>{
   const pan=async()=>{
