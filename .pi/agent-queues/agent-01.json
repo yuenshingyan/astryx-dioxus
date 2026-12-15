@@ -588,7 +588,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-01.json",
       "task_id": "createPanGesture"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "282adb6f46d0d06243d8c1158a2ae6498204857c"
+    }
   },
   {
     "id": "review-remaining-useCalendarDays",
