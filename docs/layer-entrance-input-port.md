@@ -31,7 +31,7 @@ URLs/SHA-256 values, checked files, failures, checks and remaining gates.
 - Drawer, MobileNav and menu guard implementations are unchanged. No public Rust
   component API, dependency, context owner, style token or cascade order changed.
 
-## Runtime evidence
+## Initial checkpoint runtime evidence
 
 Passed locally with two build jobs, incremental compilation disabled and debug
 symbols disabled:
@@ -67,15 +67,38 @@ review checkpoint `4787be85`. Neither the budget nor the test was changed, and
 no successful retry is used to hide the failure. Full local Rust tests and
 all-target Clippy were not run; exact-head CI remains a separate publication gate.
 
+## Open-shadow surface follow-up
+
+The later [correction receipt](prerequisite-implementation/layer-shadow-surface-input.json)
+retains a native reproduction of the earlier static finding: a held touch reached
+Document listeners as `touch:shadow-host`. Layer now uses the exposed composed-path
+dispatch target for pointer containment and capture checks. Retargeted Touch targets
+use their own event's dispatch target; distinct per-touch targets are retained.
+No event is rewritten and no layout query or new registry is introduced.
+
+The expanded native suite retains all ten original cases and adds ordinary,
+nested and slotted open-shadow coverage plus shadow pan/pinch coverage: fourteen
+cases total. Simultaneous held/free touches sharing one host preserve the outside
+dispatch, keyboard stays live, pen release remains held after release, a held
+one-finger pan cannot scroll, an outside pan can scroll and two fingers still zoom.
+
+Follow-up checks passed: 36 focused Rust tests across nine targets, 77 library
+units, strict focused Clippy, no-default library/WASM/format/CSS checks and sixteen
+browser suites. The earlier 95-test/31-browser receipt is historical, not a claim
+that all of those targets were rerun for this correction. Full local Rust,
+all-target Clippy and rustdoc were not rerun in this follow-up. Exact-head CI
+remains a separate publication gate. ProgressBar's earlier failure is unchanged;
+it was not rerun or marked passed here.
+
 ## Remaining gates
 
 - Full inputHold dismissal/focus/inert policies, modalOutlet integration, Layer
   renderer/lifecycle/stacking and complete gesture-host integration remain held.
-- Read-only review reported a **surface-hold shadow-root retargeting limitation**:
-  Window `event.target` can be the host instead of the held inner layer. The
-  pinned implementation has the same pattern. This finding was not independently
-  runtime-reproduced in this change. The public Dialog wiring uses viewport holds;
-  passing flat-tree utilities is not shadow-surface event-delivery evidence.
+- The original open-shadow finding is corrected by the follow-up above. Held
+  surfaces hidden behind **closed shadow boundaries** remain outside that proof:
+  their origins are not exposed to the Window composed path. This correction is
+  not a full shadow/gesture-host migration or a cross-engine/device claim. The
+  original read-only report and initial receipt remain unchanged.
 - Automatic Dialog naming, Layer text/structure/provider resets, original
   MyContent/bash examples and closed-inline compatibility remain incomplete.
 - Independently executed upstream-renderer appearance, physical touch/pen,

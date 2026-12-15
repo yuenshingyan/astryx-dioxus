@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "open-shadow surface correction; full Layer recovery remains held",
+  "base": "b0e84f28fccc74cf25d2ddae39d3d8bfb7dbc212",
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "prior_receipt": {
+    "path": "docs/prerequisite-implementation/layer-entrance-input.json",
+    "sha256": "9228b814e32017490f70ef2ca15c3fc21e5e74dc7a550b1595340173a8af30f3",
+    "policy": "Unchanged historical receipt, including its static finding and failed ProgressBar checks."
+  },
+  "reproduction": {
+    "suite": "input_hold_interaction",
+    "method": "Trusted native Chrome/CDP touch, before changing production code.",
+    "assertion": "held shadow press must not reach Document Core listeners",
+    "expected": [],
+    "actual": ["touch:shadow-host"],
+    "native_observation": "Simultaneous touches on shadow-action and shadow-beside generated separate changed-target dispatch groups. Window event and Touch targets were shadow-host; composed paths exposed each original open-shadow target.",
+    "failure_retained": true
+  },
+  "correction": [
+    "Layer-local pressTarget resolves the exposed composed-path dispatch target instead of treating a retargeted host as the original pointer target.",
+    "Pointer containment and shield capture checks use that target.",
+    "Touch containment resolves a target retargeted with its own event while retaining distinct per-touch targets.",
+    "No event rewriting, layout query, new registry, ownership change, public Rust API, dependency or suppression.",
+    "All ten original native cases, assertions, tolerances and the 75-second process budget remain."
+  ],
+  "checked_source_files": [
+    {
+      "path": "src/layer/input_hold.js",
+      "sha256": "a5fcbb63da1c9ff8ab64b62584c741ff351d05677b937bc88a2134a3c2675ca0"
+    },
+    {
+      "path": "tests/input_hold_interaction.browser.mjs",
+      "sha256": "6f07db59874b8fac08b2577fe8780e8c24fe576e65fe4b2433a59b507c43d63b"
+    }
+  ],
+  "checks": {
+    "resources": {
+      "build_jobs": 2,
+      "incremental": false,
+      "dev_debug": 0,
+      "test_debug": 0,
+      "cargo": "locked and offline",
+      "browser_lifecycle": "finite owned localhost preview and Chrome/CDP"
+    },
+    "rust": {
+      "focused_tests_passed": 36,
+      "focused_targets": ["dialog", "dialog_header", "alert_dialog", "use_imperative_dialog", "tooltip", "use_tooltip", "use_tooltip_closure", "use_press_feedback", "hover_card"],
+      "library_unit_tests_passed": 77,
+      "no_default_feature_library": "passed",
+      "strict_clippy": "passed for lib, showcase and all listed focused targets",
+      "showcase_wasm": "passed"
+    },
+    "browser": {
+      "passed_suite_count": 16,
+      "passed_suites": ["input_hold_interaction", "input_hold", "hold_entrance_input", "input_stream", "dialog_entrance_input", "dialog", "dialog_header", "alert_dialog", "use_imperative_dialog_closure", "use_press_feedback", "tooltip", "use_tooltip_closure", "hover_card", "drawer", "mobile_nav", "dropdown_menu"],
+      "native_hold_cases": 14,
+      "new_cases": [
+        "ordinary open-shadow touch, keyboard, pen release and outside input",
+        "nested open-shadow touch, keyboard, pen release and outside input",
+        "slotted open-shadow touch, keyboard, pen release and outside input",
+        "shadow one-finger pan blocking, live same-host outside pan and actual two-finger pinch zoom"
+      ],
+      "mixed_target_check": "Simultaneous held/free touches sharing a host preserve the outside dispatch target.",
+      "press_feedback_source_derived_png_comparisons": 30,
+      "physical_device_or_independent_upstream_renderer_proof": false
+    },
+    "tooling": {
+      "formatting": "passed",
+      "css_bundle": "passed; no stylesheet edits",
+      "diff": "passed",
+      "queue_plan": "passed; zero eligible and 263 held",
+      "queue_validator_tests_passed": 14
+    },
+    "not_run_in_followup": ["full local Rust suite", "all-target local Clippy", "rustdoc", "ProgressBar browser suite", "cross-engine execution", "physical devices", "independent upstream-renderer comparison", "actual speech"],
+    "publication": "Exact-head remote CI and guarded merge are separate gates, not asserted by this receipt at creation."
+  },
+  "review": {
+    "method": "Independent read-only static review; no builds, tests or browsers run by reviewer.",
+    "result": "No concrete new correctness findings, same-host outside-target overblocking, capture-target regression, cleanup issue or missed retargeting call site identified.",
+    "excluded": "Closed-shadow boundaries."
+  },
+  "remaining_gates": [
+    "Held surfaces hidden behind closed shadow boundaries are not covered: Window composed paths do not expose their origins.",
+    "Full dismissal/focus/inert policies, modalOutlet, Layer renderer/lifecycle/stacking and complete gesture-host integration remain held.",
+    "Automatic Dialog naming, Layer resets/provider audit, original examples and closed-inline compatibility remain incomplete.",
+    "Existing ProgressBar idle UpdateLayoutTree <= 2 failure remains recorded on both the earlier changed tree and untouched baseline; not retried or marked passed here.",
+    "Cross-engine, physical-device, hydration, independently executed upstream appearance, actual speech and parent gates remain separate."
+  ],
+  "inventory": {"integrated": 209, "total": 261, "outside_integration": 52, "advanced": false},
+  "queue": {"tasks": 267, "requirements": 2289, "eligible": 0, "held": 263, "applied_read_only_reviews": 4, "run_started": false, "holds_released": false}
+}

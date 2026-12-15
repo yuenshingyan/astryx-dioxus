@@ -517,6 +517,12 @@ function createPressHold(doc) {
     return false;
   };
 
+  // Window listeners see a shadow host, not the original dispatch target.
+  // Native changed touches are grouped by that dispatch target. Preserve any
+  // distinct per-touch target; resolve only a target retargeted with the event.
+  const pressTarget = (event, target = event.target) =>
+    target === event.target ? event.composedPath()[0] ?? target : target;
+
   const pressEnded = () => {
     clickUntil = now() + CLICK_WINDOW_MS;
     settle();
@@ -551,7 +557,7 @@ function createPressHold(doc) {
     }
     const top = liveLayers(doc).at(-1);
     const shield = top == null ? null : held.get(top)?.shield;
-    if (shield == null || isInputShield(event.target)) {
+    if (shield == null || isInputShield(pressTarget(event))) {
       return;
     }
     shield.setPointerCapture(event.pointerId);
@@ -597,7 +603,7 @@ function createPressHold(doc) {
       followPointer(pointerType);
     }
     if (type === 'pointerdown') {
-      if (!HELD_POINTERS.has(pointerType) || !holdsPressAt(event.target)) {
+      if (!HELD_POINTERS.has(pointerType) || !holdsPressAt(pressTarget(event))) {
         // A mouse's press, or one after the hold: its click is its own, and a
         // held press with its id ended unheard.
         pointers.delete(pointerId);
@@ -635,7 +641,7 @@ function createPressHold(doc) {
           touches.delete(identifier);
         }
       }
-      const heldTouches = changed.filter(touch => holdsPressAt(touch.target));
+      const heldTouches = changed.filter(touch => holdsPressAt(pressTarget(event, touch.target)));
       if (heldTouches.length === 0) {
         // A touch after the hold, or one beside a layer held only to its
         // box, is a new one, whatever its identifier.
