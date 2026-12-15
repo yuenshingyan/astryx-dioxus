@@ -216,7 +216,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-03.json",
       "task_id": "Dialog"
     },
-    "integration_status": "merged"
+    "integration_status": "merged",
+    "result": {
+      "state": "applied",
+      "commit": "0245151ceb718f9061daff36d4074ad73aaf4ce8"
+    }
   },
   {
     "id": "review-remaining-DialogHeader",

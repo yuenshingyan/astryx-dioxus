@@ -1,0 +1,205 @@
+{
+  "component": "Dialog",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "reviewed",
+  "requirements": ["Dialog:01", "Dialog:02", "Dialog:03", "Dialog:04", "Dialog:05", "Dialog:06", "Dialog:07", "Dialog:08", "Dialog:09", "Dialog:10", "Dialog:11", "Dialog:12", "Dialog:13", "Dialog:14"],
+  "findings": [
+    {
+      "requirement": "Dialog:01",
+      "state": "existing",
+      "evidence": "Canonical text: `variant`: `standard` (default), `fullscreen`. src/dialog/component.rs supplies the defaulted DialogVariant enum; modal-and-popover.css supplies fullscreen geometry/fade. tests/dialog.rs and tests/dialog_closure.rs cover serialization and the actual viewer. Naming receipt records focused/local mounted passes, not independent appearance.",
+      "next_action": "Retain implementations. Restore complementary saved default standard/info 400px/75dvh browser assertion from c916c73c without replacing current fullscreen, Required, native-close or motion coverage; independently verify paint and devices later."
+    },
+    {
+      "requirement": "Dialog:02",
+      "state": "verification-needed",
+      "evidence": "Canonical text: `purpose`: `info` (default, Escape/backdrop), `form` (Escape, protects from backdrop after interaction per doc), `required` (no Escape/backdrop). component.rs defines all three; dialog.js prevents repeated Required Escape and cancel, and allows backdrop only for Info. tests/dialog.browser.mjs checks Form protection before and after edits, Info dismissal and three prevented Required Escapes. Direct pinned Dialog.tsx likewise sets allowBackdropClick = purpose === 'info'; the doc's after-interaction wording is not a missing dirty-state implementation. Pinned useLayerDismissal/useBackdropPress additionally coordinate topmost layers, IME and presses dismissing overlays above; current Dialog uses local listeners and a rectangle press record, not that full stack.",
+      "next_action": "Do not rewrite purpose or Escape repairs. Layer owner must supply/reconcile shared dismissal/depth/outside-press contracts before full nested-layer claims; verify nested popover-first Escape/backdrop, IME/native cancel, prevented events and no duplicate callbacks. No new Form policy decision is needed."
+    },
+    {
+      "requirement": "Dialog:03",
+      "state": "missing",
+      "evidence": "Canonical text: Controlled isOpen/onOpenChange, or imperative useImperativeDialog.show(content) plus rendered element; `isInline=false` default, true removes dialog/backdrop/modal behavior for preview. Controlled rendering and exported hook/options are integrated (src/dialog/component.rs, use_imperative_dialog.rs, mod.rs, src/lib.rs); coordinator-recovery records actual functional matrix. Inline uses a DIV and suppresses modal controller/focus. However closed inline renders a hidden DIV with children, whereas pinned Dialog.tsx returns null. Process-local atomic owner/title IDs do not establish SSR/client or cross-bundle identity. Original source-recipe union is absent, not a missing hook core.",
+      "next_action": "Retain hook/options/exports. First specify a compatible closed-inline lifecycle strategy with existing consumers and approvals for any observable break; add mount/state/effect/focus/callback regressions. Recover original inline/imperative recipes additively, separate from the functional matrix. Execute actual hydration replay and cross-runtime identity tests, not just SSR string comparisons."
+    },
+    {
+      "requirement": "Dialog:04",
+      "state": "verification-needed",
+      "evidence": "Canonical text: Arbitrary children/structured Layout; width default 400, maxHeight 75dvh, standard viewport/container gutters/clamping; fullscreen safe-area fallback and fade entrance. component.rs accepts Element and defaults dimensions; modal-and-popover.css clamps against 100%/100dvw spacing-4 gutters; layout.css owns padding propagation. Existing actual showcase composes Layout. Saved c916c73c encloses additional 320/390px gutter checks with 0.5px tolerances and 240px inline-container clamp absent from current browser dialog. Fullscreen safe-area fallback exists in layout styling; no physical safe-area or independent upstream raster proof supplied.",
+      "next_action": "Extract only missing saved default/gutter/container assertions, retain 0.5px bounds and current scroll/fullscreen assertions. Verify caller/theme/explicit-zero safe-area precedence, RTL and narrow-height structured content on real devices. Do not reimplement sizing or entrance."
+    },
+    {
+      "requirement": "Dialog:05",
+      "state": "existing",
+      "evidence": "Canonical text: `padding`: `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`; no fixed numeric default in own prop table. component.rs uses Option<SpacingStep>; tests/dialog.rs asserts all eleven exact spacing tokens and omitted explicit property. Pinned Dialog.tsx distinguishes theme-default omission from effective fallback 4; existing CSS has corresponding theme/explicit channels. Sixteen text and two structure resets are separately merged under assets/styles/layer/, not missing padding work.",
+      "next_action": "Preserve prop/token tests and reset markers; verify computed theme/default/zero padding for modal and inline Layout composition. Do not convert omission into a fixed numeric public default."
+    },
+    {
+      "requirement": "Dialog:06",
+      "state": "verification-needed",
+      "evidence": "Canonical text: Centered position omitted; DialogPosition logical start/end and block top/bottom offsets accept pixel/CSS values (offset fields, not a placement enum); logical offsets mirror RTL. component.rs emits inset-inline/block offsets with auto fallbacks, finite negative pixels and CSS validation; private tests cover omitted/inline/fullscreen and errors. DialogPosition exports were recovered, contradicting older closure-05 blocker. Inspected current dialog and imperative closure browser bodies do not independently measure logical offset mirroring.",
+      "next_action": "Add a public-consumer positioning fixture and browser LTR/RTL geometry for numeric/CSS start/end/top/bottom, centered omission and ignored inline/fullscreen positioning. Keep validation and exports; no new placement enum or approval gate for additive fixture wiring."
+    },
+    {
+      "requirement": "Dialog:07",
+      "state": "verification-needed",
+      "evidence": "Canonical text: Modal blocks page; explicit autofocus descendant takes precedence over header h2 focus. Initial/returned focus ring follows keyboard versus pointer modality; reduced-motion touch fades without travel/scale, mouse appears immediately. dialog.js uses native showModal, explicit-target-before-title focus, modality-aware return and shared pointer history/holdEntranceInput. Current browser dialog asserts outside focus blocked, explicit input, focus-visible, 200ms opacity-only touch keyframes, mouse immediate and mouse-after-key history. Naming, entrance, open-shadow and reset receipts supply partial executed local evidence. Pinned Dialog additionally calls focus-region containment, scroll lock, depth/dismissal and modal outlet; those full integrations are not supplied by entrance holds or native inertness alone.",
+      "next_action": "Retain all merged repairs and native assertions. Audit/integrate original hook/Layer owners for focus containment and scroll lock before claiming complete page blocking; verify nested layers, owner removal/reopen, iframe focus, IME, pan/pinch, browser chrome Tab and real engines/devices. Keep closed-shadow and actual speech unproved."
+    },
+    {
+      "requirement": "Dialog:08",
+      "state": "verification-needed",
+      "evidence": "Canonical text: **Dialog — Adaptive presentation** (`DialogAdaptivePresentation.doc.mjs`): optional wrapper, touchPresentation `dialog`, `fullscreen`, `bottom-sheet`; deterministic presentation override for tests/unusual environments. Sheet switch only lg-and-below/coarse/no-hover, not Dialog default and not destructive AlertDialog policy. examples/showcase/dialog.rs has private AdaptiveDialog enum/wrapper and cleaned media subscription using the exact 1024px/coarse/no-hover conjunction, override precedence and opt-in BottomSheet. Browser dialog covers overrides, 1024/1025 and fine exclusion. Pinned wrapper also exposes width/maxHeight/bottomSheetHeight; current private recipe fixes 480/Tall. That is recipe incompleteness, not a public Dialog API defect.",
+      "next_action": "Preserve working wrapper and boundary cases. Add recipe-level coverage of default touchPresentation=dialog, fullscreen touch policy, hover-capable coarse exclusion, live environment/override changes, form sheet scrim/swipe protection and AlertDialog non-adaptation. Reconcile configurable sizing in the original recipe union without promoting this optional wrapper into Dialog's default API."
+    },
+    {
+      "requirement": "Dialog:09",
+      "state": "missing",
+      "evidence": "Canonical text: **Dialog — Confirmation** (`DialogConfirmationDialog.doc.mjs`): irreversible-action confirmation. Existing controlled example and dialog_closure/browser tests preserve Form, warning, Cancel-before-Delete, destructive action and exact dialog-deletion-status. Pinned template instead renders inline width=400 Content then useImperativeDialog({width:400,purpose:'form'}); both inline actions launch modal Content; content uses Text and quoted project name. That original enclosing composition is absent, despite implemented use case.",
+      "next_action": "Add original inline/imperative confirmation as a separate source recipe and enclosing assertions, retaining current deletion-status and Cancel-no-delete matrix. Application deletion remains caller-owned. Independently capture/compare pinned output later; source-derived copy is not appearance proof."
+    },
+    {
+      "requirement": "Dialog:10",
+      "state": "missing",
+      "evidence": "Canonical text: **Dialog — Form** (`DialogFormDialog.doc.mjs`): purpose form/inline edit. Existing inline saved fields plus controlled draft modal at 480px has tested Escape/Cancel discard and Save commit. Pinned Content independently starts Ruby Cheung / Design systems engineer, supplies placeholders and primary Save, and inline actions launch new imperative Content; current starts empty bio, explicit modal autofocus and saved-draft semantics. These are documented adaptations, not the original template.",
+      "next_action": "Add the original form recipe/state/placeholder/action/lifetime union separately. Preserve existing saved-draft assertions. Verify Form backdrop/scroll/focus contracts through actual original composition; do not replace business-operation callbacks or silently alter existing fixture expectations."
+    },
+    {
+      "requirement": "Dialog:11",
+      "state": "missing",
+      "evidence": "Canonical text: **Dialog — Fullscreen** (`DialogFullscreenDialog.doc.mjs`): editor/wizard/media/document viewer. Actual fullscreen documentation viewer, five source article titles/bodies, viewport bounds, Close and Escape exist and are covered. Pinned template uses Text body/bold/supporting composition, nested summary stack, Dialog inside Card, and primary Close; current uses strong/p, different summary nesting, Dialog as Card sibling and default-secondary Close. Fullscreen capability is present; faithful original recipe/paint is not.",
+      "next_action": "Recover additive source-faithful viewer composition and exact action/token assertions while retaining current five-article/bounds/focus checks. No editor/wizard runtime dependency is required to demonstrate this documented viewer use case. Independent pinned renderer comparison remains blocked."
+    },
+    {
+      "requirement": "Dialog:12",
+      "state": "missing",
+      "evidence": "Canonical text: **Dialog — Scrollable** (`DialogScrollingContent.doc.mjs`): long body with bounded height. Current controlled 50dvh terms dialog uses ordered list plus min(32dvh,18rem) inner cap; tests assert fifteen terms, final visibility, stationary header/footer, <=1px bottom tolerance and Accept/Decline. Pinned template has inline maxHeight=360, imperative maxHeight=50dvh, numbered Text in VStack gap=3, primary Accept and no additional inner bound. That source union is absent.",
+      "next_action": "Add original inline/imperative scroll recipe and corresponding bounds/scroll/action tests; retain current exact reachability/stability assertions and 1px tolerance. Reconcile Layout-owned scrolling rather than relaxing cap tests or treating current ordered-list geometry as source appearance."
+    },
+    {
+      "requirement": "Dialog:13",
+      "state": "missing",
+      "evidence": "Canonical text: **Dialog** (`DialogShowcase.doc.mjs`): header/body/close. Current controlled modal has Modal Title, Review the workspace details., one non-submit Close and native pointer/Enter/Space closure/focus checks. Pinned basic is an always-open inline preview with Text body Dialog content goes here. and no-op close. Automatic own-title naming is already merged and separately tested, not missing implementation.",
+      "next_action": "Add exact inline basic composition/copy/no-op-close source fixture without replacing current controlled/native Close or naming coverage. Verify inline focus suppression and no dialog semantics separately from modal AX name and actual spoken delivery."
+    },
+    {
+      "requirement": "Dialog:14",
+      "state": "missing",
+      "evidence": "Canonical text: **Dialog — Required** (`DialogWithSubtitle.doc.mjs`): explicit action required, no Escape/backdrop. Current controlled Required is alertdialog, no Close, exact Cancel/Transfer, three prevented Escapes, backdrop protection and action focus return. Saved/current SSR correctly expects two secondary variants in this adaptation. Pinned recipe uses inline then imperative Required, quoted project name in Text and explicitly primary Transfer. The known variant/composition mismatch remains, not missing Required dismissal behavior.",
+      "next_action": "Add original Required recipe with separate primary Transfer/source assertions. Preserve two-secondary existing-fixture assertion and all native repeated-Escape/action/focus checks; do not claim the historical expectation repair proves appearance parity."
+    }
+  ],
+  "saved_work": [
+    {
+      "reference": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-03.json#Dialog; .pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-03.json#review-remaining-Dialog",
+      "outcome": "Read original ordered assignment/applied 838d70a33f3931c93d59866e87859c2fe10963ca and previous held review context. Inspected actual original component/showcase/test code and current enclosing browser/SSR bodies. Current Dialog code/fixtures have no diff from assessment checkpoint; newer planning HEAD is not used as new runtime proof. No replay of original assignment is proposed."
+    },
+    {
+      "reference": "d352d68f; c916c73cc2fa04b264e23e76eafb4d38690de495; 2256bdf5a9264bda715dec282b74045eb618623b; b33b33502c23970f45d0086db1ed08c29e896eca; 0ca64cf464a493271ce995080e59d739b7debb69",
+      "outcome": "Inspected actual old hook, saved browser closure-01 enclosing body, Required repair and closure-09/13 test diffs against current enclosing suites. d352d68's simpler hook is superseded; do not transplant it. c916c73c has complementary missing inline-Escape, explicit opener readiness, default dimensions, 320/390px gutter and 240px container assertions, but its status-selector repair is already covered more strictly by current exact named status/role checks; its old motion history assumptions must not overwrite trusted-touch setup. Other three saved code contributions already exist. No wholesale saved browser replacement is safe. Original registered Dialog and closure worktrees are prunable/unavailable; immutable Git bodies were inspected, not restored/pruned."
+    },
+    {
+      "reference": "docs/component-integration.json#Dialog; docs/closure-evidence/Dialog-closure-05.json; docs/closure-evidence/Dialog-closure-09.json; docs/closure-evidence/Dialog-closure-13.json; docs/dialog-port.md",
+      "outcome": "Ledger records merged PR425, failed closure-01, three applied closures and held parent. All four closure recoveries retain earlier exit-143 interruptions. Preserve recorded deletion-status failure, repeated native Required Escape failure and incorrect primary assertion failure; later repairs do not erase them. Old reports' missing exports/hook statements are superseded by recovery. Failed closure-01 is not a successful enclosing suite despite useful saved assertions. Missing original failure log detail is blocked where no assertion is retained; do not invent a diagnosis."
+    },
+    {
+      "reference": "docs/saved-work-after-wiring-review.json (including coordinator correction); docs/prerequisite-reconciliation.json; docs/prerequisite-implementation/coordinator-recovery.json; docs/prerequisite-implementation/layer-entrance-input.json; docs/prerequisite-implementation/layer-shadow-surface-input.json; docs/prerequisite-implementation/layer-resets.json; docs/prerequisite-implementation/dialog-naming.json",
+      "outcome": "Read partial proofs and current source. Hook/options/exports, functional matrix, own-title naming/precedence, sixteen text/two structure resets, shared stream/entrance hold and open-shadow correction already exist. Receipts record separate local passes, not this review execution or full completion. Later naming supersedes earlier naming blockers; open-shadow correction supersedes static P2 as fresh work. Earlier ProgressBar <=2 baseline budget failure, Lightbox readiness failure and rejected stale-library run remain preserved. Applied research does not implement missing recipes, hydration, Layer renderer or speech."
+    },
+    {
+      "reference": "Pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e: packages/core/src/Dialog/Dialog.tsx and useImperativeDialog.tsx; packages/core/src/Layer/modalOutlet.ts, layerScopedContext.tsx, useLayerDismissal.ts, useBackdropPress.ts; packages/core/src/hooks/useScrollLock.ts; all seven packages/cli/assets/templates/blocks/components/Dialog/*.doc.mjs and corresponding *.tsx",
+      "outcome": "Read directly from immutable upstream URLs without executing renderer. Inspected original ownership, all seven source recipes, inline-null branch, useId, scroll/focus/dismissal/depth/outlet call sites and callback composition. Independent upstream captures/comparator output are unavailable and blocked; these retrieved texts are not executed appearance evidence."
+    }
+  ],
+  "prerequisites": [
+    {
+      "owner": "Dialog source recipes and useImperativeDialog",
+      "files": ["examples/showcase/dialog.rs", "examples/showcase/use_imperative_dialog.rs", "tests/dialog_closure.rs", "tests/dialog.browser.mjs", "tests/use_imperative_dialog.rs", "tests/use_imperative_dialog.browser.mjs", "tests/use_imperative_dialog_closure.browser.mjs"],
+      "evidence": "Controlled examples and functional hook matrix exist; original seven-template union and separate original hook MyContent/bash recipe/browser remain incomplete. Hook review owns its MyContent/bash scope; Dialog owns seven Dialog templates, including inline/imperative compositions.",
+      "unresolved_decisions": "Coordinator selects additive fixture boundaries and scopes so hook recipes and Dialog templates do not duplicate ownership. Source-faithful examples need not replace current behavior fixtures. No missing-hook, export, or naming approval is established."
+    },
+    {
+      "owner": "Dialog identity/inline lifecycle; DialogContext and Header remain Dialog-owned",
+      "files": ["src/dialog/component.rs", "src/dialog/dialog.js", "src/dialog/dialog_context.rs", "src/dialog/dialog_header.rs", "tests/dialog_naming.rs", "tests/dialog_naming.browser.mjs", "tests/dialog.rs"],
+      "evidence": "Automatic title synchronization/nested isolation and live modal/inline tests already exist. Atomic process namespace is explicitly not hydration protocol; hidden closed inline children differ from pinned null.",
+      "unresolved_decisions": "Actual consequential compatibility decision is closed-inline unmount/state semantics if an additive solution cannot preserve current consumers; obtain approval before observable breaking change. Establish renderer-compatible hydration/identity design before claiming cross-bundle equivalence. Do not redo approved optional-label API."
+    },
+    {
+      "owner": "Layer dismissal/depth/backdrop/outlet and renderer; modal owners and Toast host are consumers",
+      "files": ["src/layer/use_layer.rs", "src/layer/layer_scoped_context.rs", "src/layer/use_layer_dismissal.rs", "src/layer/layer_stack.js", "src/layer/layer_depth_context.rs", "src/layer/use_backdrop_press.js", "src/layer/outside_press.js", "src/layer/modal_outlet.js", "src/dialog/dialog.js", "src/drawer/use_drawer_dialog_presence.js", "src/bottom_sheet/host.js", "src/bottom_sheet/stack.js", "src/mobile_nav/mobile_nav.js", "src/toast/toast_viewport.js", "src/layer/toast_host.rs"],
+      "evidence": "Paths for missing dismissal/depth/outside/outlet counterparts are proposed owner-local paths, not claims files exist. Pinned Dialog imports these separate Layer owners. Current layer directory has no public renderer, generic dismissal/depth/outlet implementation; local Dialog cancellation/backdrop is not full nesting/IME/global-host parity. Existing CSS reset/context boundary is partial and must survive.",
+      "unresolved_decisions": "Full renderer-safe host/portal and synchronous pre-removal withdrawal adaptation require explicit structural approval if ownership/lifetime changes. Registry belongs to Layer, not Toast or Dialog; sheet stack/announcer stay separate. Complete original-context/cross-copy reset audit is LayerProvider/Layer-owned, not another CSS reset port. Public useLayer absence does not block additive Dialog recipes or their source review."
+    },
+    {
+      "owner": "hooks/useFocusTrap, hooks/useScrollLock and gesture/page-hold owners; Dialog integrates",
+      "files": ["src/hooks/use_focus_trap.rs", "src/hooks/use_focus_trap/dom.js", "src/hooks/use_scroll_lock.rs", "src/hooks/use_scroll_lock.js", "src/hooks/root_scroll_styles.js", "src/hooks/scrollbar_gutter.js", "src/hooks/scroll_lock_touch_guard.js", "src/gestures/page_hold.js", "src/dialog/component.rs", "src/dialog/dialog.js", "tests/use_focus_trap.browser.mjs", "tests/use_scroll_lock.browser.mjs"],
+      "evidence": "Pinned Dialog calls focus-region containment and useScrollLock; current Dialog invokes neither. Existing hook files are separate owners, not absent hooks to recreate. page_hold.js is a proposed counterpart pending gesture-owner assessment. Native showModal blocks outside focus but does not prove shared containment/iOS scroll behavior.",
+      "unresolved_decisions": "Review compatible integration and exact existing hooks before implementation; no replacement trap or gesture service under Dialog. Gesture-host requirements are distinct from already-recovered entrance input."
+    },
+    {
+      "owner": "Layer entrance/utility and existing shared consumers: verification only for recovered slice",
+      "files": ["src/layer/input_hold.js", "src/layer/hold_entrance_input.js", "src/utils/input_stream.js", "src/utils/shared_realm.js", "tests/input_hold_interaction.browser.mjs", "tests/dialog_entrance_input.browser.mjs", "tests/hold_entrance_input.browser.mjs", "tests/input_stream.browser.mjs"],
+      "evidence": "Entrance-only viewport/surface implementation and reproduced open-shadow correction are merged. Full dismissal/focus/inert, closed-shadow and full gesture-host lifecycle are not covered by these receipts.",
+      "unresolved_decisions": "None needed to repeat implementation: do not repeat it. Full remaining infrastructure scopes require coordinator selection, not permission inferred from reservations or lane order."
+    },
+    {
+      "owner": "Coordinator shared wiring/generated output; independent verifier reference capture",
+      "files": ["src/lib.rs", "src/dialog/mod.rs", "src/layer/mod.rs", "examples/showcase.rs", "assets/styles/order.txt", "assets/astryx.css", "tests/fixtures/dialog-closure/"],
+      "evidence": "Existing root hook/position exports work. New fixtures need coordinator registration; generated CSS must come from bundler. Historical approved candidate reference directory contains no supplied reproducible executed-upstream image proof in the reviewed evidence.",
+      "unresolved_decisions": "Coordinator scopes new fixture/capture locations and approved implementation; no routine export/showcase registration API approval gate. Cascade changes, dependencies, suppressions or actual breaks still require approval. Reference capture/comparison is blocked until supplied/executed independently, not cured by source-derived fixtures."
+    }
+  ],
+  "proposed_scopes": [
+    {
+      "phase": "narrow prerequisite implementation: additive original Dialog recipe union",
+      "owner": "Dialog",
+      "files": ["examples/showcase/dialog.rs", "tests/dialog_closure.rs", "tests/dialog.browser.mjs"],
+      "scope": "Add separate exact source recipes for confirmation/form/fullscreen/scroll/basic/required and reconcile adaptive sizing/configuration. Preserve current controlled and saved-draft fixtures verbatim in behavior contract. No hook, naming, reset, entrance or tooltip rewrite. Keep standalone original hook MyContent/bash fixture/browser with useImperativeDialog owner."
+    },
+    {
+      "phase": "recovered-but-unverified saved assertion extraction",
+      "owner": "Dialog tests",
+      "files": ["tests/dialog.browser.mjs"],
+      "scope": "Extract only c916c73c inline-Escape, opener readiness, default standard/info dimensions, 320/390px gutter and 240px container checks after adapting to retained current fixture boundaries. Preserve 0.5px tolerances, exact default dimensions and current native Enter/Space, trusted-touch/keyframe/mouse-after-key, Required/action, exact deletion status, save/discard and scroll checks. Do not transplant its old history assumption or intermediate status selector. Verify after union integration; no saved pass is inferred."
+    },
+    {
+      "phase": "separate missing compatibility/Layer implementation, held for exact scope",
+      "owner": "Dialog inline/identity and original Layer/hook owners",
+      "files": ["src/dialog/component.rs", "src/dialog/dialog.js", "src/layer/layer_scoped_context.rs", "src/layer/use_layer.rs", "src/layer/modal_outlet.js", "src/layer/use_layer_dismissal.rs", "src/layer/use_backdrop_press.js", "src/hooks/use_focus_trap.rs", "src/hooks/use_scroll_lock.rs"],
+      "scope": "First select closed-inline compatible strategy and real hydration identity, then owner-local nested dismissal/depth/outside/backdrop/IME, renderer-safe modal host and focus/scroll integration scopes. Respect LayerProvider review for full context registry. These are not permission for one monolithic Dialog rewrite or for a new merged context. New renderer ownership/API changes remain approval-held."
+    },
+    {
+      "phase": "shared wiring",
+      "owner": "Coordinator",
+      "files": ["src/lib.rs", "src/dialog/mod.rs", "src/layer/mod.rs", "examples/showcase.rs", "assets/astryx.css"],
+      "scope": "Register additive fixtures/approved owner helpers and regenerate styles only if source CSS changed. Existing hook/position exports are not missing work. No worker changes to shared wiring, cascade order, queue plans or generated assets."
+    },
+    {
+      "phase": "later fixture/shared-consumer verification",
+      "owner": "Coordinator execution then independent verifier",
+      "files": ["tests/dialog.rs", "tests/dialog_closure.rs", "tests/dialog.browser.mjs", "tests/dialog_naming.rs", "tests/dialog_naming.browser.mjs", "tests/dialog_entrance_input.browser.mjs", "tests/use_imperative_dialog.rs", "tests/use_imperative_dialog.browser.mjs", "tests/use_imperative_dialog_closure.browser.mjs", "tests/dialog_header.browser.mjs", "tests/alert_dialog.browser.mjs", "tests/layer_resets.browser.mjs"],
+      "scope": "Execute original recipe assertions separately from current matrix and Layer utility fixtures; include new public positioning/hydration/closed-inline lifecycle cases. Retain all original and pilot suite names, including absent original source browser requiring recovery. Mounted shared consumers need separate nested dismissal, focus/scroll, outlet/reopen/removal checks after implementation; generic utility success is insufficient. Run exact-tree full CI/shared checks separately."
+    },
+    {
+      "phase": "independent appearance/device/speech verification",
+      "owner": "Independent verifier and coordinator-approved capture owner",
+      "files": ["tests/fixtures/dialog-closure/", "tests/dialog.browser.mjs"],
+      "scope": "Supply independently executed pinned React captures for all seven recipes and relevant modes, with viewport/DPR/font/theme/tokens/direction/renderer/state metadata; compare actual Dioxus output using approved unchanged comparator tolerances. Separate real safe-area, touch/pen/pinch/mixed history and other-engine testing, actual screen-reader speech, hydration/cross-bundle checks and parent review. Missing captures are blocked, not placeholders or self-baselines."
+    }
+  ],
+  "checks": {
+    "rust": ["dialog", "dialog_closure", "dialog_header", "dialog_header_closure", "dialog_naming", "use_imperative_dialog", "alert_dialog", "layer_resets", "button_group_complete", "use_focus_trap", "use_scroll_lock", "layer_provider", "use_layer", "toast_host", "tooltip", "tooltip_inline", "use_tooltip", "use_tooltip_closure"],
+    "browser": ["dialog", "dialog_header", "dialog_header_closure", "dialog_naming", "dialog_entrance_input", "use_imperative_dialog", "use_imperative_dialog_closure", "alert_dialog", "layer_resets", "input_stream", "input_hold", "hold_entrance_input", "input_hold_interaction", "use_press_feedback", "drawer", "mobile_nav", "dropdown_menu", "use_focus_trap", "use_scroll_lock", "layer_provider", "use_layer", "modal_outlet", "toast", "tooltip", "tooltip_inline", "tooltip_closure", "use_tooltip_closure", "use_tooltip_hold", "use_tooltip_binding", "use_tooltip_controller", "announcement", "use_announce", "use_announce_closure", "text_tooltip", "status_dot_tooltip", "tooltip_presentation"],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Read-only source/Git/archive inspection only. No build, test, browser, runtime, service, other agent/queue or publication executed. Check arrays are retained/proposed verification scopes, not passes; absent suites require actual enclosing fixture recovery. Coordinator runs all shared checks.",
+    "All historical assignment results/failures, saved worktrees and immutable reports retained. Applied original Dialog work and later research/partial local receipts do not close requirements. Failed closure-01 and earlier exit-143 interruptions remain failures, not implementation completion. Do not clear parent holds or checklist boxes.",
+    "Preserve exact assertions, native input, callback counts, Cancel-no-delete/discard, dialog-deletion-status exact role/message, Required repeated Escape prevention, no-travel 200ms reduced touch fade and mouse-immediate behavior. Keep saved 0.5px gutter and current 1px scroll reachability bounds. Retain 75-second suite budgets and existing TableHeaderCell-only 120-second exception; no retries, synthetic fallback activation or comparator relaxation.",
+    "ProgressBar original <=2 idle UpdateLayoutTree failure on candidate and untouched baseline remains unresolved in its receipt; Lightbox original readiness failure and stale-library candidate rejection remain recorded. Current-library freshness and exact-tree CI remain independent checks, not granted by these reports.",
+    "Missing original seven-recipe composition/appearance union, standalone MyContent/bash fixture/browser, public-position mounted geometry and closed-inline compatibility remain. Complete Layer renderer/safe hosting/modalOutlet/dismissal/depth/IME/focus/inert/scroll/gesture lifecycle and full original-context/cross-copy registry audit are not supplied by merged naming/reset/entrance slices.",
+    "Owner-specific SSR-to-client hydration and cross-bundle identity are unverified. Atomic process-local IDs, simultaneous VirtualDom tests and DOM name synchronization are not hydration protocols. Closed-shadow input remains outside reproduced open-shadow coverage.",
+    "BLOCKED independent source appearance: reproducible independently executed upstream captures and actual comparator outputs unavailable. Source-derived reference styles/boxes, matching copy, animation keyframes, SSR and port-only screenshots do not prove pinned appearance. Physical safe areas, Safari/Firefox/WebKit, touch/pen/pinch/mixed hardware, accessibility-device behavior and actual speech remain unexecuted independent gates. Announcement writes and AX names do not prove speech.",
+    "Actual consequential decisions are closed-inline observable compatibility and any renderer-safe portal/global-host or identity adaptation that changes ownership/API/lifetime. Obtain concrete approval where necessary; no invented Form dirty-state, default adaptive, naming, dependency or export policy gate. Reservations and lane order are not prerequisites. Parent Dialog, LayerProvider/useLayer and shared-consumer review/CI/publication holds remain unchanged."
+  ]
+}
