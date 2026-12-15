@@ -1,0 +1,127 @@
+{
+  "component": "CommandPaletteGroup",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "blocked",
+  "requirements": [
+    "CommandPaletteGroup:01",
+    "CommandPaletteGroup:02",
+    "CommandPaletteGroup:03",
+    "CommandPaletteGroup:04"
+  ],
+  "findings": [
+    {
+      "requirement": "CommandPaletteGroup:01",
+      "state": "verification-needed",
+      "evidence": [
+        "Canonical text: No finite visual variant documented; heading string and CommandPaletteItem children inside CommandPaletteList; optional layout xstyle.",
+        "At the assessment checkpoint, src/command_palette/command_palette_group.rs accepts heading, children, class, style and native div attributes; it renders a named group with a visible aria-hidden heading. There is no variant or selection state in this component. assets/styles/components/command-palette.css supplies column grouping and shared spacing/typography/color tokens.",
+        "tests/command_palette_group.rs contains labelled_group_wraps_options_without_changing_their_selection_state and root_keeps_caller_overrides. The source, SSR tests and examples/showcase/command_palette_group.rs are unchanged from original applied 35856500f3ba0e5c23a5cc667fd5d2ce7b668b5f. They are not a missing grouping implementation.",
+        "Direct inspection of the pinned upstream owner/API document is blocked: 476a3153417dbf75c565f7df05b0784e94ddd59e is not an object in this repository, and no original CommandPaletteGroup.tsx or Basic doc was located in the inspected local source locations. Historical port notes and saved replay comments identify owners but cannot substitute for original-source evidence. No test execution occurred."
+      ],
+      "next_action": "Make the pinned source available for owner/API comparison, then run the existing SSR and browser assertions. Retain class/style customization and role/name overrides; do not rewrite the component or add variants."
+    },
+    {
+      "requirement": "CommandPaletteGroup:02",
+      "state": "missing",
+      "evidence": [
+        "Canonical text: Composed group alternative to data-driven auxiliaryData.group, not a separate selection mode.",
+        "The current composed group has no selection controller. Current CommandPaletteItem already separates is_highlighted, is_selected and is_disabled; these props and callback protections are not new missing Item work.",
+        "The assessment checkpoint's src/command_palette/component.rs still filters a flat Vec<CommandPaletteOption> containing only value/label. src/command_palette/mod.rs exports no CommandPaletteWithOptions, and src/command_palette/with_options.rs is absent. This specific historical parent gap remains current despite the CommandPalette ledger entry being merged.",
+        "Actual saved 0109c0f5d633d775bed8a82434e1ef060b49bca1:src/command_palette/with_options.rs contains group_items, merging equal headings in first-seen order and appending ungrouped entries, and render_option derives is_selected from optional picker value independently of highlight. It is recovered code, not integrated or verified here.",
+        "TypeaheadOption.group, TypeaheadSearchSource and the search implementation already exist at the checkpoint. Comparing saved code shows that search visibility/re-exports and create_static_source remain missing, not the whole Typeahead implementation. Saved parent input wiring uses PaletteInputSlot/PaletteInputState, unlike today's CommandPaletteContext. Copying it unchanged would not be a compatible recovery."
+      ],
+      "next_action": "Have CommandPalette and Typeahead owners reconcile the saved additive parent with current context, input, empty/list surfaces and announcement behavior after pinned ownership inspection. Verify grouping and picker/launcher independence through the integrated parent; standalone Group clicks are insufficient. No dependency on reservation order or another review's lane is implied."
+    },
+    {
+      "requirement": "CommandPaletteGroup:03",
+      "state": "verification-needed",
+      "evidence": [
+        "Canonical text: **CommandPaletteGroup — Basic** (`CommandPaletteGroupBasic.doc.mjs`): composed labelled command sections.",
+        "Current examples/showcase/command_palette_group.rs already renders Navigation (home/dashboard) and Actions (new-file/save-all) using real List/Group/Item components. Activation writes an output, not a Toast; the example explicitly describes standalone pointer use and parent-owned keyboard behavior.",
+        "The current command_palette_group browser suite checks five groups across both examples, layout (column, 2px), hidden headings, accessible group/option labels, two programmatic click results and nonpersistent selection. Its document-wide AX name search can accidentally match sibling showcase examples.",
+        "Saved e8c7be073040b4b5c2a21a4e45018f7b1b6e590e plus 233ab5f16029ce1c6bc749097272cf874eebb49d carry stronger title/direct nesting/order/all-ten-activation assertions, DOM-backend-ID-scoped AX checks, a separate closure browser suite and an offline reference fixture. These enclosing additions are absent at the assessment checkpoint. They are saved unexecuted evidence candidates, not a need to recreate Basic.",
+        "Pinned Basic source/doc and independently executed upstream rendering were unavailable for this review. The saved HTML replay expressly excludes actual React execution, notification feedback, catalog framing and interaction paint."
+      ],
+      "next_action": "Conditionally recover only the missing Group-owned assertions, enclosing closure suite and fixture after source review. Preserve current checks and verify Basic locally through the coordinator; separately compare against an independently executed pinned Basic and resolve the output-versus-Toast fidelity gap rather than claiming the replay closes it."
+    },
+    {
+      "requirement": "CommandPaletteGroup:04",
+      "state": "missing",
+      "evidence": [
+        "Canonical text: **CommandPaletteGroup** (`CommandPaletteGroupShowcase.doc.mjs`): data-driven and composed grouping forms.",
+        "Current ComposedShowcase already renders Recent Files (index/app), Commands (settings/terminal) and Preferences (theme/font). The Group example has no data-driven form. That missing form cannot be supplied by another Group wrapper implementation.",
+        "The saved closure evidence explicitly leaves data-driven showcase/runtime/raster assertions blocked on the saved source-backed parent. Saved 0109c0f5's examples/showcase/command_palette.rs has a parent Grouped example and picker example, but these are not the missing six-entry named Group showcase fixture. No complete saved data-driven Group showcase was established.",
+        "The saved reference.html applies Basic list structure to the Showcase's six entries. Historical notes say pinned Showcase implementation renders data-driven content while metadata describes both forms; direct upstream confirmation remains blocked. A source-derived composed replay cannot establish data-driven source appearance or native parent interaction."
+      ],
+      "next_action": "After owner-scoped parent/search recovery, add the exact six-entry data-driven named Group showcase alongside the existing composed one. Verify same grouping meaning across launcher/picker modes, selection versus highlight, keyboard/pointer dispatch and group ordering; obtain independent pinned source rendering before any appearance claim."
+    }
+  ],
+  "saved_work": [
+    "Read original .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-06.json: CommandPaletteGroup applied 35856500f3ba0e5c23a5cc667fd5d2ce7b668b5f. Inspected its actual source/test/example changes and compared with checkpoint code, not just the result label.",
+    "Read predecessor review context in .pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-06.json and current docs/prerequisite-reconciliation.json. Its CommandPaletteGroup row retains applied closure 233ab5f16029ce1c6bc749097272cf874eebb49d and one held parent; no closure is claimed. Current partial-recovery updates cover other owners, not a source-backed command parent.",
+    "Read docs/component-integration.json and actual saved e8c7be073/233ab5f tests/command_palette_group.browser.mjs, tests/command_palette_group_closure.browser.mjs, tests/fixtures/command-palette-group-closure/reference.html, docs/closure-evidence/CommandPaletteGroup-closure-01.json and port-note additions. The closure tip is an AX scoping repair with a larger enclosing suite; recovering just its diff loses title, ordering, all-option and raster assertions.",
+    "Read saved b637444032b6477087ba5fb32325e8e96d5f2e9b:docs/integration-preparation/CommandPaletteGroup.json. It reports no extraction, null prepared branch/commit/worktree, and a retained prep/component-CommandPaletteGroup branch at its base only. Its syntax/JSON/whitespace checks are historical static checks, not runtime proof. No Group failed assignment is recorded there. Its no-completion and source-replay limits remain intact.",
+    "Inspected actual parent 0109c0f5d633d775bed8a82434e1ef060b49bca1:src/command_palette/with_options.rs, input/module code, showcase and Typeahead sharing diffs against 98610ba1. The original agent-04/command-palette worktree is recorded prunable by git worktree list; Git objects remain inspectable. No restoration, pruning or cherry-pick was performed.",
+    "Read docs/saved-work-after-wiring-review.json including the usePowerSearchConfig coordinator correction; do not generalize its old diagnosis to current code. Read docs/publication-evidence/CommandPalette.json and docs/closure-evidence/CommandPalette-closure-01.json: recorded flat-parent suites do not prove the missing source-backed API. Preserve parent/Typeahead exit-143 historical outcomes and held reviews in the ledger.",
+    "Unavailable evidence: original pinned CommandPalette owners, Group API docs, template implementations/docs and original tokens were not found locally; the upstream commit is absent from this repository's object database. Saved replay comments are secondary evidence only. Direct upstream owner and fidelity assessment remains blocked, not performed."
+  ],
+  "prerequisites": [
+    "Source-access prerequisite, coordinator: supply pin 476a3153417dbf75c565f7df05b0784e94ddd59e packages/core/src/CommandPalette/{CommandPalette,CommandPaletteContext,CommandPaletteGroup,CommandPaletteList,CommandPaletteItem}.tsx (context extension/path must be confirmed from the original tree), CommandPaletteGroup.doc.mjs, packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroup{Basic,Showcase}.{tsx,doc.mjs}, packages/core/src/theme/tokens.stylex.ts and packages/themes/neutral/src/{neutralTheme.ts,neutralPalettes.generated.ts}. These paths are identified by saved notes/replay, not independently confirmed here. Inspect original Typeahead search ownership before widening its internal visibility.",
+    "CommandPalette owner review-remaining-CommandPalette (agent-04): src/command_palette/with_options.rs and src/command_palette/scroll_option.js are saved but missing. Adapt narrowly to existing src/command_palette/command_palette_context.rs, command_palette_input.rs, command_palette_list.rs and component.rs rather than restoring the saved input context wholesale. Preserve current scoped provider, slot override behavior, rich bootstrap/search content, rendered-text announcement ownership, query/reset and Dialog integration. This is a real parent capability prerequisite for data-driven checks, not a Group production rewrite.",
+    "BaseTypeahead/Typeahead owners review-remaining-BaseTypeahead (agent-02) and review-remaining-Typeahead (agent-04): src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/types.rs. SearchPhase/SearchAnswer/SearchState/use_search_state currently have typeahead-only visibility and create_static_source is absent. Existing group-bearing types and Local/Custom sources must not be reimplemented. Review only minimal compatible internal sharing/factory addition. Coordinator owns src/typeahead/mod.rs export wiring.",
+    "CommandPaletteItem owner review-remaining-CommandPaletteItem: src/command_palette/command_palette_item.rs. Omission-aware inherited state is a consequential policy only if source composition requires distinguishing omitted from explicitly false; current bool defaults cannot express that distinction. Do not silently change public props or introduce a second context. The standalone Group fixtures pass values/callbacks directly, so this decision is not a prerequisite to verifying their present markup.",
+    "Coordinator: src/lib.rs, src/command_palette/mod.rs, src/typeahead/mod.rs, examples/showcase.rs and assets/astryx.css remain shared wiring/generated output. Routine additive registration is not itself an API approval gate. Any ownership-boundary change or incompatible adaptation requires approval; there is no evidence authorizing replacement of existing APIs. No dependency is created by path reservations or lane order."
+  ],
+  "proposed_scopes": [
+    "Prerequisite implementation, conditional on original-source access and scope approval: parent owner recovers only missing source-backed parent/grouping/selection capability plus scroll helper, adapting to today's CommandPaletteContext and ListSurface; Typeahead owners supply only minimal search visibility/factory prerequisites. Preserve the existing flat CommandPalette API and all integrated Item, Dialog, reset, naming, entrance, open-shadow and announcement repairs. No whole saved-tree replacement or new dependencies.",
+    "Group-owned recovery, independently scopeable from the data-driven runtime gate: tests/command_palette_group.browser.mjs assertion union from e8c7be073 and 233ab5f; tests/command_palette_group_closure.browser.mjs; tests/fixtures/command-palette-group-closure/reference.html; docs/closure-evidence/CommandPaletteGroup-closure-01.json and docs/command-palette-group-port.md evidence reconciliation. Do not recover sibling palette hunks from the broad historical reservation. No changes needed to current Group rendering/SSR tests merely to recover these assertions.",
+    "Named fixture completion after parent capability: examples/showcase/command_palette_group.rs adds the missing data-driven six-entry example without deleting Basic or ComposedShowcase; tests/command_palette_group.rs and tests/command_palette_group.browser.mjs gain cross-form grouping/selection contracts. Any Toast fidelity restoration should be explicitly reconciled with the original recipes and existing Toast owner, not folded into a new service.",
+    "Coordinator-only shared wiring: additive source-backed parent/search/factory exports and owner module registration in src/lib.rs, src/command_palette/mod.rs and src/typeahead/mod.rs; showcase registration in examples/showcase.rs if needed (existing Group mount must remain); regenerate assets/astryx.css only if approved source CSS changes require it. No cascade reordering proposed.",
+    "Later fixture/shared-consumer verification: coordinator runs the retained Group SSR/main browser/closure suites, plus enclosing CommandPalette/Input/Empty/List/Item and Typeahead/BaseTypeahead suites. Add native input and focus checks for parent integration; saved .click() checks alone prove neither trusted pointer delivery nor keyboard ownership. No runtime checks were run by this review.",
+    "Independent verification, separate from fixture checks: render pinned originals with documented provenance and compare Basic/composed/data-driven forms, light/dark and interaction states. Retain the saved offline comparator unchanged as a regression check, not an independent upstream oracle. Actual device/AT speech and coordinator parent review remain separate tasks."
+  ],
+  "checks": {
+    "rust": [
+      "command_palette_group",
+      "command_palette",
+      "command_palette_closure",
+      "command_palette_input",
+      "command_palette_input_closure",
+      "command_palette_empty",
+      "command_palette_footer",
+      "command_palette_item",
+      "command_palette_list",
+      "base_typeahead_closure",
+      "typeahead",
+      "typeahead_closure",
+      "use_typeahead"
+    ],
+    "browser": [
+      "command_palette_group",
+      "command_palette_group_closure",
+      "command_palette",
+      "command_palette_input",
+      "command_palette_empty",
+      "command_palette_empty_closure",
+      "command_palette_footer",
+      "command_palette_item",
+      "command_palette_list",
+      "command_palette_list_closure",
+      "base_typeahead",
+      "base_typeahead_closure",
+      "typeahead",
+      "typeahead_closure",
+      "use_typeahead"
+    ],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Blocked original pinned-source owner/API/token/template inspection; no upstream fidelity or ownership approval inferred from historical port notes. Research and applied queue results are not implementation completion.",
+    "Missing integrated source-backed parent/search sharing and exact data-driven Group showcase; recovered saved parent must first be reconciled with current input/context/list/empty behavior. Unsupported parent keyboard, async/bootstrap, grouping and picker-versus-launcher contracts remain open.",
+    "Recover and execute both original Group browser suites without silently substituting suite names. Preserve title, direct nesting, order, ten click callbacks, all-unselected, backend-node AX scoping, layout and exception assertions. Existing Group markup verification does not require waiting for every parent feature.",
+    "Preserve saved closure budget/comparator: 320 by 360 CSS px clip, recorded DPR 1 condition, root 16px, loaded Figtree 400 at 12/14px, Neutral light/dark, both examples, fit and exact dimension assertions, nonblank reference, two-frame origin settlement and exact decoded RGBA equality. Do not loosen tolerances, retries or budgets. Execution of this offline replay still would not establish independently executed upstream appearance, data-driven paint, interaction paint, Toast feedback or catalog framing.",
+    "Native keyboard/pointer, cross-engine, physical-device and accessibility verification remain unrun; DOM/AX labels and announcement writes do not establish actual spoken delivery. Process-local scope IDs in the saved parent do not establish hydration or cross-bundle identity.",
+    "Preserve original saved worktrees/results, interruption failures, assertions and all parent holds. CommandPaletteGroup-parent-review remains coordinator-held; merged parent/Typeahead receipts do not automatically close it. ProgressBar baseline budget failure and Lightbox stale-build/readiness rejection remain unchanged outside this scope.",
+    "Coordinator exact-tree focused/shared checks, full CI and applicable manual/source/device/speech/parent evidence remain required. No build, test, browser, service, queue, publication, checklist change or policy approval was performed here."
+  ]
+}
