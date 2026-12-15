@@ -1,0 +1,178 @@
+{
+  "component": "DateInput",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "blocked",
+  "requirements": ["DateInput:01", "DateInput:02", "DateInput:03", "DateInput:04", "DateInput:05", "DateInput:06", "DateInput:07", "DateInput:08", "DateInput:09", "DateInput:10", "DateInput:11", "DateInput:12", "DateInput:13", "DateInput:14", "DateInput:15", "DateInput:16", "DateInput:17", "DateInput:18", "DateInput:19", "DateInput:20", "DateInput:21", "DateInput:22"],
+  "findings": [
+    {
+      "requirement": "DateInput:01",
+      "state": "missing",
+      "evidence": "src/date_input/component.rs consumes use_size, all three InputStatusType values and FieldStatusPlacement. src/field/component.rs still exposes only Attached/Detached. src/field_status/component.rs now explicitly deprecates FieldStatusVariant::TOOLTIP as a legacy plain box and assigns tooltip presentation to the field control; that constant is not a working tooltip placement. Saved tests/date_input_closure.rs at 9489eb89 asserts 19 entries, size counts 6/7/6, severity counts 7/6/6, placements 10/9 and error-only invalid state, but is absent at the assessment checkpoint.",
+      "next_action": "Retain sizes/severity and recover the scoped entry assertions for coordinator execution. Review pinned Field/FieldStatus/control ownership before proposing a compatible tooltip placement addition; do not reinterpret the deprecated constant or replace DateInput's public status prop type. Source ownership confirmation is blocked as described in saved_work."
+    },
+    {
+      "requirement": "DateInput:02",
+      "state": "verification-needed",
+      "evidence": "DateInputPresentation and Surface::resolve implement five policies, AdaptiveNative default and coarse-pointer selection; media.js reports pointer changes. There is no typed-only variant. Both popover and sheet currently render Calendar; docs/date-input-port.md records the sheet grid versus upstream touch-wheel gap. Saved colocated picker_policies_resolve_for_both_pointer_types and closure SSR initial-fine-pointer matrix are not present in current code.",
+      "next_action": "Recover policy assertions separately from implementation. Coordinator must execute fine/coarse switching, mounted focus and touch/OS picker checks. Confirm pinned native/touch owners before deciding how to close the documented sheet-content gap."
+    },
+    {
+      "requirement": "DateInput:03",
+      "state": "verification-needed",
+      "evidence": "Current From<DateInputNativePicker> maps Touch/Always/Never to AdaptiveNative/Native/AdaptiveBottomSheet; presentation.unwrap_or_else makes explicit presentation win. Saved every_policy_and_legacy_override_has_a_picker_on_initial_fine_pointer asserts all 15 explicit/legacy pairs plus legacy-only/default renders; this enclosing SSR suite is absent at checkpoint.",
+      "next_action": "Recover existing mapping coverage, not another mapping implementation; coordinator executes the two date suites and pointer-policy checks."
+    },
+    {
+      "requirement": "DateInput:04",
+      "state": "missing",
+      "evidence": "DateInputFormat and typed_date.rs provide four named/custom committed formats and preserve active drafts. Current locale.js forces calendar: gregory. Saved 9489eb89 adds year-first custom-output recognition before locale numeric order; that production fix is absent at checkpoint. Its enclosing closure browser asserts readable custom recommit, unreadable Ship by rejection without ISO mutation and 17 adapter comparisons. Field-calendar formatting is still absent.",
+      "next_action": "Narrowly recover the saved year-first parser hunk with its entire tests/fixtures, retaining the original failed slash-ISO assertion. Independently implement field-calendar formatting only after Calendar integration scope is reviewed; keep system_date Gregorian."
+    },
+    {
+      "requirement": "DateInput:05",
+      "state": "missing",
+      "evidence": "Current DateInput has no number_of_months/week_starts_on props. Calendar in src/calendar/component.rs renders one Gregorian month, fixed WEEKDAYS and six rows; calendar_focus.js remains its keyboard owner. Adjacent range_calendar.rs and calendar hooks do not supply these props to the rendered single-date Calendar.",
+      "next_action": "Calendar owner first supplies rendered one/two-month and numeric/named week-start support with cross-month focus/row navigation tests; then DateInput forwards the additive options and tests routing. Do not create a second grid under DateInput."
+    },
+    {
+      "requirement": "DateInput:06",
+      "state": "missing",
+      "evidence": "Current InternationalizationProvider already accepts calendar, stores CalendarSystem in LocaleSettings, and exposes use_calendar_system; src/i18n/use_calendar_system.rs recognizes all 16 IDs with Gregorian fallback when Temporal is unavailable. DateInput imports only use_locale/use_message and has no calendar prop; rendered Calendar is Gregorian. The older claim that a provider calendar setting must be created is stale.",
+      "next_action": "Reuse the existing i18n resolver, not a new context/provider. Calendar owner supplies calendar-aware rendered months; DateInput adds explicit/provider calendar resolution with all 16 requested IDs, fallback and Gregorian ISO callbacks tested. Consistent server/client Temporal capability remains a verification/possible runtime decision, not permission to install a dependency."
+    },
+    {
+      "requirement": "DateInput:07",
+      "state": "verification-needed",
+      "evidence": "component.rs resolves explicit policy, nearest FormLayoutContext.default_entry_error_behavior, then Complete. Saved closure browser and showcase add seven independent default/explicit/inherited/nearest/override fixtures; current showcase lacks that enclosing matrix.",
+      "next_action": "Recover DateInputPolicyExample and all seven assertions, including report/message/ARIA/style timing and accepted/empty clearing. No FormLayout policy rewrite indicated."
+    },
+    {
+      "requirement": "DateInput:08",
+      "state": "blocked",
+      "evidence": "Current props have the six false defaults, Field label/description/info help, width and container seams. control_class/control_style target the semantic input inside bordered .astryx-date-input__entry. Saved field_boolean_defaults_leave_a_populated_date_editable_and_without_clear and field_help_width_and_existing_styling_seams_target_their_rendered_elements explicitly retain that Rust contract rather than proving pinned visual-control parity.",
+      "next_action": "Recover and run those assertions. Obtain pinned styling-owner evidence, then ask whether to retain the input target and add an additive visual-control seam, rather than silently retargeting existing public props. Source unavailability and this consequential compatibility decision remain blocked."
+    },
+    {
+      "requirement": "DateInput:09",
+      "state": "verification-needed",
+      "evidence": "Current emit invokes on_change before change_action, holds Option<Option<String>> optimistic state and guards edits/open/clear while busy; there is no defaultValue API. Saved DateInputClosureExample uses a caller-controlled poll_fn/Waker gate, and closure browser asserts exact change/action sequence, optimistic versus unacknowledged value, spinner/readonly/focus, pending guards and None clear ordering. These fixtures/tests are absent at checkpoint.",
+      "next_action": "Recover the deterministic caller-owned fixture and full assertions; coordinator executes them. Do not replace async ownership or introduce timers/network behavior."
+    },
+    {
+      "requirement": "DateInput:10",
+      "state": "verification-needed",
+      "evidence": "Current input uses readonly/aria-disabled without native disabled; disabled reason contributes described-by and tooltip markup; clear calls focus_input. Saved closure SSR covers all three surfaces; browser checks computed disabled-tip visibility on focus and actual hover, blocked opening and clear focus. Existing date_input browser already covers native clear keyboard focus and loading.",
+      "next_action": "Recover missing all-surface and disabled-tooltip fixture assertions additively. Keep existing native keyboard/form coverage; later physical touch focus/scroll and accessible explanation require independent checks."
+    },
+    {
+      "requirement": "DateInput:11",
+      "state": "verification-needed",
+      "evidence": "Current reject_date implements Gregorian existence, inclusive min/max and predicates; report compares error payloads to suppress duplicates and clears callbacks on departure/unmount. Calendar receives only min/max; predicate-rejected cells are not disabled even though DateInput rejects their selection. Saved closure browser covers all five payload categories, exact text/date, repeated-rejection counts, accepted bounds and typed-surface departure.",
+      "next_action": "Recover payload/deduplication tests without rewriting current validation. Calendar owner adds predicate-disabled grid/focus behavior before DateInput forwards predicates; separately execute actual unmount and surface-departure callback checks."
+    },
+    {
+      "requirement": "DateInput:12",
+      "state": "verification-needed",
+      "evidence": "Current edit/commit distinguish immediate complete-category errors, delayed incomplete/unreadable and native commitment; deferred wrong edits retain shown rejection. Saved 82430e4c replaces ineffective native focusout-only checks with real focus()/blur(), asserts focus departure and jointly aria-invalid=true/restored ISO. Saved browser also asserts seven-policy message/report/ARIA/style timing and assertive-region mutations, not speech.",
+      "next_action": "Recover the complete enclosing policy/native suite including real blur correction. Coordinator reruns it without weakening joint assertions; independently verify speech and pinned appearance."
+    },
+    {
+      "requirement": "DateInput:13",
+      "state": "verification-needed",
+      "evidence": "Current shown rejection replaces caller status except nonempty caller Error with callback; rejection_revision/data-date-input-caller-error drive media.js announcements. Saved 9c5b483f adds DateInputClosure13Example with warning/success/error-without-callback/empty/caller replacement and native cases. Browser requires two fresh live-region mutations for successive new rejections under unchanged wording. These are absent verification fixtures, not proof of spoken delivery.",
+      "next_action": "Recover the precedence/native/unchanged-wording fixture union and exact assertions, not another announcement repair. Later test real assistive-technology output separately."
+    },
+    {
+      "requirement": "DateInput:14",
+      "state": "missing",
+      "evidence": "Current locale.js normalizes Unicode Decimal_Number digits; typed_date.rs restricts complete-only Gregorian commitment. Saved closure adapter loops every recognized decimal alphabet (budget assertion at least 60) across en-US/en-GB/ar-EG and preserves partial final days; browser covers fullwidth partial/completed edits. DateInput still forces Gregorian Intl and has no calendar-aware era/leap-month entry.",
+      "next_action": "Recover digit/partial assertions and missing year-first delta. After owner/source review, scope calendar parser/formatter integration in src/date_input/typed_date.rs and locale.js using existing i18n resolver. Test era/leap-month years, Temporal present/absent and identical server/client behavior; no new dependency is approved."
+    },
+    {
+      "requirement": "DateInput:15",
+      "state": "missing",
+      "evidence": "Surface::resolve already substitutes native when date_constraints is nonempty, fine to Popover and coarse to Sheet. Saved predicates_substitute_native_surfaces_for_each_pointer and semantic-input fallback assertions cover that existing path. Calendar selection, month/week options and explicit-native non-Gregorian warning are absent in DateInput, so corresponding substitution cannot occur.",
+      "next_action": "Retain predicate routing and recover its assertions. Once Calendar options and effective-calendar integration exist, wire non-Gregorian/month/week routing and explicit native warning narrowly; verify all pointer/policy combinations and real native limitations."
+    },
+    {
+      "requirement": "DateInput:16",
+      "state": "verification-needed",
+      "evidence": "Current handlers open on ArrowDown including Alt, retain field focus, close/restore from picker Escape and call caller handlers after built-ins. id/ARIA/onmounted reach input. Saved closure13 fixture logs exact change:ISO,input; native change:ISO,dom-change; rejection,key:Enter; rejection,blur despite caller cancellation, and tests ArrowDown/Alt/Escape/click/input targeting. Current IDs use current_scope_id and are process-local, not hydration/cross-bundle identity evidence.",
+      "next_action": "Recover full event-composition fixture/assertions and run them with enclosing Popover/Calendar consumers. Do not infer deterministic identity from process-local IDs or repeat already-merged Layer/Tooltip repairs. Hydration and multiple-bundle identity require separate owner-level evidence."
+    },
+    {
+      "requirement": "DateInput:17",
+      "state": "verification-needed",
+      "evidence": "Current examples/showcase/date_input.rs already has Clearable Event date 2026-04-06, description and selected output. Saved fac5c8d2 tests/date_input.browser.mjs adds actual optional recipe checks, native CDP Enter clear activation, No date selected, focus restoration and re-entry/clear return; current browser lacks that block.",
+      "next_action": "Recover the recipe-specific block while retaining required native fixture assertions. Confirm DateInputClearable.doc.mjs at the pin when source becomes available and obtain independently rendered comparison; existing fixture text is not source appearance proof."
+    },
+    {
+      "requirement": "DateInput:18",
+      "state": "verification-needed",
+      "evidence": "Current Booking date is one ISO value with fixed February 10–25, 2028 bounds, not a range-valued DateInput. Saved browser checks both endpoints, rejected typed neighbors, disabled February 9/26 cells, enabled endpoints, disabled-click no-op and February 25 selection/closure. Saved evidence explicitly records fixed-window adaptation versus upstream clock-relative February 8–21 equivalent.",
+      "next_action": "Recover exact inclusive-bound/calendar assertions. Preserve documented deterministic fixture window; source replay must align fixture dates rather than silently changing data or comparison tolerance."
+    },
+    {
+      "requirement": "DateInput:19",
+      "state": "verification-needed",
+      "evidence": "Current Formats recipe already supplies four named formats and Ship by custom function. Saved closure suite adds readable slash-ISO fixture, all exact rendered strings, sibling committed-value/draft behavior, readable-output recommit and unreadable-output rejection. The slash-ISO production correction is absent from checkpoint and recorded as failed before repair.",
+      "next_action": "Recover readable custom fixture, parser correction and full assertion union; do not duplicate named format implementation. Calendar-formatted examples remain dependent on :04/:06/:14 and independent source comparison is blocked."
+    },
+    {
+      "requirement": "DateInput:20",
+      "state": "verification-needed",
+      "evidence": "Current Start date recipe already supports typed/calendar entry and clear. Saved browser adds active ISO draft, Enter formatting, icon-open, February 13 selection, closed/focused input and clear, preserving previous ArrowDown/Escape checks. Current suite has only the earlier keyboard part of this union.",
+      "next_action": "Recover actual showcase interaction block additively. Execute it after fixture integration and confirm pinned DateInputShowcase source/independent appearance separately."
+    },
+    {
+      "requirement": "DateInput:21",
+      "state": "verification-needed",
+      "evidence": "Current Description recipe exists with Start date, helper Your subscription begins on this date and Select a start date placeholder. Saved 4a8a09d0 closure SSR asserts initial empty value, helper association and label/helper/input order; saved browser scopes by Description heading and checks exact copy, leap-date edit and AX description. Saved report acknowledges fixed width rather than upstream responsive Stack; source not independently available here.",
+      "next_action": "Recover scoped Description assertions. Do not infer reading-order/AX checks establish responsive or raster parity; obtain pinned recipe and matched independent render."
+    },
+    {
+      "requirement": "DateInput:22",
+      "state": "verification-needed",
+      "evidence": "Current Validation recipe has three independent controlled dates/statuses. Saved closure SSR asserts January 25/December 25/March 10, 2026, exact three messages, attached placement and error-only invalid state. Saved browser scopes Validation heading, checks AX messages and edits each date while preserving sibling values and caller statuses. Current browser lacks these exact recipe assertions.",
+      "next_action": "Recover full recipe checks and run both declared date suites. Caller-owned holiday/booking statuses must not become built-in business validators. Pinned source/raster, speech/device and parent gates stay open."
+    }
+  ],
+  "saved_work": [
+    "Read original archived DateInput assignment in .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-02.json: applied e701262078d48a8ec6d2f20a6f37cebd544c34a8 is a two-line native_display borrow fix, not all assigned behavior. Read previous review context at .pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-02.json and canonical .pi/astryx-batches.json texts for all 22 IDs.",
+    "Read docs/component-integration.json, docs/remaining-work-triage.json and docs/prerequisite-reconciliation.json. Six saved applied closure assignments and held DateInput-parent-review remain distinct from pending integration. All six retain prior recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and worker exit 143 failures; none is converted to a pass. Read docs/saved-work-after-wiring-review.json including the usePowerSearchConfig coordinator_correction: old descriptions can understate missing enclosing APIs; it has no DateInput recovery proof.",
+    "Inspected actual Git code, enclosing tests and evidence rather than tip summaries: 9489eb89d9db123944e91296a9e0b0bcfb49c8d3 (closure-01 year-first fix/tests), da0fe94ce4de30483915136cb02b64d9fa190bb1 (closure-05 suite-name-only tip), 82430e4cffabb7fc4efe46839e8d903ea486991c (closure-09 real native blur), 9c5b483f522e90f75070bad2eafd4adeb18dea18 (closure-13 fixtures/assertions), fac5c8d27541b29c3e1ad3880a53a2d23f41a53c (closure-17 suite-name-only tip), 4a8a09d0d8015b4da7e7dcd9936ad92ec0ffdbe3 (closure-21 suite-name-only tip). Read full saved tests/date_input_closure.rs, tests/date_input_closure.browser.mjs, tests/date_input.browser.mjs and examples/showcase/date_input.rs at enclosing 4a8a09d0 tree, plus each separate evidence JSON. Queue metadata at that tip precedes closure-21 result recording; current ledger preserves its applied result.",
+    "At checkpoint, tests/date_input_closure.rs, tests/date_input_closure.browser.mjs and six docs/closure-evidence/DateInput-closure-*.json are absent. Saved locale year-first recognition, policy/async/closure13 fixtures and recipe-specific browser blocks are absent; current production validation/event paths already exist. Saved component delta is policy/predicate unit tests rather than a missing production event-handler rewrite. Recover whole required enclosing assertions/fixtures, not just small follow-up commits or all unrelated changes from their trees.",
+    "Historical closure-01 evidence: at 77a40fdedd103fee728cb7b16a394e834be1f1af focused Rust suites/date_input browser passed, date_input_closure failed slash-ISO recommit. Saved 9489eb89 repair reports 17 direct Node adapter comparisons and syntax check only, with coordinator rerun still required. Historical closure-09 evidence: b81536a704483b37e851cb29647907e9c903b0b0 synthetic focusout did not reach onblur; saved real-blur repair retains joint invalid/restored-date assertion and is not runtime proof here. Older docs/date-input-port.md passes refer to narrower native/status/clear/loading checkpoints, not closure completeness or OS picker/speech/raster proof.",
+    "Pinned-source evidence BLOCKED: 476a3153417dbf75c565f7df05b0784e94ddd59e is not an object in this checkout (git cat-file unavailable object); local read-only searches under user/project/temp locations found no DateInput.tsx or DateInput.doc.mjs source tree. Existing port notes cite DateInput.tsx blob 610a6711752257da2c2f62c996485c79b2209056, spec dc4b270853c1bbd2d79a621b1313f7b15bd43e32 and showcase 94d9e8f66476c0ad6c1ecbebb0854ada6282fbb1, but citations are not fresh owner inspection. Direct inspection of pinned DateInput/DateInput.tsx, useTypedDate.ts, useCalendarPresentation.ts, native/touch surfaces, Calendar, Field/FieldStatus owners and six named recipe files remains required before structural/API implementation approval. No source-derived reference is presented as an independently executed render. No saved DateInput physical worktree was listed; committed saved code was readable and no worktree/result was changed or pruned."
+  ],
+  "prerequisites": [
+    "Source access owner/coordinator: supply a readable repository/archive at pin 476a3153417dbf75c565f7df05b0784e94ddd59e and exact original DateInput, Calendar, Field/FieldStatus, typed/native/touch/presentation and recipe paths. Fresh upstream ownership comparison is blocked, so the following are current-Rust-file scopes, not permission to move upstream responsibilities.",
+    "Calendar canonical owner review-remaining-Calendar: src/calendar/component.rs, src/calendar/calendar_focus.js, src/calendar/weekday_header_names.rs with relevant existing src/calendar/hooks/ owners retained. Rendered single-date Calendar still needs calendar-aware month/year labels/navigation, two months, week-start vocabulary and predicate-disabled/focus behavior. Reuse shared utilities under their current owners, including src/utils/use_calendar_days.js, rather than copying range_calendar.rs or hooks into DateInput. Exact upstream decomposition awaits source access.",
+    "DateInput owner review-remaining-DateInput: src/date_input/component.rs, src/date_input/typed_date.rs, src/date_input/locale.js, src/date_input/media.js and src/date_input/native_date.rs. Reuse existing src/i18n/internationalization_provider.rs, src/i18n/internationalization_context.rs and src/i18n/use_calendar_system.rs; no missing provider/context creation is justified. Existing resolver requires Temporal beyond first five systems; runtime parity/dependency choices need evidence and approval only if an actual new dependency or incompatible adaptation is proposed.",
+    "Field/FieldStatus owners review-remaining-Field and review-remaining-FieldStatus: src/field/component.rs, src/field_status/component.rs, src/field_status/use_field_status_announcement.rs. FieldStatus rendering has evolved: TOOLTIP is deprecated, not a tooltip implementation. Resolve which control-owned tooltip composition can extend FieldStatusPlacement compatibly without changing DateInput's prop type or conflating FieldStatus visual variants with placement. Adding an enum variant can affect exhaustive callers; obtain approval for any breaking API. Do not repair already-merged Tooltip announcement/binding cores again.",
+    "DateInput styling decision: existing control_class/control_style target input in src/date_input/component.rs and assets/styles/components/code-and-native-controls.css. Choose backward-compatible additive visual-control seam versus an explicitly approved breaking retarget only after pinned owner inspection. No routine additive export/showcase wiring is itself an API decision.",
+    "Popover/BottomSheet/Layer consumer owners: src/popover/component.rs, src/bottom_sheet/component.rs and src/layer/ remain enclosing focus/surface verification dependencies, not a request to redo merged hook, naming, reset, entrance or open-shadow repairs. Full Layer boundary/renderer/identity and physical touch-wheel/native presentation evidence are still independent gates; lane/path reservation order is not a prerequisite edge."
+  ],
+  "proposed_scopes": [
+    "Prerequisite implementation scope A, after pinned source access: Calendar-owner rendered grid APIs and focused Calendar tests only, preserving existing hooks/utils/module ownership. Do not expand DateInput's options until the grid honors them. Source inspection must settle native/touch-surface decomposition before any wheel replacement scope is approved.",
+    "Saved recovery scope B independent of full non-Gregorian completion: recover src/date_input/locale.js year-first correction, saved component policy/predicate unit tests, tests/date_input_closure.rs and tests/date_input_closure.browser.mjs with enclosing examples/showcase/date_input.rs policy, readable custom, deterministic future, disabled/error/native and closure13 fixtures. Merge saved tests/date_input.browser.mjs recipe blocks additively with current native/form/keyboard cases. Preserve real native blur and original slash-ISO failure assertions. Record saved evidence provenance without replacing historical bytes/results; these are recovered-but-unverified deltas, not migration completion.",
+    "Prerequisite implementation scope C after owner/API resolution: Field/control tooltip placement in approved owner files; DateInput forwards Calendar calendar/month/week/predicate options, uses existing i18n calendar resolution, extends typed parser/formatter for eras/leap months and implements effective-calendar native substitution/warning. Separate any styling seam decision; no unrelated handler/async/context rewrite, dependency addition or suppression is authorized.",
+    "Coordinator-only shared wiring: src/lib.rs, owner module exports/registration (including src/calendar/mod.rs and src/date_input/mod.rs if needed), examples/showcase.rs registration and assets/astryx.css generation. CSS source remains assets/styles/components/code-and-native-controls.css under approved ownership; do not reorder assets/styles/order.txt. Workers report missing wiring rather than extending file scopes.",
+    "Later fixture/shared-consumer verification: execute both declared date Rust/browser suites and retained Calendar, Field, DateRangeInput, InputClearButton, FormLayout/Popover/BottomSheet consumer and showcase-navigation checks as applicable. Add mounted fine/coarse policy, new grid option/predicate, native substitution and calendar parser/fallback matrices after implementation. Keep all old assertions and exact failure probes; no retry or synthetic fallback that hides native delivery failures.",
+    "Independent verification scope: obtain and actually execute pinned upstream recipe renders with reproducible fixtures/fonts/theme/viewport/browser; run port-versus-upstream raster comparison with unchanged approved tolerances/budgets. Separately conduct OS picker, physical coarse pointer/touch focus/scroll, assistive-technology speech and identity/hydration checks. Finally coordinator performs exact-tree shared checks/CI and parent review; do not close checklist or publish from applied research."
+  ],
+  "checks": {
+    "rust": ["date_input", "date_input_closure", "calendar", "field", "date_range_input", "input_clear_button"],
+    "browser": ["date_input", "date_input_closure", "calendar", "field", "date_range_input", "input_clear_button", "showcase_navigation"],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Fresh pinned upstream owner/source access is blocked. This report's ownership proposals are conditional; no faithful-port or source appearance claim is made from prior citations. All 22 canonical requirements remain open and DateInput-parent-review remains held.",
+    "Missing rendered Calendar calendar/month/week/predicate options, DateInput calendar parser/format/routing/warning integration, control-owned tooltip placement and documented touch-wheel parity remain implementation gates; existing provider calendar support must not be rebuilt.",
+    "Saved six applied closure contributions, original applied e7012620, all recovery exits 143, slash-ISO failure and native-blur failure remain preserved. Recovery/extraction and newly applied research are not runtime completion. All declared closure suites and enclosing assertions must survive reconciliation, including 19-entry counts, seven policy fixtures, all recognized decimal alphabets, exact callback sequences and joint native invalid/restored-date assertions.",
+    "Styling-target compatibility choice and any actual breaking enum/public API, dependency, ownership or Temporal runtime adaptation require approval. Additive coordinator export/registration is not a fabricated policy gate. Reservations and lane order do not prevent independent read-only review or compatible saved-test recovery.",
+    "No Rust/build/browser/service/agent/queue execution was performed. Proposed dependent suites/new matrices remain not-run; historical runtime claims were not reproduced. Coordinator retains full format/CSS/check/test/Clippy/WASM/exact-tree CI gates. No assertion, comparator tolerance or suite budget was changed; reconciliation's ProgressBar baseline budget failure and Lightbox readiness/stale-build rejection remain untouched.",
+    "Independent executed upstream rendering/raster, Neutral/theme/RTL/narrow/responsive appearance, real OS picker and physical touch focus/scroll evidence remain unavailable. Source-derived declarations or DOM/AX/computed styles do not establish upstream paint parity.",
+    "Actual screen-reader speech remains separate from described-by, status visibility and fresh live-region writes. Process-local scope IDs do not establish hydration or cross-bundle identity. Full Layer boundary/renderer and relevant compatibility gates remain open without reassigning merged repairs."
+  ]
+}
