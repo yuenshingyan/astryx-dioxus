@@ -296,7 +296,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-09.json",
       "task_id": "RichTextEditor"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "5d2851c34c3259a2ddf4603395671b29d3cc2506"
+    }
   },
   {
     "id": "review-remaining-ScrollableArea",
