@@ -226,7 +226,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-02.json",
       "task_id": "DateInput"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "5d78c195267850f1d18223920f348db86de22d0c"
+    }
   },
   {
     "id": "review-remaining-Divider",
