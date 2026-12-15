@@ -1,0 +1,135 @@
+{
+  "component": "LayerProvider",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "reviewed",
+  "requirements": ["LayerProvider:01", "LayerProvider:02", "LayerProvider:03", "LayerProvider:04", "LayerProvider:05", "LayerProvider:06", "LayerProvider:07", "LayerProvider:08"],
+  "findings": [
+    {
+      "requirement": "LayerProvider:01",
+      "state": "missing",
+      "evidence": "Canonical text requires provider toast position/five-default/arbitrary count. src/layer/layer_provider.rs accepts only children/inset; ToastHostOutlet directly renders an unconfigured ToastViewport. tests/layer_provider_closure.rs covers four positions and counts 1/3/8/0 only through the separate viewport API. Important recovered-but-unverified candidate: original saved e4af6ede adds LayerToastConfig, provider toast prop and outlet forwarding, with only_the_outer_provider_configures_the_lazy_toast_viewport testing all positions and nested precedence. It is not in the assessment tree. Pinned Layer/LayerContext.ts and LayerProvider.tsx own this configuration.",
+      "next_action": "Review narrow recovery of e4af6ede provider/outlet configuration and its enclosing tests, preserving current inset semantics and closure coverage; coordinator handles exports. Do not rewrite the already-integrated viewport or mistake historical partial-suite passes for completed recovery. Verify default five and arbitrary counts through provider itself. Retain zero-is-unlimited local compatibility while explicitly comparing numeric boundary behavior with upstream."
+    },
+    {
+      "requirement": "LayerProvider:02",
+      "state": "verification-needed",
+      "evidence": "LayerInset has four Option<SizeValue> logical edges; layer_inset_style serializes validated numbers/CSS lengths and leaves undeclared/default edges absent. Explicit zero serializes; empty declaration clears subtree reservation. tests/layer_provider.rs covers no-provider/default/invalid/zero and reactive clearing; closure tests forward 56px/2rem/3vw/24px to Popover and toast. Pinned layerInset.ts emits only declared nonempty edges; provider spec FR3 requires default equivalence, not four emitted zero properties. Publication receipt PR329 records historical focused success, not execution at this checkpoint. Full gutter behavior is separately incomplete under :06.",
+      "next_action": "Keep existing inset implementation and tests. Coordinator reruns default-equivalence, mixed-unit, reactive replacement and toast/layer forwarding checks on the final integrated tree; verify geometry with corrected spacing/safe-area consumer work, not by changing provider defaults."
+    },
+    {
+      "requirement": "LayerProvider:03",
+      "state": "missing",
+      "evidence": "src/toast/toast_viewport.rs appends nonzero ToastInset edges after provider styles but value.filter(|value| *value != 0) drops Some(0). Explicit zero therefore fails to replace a nonzero provider edge. nonzero_toast_override_wins_only_its_edge_and_leaves_layer_unchanged intentionally does not cover zero. Provider cannot accept toast.inset at all. Saved e4af6ede forwards provider toast inset but does not establish a zero repair. Pinned LayerContext.ts describes per-edge replacement, with Toast owning its resolution.",
+      "next_action": "Toast owner fixes explicit-zero preservation in src/toast/toast_viewport.rs; Layer owner forwards provider configuration. Add each explicit-zero edge versus nonzero provider, omitted-edge inheritance, layer-unchanged and reactive update assertions. Do not replace the nonzero tests or conflate missing with zero."
+    },
+    {
+      "requirement": "LayerProvider:04",
+      "state": "missing",
+      "evidence": "Current root provider owns one ToastHostOutlet; nested provider returns children, and no empty viewport DOM appears before enqueue. ToastViewport renders application children outside its LayerContentBoundary. However src/toast/use_toast.rs explicitly returns None outside a host and src/layer/toast_host.rs directly imports ToastViewport. This is neither lazy self-mounted fallback nor import-triggered registration. Pinned Layer/toastHost.tsx keeps a stable queue/application subtree and registers a viewport per React realm, with server/hydrating no-host snapshot and subscription cleanup. Saved e4af6ede adds configuration, not this missing hosting contract.",
+      "next_action": "Layer toastHost and Toast hook/viewport owners jointly specify a renderer-safe fallback root, lifetime/disposal, stable late registration and hydration behavior before implementation. Keep queue/registry under Layer and hook under Toast. Verify no-Toast-import, late import, enqueue-before-host, no-provider, cleanup and application-state/focus retention independently. No application-subtree reset or universal overlay host."
+    },
+    {
+      "requirement": "LayerProvider:05",
+      "state": "missing",
+      "evidence": "Nested inset isolation/root viewport ownership already exist. nested_inset_changes_only_subtree_layers_and_keeps_one_root_owned_toast_viewport asserts one viewport, five newest rows, root/sibling/toast 56px versus nested layer 120px, and application main before viewport. Missing portion is arbitrary outer toast config retention because provider config is absent. e4af6ede's original provider test supplies conflicting nested position/count/inset and asserts outer settings win; original failure was later in toast_host, not that test. Pinned provider replaces a nested inset declaration as a whole; undeclared nested edges are uncontracted by FR2, not an approval to merge edges.",
+      "next_action": "Recover only configuration precedence and enclosing test coverage after :01. Retain current nested ownership test and add reactive outer-config changes plus conflicting nested declarations without a second host; do not reimplement inset nesting or treat lane ordering as a dependency."
+    },
+    {
+      "requirement": "LayerProvider:06",
+      "state": "missing",
+      "evidence": "assets/styles/components/modal-and-popover.css uses max(spacing-2, safe-area), while pinned Layer/layerViewportInset.stylex.ts requires spacing-4, symmetric flip-safe positional gutters and viewport caps. src/popover/component.rs still renders content without LayerContentBoundary. Existing browser suite checks viewport width, LTR/RTL bounds, isolated 240px flip and clearing, not neither-side-fits slide or safe-area execution. src/layer/layer_scoped_context.rs resets a fixed subset, not the full pinned createLayerScopedContext registry. Pinned owners include Chat message/list, CheckboxList, Collapsible presentation, DropdownMenu surface/root-open/menu, List, NavHeadingMenu, RadioList reason, SegmentedControl, Selector row layout, Stepper public/internal, TabList, Table, TopNav slot/close and press-group contexts beyond the current list. Size/Icon reset to Medium locally versus upstream null, which can erase consumer-specific fallback defaults. Conversely Collapsible coordination and Chat composer/layout are explicitly shared upstream and must not be indiscriminately cleared. Newer layer-resets receipt already implements sixteen body-text resets and two structural properties for Dialog; those repairs are not missing work. Complete context/cross-copy and other-consumer boundary coverage remain deferred in that receipt.",
+      "next_action": "Separate Layer-owned context-owner audit/default representability from Popover content-only boundary consumption and spacing/cap/flip/slide work. Reuse existing reset CSS; do not repeat Dialog resets, naming, entrance, open-shadow or Tooltip repairs. Audit every original context against its actual local owner, distinguishing absent owner context from missing boundary registration; preserve unrelated routing/theme/i18n and intentional inner providers. Full useLayer renderer/host recovery is a separate prerequisite for claiming every anchored layer, not a reason to move geometry into LayerProvider."
+    },
+    {
+      "requirement": "LayerProvider:07",
+      "state": "missing",
+      "evidence": "Current showcase only demonstrates insets; viewport tests are not the provider-around-app topEnd/maxVisible 3 example. Original saved e4af6ede:examples/showcase/layer_provider.rs contains ToastPlacementExample with provider toast top-end/3 and enqueue-five control; its saved browser checks exactly three rows and top-end placement. That body is absent currently and depends on the saved configuration prerequisite. Later db1f8b94/4ac3c920 closure additions do not supply it.",
+      "next_action": "After configuration recovery, reconcile the original ToastPlacementExample and its enclosing assertions into examples/showcase/layer_provider.rs and tests/layer_provider.browser.mjs. Preserve the current bottom-bar fixture and repaired flip setup; resolve original/current bottom-bar ID collisions rather than wholesale restoring the saved module. Coordinator alone handles showcase registration."
+    },
+    {
+      "requirement": "LayerProvider:08",
+      "state": "verification-needed",
+      "evidence": "4ac3c920's actual fixed 56px persistent bottom bar, non-default explanatory text and toggle are present in examples/showcase/layer_provider.rs. Current browser measures fixed position, exact 56px height/viewport bottom, layer clearance against actual bar top and bar removal. Closure tests assert root toast 56px reservation. PR329 publication receipt records these declared suites passed on its exact historical prefix. Original e4af6ede also contains a separate toast-above-bar recipe/browser body absent here; it is supplementary saved coverage, not proof the existing example is missing.",
+      "next_action": "Retain existing example and geometry assertions. Reconcile supplementary toast clearance/reactive removal coverage only after provider configuration work. Coordinator reruns complete suites; independent upstream rendered comparison remains blocked, not supplied by source-derived CSS or historical Chrome geometry."
+    }
+  ],
+  "saved_work": [
+    {
+      "reference": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json#LayerProvider; e4af6ede (original saved worktree tip)",
+      "outcome": "Read exact assignment/result and actual saved provider, outlet, Rust tests, showcase and enclosing browser body. Original /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-07-LayerProvider is now prunable/unavailable; Git objects preserve candidate code. Three layer_provider tests historically passed, then toast_host::queue_overwrites_in_place_and_resurfaces_hidden_entries failed !html.contains(\"role=\\\"status\\\"\") at tests/toast_host.rs:78; repair stopped outside allowlist, browser not reached. Preserve failure and original assertions. Config/example recovery is real saved implementation, not an applied success and not permission to alter Toast assertions."
+    },
+    {
+      "reference": "db1f8b94df33cd3e27e0eab2db6de65264819ee4; 4ac3c920839c7caa94fc7b77264c9405ec8176fb; docs/closure-evidence/LayerProvider-closure-01.json; docs/closure-evidence/LayerProvider-closure-05.json",
+      "outcome": "Inspected actual diffs and complete current enclosing tests. These closure contributions are integrated partial tests/example work: wide-inline bounds remain separate from 240px block-flip placement, two-frame settlement is retained, nested root ownership and real bottom bar assertions are present. No repeat extraction indicated. Historical worker exit 143 outcomes remain recorded in the immutable c3b7aefe integration review; applied audit/repair states do not prove implementation completeness."
+    },
+    {
+      "reference": "c3b7aefe3891848995672d225673dab257bb5000:docs/integration-verification/LayerProvider.json; docs/publication-evidence/LayerProvider.json",
+      "outcome": "Read immutable request and subsequent PR329 publication receipt: layer_provider_closure/layer_provider/toast_host and layer_provider browser historically passed, exact publication head 299eb4672a88410c20ed6fd9f307fdf4fb095dd0 with CI and merge a27d53636761bde99a2380a40083f83b6cc99d4b. This supersedes the repaired fixture's unrun status only at that historical prefix, not this assessment head or missing APIs. API/fallback/raster/device/speech/parent gates explicitly remain."
+    },
+    {
+      "reference": "docs/prerequisite-reconciliation.json; docs/saved-work-after-wiring-review.json (including coordinator correction); docs/prerequisite-implementation/layer-resets.json; docs/prerequisite-reviews/useLayer.json",
+      "outcome": "Read current partial-evidence map and recovery correction; inspected current Layer boundary/provider/host and Toast hook/viewport against the assessment checkpoint (no relevant tree delta). Newer named reset/entrance/naming/open-shadow/Tooltip cores are merged and excluded from proposals. Older useLayer report is historical; its absent-reset/entrance descriptions are not current facts. Complete registry/default/renderer/hosting audit remains distinct from those verified partial repairs."
+    },
+    {
+      "reference": "meta/astryx@476a3153417dbf75c565f7df05b0784e94ddd59e",
+      "outcome": "Read immutable upstream LayerProvider.tsx, LayerContext.ts, toastHost.tsx, layerScopedContext.tsx, layerInset.ts, layerViewportInset.stylex.ts, Layer.doc.mjs and docs/specs/components/Layer/LayerProvider.spec.md. Inspected original owner context sources through the pinned repository tree (including explicitly shared versus layer-scoped distinctions). Static source evidence only; no upstream renderer, test, screenshot or speech execution. This is not a completed all-source registry audit: context-name enumeration can miss contexts declared in component files, requiring the later explicit full audit."
+    }
+  ],
+  "prerequisites": [
+    {
+      "owner": "LayerProvider/LayerContext and Layer/toastHost",
+      "files": ["src/layer/layer_provider.rs", "src/layer/toast_host.rs", "tests/layer_provider.rs", "tests/layer_provider_closure.rs"],
+      "evidence": "Missing provider configuration has an original saved implementation candidate. Pinned provider only configures/insets; it is not the universal overlay renderer.",
+      "unresolved_decisions": "No concrete API break established by additive provider configuration; scope selection and coordinator exports are routine integration, not automatic approval gates. Compare saved usize/count conventions with pinned public numeric contract before claiming parity."
+    },
+    {
+      "owner": "Toast hook/viewport; Layer toastHost registry and fallback hosting",
+      "files": ["src/toast/use_toast.rs", "src/toast/toast_viewport.rs", "src/toast/toast_viewport.js", "src/layer/toast_host.rs", "tests/toast_host.rs", "tests/toast.browser.mjs", "tests/layer_provider_closure.rs"],
+      "evidence": "Some(0) filtering and missing no-provider/late-import host are actual missing implementations. Direct viewport import is not pinned registration, and process-local NEXT_ID/scope IDs are not cross-bundle or hydration identity.",
+      "unresolved_decisions": "Consequential approval required for any changed renderer/root ownership, cross-root fallback disposal, or Rust import-registration adaptation. Preserve Layer-owned host/queue and Toast-owned hook; no new announcement service, imperative row relocation or silent dependency addition. Registration code-loading evidence needs an actual separate no-Toast consumer/bundle, not no-empty-DOM assertions."
+    },
+    {
+      "owner": "Layer/layerScopedContext with each original context owner",
+      "files": ["src/layer/layer_scoped_context.rs", "src/chat/chat_message_context.rs", "src/checkbox_list/checkbox_list_context.rs", "src/collapsible/collapsible_group_context.rs", "src/dropdown_menu/dropdown_menu_context.rs", "src/list/list_context.rs", "src/nav_menu/nav_heading_menu.rs", "src/radio_list/radio_list_context.rs", "src/radio_list/radio_list_reason_context.rs", "src/segmented_control/segmented_control_context.rs", "src/stepper/stepper_context.rs", "src/tab_list/tab_list_context.rs", "src/top_nav/top_nav_context.rs", "src/size_context/size_context.rs", "src/icon/icon_default_size_context.rs"],
+      "evidence": "Known owner contexts omitted from the fixed boundary need owner-by-owner assessment; several are currently private or cannot represent the upstream null/outside default. Table/Selector/InputGroup and press-group upstream contexts also need mapping to their actual owner representations, not invented catch-all contexts. Current boundary already covers many owners and must be preserved.",
+      "unresolved_decisions": "Audit before proposing new owner files, visibility or omission-aware API changes; seek approval for any structural ownership adaptation or public break. Static reset list cannot establish realm/cross-copy registration and stable lazy-load mount identity. Preserve shared Chat composer/layout, routing, theme and Collapsible coordination rather than clearing every context indiscriminately."
+    },
+    {
+      "owner": "Layer viewport/placement runtime; Popover consumer",
+      "files": ["src/layer/use_layer.rs", "src/popover/component.rs", "assets/styles/components/modal-and-popover.css", "assets/styles/layer/layer-text-reset.css", "assets/styles/layer/layer-structure-reset.css", "tests/layer_provider.browser.mjs", "tests/layer_resets.rs", "tests/layer_resets.browser.mjs"],
+      "evidence": "Spacing-2 and missing Popover boundary are current deltas. Existing reset classes are implemented, tested partial prerequisites; consume rather than recreate them. Full public useLayer safe renderer/host is still separate missing runtime work.",
+      "unresolved_decisions": "Narrow Popover wiring/geometry scope can be selected without making LayerProvider host anchored content. Any full safe-host/corrective-portal Dioxus adaptation requires actual renderer ownership approval; review-remaining-useLayer lane order itself is not a gate."
+    }
+  ],
+  "proposed_scopes": [
+    {
+      "phase": "prerequisite-implementation",
+      "scope": "Recover compatible saved provider config/outlet and original topEnd/3 recipe plus union of tests in src/layer/layer_provider.rs, src/layer/toast_host.rs, tests/layer_provider.rs, tests/layer_provider_closure.rs, examples/showcase/layer_provider.rs and tests/layer_provider.browser.mjs. Retain all integrated closure assertions, explicit viewport coverage and current 56px fixture; reconcile IDs and current placement repair. Separate Toast explicit-zero fix in src/toast/toast_viewport.rs with focused regression assertions. Do not import saved queues, shared exports or whole unrelated saved trees."
+    },
+    {
+      "phase": "prerequisite-implementation",
+      "scope": "First inventory every pinned createLayerScopedContext call, including component-local declarations, against original local owners; then propose minimal owner-default and LayerContentBoundary additions. Independently scope Popover content-only boundary/reset-class consumption and correct spacing-4 viewport/flip/slide geometry. Fallback/late-registration hosting and full useLayer safe-renderer work remain separately approval-held, not silently included in configuration recovery."
+    },
+    {
+      "phase": "shared-wiring",
+      "scope": "Coordinator owns src/lib.rs, src/layer/mod.rs, examples/showcase.rs registration, any other owner-module exports, assets/styles/order.txt decisions and generated assets/astryx.css. Routine additive exports are not invented policy gates; cascade reorganization, dependency additions and consequential structural/API changes still require approval. No queue reservation or lane order constitutes dependency approval."
+    },
+    {
+      "phase": "later-verification",
+      "scope": "Coordinator executes retained focused Rust/browser suites and shared checks on exact integrated tree. Add configuration/nested conflict/zero/reactive tests; complete content-only whole-value resets with unrelated-context retention, inner providers, live tokens, late-import state/focus stability, default/no-provider geometry, safe-area/RTL/vertical-writing cap/flip/neither-side slide, no-Toast bundle and fallback cleanup/hydration tests. Keep provider fixture/shared-consumer regression distinct from independently executed upstream rendering and physical-device/actual-speech checks. No retries, lowered assertions, comparator changes or budget increases."
+    }
+  ],
+  "checks": {
+    "rust": ["layer_provider", "layer_provider_closure", "toast_host", "layer_resets", "button_group_complete", "dialog", "dialog_header", "alert_dialog", "use_imperative_dialog", "text_complete"],
+    "browser": ["layer_provider", "toast", "layer_resets", "dialog", "dialog_header", "alert_dialog", "use_imperative_dialog_closure", "dialog_entrance_input", "input_hold_interaction", "tooltip", "use_tooltip_closure", "hover_card", "text_tooltip", "status_dot_tooltip", "tooltip_presentation", "use_press_feedback", "drawer", "mobile_nav", "dropdown_menu"],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Missing provider config/recipe, explicit-zero toast replacement, lazy fallback/import registration and complete original-context boundary audit remain implementation gates. Saved code availability does not establish compatible extraction or verification.",
+    "Preserve original failed toast_host assertion, historical flip fixture failure and repaired setup, closure exit-143 interruptions, saved worktree references and immutable receipts. PR329 is historical partial-suite success, not this-head completion. Preserve +1px geometric tolerances, all retained assertion unions and the existing 75-second default browser budget (and unrelated recorded exceptions); do not reduce assertions or expand budgets to obtain a pass.",
+    "Complete Layer hosting/renderer/cross-copy registry/default fidelity, stable mount identity, actual SSR-to-client hydration, cross-engine/native behavior and closed-inline compatibility where consumed remain open. Process-local identifiers and SSR strings alone prove none of these.",
+    "BLOCKED independent appearance evidence: no independently executed pinned upstream captures/comparator with viewport/theme/font/animation provenance was available. Source-derived references and existing geometry tests are not executed upstream paint.",
+    "Physical input/device and actual assistive-technology speech remain unverified; provider has no speech behavior itself, but Toast/shared-consumer announcement writes and ARIA attributes cannot establish spoken delivery. No screen-reader run was performed.",
+    "Coordinator owns final exact-tree focused/shared checks, full CI, any later publication and parent closure. Historical ProgressBar baseline budget failure and Lightbox readiness/stale-build rejection, all parent holds, original results and original saved work remain unchanged. This report performs no build/test/browser/service/queue execution and closes no checklist requirement."
+  ]
+}
