@@ -1,0 +1,111 @@
+{
+  "component": "useResizable",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "reviewed",
+  "requirements": ["useResizable:01", "useResizable:02", "useResizable:03", "useResizable:04", "useResizable:05", "useResizable:06", "useResizable:07", "useResizable:08", "useResizable:09", "useResizable:10", "useResizable:11"],
+  "findings": [
+    {
+      "requirement": "useResizable:01",
+      "state": "missing",
+      "evidence": "Current src/resizable/use_resizable.rs defaults to Horizontal; resize_handle.rs checks matching direction and disables mismatches. measure_resize_basis.js measures physical clientWidth/clientHeight including padding, not logical content-box axes. Saved 65973c0a3bfbf896fbe78365cdc2757fc6cdec0c supplies writing-mode-aware contentBoxSize measurement and tests/use_resizable_closure.rs orientation/mismatch assertions; its browser suite compares 20px logical inline, 125px block and 135px after ArrowDown. These files are absent at the checkpoint.",
+      "next_action": "Recover logical measurement under Resizable ownership, preserving existing matching-direction behavior and the saved geometry assertions; coordinator executes both handle and hook suites."
+    },
+    {
+      "requirement": "useResizable:02",
+      "state": "missing",
+      "evidence": "Current defaults are pixel(250), pixel(50), None maximum; pixel(f64::INFINITY) resolves to zero through nonnegative, and ResizeSize has neither FromStr nor numeric conversions. Saved src/resizable/utils.rs at 65973c0 supplies exact Npx parsing, conversions, validation and rounded percentage resolution; saved hook treats explicit infinite maximum as unbounded. tests/use_resizable_closure.rs asserts 172.5px, rejects whitespace/compound syntax and checks a 1400px unbounded region.",
+      "next_action": "Recover the server-safe utils and validation delta without changing existing ResizableOptions literals or legacy root helpers; verify exact parsing and Infinity behavior."
+    },
+    {
+      "requirement": "useResizable:03",
+      "state": "missing",
+      "evidence": "Pinned packages/core/src/Resizable/utils.ts requires one min/max PixelWidth alternative and reserves atomic N% for no bound. Current root percent(value, Option<ResizePercentLimit>) admits None and lacks exact string parsing. Saved 65973c0 utils::percent(value, ResizePercentLimit) encodes Floor XOR Ceiling and parser returns Percent(value,None). Its strict helper is inaccessible downstream while src/lib.rs declares mod resizable privately. This is not proof that replacing the released root signature is necessary.",
+      "next_action": "Prefer compatible additive public access to resizable::utils via coordinator wiring, retaining root percent(value, Option<...>); test the actual downstream subpath and required enum argument. Request breaking-API approval only if a concrete incompatible alternative is selected."
+    },
+    {
+      "requirement": "useResizable:04",
+      "state": "verification-needed",
+      "evidence": "Current RegionState::sync uses has_initial_size to select a percentage default on first real basis and recomputes live bounds thereafter. Saved 65973c0 adds percentage_default_resolves_once_and_live_bounds_clamp_selection, pixel_default_stays_selected_when_percentage_bounds_first_measure and percentage_pixel_limits_remain_live_without_reselecting_default, plus viewport default 120px after resize. Fallback handling in that saved version still retains the last real basis; f052ef28890b169d1b1018966ccbb9663a5cd43d separately changes temporary-basis semantics.",
+      "next_action": "Retain existing one-time selection rather than rewrite it; union saved tests with the temporary-paint/committed-selection tests and execute them after recovery."
+    },
+    {
+      "requirement": "useResizable:05",
+      "state": "missing",
+      "evidence": "Current basis_id observer follows ID replacement and viewport resize, and cleans up its Eval, but no caller container_ref exists. RegionState::sync retains the last real basis when measurement disappears instead of temporarily using 1200. Saved f052ef28 adds ResizableConfig.container_ref, src/resizable/browser.rs subscription cleanup, ref precedence and logical observer/storage boundaries; temporary_basis_never_commits_fallback_clamps distinguishes 480px fallback paint from selected 250px. Its browser asserts hidden/detached 480px paint without overwriting stored 400px. Pinned createResizable.ts lines 597ff and 843ff separately require fallback measurement and no temporary persistence.",
+      "next_action": "Reconcile the f052ef28 basis/config recovery with sizing helpers; retain caller-ref replacement and teardown tests. Do not extract only 65973c0's last-real-basis behavior as requirement completion."
+    },
+    {
+      "requirement": "useResizable:06",
+      "state": "verification-needed",
+      "evidence": "Current hook has collapsible=false, threshold 40, zero-size collapse, release/key handling and sorted pixel snaps; resize_handle.rs already connects drag and toggle paths. Saved f052ef28 additionally handles shrink below threshold when no lower snap exists and preserves the drag-start expanded selection on release. Its browser compares 200px plus a 65px drag to snapped 280px paint and ARIA, and threshold collapse/reopen. Saved execution remains failed/unverified, not evidence of current success.",
+      "next_action": "Reuse current gesture implementation; recover only demonstrated threshold/selection deltas and retain the 280px snapping, release and key checks, including cancel/lost-capture regressions."
+    },
+    {
+      "requirement": "useResizable:07",
+      "state": "missing",
+      "evidence": "Current ResizableOptions/RegionState have no default_is_collapsed, controlled collapse, storage restoration or on_collapse_change. Original saved 629b42e3 and closure-05 f052ef28 contain additive configuration, restored state and controlled request paths. f052ef28 tests collapse_defaults_and_controlled_requests_preserve_ownership; its browser seeds expanded 176px over a collapsed default without callback and tests rejected/accepted controlled requests and one rejected reopen request per drag.",
+      "next_action": "Recover compatible additive config and the exact restoration/controlled request assertions; reconcile with closure-09's observer callback alternative rather than installing two callback mechanisms."
+    },
+    {
+      "requirement": "useResizable:08",
+      "state": "missing",
+      "evidence": "Current code has no auto_save_id or persistence and no size callback. Saved f052ef28 browser.rs/measure_resize_basis.js load current {size,isCollapsed}, legacy numeric/zero and inaccessible storage; persistence is gated on real measurement and no active drag. tests/fixtures/use-resizable-closure/basis-storage.mjs exercises production JS boundaries. Browser assertions compare 2010px width, size callback, aria-valuenow and storage, then collapsed storage/restoration retaining expanded pixels. A DOM/ARIA value is not spoken delivery.",
+      "next_action": "Recover persistence alongside committed-selection semantics, not as an isolated storage helper. Preserve exact serialization-equivalence, no-temporary-write, reload and resolved-pixel checks; run boundary and mounted suites separately."
+    },
+    {
+      "requirement": "useResizable:09",
+      "state": "missing",
+      "evidence": "Current ResizableRegion already provides size(), is_collapsed(), collapse(), expand(), resize(px), and is accepted directly by ResizeHandleWithOptions and LayoutPanel. props() is absent. Saved 193b9e7b and f052ef28 each add a live-binding props alias/method; closure-09 tests public_region_controls_report_once_per_transition check identity and controls. Neither alias supplies the upstream hand-built ResizableProps callbacks/fields or pane lending channel.",
+      "next_action": "Add the compatible live props accessor once, retaining direct-region consumers. Treat hand-built props and pane lending as a separate owner-level extension, not a completed consequence of an alias."
+    },
+    {
+      "requirement": "useResizable:10",
+      "state": "missing",
+      "evidence": "Current gesture/imperative transitions exist but no collapse callback API exists. Saved 193b9e7b adds with_on_collapse_change and releases the signal borrow before callback; f052ef28 instead routes controlled and uncontrolled changes through additive config. Closure-09 browser retains exact CECECECECECE, 20px pre-release width, zero on release, 100px drag reopen and 40px key reopen. Historical 8fa41441 reportedly passed six Rust tests then timed out at first 20px in-progress drag. The saved hit-test/data-resizing helper repair has no demonstrated browser pass here.",
+      "next_action": "Union callback and controlled-state requirements under one compatible mutation path; retain exact callback logs and geometry from both saved browser bodies. Coordinator must distinguish failed input capture/readiness from a state-machine defect before further production changes."
+    },
+    {
+      "requirement": "useResizable:11",
+      "state": "missing",
+      "evidence": "Checkpoint lacks examples/showcase/use_resizable.rs and its registration. Saved 65973c0 supplies Layout and sizing fixtures; 193b9e7b supplies AppShell/cascade 180/220 to 120/180 under a caller-owned 300px budget; f052ef28 adds persistence/controlled fixtures. Both documented 40%/333px floor and 10%/400px ceiling are measurements, not presets. Pinned useResizable.ts multi-region delegates independent regions sharing a basis; no ratio invariant. Pinned resizablePane.ts and LayoutPanel.tsx require region-owned lending, pre/post-commit edge reveal and focus-before-inert. Current LayoutPanel accepts a region but there is no src/resizable/resizable_pane.rs; current handle's adjacent-panel focus/inert script is not that channel.",
+      "next_action": "Recover the complete fixture/assertion union and compatible utils subpath first. Scope Resizable-owned pane lending separately with LayoutPanel and motion owners; verify hook-driven and hand-built consumers, pointer-versus-key reveal, cleanup and focus/inert sequencing. Keep independent upstream paint/device/speech and parent gates open."
+    }
+  ],
+  "saved_work": [
+    "Read exact canonical texts from .pi/astryx-batches.json, original useResizable assignment/result in .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-09.json, predecessor review in .pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-09.json, docs/component-integration.json and docs/prerequisite-reconciliation.json. No new resize runtime receipt appears in the reconciliation's later Dialog/Tooltip/Layer partial proofs.",
+    "Inspected original saved 629b42e3 production hook and port notes, not only its tip message: additive config, controlled state, ref observer and storage are saved but absent at assessment. Original result records four Rust tests and resize_handle browser passing, then use_resizable browser failure after two repair attempts; notes identify missing #use-resizable-examples registration. External check.log/worktree are unavailable/prunable, so independent confirmation of that diagnostic is blocked. Preserve failure, not an inferred hook defect.",
+    "Read actual 25b2832e9ff67dde7afcd57cba028be2eb1537fa recovery and applied 65973c0a3bfbf896fbe78365cdc2757fc6cdec0c enclosing utils, closure Rust/browser suites and evidence. Tip is only a Debug-free assertion compile repair; applied research/contribution status does not establish integration or runtime completion. Saved code still uses last-real-basis retention.",
+    "Inspected failed f052ef28890b169d1b1018966ccbb9663a5cd43d actual browser.rs, production measurement/storage JS, state tests, browser assertions and closure-05 evidence; inspected failed 193b9e7b actual callback browser body, closure-09 evidence and port log. These overlap rather than form a safely cherry-pickable linear implementation. Retain both enclosing suites' assertions through reconciliation.",
+    "Read 9126c77835f98ff8d38d367e00d346348a0a4882 archived closure assignments/results: all three recorded exit 143 at that recovery snapshot. Current ledger separately preserves closure-01 applied, closure-05/-09 failed and parent held. Historical E0277 direction Debug and E0433 Runtime import repairs are documented, not new proof of execution.",
+    "Read c3b7aefe3891848995672d225673dab257bb5000 verify-useResizable assignment: prepared_commit null and retained strict-helper public-access hold, with rust use_resizable_closure and browser use_resizable_closure/resize_handle. No receipt is supplied; runtime remains blocked/unrun here. docs/saved-work-after-wiring-review.json and its coordinator correction were read; it provides no useResizable extraction approval.",
+    "Read pinned upstream directly from raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e: packages/core/src/Resizable/useResizable.ts, utils.ts, resizablePane.ts, Layout/LayoutPanel.tsx; inspected relevant measurement/persistence/factory sections of Resizable/resizableModel.ts and createResizable.ts. Local upstream Git object/cache was unavailable, but these pin-specific source reads succeeded. No upstream application was rendered."
+  ],
+  "prerequisites": [
+    "Resizable owner: src/resizable/use_resizable.rs, src/resizable/utils.rs (absent), src/resizable/browser.rs (absent), src/resizable/measure_resize_basis.js. Saved sizing, config, observer and storage work is available but unintegrated; reconcile first, do not reimplement from old missing descriptions. Canonical review owner remains review-remaining-useResizable.",
+    "Resizable owner: src/resizable/resizable_pane.rs (absent), src/resizable/resize_handle.rs and src/resizable/resize_gesture.rs; Layout owner: src/layout/layout_panel.rs. Pinned resizablePane.ts owns shared pane registry, region slots, lending teardown and edge reveal, not LayoutPanel alone. Current adjacency script is partial functionality, not the factory/region lifecycle. A hand-built-props extension must preserve current direct-region consumers; any actual incompatible public API/ownership adaptation requires approval, not an invented gate for an additive alias.",
+    "Motion owners: src/motion/ counterparts of upstream motion/animatedLayout.ts, animator.ts, resolveMotion.ts, spring.ts and uikit/springs.ts must be audited for actual edge-report/land/release support before pane reveal implementation. This report does not claim the createAnimator review or lane order supplies those capabilities. Proposed missing files remain with their upstream owners, not a LayoutPanel-only controller.",
+    "Coordinator: src/lib.rs, src/resizable/mod.rs and examples/showcase.rs export/module/showcase wiring. Additive resizable::utils access can preserve the legacy root percent signature; routine export permission is a scoped wiring matter, not evidence that breaking-API approval is inevitable. assets/astryx.css generation and assets/styles/order.txt remain coordinator-owned; no cascade change proposed.",
+    "Evidence owner/coordinator: recover original external failure logs/receipts if available; absent logs and independently executed pinned upstream appearance are blocked evidence, not authorization to weaken checks. Reservations and lane order are not dependency gates."
+  ],
+  "proposed_scopes": [
+    "Prerequisite implementation, Resizable-only recovery: reconcile saved 65973c0 sizing helpers with f052ef28 config/ref/temporary-selection/storage and 193b9e7b callback/props work in src/resizable/{utils.rs,use_resizable.rs,browser.rs,measure_resize_basis.js,resize_gesture.rs,resize_handle.rs}; preserve existing public signatures/struct literals, recover tests/use_resizable.rs, tests/use_resizable_closure.rs and the production-JS boundary fixture. Do not wholesale restore a saved worktree or queue hunk.",
+    "Fixture/test union: examples/showcase/use_resizable.rs, tests/use_resizable.browser.mjs, tests/use_resizable_closure.browser.mjs. Combine original sizing/persistence/controlled and later callback/cascade bodies; do not select the later same-named browser file and lose the earlier assertions. Reconcile conflicting hidden/detached expectations against canonical temporary-1200 semantics while preserving each historical assertion/result unchanged in its archived source; specify any new test expectation change explicitly for review.",
+    "Separate prerequisite implementation after motion capability review: Resizable-owned src/resizable/resizable_pane.rs and hook/handle integration, with Layout-owned src/layout/layout_panel.rs bridge and dedicated lifecycle tests. Include region and hand-built bindings, both adjacency directions, focus transfer before inert/aria-hidden, detach/replacement, multiple holders, cancel/lost capture/unmount, pointer reopen versus key reveal and reduced motion. Do not fold this into sizing extraction or assume props() implements it.",
+    "Shared wiring, coordinator only: src/lib.rs and src/resizable/mod.rs expose compatible strict utils/config APIs and register owner modules; examples/showcase.rs mounts the union once. Any necessary generated CSS remains coordinator work; no export/showcase or CSS edits are authorized by this report.",
+    "Later coordinator verification: execute rust use_resizable and use_resizable_closure plus existing private sizing tests; browser use_resizable, use_resizable_closure and resize_handle, then LayoutPanel/AppShell shared-consumer checks and production-JS basis-storage boundary assertions. Separately obtain independently executed pinned upstream rendering/comparisons, physical mouse/touch and actual AT speech evidence. Focused fixtures and source-derived geometry are not substitutes. Full exact-head checks/CI and parent review remain separate."
+  ],
+  "checks": {
+    "rust": ["use_resizable", "use_resizable_closure"],
+    "browser": ["use_resizable", "use_resizable_closure", "resize_handle"],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "No builds, tests, browsers, services, queues or publication were run. Shared format/CSS/Cargo/Clippy/wasm and runtime validation are unrun here and remain coordinator-owned. This review closes no requirement or parent box.",
+    "Unintegrated helper/config/persistence/props/fixture union, public strict-helper access and actual pane lending/motion lifecycle remain implementation gates; recovered code and historical applied work are not completion.",
+    "Preserve original registration failure, exit-143 interruptions, compile diagnostics, 8fa41441 in-progress drag timeout, all saved worktree references and failed results. Saved drag readiness repair remains unverified; no retries, weakened callback counts, synthetic fallback activation or tolerance/budget relaxation is proposed.",
+    "Retain exact 480/333/400/2000 sizing comparisons, 50/75/100/400 ceilings, 125/135 block sizes, fixed 120 viewport selection, resolved 2010px storage/ARIA/callback checks, exact callback sequences and 180/220 to 120/180 cascade ordering. Retain both fixture suites, not just suite declarations.",
+    "Independent upstream appearance/raster reference execution and provenance are unavailable/blocked; source reads and source-derived references do not establish independently rendered upstream paint. Existing comparator tolerances and suite budgets, including unrelated ProgressBar/Lightbox historical failures, remain unchanged.",
+    "Cross-engine/default browser input, physical devices, actual spoken separator/collapse output, focus-before-inert, reduced-motion and full pane lifecycle require independent verification. ARIA and announcement DOM writes do not prove speech. Process-local identity does not establish hydration or cross-bundle identity; upstream sharedRealm pane/props compatibility remains a separate audit.",
+    "Original useResizable parent-review hold and related ResizeHandle/LayoutPanel parent gates remain. Coordinator approval is required for any concrete incompatible API or ownership adaptation; no such approval, completion or publication is asserted."
+  ]
+}
