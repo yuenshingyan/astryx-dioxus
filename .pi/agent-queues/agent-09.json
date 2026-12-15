@@ -601,7 +601,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-09.json",
       "task_id": "useResizable"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "1fbc0fb9b138c31aa65156bc8620f6eadd94f5e1"
+    }
   },
   {
     "id": "review-remaining-useTableColumnResize",
