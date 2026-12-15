@@ -6039,6 +6039,40 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     .astryx-nav-heading-menu-item:hover:not([aria-disabled="true"]) { background-color: var(--color-overlay-hover); }
   }
 }
+/* Layer/layerTextReset.stylex.ts, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * Keep the baseline weaker than component and caller styles.
+ */
+@layer astryx-base {
+  :where(.astryx-layer-text-reset) {
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    font-weight: var(--text-body-weight);
+    line-height: var(--text-body-leading);
+    font-style: normal;
+    text-align: start;
+    text-align-last: auto;
+    text-indent: 0;
+    text-transform: none;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-shadow: none;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+}
+/* Layer/layerStructureReset.stylex.ts, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * Name structural channels; do not clear theme tokens or writing context.
+ */
+@layer astryx-base {
+  :where(.astryx-layer-structure-reset) {
+    --step-connector-gap: initial;
+    --_astryx-text-overflow-wrap: initial;
+  }
+}
 
 @layer astryx-base {
   :is(.astryx-drawer-header, .astryx-dialog-header) { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-3); }

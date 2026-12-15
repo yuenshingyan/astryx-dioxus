@@ -271,24 +271,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   // The ordinary Dialog does not switch to a sheet on the same touch viewport.
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
-  // Coarse media does not erase remembered mouse input. Establish actual touch
-  // history for this existing fade assertion without changing its expectations.
-  const touchHistoryPoint = await evaluate(`(() => {
-    const probe = document.createElement('div'); probe.id = 'dialog-touch-history-probe';
-    probe.style.cssText = 'position:fixed;left:0;top:0;width:24px;height:24px;z-index:2147483647';
-    document.body.append(probe);
-    const rect = probe.getBoundingClientRect();
+  // Coarse media does not erase remembered mouse input. Open with actual touch
+  // instead of priming/removing a separate target before a programmatic click.
+  const touchOpenPoint = await evaluate(`(() => {
+    const button = ${trigger}; button.scrollIntoView({block:'center'});
+    const rect = button.getBoundingClientRect();
     const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-    if (document.elementFromPoint(x,y) !== probe) throw new Error('Touch history probe is obscured');
+    if (!button.contains(document.elementFromPoint(x,y))) throw new Error('Touch opener is obscured');
     return {x,y};
   })()`);
-  try {
-    await send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{...touchHistoryPoint,id:1}]});
-    await send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
-  } finally {
-    await evaluate(`document.getElementById('dialog-touch-history-probe').remove()`);
-  }
-  await open(trigger);
+  await send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{...touchOpenPoint,id:1}]});
+  await send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  await waitFor(modal);
+  assert.equal(await evaluate(`${modal}.dataset.dialogEntering`), 'touch');
   assert.deepEqual(await evaluate(`(() => {
     const style = getComputedStyle(${modal});
     return [${modal}.dataset.variant, style.animationName, style.animationDuration, style.transform];

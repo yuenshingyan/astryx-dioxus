@@ -126,7 +126,9 @@ pub fn Dialog(
     } else {
         "standard"
     };
-    let class = format!("astryx-dialog {class}");
+    // Layer defaults stop outer formatting without replacing theme or caller styles.
+    let class =
+        format!("astryx-dialog {class} astryx-layer-text-reset astryx-layer-structure-reset");
     let attributes: Vec<_> = attributes
         .into_iter()
         .filter(|attribute| {

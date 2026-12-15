@@ -1,7 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    DialogPurpose, DialogVariant, ImperativeDialogOptions, use_imperative_dialog_with_options,
+    Dialog, DialogPurpose, DialogVariant, ImperativeDialogOptions, Text,
+    use_imperative_dialog_with_options,
 };
 
 /// Functional fixture: one hook retains options across replacement and reopen.
@@ -49,6 +50,7 @@ pub(super) fn ImperativeDialogExamples() -> Element {
             {dialog.element}
         }
         ImperativeDialogUnmountFixture {}
+        LayerResetFixture {}
     }
 }
 
@@ -87,5 +89,85 @@ fn MountedImperativeDialog(on_unmount: EventHandler<()>) -> Element {
             }, None));
         }, "Open mounted dialog" }
         {dialog.element}
+    }
+}
+
+/// Source-derived Layer reset fixture, independent of the lifecycle fixtures above.
+#[component]
+fn LayerResetFixture() -> Element {
+    let mut is_alternate_theme = use_signal(|| false);
+    let mut has_caller_class = use_signal(|| false);
+    // The initial None remains unstored: changed defaults can then supply or remove
+    // the caller class without a show patch permanently taking ownership of it.
+    let dialog = use_imperative_dialog_with_options(ImperativeDialogOptions {
+        label: Some("Layer reset modal".to_owned()),
+        class: has_caller_class().then(|| "layer-reset-caller".to_owned()),
+        ..Default::default()
+    });
+    let show = dialog.show;
+    let hide = dialog.hide;
+    let tokens = if is_alternate_theme() {
+        "--font-family-body:monospace;--text-body-size:19px;--text-body-weight:600;--text-body-leading:1.7;--color-text-primary:rgb(92, 31, 143)"
+    } else {
+        "--font-family-body:serif;--text-body-size:15px;--text-body-weight:400;--text-body-leading:1.4;--color-text-primary:rgb(24, 75, 98)"
+    };
+    rsx! {
+        section {
+            id: "layer-reset-example",
+            style: tokens,
+            "data-open": dialog.is_open.to_string(),
+            "data-alternate-theme": is_alternate_theme().to_string(),
+            "data-caller-class": has_caller_class().to_string(),
+            h3 { "Layer text and structural resets" }
+            button { id: "layer-reset-open", onclick: move |_| {
+                show.call((rsx! {
+                    LayerResetProbe { prefix: "layer-reset-modal" }
+                    div { style: "writing-mode:horizontal-tb;direction:ltr;text-indent:0;white-space:normal",
+                        button { id: "layer-reset-theme", onclick: move |_| {
+                            let next = !is_alternate_theme();
+                            is_alternate_theme.set(next);
+                        }, "Toggle local body tokens" }
+                        button { id: "layer-reset-class", onclick: move |_| {
+                            let next = !has_caller_class();
+                            has_caller_class.set(next);
+                        }, "Toggle caller class" }
+                        button { id: "layer-reset-hide", onclick: move |_| hide.call(()), "Hide layer reset modal" }
+                    }
+                }, None));
+            }, "Open layer reset modal" }
+            // Sixteen pinned text properties plus Dialog's existing primary color.
+            div {
+                id: "layer-reset-reference",
+                style: "font-family:var(--font-family-body);font-size:var(--text-body-size);font-weight:var(--text-body-weight);line-height:var(--text-body-leading);font-style:normal;text-align:start;text-align-last:auto;text-indent:0;text-transform:none;letter-spacing:normal;word-spacing:normal;text-shadow:none;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual;color:var(--color-text-primary)",
+                "Active body typography reference"
+            }
+            div {
+                id: "layer-reset-hostile",
+                dir: "rtl",
+                style: "writing-mode:vertical-rl;font-family:cursive;font-size:27px;font-weight:900;line-height:2.3;font-style:italic;text-align:center;text-align-last:justify;text-indent:23px;text-transform:uppercase;letter-spacing:4px;word-spacing:9px;text-shadow:2px 3px 1px red;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;hyphens:auto;color:rgb(173, 18, 27);--step-connector-gap:17px;--_astryx-text-overflow-wrap:anywhere;--layer-reset-unrelated:retained;--step-unrelated:29px",
+                {dialog.element}
+                Dialog {
+                    id: "layer-reset-inline",
+                    label: "Layer reset inline preview",
+                    is_open: true,
+                    is_inline: true,
+                    on_open_change: |_| {},
+                    LayerResetProbe { prefix: "layer-reset-inline" }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn LayerResetProbe(prefix: String) -> Element {
+    rsx! {
+        span { id: "{prefix}-plain", "Unstyled inherited body text" }
+        Text { id: "{prefix}-text", "Text keeps its own break-word fallback" }
+        div {
+            id: "{prefix}-inner",
+            style: "font-style:oblique;text-align:end;letter-spacing:2px;--step-connector-gap:31px;--_astryx-text-overflow-wrap:normal",
+            Text { id: "{prefix}-inner-text", "Explicit inner formatting survives" }
+        }
     }
 }
