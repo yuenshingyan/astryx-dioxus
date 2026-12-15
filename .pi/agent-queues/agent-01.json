@@ -158,7 +158,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-01.json",
       "task_id": "ChatComposerTokenElement"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "00c7cbe5b7c92317b6326d74287712f415036991"
+    }
   },
   {
     "id": "review-remaining-ChatMessageBubble",

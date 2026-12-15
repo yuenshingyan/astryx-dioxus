@@ -1,0 +1,96 @@
+{
+  "component": "ChatComposerTokenElement",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "reviewed",
+  "requirements": [
+    "ChatComposerTokenElement:01",
+    "ChatComposerTokenElement:02",
+    "ChatComposerTokenElement:03"
+  ],
+  "findings": [
+    {
+      "requirement": "ChatComposerTokenElement:01",
+      "state": "existing",
+      "evidence": [
+        "Canonical text: Structured badge config `{value,label,variant?,icon?}` versus custom `{value,render}`; no independent visual size/orientation enum.",
+        "At the checkpoint, src/chat/chat_composer_token.rs defines Badge { value, label, variant, icon } and Custom { value, render }; badge() accepts Option<BadgeVariant> and Option<Element>. src/chat/chat_composer_token_element.rs delegates Badge label/variant/icon or calls the custom renderer. Neither defines token-specific size/orientation alternatives.",
+        "Directly inspected pinned packages/core/src/Chat/ChatComposerInput.tsx: this upstream file owns the token types and exported ChatComposerTokenElement helper. The helper selects isCustomToken or Badge. packages/core/src/Chat/ChatComposerTokenElement.doc.mjs documents the same two configurations. Current tests/chat_composer_token_element.rs asserts icon/label delegation, distinct custom content, owned marker precedence and absence of added role/tabindex. These are source/assertion observations, not execution proof. The Rust label is String; this review does not certify the entire upstream BadgeProps/ref/BaseProps surface."
+      ],
+      "next_action": "Do not rewrite the existing token enum or default constructor. Retain the current SSR assertions and recover only missing standalone fixture/test hunks from 1a42248bdd1b641928d0e39c0db89752da325b77; coordinator execution remains necessary. Any broader public-props adaptation needs a separately bounded review, not an incidental API change."
+    },
+    {
+      "requirement": "ChatComposerTokenElement:02",
+      "state": "verification-needed",
+      "evidence": [
+        "Canonical text: Badge variant alternatives are `neutral`, `info`, `success`, `warning`, `error`, `blue`, `cyan`, `green`, `orange`, `pink`, `purple`, `red`, `teal`, `yellow` (Badge's documented default neutral), not invented token styles.",
+        "Directly inspected pinned packages/core/src/Badge/Badge.doc.mjs: the documented alternatives and neutral default match this requirement. Current src/badge/badge.rs supplies all fourteen constants and Default -> NEUTRAL; src/chat/chat_composer_token.rs uses variant.unwrap_or_default(). Badge's existing validated custom-theme seam is Badge-owned, not a new token style system.",
+        "Current tests/chat_composer_token_element.rs covers omitted variant -> neutral and explicit blue. Saved 1a42248 adds structured_token_reflects_each_documented_badge_variant, checking each delegated Badge's data-variant, exactly one variant marker and preserved serialized value. That matrix is absent from the checkpoint; its applied research/result is not a current runtime pass."
+      ],
+      "next_action": "Recover the saved fourteen-variant SSR matrix without changing BadgeVariant, its extension seam, CSS palettes or token defaults; have the coordinator run chat_composer_token_element and Badge regression coverage. No new production variant implementation or API decision is indicated for this ID."
+    },
+    {
+      "requirement": "ChatComposerTokenElement:03",
+      "state": "blocked",
+      "evidence": [
+        "Canonical text: Renders chip outside contentEditable in data-astryx-token span; preserves token serialization and consistency with composer tokens. No separately named inline examples or templates in own doc.",
+        "Current src/chat/chat_composer_token_element.rs already emits a noneditable span with exact data-astryx-token and data-astryx-token-value, filters caller attempts to replace those markers, and uses Badge/custom content. Current examples/showcase/chat_composer_token_element.rs puts the chips inside an editable demonstration host; saved 1a42248 changes that to a standalone host. The pinned token doc has only playground defaults, not named inline examples/templates; pinned Storybook separately has BadgeToken and CustomToken.",
+        "Pinned packages/core/src/Chat/ChatComposerInput.tsx serialize() substitutes data-astryx-token-value rather than visible labels. Its inserted presentation uses Badge/custom content through createPortal; packages/core/src/Chat/useChatComposerTokens.ts owns insertion, atomic spans, selection-related deletion/paste, expansion and orphan cleanup. These are ChatComposerInput prerequisites, not standalone token-wrapper responsibilities.",
+        "Rechecked current src/chat/chat_composer_input.rs: it still renders a textarea and its handle has no insert_token/expand_token. Production insertion/serialization is genuinely missing at this checkpoint, not inferred solely from historical triage. Saved rich-editor code exists in the ba6d7f269bfdc4b7ddd9512e934425eeee25ead6 series ending 4080544220ba21a0bdd1d1e6f51b5d89c9ecc1d9. It is not integrated or verified here.",
+        "Saved 1a42248 browser coverage clones the standalone chips into an editable fixture and runs a lowered upstream serializer; its closure browser compares a source-derived shadow-root HTML/CSS reference against cloned rendered chips. Neither exercises the production Dioxus editor or independently executes upstream React/StyleX appearance. Live inserted-token consistency therefore remains blocked."
+      ],
+      "next_action": "ChatComposerInput's canonical owner must propose and recover a bounded token-capable editor/serializer through the original Chat owners, retaining current plain-text and consumer contracts. Recover the standalone fixture/assertions independently, but do not substitute them for insertion -> on_change/get_value/on_submit round trips and rendered consistency with actual inserted Badge/custom tokens. Keep full verification and parent release held pending those prerequisites and independent evidence."
+    }
+  ],
+  "saved_work": [
+    "Read original .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-01.json, ID ChatComposerTokenElement: applied e6b3afb3d328f38badb923183f7ad28f13dbeb17. Inspected its actual changes: optional-variant neutral constructor, SSR assertions and showcase/docs adjustments already present. Do not repeat that implementation.",
+    "Read previous review/context .pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-01.json and docs/prerequisite-reconciliation.json: pending-review, one saved applied closure and one held parent, saved ref 1a42248bdd1b641928d0e39c0db89752da325b77. No newer token-specific implementation receipt is supplied. Other merged Dialog/Tooltip/Layer/Item/filtering work is not reassigned.",
+    "Inspected actual 1a42248 code, enclosing Rust/browser assertions, reference.html and closure evidence, not just its commit title. Its seven-file delta supplies missing fourteen-variant assertions, standalone showcase host, expanded browser marker/editability/serializer assertions, closure raster suite, source-derived reference and documentation/evidence. Existing token production code is unchanged. Saved closure evidence explicitly defers execution and blocks production round trips. Reference comparison uses a 240x72 1x stage, fixed Arial 16px/28px, light/dark backgrounds, paint sanity checks (>50 blue/reference-row ink pixels) and exact RGBA equality (zero channel tolerance); retain these unchanged.",
+    "Read docs/saved-work-after-wiring-review.json in full, including the usePowerSearchConfig coordinator correction: historical extraction verdicts are not proof of current prerequisites. Read recovery/reconciliation references; none establishes token-capable ChatComposerInput integration. Read immutable 36f71ad42bf0454541eb674dd02bf6c0f2f51b98 integration ledger and docs/integration-preparation/ChatComposerTokenElement.json: blocked, no prepared commit, seven saved component files still differed, prior syntax-only checks and unrun runtime suites. Read c3b7aefe3891848995672d225673dab257bb5000 verification assignment: held, explicit 360-second runtime deadlines, isolated gate resources and parent/manual/raster gates remain unchanged.",
+    "Read original agent-08 ChatComposerInput archived result: failed after two repair attempts in cargo test --test chat_composer_input (exit 101), saved worktree /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/agent-08-ChatComposerInput. Git worktree listing marks that location prunable; saved Git objects remain available. Inspected ba6d7f269bfdc4b7ddd9512e934425eeee25ead6 and 4080544220ba21a0bdd1d1e6f51b5d89c9ecc1d9 actual Rust editor, JS controller/serializer, trigger hook and enclosing tests. This is recovered-but-unverified material, not permission for wholesale extraction.",
+    "Inspected later 724a7365ebf8ad7da0cad16993917622d022fff5 ChatComposerInput closure docs/readiness repair. It targets the textarea baseline, not the saved rich editor. It records earlier focused SSR and chat_composer_closure/chat_composer_input browser successes from be9877316794e919036182c0bd93389079741c53, an initial missing-section readiness failure in chat_composer_input_closure, and an optional-chaining repair not browser-rerun locally. Those historical outcomes do not validate the contenteditable replacement; retain the closure assertions and reconcile selectors without weakening them."
+  ],
+  "prerequisites": [
+    "Owner review-remaining-ChatComposerInput (original agent-08): src/chat/chat_composer_input.rs and src/chat/chat_composer_input.js need the production editor/token serializer. Upstream owner files are packages/core/src/Chat/ChatComposerInput.tsx, useChatComposerTokens.ts and chatComposerSelection.ts. The saved bridge combines token lifecycle, selection helpers, trigger-menu DOM work and dictation into chat_composer_input.js; do not silently approve that ownership adaptation. Propose original-owner counterparts src/chat/use_chat_composer_tokens.rs and/or src/chat/use_chat_composer_tokens.js, and src/chat/chat_composer_selection.js as appropriate, with exact boundaries approved before recovery. Existing separated token type/helper files must not be moved as an incidental refactor.",
+    "Consequential decision: coordinator approval is needed for any retained Rust/Dioxus DOM-reparenting adaptation and changed upstream ownership boundaries. Saved TokenPresentation moves Dioxus-rendered children into imperative atomic spans; prove keyed-update/unmount cleanup, callback lifetime and selection safety rather than declaring it equivalent to React portals. Saved serializer recognizes private data-composer-token-id, whereas upstream recognizes data-astryx-token; reconcile public-marker interoperability explicitly. Saved IDs are editor-local counters; no hydration or cross-bundle identity guarantee follows. This is not a Lexical dependency-installation task, and no dependency addition is proposed.",
+    "ChatComposerInput owns trigger recovery under upstream packages/core/src/Chat/useTriggerMenu.tsx and paste conversion under useChatPasteAsToken.ts/ChatPastedTextToken.tsx. Saved src/chat/use_trigger_menu.rs and src/chat/use_chat_paste_as_token.rs are absent from the checkpoint. They are needed only if the chosen recovery includes their enclosing rich-editor features; a minimal programmatic Badge/custom token insertion seam need not wait for complete suggestions. Full source-faithful trigger recovery must separately reconcile upstream Popover/outside-press/busy-announcement ownership, not certify the saved absolute-positioned menu as equivalent. Do not invent that full menu as a standalone-token dependency.",
+    "Owner review-remaining-ChatComposer: src/chat/chat_composer.rs and src/chat/chat_context.rs own composer draft/custom-input composition. Preserve controlled echoes, external replacement, declined clear, Send and dictation consumers. Saved input docs acknowledge missing custom-input shell integration. Omission-aware composer inheritance is an actual parent policy question only where this recovery touches it; lane order/path reservations do not resolve it or gate independent standalone-token assertions.",
+    "Owner review-remaining-Badge: src/badge/badge.rs and assets/styles/components/badge.css own tones/defaults and paint. No missing variant production prerequisite was found for IDs 01-02. Preserve existing Badge theme extension rather than adding token-specific styles. Token wrapper styles remain in assets/styles/components/item-list-toolbar-chat.css; generated assets/astryx.css, src/lib.rs, src/chat/mod.rs and examples/showcase.rs are coordinator-owned wiring, not API-approval gates by themselves."
+  ],
+  "proposed_scopes": [
+    "Standalone recovery, not new production implementation: token owner narrowly reconciles 1a42248 into tests/chat_composer_token_element.rs, tests/chat_composer_token_element.browser.mjs, tests/chat_composer_token_element_closure.browser.mjs, tests/fixtures/chat-composer-token-element-closure/reference.html, examples/showcase/chat_composer_token_element.rs, docs/chat-composer-token-element-port.md and docs/closure-evidence/ChatComposerTokenElement-closure-01.json. Preserve current marker precedence/icon/custom assertions; no broad src/chat or stylesheet extraction.",
+    "Prerequisite implementation proposal only: ChatComposerInput owner scopes token insertion/expansion, public-marker serialization, controlled synchronization and cleanup in src/chat/chat_composer_input.rs/.js plus approved original-owner token/selection modules. Use the saved ba6d7f269 -> 40805442 series as material, not a verified patch. Include focused tests/chat_composer_input.rs, tests/chat_composer_input.browser.mjs and examples/showcase/chat_composer_input.rs; reconcile tests/chat_composer_input_closure.browser.mjs, recover the saved tests/chat_composer_input_closure.rs (absent at this checkpoint), and preserve existing composer/Send consumers. Trigger/paste/dictation recipe union is separately bounded if included, not bundled automatically into token recovery.",
+    "Shared wiring remains coordinator-owned: src/lib.rs, src/chat/mod.rs, examples/showcase.rs, generated assets/astryx.css, and any shared showcase registration. Coordinator may approve source CSS hunks in assets/styles/components/item-list-toolbar-chat.css without importing unrelated Item/chat deltas; cascade order changes still require approval. The existing token helper/export/showcase registration already exists, so do not recreate it.",
+    "Later fixture/shared-consumer verification: coordinator runs retained token SSR and both declared token browser suites, plus enclosing editor/composer/Send/dictation suites after compatible recovery. Add observable actual-editor Badge/custom insertion -> exact serialized callbacks/get_value/submit, expansion/deletion, controlled replacement, marker interoperability, repeated insert/remove/unmount and focus/selection assertions. Preserve historical textarea closure behavior through the replacement instead of silently dropping its suites.",
+    "Independent verification is separate from fixture execution: reproducibly execute the pinned upstream stories/editor and compare actual appearance/inline alignment in supported themes and inserted-token states. Source-derived reference execution is useful isolation only. Native IME, mobile/Safari, physical input, assistive-technology/spoken output and parent review remain separate gates. No check is executed by this review."
+  ],
+  "checks": {
+    "rust": [
+      "chat_composer_token_element",
+      "badge",
+      "chat_composer_input",
+      "chat_composer_input_closure",
+      "chat_composer_closure",
+      "chat_send_button",
+      "chat_send_button_closure"
+    ],
+    "browser": [
+      "chat_composer_token_element",
+      "chat_composer_token_element_closure",
+      "chat_composer_input",
+      "chat_composer_input_closure",
+      "chat_composer",
+      "chat_composer_closure",
+      "chat_send_button",
+      "chat_dictation_button"
+    ],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "ChatComposerInput: integrate the token-capable rich-editor and serializer saved series ending at 40805442, or an accepted equivalent supporting inline token insertion and serialization.",
+    "ChatComposerTokenElement:03 remains explicitly blocked in the saved port notes and closure evidence: production round-trip serialization and visual consistency with live inserted tokens cannot be verified against the pinned base's textarea-only ChatComposerInput. Do not replace that prerequisite with the cloned editable fixture or standalone raster test.",
+    "Standalone saved assertions/reference are not yet integrated at this checkpoint; runtime receipts for this proposed union are unavailable. Execution remains not-run. No build, test, browser, service, queue, agent or publication was started; unavailable runtime/independent capture evidence remains blocked rather than inferred from applied research.",
+    "Retain exact saved assertions, zero-tolerance channel comparator, paint checks, suite names, 360-second historical gate budgets, all failures/results/worktree references and parent holds. No retries, assertion weakening, tolerance widening or automatic hold release is proposed. Unrelated ProgressBar baseline budget failure and Lightbox stale-build/readiness rejection remain untouched.",
+    "Independent pinned upstream execution/appearance, production inserted-token consistency, physical-device/native IME coverage and manual accessibility remain open. DOM attributes and announcement writes do not establish speech. Editor-local/process-local identity does not establish hydration/cross-bundle identity.",
+    "ChatComposerTokenElement-parent-review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. Exact-tree focused/shared checks, full CI and any requested publication remain coordinator-owned; this report closes no requirement or migration gate."
+  ]
+}
