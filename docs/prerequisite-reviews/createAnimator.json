@@ -1,0 +1,108 @@
+{
+  "component": "createAnimator",
+  "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "status": "reviewed",
+  "requirements": [
+    "createAnimator:01",
+    "createAnimator:02",
+    "createAnimator:03",
+    "createAnimator:04",
+    "createAnimator:05",
+    "createAnimator:06",
+    "createAnimator:07",
+    "createAnimator:08"
+  ],
+  "findings": [
+    {
+      "requirement": "createAnimator:01",
+      "state": "missing",
+      "evidence": "Canonical text: Non-React single-element animator, no UI styles/sizes; channels `x`, `y` (px), `scale` (1 normal), `rotate` (degrees), `opacity` (0–1); one animator per element. At the assessment checkpoint, git grep finds no createAnimator or createMotionEngine in src/, examples/ or tests/; the src/motion tree contains only theme_timing.js, uikit/timing.js and uikit/progress_bar.js. Directly read pinned packages/core/src/animator/createAnimator.ts: the public owner filters finite known channel values, wraps createMotionEngine, maps scale to both axes, and documents one animator per element as a caller rule, not enforced singleton construction. Its tests assert identity values/zero velocities and ignored unknown sizing input. Saved de15c045, ce569aa2 and 81a55128 contain audit documentation, not this factory.",
+      "next_action": "Implement the public factory under src/animator/ backed by the separately owned shared motion engine. Preserve no-layout/no-card-style/no-pointer-listener ownership and finite-channel validation. Add identity, units, unknown/nonfinite input and independent-element tests; do not replace it with a hook or a utility-owned duplicate engine. Runtime verification remains not-run."
+    },
+    {
+      "requirement": "createAnimator:02",
+      "state": "missing",
+      "evidence": "Canonical text: `animate(target,{velocity?})` spring to specified channels, supplied units/second velocity or current on-screen velocity; Promise resolves at arrival or takeover, interruption does not jump. Pinned createAnimator.ts delegates to motion.animate with springs.stateChange and optional finite velocities. Pinned createAnimator.test.ts compares the spring trajectory to solveSpring (value precision 6, velocity precision 4), supplies 900 px/s, checks inherited retarget velocity, pending at 200 ms/arrival after another 3000 ms, and later animate/decay takeover settlement. No corresponding local factory, shared spring engine or focused executable suite exists at the checkpoint; saved closure-01 records source assertions only.",
+      "next_action": "Port spring/stateChange and shared presentation-clock/channel takeover support before factory behavior tests. Preserve upstream precision and settlement assertions and add real-browser no-jump/presentation checks across retargets; mathematical comparison against the same solver alone is insufficient compositor evidence."
+    },
+    {
+      "requirement": "createAnimator:03",
+      "state": "missing",
+      "evidence": "Canonical text: `decay(velocity)` coasts with momentum; resolves at stop or takeover, opacity clamps endpoints. `set(values)` immediately ends channel motion to follow drag. Pinned createAnimator.ts sends x/y through coast and motion.decay; other channels use momentum curves through motion.play. settledOrTakenOver resolves on any interrupted channel or all completions, while untouched channels keep running. Pinned decay.ts uses the continuous exponential with normal rate 0.998; opacity clips a projected coast at the reached endpoint. Tests compare 250 ms samples and 10000 ms rest, mixed x/rotate takeover and completion, and immediate set styles. The saved closure audit notes that its cited opacity assertion exercises the lower endpoint and calls for additional upper-endpoint coverage. No local coast/decay/set implementation was recovered.",
+      "next_action": "Implement shared decay/coast math and factory routing, retaining independent channels. Test both opacity endpoints, zero velocities, mixed-channel completion versus takeover, set ending only addressed channels and actual pointer-follow writes. Preserve upstream trajectory tolerances; do not infer tests exist from the saved applied state."
+    },
+    {
+      "requirement": "createAnimator:04",
+      "state": "missing",
+      "evidence": "Canonical text: `get()` on-screen values, `getVelocity()` velocities; `stop()` freezes all channels; `destroy()` stops/releases, preserves displayed values, required when no longer used. Pinned factory snapshots shared-engine samples; destroy invokes stop then dispose and makes subsequent calls inert. Its tests compare a stopped snapshot after 2000 ms, zero velocities and settlement, cancelled animations/no new animation records after destroy, and matched listener removal/addition counts. No local factory sampling/disposal API exists. tests/use_entry_animation.rs is real adjacent SSR coverage, not evidence for this API.",
+      "next_action": "Implement engine lifecycle cleanup and factory destruction without erasing displayed values. Test style/value equality before and after stop/destroy, zero velocity, settled pending promises, idempotent destroy, inert later calls and released timers/listeners/animations. Verify mount/unmount teardown separately from analytic tests."
+    },
+    {
+      "requirement": "createAnimator:05",
+      "state": "missing",
+      "evidence": "Canonical text: Writes translate/scale/rotate/opacity and temporary merged will-change, restored 500ms after last motion; await exit before removal then destroy. Direct pinned motion/animator.ts inspection shows individual transform-property formatting, writePromotion preserving inline or stylesheet reasons, PROMOTION_LINGER_MS = 500, and scheduleDemote rescheduling while segments or pending start groups remain. Pinned factory test expects translate '40px 8px', scale '0.5 0.5', rotate '90deg', opacity '0.3'. No local animator promotion/restoration exists. The original deck reuses its card after awaiting exit and destroys on teardown; it is not an example that removes a node on every deal.",
+      "next_action": "Implement this in src/motion/animator.js, not card CSS. Add inline and stylesheet reason merging/restoration tests at 499/500 ms after the last motion, repeated-motion rescheduling and destroy cleanup. Add a distinct await-exit/remove/destroy fixture alongside the source deck's reuse lifecycle."
+    },
+    {
+      "requirement": "createAnimator:06",
+      "state": "missing",
+      "evidence": "Canonical text: Provide keyboard/AT action controls and move focus before removing/flinging focused element; use animate for equivalent button actions, decay for actual user throw. Pinned createAnimator.doc.mjs assigns controls and focus transfer to the caller, not the factory. AnimatorPlayingCardsVanilla.tsx supplies a stable native Discard button whose action awaits animate({x:400, opacity:0}); actual pointer throws use decay and awaited opacity exit. It has a role=img named card and polite status writes after exit, but its card is not itself focusable and there is no explicit generic descendant-focus transfer routine. No local deck or accessibility fixture exists. Neither source attributes nor announcement writes establish speech.",
+      "next_action": "Keep controls/focus with the playing-card example/caller. Port native keyboard Discard and add a focused-descendant exit fixture proving focus moves to the stable control before fling/removal. Verify action equivalence, in-flight drag cancellation, duplicate-discard guard and exit/deal/status ordering. Reserve actual screen-reader delivery for separate manual verification."
+    },
+    {
+      "requirement": "createAnimator:07",
+      "state": "missing",
+      "evidence": "Canonical text: Reduced motion cannot be disabled: touch move/scale cross-fades in place then lands; mouse lands immediately; x/y decay retains throw momentum, scale/rotate/opacity decay planned as move. Pinned reducedMotionPlan.ts owns the pure landing/fade policy; motion/animator.ts applies it using pointer/reduction state and fixed reducedMotionCrossFade timing. Pinned tests require endpoint-only x samples and landing opacity below 0.05 for coarse-pointer reduction, immediate x=200/scale=2 for fine pointer, and solveDecay comparison at 200 ms for release coast. Public factory routes x/y decay separately from scale/rotate/opacity play and exposes no reduction opt-out. Existing local uikit/timing.js contains only curves.move, not the shared 200 ms cross-fade object/registration or planner.",
+      "next_action": "Port the motion-owned planner, reduction/theme readers and required timing/role slice without weakening mandatory reduction. Test touch move and scale, fine-pointer instant landing, opacity-only transitions, interrupted landings and mixed decay where translation continues but other channels are planned. Keep physical touch/mouse checks and cross-engine painted continuity independent from mocked policy tests."
+    },
+    {
+      "requirement": "createAnimator:08",
+      "state": "missing",
+      "evidence": "Canonical text: **createAnimator — Playing cards in plain JavaScript** (`AnimatorPlayingCardsVanilla.doc.mjs`): native pointers follow drag, gentle spring return/fast fling, keyboard Discard; React only mounts. Directly read both pinned template files: mountDeck creates four named card faces, captures native pointers, samples the last 80 ms, sets x/y/rotate on movement, springs home on cancellation/gentle release, and throws only above 1000 px/s horizontal velocity (minimum throw speed 1600). Button discard ends the active drag; the wrapper only mounts/cleans up. Card paint uses radius-container, color-background-surface, color-text-primary and color-shadow tokens. Neither the checkpoint nor either saved closure tree has the real mounted example or animator browser suite.",
+      "next_action": "After the factory exists, port a native-JavaScript mountDeck under the example owner with a thin Dioxus mount/cleanup wrapper in examples/showcase/create_animator.rs. Test held release versus flick, pointer cancellation/capture, interruption while fading in, keyboard discard and teardown. Coordinator registers the route. Independently execute the pinned upstream example and compare captures before any appearance claim; source-derived fixtures alone are not independent upstream rendering."
+    }
+  ],
+  "saved_work": [
+    "Read original .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json createAnimator assignment and applied de15c045ddbeafeb199401c0fa2c3831063218e8. Its actual commit changes only docs/create-animator-port.md (17 lines); there is no recoverable runtime implementation or test body in that contribution.",
+    "Read previous .pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-07.json review context, docs/component-integration.json, docs/prerequisite-reconciliation.json and docs/remaining-work-triage.json. Current checkpoint inspection independently confirms the missing factory/engine rather than treating the historical hint as authoritative. Reconciliation partial proofs concern other owners; merged Dialog/Tooltip/naming/reset/entrance/open-shadow work is not part of this proposal.",
+    "Inspected actual diffs, evidence bodies and src/motion contents of saved ce569aa2955e1a73fa00ef1a0a0edff3d9968243 and 81a55128004ccec741e8bca7ae590a2d230e8817. Only docs/create-animator-port.md and docs/closure-evidence/createAnimator-closure-01.json or createAnimator-closure-05.json change. All eight findings explicitly say BLOCKED. These are recovered research, not recovered-but-unverified implementation. Preserve both applied results and the two prior worker-exit-143 failures recorded by the integration ledger (recovery source 9126c77835f98ff8d38d367e00d346348a0a4882). No code extraction proposed.",
+    "Inspected f8e2af3084dc5cf820d73b6f300644979d4c2bbb cited by the saved audits: only Stack Toast verification scripts change. Also inspected historical triage tip ec5ee2441d4a69e1abf40c443bc815e0a19dfb33: only Toolbar example organization changes. Neither tip proves an animator implementation. Git objects remain available; no saved worktree was restored, pruned or discarded, and no missing/prunable path is treated as a runtime result.",
+    "Read docs/saved-work-after-wiring-review.json including the usePowerSearchConfig coordinator correction: it contains no createAnimator extraction entry and warns to inspect enclosing owners, not queue-only tips. Read pinned public source/docs/tests, motion engine header/imports/promotion implementation, coast, decay, spring/role source slices, reducedMotionPlan and both vanilla playing-card template files directly from meta/astryx at 476a3153417dbf75c565f7df05b0784e94ddd59e. This was source inspection only, not execution of upstream or port. Independent upstream raster/device/speech evidence is unavailable and blocked, not assumed successful."
+  ],
+  "prerequisites": [
+    "Motion foundation owner (upstream packages/core/src/motion/): missing src/motion/animator.js, spring.js, decay.js, coast.js and reduced_motion_plan.js; missing src/motion/uikit/springs.js and scroll.js, with additive work needed in existing src/motion/uikit/timing.js. These supply analytic sampling, stateChange role, momentum, channel ownership, compositor clock, cleanup and compulsory reduction. Existing component-specific motion and entry-animation code are not a replacement. New implementation scope must authorize these exact owner paths; the old utility-only allowlist is not a runtime dependency or authority to relocate them.",
+    "Motion infrastructure owners: pinned animator.ts imports bezier.ts, frameBlock.ts, presentation.ts and resolveMotion.ts in addition to curves/planner/timing. resolveMotion.ts imports roles.ts, roleValue.ts, linearEasing.ts and themeTempo.ts; UIKit tables register through roles.ts. Corresponding proposed files are src/motion/bezier.js, frame_block.js, presentation.js, resolve_motion.js, roles.js, role_value.js, linear_easing.js and theme_tempo.js. Preserve upstream ownership and inspect the complete required transitive slices before approving an implementation allowlist; the earlier seven-file hint was not a complete engine inventory. Reduction attribute ownership is upstream packages/core/src/privateAttributes/reducedMotion.stylex and development warnings are packages/core/src/utils/devWarning; reuse the current theme/reduction and warning boundaries (src/theme/theme_motion.rs, src/utils/dev_warning.rs and src/hooks/use_dev_warning.rs) where compatible, otherwise return an exact owner-scoped amendment rather than burying infrastructure in src/animator/. No dependency addition or ownership relocation is approved by this review.",
+    "Public animator owner (upstream packages/core/src/animator/createAnimator.ts): proposed src/animator/mod.rs and src/animator/create_animator.js for the public boundary and framework-independent factory. Keep the attachable construction with that owner so a future useAnimator owner can wrap it without a second engine. Final Rust/DOM bridge shape needs a bounded implementation design; no existing API break has been established and routine additive exports do not require an invented policy decision.",
+    "Playing-card template owner (upstream packages/cli/assets/templates/blocks/components/createAnimator/AnimatorPlayingCardsVanilla.tsx and .doc.mjs): proposed examples/showcase/create_animator.rs and examples/showcase/create_animator.js own mounting, native input, focus, status and token paint, after the factory. createPanGesture is not a prerequisite to this native-pointer recipe. Reservations and lane order do not gate independent source review or imply a dependency on LayerProvider.",
+    "Coordinator owns src/lib.rs, owner-module registration, examples/showcase.rs registration and any assets/astryx.css regeneration. No animator-owned CSS or cascade reorganization is necessary for the style-free factory. Actual consequential decisions arise only if the bridge cannot preserve the upstream non-framework API/ownership or requires a dependency/API break; ask then. Selecting a future implementation scope is operational authorization, not approval to replace upstream ownership."
+  ],
+  "proposed_scopes": [
+    "Prerequisite implementation A: motion-owned analytic/role/reduction slices and their focused tests, using the exact src/motion paths above after transitive inventory. Preserve existing theme timing/ProgressBar consumers; do not wholesale replace their files. Port required compositor presentation and cleanup semantics, not an unrelated requestAnimationFrame approximation. Keep optional broader motion consumers out of this scope.",
+    "Implementation B: public src/animator/mod.rs and src/animator/create_animator.js, focused tests/create_animator.rs and tests/create_animator.browser.mjs. Implement all five channels, finite filtering, spring/decay/set/sampling/stop/destroy, takeover and mandatory reduction. These test paths are proposed and absent, not declared existing passing suites. No migration checklist closure follows from implementation.",
+    "Implementation C: examples/showcase/create_animator.rs and examples/showcase/create_animator.js with native deck interaction and cleanup, plus additive exit-removal/focus fixtures exercised by tests/create_animator.browser.mjs. Do not turn a source accessibility rule into a claim that the upstream unfocusable card demonstrates descendant focus transfer.",
+    "Shared wiring: coordinator-only additive root export/owner registration and examples/showcase.rs mount registration after the owner code is integrated. Coordinator alone handles generated CSS if needed. No unrelated shared export changes and no lane-order dependency are proposed.",
+    "Later fixture/shared-consumer verification: coordinator runs retained use_entry_animation Rust coverage, new create_animator Rust/browser coverage, existing timing consumers including progress_bar_motion and typography_animation, and the full exact-head shared suite. Test trajectory/velocity tolerances, settlement, independent channels, promotion lifetime and teardown explicitly. Existing adjacent use_entry_animation is retained, not silently relabeled an animator test.",
+    "Later independent verification: separately execute the pinned upstream deck, record reproducible provenance/captures and compare port geometry/paint in light/dark modes without comparator relaxation; check actual engines and physical coarse/fine input and screen-reader focus/status speech. Source-derived expected values, local fixture success and DOM announcement writes do not discharge these gates."
+  ],
+  "checks": {
+    "rust": [
+      "use_entry_animation",
+      "create_animator (proposed; absent at checkpoint)"
+    ],
+    "browser": [
+      "create_animator (proposed; absent at checkpoint)",
+      "use_entry_animation",
+      "use_entry_animation_closure",
+      "progress_bar_motion",
+      "typography_animation"
+    ],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Runtime factory, shared engine and original mounted example remain missing. Saved applied audits establish neither implementation completion nor successful runtime recovery. Narrow future owner scopes and transitive infrastructure inventory must be approved before implementation; this report changes no code or API.",
+    "All builds, tests, browsers, services, queues and publication remain not-run for this review. Coordinator must run focused and full exact-tree checks and obtain exact-head CI evidence separately; adjacent historical results do not transfer to a new implementation.",
+    "Independent upstream rendered appearance evidence, port/source capture comparison, cross-engine compositor continuity, physical touch/mouse and actual speech/focus delivery are unavailable and blocked pending dedicated verification. Do not substitute source-derived references or polite status writes for those observations. No hydration/cross-bundle identity conclusion follows from any process-local identifier elsewhere in the tree.",
+    "Preserve all historical results, saved references, assertions, tolerances and budgets. In particular retain both exit-143 failures, the coordinator-only createAnimator-parent-review hold, and unrelated immutable ProgressBar baseline budget failure and Lightbox readiness/stale-build rejection. No retries, weakened comparisons, checklist changes or parent closure are authorized.",
+    "No repeated Dialog/Tooltip hooks, naming, filtering, Item, resets, entrance, open-shadow or announcement repairs are proposed. Shared coordinator wiring is separate from implementation and independent verification; source research applied by the queue is not migration completion."
+  ]
+}

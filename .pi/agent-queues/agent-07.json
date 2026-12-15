@@ -595,7 +595,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json",
       "task_id": "createAnimator"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "d4665835dd0e837164f28454df6d3d077dba3b40"
+    }
   },
   {
     "id": "review-remaining-useCollapsible",
