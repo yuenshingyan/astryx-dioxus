@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Dialog, DialogPurpose, DialogVariant, ImperativeDialogOptions, Text,
+    Dialog, DialogHeader, DialogPurpose, DialogVariant, ImperativeDialogOptions, Text,
     use_imperative_dialog_with_options,
 };
 
@@ -51,6 +51,8 @@ pub(super) fn ImperativeDialogExamples() -> Element {
         }
         ImperativeDialogUnmountFixture {}
         LayerResetFixture {}
+        DialogNamingExample {}
+        DialogNamingTransitions {}
     }
 }
 
@@ -168,6 +170,187 @@ fn LayerResetProbe(prefix: String) -> Element {
             id: "{prefix}-inner",
             style: "font-style:oblique;text-align:end;letter-spacing:2px;--step-connector-gap:31px;--_astryx-text-overflow-wrap:normal",
             Text { id: "{prefix}-inner-text", "Explicit inner formatting survives" }
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DialogNamePolicy {
+    Automatic,
+    ExplicitLabel,
+    LiteralDialog,
+    EmptyLabel,
+    ExplicitReference,
+    LabelAndReference,
+    EmptyReference,
+}
+
+impl DialogNamePolicy {
+    fn options(self) -> (Option<String>, Option<String>) {
+        match self {
+            Self::Automatic => (None, None),
+            Self::ExplicitLabel => (Some("Explicit workspace".to_owned()), None),
+            Self::LiteralDialog => (Some("Dialog".to_owned()), None),
+            Self::EmptyLabel => (Some(String::new()), None),
+            Self::ExplicitReference => (None, Some("dialog-naming-reference".to_owned())),
+            Self::LabelAndReference => (
+                Some("Ignored label".to_owned()),
+                Some("dialog-naming-reference".to_owned()),
+            ),
+            Self::EmptyReference => (Some("Reference fallback".to_owned()), Some(String::new())),
+        }
+    }
+}
+
+#[component]
+fn DialogNamingExample() -> Element {
+    let mut has_owner = use_signal(|| true);
+    rsx! {
+        section { id: "dialog-naming-example", "data-mounted": has_owner().to_string(),
+            h3 { "Dialog accessible naming" }
+            button { id: "dialog-naming-mount", onclick: move |_| has_owner.set(true),
+                "Mount naming owner"
+            }
+            if has_owner() {
+                DialogNamingOwner { on_unmount: move |_| has_owner.set(false) }
+            }
+        }
+    }
+}
+
+#[component]
+fn DialogNamingOwner(on_unmount: EventHandler<()>) -> Element {
+    let policy = use_signal(|| DialogNamePolicy::Automatic);
+    let (label, labelled_by) = policy().options();
+    // Both fields start omitted and no show patch stores them. Live defaults can
+    // therefore return to omission, unlike a permanently stored Some patch.
+    let dialog = use_imperative_dialog_with_options(ImperativeDialogOptions {
+        label,
+        labelled_by,
+        attributes: vec![Attribute::new("id", "dialog-naming-surface", None, false)],
+        ..Default::default()
+    });
+    let show = dialog.show;
+    let hide = dialog.hide;
+    rsx! {
+        button { id: "dialog-naming-open", onclick: move |_| {
+            show.call((rsx! { DialogNamingContent { policy, hide, on_unmount } }, None));
+        }, "Open naming dialog" }
+        {dialog.element}
+        // A distinct Dialog context outside the native subtree prevents this
+        // visible preview from supplying either a modal name or focus target.
+        Dialog { id: "dialog-naming-inline", is_inline: true, is_open: true,
+            on_open_change: |_| {},
+            DialogHeader { title: rsx! { "Inline workspace" } }
+        }
+    }
+}
+
+#[component]
+fn DialogNamingContent(
+    mut policy: Signal<DialogNamePolicy>,
+    hide: Callback<()>,
+    on_unmount: EventHandler<()>,
+) -> Element {
+    let mut is_revised = use_signal(|| false);
+    let mut has_header = use_signal(|| true);
+    let mut has_second_header = use_signal(|| false);
+    let mut has_custom_id = use_signal(|| false);
+    let title_id = has_custom_id().then(|| "dialog-naming-custom".to_owned());
+    rsx! {
+        div { id: "dialog-naming-content",
+            if has_header() {
+                div { id: "dialog-naming-primary",
+                    DialogHeader { title_id,
+                        title: rsx! { if is_revised() { "Workspace revised" } else { "Workspace details" } }
+                    }
+                }
+            }
+            if has_second_header() {
+                div { id: "dialog-naming-second",
+                    DialogHeader { title: rsx! { "Secondary workspace" } }
+                }
+            }
+            label { r#for: "dialog-naming-input", "Workspace value" }
+            input { id: "dialog-naming-input",
+                // Native keyboard transitions let the suite observe naming
+                // changes without moving focus away from this ordinary input.
+                onkeydown: move |event| {
+                    match event.key().to_string().as_str() {
+                        "1" => policy.set(DialogNamePolicy::Automatic),
+                        "2" => policy.set(DialogNamePolicy::ExplicitLabel),
+                        "3" => policy.set(DialogNamePolicy::LiteralDialog),
+                        "4" => policy.set(DialogNamePolicy::EmptyLabel),
+                        "5" => policy.set(DialogNamePolicy::ExplicitReference),
+                        "6" => policy.set(DialogNamePolicy::LabelAndReference),
+                        "7" => policy.set(DialogNamePolicy::EmptyReference),
+                        "r" => { let next = !is_revised(); is_revised.set(next); }
+                        "h" => { let next = !has_header(); has_header.set(next); }
+                        "s" => { let next = !has_second_header(); has_second_header.set(next); }
+                        "c" => { let next = !has_custom_id(); has_custom_id.set(next); }
+                        _ => {}
+                    }
+                }
+            }
+            p { id: "dialog-naming-reference", "Reference name" }
+            for (name, next) in [
+                ("automatic", DialogNamePolicy::Automatic),
+                ("label", DialogNamePolicy::ExplicitLabel),
+                ("literal", DialogNamePolicy::LiteralDialog),
+                ("empty-label", DialogNamePolicy::EmptyLabel),
+                ("reference", DialogNamePolicy::ExplicitReference),
+                ("both", DialogNamePolicy::LabelAndReference),
+                ("empty-reference", DialogNamePolicy::EmptyReference),
+            ] {
+                button { id: "dialog-naming-policy-{name}", onclick: move |_| policy.set(next), "{name}" }
+            }
+            button { id: "dialog-naming-rename", onclick: move |_| {
+                let next = !is_revised(); is_revised.set(next);
+            }, "Rename title (r)" }
+            button { id: "dialog-naming-header", onclick: move |_| {
+                let next = !has_header(); has_header.set(next);
+            }, "Toggle primary Header (h)" }
+            button { id: "dialog-naming-second-toggle", onclick: move |_| {
+                let next = !has_second_header(); has_second_header.set(next);
+            }, "Toggle second Header (s)" }
+            button { id: "dialog-naming-custom-toggle", onclick: move |_| {
+                let next = !has_custom_id(); has_custom_id.set(next);
+            }, "Toggle custom title ID (c)" }
+            button { id: "dialog-naming-hide", onclick: move |_| hide.call(()), "Hide naming dialog" }
+            button { id: "dialog-naming-unmount", onclick: move |_| on_unmount.call(()), "Unmount naming owner" }
+            Dialog { id: "dialog-naming-nested", is_open: false, on_open_change: |_| {},
+                DialogHeader { title: rsx! { "Foreign nested workspace" } }
+            }
+            Dialog { id: "dialog-naming-inline-nested", is_inline: true, is_open: true,
+                on_open_change: |_| {},
+                DialogHeader { title: rsx! { "Foreign inline workspace" } }
+            }
+        }
+    }
+}
+
+#[component]
+fn DialogNamingTransitions() -> Element {
+    let mut is_inline = use_signal(|| true);
+    let mut is_open = use_signal(|| true);
+    rsx! {
+        section { id: "dialog-naming-transitions",
+            h3 { "Dialog naming across presentation changes" }
+            button { id: "dialog-naming-transition-open", onclick: move |_| {
+                is_inline.set(false);
+                is_open.set(true);
+            }, "Open transition modal" }
+            Dialog { id: "dialog-naming-transition", is_inline: is_inline(), is_open: is_open(),
+                on_open_change: move |next| is_open.set(next),
+                DialogHeader { title: rsx! { "Transition workspace" } }
+                button { id: "dialog-naming-transition-inline", onclick: move |_| is_inline.set(true),
+                    "Switch to inline"
+                }
+                button { id: "dialog-naming-transition-modal", onclick: move |_| is_inline.set(false),
+                    "Switch to modal"
+                }
+                button { id: "dialog-naming-transition-hide", onclick: move |_| is_open.set(false), "Hide" }
+            }
         }
     }
 }

@@ -128,7 +128,7 @@ pub fn use_imperative_dialog_with_options(
             on_open_change: move |next: bool| { if !next { hide.call(()); } },
             variant: props.variant.unwrap_or_default(),
             purpose: props.purpose.unwrap_or_default(),
-            label: props.label.unwrap_or_default(),
+            label: props.label,
             labelled_by: props.labelled_by,
             width: props.width,
             max_height: props.max_height,

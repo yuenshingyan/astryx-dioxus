@@ -1,6 +1,8 @@
+use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::component::DialogFocusOwner;
+use super::dialog_context::DialogContext;
 use crate::utils::is_renderable::is_renderable;
 use crate::{
     Button, ButtonSize, ButtonVariant, Heading, HeadingLevel, Icon, LayoutHeader, Text, TextColor,
@@ -18,12 +20,13 @@ pub enum DialogHeaderEdgeCompensation {
 }
 
 /// Dialog title, optional subtitle, and caller-owned actions.
-/// The enclosing dialog owns dismissal and may reference `title_id` for its name.
+/// The enclosing dialog owns dismissal. An omitted `title_id` is generated in
+/// that Dialog's naming scope; explicit labels and references still take precedence.
 #[component]
 pub fn DialogHeader(
     /// Inline, noninteractive title rendered in an h2.
     title: Element,
-    /// ID the enclosing dialog can reference from `aria-labelledby`.
+    /// Optional explicit title ID. The enclosing Dialog supplies a generated default.
     #[props(default)]
     title_id: Option<String>,
     /// Suppress title autofocus in an inline preview.
@@ -56,6 +59,20 @@ pub fn DialogHeader(
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
+    let dialog_context = try_consume_context::<DialogContext>();
+    let generated_title_id = use_hook(|| {
+        dialog_context
+            .as_ref()
+            .map(|context| format!("{}-{}", context.title_id, current_scope_id().0))
+    });
+    let title_owner = dialog_context
+        .as_ref()
+        .map(|context| context.title_id.clone());
+    let title_id = title_id.or(generated_title_id);
+    let is_inline = is_inline
+        || dialog_context
+            .as_ref()
+            .is_some_and(|context| (context.is_inline)());
     let should_focus_on_mount = !is_inline && try_consume_context::<DialogFocusOwner>().is_none();
     let end_content = end_content.filter(is_renderable);
     let close_label = if close_label.trim().is_empty() {
@@ -81,6 +98,7 @@ pub fn DialogHeader(
                     Heading { level: HeadingLevel::Two, id: title_id, tabindex: "-1",
                         class: "astryx-dialog-header-focus-title",
                         "data-autofocus": (!is_inline).then_some("dialog-title"),
+                        "data-dialog-title-owner": title_owner,
                         onmounted: move |event: MountedEvent| {
                             if should_focus_on_mount { spawn(async move { let _ = event.data().set_focus(true).await; }); }
                         },

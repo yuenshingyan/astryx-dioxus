@@ -1,6 +1,8 @@
-use dioxus::core::current_scope_id;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use dioxus::prelude::*;
 
+use super::dialog_context::DialogContext;
 use crate::layer::input_hold::ENTRANCE_INPUT_CONTROLLER;
 use crate::layout::padding::spacing_step_css;
 use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
@@ -60,8 +62,30 @@ impl DialogPosition {
     }
 }
 
+// Scope numbers can repeat in separate live VirtualDoms. This mount-stable,
+// process-local namespace prevents their DOM owners and title IDs colliding;
+// it is not an SSR/client hydration identifier protocol.
+static NEXT_DIALOG_ID: AtomicUsize = AtomicUsize::new(1);
+
 #[derive(Clone, Copy)]
 pub(super) struct DialogFocusOwner;
+
+#[derive(Clone, Copy)]
+enum DialogNameMode {
+    Automatic,
+    Label,
+    Reference,
+}
+
+impl DialogNameMode {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Automatic => "automatic",
+            Self::Label => "label",
+            Self::Reference => "reference",
+        }
+    }
+}
 
 /// A caller-controlled native modal dialog, or a nonmodal inline preview.
 #[component]
@@ -72,8 +96,13 @@ pub fn Dialog(
     #[props(default)] purpose: DialogPurpose,
     #[props(default)] variant: DialogVariant,
     #[props(default)] is_inline: bool,
-    #[props(default = "Dialog".to_owned())] label: String,
-    #[props(default)] labelled_by: Option<String>,
+    /// Explicit accessible label. Omit it to use a rendered DialogHeader title.
+    /// An explicit value, including an empty string, disables automatic naming.
+    #[props(default)]
+    label: Option<String>,
+    /// Explicit title reference; takes precedence over both label and default title.
+    #[props(default)]
+    labelled_by: Option<String>,
     #[props(default)] width: Option<SizeValue>,
     #[props(default)] max_height: Option<SizeValue>,
     #[props(default)] padding: Option<SpacingStep>,
@@ -84,7 +113,22 @@ pub fn Dialog(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     use_context_provider(|| DialogFocusOwner);
-    let owner = use_hook(|| format!("astryx-dialog-{}", current_scope_id().0));
+    let owner = use_hook(|| {
+        format!(
+            "astryx-dialog-{}",
+            NEXT_DIALOG_ID.fetch_add(1, Ordering::Relaxed)
+        )
+    });
+    let context_is_inline = use_memo(use_reactive((&is_inline,), |(is_inline,)| is_inline));
+    use_context_provider(|| DialogContext {
+        title_id: format!("{owner}-title"),
+        is_inline: context_is_inline,
+    });
+    let name_mode = match (&labelled_by, &label) {
+        (Some(_), _) => DialogNameMode::Reference,
+        (_, Some(_)) => DialogNameMode::Label,
+        _ => DialogNameMode::Automatic,
+    };
     let mount_owner = owner.clone();
     let request_close = use_callback(move |()| on_open_change.call(false));
     let mut controller = use_signal(|| None::<document::Eval>);
@@ -143,6 +187,7 @@ pub fn Dialog(
                     | "data-open"
                     | "data-astryx-dialog-owner"
                     | "data-dialog-entering"
+                    | "data-dialog-name-mode"
                     | "onmounted"
                     | "onclick"
                     | "aria-labelledby"
@@ -153,7 +198,7 @@ pub fn Dialog(
     let has_role = attributes.iter().any(|attribute| attribute.name == "role");
     if is_inline {
         return rsx! { div { class, "data-variant": variant, style, hidden: !is_open,
-            "aria-labelledby": labelled_by, ..attributes,
+            "aria-label": label, "aria-labelledby": labelled_by, ..attributes,
             LayerContentBoundary { {children} }
         } };
     }
@@ -165,7 +210,8 @@ pub fn Dialog(
     };
     rsx! {
         dialog { class, "data-variant": variant, "data-purpose": purpose, "data-open": is_open.to_string(),
-            "data-astryx-dialog-owner": owner, style, role, "aria-label": label, "aria-labelledby": labelled_by,
+            "data-astryx-dialog-owner": owner, "data-dialog-name-mode": name_mode.as_str(),
+            style, role, "aria-label": label, "aria-labelledby": labelled_by,
             onclick: move |event| event.stop_propagation(),
             onmounted: move |_| {
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }

@@ -1,4 +1,5 @@
 mod component;
+mod dialog_context;
 mod dialog_header;
 mod use_imperative_dialog;
 

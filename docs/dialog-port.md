@@ -1,5 +1,8 @@
 # Dialog queue evidence (agent-03)
 
+Later prerequisite: [approved automatic title naming and optional-label API](dialog-naming-port.md).
+The historical evidence below does not establish full Dialog completion.
+
 Compared the existing native Dialog and saved work in `d352d68` with the
 [Dialog source and English API](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Dialog)
 and the [seven templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Dialog)

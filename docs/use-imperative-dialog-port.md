@@ -27,10 +27,13 @@ The hook remains Dialog-owned. Generic resets and entrance helpers remain Layer-
   All three original compile-fail assertions remain.
 - Geometry, purpose, padding, inline mode and naming delegate to the existing Dialog.
   The hook adds no controller, timer, focus owner or context.
-  Callers must provide `label` or `labelled_by` until automatic naming is recovered.
+  The later approved [automatic naming core](dialog-naming-port.md) preserves omission
+  and names from an own rendered Header; content without a title needs an explicit name.
 
 The coordinator registered the module and exports, including existing `DialogPosition`.
-No existing Dialog prop or field type changed.
+That initial additive recovery changed no existing Dialog prop or field type.
+The later approved [naming slice](dialog-naming-port.md) changes `Dialog.label` to
+`Option<String>`; existing string RSX remains valid.
 
 ## Functional fixture and checks
 
@@ -75,7 +78,9 @@ both the changed tree and untouched main; it remains recorded, not passed.
 
 ## Explicit remaining prerequisites
 
-- Automatic title IDs/naming and dynamic name synchronization, preserving explicit precedence and focus ownership.
+- Deterministic hydration/cross-bundle naming identity and independent naming/speech gates.
+  The [automatic naming core](dialog-naming-port.md) now covers owned title IDs,
+  dynamic synchronization, explicit precedence and retained focus ownership.
 - A complete Layer provider-boundary audit and cross-copy reset-registry parity.
   The [named text/structure CSS resets](layer-resets-port.md) now apply to both
   Dialog modes under their Layer owners; the existing context chain is unchanged.
