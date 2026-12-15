@@ -322,7 +322,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json",
       "task_id": "LayerProvider"
     },
-    "integration_status": "merged"
+    "integration_status": "merged",
+    "result": {
+      "state": "applied",
+      "commit": "226c585b2ab7c9be42d7082204201465fbc76a79"
+    }
   },
   {
     "id": "review-remaining-Outline",
