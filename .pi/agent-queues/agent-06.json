@@ -58,7 +58,7 @@
       "review-remaining-useImperativeDialog",
       "coordinator:scope:useImperativeDialog"
     ],
-    "hold": "Requires coordinator:scope:useImperativeDialog with the current delta/saved-suite review and an approved runtime-check plan. Only the narrowed fixture/recipe union is proposed; already-merged cores are excluded. User has not requested implementation execution.",
+    "hold": "The coordinator recovered this recipe/fixture slice locally after the completed review run; see docs/prerequisite-implementation/useImperativeDialog.json. Do not repeat it or infer an applied queue result. Requires coordinator reassessment of remaining scope and approved runtime checks before any future dispatch; full enclosing verification and parent gates remain held.",
     "paths": [
       "examples/showcase/use_imperative_dialog.rs",
       "tests/use_imperative_dialog.browser.mjs",
@@ -67,7 +67,7 @@
       "docs/use-imperative-dialog-port.md",
       "docs/prerequisite-implementation/useImperativeDialog.json"
     ],
-    "instructions": "Read the current reconciliation, immutable original review and newer receipts first. Recover only the original MyContent and bash CodeBlock recipes and their original enclosing browser suite. Inspect the actual saved 17fbb1a6 implementation, not the queue-only f7c1b1bd tip. Preserve the existing functional matrix and naming/unmount/reset fixtures. Do not reimplement the hook/options/exports, approved optional-label naming, CSS resets or entrance holds. Full provider/reset audit, public Layer renderer/hosting/dismissal/inert, closed-inline compatibility, hydration identity, independent upstream/device/speech and parent gates stay open. Change only listed paths; stop and request a scoped amendment for production defects or missing APIs. No dependency, suppression, API/ownership change, comparator, assertion or budget change is authorized. This draft is not dispatchable under the planning-only checks.",
+    "instructions": "Read docs/post-review-local-followup.md and docs/prerequisite-implementation/useImperativeDialog.json before proposing more work. The original MyContent/bash fixtures and separate browser now coexist with the functional, naming, reset and owner-lifetime fixtures and have coordinator-local checks. Do not recover them or the hook/options/exports/naming/entrance cores again. This is not an applied queue result or full source-parity proof. Full provider/reset audit, public Layer renderer/hosting/dismissal/inert, closed-inline compatibility, hydration identity, independent upstream/device/speech and parent gates stay open. Request an exact remaining-scope/runtime-plan amendment before dispatch. No public API/dependency/ownership change or new implementation execution is authorized by this held draft.",
     "focus_requirement_refs": [
       "useImperativeDialog:11"
     ],

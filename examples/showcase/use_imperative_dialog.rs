@@ -1,8 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Dialog, DialogHeader, DialogPurpose, DialogVariant, ImperativeDialogOptions, Text,
-    use_imperative_dialog_with_options,
+    Button, CodeBlockProps, CodeBlockWithLanguage, Dialog, DialogHeader, DialogPosition,
+    DialogPurpose, DialogVariant, ImperativeDialogOptions, Layout, LayoutContent, LayoutFooter,
+    LayoutHeight, SizeValue, Text, use_imperative_dialog, use_imperative_dialog_with_options,
 };
 
 /// Functional fixture: one hook retains options across replacement and reopen.
@@ -49,10 +50,73 @@ pub(super) fn ImperativeDialogExamples() -> Element {
             }, "Reopen with stored options" }
             {dialog.element}
         }
+        ImperativeDialogSourceExamples {}
         ImperativeDialogUnmountFixture {}
         LayerResetFixture {}
         DialogNamingExample {}
         DialogNamingTransitions {}
+    }
+}
+
+const IMPERATIVE_DIALOG_OUTPUT: &str = "$ cargo fmt --check\nFormatting is up to date.";
+
+/// Recovered source patterns, separate from the functional regression fixtures.
+#[component]
+pub(super) fn ImperativeDialogSourceExamples() -> Element {
+    let dialog = use_imperative_dialog();
+    let show = dialog.show;
+    let hide = dialog.hide;
+    let output = use_imperative_dialog();
+    let show_output = output.show;
+    let hide_output = output.hide;
+    rsx! {
+        section { id: "imperative-dialog-source-examples", "data-open": dialog.is_open.to_string(),
+            "data-output-open": output.is_open.to_string(),
+            h3 { "useImperativeDialog source examples" }
+            Button { id: "imperative-dialog-open", label: "Open", onclick: move |_| {
+                show.call((rsx! { MyContent { on_close: hide } }, None));
+            } }
+            Button { id: "imperative-dialog-output", label: "Show output", onclick: move |_| {
+                show_output.call((rsx! {
+                    Layout { height: LayoutHeight::Auto,
+                        header: rsx! { DialogHeader { title: rsx! { "Command output" }, on_open_change: move |_| hide_output.call(()) } },
+                        LayoutContent {
+                            CodeBlockWithLanguage {
+                                language: "bash",
+                                block: CodeBlockProps::builder().code(IMPERATIVE_DIALOG_OUTPUT).build(),
+                            }
+                        }
+                    }
+                }, Some(ImperativeDialogOptions {
+                    width: Some(SizeValue::from("36rem")),
+                    position: Some(DialogPosition {
+                        start: Some(SizeValue::from("var(--spacing-4)")),
+                        top: Some(SizeValue::from("10dvh")),
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                })));
+            } }
+            {dialog.element}
+            {output.element}
+        }
+    }
+}
+
+#[component]
+fn MyContent(on_close: EventHandler<()>) -> Element {
+    rsx! {
+        Layout { height: LayoutHeight::Auto,
+            header: rsx! { DialogHeader { title: rsx! { "Workspace details" },
+                subtitle: rsx! { "Current workspace" }, on_open_change: move |_| on_close.call(()) } },
+            footer: rsx! { LayoutFooter {
+                Button { id: "imperative-dialog-done", label: "Done", onclick: move |_| on_close.call(()) }
+            } },
+            LayoutContent {
+                p { "Your workspace is ready." }
+                ul { li { "Members can review shared projects." } }
+            }
+        }
     }
 }
 

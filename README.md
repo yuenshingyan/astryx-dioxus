@@ -373,8 +373,11 @@ version 2 plan support. For a local checkout with that support, run
 before using `/queue-run`, `/queue-status`, or `/queue-stop`.
 
 The current [prerequisite reconciliation](docs/prerequisite-reconciliation.md)
-is **planning-only**: ten read-only reviews are selected, 253 tasks are held and
-four historical review results are preserved. No queue runs automatically.
+is **planning-only**. The ten selected reviews have completed: there are now
+14 recorded research results, zero eligible tasks and 253 held tasks; the four
+original reports remain preserved. The [local follow-up](docs/post-review-local-followup.md)
+recovers the missing imperative Dialog recipe/browser slice separately, without
+queue dispatch, push or merge. No queue runs automatically.
 The [settings](.pi/agent-queues.json) use two concurrent planning checks and one
 contribution per integration. Each agent owns a file under
 [`.pi/agent-queues/`](.pi/agent-queues/); each open checklist ID has one canonical

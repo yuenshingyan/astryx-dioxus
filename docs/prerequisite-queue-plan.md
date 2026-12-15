@@ -1,6 +1,15 @@
 # Prerequisite-first recovery plan
 
-## Current selection
+## Latest local state after execution
+
+The ten selected reviews have finished. Live validation reports **zero eligible,
+253 held and 14 recorded research results**. The four original reports and ten
+new results remain intact. The [local coordinator follow-up](post-review-local-followup.md)
+records a compatible source-recipe recovery without dispatching held drafts,
+pushing or merging. The selection counts below describe the historical plan
+snapshot, not today's remaining eligible work.
+
+## Selection at the reconciliation snapshot
 
 The [current reconciliation](prerequisite-reconciliation.md) assesses merged
 `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5`. It preserves four applied historical

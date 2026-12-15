@@ -13,14 +13,47 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(result["tasks"], 267)
         self.assertEqual(result["requirements"], 2289)
         self.assertEqual(result["held"], 253)
-        self.assertEqual(result["recorded_results"], 4)
-        self.assertEqual(set(result["eligible_ids"]), {
+        # Reviews move from eligible to recorded without changing this selection.
+        self.assertEqual(result["recorded_results"] + result["eligible"], 14)
+        self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-Table", "review-remaining-createAnimator",
             "review-remaining-createPanGesture", "review-remaining-useResizable",
             "review-remaining-CommandPaletteGroup", "review-remaining-LayerProvider",
             "review-remaining-Dialog", "review-remaining-ChatComposerTokenElement",
             "review-remaining-DateInput", "review-remaining-RichTextEditor",
         })
+
+    def test_selection_counts_survive_unstarted_partial_and_completed_runs(self):
+        original = gate.read_json
+        plan = original(gate.ROOT / ".pi/prerequisite-plan.json")
+        frozen = set(plan["preserved_review_results"])
+        selected = sorted(
+            task["id"]
+            for agent in range(1, 11)
+            for task in original(gate.ROOT / f".pi/agent-queues/agent-{agent:02}.json")
+            if not task.get("hold") and task["id"] not in frozen
+        )
+        self.assertEqual(len(selected), 10)
+        for completed in (0, 5, 10):
+            recorded = set(selected[:completed])
+
+            def read(path):
+                value = original(path)
+                if path.parent == gate.ROOT / ".pi/agent-queues":
+                    value = deepcopy(value)
+                    for task in value:
+                        if task["id"] in selected:
+                            if task["id"] in recorded:
+                                task["result"] = {"state": "applied", "commit": "0" * 40}
+                            else:
+                                task.pop("result", None)
+                return value
+
+            with self.subTest(completed=completed), patch.object(gate, "read_json", side_effect=read):
+                result = gate.validate()
+                self.assertEqual(result["eligible"], 10 - completed)
+                self.assertEqual(result["recorded_results"], 4 + completed)
+                self.assertEqual(result["held"], 253)
 
     def validate_mutation(self, filename, mutate):
         original = gate.read_json
@@ -126,11 +159,21 @@ class PlanTests(unittest.TestCase):
         self.validate_mutation("agent-01.json", mutate)
 
     def test_new_applied_review_requires_its_report(self):
+        # Simulate a missing report in memory, both before and after the real
+        # review has applied. Never clear a recorded result in the checkout.
+        target = gate.ROOT / "docs/prerequisite-reviews/ChatComposerTokenElement.json"
+        original = gate.Path.exists
+
+        def exists(path):
+            return False if path == target else original(path)
+
         def mutate(tasks):
-            next(task for task in tasks if not task.get("hold") and not task.get("result"))["result"] = {
+            next(task for task in tasks if task["id"] == "review-remaining-ChatComposerTokenElement")["result"] = {
                 "state": "applied", "commit": "0" * 40,
             }
-        self.validate_mutation("agent-01.json", mutate)
+
+        with patch.object(gate.Path, "exists", exists):
+            self.validate_mutation("agent-01.json", mutate)
 
     def test_report_cannot_claim_runtime_success(self):
         task = {"id": "review-test", "component": "Test", "requirements": ["Test:01"]}

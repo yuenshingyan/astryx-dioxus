@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "status": "coordinator-local source recipe/browser recovery; partial enclosing contract, not migration completion",
+  "base": "fe6c7e47876153f7cdd528c95f9ddb7ff38a92a6",
+  "authorization": "User requested the next step after completed reviews, kept local with no push or merge.",
+  "requirement_owner": "review-remaining-useImperativeDialog",
+  "requirement_refs": [
+    "useImperativeDialog:11"
+  ],
+  "requirement_closed": false,
+  "review_run": {
+    "new_reviews_completed": 10,
+    "new_requirement_findings": {
+      "existing": 3,
+      "verification-needed": 50,
+      "blocked": 5,
+      "missing": 82
+    },
+    "new_report_statuses": {
+      "reviewed": 5,
+      "blocked": 5
+    },
+    "live_eligible": 0,
+    "live_held": 253,
+    "live_recorded_results": 14,
+    "recorded_objects_and_report_bytes_preserved": [
+      {
+        "task": "review-remaining-useTooltip",
+        "agent": "agent-01",
+        "result": {
+          "state": "applied",
+          "commit": "88c35544086148be07ea88d38a723a4daf5a4840"
+        },
+        "report": "docs/prerequisite-reviews/useTooltip.json",
+        "report_sha256": "59e6ce5ee5b76284b3307ee6be913ce08c2b9a0cb54e8955a82c3b713a4429c1"
+      },
+      {
+        "task": "review-remaining-ChatComposerTokenElement",
+        "agent": "agent-01",
+        "result": {
+          "state": "applied",
+          "commit": "00c7cbe5b7c92317b6326d74287712f415036991"
+        },
+        "report": "docs/prerequisite-reviews/ChatComposerTokenElement.json",
+        "report_sha256": "b162ec596f8d2d71505730b1869e06506aa6e31527c581ee4426109b775723f0"
+      },
+      {
+        "task": "review-remaining-createPanGesture",
+        "agent": "agent-01",
+        "result": {
+          "state": "applied",
+          "commit": "282adb6f46d0d06243d8c1158a2ae6498204857c"
+        },
+        "report": "docs/prerequisite-reviews/createPanGesture.json",
+        "report_sha256": "a2ddc22e67e0c14c006c03a0627f8eb7e5355f902d3b37b4271cc8b46510b9a1"
+      },
+      {
+        "task": "review-remaining-DateInput",
+        "agent": "agent-02",
+        "result": {
+          "state": "applied",
+          "commit": "5d78c195267850f1d18223920f348db86de22d0c"
+        },
+        "report": "docs/prerequisite-reviews/DateInput.json",
+        "report_sha256": "a73ce569cd85fa8a152d5d5064d52a6d96102dde3baf88ce87afb9f613daf824"
+      },
+      {
+        "task": "review-remaining-Dialog",
+        "agent": "agent-03",
+        "result": {
+          "state": "applied",
+          "commit": "0245151ceb718f9061daff36d4074ad73aaf4ce8"
+        },
+        "report": "docs/prerequisite-reviews/Dialog.json",
+        "report_sha256": "e6c08b3362d71f9b5f35485c74f3599819c29ac81c0cfe1aee6f36523a5d88e8"
+      },
+      {
+        "task": "review-remaining-Table",
+        "agent": "agent-04",
+        "result": {
+          "state": "applied",
+          "commit": "8026a94f6e8ec38dcf12d262779d1811cc65e9bc"
+        },
+        "report": "docs/prerequisite-reviews/Table.json",
+        "report_sha256": "6921aa9684a89085155492ab9472476ec1a9ecf8426a5fcc181ec069989b9499"
+      },
+      {
+        "task": "review-remaining-useImperativeDialog",
+        "agent": "agent-06",
+        "result": {
+          "state": "applied",
+          "commit": "438c8479ed9226e11218a13723a499e6e0f4f18e"
+        },
+        "report": "docs/prerequisite-reviews/useImperativeDialog.json",
+        "report_sha256": "ad5e07c331b93039f205b1d484e3be8d382170f2f39cae9fd48f1645a57f2021"
+      },
+      {
+        "task": "review-remaining-CommandPaletteGroup",
+        "agent": "agent-06",
+        "result": {
+          "state": "applied",
+          "commit": "12d1588b7bc9272da543ca2b88d179b64f2fd2a3"
+        },
+        "report": "docs/prerequisite-reviews/CommandPaletteGroup.json",
+        "report_sha256": "cbe6ef8fdea1b19aca6a7a631f72e5f196f4ff3858ee4fe627871a37019c54e5"
+      },
+      {
+        "task": "review-remaining-useLayer",
+        "agent": "agent-06",
+        "result": {
+          "state": "applied",
+          "commit": "400e0d1faed6d3fe480b159ce5de4fcac49c03d8"
+        },
+        "report": "docs/prerequisite-reviews/useLayer.json",
+        "report_sha256": "81f0e56c9b4557dd844f822303733c126d1d015912b8ac2319a2094737c19312"
+      },
+      {
+        "task": "review-remaining-LayerProvider",
+        "agent": "agent-07",
+        "result": {
+          "state": "applied",
+          "commit": "226c585b2ab7c9be42d7082204201465fbc76a79"
+        },
+        "report": "docs/prerequisite-reviews/LayerProvider.json",
+        "report_sha256": "fe924acb98c41237f4c3ed026fcb776ad0d9ac68bcdf214f36188bd05788c8f0"
+      },
+      {
+        "task": "review-remaining-createAnimator",
+        "agent": "agent-07",
+        "result": {
+          "state": "applied",
+          "commit": "d4665835dd0e837164f28454df6d3d077dba3b40"
+        },
+        "report": "docs/prerequisite-reviews/createAnimator.json",
+        "report_sha256": "a8ea4d5a15aac0fe02e794b078a5efddb54a8b503ffe4303683d1e3002d28a4d"
+      },
+      {
+        "task": "review-remaining-RichTextEditor",
+        "agent": "agent-09",
+        "result": {
+          "state": "applied",
+          "commit": "5d2851c34c3259a2ddf4603395671b29d3cc2506"
+        },
+        "report": "docs/prerequisite-reviews/RichTextEditor.json",
+        "report_sha256": "ec07721806b51dd5be4ff08a117c4520e139f3e7929c21563cfb9a72a0316c35"
+      },
+      {
+        "task": "review-remaining-useResizable",
+        "agent": "agent-09",
+        "result": {
+          "state": "applied",
+          "commit": "1fbc0fb9b138c31aa65156bc8620f6eadd94f5e1"
+        },
+        "report": "docs/prerequisite-reviews/useResizable.json",
+        "report_sha256": "af8f92a629d8690461d44c94b578efbab328fde685386046b99d8cd5a0ee71d4"
+      },
+      {
+        "task": "review-remaining-Tooltip",
+        "agent": "agent-10",
+        "result": {
+          "state": "applied",
+          "commit": "6a56b2cef2f9f72d62ba0a6032653df28e5d598f"
+        },
+        "report": "docs/prerequisite-reviews/Tooltip.json",
+        "report_sha256": "6f1d94411e29defc2c1f261391940208d3d31b4bbc5a4edc571c055b58f474a9"
+      }
+    ],
+    "research_is_not_runtime_success": true
+  },
+  "scope": {
+    "execution_owner": "coordinator-local, not queue dispatch",
+    "source_patterns": [
+      "Open -> show(MyContent), render dialog.element",
+      "Show output -> show bash CodeBlock, render output.element"
+    ],
+    "caller_example_content": "Workspace strings and output are saved demonstration content, not independently executed upstream paint",
+    "fixture_section": "imperative-dialog-source-examples",
+    "retained_fixtures": [
+      "functional matrix",
+      "mounted owner lifetime",
+      "Layer reset",
+      "automatic naming",
+      "live presentation transitions"
+    ],
+    "library_public_api_dependency_ownership_styles_changes": false,
+    "held_draft": "remains held with no fabricated result; instructions now reference this proof and prohibit repeated recipe recovery"
+  },
+  "upstream_sources": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "sources": [
+      {
+        "path": "Dialog/useImperativeDialog.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Dialog/useImperativeDialog.tsx",
+        "bytes": 2398,
+        "sha256": "9f8697b58548623958215c4085779a58b3ed590446360bca911ad56e002658c6"
+      },
+      {
+        "path": "Dialog/useImperativeDialog.doc.mjs",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Dialog/useImperativeDialog.doc.mjs",
+        "bytes": 1545,
+        "sha256": "d248d636f9dab1312a619a50401f967c6346f47825a26802627bc3c46016593d"
+      }
+    ]
+  },
+  "saved_source": {
+    "commit": "17fbb1a6",
+    "fixture_path": "examples/showcase/use_imperative_dialog.rs",
+    "fixture_sha256": "5434e911cf1c9354ac0687eac349d4ad6dcfe6e69963214dd24b7b5196e77bc3",
+    "browser_path": "tests/use_imperative_dialog.browser.mjs",
+    "browser_sha256": "c6d0519c694f80fbf1184bf17554994866897f40aeeefdc5fd84f7d4a2f1cb5b",
+    "not_restored": "old hook/controller/CSS rewrites and queue-only f7c1b1bd tip"
+  },
+  "source_files": [
+    {
+      "path": ".pi/agent-queues/agent-06.json",
+      "sha256": "40a88cd13ca9680b329c86a8fec7ae75cbcc926317dedae6045082f3f5a0e759"
+    },
+    {
+      "path": "README.md",
+      "sha256": "fa4a0db89b903159158b2e314d789f888967cc380c3063cdc62e94eb1f4bb0e1"
+    },
+    {
+      "path": "docs/post-review-local-followup.md",
+      "sha256": "1ec4637296c36e1f12e919ad353a79a6efdf231a680848727bc5c77ff1fc94bc"
+    },
+    {
+      "path": "docs/prerequisite-queue-plan.md",
+      "sha256": "aa5a119e66d1b36475907b462bbe33ba90764d2944cf68d5a581b27654d41900"
+    },
+    {
+      "path": "docs/use-imperative-dialog-port.md",
+      "sha256": "219bb0a1aeb205e18f7046ac28230eacae8c22dabbd740334112f51e675f4f76"
+    },
+    {
+      "path": "examples/showcase/use_imperative_dialog.rs",
+      "sha256": "8e992dadd5abdbd3364f2eec57b7967aba8977ef3b0d9401378ba8ea92f0c4ec"
+    },
+    {
+      "path": "scripts/test_check_prerequisite_queue_plan.py",
+      "sha256": "1907236e2e26bc920231d98361faace76934aa585623180394c0f7abb6e55542"
+    },
+    {
+      "path": "tests/use_imperative_dialog.browser.mjs",
+      "sha256": "9b58ab543aaf4ed43aaa8b4db073ac370f539aaa8bfd69ecd8822cf5e3bbb530"
+    },
+    {
+      "path": "tests/use_imperative_dialog.rs",
+      "sha256": "0bb3dee887e983ffc7872925013b771c381a8f92a91bae98f2400016b2b5f91c"
+    }
+  ],
+  "source_fingerprint": "6a261a0ea58909028f2872964a7c356e23c33a77c367e520b6506f0b9d781332",
+  "checks": {
+    "focused_rust_targets": [
+      "use_imperative_dialog",
+      "dialog",
+      "dialog_closure",
+      "dialog_header",
+      "dialog_header_closure",
+      "dialog_naming",
+      "alert_dialog",
+      "layer_resets",
+      "button_group_complete",
+      "text_complete",
+      "command_palette",
+      "lightbox",
+      "tokenizer"
+    ],
+    "focused_rust_tests": 63,
+    "library_units": 77,
+    "rustdoc_tests": 22,
+    "strict_focused_clippy": "passed locked offline lib, showcase and 13 listed targets with -D warnings",
+    "no_default_library": "passed locked offline",
+    "showcase_wasm": "passed locked offline",
+    "format_css_whitespace": "passed",
+    "planning": "27 regressions and live index/plan validation passed; no duplicate requirements or released tasks",
+    "browser_suites": [
+      "use_imperative_dialog",
+      "use_imperative_dialog_closure",
+      "dialog_naming",
+      "dialog",
+      "dialog_header",
+      "dialog_header_closure",
+      "alert_dialog",
+      "dialog_entrance_input",
+      "layer_resets",
+      "input_hold_interaction",
+      "tooltip",
+      "use_tooltip_closure",
+      "hover_card",
+      "use_press_feedback",
+      "command_palette",
+      "lightbox",
+      "tokenizer",
+      "drawer",
+      "mobile_nav",
+      "dropdown_menu"
+    ],
+    "browser_suite_count": 20,
+    "browser_budget_seconds": 75,
+    "browser_evidence": "mixed CDP-native and explicit synthetic DOM tests; not wholly native, hardware, actual AT/speech or independently executed upstream rendering",
+    "full_local_rust_all_target_clippy": "not run",
+    "remote_ci": "not run; no publication by user request"
+  },
+  "retained_failures": [
+    {
+      "suite": "use_imperative_dialog",
+      "status": "failed",
+      "error": "CalledProcessError(1, ['node', 'tests/use_imperative_dialog.browser.mjs'])",
+      "stage": "before restoring missing source examples",
+      "budget_seconds": 75
+    },
+    {
+      "status": "failed",
+      "assertion": "stationary mouse starts held after touch",
+      "expected": false,
+      "actual": true,
+      "line": 111,
+      "probe_sha256": "f84d9e56ada90e8523cfc661536d17a7dac067d748c472975652bba3b33f4f36",
+      "observation": "direct PointerEvent dispatch targets Done without native hit testing; investigate with trusted shield delivery, do not cancel free mouse production input to satisfy this proxy",
+      "resolution": "Replace the invalid stationary-mouse direct-dispatch proxy with actual native shield hit, target delivery and compatibility-click checks. Retain movement/free input, keyboard during running entrance, last mouse after key, held drag/release and next free touch semantics. Explicit synthetic touch and zero-detail activation checks remain. No production cancellation change, motion/tolerance/budget relaxation or gesture retry."
+    },
+    {
+      "case": "planning regression assumptions after completed run",
+      "baseline": "fe6c7e47876153f7cdd528c95f9ddb7ff38a92a6",
+      "command": "python3 -B scripts/test_check_prerequisite_queue_plan.py",
+      "result": "26 tests: one failure expected recorded_results=4 versus actual14, one StopIteration finding no unrecorded eligible review",
+      "resolution": "selection-to-recorded conservation, in-memory missing-report simulation and new unstarted/partial/completed regression; 27 tests now pass; no actual result removed"
+    },
+    {
+      "case": "historical ProgressBar <=2 idle layout budget failure",
+      "this_slice": "not rerun or marked passed; original evidence retained"
+    },
+    {
+      "case": "historical Lightbox readiness/stale-library rejection",
+      "this_slice": "original evidence retained; existing repaired Lightbox suite passed among the 20 current shared suites"
+    }
+  ],
+  "static_review": {
+    "scope": "example and Rust/browser source recovery against saved/base code",
+    "result": "no concrete defects; reviewer explicitly distinguishes mixed input from hardware/AT",
+    "log_sha256": "26268d579bca6eb92ea898743a12bcf5e8c4fceb4589c3f5aba56db52bb1304e",
+    "execution": "read-only static research, not runtime proof"
+  },
+  "remaining": [
+    "complete Layer/provider/context and cross-copy reset registry",
+    "public Layer renderer/hosting/modalOutlet/dismissal/focus/inert/gesture lifecycle",
+    "closed-inline compatibility",
+    "owner-specific SSR/client and cross-bundle identity",
+    "seven original Dialog template composition union",
+    "Tooltip original standalone/component suite union",
+    "independently executed source appearance",
+    "physical/cross-engine and actual speech/parent verification",
+    "full local Rust/all-target Clippy and separately authorized exact-head CI"
+  ],
+  "inventory": {
+    "integrated": 209,
+    "total": 261,
+    "outside_integration": 52,
+    "advanced": false,
+    "checklist_changed": false,
+    "parent_holds_cleared": false
+  },
+  "publication": {
+    "push": false,
+    "merge": false,
+    "remote_ci": false,
+    "local_commit_only": true
+  }
+}

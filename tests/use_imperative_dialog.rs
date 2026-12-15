@@ -7,6 +7,49 @@ use astryx_dioxus::{
     use_imperative_dialog_with_options,
 };
 
+#[path = "../examples/showcase/use_imperative_dialog.rs"]
+mod source_examples;
+
+use source_examples::{ImperativeDialogExamples, ImperativeDialogSourceExamples};
+
+#[test]
+fn source_recipes_mount_two_independent_initially_closed_hooks() {
+    let mut dom = VirtualDom::new(|| rsx! { ImperativeDialogSourceExamples {} });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for fragment in [
+        "id=\"imperative-dialog-source-examples\"",
+        "data-open=\"false\"",
+        "data-output-open=\"false\"",
+        "id=\"imperative-dialog-open\"",
+        "id=\"imperative-dialog-output\"",
+        ">Open<",
+        ">Show output<",
+    ] {
+        assert!(html.contains(fragment), "missing {fragment}: {html}");
+    }
+    assert_eq!(html.matches("<dialog ").count(), 2, "{html}");
+    assert!(!html.contains("Workspace details"), "{html}");
+    assert!(!html.contains("Formatting is up to date."), "{html}");
+}
+
+#[test]
+fn source_recipes_do_not_replace_functional_and_lifetime_fixtures() {
+    let mut dom = VirtualDom::new(|| rsx! { ImperativeDialogExamples {} });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for id in [
+        "imperative-dialog-examples",
+        "imperative-dialog-source-examples",
+        "imperative-dialog-mount",
+        "layer-reset-example",
+        "dialog-naming-example",
+        "dialog-naming-transitions",
+    ] {
+        assert_eq!(html.matches(&format!("id=\"{id}\"")).count(), 1, "{html}");
+    }
+}
+
 #[test]
 fn starts_closed_with_dialog_defaults_and_an_empty_renderable_surface() {
     let mut dom = VirtualDom::new(|| {

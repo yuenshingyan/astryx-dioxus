@@ -76,6 +76,20 @@ hold/keyboard/release/unmount/remount coverage without expanding the original
 functional recipe boundary. ProgressBar's unchanged idle-trace budget failed on
 both the changed tree and untouched main; it remains recorded, not passed.
 
+## Local source-recipe recovery after the review run
+
+The [post-review local follow-up](post-review-local-followup.md) restores the two
+MyContent/bash patterns and separate `tests/use_imperative_dialog.browser.mjs`
+alongside the original functional matrix. The new receipt records 63 focused Rust
+tests, 77 units, 22 rustdoc and 20 browser suites, including source-example naming,
+reset/geometry and mixed-input checks. No library/API/ownership change was needed.
+The suite mixes trusted CDP delivery with explicit synthetic/AT-style checks; it
+is not physical input, speech or independently executed upstream appearance proof.
+All initial failures are retained. Remote CI/push/merge were not attempted.
+
+This is coordinator-local recovery, not an applied result for the held queue draft.
+The original seven-test/38-test receipts above stay historical and unchanged.
+
 ## Explicit remaining prerequisites
 
 - Deterministic hydration/cross-bundle naming identity and independent naming/speech gates.
@@ -89,8 +103,9 @@ both the changed tree and untouched main; it remains recorded, not passed.
   Dialog viewport holds and scoped shared-input wiring. It does not supply
   dismissal/focus/inert, hosting or the full Layer lifecycle. The older Dialog-local
   hold implementation was not copied wholesale.
-- Both source examples: MyContent and bash CodeBlock output.
-  Their separate `tests/use_imperative_dialog.browser.mjs` must coexist with the functional matrix.
+- Independent source/device/appearance verification of the locally recovered MyContent
+  and bash CodeBlock examples. Their separate original browser now coexists with
+  the functional matrix; do not recover the same fixtures again.
 - Current closed-inline hidden DOM versus upstream null behavior needs separate compatibility assessment.
 - Full naming/reset/hold/mixed-input and shared-consumer verification.
 - Independent executed-upstream paint, physical touch/pen, cross-engine behavior, actual speech and parent review.
