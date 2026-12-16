@@ -87,7 +87,11 @@ after those changes. Static review is not independent runtime acceptance.
 - Unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain
   unresolved and were not rerun in this task.
 
-Four detail requirements are locally verified: **2,272 → 2,268 open**. The full
-migration parent stays unchecked. Verified integration stays **212/261** until an
-isolated candidate passes both exact-head CI events and verified main integration.
-Unrelated local Layer and private research work must remain excluded.
+Four detail requirements are verified: **2,272 → 2,268 open**. The full migration
+parent stays unchecked. An isolated candidate passed both exact-head full CI
+events on their first attempts and verified main integration in
+[PR #498](https://github.com/yuenshingyan/astryx-dioxus/pull/498):
+**212 → 213/261 integrated**. [Publication proof](use-indicator-focus-ring-integration.json)
+records head/tree/CI/ancestry. Full Rust tests, all-target Clippy and WASM passed
+remotely. Those checks do not cover unrelated unpublished Layer/private research
+work, which was excluded.

@@ -18,21 +18,15 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**212 / 261 integrated; 49 outside integration.** useGridFocus was verified
-merged in [#496](https://github.com/yuenshingyan/astryx-dioxus/pull/496), advancing
-211 → 212. Its nine detail requirements are checked; its full-migration parent
-remains open. [Publication proof](use-grid-focus-integration.json) records exact
-head/tree/CI/ancestry checks. No CI retry or budget change was needed.
-All three mounted-hook entries are now integrated: useMediaQuery, useImageMode
-and useGridFocus. Their 17 detail closures do not close full-migration parents.
+**213 / 261 integrated; 48 outside integration.** useIndicatorFocusRing was
+verified merged in [#498](https://github.com/yuenshingyan/astryx-dioxus/pull/498),
+advancing 212 → 213. Its four detail requirements are checked; its full-migration
+parent remains open. [Publication proof](use-indicator-focus-ring-integration.json)
+records exact head/tree/CI/ancestry checks. Both CI events passed first attempts.
+No retry or budget change was needed. The three previously integrated mounted
+hooks retain their 17 detail closures and open full-migration parents.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
 CI rerun. Historical counts below retain their original checkpoints.
-
-## Locally verified, not yet integrated
-
-`useIndicatorFocusRing:01–04` have executed Rust/browser evidence in the
-[receipt](prerequisite-implementation/useIndicatorFocusRing.json). Inventory stays
-**212/261** until isolated publication is verified. The full parent remains open.
 
 ## Published components
 
@@ -250,6 +244,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 | useMediaQuery | [#492](https://github.com/yuenshingyan/astryx-dioxus/pull/492) | `e576c104f93c90524ed8b8b1009737b279231600` |
 | useImageMode | [#494](https://github.com/yuenshingyan/astryx-dioxus/pull/494) | `c155ae4d823063f4f745b07c06525cf5badc589f` |
 | useGridFocus | [#496](https://github.com/yuenshingyan/astryx-dioxus/pull/496) | `ede34a5352d5deff018851eff01f1e50ff233f6c` |
+| useIndicatorFocusRing | [#498](https://github.com/yuenshingyan/astryx-dioxus/pull/498) | `c4d9f507339887adb3475866d86c2cd50276cbb8` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
