@@ -18,13 +18,13 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified integration
 
-**211 / 261 integrated; 50 outside integration.** `useImageMode` was verified
-merged in [#494](https://github.com/yuenshingyan/astryx-dioxus/pull/494), advancing
-210 → 211. Its five detail requirements are checked; its full-migration parent
-remains open. [Publication proof](use-image-mode-integration.json) records exact
-head/tree/CI/ancestry checks. The earlier useMediaQuery advance (209 → 210) and its
-explicitly authorized CI rerun remain in [its proof](use-media-query-integration.json).
-Unrelated local work was not published.
+**212 / 261 integrated; 49 outside integration.** `useGridFocus` was verified
+merged in [#496](https://github.com/yuenshingyan/astryx-dioxus/pull/496), advancing
+211 → 212. Its nine detail requirements are checked; its full-migration parent
+remains open. [Publication proof](use-grid-focus-integration.json) records exact
+head/tree/CI/ancestry checks. All three mounted-hook entries are now integrated,
+with 17 detail closures and no full-parent closure. Earlier proofs retain the
+useMediaQuery CI timeout and authorized rerun. Unrelated local work was not published.
 
 ## Published components
 
@@ -241,6 +241,7 @@ Unrelated local work was not published.
 | usePowerSearchConfig | [#482](https://github.com/yuenshingyan/astryx-dioxus/pull/482) | `6c00c4ec915bbf82366f8cbb3ee423b1cc75058a` |
 | useMediaQuery | [#492](https://github.com/yuenshingyan/astryx-dioxus/pull/492) | `e576c104f93c90524ed8b8b1009737b279231600` |
 | useImageMode | [#494](https://github.com/yuenshingyan/astryx-dioxus/pull/494) | `c155ae4d823063f4f745b07c06525cf5badc589f` |
+| useGridFocus | [#496](https://github.com/yuenshingyan/astryx-dioxus/pull/496) | `ede34a5352d5deff018851eff01f1e50ff233f6c` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.

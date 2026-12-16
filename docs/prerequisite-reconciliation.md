@@ -9,8 +9,10 @@ publication run is authorized by this document.
 A subsequent coordinator-local follow-up verified **useGridFocus:01–09**. Live
 open requirements are **2,272**, with **267 tasks / 0 eligible / 253 held / 14
 recorded research results**. Parent and dispatch holds remain intact. The current
-verified inventory stays **211/261** until isolated publication passes its exact-
-head CI, tree and fetched-main checks. No unrelated Layer work is dispatched.
+verified inventory subsequently advanced to **212/261** after isolated PR #496
+passed both exact-head CI events, tree equality and fetched-main checks. All three
+mounted-hook entries are published. Their parent holds remain intact. No unrelated
+Layer work was dispatched.
 See [the current receipt](prerequisite-implementation/useGridFocus.json).
 
 ## Previous local useImageMode acceptance

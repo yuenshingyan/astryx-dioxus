@@ -1,0 +1,51 @@
+{
+  "component": "useGridFocus",
+  "pr": 496,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/496",
+  "state": "MERGED",
+  "checked_head": "70155d7cb36f804cb864ae8f20e49ce62cfdc4f5",
+  "merge_commit": "ede34a5352d5deff018851eff01f1e50ff233f6c",
+  "checked_tree": "2b6d12b6316238eaaefa6b61b62a79d7891bd414",
+  "proposed_tree": "2b6d12b6316238eaaefa6b61b62a79d7891bd414",
+  "actual_tree": "2b6d12b6316238eaaefa6b61b62a79d7891bd414",
+  "fetched_main_ancestry": "passed",
+  "ci": {
+    "pull_request": {
+      "run": "49776921022",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "pull_request",
+      "headSha": "70155d7cb36f804cb864ae8f20e49ce62cfdc4f5"
+    },
+    "push": {
+      "run": "49776907802",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "headSha": "70155d7cb36f804cb864ae8f20e49ce62cfdc4f5"
+    }
+  },
+  "automatic_retries": false,
+  "budget_changes": false,
+  "inventory": {
+    "before": 211,
+    "after": 212,
+    "total": 261,
+    "outside_after": 49
+  },
+  "canonical_requirements_closed": [
+    "useGridFocus:01",
+    "useGridFocus:02",
+    "useGridFocus:03",
+    "useGridFocus:04",
+    "useGridFocus:05",
+    "useGridFocus:06",
+    "useGridFocus:07",
+    "useGridFocus:08",
+    "useGridFocus:09"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false,
+  "historical_failures_and_harness_corrections": "Retained in docs/prerequisite-implementation/useGridFocus.json",
+  "mounted_hook_group": "useMediaQuery/useImageMode/useGridFocus all integrated; 17 detail closures, no full-parent closure"
+}

@@ -1,8 +1,10 @@
 # useGridFocus local acceptance
 
 The nine canonical requirements have current local evidence. The full migration
-parent remains open. Publication requires an isolated candidate and successful
-exact-head push/PR CI before the inventory can advance from 211 to 212.
+parent remains open. An isolated candidate subsequently passed exact-head push/PR
+CI and verified main integration in [PR #496](https://github.com/yuenshingyan/astryx-dioxus/pull/496):
+**211 → 212/261 integrated**. [Publication proof](use-grid-focus-integration.json)
+records the identities. Unrelated local Layer work was excluded.
 
 ## Source and recovery
 
@@ -74,6 +76,7 @@ attributes and uses an observer for DOM changes. Page callbacks receive Dioxus
 handled-event metadata after prevention. Full React event-identity/timing and
 cleanup parity are not claimed. The parent still needs applicable independent
 focus-indicator/recipe appearance and assistive-technology announcement review.
-AX/DOM names are not actual speech. Full-suite remote CI remains required for
-publication. Known unrelated ButtonGroup half-gap and ProgressBar idle-layout
+AX/DOM names are not actual speech. Full-suite remote CI passed for the isolated
+published candidate, including full Rust, all-target Clippy and WASM on both
+exact-head events. Those results do not cover the unrelated unpublished local work. Known unrelated ButtonGroup half-gap and ProgressBar idle-layout
 failures are not repaired or relabeled passing here.
