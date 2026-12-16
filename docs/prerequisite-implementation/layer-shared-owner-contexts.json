@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "status": "local shared-owner preservation for existing representations; not full owner/Layer migration",
+  "base": "bbb9496186fea5ebad94248877ad2745abf038d6",
+  "scope_refs": [
+    "LayerProvider:06"
+  ],
+  "requirements_closed": false,
+  "changes": {
+    "removed_from_boundary": [
+      "AvatarStatusLabelContext(None)",
+      "LayoutAreaContext::default"
+    ],
+    "preserved_scoped": [
+      "AvatarSizeContext default36",
+      "LayoutSlotsContext empty flags",
+      "all other true scoped reset values and relative order"
+    ],
+    "preserved_compatibility": [
+      "ConnectedButtonGroupContext",
+      "ButtonEnvironmentContext"
+    ],
+    "owner_implementation": "unchanged; no new structure/payload/public prop, callback, reporting effect, cleanup, CSS, dependency or service",
+    "other": "remove now-unused crate-private Avatar status-label re-export; correct Layout area shared-owner comment"
+  },
+  "semantics": "Nearest Layout side identity and Avatar label-reporting channel now inherit through LayerContentBoundary. Local Layout/Avatar owners still mask ancestors. Semantic side placement is not surface slot/default presentation; sharing labels does not share Avatar size. Caller/explicit names retain precedence.",
+  "upstream": [
+    {
+      "path": "Avatar/AvatarStatusLabelContext.ts",
+      "sha256": "e0d1430f6c2c6182bab35fe667875659de50c8b189de4d88087ca2e5a6990c07",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Avatar/AvatarStatusLabelContext.ts"
+    },
+    {
+      "path": "Layout/LayoutAreaContext.ts",
+      "sha256": "3d999fd5c39b27f3375f59b49cb68f9e2dd20bcc4135a21fb30b784cc3a1db7e",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutAreaContext.ts"
+    },
+    {
+      "path": "Layer/layerScopedContext.tsx",
+      "sha256": "4a3af8b04ec42b4c51ed1e1bfc0c1b142baaa3480a851b53ce9b7cc6fc59087b",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerScopedContext.tsx"
+    },
+    {
+      "path": "Layer/layerScopedContext.test.tsx",
+      "sha256": "09307c826aaa0dcfe8ba387f3e4a6c0e8e59ddd9c1672cda7256121ee6acc482",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerScopedContext.test.tsx"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "README.md",
+      "sha256": "173b2aecdb4856cf05b3c9c8ae30205f47512e6fb40fd3c96e89ed4984ce7cb1"
+    },
+    {
+      "path": "docs/layer-membership-contexts-port.md",
+      "sha256": "0af2fad1a736a145e1ed02a72990ff3fc77d50b4f83d9295225a00fea1372bfc"
+    },
+    {
+      "path": "docs/layer-shared-owner-contexts-port.md",
+      "sha256": "f0527d01842eead631d1ca54901adebb71b2d43e6e583f17d9ab58f46bd4ba06"
+    },
+    {
+      "path": "examples/showcase.rs",
+      "sha256": "43acbecf37dd1e2d29da40ed2ec69854868c9d44e3c5fc75692c47fba3a15977"
+    },
+    {
+      "path": "examples/showcase/layer_shared_contexts.rs",
+      "sha256": "fae7ab7f85656cc6d558495b89b701fa5bc18232d2338f9da4da2cb3c5d26e26"
+    },
+    {
+      "path": "src/avatar/mod.rs",
+      "sha256": "cd8de651ec629e9f4a1bc63e0ee3a50727045bde5deffa3ce00c5779b9206ea9"
+    },
+    {
+      "path": "src/layer/layer_scoped_context.rs",
+      "sha256": "f6a0d5080afdccbf8eacee398f6bb5b26252e98a044efafa8c88ee83db290539"
+    },
+    {
+      "path": "src/layout/layout_area_context.rs",
+      "sha256": "94f33dc8cef04181c66e72889a186c01112d1afc4a91edbedef63a4ef055a663"
+    },
+    {
+      "path": "tests/layer_shared_contexts.browser.mjs",
+      "sha256": "39e48eb28054fb25c53830ae057396bb6eca0186a3bb1a6bd7f22a055592532e"
+    },
+    {
+      "path": "tests/layer_shared_contexts.rs",
+      "sha256": "b3b7c9f2efd2d912ecbbfd1b04e6210f526c8456b77beb93c07b7e8553650a73"
+    }
+  ],
+  "source_fingerprint": "6e156d625edd7bdfd2bf295d12c851cc8e7e53a2933f683b8cb011c00af78991",
+  "checks": {
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/check-0.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "python3",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/check-1.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/check-2.log",
+        "log_sha256": "072359d412ca527c65ff8664d3d70c1a0825f9ae54dddb6712d5397be7f3d935"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "layer_shared_contexts",
+          "--test",
+          "avatar",
+          "--test",
+          "avatar_group",
+          "--test",
+          "layout",
+          "--test",
+          "layout_panel",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/check-3.log",
+        "log_sha256": "62eb188fdc9e7d0c88b849cd3e46361f0112fc7003d3fc9aca7222dcc8b36125"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/check-4.log",
+        "log_sha256": "fb8ebc0d4d7c0b44eed45a96c512c14208f0ad76a952e4ad6e2b8a0debd9ec9c"
+      },
+      {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--test",
+          "layer_shared_contexts",
+          "--test",
+          "avatar",
+          "--test",
+          "avatar_group",
+          "--test",
+          "layout",
+          "--test",
+          "layout_panel",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/check-5.log",
+        "log_sha256": "ebe5188d36b8876d4ff73ba6592474ce2358e6ae161fde2fdd0fbb3fde4cb903"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/check-6.log",
+        "log_sha256": "d3ca4c07dcb1f8d51dedd8e9b030620ff2ae0f1b133ca86f5bc1f7ab36937402"
+      }
+    ],
+    "post_review_gap_checks": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "layer_shared_contexts",
+          "--test",
+          "avatar",
+          "--test",
+          "avatar_group",
+          "--test",
+          "layout",
+          "--test",
+          "layout_panel",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/review-gap-check-3.log",
+        "log_sha256": "a2d3179b1c97f876fe412fd0f891698fae9a8cf06d15a9de9afa0244ae198ee3"
+      },
+      {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--test",
+          "layer_shared_contexts",
+          "--test",
+          "avatar",
+          "--test",
+          "avatar_group",
+          "--test",
+          "layout",
+          "--test",
+          "layout_panel",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-shared-bbb94961/review-gap-check-5.log",
+        "log_sha256": "bee0a4ff9dc092730e071a4d3602ed3a3798c3cf9dcde8fd92c3a080ee82f7b6"
+      }
+    ],
+    "focused_rust_targets": 14,
+    "focused_rust_tests": 72,
+    "new_public_ssr_tests": 5,
+    "library_tests": 84,
+    "rustdoc_tests": 22,
+    "browser": {
+      "budget_seconds": 75,
+      "automatic_retries": false,
+      "checks": [
+        {
+          "suite": "layer_shared_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "avatar",
+          "status": "passed"
+        },
+        {
+          "suite": "avatar_group",
+          "status": "passed"
+        },
+        {
+          "suite": "layout",
+          "status": "passed"
+        },
+        {
+          "suite": "layout_panel",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_default_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_membership_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_sizing_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_resets",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_naming",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_provider_options",
+          "status": "passed"
+        },
+        {
+          "suite": "toast",
+          "status": "passed"
+        },
+        {
+          "suite": "drawer",
+          "status": "passed"
+        },
+        {
+          "suite": "mobile_nav",
+          "status": "passed"
+        },
+        {
+          "suite": "use_imperative_dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_entrance_input",
+          "status": "passed"
+        },
+        {
+          "suite": "dropdown_menu",
+          "status": "passed"
+        },
+        {
+          "suite": "dropdown_menu_radio_item",
+          "status": "passed"
+        },
+        {
+          "suite": "radio_list",
+          "status": "passed"
+        }
+      ]
+    },
+    "post_gap_focused_browser": "layer_shared_contexts passed after adding direct nonempty-to-unmount scenario; other 19 passed on unchanged production/example source",
+    "planning_regressions": 27,
+    "plan_index_format_css_whitespace": "passed",
+    "full_local_rust_all_target_clippy": "not run",
+    "remote_ci": "not run; local-only request"
+  },
+  "coverage": [
+    "start/end identity and corresponding physical LTR/RTL divider edges survive boundary",
+    "surface Layout slot flags still reset; local Layout masks area without falling through to outer end",
+    "96px Avatar label reporting survives boundary while status geometry keeps scoped 36px/10px default",
+    "wrapped/nested reporters, nearest Avatar channel ownership and no outer adoption of inner status",
+    "explicit status label and caller aria-label precedence, standalone status without fake Avatar owner",
+    "label updates, whitespace/clear, direct nonempty label withdrawal on boundary/reporter removal, fresh remount",
+    "actual showcase SSR and targeted Chrome DOM/AX names; no AX name asserted for hidden nested Avatar under aria-hidden slot",
+    "settings-update input/value/focus, stable Avatar/panel DOM and fresh remounted dot; programmatic parent updates separated from native focus transfer",
+    "existing shared layer/overlay/radio/disclosure consumers including DropdownMenu shared radio protocol retained"
+  ],
+  "retained_failures": [
+    {
+      "kind": "two baseline-compatible public SSR regressions before production changes",
+      "exit": 101,
+      "actual": "boundary start/end panel classes absent; status dot label Online present but Avatar root name only Owner",
+      "log": "    Blocking waiting for file lock on build directory\n   Compiling astryx-dioxus v0.1.0 (/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus)\n    Finished `test` profile [unoptimized] target(s) in 4.88s\n     Running tests/layer_shared_contexts.rs (target/debug/deps/layer_shared_contexts-ea9a58ea30c131ac)\n\nrunning 2 tests\ntest semantic_side_ownership_crosses_the_boundary_without_inheriting_surface_slots ... FAILED\ntest avatar_status_reporting_crosses_the_boundary_but_avatar_size_still_resets ... FAILED\n\nfailures:\n\n---- semantic_side_ownership_crosses_the_boundary_without_inheriting_surface_slots stdout ----\n\nthread 'semantic_side_ownership_crosses_the_boundary_without_inheriting_surface_slots' (4751339) panicked at tests/layer_shared_contexts.rs:23:5:\n<div class=\"astryx-layout \" data-height=\"fill\"><div class=\"astryx-layout__inner\"><div class=\"astryx-layout__middle\"><div class=\"astryx-layout-panel astryx-layout-panel--open-header astryx-layout-panel--open-footer astryx-layout-panel--divider astryx-layout-panel--scrollable\" data-astryx-panel-scroll=\"layout-panel-10\" id=\"shared-start\">Start</div><div class=\"astryx-layout__content-slot\"></div><div class=\"astryx-layout-panel astryx-layout-panel--open-header astryx-layout-panel--open-footer astryx-layout-panel--divider astryx-layout-panel--scrollable\" data-astryx-panel-scroll=\"layout-panel-7\" id=\"shared-end\">End</div></div></div></div>\n\n---- avatar_status_reporting_crosses_the_boundary_but_avatar_size_still_resets stdout ----\n\nthread 'avatar_status_reporting_crosses_the_boundary_but_avatar_size_still_resets' (4751338) panicked at tests/layer_shared_contexts.rs:37:5:\n<div id=\"shared-avatar\" class=\"astryx-avatar astryx-avatar--public \" style=\"--_avatar-size:96px;\" data-size=\"96\" data-shape=\"circle\" data-astryx-feedback-id=\"avatar-4\" data-astryx-rendered-tooltip=\"\" aria-label=\"Owner\" role=\"img\"><div class=\"astryx-avatar__content\" aria-hidden=\"true\"><div class=\"astryx-avatar-fallback\" data-size=\"96\" style=\"--_avatar-font-size:96px;--_avatar-initials:&#34;O&#34;\" aria-hidden=\"true\"></div></div><div class=\"astryx-avatar__status\" aria-hidden=\"true\"><div class=\"astryx-avatar-status-dot \" data-variant=\"success\" style=\"--_avatar-dot-size:10px;--_avatar-dot-border:1px;\" role=\"img\" aria-label=\"Online\"></div></div></div>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    avatar_status_reporting_crosses_the_boundary_but_avatar_size_still_resets\n    semantic_side_ownership_crosses_the_boundary_without_inheriting_surface_slots\n\ntest result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nerror: test failed, to rerun pass `--test layer_shared_contexts`\n",
+      "log_sha256": "ee3166d7e4ec80cbd987f79752fe95dddf3d8ba8f415d432482f0cab40b02a48",
+      "note": "log also records an initial build-directory lock wait; no causal code diagnosis inferred",
+      "outcome": "unchanged expected side/name contracts pass after removing the two over-resets"
+    },
+    {
+      "kind": "new initial showcase SSR readiness assumption",
+      "exit": 101,
+      "actual": "Profile Online/explicit/caller names settled but fourth/nested Avatar still Inner after four fixed local scheduler passes",
+      "expected": "Inner, Online",
+      "correction": "pump bounded local render/effect work until nested name is composed, then assert all original expected names; no production change for this harness assumption and no existing performance threshold/browser timeout changed",
+      "not_reached": "initial planned browser command after this Rust failure",
+      "subsequent": "five SSR cases and four focused browsers passed; final 20 suites passed; static-review nonempty-unmount input scenario then passed focused browser and complete targeted Rust/Clippy again"
+    },
+    {
+      "kind": "historical ButtonGroup half-gap and ProgressBar layout budget",
+      "result": "prior receipts retained; neither rerun nor marked passed here"
+    }
+  ],
+  "static_review": {
+    "result": "no concrete production defect; read-only static, not runtime",
+    "report_sha256": "3202c91bf865c6cab3de8e2c7f9cd9214dc6b9fe7b19b8f437be75a3a62291fe",
+    "gap_addressed": "explicit direct named-to-unmounted reporter/boundary transition withdraws nonempty label from surviving owner, both SSR and browser"
+  },
+  "limitations": [
+    "local LayoutArea remains Option<bool> side subset, not full six-area domain",
+    "Avatar reporting remains existing local effect/BTreeMap model, not upstream ref/commit/paint parity",
+    "static provider list not dynamic per-copy/realm registry; cross-copy, late import, identity/hydration held",
+    "DOM/AX attributes and desktop CDP are not spoken delivery, physical hardware or independent upstream paint",
+    "no full renderer/portal/fallback or exhaustive listener/memory leak claim"
+  ],
+  "preservation": {
+    "all14_applied_research_objects_reports_queues_unchanged": true,
+    "historical_audit_and_prior_receipts_unchanged": true,
+    "owner_structures_reporting_cleanup_and_old_assertions": "unchanged",
+    "no_dispatch_hold_release_or_checklist_closure": true,
+    "live_plan": "267 tasks / 2289 requirements / 0 eligible / 253 held / 14 research results",
+    "inventory": "209/261 integrated, unchanged",
+    "boundary_snapshot": "18 providers: 16 scoped counterparts plus 2 retained compatibility entries; 20 of36 scoped counterparts remain missing",
+    "assertions_comparators_browser_budgets": "preserved, 75 seconds; no automatic retries"
+  },
+  "remaining": [
+    "20 missing scoped counterparts and owner/default/consumer work",
+    "InputGroup membership conflation and separately gated public/ownership changes",
+    "full Layout-area and Avatar reporting-model fidelity",
+    "Popover content boundary/geometry, complete Layer renderer and fallback",
+    "dynamic cross-copy/late-import reset registry, identity and hydration",
+    "independent upstream paint, physical/cross-engine, actual speech and parent gates",
+    "full local suite/all-target Clippy and separately authorized remote CI",
+    "historical ButtonGroup/ProgressBar failures"
+  ],
+  "publication": {
+    "push": false,
+    "merge": false,
+    "remote_ci": false,
+    "local_commit_only": true
+  }
+}

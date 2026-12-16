@@ -3,7 +3,7 @@
 
 use dioxus::prelude::*;
 
-use crate::avatar::{AvatarSizeContext, AvatarStatusLabelContext};
+use crate::avatar::AvatarSizeContext;
 use crate::avatar_group::avatar_group_context::AvatarGroupContext;
 use crate::breadcrumbs::component::{BreadcrumbContext, BreadcrumbSettings};
 use crate::button_group::button_group_context::{ButtonGroupContext, ConnectedButtonGroupContext};
@@ -14,7 +14,6 @@ use crate::icon::IconDefaultSizeContext;
 use crate::input_group::input_group_internal_context::{
     InputGroupInternalContext, InputGroupInternalState,
 };
-use crate::layout::layout_area_context::LayoutAreaContext;
 use crate::layout::layout_divider_context::LayoutDividerContext;
 use crate::layout::layout_slots_context::{LayoutSlots, LayoutSlotsContext};
 use crate::metadata_list::metadata_list_context::MetadataListContext;
@@ -27,7 +26,8 @@ use crate::toggle_button::ToggleButtonGroupContext;
 ///
 /// Size, icon-slot, group, and input-owned defaults from an outer surface do not
 /// leak into the layer. New providers inside the boundary still work; shared
-/// application routing continues to inherit. This is the context utility, not
+/// application routing, semantic Layout area and Avatar label reporting continue
+/// to inherit. This is the context utility, not
 /// a standalone Layer, Popover, Tooltip, or dialog implementation.
 #[component]
 pub fn LayerContentBoundary(children: Element) -> Element {
@@ -35,10 +35,8 @@ pub fn LayerContentBoundary(children: Element) -> Element {
     // Keep the provider sequence stable so updates never remount layer content.
     use_context_provider(|| AvatarGroupContext(None));
     use_context_provider(AvatarSizeContext::default);
-    use_context_provider(|| AvatarStatusLabelContext(None));
     use_context_provider(|| BreadcrumbContext(Signal::new(BreadcrumbSettings::default())));
     use_context_provider(|| FormLayoutContext::new(FormLayoutSettings::default()));
-    use_context_provider(LayoutAreaContext::default);
     use_context_provider(|| LayoutDividerContext(Signal::new(None)));
     use_context_provider(|| LayoutSlotsContext(Signal::new(LayoutSlots::default())));
     use_context_provider(|| MetadataListContext {

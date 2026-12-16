@@ -82,6 +82,11 @@ marked passed here.
 
 ## Remaining
 
+Subsequent [shared-owner recovery](layer-shared-owner-contexts-port.md) removes
+the two identified Layout/Avatar over-resets for their existing representations.
+The list below records this membership checkpoint, not a claim those later
+repairs or the full shared-owner protocol were already verified here.
+
 Preserve the historical audit/reviews and fourteen recorded research results;
 253 queue tasks remain held and inventory remains 209/261 integrated. Other
 missing owners/defaults, InputGroup membership, shared-context over-resets,
