@@ -5,7 +5,7 @@ use astryx_dioxus::{
     Text, TextType, TextWeight, UseImageModeOptions, VStack, use_image_mode,
 };
 
-const NIGHT_PHOTO: Asset = asset!("/tests/fixtures/thumbnail/night_forest.png");
+const NIGHT_PHOTO: Asset = asset!("/tests/fixtures/media-theme/moody-scene-horizontal-1.png");
 const BEACH_PHOTO: Asset = asset!("/tests/fixtures/media-theme/light-scene-horizontal-1.png");
 const CAPTION_REGION: ImageSampleRegion = ImageSampleRegion {
     x: 0.0,
@@ -26,8 +26,8 @@ pub(super) fn UseImageModeExamples() -> Element {
     } else {
         (
             NIGHT_PHOTO,
-            "A forest under a dark sky",
-            "Night in the forest",
+            "Snowy peaks at night",
+            "Night in the mountains",
         )
     };
     let src = photo.to_string();

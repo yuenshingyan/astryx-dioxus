@@ -31,6 +31,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       requests.push(options.mode);
       switch (src) {
         case '/cors': return Promise.reject(new TypeError('CORS denied'));
+        case '/network': return Promise.reject(new TypeError('Network connection lost'));
         case '/missing': return Promise.resolve(new Response(new Blob(), {status: 404}));
         case '/pending': return new Promise((_, reject) => {
           options.signal.addEventListener('abort', () => reject(options.signal.reason), {once: true});
@@ -80,6 +81,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         blueAtPointThree: await sample(await flat('#0000ff'), null, 0.3),
         exactThreshold: await sample(await flat('#000'), null, 0),
         blocked: await sample('/cors'),
+        disconnected: await sample('/network'),
         missing: await sample('/missing'),
         invalidImage: await sample('data:text/plain,not-an-image'),
         canceled: await sample('/pending', null, 0.5, true),
@@ -94,7 +96,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(results, {
     whole: 'dark', topLeft: 'light', topRight: 'dark', bottomLeft: 'dark',
     redAtMidpoint: 'dark', redAtLowerThreshold: 'light', blueAtPointThree: 'dark',
-    exactThreshold: 'dark', blocked: null, missing: null, invalidImage: null,
+    exactThreshold: 'dark', blocked: null, disconnected: null, missing: null, invalidImage: null,
     canceled: {aborted: true, messages: []}, late: {aborted: true, messages: []},
     cors: true, unchangedDom: true,
   });
@@ -102,8 +104,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   console.log('useImageMode: real OffscreenCanvas sampling, APCA split, failures, and fetch cancellation');
 
   // Run the full hook against the named demo once it is wired into the showcase.
-  const showcase = process.env.USE_IMAGE_MODE_SHOWCASE_URL;
-  if (!showcase) return;
+  const showcase = process.env.USE_IMAGE_MODE_SHOWCASE_URL ?? process.env.SHOWCASE_URL;
+  assert.ok(showcase, 'A mounted showcase URL is required; compiled image-hook checks must not be skipped.');
   await send('Page.addScriptToEvaluateOnNewDocument', {source: `
     window.imageModeRequests = [];
     const originalFetch = window.fetch;
@@ -112,8 +114,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       if (!image || typeof src !== 'string' || new URL(src, location.href).href !== image.src) {
         return originalFetch(src, options);
       }
-      return new Promise(resolve => {
-        imageModeRequests.push({signal: options.signal, release: () => {
+      return new Promise((resolve, reject) => {
+        imageModeRequests.push({src, signal: options.signal,
+          fail: message => reject(new TypeError(message)), release: () => {
           // Allow stale fetches to resolve even after abort, to exercise the late-result guard.
           resolve(originalFetch(src, {mode: 'cors'}));
         }});
@@ -133,8 +136,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.match(await evaluate(`${demo}.textContent`), /Sky behind the caption: light/);
   await toggle();
   await waitFor(`imageModeRequests.length === 3 && ${media} === 'dark'`);
-  await evaluate('imageModeRequests[2].release()');
+  assert.equal(await evaluate('imageModeRequests.length'), 3, 'each source replacement fetches again');
+  await evaluate('imageModeRequests[2].fail("Network connection lost")');
+  // Analysis drops its Eval after consuming the null result, acknowledging via abort.
+  // This waits for the error to be processed, rather than only observing loading fallback.
+  await waitFor('imageModeRequests[2].signal.aborted');
+  assert.equal(await evaluate(media), 'dark', 'network failure retains the caller fallback in MediaTheme');
+  assert.match(await evaluate(`${demo}.textContent`), /Sky behind the caption: dark/);
+
+  await toggle();
+  await waitFor(`imageModeRequests.length === 4 && ${media} === 'dark'`);
+  await evaluate('imageModeRequests[3].fail("No Access-Control-Allow-Origin header")');
+  await waitFor('imageModeRequests[3].signal.aborted');
+  assert.equal(await evaluate(media), 'dark', 'CORS rejection retains fallback, not the previous light detection');
+
+  await toggle();
+  await waitFor('imageModeRequests.length === 5');
+  await evaluate('imageModeRequests[4].release()');
+  await waitFor('imageModeRequests[4].signal.aborted');
+  await toggle();
+  await waitFor('imageModeRequests.length === 6');
+  await evaluate('imageModeRequests[5].release()');
+  await waitFor(`${media} === 'light' && imageModeRequests[5].signal.aborted`);
+  assert.match(await evaluate(`${demo}.textContent`), /Sky behind the caption: light/,
+    'successful source analysis recovers after both failure categories');
   assert.equal(await evaluate(`${demo}.querySelector('canvas') === null`), true);
   assert.deepEqual(exceptions, []);
-  console.log('useImageMode: source changes reset to fallback and MediaTheme follows a decoded photo');
+  console.log('useImageMode: source changes reanalyze, failures retain MediaTheme fallback, and later success recovers');
 });

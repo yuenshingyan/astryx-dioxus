@@ -12,6 +12,31 @@ fn defaults_to_the_full_image_midpoint_and_no_fallback() {
 }
 
 #[test]
+fn server_render_preserves_every_fallback_for_absent_and_pending_sources() {
+    fn app() -> Element {
+        for fallback in [None, Some(ImageMode::Dark), Some(ImageMode::Light)] {
+            for src in [None, Some(""), Some("  "), Some("/pending.png")] {
+                assert_eq!(
+                    use_image_mode(
+                        src,
+                        UseImageModeOptions {
+                            fallback,
+                            ..UseImageModeOptions::default()
+                        }
+                    ),
+                    fallback,
+                    "SSR must preserve {fallback:?} for source {src:?}"
+                );
+            }
+        }
+        rsx! { p { "Fallback matrix" } }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    assert_eq!(render(&dom), "<p>Fallback matrix</p>");
+}
+
+#[test]
 fn server_render_uses_fallback_with_or_without_a_source() {
     fn app() -> Element {
         let defaults = UseImageModeOptions::default();

@@ -16471,7 +16471,12 @@
     {
       "component": "useImageMode",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useImageMode:01", "useImageMode:02", "useImageMode:03", "useImageMode:04", "useImageMode:05"],
+        "receipt": "docs/prerequisite-implementation/useImageMode.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useImageMode-closure-01.json",
         "docs/closure-evidence/useImageMode-closure-05.json",

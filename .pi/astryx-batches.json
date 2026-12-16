@@ -3373,28 +3373,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useImageMode:01",
-            "text": "Result/fallback choices: `dark`, `light`, `null`; `fallback` default `null`, used while loading or on error and for null/undefined source."
-          },
-          {
-            "id": "useImageMode:02",
-            "text": "Sample whole image by default or normalized `{x, y, width, height}` `region` for a text-overlay area."
-          },
-          {
-            "id": "useImageMode:03",
-            "text": "Luminance `threshold` default `0.5`: below dark / above light."
-          },
-          {
-            "id": "useImageMode:04",
-            "text": "OffscreenCanvas sampling with APCA perceptual lightness, sRGB linearization and power curve; no visible canvas or paint-path layout work."
-          },
-          {
-            "id": "useImageMode:05",
-            "text": "Source changes fetch/reanalyze; graceful CORS/network-error fallback. Pair with `MediaTheme`; not intended for rapidly changing video frames."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useMediaQuery",
