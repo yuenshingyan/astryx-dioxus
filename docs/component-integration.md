@@ -16,6 +16,16 @@ The JSON inventory covers all 261 component/support entries, including failed
 assignments and held reviews. Its counts are cumulative saved-plan counts, not
 counts from the last queue run. Saved `applied` means local integration only.
 
+## Current verified inventory
+
+**210 / 261 integrated; 51 outside integration.** useMediaQuery was verified
+merged in [#492](https://github.com/yuenshingyan/astryx-dioxus/pull/492), advancing
+209 → 210. Its three detail requirements are checked; its full-migration parent
+remains open. [Publication proof](use-media-query-integration.json) retains exact
+head/tree/CI/ancestry checks and the original PR CI timeout followed by the single
+user-authorized rerun with unchanged budget. Historical counts below retain their
+original checkpoints.
+
 ## Published components
 
 | Component | PR | Verified merge on fetched main |
@@ -229,6 +239,7 @@ counts from the last queue run. Saved `applied` means local integration only.
 | Switch | [#480](https://github.com/yuenshingyan/astryx-dioxus/pull/480) | `1213e210afbdc999e35af929a55762e9025acd76` |
 | PowerSearch | [#481](https://github.com/yuenshingyan/astryx-dioxus/pull/481) | `093a871642a495b320a70041b09897670ac4b23e` |
 | usePowerSearchConfig | [#482](https://github.com/yuenshingyan/astryx-dioxus/pull/482) | `6c00c4ec915bbf82366f8cbb3ee423b1cc75058a` |
+| useMediaQuery | [#492](https://github.com/yuenshingyan/astryx-dioxus/pull/492) | `e576c104f93c90524ed8b8b1009737b279231600` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
@@ -319,7 +330,8 @@ that retains existing consumer fallbacks and tests. The user subsequently approv
 the optional Table filtering prop and its exhaustive-props-literal compatibility
 impact; that recovery is recorded below.
 
-There are 52 inventory entries outside preserved-change integration: 38 with saved
+At that earlier follow-up checkpoint, there were 52 inventory entries outside
+preserved-change integration: 38 with saved
 applied assignments and 14 without them. Independent migration gates also remain
 for merged entries. These counts do not establish migration completion.
 

@@ -51,9 +51,12 @@ cross-engine evidence.
 
 ## Publication and remaining gates
 
-Publication is now authorized. Push and PR CI must both pass for the exact
-unchanged head; checked/proposed/actual trees and fetched-main ancestry must
-agree before a merge is recorded. No parent gate is cleared by publication.
+[PR #492](https://github.com/yuenshingyan/astryx-dioxus/pull/492) is verified merged:
+push CI and the explicitly authorized PR rerun passed for the exact unchanged
+head, checked/proposed/actual trees matched and fetched-main ancestry passed.
+The original PR CI 25-minute timeout remains recorded; no budget was changed.
+[Publication proof](use-media-query-integration.json) records the 209 → 210
+inventory advance. No parent gate is cleared by publication.
 Full upstream API fidelity, cross-engine and hydration evidence are not claimed.
 Previously recorded unrelated ProgressBar idle-layout and ButtonGroup native
 half-gap failures are not repaired or relabelled passing here.
