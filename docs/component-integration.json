@@ -16184,7 +16184,12 @@
     {
       "component": "useGridFocus",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useGridFocus:01", "useGridFocus:02", "useGridFocus:03", "useGridFocus:04", "useGridFocus:05", "useGridFocus:06", "useGridFocus:07", "useGridFocus:08", "useGridFocus:09"],
+        "receipt": "docs/prerequisite-implementation/useGridFocus.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useGridFocus-closure-01.json",
         "docs/closure-evidence/useGridFocus-closure-09.json",

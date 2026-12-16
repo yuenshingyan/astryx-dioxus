@@ -6,6 +6,9 @@ const source = await readFile(new URL('../src/hooks/use_grid_focus/dom.js', impo
 const moduleUrl = `data:text/javascript;base64,${source.toString('base64')}`;
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Page.bringToFront');
+  await send('Emulation.setFocusEmulationEnabled', {enabled: true});
+  await waitFor('document.hasFocus()');
   await evaluate(`(async () => {
     const {GridFocusController} = await import(${JSON.stringify(moduleUrl)});
     window.el = id => document.getElementById(id);
@@ -60,6 +63,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`grid.configure(3, '[', false)`);
   assert.equal(await evaluate(`grid.focusFirst()`), false);
 
+  // A custom selector is independent of tabindex. Without a predicate or resolver,
+  // every matched cell is a destination, including empty and aria-disabled cells.
+  await evaluate(`setup('<div id="grid">' +
+    '<div data-cell id="a" tabindex="-1"><button id="inner">Inner</button></div>' +
+    '<div data-cell id="empty" tabindex="-1"></div>' +
+    '<div data-cell id="disabled" aria-disabled="true" tabindex="-1">Disabled by application</div>' +
+    '<div data-cell id="last" tabindex="-1">Last</div></div>', {
+      columns: 2, selector: '[data-cell]',
+    }); el('a').focus()`);
+  await check('ArrowRight', 'empty');
+  await check('ArrowRight', 'disabled');
+  await check('ArrowUp', 'a'); // Two-column stride, focusing the wrapper, not its button.
+  await check('ArrowDown', 'disabled');
+  assert.deepEqual(await evaluate(`tabs('a', 'empty', 'disabled', 'last', 'inner')`),
+    ['-1', '-1', '-1', '-1', null]);
+
   // Wrappers occupy all positions: (disabled, 1, 2), (3, empty, 5), (6, 7).
   await evaluate(`setup('<div id="grid" role="grid">' + Array.from({length: 8}, (_, i) =>
     '<div role="gridcell">' + (i === 4 ? '' : '<button id="n' + i + '" ' + (i === 0 ? 'disabled' : '') +
@@ -93,6 +112,53 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await check('ArrowRight', 'n6');
   await check('ArrowLeft', 'n7');
   await check('ArrowUp', 'n1');
+
+  // Public helpers clamp within the full cell list, prefer forward search, and
+  // fall back backward when the remaining suffix has no eligible destination.
+  // Run both ownership modes; helpers must never invoke navigation callbacks.
+  for (const roving of [false, true]) {
+    await evaluate(`setup('<button id="outside">Outside</button><div id="grid">' +
+      '<div data-cell><button disabled id="h0">Disabled first</button></div>' +
+      '<div data-cell><button id="h1">First eligible</button></div>' +
+      '<div data-cell></div>' +
+      '<div data-cell><button id="h3">Last eligible</button></div>' +
+      '<div data-cell><button disabled id="h4">Disabled last</button></div>' +
+      '<div data-cell></div></div>', {
+        selector: '[data-cell]', roving: ${roving},
+        filter: cell => !!cell.querySelector('button:enabled'),
+        resolve: cell => cell.querySelector('button'),
+      }); el('outside').focus()`);
+    const helper = async (call, expected) => {
+      assert.deepEqual(await evaluate(`[${call}, active()]`), [true, expected],
+        `${call}, roving=${roving}`);
+      if (roving) {
+        assert.deepEqual(await evaluate(`tabs('h1', 'h3')`),
+          expected === 'h1' ? ['0', '-1'] : ['-1', '0']);
+      }
+    };
+    await helper('grid.focusCell(-2147483648)', 'h1');
+    await helper('grid.focusCell(2147483647)', 'h3');
+    await helper('grid.focusCell(1)', 'h1'); // Exact eligible index is retained.
+    await helper('grid.focusCell(2)', 'h3'); // Forward wins over eligible h1.
+    await helper('grid.focusCell(4)', 'h3'); // Backward fallback within range.
+    await helper('grid.focusFirst()', 'h1');
+    await helper('grid.focusLast()', 'h3');
+    assert.deepEqual(await evaluate('boundaries'), [], `helper callbacks, roving=${roving}`);
+
+    for (const cells of ['', '<div data-cell><button disabled>Disabled</button></div><div data-cell></div>']) {
+      await evaluate(`setup('<button id="outside">Outside</button><div id="grid">' +
+        ${JSON.stringify(cells)} + '</div>', {
+          selector: '[data-cell]', roving: ${roving},
+          filter: cell => !!cell.querySelector('button:enabled'),
+          resolve: cell => cell.querySelector('button'),
+        }); el('outside').focus()`);
+      assert.deepEqual(await evaluate(`[
+        grid.focusCell(-2147483648), active(), grid.focusCell(2147483647), active(),
+        grid.focusFirst(), active(), grid.focusLast(), active(), boundaries,
+      ]`), [false, 'outside', false, 'outside', false, 'outside', false, 'outside', []],
+      `no helper destination, roving=${roving}, cells=${cells}`);
+    }
+  }
 
   // With no predicate, an unresolved position still occupies a column, but isn't a destination.
   await evaluate(`setup('<div id="grid"><div data-cell><button id="a">A</button></div>' +
@@ -130,6 +196,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`grid.disconnect(); el('c').parentElement.removeAttribute('aria-disabled')`);
   assert.deepEqual(await evaluate(`tabs('b', 'c', 'fresh')`), ['0', null, null]);
 
+  // Duplicate caller seeds are repaired to exactly one stop on resolved targets,
+  // never on the wrappers. Repair also handles a later externally introduced seed.
+  await evaluate(`setup('<div id="grid">' +
+    '<div data-cell><button id="a" tabindex="0">A</button></div>' +
+    '<div data-cell><button id="b" tabindex="0">B</button></div>' +
+    '<div data-cell><button id="c">C</button></div></div>', {
+      selector: '[data-cell]', roving: true, resolve: cell => cell.querySelector('button'),
+    })`);
+  assert.deepEqual(await evaluate(`tabs('a', 'b', 'c')`), ['0', '-1', '-1']);
+  assert.equal(await evaluate(`Array.from(el('grid').children).every(cell => !cell.hasAttribute('tabindex'))`), true);
+  await evaluate(`el('b').setAttribute('tabindex', '0')`);
+  await waitFor(`tabs('a', 'b', 'c').join() === '0,-1,-1'`);
+  await evaluate(`el('c').focus()`); // The attached focusin handler follows external focus.
+  assert.deepEqual(await evaluate(`tabs('a', 'b', 'c')`), ['-1', '-1', '0']);
+
   // The default selector must keep generic cells after it stamps them -1.
   await evaluate(`setup('<div id="grid"><span id="a" tabindex="0">A</span><span id="b" tabindex="1">B</span>' +
     '<button id="c">C</button><span id="d" tabindex="-1">D</span></div>', {roving: true}); el('a').focus()`);
@@ -141,15 +222,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`grid.configure(3, 'button', false)`);
   assert.deepEqual(await evaluate(`tabs('a', 'b', 'c', 'd')`), ['0', '1', null, '-1']);
 
-  // Optional integration probe: exercise Rust callbacks and actual calendar rerenders.
-  if (process.env.USE_GRID_FOCUS_SHOWCASE_URL) {
-    await send('Page.navigate', {url: process.env.USE_GRID_FOCUS_SHOWCASE_URL});
+  // Mandatory compiled integration: the direct JS controller checks above do
+  // not establish Rust callback delivery or actual calendar rerender behavior.
+  const showcase = process.env.USE_GRID_FOCUS_SHOWCASE_URL ?? process.env.SHOWCASE_URL;
+  assert.ok(showcase, 'A mounted showcase URL is required; compiled grid-hook checks must not be skipped.');
+  {
+    await send('Page.navigate', {url: showcase});
+    await waitFor('document.hasFocus()');
     await waitFor(`!!document.querySelector('#grid-focus-calendar button[tabindex="0"]')`);
+    const codes={Tab:9,Enter:13,Home:36,End:35,PageUp:33,PageDown:34,ArrowLeft:37,ArrowRight:39,ArrowDown:40};
+    const nativeKey=async(key,modifiers=0)=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key,code:key,windowsVirtualKeyCode:codes[key],modifiers,...(key==='Enter'&&type==='keyDown'?{text:'\r',unmodifiedText:'\r'}:{})});};
+    await evaluate(`document.querySelector('#grid-focus-basic button').focus()`);
+    await nativeKey('ArrowDown');
+    assert.equal(await evaluate('document.activeElement.textContent'),'4');
+    await nativeKey('End');assert.equal(await evaluate('document.activeElement.textContent'),'6');
+    await nativeKey('Home',2);assert.equal(await evaluate('document.activeElement.textContent'),'1');
+    await nativeKey('Tab');assert.equal(await evaluate('document.activeElement.textContent'),'2');
+    assert.equal(await evaluate(`Array.from(document.querySelectorAll('#grid-focus-basic button')).every(button=>!button.hasAttribute('tabindex'))`),true);
+    await evaluate(`document.querySelector('#grid-focus-colors [aria-label="Red"]').focus()`);
+    await nativeKey('ArrowDown');assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`),'Indigo');
+    assert.equal(await evaluate(`document.getElementById('grid-focus-color-selection').textContent`),'Selected: Red','focus movement does not select a swatch');
+    await nativeKey('End');await nativeKey('Enter');
+    await waitFor(`document.getElementById('grid-focus-color-selection').textContent==='Selected: Black'`);
+    assert.equal(await evaluate(`document.querySelector('#grid-focus-colors [aria-pressed="true"]').getAttribute('aria-label')`),'Black');
+    assert.equal(await evaluate(`document.querySelectorAll('#grid-focus-colors button[tabindex="0"]').length`),1);
     await evaluate(`document.querySelector('#grid-focus-calendar button[tabindex="0"]').focus()`);
     const turn = async (key, shiftKey, month, day) => {
-      await evaluate(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
-        key: ${JSON.stringify(key)}, shiftKey: ${shiftKey}, bubbles: true, cancelable: true,
-      }))`);
+      await nativeKey(key,shiftKey?8:0);
       await waitFor(`document.getElementById('grid-focus-month')?.textContent === '${month}' &&
         document.activeElement.getAttribute('aria-label') === '${month}-${day}' &&
         document.activeElement.tabIndex === 0`);
@@ -157,6 +256,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await turn('PageDown', false, '2026-05', '01');
     await turn('PageUp', true, '2025-05', '01');
     await turn('ArrowLeft', false, '2025-04', '30');
+    await turn('ArrowDown', false, '2025-05', '07');
   }
   assert.deepEqual(exceptions, []);
   console.log('useGridFocus: selector, geometry, boundaries, page modifiers, and roving tab stops');

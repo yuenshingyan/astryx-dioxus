@@ -622,17 +622,7 @@
     "owner": "agent-08",
     "phase": "review",
     "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
-    "requirements": [
-      "useGridFocus:01",
-      "useGridFocus:02",
-      "useGridFocus:03",
-      "useGridFocus:04",
-      "useGridFocus:05",
-      "useGridFocus:06",
-      "useGridFocus:07",
-      "useGridFocus:08",
-      "useGridFocus:09"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:useGridFocus"
     ],
