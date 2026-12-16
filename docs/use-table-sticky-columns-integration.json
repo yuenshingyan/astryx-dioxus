@@ -1,0 +1,47 @@
+{
+  "component": "useTableStickyColumns",
+  "pr": 500,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/500",
+  "state": "MERGED",
+  "checked_head": "b52774ed9a97d04d12cee55168152b4de0211a73",
+  "merge_commit": "7c1b656cc9e078dbdd082d0bd8732e7ad487f48a",
+  "checked_tree": "3eda350c39c4539b7d752448e54d174723aeb7b6",
+  "proposed_tree": "3eda350c39c4539b7d752448e54d174723aeb7b6",
+  "actual_tree": "3eda350c39c4539b7d752448e54d174723aeb7b6",
+  "fetched_main_ancestry": "passed",
+  "ci": {
+    "pull_request": {
+      "run": "49822160540",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "pull_request",
+      "headSha": "b52774ed9a97d04d12cee55168152b4de0211a73"
+    },
+    "push": {
+      "run": "49822147022",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "headSha": "b52774ed9a97d04d12cee55168152b4de0211a73"
+    }
+  },
+  "automatic_retries": false,
+  "budget_changes": false,
+  "inventory": {
+    "before": 213,
+    "after": 214,
+    "total": 261,
+    "outside_after": 47
+  },
+  "canonical_requirements_closed": [
+    "useTableStickyColumns:01",
+    "useTableStickyColumns:02",
+    "useTableStickyColumns:03",
+    "useTableStickyColumns:04"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false,
+  "source_scope": "Existing Table plugin owner; untransformed RO border boxes and literal string matching; shared pinned Core/Neutral shadow tokens. No dependency/API/cascade/ownership change.",
+  "evidence_limits": "17 related rendering tests, local 87 versus isolated 80 units, 22 doctests and two compiled desktop browser suites are separate from full remote Rust/Clippy/WASM. No independent original paint, full Table/windowing/divider parity, physical AT/device or hydration acceptance.",
+  "historical_failures_and_review": "Original applied64395014 and recovery exit143/applied86dd9b4f retained. Actual unchanged-controller scale/whitespace failures and harness mistakes remain in local receipt. Static-review corrections and source limits preserved."
+}

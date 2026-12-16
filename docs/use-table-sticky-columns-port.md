@@ -97,7 +97,11 @@ regressions were separately reproduced against an unchanged compiled controller.
 - Unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain
   unresolved and were not rerun.
 
-Four detail requirements are locally verified: **2,268 → 2,264 open**. The full
-migration parent remains unchecked. Verified integration stays **213/261** until
-isolated publication passes both exact-head CI events, unchanged head/tree checks
-and fetched-main ancestry. Unrelated local Layer/private research work is excluded.
+Four detail requirements are verified: **2,268 → 2,264 open**. The full migration
+parent remains unchecked. The isolated candidate passed both exact-head full CI
+events on their first attempts and verified main integration in
+[PR #500](https://github.com/yuenshingyan/astryx-dioxus/pull/500):
+**213 → 214/261 integrated**. [Publication proof](use-table-sticky-columns-integration.json)
+records head/tree/CI/ancestry. Full Rust tests, all-target Clippy and WASM passed
+remotely for this candidate. Unrelated unpublished Layer/private research work
+was excluded and is not covered by that full-suite claim.
