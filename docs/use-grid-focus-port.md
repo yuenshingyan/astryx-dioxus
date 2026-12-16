@@ -1,8 +1,9 @@
 # useGridFocus verified contract
 
 The nine canonical requirements (`useGridFocus:01–09`) are locally verified and
-checked. The full-migration parent remains open. Integration advances from 211
-to 212 only after both exact-head CI events and verified main integration.
+checked. The full-migration parent remains open. Integration advanced **211 → 212**
+after both exact-head CI events and verified main integration in
+[PR #496](https://github.com/yuenshingyan/astryx-dioxus/pull/496).
 
 ## Source and unchanged implementation
 
@@ -69,6 +70,8 @@ focus-indicator/recipe appearance and assistive-technology announcements remain
 parent gates. AX/DOM names are not speech. Known unrelated ButtonGroup half-gap
 and ProgressBar idle-layout failures are not repaired or relabelled passing.
 
-Publication requires unchanged-head push/PR CI, checked/proposed/actual tree
-equality, MERGED state and fetched-main ancestry. No automatic retry, budget,
-comparator or diagnostic-suppression change is introduced.
+Publication is verified: unchanged-head push/PR CI passed, checked/proposed/actual
+trees matched, and MERGED state/fetched-main ancestry passed. Full Rust, all-target
+Clippy and WASM passed in both CI events. [Publication proof](use-grid-focus-integration.json)
+records the exact identities. No automatic retry, budget, comparator or diagnostic-
+suppression change was introduced.
