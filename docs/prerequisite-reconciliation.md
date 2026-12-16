@@ -10,8 +10,9 @@ A subsequent coordinator-local follow-up verified and closed **useImageMode:01â€
 see [the current receipt](prerequisite-implementation/useImageMode.json). Live open
 requirements are **2,281**, with **267 tasks / 0 eligible / 253 held / 14 recorded
 research results**. The parent and dispatch holds remain intact. The integration
-counter stays at verified **210/261** until isolated publication and exact-head
-CI/merge verification for this next entry. No unrelated Layer work is dispatched.
+counter subsequently advanced to **211/261** after isolated PR #494 passed both
+exact-head CI events, merge-tree equality and fetched-main ancestry verification.
+Fifty entries remain outside integration. No unrelated Layer work was dispatched.
 
 ## Previous local useMediaQuery acceptance
 

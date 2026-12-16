@@ -404,10 +404,9 @@
     {
       "id": "mounted-wiring",
       "title": "Mounted showcase wiring",
-      "component_count": 2,
+      "component_count": 1,
       "components": [
-        "useGridFocus",
-        "useImageMode"
+        "useGridFocus"
       ],
       "remaining_prerequisite": "Coordinator-owned registration is routine scoped wiring, followed by real mounted checks, not an invented API/dependency approval.",
       "execution_state": "not-authorized; current owner review/scope approval required"
@@ -5317,10 +5316,10 @@
       "agent": "agent-03",
       "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
-      "integration_status": "pending-review",
-      "workstream": "mounted-wiring",
+      "integration_status": "merged",
+      "workstream": "integrated-requirement-audit",
       "review_state": "selection-held",
-      "assessment": "local-contract-verified; parent-and-publication-held",
+      "assessment": "local-contract-verified-and-published-494; parent-held",
       "saved_assignment_states": {
         "applied": 2,
         "held": 1

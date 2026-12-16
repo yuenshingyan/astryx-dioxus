@@ -1,0 +1,298 @@
+{
+  "component": "useImageMode",
+  "status": "isolated-candidate-locally-verified",
+  "base": "f025b73afd437d3d0e6a9bcb99415d781e2b4938",
+  "local_source_commit": "36f87594",
+  "isolation": "Only image-hook contribution and main-compatible closure records; no unrelated Layer, private reconciliation or ten private research results.",
+  "source_fingerprint": "97ac1e610eb6d966b0cf5f0f936e0a2087c25735dedc6114a2468a87e2352b4d",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "THIRD_PARTY_NOTICES.md": "2ca2381f20491d6c7da5850df70a738df8a4547ed88919484aedb49c81bc460c",
+    "examples/image_mode.rs": "83b98e4593a46edd1396abbd68e8b642ae1699f6f1f162fa1b426e4249a68296",
+    "examples/showcase.rs": "288b0bbc8049de880dcadce546b2ce2e6b79a9a54b08a294c0f083e841ff99eb",
+    "examples/showcase/use_image_mode.rs": "a268bbc5473f83e2456bda83adad18d801e3728d31e6388a16020340bede5eb2",
+    "scripts/verify_queue_contribution.py": "6bf24e12820c4fad9a6e78615c405b8c30dd2937b66da8507290dd1d8ecb4aac",
+    "src/hooks/use_image_mode.js": "747a7fe2ec1533727ff2361aacc8db0007798b9c7c8dce5a7fb3464ddb87a68e",
+    "src/hooks/use_image_mode.rs": "5a7513bbc2177edfa0529766c6c3ad35e0109b4e451f695154792a83d4538e9b",
+    "tests/fixtures/media-theme/moody-scene-horizontal-1.png": "8e2bb1fbe43f2d7905b439ca12edf9a3e8c9a97bafe3d5888547d4a5ae3a3d44",
+    "tests/use_image_mode.browser.mjs": "e9c29fe846f2eb47d8156b32af77edd6e95e1b58224cdf7734f6dae04ba84d98",
+    "tests/use_image_mode.rs": "cc55ca2377b2a93446919a5e6b6f89deb866d9458b888f615415d37f31ccdbc8",
+    "tests/use_image_mode_closure.browser.mjs": "98af826bc7af0bc1628e299d836260d8a0d3baacc38f25512a98d7ac225fd972",
+    "tests/use_image_mode_closure.rs": "b49a8f96cb346b71c0d1df911d14e79c42b77ea494db665f7c15f0f2eb0a8497",
+    "tests/use_image_mode_lifecycle.browser.mjs": "b9dffc01e4e74827608b1632e1baae39fc8b78e60e8da5728045883956f8a6eb"
+  },
+  "closed_requirements": [
+    "useImageMode:01",
+    "useImageMode:02",
+    "useImageMode:03",
+    "useImageMode:04",
+    "useImageMode:05"
+  ],
+  "verification": {
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.329,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_image_mode",
+          "--test",
+          "use_image_mode_closure",
+          "--test",
+          "media_theme"
+        ],
+        "exit_code": 0,
+        "seconds": 81.298,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/ssr.log",
+        "log_sha256": "3dbeea5761120479c046d1688060a41edbacc65b18a379d03779dc9848a428cf"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 24.346,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/units.log",
+        "log_sha256": "6cc4926a24e8530cdb06c0b074c47ec7d15620da50fe11053baa22a478d6749b"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 9.825,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/docs.log",
+        "log_sha256": "204c79ef4d7aa86984b549e4b828ee8c46de837bee92df8a435eb887acf89fa9"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 27.751,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/no-default.log",
+        "log_sha256": "dded66b0327833063f2384179fd8e492ecb8784d5114be4a4d17eb6e62f014f3"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_image_mode",
+          "--test",
+          "use_image_mode_closure",
+          "--test",
+          "media_theme",
+          "--example",
+          "showcase",
+          "--example",
+          "image_mode",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 72.951,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/clippy.log",
+        "log_sha256": "123eb87dbd8f6a03f1296ebf5befaec8108fcea770afe4e4fd4839a5b18f2485"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "image_mode",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 62.586,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/wasm.log",
+        "log_sha256": "e29f0bd7a07796eda225c956ae0ece8daeb047fa02b478c5322af3a1e06e9fe2"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "image_mode",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 63.058,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/wasm-clippy.log",
+        "log_sha256": "cf01caccf8217c06b17a779325e0879dca756275e9df5bd9d90a0d45c0acf9bd"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.312,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/runner-tests.log",
+        "log_sha256": "aa65c6836c9eef6faf7d5a0bc25901ef06b8b884460e9b78e2ae8166d7e4d207"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_image_mode.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.129,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "closure-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_image_mode_closure.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/closure-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_image_mode_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_image_mode','use_image_mode_closure','use_image_mode_lifecycle','media_theme'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 160.265,
+        "log": "/tmp/astryx-use-image-mode-publication-evidence/browser.log",
+        "log_sha256": "ed5daae938df49a616f1fe2219717fc8668e73fb86412a1826f62b20fd3740f7"
+      }
+    ],
+    "counts": {
+      "focused_ssr": 6,
+      "library_units": 79,
+      "doctests": 22,
+      "browser_suites": 4,
+      "planning_regressions": 17,
+      "runner_regressions": 21
+    },
+    "browser_budget_seconds": 75,
+    "automatic_retries": false
+  },
+  "full_component_complete": false,
+  "publication_authorized": true,
+  "required_before_merge": [
+    "Exact unchanged push and PR heads both have passing full CI",
+    "Checked/proposed/actual trees match and fetched-main ancestry passes"
+  ],
+  "inventory_before": 210,
+  "inventory_delta_before_verified_merge": 0,
+  "preserved_review_correction": {
+    "scope": "Read-only review, not independent runtime or parent acceptance",
+    "log": "/tmp/astryx-use-image-mode-db0e8f20/static-review.log",
+    "sha256": "547d076fb74854addb3d2ff0f54c91a842738cb48e7d1668af40038fb96ab1f1",
+    "finding": "Missing-canvas light fallback on white pixels could not distinguish failure from successful detection.",
+    "resolution": "Changed the case to black pixels with light fallback, retained async completion acknowledgement, and asserted additional real bitmap decode/close. All fourteen selected runtime checks then passed with the stronger assertion."
+  },
+  "preserved_failure": {
+    "exit_code": 1,
+    "assertion": "Wait failed imageModeRequests.length === 1 && mounted MediaTheme is dark",
+    "log": "/tmp/astryx-use-image-mode-db0e8f20/baseline-mount.log",
+    "sha256": "123c898bfa80a1221fb449af72779c2186fba291e3f8609892c189ee43d74107",
+    "correction": "Require runner showcase URL and register existing example; no assertion, comparator or budget weakening"
+  }
+}

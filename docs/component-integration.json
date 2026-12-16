@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "e576c104f93c90524ed8b8b1009737b279231600",
+  "main_checkpoint": "c155ae4d823063f4f745b07c06525cf5badc589f",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -16470,8 +16470,10 @@
     },
     {
       "component": "useImageMode",
-      "integration_status": "pending-review",
+      "integration_status": "merged",
       "dependency_review": "reviewed",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/494",
+      "verified_main_merge": "c155ae4d823063f4f745b07c06525cf5badc589f",
       "local_acceptance": {
         "status": "accepted",
         "requirements": ["useImageMode:01", "useImageMode:02", "useImageMode:03", "useImageMode:04", "useImageMode:05"],

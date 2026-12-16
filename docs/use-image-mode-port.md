@@ -1,8 +1,10 @@
 # useImageMode local acceptance
 
-The five canonical requirements are locally verified; the full migration parent
-remains open. Publication requires a separately checked, isolated contribution
-and both exact-head CI events before any inventory advance.
+The five canonical requirements are verified and published in
+[PR #494](https://github.com/yuenshingyan/astryx-dioxus/pull/494): **210 → 211/261**
+integrated. Both exact-head CI events, tree equality and fetched-main ancestry
+passed. The full-migration parent remains open. [Publication proof](use-image-mode-integration.json)
+records the isolated contribution; unrelated local work was not published.
 
 ## Source and recovery
 
@@ -63,7 +65,8 @@ with unchanged 75-second budgets and no automatic retries or suppressions.
 
 The five detail boxes may close on this local evidence. The parent remains open:
 independent upstream paint/foreground-contrast comparison, cross-engine and any
-applicable parent gates are not claimed passed. Full-suite remote CI is required
-for the extracted publication candidate. Unrelated previously recorded ButtonGroup
+applicable parent gates are not claimed passed. Full-suite remote CI passed for
+the extracted candidate: full Rust, all-target Clippy and WASM, on both exact-head
+push and PR events without retries or budget changes. Unrelated previously recorded ButtonGroup
 native half-gap and ProgressBar idle-layout failures are neither repaired nor
 relabeled passing here. No unrelated Layer work is included in publication.
