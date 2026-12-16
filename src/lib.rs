@@ -359,6 +359,7 @@ pub use item::{Item, ItemAlign, ItemDensity, ItemLabel, ItemLayout, ItemProps, I
 pub use kbd::{Kbd, KbdError, KbdText};
 pub use layer::{
     LayerContentBoundary, LayerInset, LayerPlacement, LayerProvider, LayerProviderProps,
+    LayerProviderWithOptions, LayerProviderWithOptionsProps, LayerToastConfig,
 };
 pub use layout::{
     Layout, LayoutContent, LayoutContentProps, LayoutFooter, LayoutFooterProps, LayoutHeader,

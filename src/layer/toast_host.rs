@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
 
+use super::layer_provider::LayerToastConfig;
 use crate::toast::ToastEntry;
 use crate::{
     ToastCollisionBehavior, ToastDismissFn, ToastDismissReason, ToastOptions, ToastViewport,
@@ -113,6 +114,10 @@ impl ToastQueue {
 }
 
 #[component]
-pub(crate) fn ToastHostOutlet(children: Element) -> Element {
-    rsx! { ToastViewport { {children} } }
+pub(crate) fn ToastHostOutlet(children: Element, toast: LayerToastConfig) -> Element {
+    rsx! {
+        ToastViewport { position: toast.position, max_visible: toast.max_visible, inset: toast.inset,
+            {children}
+        }
+    }
 }

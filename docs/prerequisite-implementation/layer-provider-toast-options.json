@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "status": "coordinator-local partial LayerProvider toast configuration recovery; not full Layer/Toast migration",
+  "base": "cf31472b755f586fbe4af63b3f0bc7b71c475ec7",
+  "requirement_owner": "review-remaining-LayerProvider",
+  "requirement_refs": [
+    "LayerProvider:01",
+    "LayerProvider:03",
+    "LayerProvider:05",
+    "LayerProvider:07",
+    "LayerProvider:08"
+  ],
+  "requirements_closed": false,
+  "decision": {
+    "user_response": "you decide",
+    "decision": "explicit Some(0) clears the corresponding toast reservation; None inherits",
+    "basis": "documented set-edge replacement contract",
+    "compatibility": "deliberate divergence from pinned truthiness and previous Rust behavior; document migration from Some(0) to None when inheritance was intended",
+    "publication": "local only; no push or merge"
+  },
+  "compatibility": {
+    "additive_api": [
+      "LayerProviderWithOptions",
+      "LayerProviderWithOptionsProps",
+      "LayerToastConfig"
+    ],
+    "original_layer_provider_props": "unchanged two-field struct literal compiled in test",
+    "behavior_change": "ToastInset Some(0) now clears only its toast reservation. Use None for inheritance. Applies to existing ToastViewport as well as new configured provider. Deliberately differs from pinned truthiness.",
+    "preserved": "default bottom-end/five, zero count unlimited, nonzero/negative offsets and original provider inset semantics",
+    "numeric_scope": "existing usize visible count and Option<i32> toast offsets; no universal JavaScript-number/fractional parity claim"
+  },
+  "ownership": {
+    "provider_config_outlet": "original Layer owner; shared private provider function without wrapper provider or new context",
+    "toast_override": "Toast viewport owner",
+    "unchanged": "queue logic, registry, announcement owner, timers/gesture controllers, context boundary, lazy registration/fallback, renderer, styles/cascade and dependencies"
+  },
+  "upstream_sources": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "sources": [
+      {
+        "path": "Layer/LayerProvider.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/LayerProvider.tsx",
+        "bytes": 3302,
+        "sha256": "c7dd696debba8fb544a307115b472f3bb7f5559487c8d16e61c01883045636ba"
+      },
+      {
+        "path": "Layer/LayerContext.ts",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/LayerContext.ts",
+        "bytes": 2521,
+        "sha256": "9867ae7c034fcf279e9633799a3e36f66bc3f844599f311d38bc43d5bf363017"
+      },
+      {
+        "path": "Layer/toastHost.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/toastHost.tsx",
+        "bytes": 7905,
+        "sha256": "61494140658706bcb93f4e1f25f918d405bec3564948ac202ecacb50d3f9f3f3"
+      },
+      {
+        "path": "Toast/ToastViewport.tsx",
+        "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Toast/ToastViewport.tsx",
+        "bytes": 40976,
+        "sha256": "68dcfc39e6732b5f3249cd8c6b7aa4dc4555218cff2ff79ec824d05d41fbb25c"
+      }
+    ]
+  },
+  "saved_recovery": {
+    "commit": "e4af6ede13f92a2f369693f05cf471455f29f020",
+    "files": [
+      {
+        "path": "src/layer/layer_provider.rs",
+        "sha256": "4cddae0871bb2a82356dee2d92f46bcf3a3115e20c466e9992456edbf41d4cf7"
+      },
+      {
+        "path": "src/layer/toast_host.rs",
+        "sha256": "cb633d13e6e3f5972b60e3ebe3679cbe64c4bbcd5da9cff8166f8d3021482c19"
+      },
+      {
+        "path": "tests/layer_provider.rs",
+        "sha256": "77faade7912a265f1ac05fa435e1b650fec4f353e95d9947e7d1107a4a6f2def"
+      },
+      {
+        "path": "examples/showcase/layer_provider.rs",
+        "sha256": "533fec054cbcdc6df180f9bd3f4daac53be7dc867a3318f86e2e20e85d2fb7ce"
+      },
+      {
+        "path": "tests/layer_provider.browser.mjs",
+        "sha256": "97fc0d1ef0a5bd27394650507c730df52d392931f293380c8ef96d0b5ff3796b"
+      }
+    ],
+    "method": "narrow compatible adaptation; retain default props API, all existing inset/placement/browser assertions, add original configured recipes with collision-free IDs"
+  },
+  "source_files": [
+    {
+      "path": "README.md",
+      "sha256": "1dc96ccd939e7eb8b4f8c8f9a755595dc93fc28ed17baa248e25c195d4ce2c40"
+    },
+    {
+      "path": "docs/layer-provider-port.md",
+      "sha256": "c44b8512979e7a6a55ae47597e89b03dae69852460d06dab330c508abff885ad"
+    },
+    {
+      "path": "docs/layer-provider-toast-options-port.md",
+      "sha256": "f0bca098db7cc0d2d929f3f65bfd5cc87d1b0a4b6c73a28640d68ea39387545d"
+    },
+    {
+      "path": "examples/showcase/layer_provider.rs",
+      "sha256": "56e790edaf9f409aeb72a4897408affaa2215dbff3ee05fc20340db5c799a31f"
+    },
+    {
+      "path": "src/layer/layer_provider.rs",
+      "sha256": "769b5c8358dde7c21f66223b682bea47573cd71f0c7012f987018dfe56530c57"
+    },
+    {
+      "path": "src/layer/mod.rs",
+      "sha256": "061ca283bcdfe60812909712d6b783143df241a8f8993b373bef0ea27f7cc645"
+    },
+    {
+      "path": "src/layer/toast_host.rs",
+      "sha256": "581b8ff37cdc314d882456761955f24d051834cb623206396994a9483c58085a"
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "8f98aad0932dfe9bf7e91c19b469dbfb5945698b70246d30d684e307b6c6c78b"
+    },
+    {
+      "path": "src/toast/toast_viewport.rs",
+      "sha256": "46e7a91f8f8f79973f990a6914925ffc39e070a6efeac9e4c0d8db10c3ed73b1"
+    },
+    {
+      "path": "src/toast/types.rs",
+      "sha256": "3790c9d0798cb133c5be06bbb88bbe155f3c9e70bd201d1cd14ed69311fa3d4b"
+    },
+    {
+      "path": "tests/layer_provider_closure.rs",
+      "sha256": "3916c5e435e08725a2f1fed24b4ea152e391ac2bfb2b526b39928688fb898a18"
+    },
+    {
+      "path": "tests/layer_provider_options.browser.mjs",
+      "sha256": "782bb367e2d8870d1e06090bea8d7711206551519bc5b48ab6dcdb3af9492f1f"
+    },
+    {
+      "path": "tests/layer_provider_options.rs",
+      "sha256": "37aefe94e63d75fd511b6148bec6f775334851a0874f0dc02b4678c1ba371c80"
+    }
+  ],
+  "source_fingerprint": "ec20a595be9088f363f97b3b20452e9abfc31b6fa91d10a6cf5dccdd4f9cc183",
+  "checks": {
+    "focused_rust_targets": [
+      "layer_provider_options",
+      "layer_provider",
+      "layer_provider_closure",
+      "toast_host",
+      "toast",
+      "layer_resets",
+      "button_group_complete",
+      "dialog",
+      "dialog_closure",
+      "dialog_header",
+      "dialog_header_closure",
+      "dialog_naming",
+      "alert_dialog",
+      "use_imperative_dialog",
+      "text_complete",
+      "command_palette",
+      "lightbox",
+      "tokenizer"
+    ],
+    "focused_rust_tests": 83,
+    "library_units": 77,
+    "rustdoc_tests": 22,
+    "strict_focused_clippy": "passed locked offline lib, showcase and 18 listed test targets, -D warnings",
+    "no_default_library": "passed locked offline",
+    "showcase_wasm": "passed locked offline",
+    "format_css_whitespace": "passed",
+    "planning": "27 regressions, canonical index/plan validation passed; 0 eligible / 253 held / 14 recorded results",
+    "browser_suites": [
+      "layer_provider_options",
+      "layer_provider",
+      "toast",
+      "layer_resets",
+      "dialog",
+      "dialog_header",
+      "dialog_header_closure",
+      "alert_dialog",
+      "use_imperative_dialog",
+      "use_imperative_dialog_closure",
+      "dialog_naming",
+      "dialog_entrance_input",
+      "input_hold_interaction",
+      "tooltip",
+      "use_tooltip_closure",
+      "hover_card",
+      "text_tooltip",
+      "status_dot_tooltip",
+      "tooltip_presentation",
+      "use_press_feedback",
+      "drawer",
+      "mobile_nav",
+      "dropdown_menu",
+      "command_palette",
+      "lightbox",
+      "tokenizer"
+    ],
+    "browser_suite_count": 26,
+    "browser_engine": "Chrome/159.0.8154.59 desktop CDP",
+    "browser_process_budget_seconds": 75,
+    "browser_execution": "19 completed before outer command interruption; explicit continuation of seven unfinished suites passed, including 30 source-derived press-feedback PNG comparisons; not one uninterrupted successful batch",
+    "full_local_rust_all_target_clippy": "not run",
+    "remote_ci": "not run; local-only user request"
+  },
+  "coverage": [
+    "all four placements/default five/zero count/usize::MAX",
+    "original and configured defaults, nested root precedence",
+    "all four explicit zero offsets and None inheritance",
+    "negative/extreme i32 serialization without changing existing numeric contract",
+    "root/nested reactive settings and whole-value inset clearing/restoration",
+    "application mount count; real input/focus/viewport/newest-row identity; hidden queue entries reappear",
+    "actual computed zero top/bottom/left/right viewport edges; anchored layer insets unchanged; RTL",
+    "saved top-end/three and toast-above-56px-bar recipes, existing placement repair untouched"
+  ],
+  "retained_failures": [
+    {
+      "case": "baseline explicit-zero regression",
+      "command": "cargo test --locked --offline --test layer_provider_closure explicit_zero_toast_override_replaces_only_its_edge",
+      "result": "exit101: expected Some(0px), actual Some(56px) at original line225",
+      "interpretation": "old Rust behavior matches pinned truthiness; new expected contract was explicitly selected after user delegated the decision, not claimed as pinned behavior parity"
+    },
+    {
+      "case": "historical saved e4af6ede validation",
+      "result": "provider tests historically passed before toast_host !html.contains(role=status) failure; original worktree unavailable/prunable and browser unrun",
+      "this_slice": "saved provider assertion union adapted, current unchanged toast_host suite passed; historical failure is not rewritten or claimed to have passed unchanged"
+    },
+    {
+      "case": "final outer-command timeout",
+      "record": {
+        "status": "outer command timed out at 1200 seconds",
+        "interrupted_suite": "use_press_feedback; no completed result",
+        "completed_browser_suites": [
+          "layer_provider_options",
+          "layer_provider",
+          "toast",
+          "layer_resets",
+          "dialog",
+          "dialog_header",
+          "dialog_header_closure",
+          "alert_dialog",
+          "use_imperative_dialog",
+          "use_imperative_dialog_closure",
+          "dialog_naming",
+          "dialog_entrance_input",
+          "input_hold_interaction",
+          "tooltip",
+          "use_tooltip_closure",
+          "hover_card",
+          "text_tooltip",
+          "status_dot_tooltip",
+          "tooltip_presentation"
+        ],
+        "completed_rust": "83 focused/18 targets, 77 library, 22 rustdoc, strict focused Clippy, no-default and WASM passed before browser interruption",
+        "power_observation": "sleep/wake events observed during validation window; not a complete causal diagnosis",
+        "process_cleanup": [
+          {
+            "pid": 76858,
+            "owned_command": "dx serve --example showcase --web --locked --offline --addr 127.0.0.1 --port 49927 --open false --watch false",
+            "action": "terminated only the verified owned process group"
+          },
+          {
+            "pid": 77274,
+            "owned_command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless=new --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 --user-data-dir=/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/tmp9au5psfk/chrome about:blank",
+            "action": "terminated only the verified owned process group"
+          }
+        ],
+        "budgets_unchanged": true,
+        "saved_logs": "/tmp/astryx-layer-toast-cf31472b/interrupted-final-run",
+        "not_run_after_timeout": [
+          "drawer",
+          "mobile_nav",
+          "dropdown_menu",
+          "command_palette",
+          "lightbox",
+          "tokenizer",
+          "planning regressions/index/whitespace tail"
+        ]
+      },
+      "logs": [
+        {
+          "name": "chrome.log",
+          "sha256": "72251bbab303c369af1acf75c84462a7f3c578dddc509a9f102cf62ec4e69c37"
+        },
+        {
+          "name": "preview.log",
+          "sha256": "e5bebd62c826f0aaf87a7198f10c1be83dd61322a2abdfde2ecfe2846b9b16ec"
+        },
+        {
+          "name": "sleep-wake-observations.log",
+          "sha256": "6fc7f85fc55d3653b6b6bae760f31846cbc363969f0a65fce217386b74a1d9d0"
+        }
+      ],
+      "continuation": {
+        "status": "passed unfinished seven suites; original timeout retained",
+        "completed": [
+          "use_press_feedback",
+          "drawer",
+          "mobile_nav",
+          "dropdown_menu",
+          "command_palette",
+          "lightbox",
+          "tokenizer"
+        ],
+        "running": null,
+        "budget_seconds": 75,
+        "automatic_retries": false
+      }
+    },
+    {
+      "case": "historical ProgressBar layout budget and Lightbox stale-library/readiness failures",
+      "this_slice": "historical receipts unchanged; ProgressBar not rerun/marked passed; existing repaired Lightbox suite passed in continuation"
+    }
+  ],
+  "static_review": {
+    "result": "no concrete in-scope implementation defects; read-only research, not runtime",
+    "log_sha256": "230e9432c73c20d07e3c242ee2dce16d6d8e7373419d72b39674e8015d5b116c",
+    "followup": "coordinator added signed/extreme numeric, reactive nested and actual computed zero-edge assertions after noted coverage gaps",
+    "still_open": "configuration changes during dismissal/exit and complete timer-continuity combinations"
+  },
+  "preservation": {
+    "all_14_recorded_task_objects_reports_and_queue_files_unchanged": true,
+    "no_queue_dispatch_or_hold_release": true,
+    "checklist_unchanged": true,
+    "historical_reports_receipts_worktrees_preserved": true,
+    "inventory_advanced": false
+  },
+  "remaining": [
+    "full original-context/default and cross-copy reset audit",
+    "fallback root, late import/no-Toast registration and stable host lifecycle",
+    "modal outlet/rehosting and public Layer renderer",
+    "identity/hydration/cross-bundle protocol",
+    "dismissal/exit configuration and full timer-continuity matrix",
+    "vertical writing/safe-area/physical/cross-engine",
+    "independently executed upstream paint and actual speech/parent review",
+    "full local Rust/all-target Clippy and separately authorized CI"
+  ],
+  "publication": {
+    "push": false,
+    "merge": false,
+    "remote_ci": false,
+    "local_commit_only": true
+  }
+}

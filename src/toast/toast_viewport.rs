@@ -32,7 +32,8 @@ pub fn ToastViewport(
         ("inline-start", inset.start),
         ("inline-end", inset.end),
     ] {
-        if let Some(value) = value.filter(|value| *value != 0) {
+        // Omission inherits; zero is an explicit replacement, not omission.
+        if let Some(value) = value {
             style.push_str(&format!("--_astryx-layer-inset-{edge}:{value}px;"));
         }
     }

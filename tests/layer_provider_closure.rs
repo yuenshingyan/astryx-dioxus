@@ -199,6 +199,68 @@ fn provider_forwards_all_numeric_and_css_edges_to_layers_and_toasts() {
     }
 }
 
+fn resolved_edge<'a>(tag: &'a str, edge: &str) -> Option<&'a str> {
+    let style = tag.split_once("style=\"")?.1.split('"').next()?;
+    let property = format!("--_astryx-layer-inset-{edge}:");
+    style
+        .rsplit(';')
+        .find_map(|declaration| declaration.strip_prefix(&property))
+}
+
+#[test]
+fn explicit_zero_toast_override_replaces_only_its_edge() {
+    for (inset, edge) in [
+        (
+            ToastInset {
+                top: Some(0),
+                ..ToastInset::default()
+            },
+            "block-start",
+        ),
+        (
+            ToastInset {
+                bottom: Some(0),
+                ..ToastInset::default()
+            },
+            "block-end",
+        ),
+        (
+            ToastInset {
+                start: Some(0),
+                ..ToastInset::default()
+            },
+            "inline-start",
+        ),
+        (
+            ToastInset {
+                end: Some(0),
+                ..ToastInset::default()
+            },
+            "inline-end",
+        ),
+    ] {
+        let mut dom =
+            VirtualDom::new_with_props(EdgeFixture, EdgeFixtureProps { toast_inset: inset });
+        dom.rebuild_in_place();
+        let html = enqueue(&mut dom, 1);
+        let viewport = tag_with(&html, "class=\"astryx-toast-viewport\"");
+        let layer = tag_with(&html, "aria-label=\"Reserved layer\"");
+        for (provider_edge, value) in [
+            ("block-start", "56px"),
+            ("block-end", "2rem"),
+            ("inline-start", "3vw"),
+            ("inline-end", "24px"),
+        ] {
+            assert_eq!(
+                resolved_edge(viewport, provider_edge),
+                Some(if provider_edge == edge { "0px" } else { value }),
+                "{viewport}"
+            );
+            assert_eq!(resolved_edge(layer, provider_edge), Some(value), "{layer}");
+        }
+    }
+}
+
 #[test]
 fn nonzero_toast_override_wins_only_its_edge_and_leaves_layer_unchanged() {
     for (inset, edge, value) in [

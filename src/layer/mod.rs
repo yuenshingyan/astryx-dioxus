@@ -7,7 +7,10 @@ mod toast_host;
 mod use_layer;
 
 pub(crate) use layer_provider::layer_inset_style;
-pub use layer_provider::{LayerInset, LayerProvider, LayerProviderProps};
+pub use layer_provider::{
+    LayerInset, LayerProvider, LayerProviderProps, LayerProviderWithOptions,
+    LayerProviderWithOptionsProps, LayerToastConfig,
+};
 pub use layer_scoped_context::LayerContentBoundary;
 pub(crate) use toast_host::ToastQueue;
 pub use use_layer::LayerPlacement;

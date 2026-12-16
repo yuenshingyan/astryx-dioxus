@@ -25,7 +25,9 @@ impl ToastPosition {
     }
 }
 
-/// Toast-only edge offsets, in CSS pixels. An omitted edge uses the layer inset.
+/// Toast-only edge offsets, in CSS pixels. `None` inherits the layer inset;
+/// `Some(0)` clears that reservation for toasts. This follows the documented
+/// replacement contract rather than the pinned runtime's truthiness check.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ToastInset {
     pub top: Option<i32>,

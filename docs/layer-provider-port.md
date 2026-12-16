@@ -1,5 +1,20 @@
 # Layer Provider: viewport sizing checkpoint
 
+## Current local configuration recovery
+
+The additive [LayerProviderWithOptions recovery](layer-provider-toast-options-port.md)
+now supplies root toast configuration and the saved provider recipes without
+changing `LayerProviderProps`. Explicit toast `Some(0)` now clears its edge;
+use `None` for inheritance. That is a deliberate documented-contract choice,
+not parity with the pinned runtime's truthiness check. Existing inset/placement
+and default-provider assertions remain intact. Full registry/fallback/renderer,
+independent appearance, hydration and parent gates remain open.
+
+The checkpoint and closure notes below are historical evidence; their earlier
+configuration/zero blockers are superseded only by this newer partial receipt.
+
+## Historical viewport sizing checkpoint
+
 `src/layer/layer_provider.rs` supplies logical viewport insets without adding a DOM wrapper. An omitted inset inherits the parent declaration; an explicit declaration replaces it. An explicit empty inset clears the inherited reservation for that subtree. If no edge serializes, the provider supplies no inset style, so the consumer does not opt into inset-specific sizing. Explicit zero values still serialize. `Popover` consumes the nearest declaration for viewport sizing and, in browsers with CSS anchor positioning and named position fallbacks, for keeping the surface out of reserved edges. The provider still owns neither positioning nor stacking.
 
 Pinned Meta Astryx source at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Layer/LayerProvider.tsx` (`df0ad8c6b64e89dafa5324afafcef693aeb4d4cb`) and its spec (`f3b269d45be4d3d5ea91448e5abf5fc2b6f58500`). The pinned source replaces a nested declaration as a whole; FR2 leaves undeclared edges uncontracted, and FR3 requires a default provider to match no provider. The local showcase compares inherited, overridden, cleared, and unprovided insets.
