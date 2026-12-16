@@ -1,0 +1,973 @@
+{
+  "schema_version": 1,
+  "status": "source-only context/default owner audit; no runtime implementation or checklist closure",
+  "base": "37aba48af93009382c3e3fa97f0075b16d25e098",
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "inventory_scope": {
+    "files": 2750,
+    "bytes": 33919118,
+    "extensions": [
+      ".ts",
+      ".tsx",
+      ".js",
+      ".jsx",
+      ".mjs"
+    ],
+    "root": "packages/core/src",
+    "source_manifest_sha256": "509be60584f7496ecf73dee75faf2643b68c3c434ee263847365c4a5824b6acf",
+    "method": "full selected-source extraction at immutable pin; search all factory/module references, inspect literal calls including component-local declarations; manually classify imports/definition/boundary consumers, excluding test-only contexts",
+    "production_factory_declarations": 36,
+    "declaration_files": 30,
+    "not_claimed": "all monorepo packages, runtime cross-copy registry, hydration, actual upstream execution or behavior fidelity"
+  },
+  "summary": {
+    "matching_boundary_entries": 13,
+    "matching_entries_with_representable_default": 9,
+    "matching_entries_without_representable_default": 4,
+    "missing_boundary_entries": 23,
+    "missing_entries_with_existing_context": 13,
+    "missing_entries_without_equivalent_context": 10,
+    "existing_missing_entries_with_representable_default": 2,
+    "extra_boundary_entries": 4
+  },
+  "contexts": [
+    {
+      "name": "AvatarSizeContext",
+      "source": "Avatar/AvatarSizeContext.ts",
+      "line": 23,
+      "declaration_excerpt": "createLayerScopedContext<number>(\n  'AvatarSizeContext',\n  1,\n  36,\n);",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/avatar/avatar_size_context.rs"
+      ],
+      "finding": "Numeric 36 matches; retain owner/default.",
+      "upstream_sha256": "730f50c7b287dfeadf43c1cfec40a097eff23681fcb4bb0b7ebe7f1e29b53043"
+    },
+    {
+      "name": "AvatarGroupContext",
+      "source": "AvatarGroup/AvatarGroupContext.ts",
+      "line": 23,
+      "declaration_excerpt": "createLayerScopedContext<AvatarGroupContextValue | null>(\n    'AvatarGroupContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/avatar_group/avatar_group_context.rs"
+      ],
+      "finding": "Optional owner already represents outside; retain None reset.",
+      "upstream_sha256": "8a980d55d8933225bf3deba802c8615ebc65e118892627d5c7080ba3a4365160"
+    },
+    {
+      "name": "BreadcrumbContext",
+      "source": "Breadcrumbs/Breadcrumbs.tsx",
+      "line": 59,
+      "declaration_excerpt": "createLayerScopedContext<BreadcrumbContextValue>('BreadcrumbContext', 1, {\n    variant: 'default',\n    separator: '/',\n  });",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/breadcrumbs/component.rs",
+        "src/breadcrumbs/breadcrumb_item.rs"
+      ],
+      "finding": "Default settings use the local None separator sentinel, resolved to slash; no fabricated separator provider.",
+      "upstream_sha256": "cbe18c1f4d118bc053438dfca5211a4b4da5d3e92fcc87d6bf5d3a940f8ee79e"
+    },
+    {
+      "name": "ButtonGroupContext",
+      "source": "ButtonGroup/ButtonGroupContext.ts",
+      "line": 23,
+      "declaration_excerpt": "createLayerScopedContext<ButtonGroupContextValue | null>(\n    'ButtonGroupContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/button_group/button_group_context.rs"
+      ],
+      "finding": "Optional owner already represents outside; keep separate compatibility companion constraints.",
+      "upstream_sha256": "65558383f2afbcf57a7b8c3c1f9b06221aaef02ae8ce3d743a1a783d137ffa3a"
+    },
+    {
+      "name": "ChatMessageContext",
+      "source": "Chat/ChatContext.tsx",
+      "line": 28,
+      "declaration_excerpt": "createLayerScopedContext<ChatMessageContextValue | null>(\n    'ChatMessageContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/chat/chat_message_context.rs",
+        "src/chat/chat_message_metadata.rs",
+        "src/chat/chat_message_bubble.rs"
+      ],
+      "finding": "Existing sender/density tuple cannot encode outside. Nullable private payload needed; an assistant/balanced dummy overrides Metadata is_user fallback.",
+      "upstream_sha256": "2c3aa94b65b7dbc246f8f6accd65fc27c155cdd2ee193f887b9813faad08f601"
+    },
+    {
+      "name": "ChatListContext",
+      "source": "Chat/ChatContext.tsx",
+      "line": 44,
+      "declaration_excerpt": "createLayerScopedContext<ChatListContextValue | null>(\n    'ChatListContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/chat/chat_message_list.rs",
+        "src/chat/chat_message.rs"
+      ],
+      "finding": "No equivalent context. Wire Chat-owned list density before reset; omission-aware public message density needs separate approval.",
+      "upstream_sha256": "2c3aa94b65b7dbc246f8f6accd65fc27c155cdd2ee193f887b9813faad08f601"
+    },
+    {
+      "name": "CheckboxRowPressContext",
+      "source": "CheckboxInput/CheckboxRowPressContext.ts",
+      "line": 21,
+      "declaration_excerpt": "createLayerScopedContext(\n  'CheckboxRowPressContext',\n  1,\n  false,\n);",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/checkbox_list/checkbox_list_item.rs",
+        "src/checkbox_list/checkbox_list_item.js",
+        "src/checkbox_input/sync_checkbox.js"
+      ],
+      "finding": "No equivalent context. Boolean owner belongs to CheckboxInput; only the row-owned checkbox gets its provider. Reconcile existing JS press ownership before implementation.",
+      "upstream_sha256": "98ff4ebaf19c2a9ac6144ebe4383c2a8760f47ae6b9ca3eacdf03294461fcaf9"
+    },
+    {
+      "name": "CheckboxListContext",
+      "source": "CheckboxList/CheckboxListContext.tsx",
+      "line": 63,
+      "declaration_excerpt": "createLayerScopedContext<CheckboxListContextValue | null>(\n    'CheckboxListContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/checkbox_list/checkbox_list_context.rs",
+        "src/checkbox_list/checkbox_list_item.rs"
+      ],
+      "finding": "Nonoptional settings/pending/callback owner. Nullable whole payload required; preserve standalone callbacks and required-group behavior.",
+      "upstream_sha256": "b76a87a673c232519094f26cfe74be4816db683c774cc713b6511af6b6aab8d8"
+    },
+    {
+      "name": "CollapsibleGroupPresentationContext",
+      "source": "Collapsible/CollapsibleGroupContext.tsx",
+      "line": 86,
+      "declaration_excerpt": "createLayerScopedContext<CollapsibleGroupPresentationValue | null>(\n    'CollapsibleGroupPresentationContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/collapsible/collapsible_group_context.rs",
+        "src/collapsible/component.rs"
+      ],
+      "finding": "Existing optional presentation can reset to None; preserve separate shared coordination. Missing chevron inheritance is separate omission-aware public API work.",
+      "upstream_sha256": "4c4e5e172563428f21ad298adc06c502f2aa86717ef3762ea87032c0ee691b52"
+    },
+    {
+      "name": "DropdownMenuSurfaceContext",
+      "source": "DropdownMenu/DropdownMenuContext.tsx",
+      "line": 104,
+      "declaration_excerpt": "createLayerScopedContext<DropdownMenuSurfaceValue | null>(\n    'DropdownMenuSurfaceContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/dropdown_menu/dropdown_menu_context.rs",
+        "src/dropdown_menu/dropdown_menu.js",
+        "src/dropdown_menu/dropdown_submenus.js"
+      ],
+      "finding": "No equivalent surface context; region eligibility enum is not host/owner/max-height. Specify JS/Rust ownership before adding a real nullable producer/consumer.",
+      "upstream_sha256": "d92293943d10809d2af138f037d2323d670985ef4bfa795ec4a471bd22c05fcc"
+    },
+    {
+      "name": "DropdownMenuRootOpenContext",
+      "source": "DropdownMenu/DropdownMenuContext.tsx",
+      "line": 121,
+      "declaration_excerpt": "createLayerScopedContext<\n  boolean | null\n>('DropdownMenuRootOpenContext', 1, null);",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/dropdown_menu/component.rs",
+        "src/dropdown_menu/dropdown_menu.js"
+      ],
+      "finding": "No companion context; openness resides in signals/DOM controller. Nullable root-open contract is not false. Reconcile delayed hover invalidation without moving timers silently.",
+      "upstream_sha256": "d92293943d10809d2af138f037d2323d670985ef4bfa795ec4a471bd22c05fcc"
+    },
+    {
+      "name": "DropdownMenuContext",
+      "source": "DropdownMenu/DropdownMenuContext.tsx",
+      "line": 136,
+      "declaration_excerpt": "createLayerScopedContext<DropdownMenuContextValue | null>(\n    'DropdownMenuContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/dropdown_menu/component.rs",
+        "src/dropdown_menu/dropdown_submenus.js"
+      ],
+      "finding": "No equivalent whole context; callbacks, size and drill stack are split across props/data/JS. Preserve distinct shared radio-group protocol; approve any coordination ownership transfer.",
+      "upstream_sha256": "d92293943d10809d2af138f037d2323d670985ef4bfa795ec4a471bd22c05fcc"
+    },
+    {
+      "name": "FormLayoutContext",
+      "source": "FormLayout/FormLayoutContext.ts",
+      "line": 66,
+      "declaration_excerpt": "createLayerScopedContext<{\n  direction: FormLayoutDirection;\n  defaultOptionality?: FormOptionality;\n  defaultEntryErrorBehavior?: EntryErrorBehavior;\n}>('FormLayoutContext', 1, {direction: 'vertical'});",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/form_layout/form_layout_context.rs",
+        "src/field/field_label.rs"
+      ],
+      "finding": "Vertical with unset optionality/error behavior is representable; retain unset rather than fabricate Optional.",
+      "upstream_sha256": "b188cca14d9fac59c50773d5eabdc0f8e66b78718f22833e19e0f2cced6ab674"
+    },
+    {
+      "name": "IconDefaultSizeContext",
+      "source": "Icon/IconDefaultSizeContext.ts",
+      "line": 16,
+      "declaration_excerpt": "createLayerScopedContext<IconSize | null>(\n  'IconDefaultSizeContext',\n  1,\n  null,\n);",
+      "has_boundary_entry": true,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/icon/icon_default_size_context.rs"
+      ],
+      "finding": "Public Signal<IconSize> cannot represent null; Medium is a concrete slot default even where helper fallback renders identically. Approval required for nullable public payload.",
+      "upstream_sha256": "6b03d0be93770232f957ffb026ac562389d70dbfbd5c840ed306f59db4815481"
+    },
+    {
+      "name": "InputGroupContext",
+      "source": "InputGroup/InputGroupContext.ts",
+      "line": 24,
+      "declaration_excerpt": "createLayerScopedContext<InputGroupContextValue | null>(\n    'InputGroupContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/input_group/component.rs",
+        "src/selector/with_options.rs"
+      ],
+      "finding": "No separate membership/ARIA context; actual InputGroup must own nullable membership, label and description IDs. Do not merge with internal disabled state.",
+      "upstream_sha256": "2848d04db792a5dee185b68d1e860b9f4c837186722e9db304376c1179437575"
+    },
+    {
+      "name": "InputGroupInternalContext",
+      "source": "InputGroup/InputGroupInternalContext.ts",
+      "line": 14,
+      "declaration_excerpt": "createLayerScopedContext(\n  'InputGroupInternalContext',\n  1,\n  {isDisabled: false},\n);",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/input_group/input_group_internal_context.rs",
+        "src/selector/with_options.rs",
+        "src/checkbox_list/component.rs"
+      ],
+      "finding": "False disabled state matches, but consumers wrongly infer group membership from this provider presence. Boundary itself supplies the enabled provider. Restore separate membership owner.",
+      "upstream_sha256": "0622499e858df97b4b470edbabaefab18f48e015764df504eaee94828ff20425"
+    },
+    {
+      "name": "LayoutDividerContext",
+      "source": "Layout/LayoutDividerContext.ts",
+      "line": 26,
+      "declaration_excerpt": "createLayerScopedContext<LayoutDividerContextValue | null>(\n    'LayoutDividerContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": true,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/layout/layout_divider_context.rs",
+        "src/layout/component.rs",
+        "src/layout/layout_header.rs",
+        "src/layout/layout_footer.rs"
+      ],
+      "finding": "Signal<bool> false is not null although current header/footer fallbacks render alike. Nullable private payload and coordinated inheritance needed.",
+      "upstream_sha256": "cd00419235117ed95d6d9b4d3e58644b545f10a9844fe5157ffceaa0fa182fee"
+    },
+    {
+      "name": "LayoutSlotsContext",
+      "source": "Layout/LayoutSlotsContext.ts",
+      "line": 50,
+      "declaration_excerpt": "createLayerScopedContext<LayoutSlots>(\n  'LayoutSlotsContext',\n  1,\n  DEFAULT_LAYOUT_SLOTS,\n);",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/layout/layout_slots_context.rs"
+      ],
+      "finding": "Four false flags match the declared default. Preserve separate semantic LayoutArea ownership.",
+      "upstream_sha256": "24fc6151b03589428b58c52ddce1207b9bb5336fe3e8a29f43c5eed7515d0171"
+    },
+    {
+      "name": "ListContext",
+      "source": "List/ListContext.tsx",
+      "line": 87,
+      "declaration_excerpt": "createLayerScopedContext<ListContextValue | null>(\n  'ListContext',\n  1,\n  null,\n);",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/list/list_context.rs",
+        "src/list/list_item.rs"
+      ],
+      "finding": "Nonoptional settings cannot represent no List membership. Nullable private payload; default settings must not masquerade as collection ownership. Reorder/marker contracts remain separate gaps.",
+      "upstream_sha256": "fc4e46e430b25106c06afd6321f4922ccafe58db3f627afed893dde0f492ddfc"
+    },
+    {
+      "name": "MetadataListContext",
+      "source": "MetadataList/MetadataListContext.tsx",
+      "line": 25,
+      "declaration_excerpt": "createLayerScopedContext<MetadataListContextValue | null>(\n    'MetadataListContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": true,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/metadata_list/metadata_list_context.rs",
+        "src/metadata_list/metadata_list_item.rs"
+      ],
+      "finding": "False stacked signal is a concrete provider, not null; current item fallback only masks distinction. Nullable private payload needed.",
+      "upstream_sha256": "691fe004597ee8a12d4ba4995774afb9f6fc1b1fbc93c7414e9bbd34a3db15bc"
+    },
+    {
+      "name": "NavHeadingMenuContext",
+      "source": "NavMenu/NavMenuContext.tsx",
+      "line": 63,
+      "declaration_excerpt": "createLayerScopedContext<NavHeadingMenuContextValue | null>(\n    'NavHeadingMenuContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/nav_menu/nav_heading_menu.rs",
+        "src/nav_menu/nav_heading_menu_item.rs"
+      ],
+      "finding": "Size-only nonoptional context cannot represent outside and lacks closeMenu. Nullable payload plus reset is only partial; preserve upstream NavMenu owner and separately recover dismissal.",
+      "upstream_sha256": "d105bb3bd719b90c4c4bb988f0e1ad55f380cc3a426ac76ffb8060bfc9fc47c6"
+    },
+    {
+      "name": "RadioListContext",
+      "source": "RadioList/RadioList.tsx",
+      "line": 67,
+      "declaration_excerpt": "createLayerScopedContext<RadioListContextValue | null>(\n    'RadioListContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/radio_list/radio_list_context.rs",
+        "src/radio_list/radio_list_item.rs"
+      ],
+      "finding": "Unselected group is not absent group. Nullable private payload, preserve missing-owner error; reset with separate reason owner.",
+      "upstream_sha256": "087406a9fd5da5dafe280e8bbc86ec1dc2ba15b1c6bda539a3800997e3c2b196"
+    },
+    {
+      "name": "RadioListReasonContext",
+      "source": "RadioList/RadioListReasonContext.ts",
+      "line": 22,
+      "declaration_excerpt": "createLayerScopedContext<\n  string | undefined\n>('RadioListReasonContext', 1, undefined);",
+      "has_boundary_entry": false,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/radio_list/radio_list_reason_context.rs",
+        "src/radio_list/radio_list_item.rs"
+      ],
+      "finding": "Existing Option<String> can reset to None. Outer disabled reason affects description and focusability; reset alongside group membership.",
+      "upstream_sha256": "16cede991b6cbb51a3443b483bab384960985d1dd841413317a237c662e07278"
+    },
+    {
+      "name": "SegmentedControlContext",
+      "source": "SegmentedControl/SegmentedControlContext.ts",
+      "line": 41,
+      "declaration_excerpt": "createLayerScopedContext<SegmentedControlContextValue | null>(\n    'SegmentedControlContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/segmented_control/segmented_control_context.rs",
+        "src/segmented_control/segmented_control_item.rs"
+      ],
+      "finding": "Nonoptional selection/callback state cannot encode outside. Nullable private payload; preserve local empty rendering unless separately approving upstream missing-owner error contract.",
+      "upstream_sha256": "5ea456b2c484aa3be03cf98c09019397f2dc1d43329c79c0d26571d51aa48128"
+    },
+    {
+      "name": "SelectorRowLayoutContext",
+      "source": "Selector/SelectorRowLayoutContext.ts",
+      "line": 24,
+      "declaration_excerpt": "createLayerScopedContext<SelectorRowLayout>(\n    'SelectorRowLayoutContext',\n    1,\n    'stacked',\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/selector/selector_row_layout_context.rs",
+        "src/selector/selector_option.rs"
+      ],
+      "finding": "Presence-only marker forces inline and cannot shadow ancestor with stacked. Owner-local stacked/inline enum needed, not another marker.",
+      "upstream_sha256": "f263222fd9a1f044041aa70699223003cbbd7306a576ef3d0e3b7881f7b6ea55"
+    },
+    {
+      "name": "SizeContext",
+      "source": "SizeContext/SizeContext.ts",
+      "line": 29,
+      "declaration_excerpt": "createLayerScopedContext<ElementSize | null>(\n  'SizeContext',\n  1,\n  null,\n);",
+      "has_boundary_entry": true,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/size_context/size_context.rs",
+        "src/compatibility/button_environment.rs"
+      ],
+      "finding": "Public Signal<ElementSize> cannot represent null. Medium masks absence under common current helper fallbacks; upstream permits consumer-specific fallback. Nullable public payload needs approval, including ButtonSizeContext alias.",
+      "upstream_sha256": "02fc6e0766aa236e05c78b0d5254e4f213c117c8a4ff4e287fe99b0c4dd92f82"
+    },
+    {
+      "name": "StepperContext",
+      "source": "Stepper/StepperContext.ts",
+      "line": 93,
+      "declaration_excerpt": "createLayerScopedContext<StepperContextValue | null>(\n    'StepperContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/stepper/stepper_context.rs",
+        "src/stepper/step.rs"
+      ],
+      "finding": "Nonoptional step settings cannot represent outside. Nullable private payload coordinated with distinct internal context. Missing public hook contract remains separate.",
+      "upstream_sha256": "48035ed2262d8eaa58c3dcd3e662c8cfafeb281f8601f4522c54750f1363d45b"
+    },
+    {
+      "name": "StepperInternalContext",
+      "source": "Stepper/StepperContext.ts",
+      "line": 101,
+      "declaration_excerpt": "createLayerScopedContext<StepperInternalContextValue | null>(\n    'StepperInternalContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/stepper/stepper_context.rs",
+        "src/stepper/step.rs"
+      ],
+      "finding": "Existing independent registration/compact coordinator cannot represent null; empty map is still an owner. Nullable payload and cleanup verification; do not merge with public/read context.",
+      "upstream_sha256": "48035ed2262d8eaa58c3dcd3e662c8cfafeb281f8601f4522c54750f1363d45b"
+    },
+    {
+      "name": "TabListContext",
+      "source": "TabList/TabListContext.ts",
+      "line": 52,
+      "declaration_excerpt": "createLayerScopedContext<TabListContextValue | null>(\n    'TabListContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/tab_list/tab_list_context.rs",
+        "src/tab_list/tab.rs",
+        "src/tab_list/tab_menu.rs"
+      ],
+      "finding": "Nonoptional state cannot represent outside. Nullable private payload, preserving existing standalone Tab/empty TabMenu behavior unless separately approving missing-owner error parity.",
+      "upstream_sha256": "e6e03d6d02a11087f7e5504135dcdf9fbc9e2ead5554885cda79cfeb0a06245e"
+    },
+    {
+      "name": "TableContext",
+      "source": "Table/TableContext.ts",
+      "line": 30,
+      "declaration_excerpt": "createLayerScopedContext<TableContextValue | null>(\n  'TableContext',\n  1,\n  null,\n);",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/table/component.rs",
+        "src/table/table_cell.rs",
+        "src/table/table_row.rs"
+      ],
+      "finding": "No equivalent appearance context; DOM-scoped CSS/data attributes currently own it. Add Table-owned nullable producer/consumer only with architecture review, not nominal reset. Preserve independent plugins.",
+      "upstream_sha256": "00c7255da1b12f7cb2e95b4e3fcb561d08c7a6a097b26f875362188f6d1e7fdd"
+    },
+    {
+      "name": "TextClampContext",
+      "source": "Text/textClampContext.ts",
+      "line": 17,
+      "declaration_excerpt": "createLayerScopedContext(\n  'TextClampContext',\n  1,\n  false,\n);",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/text/text_clamp_context.rs"
+      ],
+      "finding": "Boolean false exactly represents default; retain owner and reset.",
+      "upstream_sha256": "750ec88ce289ae5af2254cf81fc47e9e2c7f28d09885f894b81c4074cdc4f0c4"
+    },
+    {
+      "name": "ToggleButtonGroupContext",
+      "source": "ToggleButton/ToggleButtonGroup.tsx",
+      "line": 62,
+      "declaration_excerpt": "createLayerScopedContext<ToggleButtonGroupContextValue | null>(\n    'ToggleButtonGroupContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": true,
+      "can_represent_default": true,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/toggle_button/toggle_button_group.rs",
+        "src/toggle_button/component.rs"
+      ],
+      "finding": "Optional group already supports None. Missing separate press tracking/band contracts are not satisfied by selection membership.",
+      "upstream_sha256": "44dbea87c8ec350f12ef79ef2b3e836f0e2f764725965fc686dc6fdb46e2fc8f"
+    },
+    {
+      "name": "TopNavSlotContext",
+      "source": "TopNav/TopNavContext.ts",
+      "line": 20,
+      "declaration_excerpt": "createLayerScopedContext<TopNavSlot>(\n  'TopNavSlotContext',\n  1,\n  'start',\n);",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/top_nav/component.rs",
+        "src/top_nav/top_nav_context.rs"
+      ],
+      "finding": "No equivalent context; start/center/end DOM wrappers do not provide captured alignment state. Wire TopNav-owned slot enum/providers/consumers, then reset Start.",
+      "upstream_sha256": "db953a5fb643d13e3c6f27b73a0e637f2e5b1b8027d6edfcfd0fad7f406a303d"
+    },
+    {
+      "name": "TopNavMegaMenuCloseContext",
+      "source": "TopNav/TopNavContext.ts",
+      "line": 35,
+      "declaration_excerpt": "createLayerScopedContext<\n  (() => void) | null\n>('TopNavMegaMenuCloseContext', 1, null);",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": true,
+      "local_owner_files": [
+        "src/top_nav/top_nav_context.rs",
+        "src/top_nav/top_nav_mega_menu.rs",
+        "src/top_nav/top_nav_mega_menu_item.rs",
+        "src/top_nav/top_nav_mega_menu_featured_card.rs"
+      ],
+      "finding": "Nonoptional handler cannot encode no owner. Nullable private handler and reset; keep panel provider inside reset and separate drawer coordination. Featured-card consumer is also absent.",
+      "upstream_sha256": "db953a5fb643d13e3c6f27b73a0e637f2e5b1b8027d6edfcfd0fad7f406a303d"
+    },
+    {
+      "name": "PressGroupContext",
+      "source": "hooks/pressGroupContext.ts",
+      "line": 30,
+      "declaration_excerpt": "createLayerScopedContext<ReadonlyArray<string> | null>(\n    'PressGroupContext',\n    1,\n    null,\n  );",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/hooks/use_press_feedback/press_feedback.js"
+      ],
+      "finding": "No typed nullable pointer-list context; DOM ButtonGroup tracking is partial. Keep hooks ownership and connect real Button/ToggleButton/group consumers before resetting.",
+      "upstream_sha256": "64e3d52f7e4185f136e7c27486677f5dbf06ec036597ef1b188046be79eb1b12"
+    },
+    {
+      "name": "PressGroupBandContext",
+      "source": "hooks/pressGroupContext.ts",
+      "line": 42,
+      "declaration_excerpt": "createLayerScopedContext<boolean>(\n  'PressGroupBandContext',\n  1,\n  false,\n);",
+      "has_boundary_entry": false,
+      "can_represent_default": false,
+      "has_equivalent_local_context": false,
+      "local_owner_files": [
+        "src/hooks/use_press_feedback/press_feedback.js"
+      ],
+      "finding": "No separate band context. Hook-owned false/true state distinct from pointer list and connected membership; reconcile real hit-area/band consumers.",
+      "upstream_sha256": "64e3d52f7e4185f136e7c27486677f5dbf06ec036597ef1b188046be79eb1b12"
+    }
+  ],
+  "extra_resets": [
+    {
+      "context": "AvatarStatusLabelContext",
+      "kind": "upstream shared, not layer-scoped",
+      "upstream": "Avatar/AvatarStatusLabelContext.ts:46-52",
+      "local": "src/layer/layer_scoped_context.rs:36",
+      "action": "owner review before removing reset; preserve the Avatar-owned label reporting protocol, not blanket reset of every context"
+    },
+    {
+      "context": "LayoutAreaContext",
+      "kind": "upstream shared with explicit preservation test",
+      "upstream": "Layer/layerScopedContext.test.tsx:225-241; Layout/LayoutAreaContext.ts:31-36",
+      "local": "src/layer/layer_scoped_context.rs:39",
+      "action": "concrete semantic ownership mismatch; plan preservation instead of clearing. Local side-only bool representation is not full six-area parity."
+    },
+    {
+      "context": "ConnectedButtonGroupContext",
+      "kind": "local compatibility companion",
+      "local": "src/button_group/button_group_context.rs:34-37",
+      "action": "retain compatibility isolation rationale; no upstream factory counterpart is not an automatic deletion rule"
+    },
+    {
+      "context": "ButtonEnvironmentContext",
+      "kind": "public legacy compatibility adapter",
+      "local": "src/compatibility/button_environment.rs:1-5",
+      "action": "retain compatibility isolation; removal or break needs approval, not attributed as original Astryx factory behavior"
+    }
+  ],
+  "intentional_shared": [
+    "ChatComposerContext",
+    "ChatLayoutContext",
+    "CollapsibleGroupContext",
+    "DropdownMenuRadioGroupContext",
+    "LayoutAreaContext",
+    "AvatarStatusLabelContext",
+    "routing/theme/i18n and other unrelated service owners"
+  ],
+  "public_approval_needed": {
+    "proposal": [
+      "SizeContext(pub Signal<Option<ElementSize>>) instead of Signal<ElementSize>",
+      "IconDefaultSizeContext(pub Signal<Option<IconSize>>) instead of Signal<IconSize>"
+    ],
+    "also_affects": "public ButtonSizeContext alias and direct context constructors/readers",
+    "preserve": "existing SizeProvider/IconDefaultSizeProvider prop types, use_size/use_icon_size return types and normal Medium fallbacks",
+    "alternative": "a separately reviewed compatibility design; a private null marker alone does not fix direct public consumers",
+    "approved": false,
+    "separate_future_decisions": [
+      "ChatMessage omission-aware density",
+      "Collapsible omission-aware chevron",
+      "JS/Rust owner transfers, Table styling architecture, full registry/renderer/fallback ownership"
+    ]
+  },
+  "registry_findings": {
+    "upstream": "realm WeakMap keyed by React createContext, shared context name/version identity; each boundary snapshots reset chain once, so late imports must not remount old content; new boundary sees later registrations",
+    "local": "fixed unconditional provider chain has stable local hook order but is only a partial static list; no equivalent dynamic cross-copy/per-React registration established",
+    "scope": "source mapping does not approve or implement Rust registry protocol adaptation"
+  },
+  "local_source_files": [
+    {
+      "path": "assets/button-group-controller.js",
+      "sha256": "e68835da46bf5aaa017ef3c8ca4c8dfce9828d3add0a3e96020b8b6f7263a5dd"
+    },
+    {
+      "path": "assets/styles/components/table.css",
+      "sha256": "be9faa2c5c62ec31b79c4e174546d8f704abed8426dc7b20aef53d18db18bcdf"
+    },
+    {
+      "path": "src/avatar/avatar_size_context.rs",
+      "sha256": "553f5e8cba8025a553deb8652ed2512ef0ae3c8a2c98e2b0f14e15ab84112357"
+    },
+    {
+      "path": "src/avatar/avatar_status_label_context.rs",
+      "sha256": "13b4357d2ea3dcb5f55e0625e14d06f740cbfcd75e95c0866fe481c136232f79"
+    },
+    {
+      "path": "src/avatar_group/avatar_group_context.rs",
+      "sha256": "5da71ded9bb2519a2c7194c35b8dba4345f86c98e1f01e09f53d0adcd8badf3e"
+    },
+    {
+      "path": "src/breadcrumbs/breadcrumb_item.rs",
+      "sha256": "bfbdcabecbc46108abf9714c65f0d68771b91b9f93312ecc4e2ebcf7a0652882"
+    },
+    {
+      "path": "src/breadcrumbs/component.rs",
+      "sha256": "55a83789856b6b3755d59dc4bdb08e158ecc8bbaf98395a85d0383fa76ac9512"
+    },
+    {
+      "path": "src/button_group/button_group_context.rs",
+      "sha256": "ec223a55e016229d4afca0adad23c867c124aa2aec97f043a4640cb41eddad5a"
+    },
+    {
+      "path": "src/chat/chat_context.rs",
+      "sha256": "46b99e52e1c3a07fe4ceb6caf84bc009d796753f5050ac2b14738a3f278dbb0a"
+    },
+    {
+      "path": "src/chat/chat_message.rs",
+      "sha256": "cce937f214e4e8f0c497a6995dc365173dfbc93d94fda57318069dbf196d4079"
+    },
+    {
+      "path": "src/chat/chat_message_bubble.rs",
+      "sha256": "ab4c9aa12351ad58a63e7926b6cfa25c95a85ecb4c561cfb55012e83968c249a"
+    },
+    {
+      "path": "src/chat/chat_message_context.rs",
+      "sha256": "131081da85602f9f40a86c5e2a43b91695f578660798b9d9adb2e5848903386d"
+    },
+    {
+      "path": "src/chat/chat_message_list.rs",
+      "sha256": "b141bac15e3927b612e3d51e733f91592f4a21c217f78677e1cd5eaa7741c4d1"
+    },
+    {
+      "path": "src/chat/chat_message_metadata.rs",
+      "sha256": "e979b22d0dd1c35796ee91ccd3a3dac0b0ca4516c4d49b3cec8763099ecaa135"
+    },
+    {
+      "path": "src/checkbox_input/sync_checkbox.js",
+      "sha256": "26c5e5635315526f4ac0d443f193cfaab9a053e7646ebe84c59055c534e8ebb1"
+    },
+    {
+      "path": "src/checkbox_list/checkbox_list_context.rs",
+      "sha256": "6da90c5956135b36afb0dc18320ed035797d1731ee39684a17f672b176aeb663"
+    },
+    {
+      "path": "src/checkbox_list/checkbox_list_item.js",
+      "sha256": "5029ca018e775f3fd1664736fdef9ec679d74dff438aeb08dc826eb3f1c6e893"
+    },
+    {
+      "path": "src/checkbox_list/checkbox_list_item.rs",
+      "sha256": "d270c0c2869f76276c6f71f40696af7ee5008eee450a7bf0e148c6c6f0e921e9"
+    },
+    {
+      "path": "src/checkbox_list/component.rs",
+      "sha256": "42f07c71aa5aae7270c64f077c14e08318adbd412f338c9ac0b31faff4a86130"
+    },
+    {
+      "path": "src/collapsible/collapsible_group_context.rs",
+      "sha256": "26d8cc07d56d25372354e97c62c3618975eda5dc4e15f6eea6c96d6b41e5d408"
+    },
+    {
+      "path": "src/collapsible/component.rs",
+      "sha256": "865ab98b4f7f193f4f38a4a904b364a8ced5cac4cc81c21dee0d4bdd6f4086cf"
+    },
+    {
+      "path": "src/compatibility/button_environment.rs",
+      "sha256": "c0a7d5fb617073003f5d9a888154757b70df45ad38a28a66ef49e111d0690126"
+    },
+    {
+      "path": "src/dropdown_menu/component.rs",
+      "sha256": "2cf03e18dc5e1823b99be08c56a9b31e1b4c622c8370fa7339a065a93bc5517b"
+    },
+    {
+      "path": "src/dropdown_menu/dropdown_menu.js",
+      "sha256": "05c98d6fcb4c43142ce01410e91a1c99e684fb8f5dac93894ed94fa20bf60ade"
+    },
+    {
+      "path": "src/dropdown_menu/dropdown_menu_context.rs",
+      "sha256": "381beb36394ddc9c0a29cace7a18521562d63a35de9ffd0ec729315a874558ed"
+    },
+    {
+      "path": "src/dropdown_menu/dropdown_submenus.js",
+      "sha256": "4d520f530a11effc019489c9796f39d5590cb7b70d1596945694d79df775e215"
+    },
+    {
+      "path": "src/field/field_label.rs",
+      "sha256": "36b80083969cc6700dc01814203fabf149b67efe482483d05642c2b68338af87"
+    },
+    {
+      "path": "src/form_layout/form_layout_context.rs",
+      "sha256": "96f306559f75a7257440a52336a14f08fa30fd023fbd385702f82e706ff9db16"
+    },
+    {
+      "path": "src/hooks/use_press_feedback/press_feedback.js",
+      "sha256": "aaf7b0ceb22c763e16d18b417f0bee3561f1a21cd2c43617f411559884ac08f8"
+    },
+    {
+      "path": "src/icon/icon_default_size_context.rs",
+      "sha256": "a9ddd9edb056c0693222e26acb3ad3c07a2ac8213a4aee541484468c1c843783"
+    },
+    {
+      "path": "src/input_group/component.rs",
+      "sha256": "f8bf93a5059b049b65f6990045d7e3e0c2433aa0b7b7cfc8d75ba1d52f76199f"
+    },
+    {
+      "path": "src/input_group/input_group_internal_context.rs",
+      "sha256": "6bbdda37238912a68774d8048eb0eaee8e2c5e7a69cf2ac9be9835b8600c326b"
+    },
+    {
+      "path": "src/layer/layer_scoped_context.rs",
+      "sha256": "6b5098dd32f3d647585ee903609c9613defb90e141b1c74f8f96b6c47ef66d02"
+    },
+    {
+      "path": "src/layout/component.rs",
+      "sha256": "5de66ff0cb745d234e32106570eaa5ddc38fda97122d4703d8d8cf2ec97e7ddd"
+    },
+    {
+      "path": "src/layout/layout_area_context.rs",
+      "sha256": "10efe4eb3081c3f5dfa2e464f73fc6b9a5be104bfa082b1be4a7e1da67cbcdc5"
+    },
+    {
+      "path": "src/layout/layout_divider_context.rs",
+      "sha256": "04e0c1f1c8b7056e2dbffdee77bc2a741c7a6d9627c61a07f527f392a5313529"
+    },
+    {
+      "path": "src/layout/layout_footer.rs",
+      "sha256": "0095736759d80957249f7a0aa8091f605e321c2886826c1c6f8c3f5e8cb3cabf"
+    },
+    {
+      "path": "src/layout/layout_header.rs",
+      "sha256": "7e56e9108907489c95b91e2d96224c7e110b4d05c25da1b34c73cca45788cb44"
+    },
+    {
+      "path": "src/layout/layout_slots_context.rs",
+      "sha256": "70c7ed99f8e0c423410d6e36c4a20404457cb28d982eb056bbeba7fb8192a9b4"
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "8f98aad0932dfe9bf7e91c19b469dbfb5945698b70246d30d684e307b6c6c78b"
+    },
+    {
+      "path": "src/list/list_context.rs",
+      "sha256": "67bd49cc4afe365adc065bd40ebd9750bc1e4edeff4a8c0bc05152a94b83a7fa"
+    },
+    {
+      "path": "src/list/list_item.rs",
+      "sha256": "fd55370b1728f3772021bc4c1c204148465243214dcc7266496bff06d7c9ae7b"
+    },
+    {
+      "path": "src/metadata_list/metadata_list_context.rs",
+      "sha256": "dfa5fd6227e70c30efa2ba81dfcfdb492fc5ff6b33e08b05edf135c5d7ba474f"
+    },
+    {
+      "path": "src/metadata_list/metadata_list_item.rs",
+      "sha256": "273f4b4e46e431b328daa7b7cdeb9b43e01f2aeb03e6aadd3c79262560d9fcbe"
+    },
+    {
+      "path": "src/nav_menu/nav_heading_menu.rs",
+      "sha256": "dc4ae8355c0d1698ef4d9bb3000afe70ecd3a57ebc3501219da3d2380d980fb2"
+    },
+    {
+      "path": "src/nav_menu/nav_heading_menu_item.rs",
+      "sha256": "12677da9805cfade4d374705a6f573c0dc5a292c2b145217d16154d2a5ddb332"
+    },
+    {
+      "path": "src/radio_list/radio_list_context.rs",
+      "sha256": "a0a522dab1fa9c88dcd39d3c904e8c37954e6b7ca47a4b620666492fdb7a219b"
+    },
+    {
+      "path": "src/radio_list/radio_list_item.rs",
+      "sha256": "0e12bdfe7d59adbd335ff295f9218872057f0424f43e0c9916f2f50581fa4621"
+    },
+    {
+      "path": "src/radio_list/radio_list_reason_context.rs",
+      "sha256": "78afcc360af8b063165d49b3be5c3d501b10b248c039b89584d76df68d9de9cc"
+    },
+    {
+      "path": "src/segmented_control/segmented_control_context.rs",
+      "sha256": "c5f3a85fe74b1232f5e279a166dd0d2cec3a48ad9113a14bbe1f0b84725fb777"
+    },
+    {
+      "path": "src/segmented_control/segmented_control_item.rs",
+      "sha256": "b8027717987d6414973a15c24db5b03502d83e749bea5478fa86355e07bb4c0f"
+    },
+    {
+      "path": "src/selector/selector_option.rs",
+      "sha256": "f2cd9edbf4836c736e27ef3e9d195944243505d438bfe81b3902433b53f87bca"
+    },
+    {
+      "path": "src/selector/selector_row_layout_context.rs",
+      "sha256": "bf20830399e9110adfa4f36b863a303f989c26c7d8ef647c3e1c8f655548b187"
+    },
+    {
+      "path": "src/selector/with_options.rs",
+      "sha256": "c698fb5f42e4d36fb85dcb66e4c0235370d4d9a8e087282a0b002ea400b8f9a2"
+    },
+    {
+      "path": "src/size_context/size_context.rs",
+      "sha256": "917b924d4ee5a31d78e1c332de5b5f7c08d451b12a8cfcdf3921c847ff2b40e2"
+    },
+    {
+      "path": "src/stepper/step.rs",
+      "sha256": "8ca4d08cb90e1d78f9cc500f772f50231a2f22932ea9c2acd9c313ebf41ce35f"
+    },
+    {
+      "path": "src/stepper/stepper_context.rs",
+      "sha256": "18e69c3b30974a2619da02d47a8dde04b40f8207985cec426644a750c4971654"
+    },
+    {
+      "path": "src/tab_list/tab.rs",
+      "sha256": "ffb04a303abb083874f29488143b671617a751291535ea3d4e4d55759284ee62"
+    },
+    {
+      "path": "src/tab_list/tab_list_context.rs",
+      "sha256": "f932e0d2e22f5d1de4659d0d2fa4b2fe532c07eeb211aaabe79822cabf16c948"
+    },
+    {
+      "path": "src/tab_list/tab_menu.rs",
+      "sha256": "9584351ba4609d32384f73960fa108624dd4410b76dec3bc7cdc90b23009012e"
+    },
+    {
+      "path": "src/table/component.rs",
+      "sha256": "2eb6e1278b92e40013605178ab4320c9bb6b910f78e9d28483740b7ef681487a"
+    },
+    {
+      "path": "src/table/table_cell.rs",
+      "sha256": "efc0fa59bd59a8958fb9a54f2d04707708b4cb7bf88813fa430eacda1e34f66f"
+    },
+    {
+      "path": "src/table/table_row.rs",
+      "sha256": "811ae05707a4475fc5a33ef6149bb5583179856f7eda0183c011e14e4d715b0d"
+    },
+    {
+      "path": "src/text/text_clamp_context.rs",
+      "sha256": "f16e5f345cff55e9c6a2ac87dee2b4bf4c5cd81b367b98913fba53290baee656"
+    },
+    {
+      "path": "src/toggle_button/component.rs",
+      "sha256": "135bc4be7be70e4ddd452deb48ba009f8ba63f6b528096eb9ba288d3b6ed680d"
+    },
+    {
+      "path": "src/toggle_button/toggle_button_group.rs",
+      "sha256": "fb01633778b78826d8dcbf9a80681d8934442046daeeaba5767af330dd99288b"
+    },
+    {
+      "path": "src/top_nav/component.rs",
+      "sha256": "a5530757f4d621c7a37ebe6c0ba592db77ad9b2653eafd0ac150b892492f8ac1"
+    },
+    {
+      "path": "src/top_nav/top_nav_context.rs",
+      "sha256": "0da4f527832d1ea14114fe39d5664d12ec0fed36dc041c756b8b9a5d70abb023"
+    },
+    {
+      "path": "src/top_nav/top_nav_mega_menu.rs",
+      "sha256": "b7001bfb87b83bcce83aa47dc349e7cb14e7156584af654a81ec05d7dd73abc9"
+    },
+    {
+      "path": "src/top_nav/top_nav_mega_menu_featured_card.rs",
+      "sha256": "05f6604fff074687cb7f70e8f0e7470a7e5d3a34feb418ac9fbca4e58bdaca3b"
+    },
+    {
+      "path": "src/top_nav/top_nav_mega_menu_item.rs",
+      "sha256": "eec259ffdfa516e4a8ec73fd770cfa7e81c2369c75cc45d25a4e4db1c9fdcdde"
+    }
+  ],
+  "research_workers": [
+    {
+      "shard": 1,
+      "contexts": 18,
+      "exit": 0,
+      "report_sha256": "f00ebd71c748642924b81ea177e761f6b68ca1d822613caf724588b141308bb6",
+      "mode": "read/grep/find only; no writes, commands, runtime checks or queue execution"
+    },
+    {
+      "shard": 2,
+      "contexts": 18,
+      "exit": 0,
+      "report_sha256": "530b0cda5c194f6ad3c85196403277f576f2a4e474a85a8afde06025161968b9",
+      "mode": "read/grep/find only; no writes, commands, runtime checks or queue execution"
+    }
+  ],
+  "retrieval_history": [
+    {
+      "status": "incomplete; extraction size guard triggered",
+      "selection": "all packages source extensions",
+      "used_as_complete_inventory": false,
+      "recovery": "separate complete core/src-only traversal; no guard raised"
+    },
+    {
+      "status": "complete core-only traversal",
+      "selection_guards": "2MB per source member, 40MB selected total; no limit increased; no links followed",
+      "initial_partial_used_as_complete_inventory": false
+    }
+  ],
+  "checks": {
+    "source_manifest_hashes": "all 2750 verified",
+    "coverage": "36 unique names/30 declaration files; 13 reset counterparts +23 missing; each owner path exists; all14 review/report and queue bytes unchanged against base",
+    "planning_regressions": 27,
+    "plan_index_validation": "passed; 267 tasks / 2289 open requirements / 0 eligible / 253 held / 14 recorded results",
+    "format_css_whitespace": "passed",
+    "runtime": "not run in this documentation-only audit",
+    "full_rust_clippy_wasm_browser_ci": "not run in this phase; prior receipt at37aba48a remains historical",
+    "queue": "no dispatch, hold release, result mutation or canonical requirement closure"
+  },
+  "remaining": [
+    "implementation/default probes and consumer tests",
+    "approved public sizing representation",
+    "owner-specific missing producer/consumer contracts",
+    "separate Popover boundary and spacing/cap/flip/slide work",
+    "cross-copy/late-import stability and hydration protocol",
+    "full renderer/fallback host ownership approval",
+    "independent upstream rendering, hardware, cross-engine, actual speech and parent gates"
+  ],
+  "publication": {
+    "push": false,
+    "merge": false,
+    "local_only": true
+  }
+}

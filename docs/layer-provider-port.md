@@ -10,6 +10,11 @@ not parity with the pinned runtime's truthiness check. Existing inset/placement
 and default-provider assertions remain intact. Full registry/fallback/renderer,
 independent appearance, hydration and parent gates remain open.
 
+The subsequent [context owner audit](layer-context-owner-audit.md) maps all 36
+pinned Core scoped declarations, including missing owners and shared-context
+over-resets. It is source-only; nullable public sizing approval and runtime
+context/registry work remain open.
+
 The checkpoint and closure notes below are historical evidence; their earlier
 configuration/zero blockers are superseded only by this newer partial receipt.
 
