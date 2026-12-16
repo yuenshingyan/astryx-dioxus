@@ -89,8 +89,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(exceptions, []);
   console.log('useMediaQuery: native width and preference changes, shared listener cleanup, missing and legacy API');
 
-  const showcase = process.env.USE_MEDIA_QUERY_SHOWCASE_URL;
-  if (!showcase) return;
+  const showcase = process.env.USE_MEDIA_QUERY_SHOWCASE_URL ?? process.env.SHOWCASE_URL;
+  assert.ok(showcase, 'The mounted showcase URL is required; compiled hook checks must not be skipped.');
   await send('Page.addScriptToEvaluateOnNewDocument', {source: `
     (() => {
       window.initialQueryLayouts = [];
@@ -109,7 +109,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const motion = `document.querySelector('#use-media-query-motion')?.textContent`;
   await waitFor(`${direction} === 'horizontal'`);
   assert.deepEqual(await evaluate('initialQueryLayouts'), ['vertical']);
-  await evaluate(`document.querySelector('#use-media-query-examples button').click()`);
+  assert.deepEqual(await evaluate(`(() => {const d=document.querySelector('#use-media-query-demo').dataset;return [d.firstWidth,d.firstColor,d.firstMotion];})()`), ['false','false','false']);
+  await evaluate(`document.querySelector('#use-media-query-breakpoint').click()`);
   await waitFor(`${direction} === 'vertical'`);
   await resize(1400);
   await preferences('dark', 'reduce');
