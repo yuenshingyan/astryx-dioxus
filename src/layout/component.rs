@@ -117,7 +117,7 @@ pub fn Layout(
     }
     // Capture the ancestor before providing this Layout's own reactive value.
     let inherited = use_hook(try_consume_context::<LayoutDividerContext>);
-    let divider = default_has_dividers.unwrap_or_else(|| inherited.is_some_and(|ctx| (ctx.0)()));
+    let divider = default_has_dividers.or_else(|| inherited.and_then(|ctx| (ctx.0)()));
     let mut divider_context = use_context_provider(|| LayoutDividerContext(Signal::new(divider)));
     if *divider_context.0.peek() != divider {
         divider_context.0.set(divider);

@@ -37,10 +37,10 @@ pub fn LayerContentBoundary(children: Element) -> Element {
     use_context_provider(|| BreadcrumbContext(Signal::new(BreadcrumbSettings::default())));
     use_context_provider(|| FormLayoutContext::new(FormLayoutSettings::default()));
     use_context_provider(LayoutAreaContext::default);
-    use_context_provider(|| LayoutDividerContext(Signal::new(false)));
+    use_context_provider(|| LayoutDividerContext(Signal::new(None)));
     use_context_provider(|| LayoutSlotsContext(Signal::new(LayoutSlots::default())));
     use_context_provider(|| MetadataListContext {
-        is_stacked: Signal::new(false),
+        is_stacked: Signal::new(None),
     });
     use_context_provider(|| SizeContext(Signal::new(None)));
     use_context_provider(|| IconDefaultSizeContext(Signal::new(None)));
@@ -54,3 +54,7 @@ pub fn LayerContentBoundary(children: Element) -> Element {
     use_context_provider(ToggleButtonGroupContext::empty);
     children
 }
+
+#[cfg(test)]
+#[path = "../../tests/internal/layer_default_contexts.rs"]
+mod tests;

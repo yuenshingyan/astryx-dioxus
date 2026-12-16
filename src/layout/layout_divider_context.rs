@@ -3,4 +3,4 @@
 use dioxus::prelude::*;
 
 #[derive(Clone, Copy)]
-pub(crate) struct LayoutDividerContext(pub Signal<bool>);
+pub(crate) struct LayoutDividerContext(pub Signal<Option<bool>>);

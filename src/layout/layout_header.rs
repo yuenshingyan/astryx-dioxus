@@ -39,7 +39,9 @@ pub fn LayoutHeader(
     attributes: Vec<Attribute>,
 ) -> Element {
     let has_divider = has_divider.unwrap_or_else(|| {
-        try_consume_context::<LayoutDividerContext>().is_some_and(|ctx| (ctx.0)())
+        try_consume_context::<LayoutDividerContext>()
+            .and_then(|ctx| (ctx.0)())
+            .unwrap_or_default()
     });
     let mut class = format!("astryx-layout-header {class}");
     let mut outer_style = String::new();
@@ -105,7 +107,7 @@ mod tests {
     fn divider_default_is_overridable_and_stops_at_a_layer_boundary() {
         #[component]
         fn Parent(children: Element) -> Element {
-            use_context_provider(|| LayoutDividerContext(Signal::new(true)));
+            use_context_provider(|| LayoutDividerContext(Signal::new(Some(true))));
             children
         }
         let html = render_element(rsx! {

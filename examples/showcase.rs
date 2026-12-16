@@ -196,6 +196,8 @@ mod item;
 mod kbd;
 #[path = "showcase/layer_provider.rs"]
 mod layer_provider;
+#[path = "showcase/layer_scoped_context.rs"]
+mod layer_scoped_context;
 #[path = "showcase/layout.rs"]
 mod layout;
 #[path = "showcase/layout_content.rs"]
@@ -486,6 +488,7 @@ use internationalization_provider::InternationalizationProviderExamples;
 use item::ItemExamples;
 use kbd::KbdExamples;
 use layer_provider::LayerProviderExamples;
+use layer_scoped_context::LayerDefaultContextExamples;
 use layout::LayoutExamples;
 use layout_content::LayoutContentExamples;
 use layout_footer::LayoutFooterExamples;
@@ -1106,6 +1109,7 @@ fn App() -> Element {
             AlertDialogExamples {}
             PopoverExamples {}
             LayerProviderExamples {}
+            LayerDefaultContextExamples {}
             HoverCardExamples {}
             DropdownMenuGroupExamples {}
             DropdownMenuRadioGroupExamples {}

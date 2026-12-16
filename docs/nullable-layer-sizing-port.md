@@ -71,6 +71,10 @@ suite was not reached after that failure; it passed in the subsequent independen
 
 ## Remaining gates
 
+Subsequent local work addresses [private divider/metadata absence](layer-divider-metadata-defaults-port.md)
+without changing public props. The remaining-gate list below records this sizing
+checkpoint; the newer receipt supersedes only that narrow default-representation gap.
+
 The historical audit's two sizing default mismatches are addressed, not its full
 registry/default matrix. LayoutDivider/MetadataList nullability, 23 missing
 counterparts, shared-owner over-resets, InputGroup membership, absent owner/consumer

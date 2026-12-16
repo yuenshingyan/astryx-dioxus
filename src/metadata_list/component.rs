@@ -149,10 +149,10 @@ pub fn MetadataList(
             position == MetadataListLabelPosition::Top
         });
     let mut context = use_context_provider(|| MetadataListContext {
-        is_stacked: Signal::new(is_stacked),
+        is_stacked: Signal::new(Some(is_stacked)),
     });
-    if *context.is_stacked.peek() != is_stacked {
-        context.is_stacked.set(is_stacked);
+    if *context.is_stacked.peek() != Some(is_stacked) {
+        context.is_stacked.set(Some(is_stacked));
     }
     let track_style = if is_horizontal {
         None

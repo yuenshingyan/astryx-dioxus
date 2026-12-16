@@ -33,8 +33,9 @@ pub fn MetadataListItem(
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
-    let is_stacked =
-        try_consume_context::<MetadataListContext>().is_some_and(|ctx| (ctx.is_stacked)());
+    let is_stacked = try_consume_context::<MetadataListContext>()
+        .and_then(|ctx| (ctx.is_stacked)())
+        .unwrap_or_default();
     let mut test_id = test_id;
     let mut extra_classes = String::new();
     let mut inline_css = String::new();

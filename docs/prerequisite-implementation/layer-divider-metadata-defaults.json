@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "status": "local private default-representation recovery, not full context/Layer/MetadataList migration",
+  "base": "f59dd88881b479f79b6f89493dbac90a55199759",
+  "scope_refs": [
+    "LayerProvider:06"
+  ],
+  "requirements_closed": false,
+  "api": "No public prop, helper, serialized-format or dependency change. Only crate-private context payloads change. Prior approved public sizing change is retained, not repeated.",
+  "ownership": {
+    "layout": "LayoutDividerContext remains Layout-owned, Signal<Option<bool>>; explicit Some(false) differs from None. Omitted Layout forwards captured reactive ancestor optional value with stable existing structure. Header/Footer retain explicit precedence and false fallback.",
+    "metadata": "MetadataListContext remains MetadataList-owned. Existing resolved is_stacked field becomes Signal<Option<bool>>; real list publishes Some(value), boundary None. This does not restore the full upstream labelConfig/orientation context payload.",
+    "layer": "same provider order, change only these two reset values to None; no universal renderer, merged context or new service",
+    "test_visibility": "private probes included only under cfg(test), using existing tests/internal module pattern; no diagnostic/public API exposed"
+  },
+  "upstream": [
+    {
+      "path": "Layout/LayoutDividerContext.ts",
+      "sha256": "cd00419235117ed95d6d9b4d3e58644b545f10a9844fe5157ffceaa0fa182fee",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutDividerContext.ts"
+    },
+    {
+      "path": "Layout/Layout.tsx",
+      "sha256": "fff82eb2efaf042e5849c3648f9a0cb4b559f428015620bbdee1237d2ccbdb6e",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/Layout.tsx"
+    },
+    {
+      "path": "Layout/LayoutHeader.tsx",
+      "sha256": "bca8290ede71900b480a533546d095eabb9c1b7dd1f240dd470c58a291755bf1",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutHeader.tsx"
+    },
+    {
+      "path": "Layout/LayoutFooter.tsx",
+      "sha256": "daba4d25ce5e1da2af6a2f6c8d5f210085852adf082bb6e9a2067e63cce4bde9",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutFooter.tsx"
+    },
+    {
+      "path": "MetadataList/MetadataListContext.tsx",
+      "sha256": "691fe004597ee8a12d4ba4995774afb9f6fc1b1fbc93c7414e9bbd34a3db15bc",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/MetadataList/MetadataListContext.tsx"
+    },
+    {
+      "path": "MetadataList/MetadataList.tsx",
+      "sha256": "48c89be7fc19997e77439f294c544684d29ab2223ca43f524882667c8148dc41",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/MetadataList/MetadataList.tsx"
+    },
+    {
+      "path": "MetadataList/MetadataListItem.tsx",
+      "sha256": "d08a0b622247008a8eb99f161cd7aa7c1a3f334523015886b91410730e3ad20b",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/MetadataList/MetadataListItem.tsx"
+    },
+    {
+      "path": "Layer/layerScopedContext.tsx",
+      "sha256": "4a3af8b04ec42b4c51ed1e1bfc0c1b142baaa3480a851b53ce9b7cc6fc59087b",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerScopedContext.tsx"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "README.md",
+      "sha256": "e4a230e476156e1e58ee1c1eff9b42787ec942a9ebac92d3f19838df1e9df471"
+    },
+    {
+      "path": "docs/layer-divider-metadata-defaults-port.md",
+      "sha256": "07ee2adfc1e257117a1dd494a7feb534aa54064e602eea1b308773500947eb63"
+    },
+    {
+      "path": "docs/nullable-layer-sizing-port.md",
+      "sha256": "690c9b9fc50e5f1e84f6083fc3b9e18f5758089aa76bacca56224b70c6c5b54f"
+    },
+    {
+      "path": "examples/showcase.rs",
+      "sha256": "4d8ee75bbe8e8cc1d955db7f35ae29997a79d41bc17263827daeaa3cc280bba0"
+    },
+    {
+      "path": "examples/showcase/layer_scoped_context.rs",
+      "sha256": "c018040c602312723a4fddc2840619751a87d8d5f044a9e07cbc262add1089c2"
+    },
+    {
+      "path": "src/layer/layer_scoped_context.rs",
+      "sha256": "cc47124c6fd900944a8e4df16e31b4cc2ec060ba68e34367114ebdac69476565"
+    },
+    {
+      "path": "src/layout/component.rs",
+      "sha256": "be9ad0adc888c530374586a54e0edc3bc8cb7c126ba35211df1a35d05787e88a"
+    },
+    {
+      "path": "src/layout/layout_divider_context.rs",
+      "sha256": "2c00b9e7392108bb9378b6e6609dbe8ddadcc2294709a77beaff938ab418bc5d"
+    },
+    {
+      "path": "src/layout/layout_footer.rs",
+      "sha256": "e3011b076de1ec86d3a7804d496c6d824de59f1ff3fd477d4b52eb1dc50ecacf"
+    },
+    {
+      "path": "src/layout/layout_header.rs",
+      "sha256": "f7cc3dfef169b19a63da6661ab52a31eb3f4afdf49951e49ece447f964b89e7c"
+    },
+    {
+      "path": "src/metadata_list/component.rs",
+      "sha256": "62c1784f6c500a502c601c5c0ba18369d9b73b17500debb770a06da0a226ac53"
+    },
+    {
+      "path": "src/metadata_list/metadata_list_context.rs",
+      "sha256": "e66faa876c1402441371739f365142ca4112c89aab275dfdded3264b2a77a737"
+    },
+    {
+      "path": "src/metadata_list/metadata_list_item.rs",
+      "sha256": "9bb5712c01e4e40ce30ce0c03730591ba405b18640b4485f85080c79de96cb1a"
+    },
+    {
+      "path": "tests/internal/layer_default_contexts.rs",
+      "sha256": "d6bad1aae64ad2dafd87d51393b69fafc4ab7aeafad57e10d77bd5ffe5b6d609"
+    },
+    {
+      "path": "tests/layer_default_contexts.browser.mjs",
+      "sha256": "79c6eefc221c5fe53c6954b43c413e73fb6e9275daadd497401ecd3bddf939fb"
+    },
+    {
+      "path": "tests/layer_default_contexts.rs",
+      "sha256": "aa5aad436383bcc0c7d50c770626efbaee994a12ea70a50a2f5233f19579666b"
+    }
+  ],
+  "source_fingerprint": "20ce53821edfb9f58557b80ebbfcb255c6f3496b1f7ed3104ec50be5915e7d1f",
+  "checks": {
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-divider-metadata-f59dd888/check-0.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "python3",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-divider-metadata-f59dd888/check-1.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-divider-metadata-f59dd888/check-2.log",
+        "log_sha256": "d60bf7d9977e440ce2b23be0607886c312fffca2eba014289fa00149637b0ea7"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layout",
+          "--test",
+          "layout_header",
+          "--test",
+          "layout_footer",
+          "--test",
+          "metadata_list",
+          "--test",
+          "metadata_list_item",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-divider-metadata-f59dd888/check-3.log",
+        "log_sha256": "937ee73a9d0e4430529fdd08ae3c6843629f65388dfbf6d3806bbf0e8a0ea247"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-divider-metadata-f59dd888/check-4.log",
+        "log_sha256": "954f168b6e921e104a1551fafca3f5fd2e1c4e23bdfe76c28f181dfc41079bb2"
+      },
+      {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layout",
+          "--test",
+          "layout_header",
+          "--test",
+          "layout_footer",
+          "--test",
+          "metadata_list",
+          "--test",
+          "metadata_list_item",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-divider-metadata-f59dd888/check-5.log",
+        "log_sha256": "e627a58dec569beda5d2cf752cda9c9c915c1e9864551d05bec0afa7f94b8ef9"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-divider-metadata-f59dd888/check-6.log",
+        "log_sha256": "f959f4c49e049bcf277836d75b20012d9467f4b032809afe01fd7ffe92a34cac"
+      }
+    ],
+    "focused_rust_targets": 13,
+    "focused_rust_tests": 66,
+    "library_units": 82,
+    "new_private_ssr_cases_in_library": 5,
+    "rustdoc_tests": 22,
+    "browser": {
+      "budget_seconds": 75,
+      "automatic_retries": false,
+      "checks": [
+        {
+          "suite": "layer_default_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "layout",
+          "status": "passed"
+        },
+        {
+          "suite": "layout_header",
+          "status": "passed"
+        },
+        {
+          "suite": "layout_footer",
+          "status": "passed"
+        },
+        {
+          "suite": "metadata_list",
+          "status": "passed"
+        },
+        {
+          "suite": "metadata_list_item",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_sizing_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_resets",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_naming",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_provider_options",
+          "status": "passed"
+        },
+        {
+          "suite": "toast",
+          "status": "passed"
+        },
+        {
+          "suite": "drawer",
+          "status": "passed"
+        },
+        {
+          "suite": "mobile_nav",
+          "status": "passed"
+        },
+        {
+          "suite": "use_imperative_dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_entrance_input",
+          "status": "passed"
+        },
+        {
+          "suite": "input_group",
+          "status": "passed"
+        }
+      ]
+    },
+    "planning_regressions": 27,
+    "canonical_plan_index_format_css_whitespace": "passed",
+    "full_local_rust_all_target_clippy": "not run",
+    "remote_ci": "not run, local-only request"
+  },
+  "coverage": [
+    "raw missing provider vs None vs Some(false), real list Some(false) and parent true",
+    "reactive parent and sibling values; omitted Layout forwarding",
+    "explicit false/true props and real Header/Footer/MetadataListItem subscriptions",
+    "explicit-to-omitted under live ancestor, including subscription reactivation and subsequent ancestor updates",
+    "boundary nested underneath both actual inner owners, with unaffected inner siblings",
+    "actual showcase SSR and browser fixture, direct term/value vs stacked shape",
+    "parent/inner settings and retained input value/focus and boundary/header DOM identity; programmatic parent updates distinguished from native button focus transfer"
+  ],
+  "retained_failures": [
+    {
+      "kind": "new baseline-compatible raw-context regression",
+      "setup": "base production implementation plus test-only module wiring; before any production changes",
+      "exit": 101,
+      "actual": "data-divider=false; data-metadata=false",
+      "expected": "None for each boundary owner",
+      "log": "   Compiling astryx-dioxus v0.1.0 (/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus)\n    Finished `test` profile [unoptimized] target(s) in 26.42s\n     Running unittests src/lib.rs (target/debug/deps/astryx_dioxus-9e7b6c0fbc870194)\n\nrunning 1 test\ntest layer::layer_scoped_context::tests::boundary_restores_absence_instead_of_concrete_false_defaults ... FAILED\n\nfailures:\n\n---- layer::layer_scoped_context::tests::boundary_restores_absence_instead_of_concrete_false_defaults stdout ----\n\nthread 'layer::layer_scoped_context::tests::boundary_restores_absence_instead_of_concrete_false_defaults' (4442926) panicked at src/layer/../../tests/internal/layer_default_contexts.rs:29:5:\n<div class=\"astryx-layout \" data-height=\"fill\"><div class=\"astryx-layout__inner\"><div class=\"astryx-layout__middle\"><div class=\"astryx-layout__content-slot\"><div class=\"astryx-metadata-list \" data-columns=\"single\" data-orientation=\"horizontal\"><dl id=\"astryx-metadata-list-5\" class=\"astryx-metadata-list__items astryx-metadata-list__items--horizontal\"><output id=\"boundary-defaults\" data-divider=\"false\" data-metadata=\"false\"></output></dl></div></div></div></div></div>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    layer::layer_scoped_context::tests::boundary_restores_absence_instead_of_concrete_false_defaults\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 77 filtered out; finished in 0.00s\n\nerror: test failed, to rerun pass `--lib`\n",
+      "log_sha256": "8fddaae7ff52bbd12348ec51e56841cde216c4b6dcef48738425c62b22ad92e5",
+      "outcome": "same assertion passes after nullable values; original false values retained as baseline evidence"
+    },
+    {
+      "kind": "initial unit selection",
+      "command": "cargo test --locked --offline --lib layer_default_contexts",
+      "result": "zero tests selected; not counted as runtime evidence",
+      "correction": "module path layer::layer_scoped_context::tests ran four then five cases; final full library run passed 82"
+    },
+    {
+      "kind": "new showcase SSR test parser",
+      "result": "exit101 at new test line20: data-divider=true appeared before id; slicing from id omitted it, despite correct markup",
+      "correction": "inspect full opening tag from previous < through >; expected values unchanged; no production fix for this test-only defect",
+      "not_reached": "planned six-browser invocation was not run after this failed Rust command",
+      "subsequent": "corrected SSR passed, six focused browsers passed; review-driven stronger nesting/forwarding tests then passed with final 17-suite batch"
+    },
+    {
+      "kind": "historical unresolved ButtonGroup neighbour half-gap and ProgressBar layout budget",
+      "result": "prior receipts preserved; neither rerun nor marked passed in this slice"
+    }
+  ],
+  "static_review": {
+    "result": "no concrete in-scope implementation defect; source only, not runtime",
+    "report_sha256": "db5efa9530355df0363d9a8227ddb53f10d4c3bbe046d5100274149641b28f50",
+    "gaps_addressed_after_review": [
+      "move nested showcase boundary under inner divider and metadata owners; assert raw reset beneath both with inner siblings",
+      "live concrete ancestor and explicit-to-omitted precedence/subscription test"
+    ]
+  },
+  "preservation": {
+    "all14_research_results_and_reports_unchanged": true,
+    "historical_audit_and_sizing_receipts_unchanged": true,
+    "existing_assertions": "retained; old private test constructors only wrap true in Some",
+    "no_queue_dispatch_hold_release_or_checklist_closure": true,
+    "live_plan": "267 tasks / 2289 requirements / 0 eligible / 253 held / 14 research results",
+    "inventory": "209/261 integrated, unchanged",
+    "CSS_cascade_comparators_timeouts": "unchanged"
+  },
+  "remaining": [
+    "complete owner payloads and context contracts",
+    "23 missing scoped counterparts, including two already-default-capable registration candidates",
+    "InputGroup membership conflation and shared-context over-resets",
+    "separate public API and JS/Rust ownership approvals",
+    "Popover boundary/spacing/cap/flip/slide",
+    "dynamic cross-copy registration, stable late import, identity and hydration",
+    "full renderer/fallback host ownership",
+    "independent upstream rendering, devices/cross-engine, actual speech and parent gates",
+    "full local suite/all-target Clippy and separately authorized remote CI",
+    "historical ButtonGroup/ProgressBar failures"
+  ],
+  "publication": {
+    "push": false,
+    "merge": false,
+    "remote_ci": false,
+    "local_commit_only": true
+  }
+}
