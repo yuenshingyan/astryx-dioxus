@@ -16,6 +16,16 @@ The JSON inventory covers all 261 component/support entries, including failed
 assignments and held reviews. Its counts are cumulative saved-plan counts, not
 counts from the last queue run. Saved `applied` means local integration only.
 
+## Local integration-ready follow-up
+
+`useMediaQuery` now has all three canonical detail requirements locally verified
+and checked, with [current evidence](prerequisite-implementation/useMediaQuery.json).
+Its JSON row records `dependency_review: reviewed` and local acceptance, but keeps
+`integration_status: pending-review`. The parent/independent gates remain open.
+This is **one new locally integration-ready entry**, not a new published row.
+No push, remote CI or merge was authorized; **209/261 stays unchanged** until an
+exact-head checked contribution is published and its fetched-main merge verified.
+
 ## Published components
 
 | Component | PR | Verified merge on fetched main |

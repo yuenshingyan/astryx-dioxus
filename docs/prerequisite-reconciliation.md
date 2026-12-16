@@ -4,6 +4,23 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
+## Later local useMediaQuery acceptance
+
+The original snapshot below is preserved. A later coordinator-local follow-up
+verified and closed **useMediaQuery:01, :02 and :03**; see the
+[current receipt](prerequisite-implementation/useMediaQuery.json). The live plan
+now owns **2,286 open requirements**, with **267 tasks / 0 eligible / 253 held /
+14 recorded research results**. The canonical useMediaQuery review has no open
+detail IDs but remains held; its parent is unchecked and no result was fabricated.
+One entry is locally integration-ready. Published integration remains **209/261**;
+no push, remote CI, merge or parent/independent-gate closure is claimed.
+
+New detail closures require an exact-hash executed Rust/browser receipt, preserved
+canonical text, matching integration-readiness provenance and a retained parent
+hold. The validator rejects unchecked/deleted IDs, duplicate closures, failed or
+missing runtime proof and unsupported readiness claims. Original partial-evidence
+records still cannot close requirements.
+
 ## What the numbers mean
 
 Counts below are the reconciliation snapshot, not auto-updated runner status.
@@ -34,7 +51,8 @@ Machine-readable ownership, saved commit references, current partial-evidence
 updates and every component's audit status are in
 [`prerequisite-reconciliation.json`](prerequisite-reconciliation.json).
 All 261 components have one row. Unassessed requirements remain explicitly
-unassessed. No checklist box or parent gate is closed.
+unassessed. The original snapshot closed no checklist box or parent gate; the
+later three-detail closure is recorded separately above.
 
 ## Do not repeat merged work
 

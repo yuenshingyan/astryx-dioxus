@@ -4,10 +4,18 @@
   "assessment_checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
   "archive_checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
   "limits": [
-    "Not a completed migration audit or runtime result.",
-    "All 2289 unchecked requirements still have one canonical review owner; partial evidence references do not assign them twice or close them.",
+    "The assessment snapshot is planning-only, not a completed migration audit. Later local contract closures have separate executed receipts.",
+    "The snapshot assigned 2289 open requirements once. Three useMediaQuery details are now locally closed with verified evidence; the 2286 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
     "261 component reviews, 15 unintegrated discovery workstreams, 6 drafts and 10 selected reviews are different units; none is a guaranteed number of implementation steps.",
-    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result, checkbox or parent hold is cleared."
+    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the three separately evidenced useMediaQuery detail checkboxes changed."
+  ],
+  "local_requirement_closures": [
+    {
+      "component": "useMediaQuery",
+      "requirements": ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"],
+      "receipt": "docs/prerequisite-implementation/useMediaQuery.json",
+      "sha256": "0c9407b628bd124c9e6f10f9d2ae63ddf556951f5bf4db75c9bf82d4d3e3f679"
+    }
   ],
   "snapshot_counts": {
     "tasks": 267,
@@ -5653,12 +5661,12 @@
       "component": "useMediaQuery",
       "requirement_owner": "review-remaining-useMediaQuery",
       "agent": "agent-03",
-      "open_requirement_count": 3,
+      "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
       "integration_status": "pending-review",
       "workstream": "mounted-wiring",
       "review_state": "selection-held",
-      "assessment": "current-requirement-audit-still-needed",
+      "assessment": "local-contract-verified; parent-and-publication-held",
       "saved_assignment_states": {
         "applied": 1,
         "held": 1
@@ -5670,7 +5678,7 @@
         "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-03.json",
         "task_id": "useMediaQuery"
       },
-      "requirement_closure_claimed": false
+      "requirement_closure_claimed": true
     },
     {
       "component": "useMenuPress",

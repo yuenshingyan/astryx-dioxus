@@ -2193,11 +2193,12 @@
       "docs/prerequisite-implementation/layer-entrance-input.json",
       "docs/prerequisite-implementation/layer-shadow-surface-input.json",
       "docs/prerequisite-implementation/layer-resets.json",
-      "docs/prerequisite-implementation/dialog-naming.json"
+      "docs/prerequisite-implementation/dialog-naming.json",
+      "docs/prerequisite-implementation/useMediaQuery.json"
     ],
-    "status": "newer partial implementation/local proof reconciled; historical reviews/results preserved",
+    "status": "partial prerequisites and three locally closed useMediaQuery requirements reconciled; historical reviews/results preserved",
     "queue_runtime_execution": false,
-    "note": "A source-owned delta matrix records what not to repeat and what remains. No parent/checklist gate is cleared. Selected next reviews assess the current base, not the older archive checkpoint."
+    "note": "The original summary remains a reconciliation snapshot. A later coordinator-local useMediaQuery follow-up closes three detail requirements with current runtime proof; live open requirements are 2286. Parent/dispatch holds and all research results remain intact. No queue execution or publication is authorized."
   },
   "selected_reviews": [
     "useImperativeDialog",

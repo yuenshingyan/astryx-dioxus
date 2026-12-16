@@ -79,7 +79,74 @@ def check_report(report, task, checkpoint):
             raise ValueError("Suite declarations must be arrays of names")
 
 
-def check_reconciliation(root, plan, tasks):
+def check_local_requirement_closures(root, checkpoint, ledger, integration, index):
+    original = read_json(root / f".pi/queue-history/{checkpoint}/astryx-batches.json")
+    original_requirements = {
+        task["id"]: task["text"]
+        for queue in original["agents"].values() for entry in queue for task in entry["tasks"]
+    }
+    checklist = (root / "COMPONENT_CHECKLIST.md").read_text()
+    current = {task["id"] for entry in index.inventory(checklist) for task in entry["tasks"]}
+    # Include checked details without renumbering canonical IDs. The archive's
+    # already-checked requirements are not new local closure claims.
+    unmarked = "\n".join(
+        line.replace("- [x]", "- [ ]", 1) if line.lstrip().startswith("- [x]") else line
+        for line in checklist.splitlines()
+    )
+    all_requirements = {
+        task["id"]: task["text"]
+        for entry in index.inventory(unmarked) for task in entry["tasks"]
+    }
+    closures, claimed = {}, Counter()
+    for row in ledger.get("local_requirement_closures", []):
+        component, requirements = row["component"], row["requirements"]
+        if (component in closures or component not in integration or not requirements
+                or len(set(requirements)) != len(requirements)
+                or any(not ident.startswith(component + ":") for ident in requirements)):
+            raise ValueError("Local closures need one component and distinct canonical IDs")
+        for ident in requirements:
+            if (ident in current or ident not in original_requirements
+                    or all_requirements.get(ident) != original_requirements[ident]):
+                raise ValueError(f"A local closure must retain and check its original requirement: {ident}")
+        path = row["receipt"]
+        if (Path(path).is_absolute() or ".." in Path(path).parts
+                or not path.startswith("docs/prerequisite-implementation/")):
+            raise ValueError("Local closure receipts must remain in the implementation evidence directory")
+        if hashlib.sha256((root / path).read_bytes()).hexdigest() != row["sha256"]:
+            raise ValueError(f"Local closure receipt changed: {path}")
+        receipt = read_json(root / path)
+        verification = receipt.get("verification", {})
+        checks = verification.get("checks", [])
+        if (receipt.get("component") != component or receipt.get("status") != "locally-accepted"
+                or receipt.get("closed_requirements") != requirements
+                or receipt.get("full_component_complete") is not False
+                or not receipt.get("remaining_gates")
+                or verification.get("status") != "passed" or not checks
+                or not {"rust", "browser"} <= {check.get("kind") for check in checks}
+                or any(check.get("exit_code") != 0 or not check.get("command") for check in checks)):
+            raise ValueError("Local closure needs executed Rust/browser proof and explicit remaining parent gates")
+        evidence = receipt.get("requirements", {})
+        if set(evidence) != set(requirements) or any(
+            evidence[ident].get("status") != "verified-local" or not evidence[ident].get("assertions")
+            for ident in requirements
+        ):
+            raise ValueError("Every locally closed ID needs its own observable assertions")
+        inventory = integration[component]
+        if (inventory.get("dependency_review") != "reviewed"
+                or inventory.get("local_acceptance") != {
+                    "status": "accepted", "requirements": requirements, "receipt": path,
+                }):
+            raise ValueError("Integration readiness must reference the same local closure evidence")
+        closures[component] = requirements
+        claimed.update(requirements)
+    if set(claimed) != set(original_requirements) - current or any(count != 1 for count in claimed.values()):
+        raise ValueError("Every newly checked requirement needs exactly one verified local closure")
+    if any(row.get("local_acceptance") and name not in closures for name, row in integration.items()):
+        raise ValueError("Local integration readiness cannot exist without verified requirement closures")
+    return closures
+
+
+def check_reconciliation(root, plan, tasks, index):
     checkpoint = plan.get("assessment_checkpoint")
     if not checkpoint:
         return {}
@@ -113,12 +180,13 @@ def check_reconciliation(root, plan, tasks):
     if Counter(row["component"] for row in rows) != Counter(reviews.keys()):
         raise ValueError("Reconciliation must cover every canonical component once")
     integration = {row["component"]: row for row in read_json(root / "docs/component-integration.json")["components"]}
+    closures = check_local_requirement_closures(root, checkpoint, ledger, integration, index)
     for row in rows:
         task = reviews[row["component"]]
         if (row.get("requirement_owner") != task["id"] or row.get("agent") != task["owner"]
                 or row.get("open_requirement_count") != len(task["requirements"])
                 or row.get("integration_status") != integration[row["component"]]["integration_status"]
-                or row.get("requirement_closure_claimed") is not False):
+                or row.get("requirement_closure_claimed") is not bool(closures.get(row["component"]))):
             raise ValueError(f"Reconciliation ownership/closure mismatch: {task['id']}")
     pending = {name for name, row in integration.items() if row["integration_status"] != "merged"}
     grouped = Counter(name for group in ledger.get("workstreams", []) for name in group["components"])
@@ -183,7 +251,7 @@ def validate(root=ROOT):
     assigned = Counter(req for _, task in lanes for req in task["requirements"])
     if set(assigned) != expected or any(count != 1 for count in assigned.values()):
         raise ValueError("Each open checklist requirement needs exactly one owner")
-    preserved = check_reconciliation(root, plan, tasks)
+    preserved = check_reconciliation(root, plan, tasks, index)
     milestones = plan["coordinator_milestones"]
     if set(tasks) & set(milestones):
         raise ValueError("Task and milestone IDs overlap")
@@ -203,6 +271,8 @@ def validate(root=ROOT):
             raise ValueError(f"Invalid worker path: {task['id']}")
         review_path = f"docs/prerequisite-reviews/{component}.json"
         if task["phase"] == "review":
+            if not task["requirements"] and not task.get("hold"):
+                raise ValueError("A locally closed review must retain its parent/dispatch hold")
             if task["paths"] != [review_path]:
                 raise ValueError(f"Review must write only its report: {task['id']}")
             path = root / review_path

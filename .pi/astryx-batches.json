@@ -3402,20 +3402,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useMediaQuery:01",
-            "text": "Required arbitrary CSS `query`; returned `matches` is `false` on first render for SSR safety, then follows `window.matchMedia` changes."
-          },
-          {
-            "id": "useMediaQuery:02",
-            "text": "Missing matchMedia retains server default without throwing; matching/nonmatching are behavior states, not visual variants."
-          },
-          {
-            "id": "useMediaQuery:03",
-            "text": "Documented usage categories: viewport-width layout switching, color-scheme preference, motion preference. Prefer existing responsive tokens/props; not for guaranteed matching first paint."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useScrollableArea",

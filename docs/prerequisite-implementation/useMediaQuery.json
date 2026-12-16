@@ -1,0 +1,360 @@
+{
+  "component": "useMediaQuery",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "useMediaQuery:01",
+    "useMediaQuery:02",
+    "useMediaQuery:03"
+  ],
+  "full_component_complete": false,
+  "scope": "Existing fixed-false Rust API and canonical English/checklist contract; not React serverDefault-argument or immediate-client-snapshot parity.",
+  "base": "d14dd756a087eb425f3eb43d3c8e1a2a141b29ad",
+  "source_fingerprint": "cfc26af7f50b34b5337278dd2e5407e8c93888c67c0b20ac0a7fc7aa0a3eac7d",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "examples/media_query.rs": "b3bd8c14ca892a8ffff42cd6ec0e55ba3ef694fd4c61ce07309cc498ba87379f",
+    "examples/showcase.rs": "8a9e588176449d543f55398f5ae326e816d17f32d00a3982e4a66918b3d3f800",
+    "examples/showcase/use_media_query.rs": "3d47fd096d34e9a06bc38a7e848a8ef93bf7a0292c705d882cf494c023f0df1a",
+    "scripts/verify_queue_contribution.py": "fbfe4b2a4aefa63402aec4c83390d604e0d594d60320db2ea8ae00e126c62eb6",
+    "src/hooks/use_media_query.rs": "4d605925989a185511d6651f4a0637e31fbeaee00603a23ce131dc3f65f13cee",
+    "src/hooks/use_media_query/browser.js": "63f154d2248d4f60c74c2b36a0dd3db94d1f4d1a56361915f16774b074751063",
+    "src/hooks/use_media_query/browser.rs": "cee5951a547eec1e97fc5c38e3947408fe4542481e80de8cc238c96fea5df911",
+    "tests/use_media_query.browser.mjs": "071b0634ce4a1b9ed9c06283629d76f2a02cb99f4c6585c0f6883304e6da7b77",
+    "tests/use_media_query.rs": "92170df3682b541a7dfa98925196d6eeb90ace1efd031d2215ecd020037d65c2",
+    "tests/use_media_query_lifecycle.browser.mjs": "c0530736f3617d2b2dd58c7c138fafdb96c3247e8e0e91f2b76b5ab01a61892f"
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "cache": "previously hash-verified complete 2750-file Core source cache; no new external retrieval",
+    "inspected_files": {
+      "packages/core/src/hooks/useMediaQuery.ts": "a58d1c03bcc36703a8df767e144f30934b7bd0ac6e245617a2f3d1885fc80b33",
+      "packages/core/src/hooks/useMediaQuery.doc.mjs": "f7e8ef62c2c63ee49ca6d0dd1df4636c072908de1151274d8975ff984d971a74",
+      "packages/core/src/hooks/useMediaQuery.test.ts": "5d64dbd27845d0ddb63521f548177e28d44af12a8674f527a3d6244f31dc07c2",
+      "packages/core/src/utils/coarsePointer.ts": "894101d314ca836e619da0eb053ed3151b60ee5ab049548c7b0fb3df610d911c"
+    }
+  },
+  "recovery": {
+    "saved_assignment": "useMediaQuery-closure-01",
+    "saved_commit": "7234610994be2249071a654f5219158c455421fe",
+    "saved_receipt": "git show 7234610994be2249071a654f5219158c455421fe:docs/closure-evidence/useMediaQuery-closure-01.json",
+    "production_hook_and_browser_bridge": "reused unchanged; byte-compared against base",
+    "queue_results": "all historical results retained; no queue dispatch or fabricated applied result"
+  },
+  "requirements": {
+    "useMediaQuery:01": {
+      "status": "verified-local",
+      "assertions": [
+        "tests/use_media_query.rs: required fn(&str) -> bool and arbitrary compound-query SSR false",
+        "tests/use_media_query.browser.mjs: native arbitrary-query exact forwarding and both-direction viewport changes; mandatory compiled showcase first false and replacement",
+        "tests/use_media_query_lifecycle.browser.mjs: initially matching native viewport/dark/reduce all produce false actual first Rust returns, including a new consumer of an existing matching shared watch",
+        "Compiled editable secondary reader forwards exact caller-entered screen and (width >= 70rem), print; native matching -> nonmatching -> matching; replaces it with not all",
+        "Two compiled readers share one native listener; independent old/new query delivery, removed queued-callback simulation, whole-parent two-reader teardown and remount retain no leaked native listeners"
+      ]
+    },
+    "useMediaQuery:02": {
+      "status": "verified-local",
+      "assertions": [
+        "Existing direct production-JS bridge missing-matchMedia and legacy-listener assertions retained",
+        "Fresh isolated compiled document with matchMedia undefined: false first/final values in all three categories, observable effect-driven renders, query replacement and secondary mount, full unmount/remount, zero Runtime exceptions",
+        "Matching/nonmatching treated as boolean behavior, with no hook-owned visual variant claim"
+      ]
+    },
+    "useMediaQuery:03": {
+      "status": "verified-local",
+      "assertions": [
+        "UseMediaQueryExamples is registered in the real showcase; its compiled browser assertions can no longer silently skip",
+        "Actual compiled viewport layout and color/motion preference transitions in both directions",
+        "SSR headings/default states plus explicit responsive tokens/props and CSS-first-paint guidance"
+      ]
+    }
+  },
+  "verification": {
+    "status": "passed",
+    "environment": {
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_BUILD_JOBS": "2",
+      "CARGO_PROFILE_DEV_DEBUG": "0",
+      "CARGO_PROFILE_TEST_DEBUG": "0"
+    },
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.578,
+        "log": "/tmp/astryx-use-media-query-d14dd756/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.054,
+        "log": "/tmp/astryx-use-media-query-d14dd756/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_media_query"
+        ],
+        "exit_code": 0,
+        "seconds": 0.499,
+        "log": "/tmp/astryx-use-media-query-d14dd756/ssr.log",
+        "log_sha256": "a013f8485b7997a640c05ecf1d72fcfb01a5bb7a64a69fe948626b29aefa8b41"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 0.294,
+        "log": "/tmp/astryx-use-media-query-d14dd756/units.log",
+        "log_sha256": "4629384e56406bf10bebc41a1cdcc73fc621b8e6104a7bd795854a9a478ea55d"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 9.681,
+        "log": "/tmp/astryx-use-media-query-d14dd756/docs.log",
+        "log_sha256": "7dcacb80f2e198f97092a5ed96e50e8efbc6755317ae9cb24cb0273c15d85079"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.172,
+        "log": "/tmp/astryx-use-media-query-d14dd756/no-default.log",
+        "log_sha256": "60752725ea6f194f20ebc7150276eef9d351f09c52a8c6e784e05f6a10ca45df"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_media_query",
+          "--example",
+          "showcase",
+          "--example",
+          "media_query",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.257,
+        "log": "/tmp/astryx-use-media-query-d14dd756/clippy.log",
+        "log_sha256": "f694a9e074374d315f58b8a63ce849858b1b8708cf56b3d194218605bd2a9d6e"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "media_query",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.217,
+        "log": "/tmp/astryx-use-media-query-d14dd756/wasm.log",
+        "log_sha256": "6a981e4e2a0c9af6dead9afee0224555ade213f42082f62ec9b38c4d1fc0dd36"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "media_query",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.222,
+        "log": "/tmp/astryx-use-media-query-d14dd756/wasm-clippy.log",
+        "log_sha256": "40108eb5c2e432741fc7f36afdf5c793ec02b19e7b1ce5e51bdd2ba377bd26cb"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.498,
+        "log": "/tmp/astryx-use-media-query-d14dd756/runner-tests.log",
+        "log_sha256": "bbe4ba34c9dc269fac5328b5ec2b8c09c39ede1983a5c80e5c2db7d0514b7593"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_media_query.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.129,
+        "log": "/tmp/astryx-use-media-query-d14dd756/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_media_query_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.051,
+        "log": "/tmp/astryx-use-media-query-d14dd756/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_media_query','use_media_query_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 34.104,
+        "log": "/tmp/astryx-use-media-query-d14dd756/browser.log",
+        "log_sha256": "bf90d6c9e89cdc01c69b7c3d2a6f07f25caf57d779dab9b0625142144bcfa507"
+      }
+    ],
+    "counts": {
+      "focused_ssr": 2,
+      "library_units": 84,
+      "doctests": 22,
+      "browser_suites": 2,
+      "browser_runner_regressions": 21
+    },
+    "browser_engine": "Chrome/159.0.8154.59",
+    "browser_scope": "desktop native CDP viewport/preference emulation and actual compiled Rust consumers; queued removed callbacks explicitly simulated",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false
+  },
+  "preserved_failure": {
+    "candidate": "base plus mandatory compiled showcase test only; before mounting example",
+    "exit_code": 1,
+    "assertion": "Wait failed document.querySelector('#use-media-query-layout')?.dataset.direction === 'horizontal'",
+    "log": "/tmp/astryx-use-media-query-d14dd756/baseline-browser.log",
+    "sha256": "8d0aa0e8ad6faa7a4b8efecc42c774c6e215345b52c413d428be44547df297d5",
+    "correction": "Use regular SHOWCASE_URL fallback, require URL, and mount existing example; no assertion/budget weakening"
+  },
+  "progress": {
+    "closed_requirements": 3,
+    "open_requirements_before": 2289,
+    "open_requirements_after": 2286,
+    "new_locally_integration_ready_entries": 1,
+    "fully_completed_parents": 0,
+    "verified_main_integration_delta": 0
+  },
+  "remaining_gates": [
+    "Publication authorization is absent: no push, remote CI or merge; exact-head CI and a verified fetched-main merge are required for 209 -> 210.",
+    "Full Rust suite/all-target Clippy and any existing parent/independent cross-engine or hydration gates remain unclosed; no physical-device evidence claimed."
+  ],
+  "planning_verification": {
+    "status": "passed",
+    "commands": [
+      ["python3", "-B", "scripts/check_prerequisite_queue_plan.py", "--check"],
+      ["python3", "-B", "scripts/test_check_prerequisite_queue_plan.py"],
+      ["python3", "-B", "scripts/index_astryx_tasks.py", "--check"],
+      ["node", "--experimental-strip-types", "/tmp/validate_astryx_installed_queue_parser.mjs"],
+      ["git", "diff", "--check"]
+    ],
+    "regression_cases": 36,
+    "live_counts": {"tasks": 267, "requirements": 2286, "eligible": 0, "held": 253, "recorded_results": 14},
+    "installed_parser": {"version": 2, "source_sha256": "ceda58c12fc3eb32ad9ffc34fb33f77144cd64f8f466d0451aa54a5eef235685", "scope": "parse-only; no extension registration or dispatch; experimental stripTypeScriptTypes warning retained"},
+    "logs": {
+      "plan-validation.log": "8897867428d7405e1dafbb3ce29cfd98b9b373346d008d1d6f0f0d417a9715eb",
+      "plan-tests.log": "b60c6d15645e092d7abea1b8e848ad32d69be5ff15d80d24adfbc7b727121da3",
+      "installed-parser.log": "325421f77d5eca2838a5d5e1fbfc77e234457adaacdd045aa54cf024ee7f025b"
+    },
+    "history_preservation": "All fourteen live result-bearing task objects structurally identical to base; no original result or archive changed."
+  },
+  "static_review": {
+    "exit_code": 0,
+    "result": "No concrete findings; read-only review, not independent runtime, CI or parent acceptance.",
+    "log": "/tmp/astryx-use-media-query-d14dd756/static-review.log",
+    "sha256": "8aa8fa1e4ad455c48c9930491a1714bc67bea65e1404ff78ed1c21e8243c00dc",
+    "scope": "Before the final additional no-delivery render-counter assertion; that stronger assertion then passed the complete selected runtime checks."
+  },
+  "known_pre_existing_failures_not_rerun": [
+    "ProgressBar idle UpdateLayoutTree budget: retained historical candidate and baseline failure, not repaired or marked passed.",
+    "ButtonGroup native neighbour half-gap assertion: retained historical candidate and untouched-baseline failure, not repaired or marked passed."
+  ],
+  "publication": {
+    "local_only": true,
+    "pushed": false,
+    "remote_ci": "not-run",
+    "merged": false,
+    "integration_status": "pending-review"
+  }
+}

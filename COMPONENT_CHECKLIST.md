@@ -4731,9 +4731,9 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useMediaQuery.doc.mjs).
 
   - **Query states and SSR**
-    - [ ] Required arbitrary CSS `query`; returned `matches` is `false` on first render for SSR safety, then follows `window.matchMedia` changes.
-    - [ ] Missing matchMedia retains server default without throwing; matching/nonmatching are behavior states, not visual variants.
-    - [ ] Documented usage categories: viewport-width layout switching, color-scheme preference, motion preference. Prefer existing responsive tokens/props; not for guaranteed matching first paint.
+    - [x] Required arbitrary CSS `query`; returned `matches` is `false` on first render for SSR safety, then follows `window.matchMedia` changes.
+    - [x] Missing matchMedia retains server default without throwing; matching/nonmatching are behavior states, not visual variants.
+    - [x] Documented usage categories: viewport-width layout switching, color-scheme preference, motion preference. Prefer existing responsive tokens/props; not for guaranteed matching first paint.
 
 - [ ] **[useMenuPress](https://astryx.atmeta.com/components/useMenuPress)**
 

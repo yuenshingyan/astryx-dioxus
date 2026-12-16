@@ -17328,14 +17328,29 @@
     {
       "component": "useMediaQuery",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"],
+        "receipt": "docs/prerequisite-implementation/useMediaQuery.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useMediaQuery-closure-01.json",
         "docs/use-media-query-port.md",
         "tests/use_media_query.browser.mjs",
-        "tests/use_media_query.rs"
+        "tests/use_media_query.rs",
+        "tests/use_media_query_lifecycle.browser.mjs",
+        "examples/showcase/use_media_query.rs",
+        "examples/media_query.rs",
+        "src/hooks/use_media_query.rs",
+        "src/hooks/use_media_query/browser.rs",
+        "src/hooks/use_media_query/browser.js",
+        "docs/prerequisite-implementation/useMediaQuery.json"
       ],
-      "shared_candidate_paths": [],
+      "shared_candidate_paths": [
+        "examples/showcase.rs",
+        "scripts/verify_queue_contribution.py"
+      ],
       "assignments": [
         {
           "id": "useMediaQuery-closure-01",

@@ -11,7 +11,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2289)
+        self.assertEqual(result["requirements"], 2286)
         self.assertEqual(result["held"], 253)
         # Reviews move from eligible to recorded without changing this selection.
         self.assertEqual(result["recorded_results"] + result["eligible"], 14)
@@ -66,6 +66,58 @@ class PlanTests(unittest.TestCase):
             return value
 
         with patch.object(gate, "read_json", side_effect=read):
+            with self.assertRaises(ValueError):
+                gate.validate()
+
+    def test_local_closure_has_three_ids_without_releasing_its_parent(self):
+        ledger = gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")
+        closure = next(row for row in ledger["local_requirement_closures"] if row["component"] == "useMediaQuery")
+        self.assertEqual(closure["requirements"], ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"])
+        task = next(task for task in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-03.json") if task["component"] == "useMediaQuery")
+        self.assertEqual(task["requirements"], [])
+        self.assertTrue(task["hold"])
+        self.assertNotIn("result", task)
+
+    def test_local_closure_cannot_lose_its_evidence_registry(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger.update(local_requirement_closures=[]))
+
+    def test_local_closure_cannot_duplicate_a_requirement_owner(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_closures"].append(ledger["local_requirement_closures"][0]))
+
+    def test_local_closure_receipt_hash_is_checked(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_closures"][0].update(sha256="0" * 64))
+
+    def test_local_closure_requires_executed_browser_evidence(self):
+        def mutate(receipt):
+            receipt["verification"]["checks"] = [check for check in receipt["verification"]["checks"] if check["kind"] != "browser"]
+        self.validate_mutation("prerequisite-implementation/useMediaQuery.json", mutate)
+
+    def test_local_closure_requires_passing_checks(self):
+        def mutate(receipt):
+            receipt["verification"]["checks"][0]["exit_code"] = 1
+        self.validate_mutation("prerequisite-implementation/useMediaQuery.json", mutate)
+
+    def test_local_closure_cannot_silently_close_parent_gates(self):
+        self.validate_mutation("prerequisite-implementation/useMediaQuery.json", lambda receipt: receipt.update(remaining_gates=[]))
+        self.validate_mutation("prerequisite-implementation/useMediaQuery.json", lambda receipt: receipt.update(full_component_complete=True))
+
+    def test_local_closure_cannot_lose_integration_readiness_provenance(self):
+        def mutate(inventory):
+            row = next(row for row in inventory["components"] if row["component"] == "useMediaQuery")
+            row.pop("local_acceptance")
+        self.validate_mutation("component-integration.json", mutate)
+
+    def test_checked_requirement_cannot_be_deleted_instead_of_preserved(self):
+        original = gate.Path.read_text
+        target = gate.ROOT / "COMPONENT_CHECKLIST.md"
+        archive = gate.read_json(gate.ROOT / ".pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/astryx-batches.json")
+        text = next(task["text"] for queue in archive["agents"].values() for entry in queue for task in entry["tasks"] if task["id"] == "useMediaQuery:01")
+
+        def read(path, *args, **kwargs):
+            value = original(path, *args, **kwargs)
+            return value.replace("  - [x] " + text, "") if path == target else value
+
+        with patch.object(gate.Path, "read_text", read):
             with self.assertRaises(ValueError):
                 gate.validate()
 
