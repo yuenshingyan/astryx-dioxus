@@ -66,6 +66,9 @@ units, 22 doctests, two compiled desktop browser suites, strict focused
 native/WASM lint/build, native/WASM no-default checks, styles/format and 21 runner
 regressions. Browser: `Chrome/159.0.8154.107`; existing 75-second suite budgets.
 Planning verification and exact source/log hashes are recorded in the receipt.
+The isolated main-based candidate separately passed all fourteen selected checks,
+with 80 library units and 19 main-compatible planning regressions. See its
+[publication receipt](prerequisite-implementation/useTableStickyColumns-publication.json).
 
 Read-only review identified the coordinate/key bugs and a mutation-test false
 positive. Both bugs were corrected; mutation checks now first prove no match,
