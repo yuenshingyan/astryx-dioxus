@@ -18,21 +18,15 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**213 / 261 integrated; 48 outside integration.** useIndicatorFocusRing was
-verified merged in [#498](https://github.com/yuenshingyan/astryx-dioxus/pull/498),
-advancing 212 → 213. Its four detail requirements are checked; its full-migration
-parent remains open. [Publication proof](use-indicator-focus-ring-integration.json)
+**214 / 261 integrated; 47 outside integration.** useTableStickyColumns was
+verified merged in [#500](https://github.com/yuenshingyan/astryx-dioxus/pull/500),
+advancing 213 → 214. Its four detail requirements are checked; its full-migration
+parent remains open. [Publication proof](use-table-sticky-columns-integration.json)
 records exact head/tree/CI/ancestry checks. Both CI events passed first attempts.
-No retry or budget change was needed. The three previously integrated mounted
-hooks retain their 17 detail closures and open full-migration parents.
+No retry or budget change was needed. The five bounded hook entries now retain
+25 detail closures, without closing their full-migration parents.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
 CI rerun. Historical counts below retain their original checkpoints.
-
-## Locally verified, not yet integrated
-
-`useTableStickyColumns:01–04` have executed Rust/browser evidence in the
-[receipt](prerequisite-implementation/useTableStickyColumns.json). Inventory stays
-**213/261** until isolated publication is verified. Full parent gates remain open.
 
 ## Published components
 
@@ -251,6 +245,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 | useImageMode | [#494](https://github.com/yuenshingyan/astryx-dioxus/pull/494) | `c155ae4d823063f4f745b07c06525cf5badc589f` |
 | useGridFocus | [#496](https://github.com/yuenshingyan/astryx-dioxus/pull/496) | `ede34a5352d5deff018851eff01f1e50ff233f6c` |
 | useIndicatorFocusRing | [#498](https://github.com/yuenshingyan/astryx-dioxus/pull/498) | `c4d9f507339887adb3475866d86c2cd50276cbb8` |
+| useTableStickyColumns | [#500](https://github.com/yuenshingyan/astryx-dioxus/pull/500) | `7c1b656cc9e078dbdd082d0bd8732e7ad487f48a` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
