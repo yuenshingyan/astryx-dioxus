@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "6c00c4ec915bbf82366f8cbb3ee423b1cc75058a",
+  "main_checkpoint": "e576c104f93c90524ed8b8b1009737b279231600",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -17327,8 +17327,10 @@
     },
     {
       "component": "useMediaQuery",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/492",
+      "verified_main_merge": "e576c104f93c90524ed8b8b1009737b279231600",
       "candidate_paths": [
         "docs/closure-evidence/useMediaQuery-closure-01.json",
         "docs/use-media-query-port.md",

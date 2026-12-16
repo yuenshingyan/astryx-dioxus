@@ -1,0 +1,54 @@
+{
+  "component": "useMediaQuery",
+  "pr": 492,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/492",
+  "state": "MERGED",
+  "checked_head": "1663f074335361cf8768a4fa86c45a9378176edf",
+  "merge_commit": "e576c104f93c90524ed8b8b1009737b279231600",
+  "checked_tree": "6fe3c9d518426e162bb298000f37fc5f35c89c3a",
+  "proposed_tree": "6fe3c9d518426e162bb298000f37fc5f35c89c3a",
+  "actual_tree": "6fe3c9d518426e162bb298000f37fc5f35c89c3a",
+  "fetched_main_ancestry": "passed",
+  "ci": {
+    "pull_request": {
+      "run": "49745054625",
+      "attempt": 2,
+      "conclusion": "success",
+      "event": "pull_request",
+      "headSha": "1663f074335361cf8768a4fa86c45a9378176edf"
+    },
+    "push": {
+      "run": "49745044740",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "headSha": "1663f074335361cf8768a4fa86c45a9378176edf"
+    }
+  },
+  "original_pr_attempt": {
+    "conclusion": "cancelled",
+    "annotation": "The job has exceeded the maximum execution time of 25m0s",
+    "last_reported_step": "all-target Clippy",
+    "log_availability": "GitHub returned log not found",
+    "underlying_cause": "not diagnosed"
+  },
+  "rerun": {
+    "run": 49745054625,
+    "authorization": "user ok; one explicit rerun of cancelled PR job only",
+    "budget_minutes": 25,
+    "automatic_retries": false
+  },
+  "inventory": {
+    "before": 209,
+    "after": 210,
+    "total": 261,
+    "outside_after": 51
+  },
+  "canonical_requirements_closed": [
+    "useMediaQuery:01",
+    "useMediaQuery:02",
+    "useMediaQuery:03"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false
+}
