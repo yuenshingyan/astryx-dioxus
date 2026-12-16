@@ -20059,7 +20059,12 @@
     {
       "component": "useTableStickyColumns",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useTableStickyColumns:01", "useTableStickyColumns:02", "useTableStickyColumns:03", "useTableStickyColumns:04"],
+        "receipt": "docs/prerequisite-implementation/useTableStickyColumns.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useTableStickyColumns-closure-01.json",
         "docs/use-table-sticky-columns-port.md",

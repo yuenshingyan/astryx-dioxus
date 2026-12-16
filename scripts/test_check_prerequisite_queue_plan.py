@@ -11,7 +11,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2268)
+        self.assertEqual(result["requirements"], 2264)
         self.assertEqual(result["held"], 263)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-useImperativeDialog",
@@ -39,6 +39,15 @@ class PlanTests(unittest.TestCase):
         closure = next(row for row in plan["local_requirement_closures"] if row["component"] == "useIndicatorFocusRing")
         self.assertEqual(closure["requirements"], [f"useIndicatorFocusRing:{number:02}" for number in range(1, 5)])
         task = next(task for task in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-04.json") if task["component"] == "useIndicatorFocusRing")
+        self.assertEqual(task["requirements"], [])
+        self.assertTrue(task["hold"])
+        self.assertNotIn("result", task)
+
+    def test_sticky_columns_closure_has_four_ids_and_retains_its_hold(self):
+        plan = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")
+        closure = next(row for row in plan["local_requirement_closures"] if row["component"] == "useTableStickyColumns")
+        self.assertEqual(closure["requirements"], [f"useTableStickyColumns:{number:02}" for number in range(1, 5)])
+        task = next(task for task in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-08.json") if task["component"] == "useTableStickyColumns")
         self.assertEqual(task["requirements"], [])
         self.assertTrue(task["hold"])
         self.assertNotIn("result", task)

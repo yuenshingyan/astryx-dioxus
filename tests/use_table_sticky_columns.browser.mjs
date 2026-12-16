@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+const url=process.env.SHOWCASE_URL;
+assert.ok(url,'SHOWCASE_URL is required for the compiled sticky-column example.');
+await withTarget(async ({browser, send, evaluate, waitFor, exceptions}) => {
+  console.log(`useTableStickyColumns showcase engine: ${browser.Browser}`);
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setDeviceMetricsOverride', {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  await send('Page.navigate', {url});
 
   const example = `document.getElementById('sticky-columns-example')`;
   const table = `document.getElementById('table-sticky-columns')`;
@@ -17,7 +20,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const clickMode = label => evaluate(`Array.from(${example}.parentElement.querySelectorAll('button')).find(button => button.textContent === ${JSON.stringify(label)}).click()`);
   const awaitPins = async expected => {
     await waitFor(`${table} && JSON.stringify(${pins(header)}) === ${JSON.stringify(JSON.stringify(expected))}`);
-    assert.deepEqual(await evaluate(pins(body)), expected);
+    assert.deepEqual(await evaluate(`Array.from(${table}.rows, row => ${pins('row')})`),
+      Array(await evaluate(`${table}.rows.length`)).fill(expected));
   };
   const offsetsAccumulate = () => evaluate(`(() => {
     const cells = Array.from(${header}.cells);
@@ -83,10 +87,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${port}.scrollLeft = 0`);
   await waitFor(`${shadow(4)}.opacity === '1'`);
 
+  // Sparse, reverse-ordered keys delimit contiguous runs, not individual cells.
+  for (const rtl of [false, true]) {
+    await evaluate(`${example}.dir = '${rtl ? 'rtl' : 'ltr'}'`);
+    for (const [mode, expected, seam] of [
+      ['Pin start only', ['start', 'start', 'start', null, null, null, null], 2],
+      ['Pin end only', [null, null, null, null, 'end', 'end', 'end'], 4],
+    ]) {
+      await clickMode(mode);
+      await awaitPins(expected);
+      await evaluate(`${port}.scrollLeft = ${rtl ? -200 : 200}`);
+      await waitFor(`${shadow(seam)}.opacity === '1'`);
+      assert.equal(await offsetsAccumulate(), true);
+      assert.equal(await evaluate(`(() => {
+        const viewport = ${port}.getBoundingClientRect();
+        return Array.from(${table}.rows).every(row => Array.from(row.cells).every(cell => {
+          const side = cell.getAttribute('data-astryx-table-pin');
+          if (!side) return true;
+          const rect = cell.getBoundingClientRect();
+          const isLeft = (side === 'start') !== ${rtl};
+          const inset = parseFloat(getComputedStyle(cell)[side === 'start' ? 'insetInlineStart' : 'insetInlineEnd']);
+          return Math.abs(isLeft ? rect.left - viewport.left - inset : viewport.right - rect.right - inset) < 1.5;
+        }));
+      })()`), true, `${mode}: all pinned cells align with logical edge (${rtl ? 'RTL' : 'LTR'})`);
+      assert.deepEqual(await evaluate(`[${shadow(seam)}.width, ${shadow(seam)}.pointerEvents]`), ['6px', 'none']);
+      assert.equal(await evaluate(`${table}.querySelectorAll('thead [data-astryx-table-pin-seam]').length`), 1);
+    }
+  }
+
   await clickMode('Clear pins');
   await awaitPins(Array(7).fill(null));
   assert.equal(await offsetsAccumulate(), true);
   assert.equal(await evaluate(`${table}.querySelector('[data-astryx-table-pin-seam], [style*="--_table-sticky-inset"]')`), null);
+  await evaluate(`${example}.dir = 'ltr'`);
   await clickMode('Pin both edges');
   await awaitPins(defaultPins);
   await evaluate(`${example}.style.maxWidth = 'none'; ${example}.style.width = '1800px'`);
@@ -94,4 +127,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`getComputedStyle(${header}.cells[0]).position`), 'static');
   assert.equal(await evaluate(`${shadow(0)}.content`), 'none');
   assert.deepEqual(exceptions, []);
+  console.log('useTableStickyColumns showcase: all-row contiguous runs, LTR/RTL offsets/edges, live resize, scroll shadows, no-op and no-overflow passed');
 });

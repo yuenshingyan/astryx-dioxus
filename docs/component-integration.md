@@ -28,6 +28,12 @@ hooks retain their 17 detail closures and open full-migration parents.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
 CI rerun. Historical counts below retain their original checkpoints.
 
+## Locally verified, not yet integrated
+
+`useTableStickyColumns:01–04` have executed Rust/browser evidence in the
+[receipt](prerequisite-implementation/useTableStickyColumns.json). Inventory stays
+**213/261** until isolated publication is verified. Full parent gates remain open.
+
 ## Published components
 
 | Component | PR | Verified merge on fetched main |

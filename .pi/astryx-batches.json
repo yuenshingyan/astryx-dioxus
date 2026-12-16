@@ -9041,24 +9041,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useTableStickyColumns:01",
-            "text": "`startKeys`: contiguous run from first column through last listed key; logical inline-start (left LTR)."
-          },
-          {
-            "id": "useTableStickyColumns:02",
-            "text": "`endKeys`: contiguous run from first listed key through final column; logical inline-end (right LTR)."
-          },
-          {
-            "id": "useTableStickyColumns:03",
-            "text": "Start only, end only, or both supported; empty `{}` explicitly valid no-op pins nothing (not arbitrary noncontiguous pinning)."
-          },
-          {
-            "id": "useTableStickyColumns:04",
-            "text": "Cumulative offsets and soft scroll-aware shadow over scrolling content; no size/color/elevation enum or separate content slots."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useAnnounce",

@@ -25,6 +25,12 @@
       "requirements": ["useIndicatorFocusRing:01", "useIndicatorFocusRing:02", "useIndicatorFocusRing:03", "useIndicatorFocusRing:04"],
       "receipt": "docs/prerequisite-implementation/useIndicatorFocusRing.json",
       "sha256": "0fb261ca71329fa09c7d8c1372749ada43a2ba78e5a4370215894b10d5605245"
+    },
+    {
+      "component": "useTableStickyColumns",
+      "requirements": ["useTableStickyColumns:01", "useTableStickyColumns:02", "useTableStickyColumns:03", "useTableStickyColumns:04"],
+      "receipt": "docs/prerequisite-implementation/useTableStickyColumns.json",
+      "sha256": "1363300f05531735edd8acb59d03f8dcb08e32d70effdc3baaef61f22eb215b7"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
