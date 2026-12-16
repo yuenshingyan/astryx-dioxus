@@ -7,6 +7,12 @@
       "requirements": ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"],
       "receipt": "docs/prerequisite-implementation/useMediaQuery.json",
       "sha256": "0c9407b628bd124c9e6f10f9d2ae63ddf556951f5bf4db75c9bf82d4d3e3f679"
+    },
+    {
+      "component": "useImageMode",
+      "requirements": ["useImageMode:01", "useImageMode:02", "useImageMode:03", "useImageMode:04", "useImageMode:05"],
+      "receipt": "docs/prerequisite-implementation/useImageMode.json",
+      "sha256": "97f04f381d62ad259f1de38c9335acf0d2c7414117198dbd62344000e7fdf9a1"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

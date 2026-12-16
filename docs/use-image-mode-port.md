@@ -1,22 +1,70 @@
-# useImageMode port
+# useImageMode verified contract
 
-Source audit: Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e), `packages/core/src/hooks/useImageMode.{ts,doc.mjs,test.ts}` and `packages/cli/assets/templates/blocks/components/Hooks/useImageModeHookUsage.{tsx,doc.mjs}`. No existing hook or saved port was found. The current `MediaTheme` already handles explicit dark and light modes; that behavior was not changed.
+The five canonical detail requirements (`useImageMode:01–05`) are locally
+verified and checked. The full-migration parent remains unchecked. Integration
+advances from 210 to 211 only after both exact-head CI events and a verified merge.
 
-## Implemented
+## Source and reuse
 
-- **01–03:** `use_image_mode` takes `Option<&str>` and `UseImageModeOptions`, returning `Option<ImageMode>`. The default result while loading, server-rendering, or on failure is `None`; callers can choose `Dark` or `Light`. The default region is the full image and the default threshold is `0.5` (strictly above is light; equality is dark, as in the upstream source). Invalid normalized rectangles or thresholds and crops that round to zero pixels also use the fallback.
-- **04:** The browser bridge decodes an image into an `ImageBitmap`, averages the RGB channels of the upstream 10×10 `OffscreenCanvas` sample, and applies APCA's sRGB conversion and lightness power curve. It does not attach a canvas to the page or read layout. This is off-DOM sampling, not a worker implementation or a guarantee of frame timing.
-- **05:** URL, region value, and threshold changes trigger fresh analysis. Changing only the fallback changes unresolved output without another request. Replacing or unmounting the hook's request cancels the task and aborts an in-flight fetch; late results cannot replace the current image's mode. Fetch uses CORS; inaccessible, non-successful, or undecodable images leave the fallback in place. The hook is for changing still images, not rapidly changing video frames.
-- **useImageMode — Photo Caption:** The showcase component samples the top 30% at threshold `0.4`, retains the dark fallback while switching, and passes the detected side explicitly to `MediaTheme`. It uses the checked-in beach image and a dark-forest substitute for the upstream mountain-at-night photo.
+Inspected at `meta/astryx@476a3153417dbf75c565f7df05b0784e94ddd59e`:
+`packages/core/src/hooks/useImageMode.{ts,doc.mjs,test.ts}` and the CLI-owned
+`Hooks/useImageModeHookUsage.{tsx,doc.mjs}` template. The existing production
+Rust and JS logic is reused unchanged; only private validation tests are added.
+No public API, dependency or upstream ownership boundary changes.
 
-## Verification only (not run here)
+Saved `daa15d2143eb0596ffa6d72caf5838fa13738c35` and
+`2d96fa15620f4907438e8c3bf4913e490e5844c0` supplied the recovered independent
+sampling/fallback/failure assertions. Their applied states and historical worker
+exit 143 remain intact. The original local receipt is retained at
+[`prerequisite-implementation/useImageMode.json`](prerequisite-implementation/useImageMode.json).
+It describes the earlier local branch, not this isolated main-based candidate.
 
-- `cargo test --locked --test use_image_mode`: option defaults and SSR fallback with no, empty, and present sources; both explicit fallback sides.
-- `node tests/use_image_mode.browser.mjs`: real browser decode and OffscreenCanvas for whole-image and offset-region sampling, saturated colors, custom threshold and equality, CORS fetch mode and simulated rejection, HTTP and decode failure, cancellation and late replies, and no canvas inserted in the DOM.
-- With `USE_IMAGE_MODE_SHOWCASE_URL` set after wiring the example, the same browser file also exercises the actual hook: fallback while a photo fetch is held, cancellation on source replacement, and `MediaTheme` switching to match the decoded photo.
-- Manual checks remain open: compare the caption placement, crop, and foreground contrast to the catalog on narrow and wide viewports; check the first client frame and switching in other browser engines. The checklist remains open.
+The original night photo replaces the forest substitute. Its pinned Git blob is
+`05115dd7bce5a8089c10f560e06cca9e7003bb02` at
+`apps/docsite/public/template-assets/moody-scene-horizontal-1.png`; all 669,332
+bytes were verified before use and attributed in THIRD_PARTY_NOTICES.md. Mountain
+caption/alternative text now match the template. Asset provenance does not prove
+independently executed upstream appearance.
 
-## Blocked / separately owned
+## Requirement evidence
 
-- `examples/showcase.rs` is outside the assignment. Register `examples/showcase/use_image_mode.rs` and render `UseImageModeExamples` there to expose the named example and enable its browser integration case.
-- The pinned night image is not checked in. Exact photo parity would need `tests/fixtures/media-theme/moody-scene-horizontal-1.png`, outside the assigned paths. The example intentionally uses an existing offline substitute rather than a remote image.
+- **01:** None/Dark/Light default and SSR matrix; actual compiled absent/loading/
+  CORS/network/HTTP/decode fallback alternatives; fallback-only changes do not
+  refetch or overwrite a successful detection.
+- **02:** Whole non-square bitmap and normalized rounded crop coordinates;
+  compiled same-image regional switching; equal inline region values and caller
+  rerenders do not fetch again; invalid settings return fallback safely.
+- **03:** Default 0.5, strict equality boundary, 64 decoded-color/threshold cases
+  against pinned APCA, and compiled threshold-driven reanalysis of the same image.
+- **04:** Native decode and 10x10 OffscreenCanvas; RGB average before sRGB/power
+  curve; transient DOM/layout guards and no visible canvas. Not a worker or timing
+  guarantee.
+- **05:** Mandatory registered Photo Caption/MediaTheme showcase; failure and
+  subsequent recovery; actual compiled source changes, late decode, bitmap close,
+  owner unmount/remount and unavailable-canvas fallback. Not for video frames.
+
+The regular showcase URL is required; compiled checks no longer silently skip.
+`examples/image_mode.rs` isolates caller-owned public options without implementing
+a second hook. Fetch rejections and late transports are controlled boundaries;
+pixel decoding/sampling are native. No real cross-origin server claim is made.
+
+Review caught an ambiguous white-image/light-fallback missing-canvas assertion.
+It now uses black pixels with light fallback, completion acknowledgement and
+additional bitmap decode/closure assertions; all selected checks passed afterward.
+The review and original missing-mount failure remain in the local receipt.
+
+## Extracted candidate and publication
+
+This contribution is isolated directly on published main `f025b73a`, excluding
+unrelated local Layer work, private reconciliation and ten private research results.
+Executed checks and the new candidate's fingerprint are recorded in
+[`useImageMode-publication.json`](prerequisite-implementation/useImageMode-publication.json).
+The existing Rust fallback-only and resource-cleanup behavior differs from some
+React effect dependencies/cleanup; this work does not introduce a new API policy.
+
+Publication is authorized. Push and PR CI must pass for the unchanged head;
+checked/proposed/actual trees and fetched-main ancestry must agree. Parent gates
+remain open: independent original paint/foreground contrast, cross-engine and any
+applicable wider migration review. No budget, comparator, suppression or automatic
+retry is introduced. Unrelated known ButtonGroup half-gap and ProgressBar
+idle-layout failures are neither repaired nor relabelled passing here.

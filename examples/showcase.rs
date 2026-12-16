@@ -374,6 +374,8 @@ mod use_clickable_container;
 mod use_collator;
 #[path = "showcase/use_hotkeys.rs"]
 mod use_hotkeys;
+#[path = "showcase/use_image_mode.rs"]
+mod use_image_mode;
 #[path = "showcase/use_imperative_dialog.rs"]
 mod use_imperative_dialog;
 #[path = "showcase/use_input_container.rs"]
@@ -573,6 +575,7 @@ use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
 use use_clickable_container::UseClickableContainerExamples;
 use use_hotkeys::UseHotkeysExamples;
+use use_image_mode::UseImageModeExamples;
 use use_imperative_dialog::ImperativeDialogExamples;
 use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
@@ -1132,6 +1135,7 @@ fn App() -> Element {
             TextAreaExamples {}
             TextInputExamples {}
             UseHotkeysExamples {}
+            UseImageModeExamples {}
             UseMediaQueryExamples {}
             UseMergedRefsExamples {}
             UseOverflowExamples {}

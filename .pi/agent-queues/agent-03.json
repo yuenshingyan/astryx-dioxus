@@ -696,13 +696,7 @@
     "owner": "agent-03",
     "phase": "review",
     "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
-    "requirements": [
-      "useImageMode:01",
-      "useImageMode:02",
-      "useImageMode:03",
-      "useImageMode:04",
-      "useImageMode:05"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:useImageMode"
     ],
