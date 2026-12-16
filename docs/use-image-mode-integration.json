@@ -1,0 +1,46 @@
+{
+  "component": "useImageMode",
+  "pr": 494,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/494",
+  "state": "MERGED",
+  "checked_head": "03eea5f158368aaba4ca87a8b5fa54d3d1b01426",
+  "merge_commit": "c155ae4d823063f4f745b07c06525cf5badc589f",
+  "checked_tree": "39ec42d4d994449951e07f67a20b853d1dbd42da",
+  "proposed_tree": "39ec42d4d994449951e07f67a20b853d1dbd42da",
+  "actual_tree": "39ec42d4d994449951e07f67a20b853d1dbd42da",
+  "fetched_main_ancestry": "passed",
+  "ci": {
+    "pull_request": {
+      "run": "49762101691",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "pull_request",
+      "headSha": "03eea5f158368aaba4ca87a8b5fa54d3d1b01426"
+    },
+    "push": {
+      "run": "49762089873",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "headSha": "03eea5f158368aaba4ca87a8b5fa54d3d1b01426"
+    }
+  },
+  "automatic_retries": false,
+  "budget_changes": false,
+  "inventory": {
+    "before": 210,
+    "after": 211,
+    "total": 261,
+    "outside_after": 50
+  },
+  "canonical_requirements_closed": [
+    "useImageMode:01",
+    "useImageMode:02",
+    "useImageMode:03",
+    "useImageMode:04",
+    "useImageMode:05"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false,
+  "original_missing_mount_failure_and_review_correction": "preserved in docs/prerequisite-implementation/useImageMode.json"
+}

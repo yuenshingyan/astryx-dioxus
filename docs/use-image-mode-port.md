@@ -2,7 +2,8 @@
 
 The five canonical detail requirements (`useImageMode:01–05`) are locally
 verified and checked. The full-migration parent remains unchecked. Integration
-advances from 210 to 211 only after both exact-head CI events and a verified merge.
+advanced **210 → 211** after both exact-head CI events and a verified merge in
+[PR #494](https://github.com/yuenshingyan/astryx-dioxus/pull/494).
 
 ## Source and reuse
 
@@ -62,8 +63,10 @@ Executed checks and the new candidate's fingerprint are recorded in
 The existing Rust fallback-only and resource-cleanup behavior differs from some
 React effect dependencies/cleanup; this work does not introduce a new API policy.
 
-Publication is authorized. Push and PR CI must pass for the unchanged head;
-checked/proposed/actual trees and fetched-main ancestry must agree. Parent gates
+Publication is verified. Push and PR CI both passed for the unchanged head;
+checked/proposed/actual trees matched and fetched-main ancestry passed. Full Rust,
+all-target Clippy and WASM checks passed in CI for the isolated contribution.
+[Publication proof](use-image-mode-integration.json) records the exact identities. Parent gates
 remain open: independent original paint/foreground contrast, cross-engine and any
 applicable wider migration review. No budget, comparator, suppression or automatic
 retry is introduced. Unrelated known ButtonGroup half-gap and ProgressBar

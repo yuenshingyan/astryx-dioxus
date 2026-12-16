@@ -18,13 +18,14 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**210 / 261 integrated; 51 outside integration.** useMediaQuery was verified
-merged in [#492](https://github.com/yuenshingyan/astryx-dioxus/pull/492), advancing
-209 → 210. Its three detail requirements are checked; its full-migration parent
-remains open. [Publication proof](use-media-query-integration.json) retains exact
-head/tree/CI/ancestry checks and the original PR CI timeout followed by the single
-user-authorized rerun with unchanged budget. Historical counts below retain their
-original checkpoints.
+**211 / 261 integrated; 50 outside integration.** useImageMode was verified
+merged in [#494](https://github.com/yuenshingyan/astryx-dioxus/pull/494), advancing
+210 → 211. Its five detail requirements are checked; its full-migration parent
+remains open. [Publication proof](use-image-mode-integration.json) records exact
+head/tree/CI/ancestry checks. No retry, budget or assertion weakening was needed.
+The earlier useMediaQuery advance (209 → 210) and its explicitly authorized CI
+rerun remain recorded in [its proof](use-media-query-integration.json). Historical
+counts below retain their original checkpoints.
 
 ## Published components
 
@@ -240,6 +241,7 @@ original checkpoints.
 | PowerSearch | [#481](https://github.com/yuenshingyan/astryx-dioxus/pull/481) | `093a871642a495b320a70041b09897670ac4b23e` |
 | usePowerSearchConfig | [#482](https://github.com/yuenshingyan/astryx-dioxus/pull/482) | `6c00c4ec915bbf82366f8cbb3ee423b1cc75058a` |
 | useMediaQuery | [#492](https://github.com/yuenshingyan/astryx-dioxus/pull/492) | `e576c104f93c90524ed8b8b1009737b279231600` |
+| useImageMode | [#494](https://github.com/yuenshingyan/astryx-dioxus/pull/494) | `c155ae4d823063f4f745b07c06525cf5badc589f` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
