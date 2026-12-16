@@ -1,0 +1,402 @@
+{
+  "component": "useIndicatorFocusRing",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "useIndicatorFocusRing:01",
+    "useIndicatorFocusRing:02",
+    "useIndicatorFocusRing:03",
+    "useIndicatorFocusRing:04"
+  ],
+  "full_component_complete": false,
+  "base": "dca89733e44970a6aa1408cb5ec484de04ad3384",
+  "source_fingerprint": "9ba145f12259bb97c16d83d6d739b36e317936a17594d5d88c4bc642f3de6203",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "78a3c1819bb465a268a77497af246caf5bf8453bed2f25710ce457a75c94fe80",
+    "assets/astryx.css": "a80c9e89ac12c8c1c3a7b62d1314626ac202548bac2115dda36fdbcb715543b3",
+    "assets/styles/theme/tokens.css": "e860e3965bf50107197170ce3e03b3d26226b10c2c6e96eb191cc328b210a286",
+    "examples/indicator_focus_ring.rs": "1773da3bcb2642ecffd52747dc719b8b9ed8174108c3359d5e3a445c0ae77b0b",
+    "examples/showcase.rs": "65650b18761ff0aa5251ca8d79fbd377dadde85e9a9bcc404d07c6ac3ca53eb0",
+    "examples/showcase/use_indicator_focus_ring.rs": "47ade7a31aa7d7d7e0f9189006a1151fab405e41f090f375fd2941c641ccc1be",
+    "scripts/verify_queue_contribution.py": "e496313f2c7851f24df16d8efcc1fa817162aaf89c7bfc555a33dbaf4e23c420",
+    "src/hooks/mod.rs": "995b8fddab01556dcc680a17268dd9069184096332b266942760ea61b19d8621",
+    "src/hooks/use_indicator_focus_ring.rs": "71124be1be3ac0fa478b6241e785a6fa69c1efbd5718c1ce03182a4b4c03b4bf",
+    "src/hooks/use_indicator_focus_ring/browser.js": "9a87e22fa7355fb6b842ed7e60789305bfab1164cba6256c3285d3ba1f8e208e",
+    "src/hooks/use_indicator_focus_ring/browser.rs": "6de77a5ffbdd0ee9ee1cbe02c4858be223ee05c6112e1cc91b66b8384a02f9f0",
+    "src/hooks/use_merged_refs.rs": "f6da3ed76d0cb450702d15c7dad60fe5ed274efcdd035a66d5db12a46c0ce380",
+    "src/lib.rs": "d2c6327b3365486fce3b5e65ea52a2755dc502021308f862d2f92543bb8fd41d",
+    "src/utils/focus_outline.rs": "e67aefd70295ce77f6fa23a38c45108abaf3707fda851c11600ad24c5b56fec0",
+    "src/utils/merge_refs.rs": "5ff77d6979309e609f662f739c2d8eae95d79f81b1aac456613b62d95fb9ad61",
+    "src/utils/mod.rs": "ea8abe96ee2128296b11b691175f37df0a188205e3cf481272594c80b0b5ca6d",
+    "tests/use_indicator_focus_ring.browser.mjs": "476fe415957aa6a3f4952363e13f735fb23e71d4d7c89ee5294a0b21efff130c",
+    "tests/use_indicator_focus_ring.rs": "052659ae8f8e65b5af3a87f710991ba2dd770cc62410c14664af6f708bc8b442",
+    "tests/use_indicator_focus_ring_lifecycle.browser.mjs": "26e5c978ab57ea64fc1fc3549d04bdcfc1337d5800d08db15feb11fe28732c0e"
+  },
+  "production_logic": "New additive hook under original hooks owner; outline constants under original utils owner; caller-owned MountedRef; no new crate, existing web-sys FocusEvent feature enabled; existing consumer components unchanged",
+  "requirements": {
+    "useIndicatorFocusRing:01": {
+      "status": "verified-local",
+      "assertions": [
+        "Default options have is_disabled=false; actual native keyboard focus paints",
+        "Focusable diagnostic guard has positive focus-visible and delivered Rust owner callback but no ring under true; live false/true transitions paint/skip without resetting count",
+        "Real disabled native input remains disabled and cannot take focus"
+      ]
+    },
+    "useIndicatorFocusRing:02": {
+      "status": "verified-local",
+      "assertions": [
+        "Only first HTML indicator child receives all four token-valued inline longhands; owner and wrapper stay unpainted",
+        "Visible nonzero indicator, stable owner/wrapper/child rectangles and child circular border radius verified",
+        "Missing ref, empty wrapper and SVG first child do not paint despite positive focus-visible and Rust callback prerequisites"
+      ]
+    },
+    "useIndicatorFocusRing:03": {
+      "status": "verified-local",
+      "assertions": [
+        "Owner-level compiled bubbling focus handlers receive native CDP Tab/Space/radio arrows and fresh native pointer entry",
+        "Keyboard focus paints and blur clears; native pointer focuses and changes actual checkbox state without painting",
+        "Caller className and selection rerenders preserve the four longhands; regular showcase requires a mounted Rust hook"
+      ]
+    },
+    "useIndicatorFocusRing:04": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual hidden native checkbox/radio controls preserve label associations, radio behavior and AX names",
+        "Replacement HTML indicator accepts no ring prop but receives owner-painted outline; existing shared-token overrides change computed values",
+        "Blur preserves unrelated styles; scope drop clears remembered detached target and remount begins with new owner state; no visual-style mode option"
+      ]
+    }
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "core_source_hashes": {
+      "packages/core/src/hooks/useIndicatorFocusRing.tsx": "03880ef2baea1d744b7322a78c2cebea73d8c65651e63c5ff7b6a362d3f3b52b",
+      "packages/core/src/hooks/useIndicatorFocusRing.doc.mjs": "a5b0cff714e0633b10c8fed9cccec629f959401670c6e0e89bcd6019d92dbfc9",
+      "packages/core/src/utils/focusOutline.stylex.ts": "371b83928596aaa5297ec7d5aee2609309d9e54904aec265609336edac59ab25",
+      "packages/core/src/theme/tokens.stylex.ts": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818",
+      "packages/core/src/CheckboxInput/CheckboxInput.tsx": "2f5a05367634ffdcbc468e3edf4fd58fe6a24c27c7b28787a2dc0c684ba01810",
+      "packages/core/src/RadioList/RadioListItem.tsx": "b0dc4c80e70067721b26a3474b67827ac6e4777d5cd5a07ec1c1787c648326ea"
+    },
+    "cache_manifest_sha256": "509be60584f7496ecf73dee75faf2643b68c3c434ee263847365c4a5824b6acf",
+    "named_recipe": "No named recipe in the English hook doc; source hook inline example adapted to native checkbox/radio owner bindings"
+  },
+  "recovery": {
+    "historical_saved_tree": "f8e2af3084dc5cf820d73b6f300644979d4c2bbb",
+    "source_inspection": "No hook files in saved tree or current exports before implementation; component CSS is not the missing public hook",
+    "historical_results": [
+      "Original task: worker exited with code 143",
+      "Closure task: worker exited with code 1"
+    ],
+    "metadata_commits": [
+      "8223eaf1d",
+      "d43ed2e03"
+    ],
+    "preservation": "No historical task/result or applied research changed; no fabricated successful queue outcome"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.217,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.06,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_indicator_focus_ring",
+          "--test",
+          "checkbox_indicator",
+          "--test",
+          "radio_indicator"
+        ],
+        "exit_code": 0,
+        "seconds": 3.409,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/ssr.log",
+        "log_sha256": "2877d301b1b6203a3ae2b24e31765193708b4230f0ab21f49ba4739b2d660029"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 0.317,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/units.log",
+        "log_sha256": "ce49047aab8c1212e906c5b941aeb846cbfcb85b4127dcb311fbba202d7b2427"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.134,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/docs.log",
+        "log_sha256": "c9fe4bf13453e8c422d0e7f21372ebe8e29ba4acb3cec33ba3bcf02f1a720555"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.173,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/no-default.log",
+        "log_sha256": "60752725ea6f194f20ebc7150276eef9d351f09c52a8c6e784e05f6a10ca45df"
+      },
+      {
+        "kind": "build",
+        "name": "wasm-no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.179,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/wasm-no-default.log",
+        "log_sha256": "9ae36bb22d8f0f810a77044760863f70b81405396a32cce477ec08eecd4e6d59"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_indicator_focus_ring",
+          "--test",
+          "checkbox_indicator",
+          "--test",
+          "radio_indicator",
+          "--example",
+          "showcase",
+          "--example",
+          "indicator_focus_ring",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.723,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/clippy.log",
+        "log_sha256": "417a0371ef835286059c7593de2065d39dddfa13617adf09b7dcdc9dd43e368f"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "indicator_focus_ring",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.21,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/wasm.log",
+        "log_sha256": "1b06c206522a9ad6653edd56b1bb9e19254f4cd592480fbc8b10cbddc2b994e9"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "indicator_focus_ring",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.224,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/wasm-clippy.log",
+        "log_sha256": "40108eb5c2e432741fc7f36afdf5c793ec02b19e7b1ce5e51bdd2ba377bd26cb"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.527,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/runner-tests.log",
+        "log_sha256": "a42b5d5d948f9dcdc6b0ecbaf9e4d80bdc495b175b19cb7b7db1ba1782e67698"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_indicator_focus_ring.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.132,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_indicator_focus_ring_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.053,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_indicator_focus_ring','use_indicator_focus_ring_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 29.813,
+        "log": "/tmp/astryx-indicator-focus-ring-dca89733/browser.log",
+        "log_sha256": "b9579f2bf7bd4c7304da950ccbac41814130e403f2d019ea2c9820e4c435244a"
+      }
+    ],
+    "counts": {
+      "focused_related_ssr": 17,
+      "library_units": 87,
+      "doctests": 22,
+      "browser_suites": 2,
+      "runner_regressions": 21
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "input_scope": "Explicit desktop CDP Tab/Space/radio arrow/pointer input; some real DOM focus() transitions and programmatic fixture click() configuration; focused-document emulation; not physical hardware"
+  },
+  "static_review": {
+    "scope": "Read-only source review, not independent runtime acceptance",
+    "log": "/tmp/astryx-indicator-focus-ring-dca89733/static-review.log",
+    "sha256": "93aa7b5232af461f1c7677c7a1bea44a48c98557928e09d477e7d5699a160750",
+    "finding": "No confirmed blocking code bug; pointer activation, positive boundary focus-visible prerequisites and SSR label associations needed stronger assertions; trusted DOM focus() is not proof of physical input",
+    "resolution": "Strengthened each assertion and clarified provenance; all fourteen selected checks rerun successfully afterward"
+  },
+  "initial_passed_logs": {
+    "initial-ssr.log": "0603ecff42a6037bb9a8ab78a459036c9ac7e98759bbd35598c67c066fc0b959",
+    "initial-browser.log": "b9579f2bf7bd4c7304da950ccbac41814130e403f2d019ea2c9820e4c435244a",
+    "initial-wasm.log": "5460b65446061dd8e09e5560c497c6b12ee8e52c218a82d58b054f91e547f924"
+  },
+  "progress": {
+    "closed_requirements": 4,
+    "open_before": 2272,
+    "open_after": 2268,
+    "new_locally_ready_entries": 1,
+    "integration_before": 212,
+    "verified_main_delta": 0
+  },
+  "remaining_gates": [
+    "Both exact-head full push/PR CI events and verified isolated main integration are required before inventory advances to 213.",
+    "Full migration parent remains open; no independent upstream paint, assistive-technology speech, physical device, cross-engine or hydration acceptance is claimed.",
+    "The Rust guard rejects non-HTML event targets whereas pinned source can fall through; documented native HTML checkbox/radio targets are tested.",
+    "No observer repairs live child/full-style-attribute replacement while already focused; disabling an already-painted hook is not automatic repaint. Ref rebinding is not an additional verified contract.",
+    "Empty longhands clear rather than restore pre-existing inline outline properties, like pinned source.",
+    "Unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain unresolved and were not rerun."
+  ],
+  "planning_verification": {
+    "status": "passed",
+    "regression_cases": 39,
+    "commands": [
+      ["python3", "-B", "scripts/check_prerequisite_queue_plan.py", "--check"],
+      ["python3", "-B", "scripts/test_check_prerequisite_queue_plan.py"],
+      ["python3", "-B", "scripts/index_astryx_tasks.py", "--check"],
+      ["node", "--experimental-strip-types", "/tmp/validate_astryx_installed_queue_parser.mjs"],
+      ["git", "diff", "--check"]
+    ],
+    "live_counts": {"tasks": 267, "requirements": 2268, "eligible": 0, "held": 253, "recorded_results": 14},
+    "logs": {
+      "planning.log": "127c4e76e6bf5f135c98fcbc6f004cb95ad964a5aba3d049182f33befbc0468c",
+      "planning-tests.log": "2e4a53e67106eefdb065da8bd05c0cfaffdf6425af4f0a0a7f98795556042d5a",
+      "parser.log": "de30e82577e6dd69b3c765bc094a96462b764f0a84dbab2e72a405fc8995cd21"
+    }
+  },
+  "publication": {
+    "authorized": true,
+    "candidate_pushed": false,
+    "remote_ci": "not-run",
+    "merged": false,
+    "unrelated_local_work": "Excluded from subsequent isolated publication"
+  }
+}

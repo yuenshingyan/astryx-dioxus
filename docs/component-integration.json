@@ -16694,7 +16694,17 @@
     {
       "component": "useIndicatorFocusRing",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": [
+          "useIndicatorFocusRing:01",
+          "useIndicatorFocusRing:02",
+          "useIndicatorFocusRing:03",
+          "useIndicatorFocusRing:04"
+        ],
+        "receipt": "docs/prerequisite-implementation/useIndicatorFocusRing.json"
+      },
       "candidate_paths": [],
       "shared_candidate_paths": [
         "src/lib.rs"
