@@ -4473,24 +4473,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useIndicatorFocusRing:01",
-            "text": "`isDisabled`: `false` (default) / `true` (skip ring)."
-          },
-          {
-            "id": "useIndicatorFocusRing:02",
-            "text": "`containerRef` wraps only the indicator, with one element child; imperatively ring that child so its own border radius shapes the outline."
-          },
-          {
-            "id": "useIndicatorFocusRing:03",
-            "text": "Spread returned `focusProps` (`onFocus`, `onBlur`) on hidden-input owner, not input itself; keyboard `:focus-visible` paints ring, pointer clicks stay quiet."
-          },
-          {
-            "id": "useIndicatorFocusRing:04",
-            "text": "Checkbox/radio visually hidden-input pattern; theme replacement cannot remove visible focus by ignoring a supplied ring prop. No visual style variants."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useLocale",

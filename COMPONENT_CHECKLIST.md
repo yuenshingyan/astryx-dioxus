@@ -4617,10 +4617,10 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useIndicatorFocusRing.doc.mjs).
 
   - **Focus behavior**
-    - [ ] `isDisabled`: `false` (default) / `true` (skip ring).
-    - [ ] `containerRef` wraps only the indicator, with one element child; imperatively ring that child so its own border radius shapes the outline.
-    - [ ] Spread returned `focusProps` (`onFocus`, `onBlur`) on hidden-input owner, not input itself; keyboard `:focus-visible` paints ring, pointer clicks stay quiet.
-    - [ ] Checkbox/radio visually hidden-input pattern; theme replacement cannot remove visible focus by ignoring a supplied ring prop. No visual style variants.
+    - [x] `isDisabled`: `false` (default) / `true` (skip ring).
+    - [x] `containerRef` wraps only the indicator, with one element child; imperatively ring that child so its own border radius shapes the outline.
+    - [x] Spread returned `focusProps` (`onFocus`, `onBlur`) on hidden-input owner, not input itself; keyboard `:focus-visible` paints ring, pointer clicks stay quiet.
+    - [x] Checkbox/radio visually hidden-input pattern; theme replacement cannot remove visible focus by ignoring a supplied ring prop. No visual style variants.
 
 - [ ] **[useInputContainer](https://astryx.atmeta.com/components/useInputContainer)**
 

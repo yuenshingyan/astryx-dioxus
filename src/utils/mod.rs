@@ -1,5 +1,7 @@
 pub(crate) mod dev_warning;
 pub(crate) mod disabled_interaction;
+#[cfg(any(target_arch = "wasm32", test))]
+pub(crate) mod focus_outline;
 pub(crate) mod hit_area;
 pub(crate) mod input_stream;
 pub(crate) mod is_apple_platform;

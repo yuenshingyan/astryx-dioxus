@@ -293,6 +293,10 @@ pub use hooks::use_hotkeys::{Hotkey, HotkeyEvent, use_hotkeys};
 pub use hooks::use_image_mode::{
     ImageMode, ImageSampleRegion, UseImageModeOptions, use_image_mode,
 };
+pub use hooks::use_indicator_focus_ring::{
+    IndicatorFocusProps, UseIndicatorFocusRing, UseIndicatorFocusRingOptions,
+    use_indicator_focus_ring,
+};
 pub use hooks::use_input_container::{
     UseInputContainer, UseInputContainerOptions, use_input_wrapper as use_input_container,
 };

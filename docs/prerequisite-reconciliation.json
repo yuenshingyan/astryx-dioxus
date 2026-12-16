@@ -5,9 +5,9 @@
   "archive_checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
   "limits": [
     "The assessment snapshot is planning-only, not a completed migration audit. Later local contract closures have separate executed receipts.",
-    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode and nine useGridFocus details are locally closed with verified evidence; the 2272 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
+    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode, nine useGridFocus and four useIndicatorFocusRing details are locally closed with verified evidence; the 2268 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
     "261 component reviews, 15 unintegrated discovery workstreams, 6 drafts and 10 selected reviews are different units; none is a guaranteed number of implementation steps.",
-    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the seventeen separately evidenced useMediaQuery/useImageMode/useGridFocus detail checkboxes changed."
+    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the twenty-one separately evidenced useMediaQuery/useImageMode/useGridFocus/useIndicatorFocusRing detail checkboxes changed."
   ],
   "local_requirement_closures": [
     {
@@ -27,6 +27,12 @@
       "requirements": ["useGridFocus:01", "useGridFocus:02", "useGridFocus:03", "useGridFocus:04", "useGridFocus:05", "useGridFocus:06", "useGridFocus:07", "useGridFocus:08", "useGridFocus:09"],
       "receipt": "docs/prerequisite-implementation/useGridFocus.json",
       "sha256": "fec64a26badb4f4b66a0a13e1957dd143e20a9d1643a3381e8f669a54bd01c0a"
+    },
+    {
+      "component": "useIndicatorFocusRing",
+      "requirements": ["useIndicatorFocusRing:01", "useIndicatorFocusRing:02", "useIndicatorFocusRing:03", "useIndicatorFocusRing:04"],
+      "receipt": "docs/prerequisite-implementation/useIndicatorFocusRing.json",
+      "sha256": "0fb261ca71329fa09c7d8c1372749ada43a2ba78e5a4370215894b10d5605245"
     }
   ],
   "snapshot_counts": {
@@ -434,7 +440,7 @@
       "components": [
         "useIndicatorFocusRing"
       ],
-      "remaining_prerequisite": "Locate original archived result/source before deciding recovery versus implementation; do not infer presence from other indicator components.",
+      "remaining_prerequisite": "Archived failures/source inspected. Four hook details locally verified with new implementation; isolated publication and full parent gates remain. Do not repeat closed work.",
       "execution_state": "not-authorized; current owner review/scope approval required"
     }
   ],
@@ -5387,12 +5393,12 @@
       "component": "useIndicatorFocusRing",
       "requirement_owner": "review-remaining-useIndicatorFocusRing",
       "agent": "agent-04",
-      "open_requirement_count": 4,
+      "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
       "integration_status": "pending-review",
       "workstream": "indicator",
       "review_state": "selection-held",
-      "assessment": "current-requirement-audit-still-needed",
+      "assessment": "local-contract-verified; parent-and-publication-held",
       "saved_assignment_states": {
         "failed": 1,
         "held": 1
@@ -5402,7 +5408,7 @@
         "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-04.json",
         "task_id": "useIndicatorFocusRing"
       },
-      "requirement_closure_claimed": false
+      "requirement_closure_claimed": true
     },
     {
       "component": "useInputContainer",

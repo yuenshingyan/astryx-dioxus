@@ -26,6 +26,12 @@ head/tree/CI/ancestry checks. All three mounted-hook entries are now integrated,
 with 17 detail closures and no full-parent closure. Earlier proofs retain the
 useMediaQuery CI timeout and authorized rerun. Unrelated local work was not published.
 
+## Locally verified, not yet integrated
+
+`useIndicatorFocusRing:01–04` have executed Rust/browser evidence in the
+[receipt](prerequisite-implementation/useIndicatorFocusRing.json). Inventory stays
+**212/261** until isolated publication is verified. The full parent remains open.
+
 ## Published components
 
 | Component | PR | Verified merge on fetched main |

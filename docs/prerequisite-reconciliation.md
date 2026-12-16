@@ -4,10 +4,21 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useGridFocus acceptance
+## Latest local useIndicatorFocusRing acceptance
+
+The coordinator implemented and verified **useIndicatorFocusRing:01–04**. The
+archived tasks contain failures, not a recoverable hook. The new implementation
+keeps the upstream hooks/utility ownership and caller-owned ref. Live counts are
+**2,268 open requirements / 267 tasks / 0 eligible / 253 held / 14 recorded
+research results**. Inventory remains **212/261** pending isolated publication.
+Parent/dispatch holds and historical results remain unchanged. See the
+[port limits](use-indicator-focus-ring-port.md) and
+[executed receipt](prerequisite-implementation/useIndicatorFocusRing.json).
+
+## Previous local useGridFocus acceptance
 
 A subsequent coordinator-local follow-up verified **useGridFocus:01–09**. Live
-open requirements are **2,272**, with **267 tasks / 0 eligible / 253 held / 14
+open requirements at that point were **2,272**, with **267 tasks / 0 eligible / 253 held / 14
 recorded research results**. Parent and dispatch holds remain intact. The current
 verified inventory subsequently advanced to **212/261** after isolated PR #496
 passed both exact-head CI events, tree equality and fetched-main checks. All three
