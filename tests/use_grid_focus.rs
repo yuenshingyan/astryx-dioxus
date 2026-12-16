@@ -56,6 +56,10 @@ fn examples_render_named_patterns_with_a_calendar_seed_and_accessible_labels() {
     for expected in [
         "Focus-only grid",
         "Roving-tabindex calendar grid",
+        "useGridFocus — Color Swatch Grid",
+        "aria-label=\"Colors\"",
+        "Selected: Red",
+        "aria-label=\"Black\" aria-pressed=\"false\"",
         "aria-label=\"Number grid\"",
         "aria-label=\"Calendar month\"",
         "role=\"gridcell\"",
@@ -64,6 +68,8 @@ fn examples_render_named_patterns_with_a_calendar_seed_and_accessible_labels() {
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+    assert_eq!(html.matches("aria-pressed=").count(), 16, "{html}");
+    assert_eq!(html.matches("aria-pressed=\"true\"").count(), 1, "{html}");
     assert_eq!(html.matches("tabindex=0>").count(), 1, "{html}");
     assert_eq!(html.matches("tabindex=-1>").count(), 29, "{html}");
     assert_eq!(html.matches("tabindex=").count(), 30, "{html}");

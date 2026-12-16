@@ -4577,16 +4577,16 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useGridFocus.doc.mjs).
 
   - **Geometry and focus ownership**
-    - [ ] Required `columns`; configurable `cellSelector` defaults to `button:not([disabled]), [tabindex]:not([tabindex="-1"])`.
-    - [ ] Match every grid position, including disabled/empty cells, to preserve geometry; optional `isCellFocusable` filters destinations (omitted: all matches focusable).
-    - [ ] `getFocusTarget`: focus the matched cell itself when omitted, or a resolved inner element such as a gridcell's button.
-    - [ ] `hasRovingTabIndex`: `false` (default, focus movement only) / `true` (single repaired `0` tab stop, other targets `-1`); attach `handleFocus`, seed one target at `0`.
+    - [x] Required `columns`; configurable `cellSelector` defaults to `button:not([disabled]), [tabindex]:not([tabindex="-1"])`.
+    - [x] Match every grid position, including disabled/empty cells, to preserve geometry; optional `isCellFocusable` filters destinations (omitted: all matches focusable).
+    - [x] `getFocusTarget`: focus the matched cell itself when omitted, or a resolved inner element such as a gridcell's button.
+    - [x] `hasRovingTabIndex`: `false` (default, focus movement only) / `true` (single repaired `0` tab stop, other targets `-1`); attach `handleFocus`, seed one target at `0`.
   - **Navigation and patterns**
-    - [ ] Attach `gridRef` and `handleKeyDown`; arrows navigate cells, vertical movement uses column count.
-    - [ ] Home/End reach row boundaries; Ctrl+Home/Ctrl+End reach grid boundaries.
-    - [ ] `onNavigateBefore` / `onNavigateAfter` receive column and offset for cross-grid navigation.
-    - [ ] `onPageUp` / `onPageDown` receive the key event; calendar pattern uses month navigation and Shift for a larger step such as a year.
-    - [ ] `focusCell(index)` clamps to valid range; `focusFirst()` and `focusLast()` target focusable cells.
+    - [x] Attach `gridRef` and `handleKeyDown`; arrows navigate cells, vertical movement uses column count.
+    - [x] Home/End reach row boundaries; Ctrl+Home/Ctrl+End reach grid boundaries.
+    - [x] `onNavigateBefore` / `onNavigateAfter` receive column and offset for cross-grid navigation.
+    - [x] `onPageUp` / `onPageDown` receive the key event; calendar pattern uses month navigation and Shift for a larger step such as a year.
+    - [x] `focusCell(index)` clamps to valid range; `focusFirst()` and `focusLast()` target focusable cells.
 
 - [ ] **[useHotkeys](https://astryx.atmeta.com/components/useHotkeys)**
 

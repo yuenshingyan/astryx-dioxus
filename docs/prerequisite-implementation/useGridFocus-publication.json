@@ -1,0 +1,271 @@
+{
+  "component": "useGridFocus",
+  "status": "isolated-candidate-locally-verified",
+  "base": "212221ce8ff145cee2d97ebe02f119740fdddad6",
+  "local_source_commit": "b28e05dd",
+  "isolation": "Only grid-hook contribution and main-compatible closure records; no unrelated local Layer/private reconciliation or ten private research results.",
+  "source_fingerprint": "f113668f7eba7537c45e25e3ecd8b3f210e3234b8bbbe1bd7f50a99e8a502ad0",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "THIRD_PARTY_NOTICES.md": "78a3c1819bb465a268a77497af246caf5bf8453bed2f25710ce457a75c94fe80",
+    "examples/grid_focus.rs": "14fef4692cd47624276a1101167c47e57c68e5c8f89bfcc966923f3ba52f501a",
+    "examples/showcase.rs": "5be4a290d3da563b2981e60e5d1115b1720d6a7d379ba33b2a98e43193de5055",
+    "examples/showcase/use_grid_focus.rs": "46a8ff4e7f4f6227e0a669b699316bccd6151a5f01e517d9f71e58b8093c0242",
+    "scripts/verify_queue_contribution.py": "6e466aff8a8715d56edcb9921c33b4f4514e54014c033d8ca7af48a97cdbb0ba",
+    "src/hooks/use_grid_focus.rs": "150253cb68aa26edb80174ddd13c94a196a57d2fafcf2cf8cdb0ea1c74775ed5",
+    "src/hooks/use_grid_focus/dom.js": "a2ebe1a00fc4632e75f82dd6a9fe174dbdc8d8bdf01057ed6aa33446c9088688",
+    "src/hooks/use_grid_focus/dom.rs": "d3f820b78fe994d0eb8c7f6aa166315ec577be0507b66dea1ca1f5206df4b873",
+    "tests/use_grid_focus.browser.mjs": "75ece568cb0f0ac3f8f2a31563babe6606e246006d2594b3f45b31895fc8e8d8",
+    "tests/use_grid_focus.rs": "df2d601c69e679941c7327853c29d2119ebab28e5e5d66381cca93c56858c3f7",
+    "tests/use_grid_focus_lifecycle.browser.mjs": "a7c4ac3fc9d078a3ff75939de50c9d9834f816e28d8ffe670c66e7516be85388"
+  },
+  "production_logic": "All three production files unchanged",
+  "closed_requirements": [
+    "useGridFocus:01",
+    "useGridFocus:02",
+    "useGridFocus:03",
+    "useGridFocus:04",
+    "useGridFocus:05",
+    "useGridFocus:06",
+    "useGridFocus:07",
+    "useGridFocus:08",
+    "useGridFocus:09"
+  ],
+  "verification": {
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.5,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.052,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_grid_focus",
+          "--test",
+          "use_calendar_days"
+        ],
+        "exit_code": 0,
+        "seconds": 86.041,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/ssr.log",
+        "log_sha256": "ca725674f803ad621b13017b59789ca341be6b9349ba14f440ff0f6be4c47fd9"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 25.729,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/units.log",
+        "log_sha256": "2b18e255705ce026e723c5e8c84da890d9707eaaef74b9361a1dc50691a01ceb"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.681,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/docs.log",
+        "log_sha256": "4a2ca91d30d47118ab749c9431b5e1a6d6d6cd5361a71de45acb5fed5a25f4e3"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 29.216,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/no-default.log",
+        "log_sha256": "1d6dbb5534e3d7148844683cf1dbbb0539cdb6f69032208951c927bd2dbe7d20"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_grid_focus",
+          "--test",
+          "use_calendar_days",
+          "--example",
+          "showcase",
+          "--example",
+          "grid_focus",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 80.195,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/clippy.log",
+        "log_sha256": "64b8eadfa8d8ff264b6a1a1c501abb87b22fd753de3e6b91c20c3168fb83611f"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "grid_focus",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 67.336,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/wasm.log",
+        "log_sha256": "5b6ed5efaa206d0f4a6cfb9c9ca75f5a40ca671281eabcc825b3b4a7b6d3d6dd"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "grid_focus",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 67.034,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/wasm-clippy.log",
+        "log_sha256": "d241af41fad549b5b6529dfec45e80d044ce59126f9474fbfdb6215fc7632ecb"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.572,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/runner-tests.log",
+        "log_sha256": "c7678455ccb214adc3d7abb59e981d4487f0e52edbf0b40cfc4a95e79c79d262"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_grid_focus.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.138,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_grid_focus_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.052,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_grid_focus','use_grid_focus_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 155.109,
+        "log": "/tmp/astryx-use-grid-focus-publication-evidence/browser.log",
+        "log_sha256": "b416630602284b5cc76855f7ad43475c2aba9e9cb09f3478d15b63cfc68586f0"
+      }
+    ],
+    "counts": {
+      "focused_ssr_data": 9,
+      "library_units": 79,
+      "doctests": 22,
+      "browser_suites": 2,
+      "planning_regressions": 17,
+      "runner_regressions": 21
+    },
+    "browser_budget_seconds": 75,
+    "automatic_retries": false
+  },
+  "full_component_complete": false,
+  "publication_authorized": true,
+  "required_before_merge": [
+    "Both exact unchanged push and PR heads pass full CI",
+    "Checked/proposed/actual trees match and fetched-main ancestry passes"
+  ],
+  "inventory_before": 211,
+  "inventory_delta_before_verified_merge": 0,
+  "preserved_failures_and_review": "See original local receipt with exact hashes and diagnostic corrections"
+}

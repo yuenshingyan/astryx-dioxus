@@ -13,6 +13,12 @@
       "requirements": ["useImageMode:01", "useImageMode:02", "useImageMode:03", "useImageMode:04", "useImageMode:05"],
       "receipt": "docs/prerequisite-implementation/useImageMode.json",
       "sha256": "97f04f381d62ad259f1de38c9335acf0d2c7414117198dbd62344000e7fdf9a1"
+    },
+    {
+      "component": "useGridFocus",
+      "requirements": ["useGridFocus:01", "useGridFocus:02", "useGridFocus:03", "useGridFocus:04", "useGridFocus:05", "useGridFocus:06", "useGridFocus:07", "useGridFocus:08", "useGridFocus:09"],
+      "receipt": "docs/prerequisite-implementation/useGridFocus.json",
+      "sha256": "fec64a26badb4f4b66a0a13e1957dd143e20a9d1643a3381e8f669a54bd01c0a"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
