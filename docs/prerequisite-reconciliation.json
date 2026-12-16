@@ -436,12 +436,10 @@
     {
       "id": "indicator",
       "title": "Unresolved indicator recovery",
-      "component_count": 1,
-      "components": [
-        "useIndicatorFocusRing"
-      ],
-      "remaining_prerequisite": "Archived failures/source inspected. Four hook details locally verified with new implementation; isolated publication and full parent gates remain. Do not repeat closed work.",
-      "execution_state": "not-authorized; current owner review/scope approval required"
+      "component_count": 0,
+      "components": [],
+      "remaining_prerequisite": "Four hook details verified and published in PR #498. No pending integration in this group. Full-parent/independent gates stay with the canonical owner.",
+      "execution_state": "Published in PR #498; no queue dispatch or full-parent release"
     }
   ],
   "components": [
@@ -5395,10 +5393,10 @@
       "agent": "agent-04",
       "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
-      "integration_status": "pending-review",
-      "workstream": "indicator",
+      "integration_status": "merged",
+      "workstream": "integrated-requirement-audit",
       "review_state": "selection-held",
-      "assessment": "local-contract-verified; parent-and-publication-held",
+      "assessment": "local-contract-verified-and-published-498; parent-held",
       "saved_assignment_states": {
         "failed": 1,
         "held": 1

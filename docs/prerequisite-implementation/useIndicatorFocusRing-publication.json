@@ -1,0 +1,330 @@
+{
+  "component": "useIndicatorFocusRing",
+  "status": "isolated-candidate-verified-awaiting-exact-head-ci",
+  "full_component_complete": false,
+  "isolated_base": "e485ca49bdc3f7ba476c3bb08ee6835ffc0b00c8",
+  "local_source_commit": "e04d5a251da416c03236a8f5e1a4d637e6cba5b3",
+  "verified_source_commit": "e6a1982e66e6db6f80c00640e3c130934f30ebf7",
+  "local_acceptance_receipt": "docs/prerequisite-implementation/useIndicatorFocusRing.json",
+  "local_acceptance_receipt_sha256": "0fb261ca71329fa09c7d8c1372749ada43a2ba78e5a4370215894b10d5605245",
+  "source_fingerprint": "1338dad0f2cfd236346891cc04f1e1fce4172e7a3f0435b85802a57e1a3c3b5a",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "78a3c1819bb465a268a77497af246caf5bf8453bed2f25710ce457a75c94fe80",
+    "assets/astryx.css": "a80c9e89ac12c8c1c3a7b62d1314626ac202548bac2115dda36fdbcb715543b3",
+    "assets/styles/theme/tokens.css": "e860e3965bf50107197170ce3e03b3d26226b10c2c6e96eb191cc328b210a286",
+    "examples/indicator_focus_ring.rs": "1773da3bcb2642ecffd52747dc719b8b9ed8174108c3359d5e3a445c0ae77b0b",
+    "examples/showcase.rs": "9a14568bf11a50a1b4d715246d724bc30b06652fa5412a762af5db757d483d42",
+    "examples/showcase/use_indicator_focus_ring.rs": "47ade7a31aa7d7d7e0f9189006a1151fab405e41f090f375fd2941c641ccc1be",
+    "scripts/verify_queue_contribution.py": "e496313f2c7851f24df16d8efcc1fa817162aaf89c7bfc555a33dbaf4e23c420",
+    "src/hooks/mod.rs": "995b8fddab01556dcc680a17268dd9069184096332b266942760ea61b19d8621",
+    "src/hooks/use_indicator_focus_ring.rs": "71124be1be3ac0fa478b6241e785a6fa69c1efbd5718c1ce03182a4b4c03b4bf",
+    "src/hooks/use_indicator_focus_ring/browser.js": "9a87e22fa7355fb6b842ed7e60789305bfab1164cba6256c3285d3ba1f8e208e",
+    "src/hooks/use_indicator_focus_ring/browser.rs": "6de77a5ffbdd0ee9ee1cbe02c4858be223ee05c6112e1cc91b66b8384a02f9f0",
+    "src/hooks/use_merged_refs.rs": "f6da3ed76d0cb450702d15c7dad60fe5ed274efcdd035a66d5db12a46c0ce380",
+    "src/lib.rs": "30dd2ec100081451826742a3f77ef1699cd970e255406c5401c1b0bc65c92c2f",
+    "src/utils/focus_outline.rs": "e67aefd70295ce77f6fa23a38c45108abaf3707fda851c11600ad24c5b56fec0",
+    "src/utils/merge_refs.rs": "5ff77d6979309e609f662f739c2d8eae95d79f81b1aac456613b62d95fb9ad61",
+    "src/utils/mod.rs": "ea8abe96ee2128296b11b691175f37df0a188205e3cf481272594c80b0b5ca6d",
+    "tests/use_indicator_focus_ring.browser.mjs": "476fe415957aa6a3f4952363e13f735fb23e71d4d7c89ee5294a0b21efff130c",
+    "tests/use_indicator_focus_ring.rs": "052659ae8f8e65b5af3a87f710991ba2dd770cc62410c14664af6f708bc8b442",
+    "tests/use_indicator_focus_ring_lifecycle.browser.mjs": "26e5c978ab57ea64fc1fc3549d04bdcfc1337d5800d08db15feb11fe28732c0e"
+  },
+  "verified_source_scope": "New implementation, outline utility, example and test bytes equal the locally verified source. Shared module/export/showcase files are main-based; unrelated local Layer/private research changes excluded.",
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.484,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_indicator_focus_ring",
+          "--test",
+          "checkbox_indicator",
+          "--test",
+          "radio_indicator"
+        ],
+        "exit_code": 0,
+        "seconds": 86.394,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/ssr.log",
+        "log_sha256": "50c7bc986c5597c6e224998548a1bf2f73a30ca3000cb13e5ffef58c747de751"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 26.904,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/units.log",
+        "log_sha256": "a42dbe2fa6250be5dc4800f1edae836810796e1be782bc8629c66fbeda9f650e"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 9.077,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/docs.log",
+        "log_sha256": "4ec6529c55db4b8656032b326b94ee651c8c7c13e95d6730d6c8008559715d0b"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 30.235,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/no-default.log",
+        "log_sha256": "1582a8907c1cec86d1f100e75672353927ce40c859e5a107454ec159e286bb7b"
+      },
+      {
+        "kind": "build",
+        "name": "wasm-no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 31.765,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/wasm-no-default.log",
+        "log_sha256": "7a724c50c3d25fdb01e8cf895080f95e50766f07584edfca114d189a45ddc2c7"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_indicator_focus_ring",
+          "--test",
+          "checkbox_indicator",
+          "--test",
+          "radio_indicator",
+          "--example",
+          "showcase",
+          "--example",
+          "indicator_focus_ring",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 78.417,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/clippy.log",
+        "log_sha256": "b5fa7ded2e2c4e81ef66778e32d043b3f33ef5e5197f9caa5630e80b21683478"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "indicator_focus_ring",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 64.581,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/wasm.log",
+        "log_sha256": "68af410f85aacfe31a11d4a26e37dbbcc43aad3d50069e47f1fa8a041fd9b9af"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "indicator_focus_ring",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 65.894,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/wasm-clippy.log",
+        "log_sha256": "8c27fb429ea58b4c67547dd1eb60c1ab39899043eedbfc77969f2321c5206b03"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.449,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/runner-tests.log",
+        "log_sha256": "945656203586d798fb11ca6b1728251488a0708279a3be462486f439ba017b08"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_indicator_focus_ring.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.134,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_indicator_focus_ring_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.051,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_indicator_focus_ring','use_indicator_focus_ring_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 150.231,
+        "log": "/tmp/astryx-indicator-focus-ring-publication-evidence/browser.log",
+        "log_sha256": "b9579f2bf7bd4c7304da950ccbac41814130e403f2d019ea2c9820e4c435244a"
+      }
+    ],
+    "counts": {
+      "focused_related_ssr": 17,
+      "library_units": 80,
+      "doctests": 22,
+      "browser_suites": 2,
+      "runner_regressions": 21
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "input_scope": "Explicit desktop CDP Tab/Space/radio arrow/pointer input; some real DOM focus() transitions and programmatic fixture click() configuration; focused-document emulation; not physical hardware"
+  },
+  "planning_verification": {
+    "status": "passed",
+    "regression_cases": 18,
+    "tasks": 267,
+    "requirements": 2268,
+    "eligible": 0,
+    "held": 263,
+    "recorded_results": 4,
+    "note": "Main retains its original research plan; ten private later research results are not published. Installed parser version 2 ran parse-only, with no dispatch.",
+    "logs": {
+      "planning.log": "c71529faf8194ff6c561b2f38201401f999403c17781cd1c72d0ee8a4622ce89",
+      "planning-tests.log": "41a0c48aaaf3d3af10a1533e6325a05e626de0dd2388265b7d1aafc8b3d3c43a",
+      "index.log": "e2510a19275003e1dad9ea1c37f96ff22a1f332a2f95a2775886b5237aa9cdc1",
+      "parser.log": "426f58fa6b30a007d7756cc2d668271c0013cd4d916ae49e30019acadd3eff66"
+    }
+  },
+  "preserved_preflight": {
+    "note": "/tmp/astryx-indicator-focus-ring-publication-evidence/preflight-guard-note.txt",
+    "sha256": "d39804abbfb63573257619a146d51bacf57219f9b91d182168fe2bb926c67d03",
+    "resolution": "Existing planning-only CLI correctly rejected staged implementation changes. Committed the candidate, then ran unchanged validation on the clean committed tree. No check or guard was weakened."
+  },
+  "progress": {
+    "closed_requirements": 4,
+    "open_before": 2272,
+    "open_after": 2268,
+    "integration_before": 212,
+    "verified_main_delta": 0
+  },
+  "remaining_gates": [
+    "Both exact-head full push/PR CI events and verified isolated main integration are required before inventory advances to 213.",
+    "Full migration parent remains open; no independent upstream paint, assistive-technology speech, physical device, cross-engine or hydration acceptance is claimed.",
+    "The Rust guard rejects non-HTML event targets whereas pinned source can fall through; documented native HTML checkbox/radio targets are tested.",
+    "No observer repairs live child/full-style-attribute replacement while already focused; disabling an already-painted hook is not automatic repaint. Ref rebinding is not an additional verified contract.",
+    "Empty longhands clear rather than restore pre-existing inline outline properties, like pinned source.",
+    "Unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain unresolved and were not rerun."
+  ],
+  "publication": {
+    "authorized": true,
+    "push_and_pr_ci": "not-run",
+    "merged": false,
+    "unrelated_local_work": "excluded"
+  }
+}

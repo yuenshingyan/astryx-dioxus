@@ -10,7 +10,8 @@ The coordinator implemented and verified **useIndicatorFocusRing:01–04**. The
 archived tasks contain failures, not a recoverable hook. The new implementation
 keeps the upstream hooks/utility ownership and caller-owned ref. Live counts are
 **2,268 open requirements / 267 tasks / 0 eligible / 253 held / 14 recorded
-research results**. Inventory remains **212/261** pending isolated publication.
+research results**. Isolated PR #498 subsequently passed both exact-head CI events,
+tree equality and fetched-main checks. The verified inventory is **213/261**.
 Parent/dispatch holds and historical results remain unchanged. See the
 [port limits](use-indicator-focus-ring-port.md) and
 [executed receipt](prerequisite-implementation/useIndicatorFocusRing.json).

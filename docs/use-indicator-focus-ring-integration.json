@@ -1,0 +1,47 @@
+{
+  "component": "useIndicatorFocusRing",
+  "pr": 498,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/498",
+  "state": "MERGED",
+  "checked_head": "dbabca56eebad72795cfba1ff2a24a92ce6ff725",
+  "merge_commit": "c4d9f507339887adb3475866d86c2cd50276cbb8",
+  "checked_tree": "da3c565fdf2bd0c5ab4c4c0dfd0e1a99103312f9",
+  "proposed_tree": "da3c565fdf2bd0c5ab4c4c0dfd0e1a99103312f9",
+  "actual_tree": "da3c565fdf2bd0c5ab4c4c0dfd0e1a99103312f9",
+  "fetched_main_ancestry": "passed",
+  "ci": {
+    "pull_request": {
+      "run": "49803961690",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "pull_request",
+      "headSha": "dbabca56eebad72795cfba1ff2a24a92ce6ff725"
+    },
+    "push": {
+      "run": "49803947115",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "headSha": "dbabca56eebad72795cfba1ff2a24a92ce6ff725"
+    }
+  },
+  "automatic_retries": false,
+  "budget_changes": false,
+  "inventory": {
+    "before": 212,
+    "after": 213,
+    "total": 261,
+    "outside_after": 48
+  },
+  "canonical_requirements_closed": [
+    "useIndicatorFocusRing:01",
+    "useIndicatorFocusRing:02",
+    "useIndicatorFocusRing:03",
+    "useIndicatorFocusRing:04"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false,
+  "source_scope": "New additive hook with caller-owned refs and original hooks/utils ownership. Existing web-sys FocusEvent binding enabled; no new crate. Existing checkbox/radio consumer implementations unchanged.",
+  "evidence_limits": "Local 87 versus isolated main 80 library units remain separate. Native desktop CDP, real DOM focus(), fixture click() and AX are not physical-device/speech/hydration/independent upstream paint proof.",
+  "historical_failures_and_review": "Original exit143/exit1 preserved. Static-review assertion findings corrected and all fourteen selected checks rerun. Isolated staged planning-guard preflight preserved in publication receipt."
+}
