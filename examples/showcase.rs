@@ -382,6 +382,8 @@ mod use_input_container;
 mod use_input_status_icon;
 #[path = "showcase/use_interactive_role.rs"]
 mod use_interactive_role;
+#[path = "showcase/use_media_query.rs"]
+mod use_media_query;
 #[path = "showcase/use_merged_refs.rs"]
 mod use_merged_refs;
 #[path = "showcase/use_overflow.rs"]
@@ -575,6 +577,7 @@ use use_imperative_dialog::ImperativeDialogExamples;
 use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
+use use_media_query::UseMediaQueryExamples;
 use use_merged_refs::UseMergedRefsExamples;
 use use_overflow::UseOverflowExamples;
 use v_stack::VStackExamples;
@@ -1129,6 +1132,7 @@ fn App() -> Element {
             TextAreaExamples {}
             TextInputExamples {}
             UseHotkeysExamples {}
+            UseMediaQueryExamples {}
             UseMergedRefsExamples {}
             UseOverflowExamples {}
             UseInputContainerExamples {}

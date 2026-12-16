@@ -1,6 +1,14 @@
 {
   "version": 1,
   "mode": "planning-only",
+  "local_requirement_closures": [
+    {
+      "component": "useMediaQuery",
+      "requirements": ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"],
+      "receipt": "docs/prerequisite-implementation/useMediaQuery.json",
+      "sha256": "0c9407b628bd124c9e6f10f9d2ae63ddf556951f5bf4db75c9bf82d4d3e3f679"
+    }
+  ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
   "upstream": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "archive": [

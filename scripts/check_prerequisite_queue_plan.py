@@ -79,6 +79,48 @@ def check_report(report, task, checkpoint):
             raise ValueError("Suite declarations must be arrays of names")
 
 
+def check_local_closures(root, plan, index, expected, tasks):
+    archived = read_json(root / f".pi/queue-history/{plan['checkpoint']}/astryx-batches.json")
+    originals = {task["id"]: task["text"] for queue in archived["agents"].values()
+                 for entry in queue for task in entry["tasks"]}
+    checklist = (root / "COMPONENT_CHECKLIST.md").read_text()
+    unmarked = "\n".join(line.replace("- [x]", "- [ ]", 1)
+                         if line.lstrip().startswith("- [x]") else line
+                         for line in checklist.splitlines())
+    texts = {task["id"]: task["text"] for entry in index.inventory(unmarked) for task in entry["tasks"]}
+    claimed = Counter()
+    for row in plan.get("local_requirement_closures", []):
+        ids, path = row["requirements"], row["receipt"]
+        if (not ids or Path(path).is_absolute() or ".." in Path(path).parts
+                or not path.startswith("docs/prerequisite-implementation/")):
+            raise ValueError("Local closures require canonical IDs and a repository evidence path")
+        if hashlib.sha256((root / path).read_bytes()).hexdigest() != row["sha256"]:
+            raise ValueError("Local closure receipt changed")
+        receipt = read_json(root / path)
+        checks = receipt.get("verification", {}).get("checks", [])
+        if (receipt.get("component") != row["component"]
+                or receipt.get("status") != "locally-accepted" or receipt.get("closed_requirements") != ids
+                or receipt.get("full_component_complete") is not False or not receipt.get("remaining_gates")
+                or receipt.get("verification", {}).get("status") != "passed" or not checks
+                or not {"rust", "browser"} <= {check.get("kind") for check in checks}
+                or any(check.get("exit_code") != 0 or not check.get("command") for check in checks)):
+            raise ValueError("Local closures require passing Rust/browser evidence and retained parent gates")
+        owner = tasks[f"review-remaining-{row['component']}"]
+        if owner["requirements"] or not owner.get("hold") or owner.get("result"):
+            raise ValueError("A locally closed canonical review must retain its hold without a fabricated result")
+        for ident in ids:
+            evidence = receipt.get("requirements", {}).get(ident, {})
+            if (not ident.startswith(row["component"] + ":") or ident in expected
+                    or ident not in originals or texts.get(ident) != originals[ident]
+                    or evidence.get("status") != "verified-local" or not evidence.get("assertions")):
+                raise ValueError("A closure must preserve its checked canonical text and observable proof")
+        claimed.update(ids)
+    # The original summary remains the pre-closure snapshot. Each reduction in
+    # its open count needs distinct evidence; deleting unproved work is invalid.
+    if len(expected) + len(claimed) != plan["summary"]["requirements"] or any(n != 1 for n in claimed.values()):
+        raise ValueError("Every newly closed requirement needs exactly one evidence record")
+
+
 def validate(root=ROOT):
     settings = read_json(root / ".pi/agent-queues.json")
     plan = read_json(root / ".pi/prerequisite-plan.json")
@@ -123,6 +165,7 @@ def validate(root=ROOT):
     assigned = Counter(req for _, task in lanes for req in task["requirements"])
     if set(assigned) != expected or any(count != 1 for count in assigned.values()):
         raise ValueError("Each open checklist requirement needs exactly one owner")
+    check_local_closures(root, plan, index, expected, tasks)
     milestones = plan["coordinator_milestones"]
     if set(tasks) & set(milestones):
         raise ValueError("Task and milestone IDs overlap")

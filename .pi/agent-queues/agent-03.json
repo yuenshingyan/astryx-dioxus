@@ -723,11 +723,7 @@
     "owner": "agent-03",
     "phase": "review",
     "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
-    "requirements": [
-      "useMediaQuery:01",
-      "useMediaQuery:02",
-      "useMediaQuery:03"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:useMediaQuery"
     ],

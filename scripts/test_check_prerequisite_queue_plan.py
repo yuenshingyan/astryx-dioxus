@@ -11,7 +11,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2289)
+        self.assertEqual(result["requirements"], 2286)
         self.assertEqual(result["held"], 263)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-useImperativeDialog",
@@ -33,6 +33,17 @@ class PlanTests(unittest.TestCase):
         with patch.object(gate, "read_json", side_effect=read):
             with self.assertRaises(ValueError):
                 gate.validate()
+
+    def test_closures_cannot_lose_their_registry(self):
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan.update(local_requirement_closures=[]))
+
+    def test_closures_cannot_change_their_receipt_hash(self):
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan["local_requirement_closures"][0].update(sha256="0" * 64))
+
+    def test_closures_require_passing_runtime_proof(self):
+        def mutate(receipt):
+            receipt["verification"]["checks"][0]["exit_code"] = 1
+        self.validate_mutation("prerequisite-implementation/useMediaQuery.json", mutate)
 
     def test_generated_output_without_preparation_is_rejected(self):
         self.validate_mutation("agent-queues.json", lambda settings: settings.update(generated=["assets/astryx.css"]))
