@@ -9,6 +9,7 @@ const insetVar = '--_table-sticky-inset';
 const fadeVar = '--_table-sticky-fade';
 let pinned = new Set();
 let anchors = new Set();
+let measurements = new WeakMap();
 let startKeys, endKeys;
 let frame;
 let active = false;
@@ -38,7 +39,10 @@ const sync = () => {
     hasSingleTrackCells(row) && Array.from(row.cells).some(cell => cell.hasAttribute('data-column-key')));
   const columns = Array.from(header?.cells ?? []);
   const nextAnchors = new Set(columns);
-  for (const cell of anchors) if (!nextAnchors.has(cell)) sizes.unobserve(cell);
+  for (const cell of anchors) if (!nextAnchors.has(cell)) {
+    sizes.unobserve(cell);
+    measurements.delete(cell);
+  }
   for (const cell of nextAnchors) if (!anchors.has(cell)) sizes.observe(cell, {box: 'border-box'});
   anchors = nextAnchors;
   const keys = columns.map(cell => cell.getAttribute('data-column-key'));
@@ -52,12 +56,16 @@ const sync = () => {
     const isReversed = (direction === 'rtl') !== (writingMode === 'sideways-lr');
     const towardEnd = isVertical ? (isReversed ? 'top' : 'bottom') : (isReversed ? 'left' : 'right');
     const towardStart = isVertical ? (isReversed ? 'bottom' : 'top') : (isReversed ? 'right' : 'left');
-    // A sticky cell can move, so measure track sizes, never distances between
-    // cell locations. Read every size before changing any sticky styles.
+    // ResizeObserver reports untransformed CSS-pixel border boxes. Rectangles
+    // include ancestor transforms and cannot be used as CSS-pixel insets.
     const widths = columns.map(cell => {
-      const rect = cell.getBoundingClientRect();
-      return isVertical ? rect.height : rect.width;
+      const size = measurements.get(cell);
+      if (!size) return undefined;
+      const isCellVertical = /^(vertical|sideways)/.test(getComputedStyle(cell).writingMode);
+      return isVertical === isCellVertical ? size.inlineSize : size.blockSize;
     });
+    // Observing new anchors delivers their first measurement asynchronously.
+    if (widths.some(width => width === undefined)) return;
     const hasMiddle = startCount < endStart;
     const placements = [];
     let offset = 0;
@@ -89,7 +97,16 @@ const sync = () => {
 const schedule = () => {
   if (active && frame === undefined) frame = requestAnimationFrame(sync);
 };
-const sizes = new ResizeObserver(schedule);
+const sizes = new ResizeObserver(entries => {
+  if (!active) return;
+  for (const entry of entries) {
+    const box = entry.borderBoxSize?.[0] ?? entry.borderBoxSize;
+    if (box && Number.isFinite(box.inlineSize) && Number.isFinite(box.blockSize)) {
+      measurements.set(entry.target, {inlineSize: box.inlineSize, blockSize: box.blockSize});
+    }
+  }
+  schedule();
+});
 const changes = new MutationObserver(schedule);
 const stop = () => {
   active = false;
@@ -98,12 +115,13 @@ const stop = () => {
   sizes.disconnect();
   changes.disconnect();
   anchors.clear();
+  measurements = new WeakMap();
   for (const cell of pinned) clearCell(cell);
   pinned.clear();
 };
 const configure = ([start, end]) => {
-  startKeys = new Set(start.filter(key => key.trim()));
-  endKeys = new Set(end.filter(key => key.trim()));
+  startKeys = new Set(start);
+  endKeys = new Set(end);
   if (!startKeys.size && !endKeys.size) {
     stop();
     return;

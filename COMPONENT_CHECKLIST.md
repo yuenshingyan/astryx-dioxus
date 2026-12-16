@@ -4343,10 +4343,10 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Table/useTableStickyColumns.doc.mjs).
 
   - **Pinning modes**
-    - [ ] `startKeys`: contiguous run from first column through last listed key; logical inline-start (left LTR).
-    - [ ] `endKeys`: contiguous run from first listed key through final column; logical inline-end (right LTR).
-    - [ ] Start only, end only, or both supported; empty `{}` explicitly valid no-op pins nothing (not arbitrary noncontiguous pinning).
-    - [ ] Cumulative offsets and soft scroll-aware shadow over scrolling content; no size/color/elevation enum or separate content slots.
+    - [x] `startKeys`: contiguous run from first column through last listed key; logical inline-start (left LTR).
+    - [x] `endKeys`: contiguous run from first listed key through final column; logical inline-end (right LTR).
+    - [x] Start only, end only, or both supported; empty `{}` explicitly valid no-op pins nothing (not arbitrary noncontiguous pinning).
+    - [x] Cumulative offsets and soft scroll-aware shadow over scrolling content; no size/color/elevation enum or separate content slots.
 
 - [ ] **[useTableTreeData](https://astryx.atmeta.com/components/useTableTreeData)**
 
