@@ -4,7 +4,16 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useImageMode acceptance
+## Latest local useGridFocus acceptance
+
+A subsequent coordinator-local follow-up verified **useGridFocus:01–09**. Live
+open requirements are **2,272**, with **267 tasks / 0 eligible / 253 held / 14
+recorded research results**. Parent and dispatch holds remain intact. The current
+verified inventory stays **211/261** until isolated publication passes its exact-
+head CI, tree and fetched-main checks. No unrelated Layer work is dispatched.
+See [the current receipt](prerequisite-implementation/useGridFocus.json).
+
+## Previous local useImageMode acceptance
 
 A subsequent coordinator-local follow-up verified and closed **useImageMode:01–05**;
 see [the current receipt](prerequisite-implementation/useImageMode.json). Live open

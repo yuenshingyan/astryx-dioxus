@@ -16184,14 +16184,27 @@
     {
       "component": "useGridFocus",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useGridFocus:01", "useGridFocus:02", "useGridFocus:03", "useGridFocus:04", "useGridFocus:05", "useGridFocus:06", "useGridFocus:07", "useGridFocus:08", "useGridFocus:09"],
+        "receipt": "docs/prerequisite-implementation/useGridFocus.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useGridFocus-closure-01.json",
         "docs/closure-evidence/useGridFocus-closure-09.json",
         "docs/use-grid-focus-port.md",
-        "tests/use_grid_focus.browser.mjs"
+        "tests/use_grid_focus.browser.mjs",
+        "tests/use_grid_focus_lifecycle.browser.mjs",
+        "tests/use_grid_focus.rs",
+        "examples/grid_focus.rs",
+        "examples/showcase/use_grid_focus.rs",
+        "src/hooks/use_grid_focus.rs",
+        "src/hooks/use_grid_focus/dom.rs",
+        "src/hooks/use_grid_focus/dom.js",
+        "docs/prerequisite-implementation/useGridFocus.json"
       ],
-      "shared_candidate_paths": [],
+      "shared_candidate_paths": ["examples/showcase.rs", "scripts/verify_queue_contribution.py", "THIRD_PARTY_NOTICES.md"],
       "assignments": [
         {
           "id": "useGridFocus-closure-01",

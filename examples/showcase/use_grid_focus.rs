@@ -2,8 +2,8 @@ use dioxus::core::queue_effect;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    GridFocusElement, GridFocusNavigation, UseCalendarDaysOptions, UseGridFocusOptions,
-    use_calendar_days, use_grid_focus,
+    Card, GridFocusElement, GridFocusNavigation, SpacingStep, Text, UseCalendarDaysOptions,
+    UseGridFocusOptions, VStack, use_calendar_days, use_grid_focus,
 };
 
 #[component]
@@ -12,6 +12,7 @@ pub(super) fn UseGridFocusExamples() -> Element {
         section { id: "use-grid-focus-examples",
             h2 { "useGridFocus" }
             FocusOnlyGrid {}
+            ColorSwatchGrid {}
             CalendarGrid {}
         }
     }
@@ -31,6 +32,115 @@ fn FocusOnlyGrid() -> Element {
                     for column in 0..3 {
                         button { key: "{column}", r#type: "button", role: "gridcell",
                             "{row * 3 + column + 1}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct ColorSwatch {
+    name: &'static str,
+    value: &'static str,
+}
+
+const SWATCHES: [ColorSwatch; 16] = [
+    ColorSwatch {
+        name: "Red",
+        value: "#e5484d",
+    },
+    ColorSwatch {
+        name: "Tomato",
+        value: "#f76b15",
+    },
+    ColorSwatch {
+        name: "Amber",
+        value: "#ffc53d",
+    },
+    ColorSwatch {
+        name: "Lime",
+        value: "#bdee63",
+    },
+    ColorSwatch {
+        name: "Green",
+        value: "#30a46c",
+    },
+    ColorSwatch {
+        name: "Teal",
+        value: "#12a594",
+    },
+    ColorSwatch {
+        name: "Cyan",
+        value: "#00a2c7",
+    },
+    ColorSwatch {
+        name: "Blue",
+        value: "#0090ff",
+    },
+    ColorSwatch {
+        name: "Indigo",
+        value: "#3e63dd",
+    },
+    ColorSwatch {
+        name: "Violet",
+        value: "#6e56cf",
+    },
+    ColorSwatch {
+        name: "Purple",
+        value: "#8e4ec6",
+    },
+    ColorSwatch {
+        name: "Plum",
+        value: "#ab4aba",
+    },
+    ColorSwatch {
+        name: "Pink",
+        value: "#d6409f",
+    },
+    ColorSwatch {
+        name: "Brown",
+        value: "#ad7f58",
+    },
+    ColorSwatch {
+        name: "Gray",
+        value: "#8d8d8d",
+    },
+    ColorSwatch {
+        name: "Black",
+        value: "#111111",
+    },
+];
+
+#[component]
+fn ColorSwatchGrid() -> Element {
+    let mut selected = use_signal(|| SWATCHES[0]);
+    let resolve = use_callback(|cell: GridFocusElement| cell.query_selector("button"));
+    let focus = use_grid_focus(UseGridFocusOptions {
+        cell_selector: "[role=gridcell]".into(),
+        get_focus_target: Some(resolve),
+        has_roving_tab_index: true,
+        ..UseGridFocusOptions::new(8)
+    });
+    rsx! {
+        h3 { "useGridFocus — Color Swatch Grid" }
+        Card { padding: SpacingStep::Four,
+            VStack { gap: SpacingStep::Three,
+                Text { id: "grid-focus-color-selection", "Selected: {selected().name}" }
+                div { id: "grid-focus-colors", role: "grid", aria_label: "Colors",
+                    onmounted: focus.grid_ref, onkeydown: focus.handle_key_down, onfocusin: focus.handle_focus,
+                    style: "display:flex;flex-direction:column;gap:var(--spacing-1)",
+                    for (index, row) in SWATCHES.chunks(8).enumerate() {
+                        div { key: "{index}", role: "row", style: "display:flex;gap:var(--spacing-1)",
+                            for swatch in row.iter().copied() {
+                                div { key: "{swatch.name}", role: "gridcell", aria_selected: (selected() == swatch).to_string(),
+                                    button { r#type: "button", aria_label: swatch.name, aria_pressed: (selected() == swatch).to_string(),
+                                        onclick: move |_| selected.set(swatch),
+                                        style: "width:28px;height:28px;border:none;box-shadow:inset 0 0 0 1px var(--color-border-emphasized);border-radius:var(--radius-inner);background:{swatch.value}",
+                                    }
+                                }
+                            }
                         }
                     }
                 }

@@ -1,0 +1,435 @@
+{
+  "component": "useGridFocus",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "useGridFocus:01",
+    "useGridFocus:02",
+    "useGridFocus:03",
+    "useGridFocus:04",
+    "useGridFocus:05",
+    "useGridFocus:06",
+    "useGridFocus:07",
+    "useGridFocus:08",
+    "useGridFocus:09"
+  ],
+  "full_component_complete": false,
+  "base": "e3065f7f613969d00e7b0e953332e638f614960a",
+  "source_fingerprint": "14ac278af4d6dc074df3fb5afbe3da2a0e85b09f95dd800b15f5d209d9e65862",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "THIRD_PARTY_NOTICES.md": "78a3c1819bb465a268a77497af246caf5bf8453bed2f25710ce457a75c94fe80",
+    "examples/grid_focus.rs": "14fef4692cd47624276a1101167c47e57c68e5c8f89bfcc966923f3ba52f501a",
+    "examples/showcase.rs": "ab367a19bf7ac3ce19615a804a19ea71564649ea2084c878a1647b012c553ed2",
+    "examples/showcase/use_grid_focus.rs": "46a8ff4e7f4f6227e0a669b699316bccd6151a5f01e517d9f71e58b8093c0242",
+    "scripts/verify_queue_contribution.py": "6e466aff8a8715d56edcb9921c33b4f4514e54014c033d8ca7af48a97cdbb0ba",
+    "src/hooks/use_grid_focus.rs": "150253cb68aa26edb80174ddd13c94a196a57d2fafcf2cf8cdb0ea1c74775ed5",
+    "src/hooks/use_grid_focus/dom.js": "a2ebe1a00fc4632e75f82dd6a9fe174dbdc8d8bdf01057ed6aa33446c9088688",
+    "src/hooks/use_grid_focus/dom.rs": "d3f820b78fe994d0eb8c7f6aa166315ec577be0507b66dea1ca1f5206df4b873",
+    "tests/use_grid_focus.browser.mjs": "75ece568cb0f0ac3f8f2a31563babe6606e246006d2594b3f45b31895fc8e8d8",
+    "tests/use_grid_focus.rs": "df2d601c69e679941c7327853c29d2119ebab28e5e5d66381cca93c56858c3f7",
+    "tests/use_grid_focus_lifecycle.browser.mjs": "a7c4ac3fc9d078a3ff75939de50c9d9834f816e28d8ffe670c66e7516be85388"
+  },
+  "production_logic": "All three Rust/JS production files byte-compared unchanged against base",
+  "requirements": {
+    "useGridFocus:01": {
+      "status": "verified-local",
+      "assertions": [
+        "Required columns constructor and exact default selector in SSR; native compiled focus-only default selector and direct custom selector cases",
+        "Live compiled column counts and invalid selectors/zero columns return safely"
+      ]
+    },
+    "useGridFocus:02": {
+      "status": "verified-local",
+      "assertions": [
+        "Disabled/empty positions retain row/column geometry; native ArrowDown from position 1 skips empty 4 and reaches 7",
+        "Compiled optional predicate removal allows an aria-disabled position, while current predicate and predicate-only changes filter/repair destinations"
+      ]
+    },
+    "useGridFocus:03": {
+      "status": "verified-local",
+      "assertions": [
+        "Compiled resolved inner buttons receive focus and managed indices while wrappers remain untouched",
+        "Compiled omitted resolver/predicate focus exact matched cells, including an empty cell and an aria-disabled cell"
+      ]
+    },
+    "useGridFocus:04": {
+      "status": "verified-local",
+      "assertions": [
+        "Default focus-only preserves caller indices; seeded native Tab/Shift+Tab has one repaired stop",
+        "Programmatic and native-pointer focus trigger actual focusin and move the compiled roving stop",
+        "Predicate, DOM and ownership changes repair stops; original/later caller values restore; scope unmount disconnects observers and stale simulated deliveries cannot call dropped Rust closures"
+      ]
+    },
+    "useGridFocus:05": {
+      "status": "verified-local",
+      "assertions": [
+        "Mounted handlers receive native CDP arrow input, preserve vertical column geometry and honor live column count/RTL",
+        "Handled navigation stops Dioxus parent propagation; unrecognized Enter bubbles; already-prevented events do not navigate"
+      ]
+    },
+    "useGridFocus:06": {
+      "status": "verified-local",
+      "assertions": [
+        "Native Home/End stay in current rows, including a short final row; native Ctrl+Home/End reach eligible grid edges",
+        "Independent recovered JS assertions retained for row/grid boundaries"
+      ]
+    },
+    "useGridFocus:07": {
+      "status": "verified-local",
+      "assertions": [
+        "Exact before/after column and positive-offset payloads delivered through compiled Rust",
+        "Live callback generation, callback removal/restoration and cross-month calendar arrows checked"
+      ]
+    },
+    "useGridFocus:08": {
+      "status": "verified-local",
+      "assertions": [
+        "Native PageUp/Down carry Shift/Ctrl and current generation to actual Rust callbacks",
+        "Mounted calendar month/year and before/after-month date focus checked; Dioxus handled-event metadata timing recorded as an existing adaptation"
+      ]
+    },
+    "useGridFocus:09": {
+      "status": "verified-local",
+      "assertions": [
+        "Compiled public helpers return success/failure matching actual focus at both i32 extremes, skipped targets and eligible first/last",
+        "All-ineligible, invalid and SSR/pre-mount failures preserve outside focus",
+        "Recovered direct JS helper matrix covers empty grids, forward preference/backward fallback and both roving/focus-only modes without boundary callbacks"
+      ]
+    }
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "core_source_hashes": {
+      "packages/core/src/hooks/useGridFocus.ts": "8cb0bb30fc523280c3a09e6ca77aac73e1b994c0ab8561f2c160b1c470e5c4ae",
+      "packages/core/src/hooks/useGridFocus.doc.mjs": "4392648ec48d106d1d5a10481c3aa111c7de7c9764cf1ff57d2370830fa45e5a",
+      "packages/core/src/hooks/useGridFocus.test.tsx": "cc5fed3931c495514f2a8b24c4b7f5ca6b6dfd92c076da25fed0755006602680"
+    },
+    "templates": [
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Hooks/useGridFocusHookUsage.tsx",
+        "git_blob": "62a15cd43f6536fedaabeef41aff6bef9139a8a3",
+        "sha256": "04c49dbcffb31208a6c6563bc8b1caf5f390fef280f6dc08af861111848557bf"
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Hooks/useGridFocusHookUsage.doc.mjs",
+        "git_blob": "ccd28db42cdc2ac5a14220bc10ced52c7f9ac878",
+        "sha256": "88d6faf4320198eb07f4b298c2fd38d87f25402d04743a3c589f41c1c3d5851f"
+      }
+    ]
+  },
+  "recovery": {
+    "saved_commits": [
+      "536b3e58",
+      "4c4acb94663f32fe81b2a85149c8c89f929c0a51",
+      "1d9b3bc3d4071a06a8e49e6c42f5af12e009f110"
+    ],
+    "historical_failures": "useGridFocus-closure-05 failed and original worker exit 143 retained; no fabricated applied queue result",
+    "new_source_recipe": "Original 16-swatch/eight-column CLI recipe added under hook example owner"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.487,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.055,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_grid_focus",
+          "--test",
+          "use_calendar_days"
+        ],
+        "exit_code": 0,
+        "seconds": 0.56,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/ssr.log",
+        "log_sha256": "cfe838f1b83943b1656b2230eba414ca5e34fd4d8f399035768a64070c101558"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 0.3,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/units.log",
+        "log_sha256": "2b12af9bca817abf2372b6bec9c717e1d816d93031b7bce2538fb04f0ad6c604"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 9.175,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/docs.log",
+        "log_sha256": "2689f890c2550db595d09cebf2ee2efb210e6a85a48d68cc396b6ed19439bf5e"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.169,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/no-default.log",
+        "log_sha256": "60752725ea6f194f20ebc7150276eef9d351f09c52a8c6e784e05f6a10ca45df"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_grid_focus",
+          "--test",
+          "use_calendar_days",
+          "--example",
+          "showcase",
+          "--example",
+          "grid_focus",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.247,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/clippy.log",
+        "log_sha256": "6a981e4e2a0c9af6dead9afee0224555ade213f42082f62ec9b38c4d1fc0dd36"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "grid_focus",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.203,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/wasm.log",
+        "log_sha256": "1b06c206522a9ad6653edd56b1bb9e19254f4cd592480fbc8b10cbddc2b994e9"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "grid_focus",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.25,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/wasm-clippy.log",
+        "log_sha256": "f694a9e074374d315f58b8a63ce849858b1b8708cf56b3d194218605bd2a9d6e"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.435,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/runner-tests.log",
+        "log_sha256": "9e19d1bdb2fc4e534ca720b548104d85f0191493e91e08ad5e422cc7302317d1"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_grid_focus.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.132,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_grid_focus_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.053,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_grid_focus','use_grid_focus_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 29.515,
+        "log": "/tmp/astryx-use-grid-focus-e3065f7f/browser.log",
+        "log_sha256": "b416630602284b5cc76855f7ad43475c2aba9e9cb09f3478d15b63cfc68586f0"
+      }
+    ],
+    "counts": {
+      "focused_ssr_data": 9,
+      "library_units": 86,
+      "doctests": 22,
+      "browser_suites": 2,
+      "runner_regressions": 21
+    },
+    "engine": "Chrome/159.0.8154.59",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "input_scope": "Desktop native CDP keyboard/pointer and focused-document emulation; existing direct-controller synthetic cases remain separate; not physical hardware"
+  },
+  "preserved_failures": [
+    {
+      "log": "/tmp/astryx-use-grid-focus-e3065f7f/baseline-mount.log",
+      "sha256": "2689301e5f1cf54166c4dc3fc82fb5e78a88ca4225222bc1ddf691992c4c8bf8",
+      "issue": "Mandatory compiled case exposed missing showcase mount",
+      "superseded_by": "explicit harness correction followed by all selected checks; assertions/budgets retained"
+    },
+    {
+      "log": "/tmp/astryx-use-grid-focus-e3065f7f/expanded-browser.log",
+      "sha256": "0e48c13ceb4d14d4307ac4f249bd63c80a985d5da67caf6a3052d26b5195b9ab",
+      "issue": "Incomplete CDP Enter packet produced no activation click",
+      "superseded_by": "explicit harness correction followed by all selected checks; assertions/budgets retained"
+    },
+    {
+      "log": "/tmp/astryx-use-grid-focus-e3065f7f/native-browser.log",
+      "sha256": "92bca0ad19b426d44b1932526f5a603d070c7289190ad44e63577b6d644abfbd",
+      "issue": "Options edit correctly retained caller-input focus; test omitted explicit grid refocus",
+      "superseded_by": "explicit harness correction followed by all selected checks; assertions/budgets retained"
+    },
+    {
+      "log": "/tmp/astryx-use-grid-focus-e3065f7f/unfocused-programmatic-focus.log",
+      "sha256": "508027b5e9afc748ba1b1b37d82dbcaa9406018cb0e7db4d2de5f6aedc04418f",
+      "issue": "Inactive Chrome document did not send focusin after programmatic focus",
+      "superseded_by": "explicit harness correction followed by all selected checks; assertions/budgets retained"
+    }
+  ],
+  "diagnostic_hashes": {
+    "enter-diagnostic.log": "2f82d7acaaf67b926ad6bd3527113b5e4659aec2ce4f3a8ab05138604993d257",
+    "focus-diagnostic.log": "7a860a5f89697f92b6f5e0954eb855d57832a637d9706d042aae609eb6ad4339",
+    "focus-emulation-diagnostic.log": "5c3de50fe59aa2cb4de3cade219147179fdb69fccf76a07881cf19285bf196d1"
+  },
+  "progress": {
+    "closed_requirements": 9,
+    "open_before": 2281,
+    "open_after": 2272,
+    "new_locally_ready_entries": 1,
+    "integration_before": 211,
+    "verified_main_delta": 0
+  },
+  "remaining_gates": [
+    "Exact-head full push/PR CI and verified isolated merge are required before advancing integration to 212.",
+    "Full parent migration remains open: independent focus-indicator/recipe appearance, assistive-technology speech and applicable cross-engine review are not claimed.",
+    "Existing Rust helper booleans, managed-attribute restoration and Dioxus page-event prevention timing are not full React event/cleanup parity claims.",
+    "Known unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain unresolved and were not rerun."
+  ],
+  "planning_verification": {
+    "status": "passed",
+    "regression_cases": 38,
+    "commands": [
+      ["python3", "-B", "scripts/check_prerequisite_queue_plan.py", "--check"],
+      ["python3", "-B", "scripts/test_check_prerequisite_queue_plan.py"],
+      ["python3", "-B", "scripts/index_astryx_tasks.py", "--check"],
+      ["node", "--experimental-strip-types", "/tmp/validate_astryx_installed_queue_parser.mjs"],
+      ["git", "diff", "--check"]
+    ],
+    "live_counts": {"tasks": 267, "requirements": 2272, "eligible": 0, "held": 253, "recorded_results": 14},
+    "logs": {
+      "planning.log": "9ef256f3ba8d9bda5cf2ede0a37961d13d3c3057c2b0d4a3314938bb7f2897aa",
+      "planning-tests.log": "963abae783d23a8324f1b9805369956002c139cbbd666a5b82ea9cae9d9258c7",
+      "parser.log": "a259b8b5e9cf5de98604194fd824820efd54a960b5e399899559eed3cf3cd774"
+    }
+  },
+  "static_review": {
+    "scope": "Read-only review, not independent runtime or parent acceptance",
+    "log": "/tmp/astryx-use-grid-focus-e3065f7f/static-review.log",
+    "sha256": "bd7cc0e0f6773b9b2df20003df2e86f51ddde8362dcd758855a005b84ee2a311",
+    "finding": "The separate controller/showcase target also needed an explicit focused-document precondition.",
+    "resolution": "Activated that target, enabled focus emulation and required document.hasFocus before controller checks and after showcase navigation. All thirteen selected checks then passed."
+  },
+  "publication": {
+    "authorized": true,
+    "candidate_pushed": false,
+    "remote_ci": "not-run",
+    "merged": false,
+    "unrelated_local_work": "excluded from subsequent publication"
+  }
+}

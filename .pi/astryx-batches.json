@@ -9116,44 +9116,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useGridFocus:01",
-            "text": "Required `columns`; configurable `cellSelector` defaults to `button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])`."
-          },
-          {
-            "id": "useGridFocus:02",
-            "text": "Match every grid position, including disabled/empty cells, to preserve geometry; optional `isCellFocusable` filters destinations (omitted: all matches focusable)."
-          },
-          {
-            "id": "useGridFocus:03",
-            "text": "`getFocusTarget`: focus the matched cell itself when omitted, or a resolved inner element such as a gridcell's button."
-          },
-          {
-            "id": "useGridFocus:04",
-            "text": "`hasRovingTabIndex`: `false` (default, focus movement only) / `true` (single repaired `0` tab stop, other targets `-1`); attach `handleFocus`, seed one target at `0`."
-          },
-          {
-            "id": "useGridFocus:05",
-            "text": "Attach `gridRef` and `handleKeyDown`; arrows navigate cells, vertical movement uses column count."
-          },
-          {
-            "id": "useGridFocus:06",
-            "text": "Home/End reach row boundaries; Ctrl+Home/Ctrl+End reach grid boundaries."
-          },
-          {
-            "id": "useGridFocus:07",
-            "text": "`onNavigateBefore` / `onNavigateAfter` receive column and offset for cross-grid navigation."
-          },
-          {
-            "id": "useGridFocus:08",
-            "text": "`onPageUp` / `onPageDown` receive the key event; calendar pattern uses month navigation and Shift for a larger step such as a year."
-          },
-          {
-            "id": "useGridFocus:09",
-            "text": "`focusCell(index)` clamps to valid range; `focusFirst()` and `focusLast()` target focusable cells."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useMergedRefs",

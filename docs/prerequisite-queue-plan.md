@@ -2,7 +2,12 @@
 
 ## Latest local state after execution
 
-The next [useImageMode acceptance](use-image-mode-port.md) closes five more detail
+The next [useGridFocus acceptance](use-grid-focus-port.md) closes nine more
+canonical details: **2,272 open IDs** remain. Native callbacks, focus/selection,
+roving ownership and cleanup have current local proof. No parent or dispatch hold
+is released, and the fourteen recorded research results remain unchanged.
+
+The prior [useImageMode acceptance](use-image-mode-port.md) closes five more detail
 IDs with executed sampling/fallback/lifetime proof: **2,281 open IDs** remain.
 Its canonical review and parent remain held, all 14 recorded research results
 are unchanged, and no queue execution or parent release is authorized.

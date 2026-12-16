@@ -1,20 +1,79 @@
-# useGridFocus port
+# useGridFocus local acceptance
 
-Upstream at [`476a315`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks): `useGridFocus.ts`, `useGridFocus.doc.mjs` and `useGridFocus.test.tsx`. The existing `src/calendar/calendar_focus.js` already provides Calendar-specific date handling; it is not a general grid hook and remains unchanged. No new dependencies or styles.
+The nine canonical requirements have current local evidence. The full migration
+parent remains open. Publication requires an isolated candidate and successful
+exact-head push/PR CI before the inventory can advance from 211 to 212.
 
-## Implementation (01–09)
+## Source and recovery
 
-- `src/hooks/use_grid_focus.rs` and `src/hooks/use_grid_focus/dom.{rs,js}` expose the hook and own its browser behavior. Pass the column count to `UseGridFocusOptions::new`. Bind `grid_ref` to `onmounted`, `handle_key_down` to `onkeydown`, and, for roving focus, `handle_focus` to **`onfocusin`** on the same container. The caller renders roles, labels and selection. The hook is inert before mounting and in SSR.
-- Keep disabled and empty positions in the custom selector; filter destinations separately and optionally resolve an inner target. Use a custom selector independent of `tabindex` in roving mode. The default selector retains generic matches after the hook itself writes `-1`. Roving repair honors a seed, follows pointer/programmatic focus, and repairs after DOM or option changes; it restores managed attributes when ownership ends. Focus-only mode does not write `tabindex`.
-- Arrow movement scans the full geometry (including RTL horizontal direction). Home/End stay in the row; Ctrl/Meta extends them to the grid. Boundary callbacks carry the zero-based destination column and positive step; PageUp/PageDown forward the Dioxus key event. `focus_cell` clamps, then searches forward and backward; first/last search from the corresponding edge without triggering boundary callbacks.
-- `examples/showcase/use_grid_focus.rs` contains **Focus-only grid** and **Roving-tabindex calendar grid**, adapted from the upstream usage examples. The calendar uses the existing `use_calendar_days` data, demonstrates cross-month arrow moves, and uses PageUp/PageDown for a month or Shift+PageUp/PageDown for a year.
+Inspected at `meta/astryx@476a3153417dbf75c565f7df05b0784e94ddd59e`:
+`packages/core/src/hooks/useGridFocus.{ts,doc.mjs,test.tsx}` and CLI-owned
+`Hooks/useGridFocusHookUsage.{tsx,doc.mjs}`. The three existing Rust/JS production
+files remain unchanged. No dependency, public API or owner boundary changed.
+Calendar-specific `calendar_focus.js` remains separate and unchanged.
 
-## Verification only (open)
+Saved `536b3e58`/`4c4acb94663f32fe81b2a85149c8c89f929c0a51` supplied additional
+selector, predicate and roving cases. Saved
+`1d9b3bc3d4071a06a8e49e6c42f5af12e009f110` supplied clamping and eligible-edge cases.
+Those assertions were recovered without discarding existing tests. The failed
+`useGridFocus-closure-05` outcome and original worker exit 143 remain historical;
+current coordinator execution does not invent an applied queue result.
 
-- `cargo test --locked --test use_grid_focus` covers defaults, inert SSR focus helpers, and accessible markup and seeding for both examples.
-- `node tests/use_grid_focus.browser.mjs` uses the coordinator's Chromium CDP target. It covers actual DOM focus and native Tab, default and custom selectors, disabled/empty geometry, inner targets, row/grid edges, RTL, clamped helpers, edge callback payloads, Page key modifiers at the DOM boundary, and seeded/tab-stop repair and cleanup. With `USE_GRID_FOCUS_SHOWCASE_URL` it also checks Rust callback delivery, calendar month/year changes, and focus across rerenders.
-- Browser and Rust checks have not been run in this worktree. Manually check the rendered focus indicator and grid readability, keyboard entry/exit, and assistive-technology announcement of day and month changes. The checklist stays open.
+The previous browser test silently omitted its compiled calendar case without an
+extra URL. Requiring the regular showcase URL exposed the missing mount.
+Registration now includes focus-only, calendar and the missing pinned **Color
+Swatch Grid** recipe. The recipe retains all sixteen original names/colors, eight
+columns, resolved button targets and separate focus/selection behavior. It uses
+existing spacing/radius/Card tokens. Its first stop is promoted on mount, as in
+the source template; the calendar separately demonstrates an explicit seed.
 
-## Blocked integration
+## Canonical evidence
 
-`examples/showcase.rs` is outside the assignment. The coordinator needs to declare `#[path = "showcase/use_grid_focus.rs"] mod use_grid_focus;`, import `use_grid_focus::UseGridFocusExamples`, and render `UseGridFocusExamples {}` to expose both examples and enable the optional browser integration probe.
+| ID | Observable evidence |
+| --- | --- |
+| `useGridFocus:01` | Required column constructor and exact default selector in SSR; direct default/custom selector cases; compiled live column changes, invalid selector and zero-column safe behavior. |
+| `:02` | Disabled/empty positions retain geometry; native compiled vertical movement skips an empty position in the same column; predicate replacement, predicate-only repair and omitted predicate all exercised. |
+| `:03` | Compiled resolved inner buttons own focus/tab stops, not wrappers; a separate compiled grid with no resolver focuses matched cells, including empty positions. |
+| `:04` | Focus-only attributes remain caller-owned; seeded single-stop entry/exit with native Tab/Shift+Tab; actual programmatic and native-pointer focus update the stop; DOM/option repair, caller-value restoration and observer cleanup/remount. |
+| `:05` | Both examples bind the real Rust handlers; native CDP arrows move focus and honor live column count and RTL. Recognized navigation stops parent propagation; unrecognized and already-handled events remain appropriately owned. |
+| `:06` | Native Home/End cover row and short-final-row edges; Ctrl+Home/End cover grid edges. Source-derived JS tests retain their independent assertions. |
+| `:07` | Exact before/after column/positive-offset payloads reach Rust, including callbacks replaced/removed/restored after render and cross-month navigation in the calendar. |
+| `:08` | Native PageUp/PageDown carry Shift/Ctrl metadata to current Rust callbacks; actual calendar month/year and before/after-month focus transitions. |
+| `:09` | Native Rust helper results and actual focus at both i32 extremes and skipped positions; first/last, all-ineligible, invalid and pre-mount/SSR cases. Recovered JS cases exercise both ownership modes and empty grids. |
+
+`examples/grid_focus.rs` supplies caller-owned options and markup. It does not
+implement another hook. Tests observe actual compiled callbacks, active elements,
+tab indices and observer ownership. Removed observer callbacks are invoked
+explicitly as queued-delivery simulations, not described as native deliveries.
+
+## Preserved diagnostic corrections
+
+- Missing showcase mount: the new mandatory case failed before registration.
+- Enter activation: an incomplete CDP packet delivered a trusted, unprevented
+  keydown but no click. The packet now includes the carriage-return text needed
+  for native activation. Selection assertions remain unchanged.
+- Option editing: focus correctly remained in the caller's input. The test now
+  asserts that state and explicitly returns focus to the grid before navigation.
+- Focus events: an inactive Chrome target changed `activeElement` without a
+  `focusin` event. Diagnostics recorded `document.hasFocus() == false`. The suite
+  now activates the target, enables CDP focus emulation and requires a focused
+  document. Its original programmatic-focus assertion remains unchanged.
+
+These are recorded harness corrections, not production workarounds or retries.
+No assertion, comparator or 75-second suite budget was weakened.
+
+## Verification and limits
+
+Current receipt: [`prerequisite-implementation/useGridFocus.json`](prerequisite-implementation/useGridFocus.json).
+Selected checks passed: 9 focused SSR/data tests, 86 library units, 22 doctests,
+2 browser suites, strict native/WASM focused Clippy/builds, styles/format/syntax
+and runner regressions. Tests use desktop Chromium, not physical input hardware.
+
+The existing Rust adaptation returns helper success booleans, restores managed
+attributes and uses an observer for DOM changes. Page callbacks receive Dioxus
+handled-event metadata after prevention. Full React event-identity/timing and
+cleanup parity are not claimed. The parent still needs applicable independent
+focus-indicator/recipe appearance and assistive-technology announcement review.
+AX/DOM names are not actual speech. Full-suite remote CI remains required for
+publication. Known unrelated ButtonGroup half-gap and ProgressBar idle-layout
+failures are not repaired or relabeled passing here.
