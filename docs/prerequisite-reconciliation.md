@@ -4,7 +4,18 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useIndicatorFocusRing acceptance
+## Latest local useTableStickyColumns acceptance
+
+The coordinator verified **useTableStickyColumns:01–04**, recovered the saved
+assertion union, and fixed independently reproduced transformed-width/literal-key
+bugs under the same plugin owner. Shared shadow tokens now follow pinned Core
+and Neutral values. Counts: **2,264 open requirements / 267 tasks / 0 eligible /
+253 held / 14 recorded research results**. Inventory remains **213/261** until
+isolated publication. Parent/dispatch holds and historical results remain.
+See the [bounded port](use-table-sticky-columns-port.md) and
+[executed receipt](prerequisite-implementation/useTableStickyColumns.json).
+
+## Previous local useIndicatorFocusRing acceptance
 
 The coordinator implemented and verified **useIndicatorFocusRing:01–04**. The
 archived tasks contain failures, not a recoverable hook. The new implementation

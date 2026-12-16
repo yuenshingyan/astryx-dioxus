@@ -1,0 +1,456 @@
+{
+  "component": "useTableStickyColumns",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "useTableStickyColumns:01",
+    "useTableStickyColumns:02",
+    "useTableStickyColumns:03",
+    "useTableStickyColumns:04"
+  ],
+  "full_component_complete": false,
+  "base": "2b5ff68f8da0ab99a4bdc949d50f1c7e178886b7",
+  "source_fingerprint": "2d73d99a1a52b9614635b10e3e49efbbd5b2c404695621be23874c7b68981597",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "78a3c1819bb465a268a77497af246caf5bf8453bed2f25710ce457a75c94fe80",
+    "assets/astryx.css": "d9674d7b2b4246a00be64561c61988bd620db7b15d2f1b8ccb573c8d3fd2d89b",
+    "assets/styles/components/table.css": "a0377d83dad45a23d1dacb907b1cd54957fd644fea1375c28104f87ff654c5fb",
+    "assets/styles/order.txt": "580226b92e609675491c4514b7b5907c155eecf1f8441ee705e2d73492d07f2d",
+    "assets/styles/theme/tokens.css": "61d4a133fdabcf97ac51a7f787e690be6f58997a6113ede89e0bc68adce24883",
+    "examples/showcase.rs": "65650b18761ff0aa5251ca8d79fbd377dadde85e9a9bcc404d07c6ac3ca53eb0",
+    "examples/showcase/table.rs": "a779de1bbfadf1606619471c610519f27c2742ae9fed5701527ce6d696577efe",
+    "examples/showcase/use_table_sticky_columns.rs": "a111848364d980e179ffdb6251c1c5c7137195312efabe4501d9250240125c7d",
+    "examples/table_sticky_columns.rs": "76f39df9ed8f3b07580b817afb18d4d24722e6cefa75228976cffc35a4aecabf",
+    "scripts/verify_queue_contribution.py": "f3e5d387ac62442253a46bf20856e02ec4d4d1697f818f94b2cd36e489923e39",
+    "src/hooks/use_scrollable_area.js": "91dc05222b799085150714681d4c0c05c76bed68105d562a19256dff3fd66cc7",
+    "src/hooks/use_scrollable_area.rs": "8663fc240bf4b24dc8fc8a1f4e8b4f6bc51bb88fe3e9e7278d5ddd7e1e61c2e3",
+    "src/table/component.rs": "2eb6e1278b92e40013605178ab4320c9bb6b910f78e9d28483740b7ef681487a",
+    "src/table/plugins/sticky_columns/mod.rs": "655eef645b10122d67855885e66fd83495528cecf6a705c417aecf72a0ab3991",
+    "src/table/plugins/sticky_columns/sticky_columns.js": "3496e81e1274ad24dbd97e09bd50d88a4adb1a28376dc1d4a506d6bb8ad3a299",
+    "src/theme/token_defaults.tsv": "f3c543ca96f83114c6cb6ccc84d9156b785f1bf433b26eb45be74793dae32c34",
+    "tests/use_table_sticky_columns.browser.mjs": "ce4f1f817f6e7b5a5eac60be50b3980afa7288022e2d1c33d2aff3b1f65b46c0",
+    "tests/use_table_sticky_columns_closure.rs": "084a8881426ba4715e4416259a597c0c1487e84dd4d91ca3070ba28f5af8ab0e",
+    "tests/use_table_sticky_columns_lifecycle.browser.mjs": "258d1717f4c25d9fe7be3df8edb7278519c580ad871cd001b01e2fceb789e9dc"
+  },
+  "production_logic": "Existing Rust controller/Table/scroll owner/recipe unchanged. Same sticky JS owner now caches untransformed ResizeObserver border boxes and matches literal keys. Core/Neutral shadow token added under existing theme owner and consumed by Table. No new dependency/API/cascade reordering.",
+  "requirements": {
+    "useTableStickyColumns:01": {
+      "status": "verified-local",
+      "assertions": [
+        "All header/body rows pin a contiguous prefix through the furthest matching key, including unlisted interior columns, sparse/reverse-ordered and duplicate keys",
+        "Actual LTR/RTL edge geometry, cumulative offsets and Rust column reordering verified; unknown keys do not match"
+      ]
+    },
+    "useTableStickyColumns:02": {
+      "status": "verified-local",
+      "assertions": [
+        "All header/body rows pin a contiguous suffix from earliest matching end key with inward measured offsets in LTR/RTL",
+        "Both edges coexist; start wins overlap, with no middle seam when every column is pinned"
+      ]
+    },
+    "useTableStickyColumns:03": {
+      "status": "verified-local",
+      "assertions": [
+        "Empty default config preserves native SSR content and mounts with no sticky observers/attributes",
+        "Compiled start/end/both/clear/re-enable and retained detached-cell cleanup verified; observer objects reused within a scope and disconnected on drop",
+        "Unicode and whitespace keys first show no match, then header-only metadata mutation creates the contiguous prefix; literal matching is not trimmed"
+      ]
+    },
+    "useTableStickyColumns:04": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual measured insets, Rust width changes, fixed edges and scrolling center checked; scaled prefix remains viewport-anchored/contiguous while unpinned content moves",
+        "All visible header/body seam gradients use pinned Core/Neutral light/dark tint, 6px noninteractive strips, scroll-aware opacity and correct z-order; no-overflow becomes static/no-shadow",
+        "Native CDP wheel scroll does not rerender caller; old-observer delivery simulation remains inert after drop/remount; API has only start/end keys, not visual variants/slots"
+      ]
+    }
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "core_source_hashes": {
+      "packages/core/src/Table/plugins/stickyColumns/useTableStickyColumns.tsx": "7914a6f8a02114231a957ba101b75f52e47731e50b580950b990d4934073224e",
+      "packages/core/src/Table/plugins/stickyColumns/useTableStickyColumns.test.tsx": "815412802263b548f312a1fd5fc800e18facdd8ee4973d99c7d3fac4d433464a",
+      "packages/core/src/Table/useTableStickyColumns.doc.mjs": "530fd495d8cdd15b0ae94d2b28f6a19a5bb19550e5aebb98b5c657333a9fca30",
+      "packages/core/src/theme/tokens.stylex.ts": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818"
+    },
+    "templates_and_palettes": [
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Table/StickyColumnsHookUsage.tsx",
+        "git_blob": "98667534d97277fc5206e427bf9659bc33cdb2d9",
+        "sha256": "71333bae949d371b7e11e177c1fbcbebd228126bc70f85441473ec89fa9f384d",
+        "bytes": 2655
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Table/StickyColumnsHookUsage.doc.mjs",
+        "git_blob": "5c7e3d074dcded548f458e5ffacc85e638df1a24",
+        "sha256": "85eb2d7379b29991fb4cb054bb9cafe29e362d5719cba00a5fad47c9bb902095",
+        "bytes": 603
+      },
+      {
+        "path": "packages/cli/assets/templates/themes/neutral/neutralTheme.ts",
+        "git_blob": "69b053e64622468f34212b9b3b7dc274c8f38947",
+        "sha256": "e18a6fc9e16d2050e5007b8a19617df3b1958b5170f261ea5edeefce92aab64f",
+        "bytes": 17455
+      },
+      {
+        "path": "packages/cli/assets/templates/themes/neutral/neutralPalettes.generated.ts",
+        "git_blob": "da461a800635107c911c27676ad293e991158778",
+        "sha256": "ec0bb6a557ebb7a988ea7ec47f8f69f19dc500c98ce1643310fbb74b3333652d",
+        "bytes": 10705
+      }
+    ]
+  },
+  "recovery": {
+    "original_applied": "64395014ba26e0d5339069917d2e4c2d5daa4dfa",
+    "saved_closure": "86dd9b4f182a7d4393b43c21b1fc1f90568a3f7c",
+    "previous_closure_failure": "worker exited with code 143; recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 retained",
+    "current_execution": "Separate current receipt, not a fabricated successful queue result",
+    "baseline_registration": "Existing nested Table showcase registration confirmed. Baseline browser exited 0; the expected-negative shell predicate was an incorrect inspection assumption, not a component failure.",
+    "baseline_log_sha256": "af7155bd4110d9e83c4344e929214a32016d697def742b6ea2e89b206a1afb4f"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.197,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.057,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_table_sticky_columns_closure",
+          "--test",
+          "table",
+          "--test",
+          "table_header_cell",
+          "--test",
+          "theme"
+        ],
+        "exit_code": 0,
+        "seconds": 0.619,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/ssr.log",
+        "log_sha256": "87c2bab0da3f19a4840744c720cc0c17f4350e78407846631dd1e92cfbadbaba"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 0.285,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/units.log",
+        "log_sha256": "f8afe4e1b95333260a9d53093c433cbf2274d84e61dc88cf1f5d47ef99ceb35a"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 9.457,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/docs.log",
+        "log_sha256": "49666dc789eee4a655ffb14ff268fd3d431475e1d57266cfcfdb63f48058586e"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.172,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/no-default.log",
+        "log_sha256": "60752725ea6f194f20ebc7150276eef9d351f09c52a8c6e784e05f6a10ca45df"
+      },
+      {
+        "kind": "build",
+        "name": "wasm-no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.171,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/wasm-no-default.log",
+        "log_sha256": "60752725ea6f194f20ebc7150276eef9d351f09c52a8c6e784e05f6a10ca45df"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_table_sticky_columns_closure",
+          "--test",
+          "table",
+          "--test",
+          "table_header_cell",
+          "--test",
+          "theme",
+          "--example",
+          "showcase",
+          "--example",
+          "table_sticky_columns",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.241,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/clippy.log",
+        "log_sha256": "6a981e4e2a0c9af6dead9afee0224555ade213f42082f62ec9b38c4d1fc0dd36"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "table_sticky_columns",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.19,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/wasm.log",
+        "log_sha256": "40108eb5c2e432741fc7f36afdf5c793ec02b19e7b1ce5e51bdd2ba377bd26cb"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "table_sticky_columns",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.215,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/wasm-clippy.log",
+        "log_sha256": "40108eb5c2e432741fc7f36afdf5c793ec02b19e7b1ce5e51bdd2ba377bd26cb"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.411,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/runner-tests.log",
+        "log_sha256": "969e6aeaec18f1c0c2fcb09203cf1b4592cc722ae4c6f490135cb70d95652273"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_sticky_columns.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.162,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_sticky_columns_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.051,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_table_sticky_columns','use_table_sticky_columns_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 33.03,
+        "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/browser.log",
+        "log_sha256": "6cc3681b2f02ebd7a5c92046e4aad94eb461c30dc91eab1cb7c98081acba69bf"
+      }
+    ],
+    "counts": {
+      "focused_related_ssr": 17,
+      "library_units": 87,
+      "doctests": 22,
+      "browser_suites": 2,
+      "runner_regressions": 21
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "input_scope": "Desktop native CDP text/backspace/wheel, real DOM focus, programmatic fixture click(), native DOM metadata/row mutations and explicitly simulated queued observer callbacks; not physical hardware"
+  },
+  "preserved_failures": [
+    {
+      "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/initial-browser.log",
+      "sha256": "115c8d7ed463d5e64564795b670149348a4a8c964821845f731ef56c1514958d"
+    },
+    {
+      "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/scaled-offset-negative.log",
+      "sha256": "bd4c04b9ec5a70a3a0280f24c53ed618fd5f26a7806d020a8f0cfab3e9e78514"
+    },
+    {
+      "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/coordinate-key-corrected-browser.log",
+      "sha256": "b989d46296038b26720cbb3ea48981632958f8cd7207c31a6d7b8298fc020fb5"
+    },
+    {
+      "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/confirmed-scale-baseline.log",
+      "sha256": "e299b4e385e052dfa021ac68ee15727a83c1bacb72036c9f72345e85565ec6a5"
+    },
+    {
+      "log": "/tmp/astryx-table-sticky-columns-2b5ff68f/confirmed-whitespace-baseline.log",
+      "sha256": "dcc07870363186a4a08ff6f358f56627d8a0057b2fd6f80b796fa900219dd0a7"
+    }
+  ],
+  "failure_classification": {
+    "initial-browser.log": "Incorrect fixture expectation after reversing c|a keys: a becomes last, so the prefix correctly includes every column. Expectation corrected to source semantics.",
+    "scaled-offset-negative.log": "Test expression mistakenly called the boolean result of every(). Not a valid production regression.",
+    "coordinate-key-corrected-browser.log": "Same expression error; retained, then corrected without weakening assertions.",
+    "confirmed-scale-baseline.log": "Actual unchanged compiled main-based controller produced 25/31.25px neighbor gaps under scale(1.25).",
+    "confirmed-whitespace-baseline.log": "Actual unchanged compiled main-based controller failed literal whitespace-key matching."
+  },
+  "negative_baseline": {
+    "worktree": "/tmp/astryx-sticky-scale-baseline-2b5ff68f",
+    "base": "dd5cb7d50c6a193dfd7045bc263a5b1428df1c73",
+    "controller_byte_equal_to_task_base": true,
+    "fixture": "New caller-owned example only; unchanged production controller; isolated fresh target",
+    "assertion_scripts": {
+      "scale-regression.mjs": "7ca85c0f7bdd9341ecb6f57f053f2730e0f016ce9e7f4a13b5163b3eb6278982",
+      "whitespace-regression.mjs": "bf5c8ddaa02ad551a4c64fce9ca1da4c1f035b6c29cb21805962f6084160ce9e"
+    }
+  },
+  "static_review": {
+    "scope": "Two read-only reviews, not independent runtime acceptance",
+    "logs": {
+      "static-review.log": "80034cedd9a12c7d0b47c3b903e09a4c3c2364c6e496e4352a033e2eef9aa228",
+      "static-review-followup.log": "ef9ac23f539d43e4a06aebc84bc6cccf8bf581a1b218c10c5472441df902c8d2"
+    },
+    "resolution": "Coordinate/literal-key defects fixed. Header mutation checks independently prove unmatched-to-matched transition. Scale assertions require viewport anchoring and moving unpinned content. Cell-local axis placement uses logical insets like upstream; broader table-relative overrides remain an explicit parent limit."
+  },
+  "progress": {
+    "closed_requirements": 4,
+    "open_before": 2268,
+    "open_after": 2264,
+    "new_locally_ready_entries": 1,
+    "integration_before": 213,
+    "verified_main_delta": 0
+  },
+  "remaining_gates": [
+    "Both exact-head full push/PR CI events and verified isolated main integration before inventory advances to 214.",
+    "Full migration parent remains unchecked. No independently executed original paint, cross-engine, physical-device/speech or hydration acceptance claimed.",
+    "Native rendered-width/data-column-key adapter is not complete React column-floor/proportional/windowed logical-extra, plugin identity/admission or collapsed/gliding-divider parity.",
+    "Shared table/cell axes tested. Table-relative placement under cell-local opposite direction or orthogonal writing-mode overrides is not claimed; logical declarations follow cell axes like upstream.",
+    "Stylesheet/media-only direction changes without observed attribute/size changes remain unverified.",
+    "Unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain unresolved and were not rerun."
+  ],
+  "planning_verification": {
+    "status": "passed",
+    "regression_cases": 40,
+    "live_counts": {"tasks": 267, "requirements": 2264, "eligible": 0, "held": 253, "recorded_results": 14},
+    "commands": [
+      ["python3", "-B", "scripts/check_prerequisite_queue_plan.py", "--check"],
+      ["python3", "-B", "scripts/test_check_prerequisite_queue_plan.py"],
+      ["python3", "-B", "scripts/index_astryx_tasks.py", "--check"],
+      ["node", "--experimental-strip-types", "/tmp/validate_astryx_installed_queue_parser.mjs"],
+      ["git", "diff", "--check"]
+    ],
+    "logs": {
+      "planning.log": "350825e49436856518a49b8e26208d7463206a71c7bf24a0ece760d57add5d03",
+      "planning-tests.log": "0d5a7b9fca6b1b806b785006a1c6cc3a9bfd127ca3321732fab9a80c0e49cc8f",
+      "parser.log": "ec59e774cc8339de49e4ac74d8e16e3057185d0058a01f6951f469bb30239323"
+    }
+  },
+  "publication": {
+    "authorized": true,
+    "candidate_pushed": false,
+    "remote_ci": "not-run",
+    "merged": false,
+    "unrelated_local_work": "Excluded from subsequent isolated publication"
+  }
+}

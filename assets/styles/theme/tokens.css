@@ -64,6 +64,7 @@
   --color-text-yellow: light-dark(#753f07, #fbce03);
   --color-neutral: light-dark(#0536591a, #dfe2e533);
   --color-overlay: light-dark(#01122866, #11111299);
+  --color-shadow: light-dark(rgba(5, 54, 89, 0.1), rgba(0, 0, 0, 0.3));
   --color-on-dark: #fff;
   --color-overlay-hover: light-dark(#0536590c, #ffffff0c);
   --color-overlay-pressed: light-dark(#05365919, #ffffff19);
@@ -258,6 +259,7 @@
   --button-destructive-background: light-dark(#ffc4be, #ff98903d);
   --button-destructive-foreground: light-dark(#76000c, #ffaea7);
   --color-border: light-dark(#00000014, #ffffff1a);
+  --color-shadow: light-dark(#0000001a, #0000004d);
   --color-border-emphasized: light-dark(#d4d4d4, #525252);
   --color-skeleton: light-dark(#d4d4d4, #525252);
   --radius-inner: 0.375rem;
