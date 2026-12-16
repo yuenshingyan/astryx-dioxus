@@ -1,0 +1,252 @@
+{
+  "component": "useMediaQuery",
+  "status": "extracted-candidate-locally-verified",
+  "base": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+  "local_source_commit": "418dd38f",
+  "isolation": "Only this component and necessary main-compatible checklist/closure validation changes; unrelated local Layer repairs, reconciliation and ten private research results are excluded.",
+  "source_fingerprint": "885088da22fdfb6a59fa693db9c874d74a9eac2387982e5784fbdef39e9f0f27",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "examples/media_query.rs": "b3bd8c14ca892a8ffff42cd6ec0e55ba3ef694fd4c61ce07309cc498ba87379f",
+    "examples/showcase.rs": "bf174ec2f3bbc5dd8c18745a3eb8b0adf7051d8f9d954cd865c25a4bf9437243",
+    "examples/showcase/use_media_query.rs": "3d47fd096d34e9a06bc38a7e848a8ef93bf7a0292c705d882cf494c023f0df1a",
+    "scripts/verify_queue_contribution.py": "fbfe4b2a4aefa63402aec4c83390d604e0d594d60320db2ea8ae00e126c62eb6",
+    "src/hooks/use_media_query.rs": "4d605925989a185511d6651f4a0637e31fbeaee00603a23ce131dc3f65f13cee",
+    "src/hooks/use_media_query/browser.js": "63f154d2248d4f60c74c2b36a0dd3db94d1f4d1a56361915f16774b074751063",
+    "src/hooks/use_media_query/browser.rs": "cee5951a547eec1e97fc5c38e3947408fe4542481e80de8cc238c96fea5df911",
+    "tests/use_media_query.browser.mjs": "071b0634ce4a1b9ed9c06283629d76f2a02cb99f4c6585c0f6883304e6da7b77",
+    "tests/use_media_query.rs": "92170df3682b541a7dfa98925196d6eeb90ace1efd031d2215ecd020037d65c2",
+    "tests/use_media_query_lifecycle.browser.mjs": "c0530736f3617d2b2dd58c7c138fafdb96c3247e8e0e91f2b76b5ab01a61892f"
+  },
+  "closed_requirements": [
+    "useMediaQuery:01",
+    "useMediaQuery:02",
+    "useMediaQuery:03"
+  ],
+  "verification": {
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.489,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.048,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_media_query"
+        ],
+        "exit_code": 0,
+        "seconds": 80.371,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/ssr.log",
+        "log_sha256": "7ce4f8fa0db1c3a637d36f272fc8e63e2f9fc0b95f81ccc9fa3b3cd4b886d993"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 24.791,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/units.log",
+        "log_sha256": "f6a072dea9248e10c4bcd6cafdfcc11386959666bd1ef46a41bb1a16f7768072"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.475,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/docs.log",
+        "log_sha256": "6e29bcd760dc23ec79e4f8acc3d28fff5aab43a8690e0edda7523dd22559a578"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 28.682,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/no-default.log",
+        "log_sha256": "350b0bfa061a1ccd3a9a4ad4e46fa2e6ea1746a6da03279a7b321c61f958ca66"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_media_query",
+          "--example",
+          "showcase",
+          "--example",
+          "media_query",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 75.839,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/clippy.log",
+        "log_sha256": "df2b08224cf545ded1d438d8d93c352504892300cb426a759c30d6df59169051"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "media_query",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 65.215,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/wasm.log",
+        "log_sha256": "cd48094769b5b835ed0db020d46cc16436ec3b0f245b615868baf7919d434c3f"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "media_query",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 65.709,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/wasm-clippy.log",
+        "log_sha256": "8784494f513cbe9ccdeb2bb7e4d7c89379a0fa3f6c28e744d0b19105bbde0ab0"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.531,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/runner-tests.log",
+        "log_sha256": "334f4ca95a99167ac2ab171c56ce547a9259d9ddf614055972d1743493cf8f24"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_media_query.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.191,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_media_query_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.051,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_media_query','use_media_query_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 158.633,
+        "log": "/tmp/astryx-use-media-query-publication-evidence/browser.log",
+        "log_sha256": "bf90d6c9e89cdc01c69b7c3d2a6f07f25caf57d779dab9b0625142144bcfa507"
+      }
+    ],
+    "planning_regressions": 17,
+    "browser_suite_budget_seconds": 75,
+    "full_ci": "required on exact push and PR heads before merge"
+  },
+  "publication_authorized": true,
+  "full_component_complete": false,
+  "scope_limits": [
+    "Existing fixed-false Rust/English-checklist contract; optional React serverDefault/immediate snapshot API not claimed.",
+    "Desktop Chromium native viewport/preferences and explicitly simulated queued callbacks; not cross-engine or physical hardware.",
+    "Parent remains unchecked; no queue dispatch or hold releases."
+  ],
+  "integration_counter_before": 209,
+  "integration_delta_before_verified_merge": 0
+}

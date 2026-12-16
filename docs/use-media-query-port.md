@@ -2,8 +2,7 @@
 
 **Outcome: three of three canonical requirements verified and closed locally.**
 The bounded contract in [the acceptance plan](use-media-query-acceptance.md) is
-accepted. This is one locally integration-ready entry, **not** a completed parent
-migration or a verified publication. The integration counter remains 209/261.
+accepted. It was subsequently verified published in [PR #492](https://github.com/yuenshingyan/astryx-dioxus/pull/492): **210/261 integrated**. This is not a completed parent migration. [Publication proof](use-media-query-integration.json) records exact-head CI, tree equality and main ancestry.
 
 Current receipt: [`prerequisite-implementation/useMediaQuery.json`](prerequisite-implementation/useMediaQuery.json).
 
@@ -88,12 +87,14 @@ The three detail boxes are checked; the `useMediaQuery` parent stays unchecked.
 Its canonical review has zero remaining detail IDs and retains its hold, without
 an invented applied result. The original 2,289-requirement planning snapshot and
 historical research receipts remain unchanged; the live open count is 2,286.
-The integration row records reviewed local readiness but remains `pending-review`.
+The integration row now records the verified PR #492 merge; its status is `merged`.
 
-**Next publication blocker: authorization.** No push, remote CI or merge was run.
-A separately authorized exact-head CI/publication/verified fetched-main merge is
-required before the integration counter can become 210/261. Full Rust/all-target
-Clippy, remote CI and parent/independent cross-engine or hydration gates are not
-claimed passed. Desktop preference emulation is not physical-device evidence.
+**Publication completed after authorization.** The contribution was isolated on
+published main, excluding unrelated local Layer and research changes. Both exact-head
+CI events passed; full Rust/all-target Clippy and WASM were verified remotely for
+that extracted candidate. The first PR job hit its existing 25-minute limit; one
+explicitly user-authorized rerun passed without budget changes. Original failure
+evidence remains recorded. Parent/independent cross-engine and hydration evidence
+is not claimed. Desktop preference emulation is not physical-device evidence.
 Previously recorded unrelated ProgressBar idle-layout and ButtonGroup native
 half-gap failures remain unresolved and were not rerun in this focused step.

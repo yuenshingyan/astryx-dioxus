@@ -12,8 +12,9 @@ verified and closed **useMediaQuery:01, :02 and :03**; see the
 now owns **2,286 open requirements**, with **267 tasks / 0 eligible / 253 held /
 14 recorded research results**. The canonical useMediaQuery review has no open
 detail IDs but remains held; its parent is unchecked and no result was fabricated.
-One entry is locally integration-ready. Published integration remains **209/261**;
-no push, remote CI, merge or parent/independent-gate closure is claimed.
+That entry was subsequently verified published in PR #492: **210/261 integrated**,
+with 51 entries outside integration. Exact-head push/PR CI, merge-tree equality and
+fetched-main ancestry passed. No parent/independent-gate closure is claimed.
 
 New detail closures require an exact-hash executed Rust/browser receipt, preserved
 canonical text, matching integration-readiness provenance and a retained parent

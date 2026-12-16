@@ -5,8 +5,9 @@
 A later [useMediaQuery acceptance](use-media-query-port.md) closed its three
 canonical detail requirements with executed local proof: **2,286 open IDs** now
 have one owner each. Its empty-detail canonical review and unchecked parent stay
-held. Local integration readiness is not publication; the 209/261 counter and all
-recorded results remain unchanged. New closures must retain the canonical text
+held. Local integration readiness did not itself change the publication count;
+subsequent verified PR #492 advanced it to 210/261. All recorded research results
+remain unchanged. New closures must retain the canonical text
 and an exact-hash executed receipt; partial slices still cannot claim closure.
 
 The ten selected reviews have finished. Live validation reports **zero eligible,
