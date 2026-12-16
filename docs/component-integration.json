@@ -16471,7 +16471,12 @@
     {
       "component": "useImageMode",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useImageMode:01", "useImageMode:02", "useImageMode:03", "useImageMode:04", "useImageMode:05"],
+        "receipt": "docs/prerequisite-implementation/useImageMode.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useImageMode-closure-01.json",
         "docs/closure-evidence/useImageMode-closure-05.json",
@@ -16479,9 +16484,16 @@
         "tests/use_image_mode.browser.mjs",
         "tests/use_image_mode.rs",
         "tests/use_image_mode_closure.browser.mjs",
-        "tests/use_image_mode_closure.rs"
+        "tests/use_image_mode_closure.rs",
+        "tests/use_image_mode_lifecycle.browser.mjs",
+        "src/hooks/use_image_mode.rs",
+        "src/hooks/use_image_mode.js",
+        "examples/showcase/use_image_mode.rs",
+        "examples/image_mode.rs",
+        "tests/fixtures/media-theme/moody-scene-horizontal-1.png",
+        "docs/prerequisite-implementation/useImageMode.json"
       ],
-      "shared_candidate_paths": [],
+      "shared_candidate_paths": ["examples/showcase.rs", "scripts/verify_queue_contribution.py", "THIRD_PARTY_NOTICES.md"],
       "assignments": [
         {
           "id": "useImageMode-closure-01",

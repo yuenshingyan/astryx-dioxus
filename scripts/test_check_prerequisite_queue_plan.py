@@ -11,7 +11,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2286)
+        self.assertEqual(result["requirements"], 2281)
         self.assertEqual(result["held"], 253)
         # Reviews move from eligible to recorded without changing this selection.
         self.assertEqual(result["recorded_results"] + result["eligible"], 14)
@@ -74,6 +74,15 @@ class PlanTests(unittest.TestCase):
         closure = next(row for row in ledger["local_requirement_closures"] if row["component"] == "useMediaQuery")
         self.assertEqual(closure["requirements"], ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"])
         task = next(task for task in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-03.json") if task["component"] == "useMediaQuery")
+        self.assertEqual(task["requirements"], [])
+        self.assertTrue(task["hold"])
+        self.assertNotIn("result", task)
+
+    def test_image_mode_closure_has_five_ids_and_retains_its_hold(self):
+        ledger = gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")
+        closure = next(row for row in ledger["local_requirement_closures"] if row["component"] == "useImageMode")
+        self.assertEqual(closure["requirements"], [f"useImageMode:{number:02}" for number in range(1, 6)])
+        task = next(task for task in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-03.json") if task["component"] == "useImageMode")
         self.assertEqual(task["requirements"], [])
         self.assertTrue(task["hold"])
         self.assertNotIn("result", task)

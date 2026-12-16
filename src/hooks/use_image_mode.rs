@@ -140,3 +140,80 @@ impl Drop for Analysis {
         let _ = self.0.send(());
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{ImageSampleRegion, SampleRequest, UseImageModeOptions};
+
+    #[test]
+    fn absent_sources_and_invalid_thresholds_do_not_start_analysis() {
+        for src in [None, Some(""), Some(" \t\n")] {
+            assert!(SampleRequest::new(src, UseImageModeOptions::default()).is_none());
+        }
+        for threshold in [-0.1, 1.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                SampleRequest::new(
+                    Some("photo.png"),
+                    UseImageModeOptions {
+                        threshold,
+                        ..UseImageModeOptions::default()
+                    }
+                )
+                .is_none()
+            );
+        }
+        for threshold in [0.0, 0.5, 1.0] {
+            assert!(
+                SampleRequest::new(
+                    Some("photo.png"),
+                    UseImageModeOptions {
+                        threshold,
+                        ..UseImageModeOptions::default()
+                    }
+                )
+                .is_some()
+            );
+        }
+    }
+
+    #[test]
+    fn normalized_regions_reject_nonfinite_empty_and_out_of_bounds_values() {
+        let full = ImageSampleRegion {
+            x: 0.0,
+            y: 0.0,
+            width: 1.0,
+            height: 1.0,
+        };
+        assert!(full.is_valid());
+        for region in [
+            ImageSampleRegion { x: -0.1, ..full },
+            ImageSampleRegion {
+                y: f64::NAN,
+                ..full
+            },
+            ImageSampleRegion { width: 0.0, ..full },
+            ImageSampleRegion {
+                height: -1.0,
+                ..full
+            },
+            ImageSampleRegion {
+                width: f64::INFINITY,
+                ..full
+            },
+            ImageSampleRegion { x: 0.5, ..full },
+            ImageSampleRegion { y: 0.5, ..full },
+        ] {
+            assert!(!region.is_valid());
+            assert!(
+                SampleRequest::new(
+                    Some("photo.png"),
+                    UseImageModeOptions {
+                        region: Some(region),
+                        ..UseImageModeOptions::default()
+                    }
+                )
+                .is_none()
+            );
+        }
+    }
+}

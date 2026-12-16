@@ -28,6 +28,7 @@ BROWSER_TARGETS = {
     "stack_toast": ("stack", "STACK_URL"),
     "text": ("text_patterns", "TEXT_URL"),
     "use_media_query_lifecycle": ("media_query", "USE_MEDIA_QUERY_URL"),
+    "use_image_mode_lifecycle": ("image_mode", "IMAGE_MODE_URL"),
     "use_streaming_text": ("markdown_patterns", "USE_STREAMING_TEXT_EXAMPLE_URL"),
 }
 MANUAL_SUITES = {"stack_published", "tooltip_safari"}

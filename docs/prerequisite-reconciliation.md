@@ -4,12 +4,21 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Later local useMediaQuery acceptance
+## Latest local useImageMode acceptance
+
+A subsequent coordinator-local follow-up verified and closed **useImageMode:01–05**;
+see [the current receipt](prerequisite-implementation/useImageMode.json). Live open
+requirements are **2,281**, with **267 tasks / 0 eligible / 253 held / 14 recorded
+research results**. The parent and dispatch holds remain intact. The integration
+counter stays at verified **210/261** until isolated publication and exact-head
+CI/merge verification for this next entry. No unrelated Layer work is dispatched.
+
+## Previous local useMediaQuery acceptance
 
 The original snapshot below is preserved. A later coordinator-local follow-up
 verified and closed **useMediaQuery:01, :02 and :03**; see the
 [current receipt](prerequisite-implementation/useMediaQuery.json). The live plan
-now owns **2,286 open requirements**, with **267 tasks / 0 eligible / 253 held /
+then owned **2,286 open requirements**, with **267 tasks / 0 eligible / 253 held /
 14 recorded research results**. The canonical useMediaQuery review has no open
 detail IDs but remains held; its parent is unchecked and no result was fabricated.
 That entry was subsequently verified published in PR #492: **210/261 integrated**,

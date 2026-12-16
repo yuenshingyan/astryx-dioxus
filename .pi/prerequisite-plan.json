@@ -2194,11 +2194,12 @@
       "docs/prerequisite-implementation/layer-shadow-surface-input.json",
       "docs/prerequisite-implementation/layer-resets.json",
       "docs/prerequisite-implementation/dialog-naming.json",
-      "docs/prerequisite-implementation/useMediaQuery.json"
+      "docs/prerequisite-implementation/useMediaQuery.json",
+      "docs/prerequisite-implementation/useImageMode.json"
     ],
     "status": "partial prerequisites and three locally closed useMediaQuery requirements reconciled; historical reviews/results preserved",
     "queue_runtime_execution": false,
-    "note": "The original summary remains a reconciliation snapshot. A later coordinator-local useMediaQuery follow-up closes three detail requirements with current runtime proof; live open requirements are 2286. Parent/dispatch holds and all research results remain intact. useMediaQuery publication was subsequently authorized and verified in PR #492; no queue execution or hold release was authorized."
+    "note": "The original summary remains a reconciliation snapshot. A later coordinator-local useMediaQuery follow-up closes three detail requirements with current runtime proof; live open requirements were 2286. A subsequent useImageMode follow-up closes five more with current runtime proof: 2281 open IDs remain. Parent/dispatch holds and all research results remain intact. useMediaQuery publication was subsequently authorized and verified in PR #492; no queue execution or hold release was authorized."
   },
   "selected_reviews": [
     "useImperativeDialog",

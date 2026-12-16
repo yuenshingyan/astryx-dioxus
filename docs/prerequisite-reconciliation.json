@@ -5,9 +5,9 @@
   "archive_checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
   "limits": [
     "The assessment snapshot is planning-only, not a completed migration audit. Later local contract closures have separate executed receipts.",
-    "The snapshot assigned 2289 open requirements once. Three useMediaQuery details are now locally closed with verified evidence; the 2286 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
+    "The snapshot assigned 2289 open requirements once. Three useMediaQuery and five useImageMode details are now locally closed with verified evidence; the 2281 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
     "261 component reviews, 15 unintegrated discovery workstreams, 6 drafts and 10 selected reviews are different units; none is a guaranteed number of implementation steps.",
-    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the three separately evidenced useMediaQuery detail checkboxes changed."
+    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the eight separately evidenced useMediaQuery/useImageMode detail checkboxes changed."
   ],
   "local_requirement_closures": [
     {
@@ -15,6 +15,12 @@
       "requirements": ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"],
       "receipt": "docs/prerequisite-implementation/useMediaQuery.json",
       "sha256": "0c9407b628bd124c9e6f10f9d2ae63ddf556951f5bf4db75c9bf82d4d3e3f679"
+    },
+    {
+      "component": "useImageMode",
+      "requirements": ["useImageMode:01", "useImageMode:02", "useImageMode:03", "useImageMode:04", "useImageMode:05"],
+      "receipt": "docs/prerequisite-implementation/useImageMode.json",
+      "sha256": "97f04f381d62ad259f1de38c9335acf0d2c7414117198dbd62344000e7fdf9a1"
     }
   ],
   "snapshot_counts": {
@@ -5309,12 +5315,12 @@
       "component": "useImageMode",
       "requirement_owner": "review-remaining-useImageMode",
       "agent": "agent-03",
-      "open_requirement_count": 5,
+      "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
       "integration_status": "pending-review",
       "workstream": "mounted-wiring",
       "review_state": "selection-held",
-      "assessment": "current-requirement-audit-still-needed",
+      "assessment": "local-contract-verified; parent-and-publication-held",
       "saved_assignment_states": {
         "applied": 2,
         "held": 1
@@ -5327,7 +5333,7 @@
         "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-03.json",
         "task_id": "useImageMode"
       },
-      "requirement_closure_claimed": false
+      "requirement_closure_claimed": true
     },
     {
       "component": "useImperativeAlertDialog",

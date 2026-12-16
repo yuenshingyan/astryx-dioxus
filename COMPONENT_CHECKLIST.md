@@ -4606,11 +4606,11 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useImageMode.doc.mjs).
 
   - **Analysis modes and asynchronous states**
-    - [ ] Result/fallback choices: `dark`, `light`, `null`; `fallback` default `null`, used while loading or on error and for null/undefined source.
-    - [ ] Sample whole image by default or normalized `{x, y, width, height}` `region` for a text-overlay area.
-    - [ ] Luminance `threshold` default `0.5`: below dark / above light.
-    - [ ] OffscreenCanvas sampling with APCA perceptual lightness, sRGB linearization and power curve; no visible canvas or paint-path layout work.
-    - [ ] Source changes fetch/reanalyze; graceful CORS/network-error fallback. Pair with `MediaTheme`; not intended for rapidly changing video frames.
+    - [x] Result/fallback choices: `dark`, `light`, `null`; `fallback` default `null`, used while loading or on error and for null/undefined source.
+    - [x] Sample whole image by default or normalized `{x, y, width, height}` `region` for a text-overlay area.
+    - [x] Luminance `threshold` default `0.5`: below dark / above light.
+    - [x] OffscreenCanvas sampling with APCA perceptual lightness, sRGB linearization and power curve; no visible canvas or paint-path layout work.
+    - [x] Source changes fetch/reanalyze; graceful CORS/network-error fallback. Pair with `MediaTheme`; not intended for rapidly changing video frames.
 
 - [ ] **[useIndicatorFocusRing](https://astryx.atmeta.com/components/useIndicatorFocusRing)**
 

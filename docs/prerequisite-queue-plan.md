@@ -2,6 +2,11 @@
 
 ## Latest local state after execution
 
+The next [useImageMode acceptance](use-image-mode-port.md) closes five more detail
+IDs with executed sampling/fallback/lifetime proof: **2,281 open IDs** remain.
+Its canonical review and parent remain held, all 14 recorded research results
+are unchanged, and no queue execution or parent release is authorized.
+
 A later [useMediaQuery acceptance](use-media-query-port.md) closed its three
 canonical detail requirements with executed local proof: **2,286 open IDs** now
 have one owner each. Its empty-detail canonical review and unchecked parent stay
