@@ -52,10 +52,13 @@ The regular showcase and isolated `indicator_focus_ring` example both execute th
 public Rust hook. Their test URLs are mandatory. Diagnostic controls are opt-in
 and explicitly labelled as probes, not recommended control patterns.
 
-Selected checks passed: 17 focused/related rendering tests, 87 library units,
+Coordinator-local checks passed: 17 focused/related rendering tests, 87 library units,
 22 doctests, two compiled desktop browser suites, strict focused native/WASM
 Clippy, native/WASM no-default library checks, formatting, style consistency and
 21 runner regressions. Planning checks are recorded separately in the receipt.
+The isolated main-based candidate separately passed the same checks, with 80
+main-based library units and 18 main-compatible planning regressions. See its
+[publication receipt](prerequisite-implementation/useIndicatorFocusRing-publication.json).
 The browser was `Chrome/159.0.8154.107`. Existing 75-second suite budgets remain.
 
 Read-only review found no blocking implementation bug. It identified missing
