@@ -1,0 +1,329 @@
+{
+  "component": "useTableStickyColumns",
+  "status": "isolated-candidate-verified-awaiting-exact-head-ci",
+  "full_component_complete": false,
+  "isolated_base": "dd5cb7d50c6a193dfd7045bc263a5b1428df1c73",
+  "local_source_commit": "5f6eb13e0eb3e063a5630eb62b8060b48c3782f9",
+  "verified_source_commit": "bbf46a958d0fa1008c9a86cb065299742c7c4d61",
+  "local_acceptance_receipt": "docs/prerequisite-implementation/useTableStickyColumns.json",
+  "local_acceptance_receipt_sha256": "1363300f05531735edd8acb59d03f8dcb08e32d70effdc3baaef61f22eb215b7",
+  "source_fingerprint": "e2aaddfbf80e20b099a8e4437a405afc1e9aa4194ae80f4ad1a08f1879f50b84",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "78a3c1819bb465a268a77497af246caf5bf8453bed2f25710ce457a75c94fe80",
+    "assets/astryx.css": "d9674d7b2b4246a00be64561c61988bd620db7b15d2f1b8ccb573c8d3fd2d89b",
+    "assets/styles/components/table.css": "a0377d83dad45a23d1dacb907b1cd54957fd644fea1375c28104f87ff654c5fb",
+    "assets/styles/order.txt": "580226b92e609675491c4514b7b5907c155eecf1f8441ee705e2d73492d07f2d",
+    "assets/styles/theme/tokens.css": "61d4a133fdabcf97ac51a7f787e690be6f58997a6113ede89e0bc68adce24883",
+    "examples/showcase.rs": "9a14568bf11a50a1b4d715246d724bc30b06652fa5412a762af5db757d483d42",
+    "examples/showcase/table.rs": "a779de1bbfadf1606619471c610519f27c2742ae9fed5701527ce6d696577efe",
+    "examples/showcase/use_table_sticky_columns.rs": "a111848364d980e179ffdb6251c1c5c7137195312efabe4501d9250240125c7d",
+    "examples/table_sticky_columns.rs": "76f39df9ed8f3b07580b817afb18d4d24722e6cefa75228976cffc35a4aecabf",
+    "scripts/verify_queue_contribution.py": "f3e5d387ac62442253a46bf20856e02ec4d4d1697f818f94b2cd36e489923e39",
+    "src/hooks/use_scrollable_area.js": "91dc05222b799085150714681d4c0c05c76bed68105d562a19256dff3fd66cc7",
+    "src/hooks/use_scrollable_area.rs": "8663fc240bf4b24dc8fc8a1f4e8b4f6bc51bb88fe3e9e7278d5ddd7e1e61c2e3",
+    "src/table/component.rs": "2eb6e1278b92e40013605178ab4320c9bb6b910f78e9d28483740b7ef681487a",
+    "src/table/plugins/sticky_columns/mod.rs": "655eef645b10122d67855885e66fd83495528cecf6a705c417aecf72a0ab3991",
+    "src/table/plugins/sticky_columns/sticky_columns.js": "3496e81e1274ad24dbd97e09bd50d88a4adb1a28376dc1d4a506d6bb8ad3a299",
+    "src/theme/token_defaults.tsv": "f3c543ca96f83114c6cb6ccc84d9156b785f1bf433b26eb45be74793dae32c34",
+    "tests/use_table_sticky_columns.browser.mjs": "ce4f1f817f6e7b5a5eac60be50b3980afa7288022e2d1c33d2aff3b1f65b46c0",
+    "tests/use_table_sticky_columns_closure.rs": "084a8881426ba4715e4416259a597c0c1487e84dd4d91ca3070ba28f5af8ab0e",
+    "tests/use_table_sticky_columns_lifecycle.browser.mjs": "258d1717f4c25d9fe7be3df8edb7278519c580ad871cd001b01e2fceb789e9dc"
+  },
+  "verified_source_scope": "Sticky controller, token/styles, example and test bytes match local verified source. Bundle regenerated from main-based style inputs. Shared files remain main-based; unrelated Layer/private research changes excluded.",
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "format",
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.208,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "styles",
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.042,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "rust",
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_table_sticky_columns_closure",
+          "--test",
+          "table",
+          "--test",
+          "table_header_cell",
+          "--test",
+          "theme"
+        ],
+        "exit_code": 0,
+        "seconds": 82.397,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/ssr.log",
+        "log_sha256": "99c78f11aa22394ac1fbd642b676374bba51d787fa18234512798ab1573a702a"
+      },
+      {
+        "kind": "rust",
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 24.186,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/units.log",
+        "log_sha256": "e16e0e50e218875989ad505537a8ba3ef71fce24e68ced70492fdddd9ae1414a"
+      },
+      {
+        "kind": "rust",
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.508,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/docs.log",
+        "log_sha256": "c37d5f78cd743be82c949e357940eab121d90532019feadc8bdb585cba453c03"
+      },
+      {
+        "kind": "build",
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 28.049,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/no-default.log",
+        "log_sha256": "d5e044231478cb56fd3ff4eb115195b9bac145198130ad5e5e6908e314040b9e"
+      },
+      {
+        "kind": "build",
+        "name": "wasm-no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 30.248,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/wasm-no-default.log",
+        "log_sha256": "e86458b8362bb04d5a2258464eba13876b26134ae8dacde05fe863dd7ae43017"
+      },
+      {
+        "kind": "lint",
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_table_sticky_columns_closure",
+          "--test",
+          "table",
+          "--test",
+          "table_header_cell",
+          "--test",
+          "theme",
+          "--example",
+          "showcase",
+          "--example",
+          "table_sticky_columns",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 75.175,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/clippy.log",
+        "log_sha256": "133671ed6418f41fec31432a8f3067f7e1c275912e742323a5d8d60ac5a5ac82"
+      },
+      {
+        "kind": "build",
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "table_sticky_columns",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 63.541,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/wasm.log",
+        "log_sha256": "2ad176582dc8f0483e054b294d5e1b236b0c4a7a0ea28cf2b762b1908adb2a22"
+      },
+      {
+        "kind": "lint",
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "table_sticky_columns",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 65.457,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/wasm-clippy.log",
+        "log_sha256": "0dc8b45f20ad4583fa2dc5effa0c3674b2909f2aecc30267d62ae1594ae4e266"
+      },
+      {
+        "kind": "planning",
+        "name": "runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.332,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/runner-tests.log",
+        "log_sha256": "ac6468fe9642b5e26945e4302f98f7d27e0caf8549cf6709b6aaecbaa1f0c31f"
+      },
+      {
+        "kind": "syntax",
+        "name": "browser-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_sticky_columns.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.136,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/browser-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "syntax",
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_sticky_columns_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.052,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "browser",
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_table_sticky_columns','use_table_sticky_columns_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 165.795,
+        "log": "/tmp/astryx-table-sticky-publication-evidence/browser.log",
+        "log_sha256": "6cc3681b2f02ebd7a5c92046e4aad94eb461c30dc91eab1cb7c98081acba69bf"
+      }
+    ],
+    "counts": {
+      "focused_related_ssr": 17,
+      "library_units": 80,
+      "doctests": 22,
+      "browser_suites": 2,
+      "runner_regressions": 21
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "input_scope": "Desktop native CDP text/backspace/wheel, real DOM focus, programmatic fixture click(), native DOM metadata/row mutations and explicitly simulated queued observer callbacks; not physical hardware"
+  },
+  "planning_verification": {
+    "status": "passed",
+    "regression_cases": 19,
+    "tasks": 267,
+    "requirements": 2264,
+    "eligible": 0,
+    "held": 263,
+    "recorded_results": 4,
+    "note": "Original main-based research plan retained. Actual installed version-2 parser ran parse-only; no dispatch or private ten-result publication.",
+    "logs": {
+      "planning.log": "83a78de1220c17c946c75f192076b54fa4e619c8fef975e03ff8a636facb0d68",
+      "planning-tests.log": "2fb994eb034751887317202f73e14c77f3901d832286a0fd0ca38a7ec715f96f",
+      "index.log": "7f1819d34851ea5dd87e0bb2a358cd801b1ce9b10db1d426ced4b1473c23f36e",
+      "parser.log": "85b0f5880020b35036052c3355d823ad22116b57c7d022ae19ee132c59e24ab4"
+    }
+  },
+  "progress": {
+    "closed_requirements": 4,
+    "open_before": 2268,
+    "open_after": 2264,
+    "integration_before": 213,
+    "verified_main_delta": 0
+  },
+  "remaining_gates": [
+    "Both exact-head full push/PR CI events and verified isolated main integration before inventory advances to 214.",
+    "Full migration parent remains unchecked. No independently executed original paint, cross-engine, physical-device/speech or hydration acceptance claimed.",
+    "Native rendered-width/data-column-key adapter is not complete React column-floor/proportional/windowed logical-extra, plugin identity/admission or collapsed/gliding-divider parity.",
+    "Shared table/cell axes tested. Table-relative placement under cell-local opposite direction or orthogonal writing-mode overrides is not claimed; logical declarations follow cell axes like upstream.",
+    "Stylesheet/media-only direction changes without observed attribute/size changes remain unverified.",
+    "Unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain unresolved and were not rerun."
+  ],
+  "publication": {
+    "authorized": true,
+    "push_and_pr_ci": "not-run",
+    "merged": false,
+    "unrelated_local_work": "excluded"
+  }
+}

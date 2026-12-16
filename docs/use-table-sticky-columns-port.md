@@ -66,6 +66,9 @@ units, 22 doctests, two compiled desktop browser suites, strict focused
 native/WASM lint/build, native/WASM no-default checks, styles/format and 21 runner
 regressions. Browser: `Chrome/159.0.8154.107`; existing 75-second suite budgets.
 Planning verification and exact source/log hashes are recorded in the receipt.
+The isolated main-based candidate separately passed all fourteen selected checks,
+with 80 library units and 19 main-compatible planning regressions. See its
+[publication receipt](prerequisite-implementation/useTableStickyColumns-publication.json).
 
 Read-only review identified the coordinate/key bugs and a mutation-test false
 positive. Both bugs were corrected; mutation checks now first prove no match,
@@ -94,7 +97,11 @@ regressions were separately reproduced against an unchanged compiled controller.
 - Unrelated ButtonGroup half-gap and ProgressBar idle-layout failures remain
   unresolved and were not rerun.
 
-Four detail requirements are locally verified: **2,268 → 2,264 open**. The full
-migration parent remains unchecked. Verified integration stays **213/261** until
-isolated publication passes both exact-head CI events, unchanged head/tree checks
-and fetched-main ancestry. Unrelated local Layer/private research work is excluded.
+Four detail requirements are verified: **2,268 → 2,264 open**. The full migration
+parent remains unchecked. The isolated candidate passed both exact-head full CI
+events on their first attempts and verified main integration in
+[PR #500](https://github.com/yuenshingyan/astryx-dioxus/pull/500):
+**213 → 214/261 integrated**. [Publication proof](use-table-sticky-columns-integration.json)
+records head/tree/CI/ancestry. Full Rust tests, all-target Clippy and WASM passed
+remotely for this candidate. Unrelated unpublished Layer/private research work
+was excluded and is not covered by that full-suite claim.

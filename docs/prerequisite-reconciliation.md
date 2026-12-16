@@ -10,8 +10,9 @@ The coordinator verified **useTableStickyColumns:01–04**, recovered the saved
 assertion union, and fixed independently reproduced transformed-width/literal-key
 bugs under the same plugin owner. Shared shadow tokens now follow pinned Core
 and Neutral values. Counts: **2,264 open requirements / 267 tasks / 0 eligible /
-253 held / 14 recorded research results**. Inventory remains **213/261** until
-isolated publication. Parent/dispatch holds and historical results remain.
+253 held / 14 recorded research results**. Isolated PR #500 subsequently passed
+both exact-head CI events, tree equality and fetched-main checks. Verified
+inventory is **214/261**. Parent/dispatch holds and historical results remain.
 See the [bounded port](use-table-sticky-columns-port.md) and
 [executed receipt](prerequisite-implementation/useTableStickyColumns.json).
 
