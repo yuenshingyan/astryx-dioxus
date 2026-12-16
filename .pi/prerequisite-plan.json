@@ -19,6 +19,12 @@
       "requirements": ["useGridFocus:01", "useGridFocus:02", "useGridFocus:03", "useGridFocus:04", "useGridFocus:05", "useGridFocus:06", "useGridFocus:07", "useGridFocus:08", "useGridFocus:09"],
       "receipt": "docs/prerequisite-implementation/useGridFocus.json",
       "sha256": "fec64a26badb4f4b66a0a13e1957dd143e20a9d1643a3381e8f669a54bd01c0a"
+    },
+    {
+      "component": "useIndicatorFocusRing",
+      "requirements": ["useIndicatorFocusRing:01", "useIndicatorFocusRing:02", "useIndicatorFocusRing:03", "useIndicatorFocusRing:04"],
+      "receipt": "docs/prerequisite-implementation/useIndicatorFocusRing.json",
+      "sha256": "0fb261ca71329fa09c7d8c1372749ada43a2ba78e5a4370215894b10d5605245"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

@@ -28,6 +28,12 @@ and useGridFocus. Their 17 detail closures do not close full-migration parents.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
 CI rerun. Historical counts below retain their original checkpoints.
 
+## Locally verified, not yet integrated
+
+`useIndicatorFocusRing:01–04` have executed Rust/browser evidence in the
+[receipt](prerequisite-implementation/useIndicatorFocusRing.json). Inventory stays
+**212/261** until isolated publication is verified. The full parent remains open.
+
 ## Published components
 
 | Component | PR | Verified merge on fetched main |

@@ -380,6 +380,8 @@ mod use_hotkeys;
 mod use_image_mode;
 #[path = "showcase/use_imperative_dialog.rs"]
 mod use_imperative_dialog;
+#[path = "showcase/use_indicator_focus_ring.rs"]
+mod use_indicator_focus_ring;
 #[path = "showcase/use_input_container.rs"]
 mod use_input_container;
 #[path = "showcase/use_input_status_icon.rs"]
@@ -580,6 +582,7 @@ use use_grid_focus::UseGridFocusExamples;
 use use_hotkeys::UseHotkeysExamples;
 use use_image_mode::UseImageModeExamples;
 use use_imperative_dialog::ImperativeDialogExamples;
+use use_indicator_focus_ring::UseIndicatorFocusRingExamples;
 use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
@@ -1140,6 +1143,7 @@ fn App() -> Element {
             UseHotkeysExamples {}
             UseGridFocusExamples {}
             UseImageModeExamples {}
+            UseIndicatorFocusRingExamples {}
             UseMediaQueryExamples {}
             UseMergedRefsExamples {}
             UseOverflowExamples {}
