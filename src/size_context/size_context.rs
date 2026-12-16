@@ -23,22 +23,23 @@ impl ElementSize {
     }
 }
 
-/// Reactive inherited control size. Read the signal to subscribe to changes.
+/// Reactive inherited control size. `None` means no inherited size, so consumers
+/// retain their own fallback. Read the signal to subscribe to changes.
 #[derive(Clone, Copy, PartialEq)]
-pub struct SizeContext(pub Signal<ElementSize>);
+pub struct SizeContext(pub Signal<Option<ElementSize>>);
 
 /// Supplies a default size without adding a DOM element. The nearest provider wins.
 #[component]
 pub fn SizeProvider(size: ElementSize, children: Element) -> Element {
-    let mut context = use_context_provider(|| SizeContext(Signal::new(size)));
-    if *context.0.peek() != size {
-        context.0.set(size);
+    let mut context = use_context_provider(|| SizeContext(Signal::new(Some(size))));
+    if *context.0.peek() != Some(size) {
+        context.0.set(Some(size));
     }
     children
 }
 
 /// Resolves an explicit size, then the nearest provider, then the default.
 pub fn use_size(size: Option<ElementSize>) -> ElementSize {
-    let inherited = try_consume_context::<SizeContext>().map(|context| (context.0)());
+    let inherited = try_consume_context::<SizeContext>().and_then(|context| (context.0)());
     size.or(inherited).unwrap_or_default()
 }

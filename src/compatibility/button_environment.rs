@@ -34,7 +34,7 @@ pub fn use_button_environment() -> ButtonEnvironment {
         .map(|context| (context.0)())
         .unwrap_or_default();
     if let Some(group) = use_button_group() {
-        let inherited_size = try_consume_context::<SizeContext>().map(|context| (context.0)());
+        let inherited_size = try_consume_context::<SizeContext>().and_then(|context| (context.0)());
         return ButtonEnvironment {
             size: environment.size.or(inherited_size),
             is_disabled: environment.is_disabled || group.is_disabled,
@@ -70,7 +70,7 @@ pub(crate) fn publish_group_environment(
 /// ButtonGroup's constraints. It renders no additional DOM element.
 #[component]
 pub fn ButtonEnvironmentProvider(environment: ButtonEnvironment, children: Element) -> Element {
-    let inherited_size = try_consume_context::<SizeContext>().map(|context| (context.0)());
+    let inherited_size = try_consume_context::<SizeContext>().and_then(|context| (context.0)());
     let size = environment.size.or(inherited_size).unwrap_or_default();
     let connected =
         try_consume_context::<ConnectedButtonGroupContext>().and_then(|context| (context.0)());

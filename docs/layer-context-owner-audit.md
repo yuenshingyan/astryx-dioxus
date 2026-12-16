@@ -143,8 +143,11 @@ Existing provider prop types and `use_size` / `use_icon_size` return types can
 remain unchanged, including ordinary Medium fallback. The boundary would supply
 `None`, allowing content-local providers to supply `Some(size)` normally.
 
-**Not approved or implemented.** A separate compatibility design is possible,
-but adding a private null marker alone does not fix direct public readers. Chat
+**Not approved or implemented at this audit checkpoint.** The user subsequently
+approved the nullable sizing fields alone; see the [local implementation and
+migration note](nullable-layer-sizing-port.md). This historical matrix/JSON is not
+rewritten as runtime success. A separate compatibility design was possible,
+but adding a private null marker alone would not fix direct public readers. Chat
 omission-aware density, Collapsible chevron omission, JS/Rust ownership transfers,
 Table styling and full registry/renderer/fallback adaptations remain separate
 future decisions, not bundled into sizing approval.

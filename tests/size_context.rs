@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 #[component]
 fn SizeProbe(#[props(default)] size: Option<ElementSize>) -> Element {
     let resolved = use_size(size);
-    let inherited = try_consume_context::<SizeContext>().map(|context| (context.0)());
+    let inherited = try_consume_context::<SizeContext>().and_then(|context| (context.0)());
     rsx! { output { "data-size": resolved.as_str(), "data-inherited": inherited.map(ElementSize::as_str), "Size" } }
 }
 

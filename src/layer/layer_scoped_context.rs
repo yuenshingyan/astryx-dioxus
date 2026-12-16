@@ -9,7 +9,7 @@ use crate::breadcrumbs::component::{BreadcrumbContext, BreadcrumbSettings};
 use crate::button_group::button_group_context::{ButtonGroupContext, ConnectedButtonGroupContext};
 use crate::compatibility::{ButtonEnvironment, ButtonEnvironmentContext};
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormLayoutSettings};
-use crate::icon::{IconDefaultSizeContext, IconSize};
+use crate::icon::IconDefaultSizeContext;
 use crate::input_group::input_group_internal_context::{
     InputGroupInternalContext, InputGroupInternalState,
 };
@@ -17,7 +17,7 @@ use crate::layout::layout_area_context::LayoutAreaContext;
 use crate::layout::layout_divider_context::LayoutDividerContext;
 use crate::layout::layout_slots_context::{LayoutSlots, LayoutSlotsContext};
 use crate::metadata_list::metadata_list_context::MetadataListContext;
-use crate::size_context::{ElementSize, SizeContext};
+use crate::size_context::SizeContext;
 use crate::text::text_clamp_context::TextClampContext;
 use crate::toggle_button::ToggleButtonGroupContext;
 
@@ -42,8 +42,8 @@ pub fn LayerContentBoundary(children: Element) -> Element {
     use_context_provider(|| MetadataListContext {
         is_stacked: Signal::new(false),
     });
-    use_context_provider(|| SizeContext(Signal::new(ElementSize::Medium)));
-    use_context_provider(|| IconDefaultSizeContext(Signal::new(IconSize::Medium)));
+    use_context_provider(|| SizeContext(Signal::new(None)));
+    use_context_provider(|| IconDefaultSizeContext(Signal::new(None)));
     use_context_provider(|| ButtonGroupContext(Signal::new(None)));
     use_context_provider(|| ConnectedButtonGroupContext(Signal::new(None)));
     use_context_provider(|| {

@@ -15,7 +15,8 @@ fn render(component: fn() -> Element) -> String {
 #[component]
 fn EnvironmentProbe() -> Element {
     let environment = use_button_environment();
-    let inherited_size = try_consume_context::<ButtonSizeContext>().map(|context| (context.0)());
+    let inherited_size =
+        try_consume_context::<ButtonSizeContext>().and_then(|context| (context.0)());
     let size = environment.size.or(inherited_size).unwrap_or_default();
     rsx! {
         output {

@@ -282,6 +282,8 @@ mod side_nav_heading;
 mod side_nav_item;
 #[path = "showcase/side_nav_section.rs"]
 mod side_nav_section;
+#[path = "showcase/size_context.rs"]
+mod size_context;
 #[path = "showcase/skeleton.rs"]
 mod skeleton;
 #[path = "showcase/slider.rs"]
@@ -527,6 +529,7 @@ use side_nav_collapse_button::SideNavCollapseButtonExamples;
 use side_nav_heading::SideNavHeadingExamples;
 use side_nav_item::SideNavItemExamples;
 use side_nav_section::SideNavSectionExamples;
+use size_context::SizeContextExamples;
 use skeleton::SkeletonExamples;
 use slider::SliderExamples;
 use spinner::SpinnerExamples;
@@ -1057,6 +1060,7 @@ fn App() -> Element {
             ButtonContractExamples {}
             CarouselExamples {}
             ButtonGroupExamples {}
+            SizeContextExamples {}
             IconExamples {}
             IconButtonExamples {}
             LinkExamples {}

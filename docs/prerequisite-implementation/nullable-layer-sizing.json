@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "status": "approved local sizing-default recovery; parent Layer requirements remain partial",
+  "base": "27b9cd1c8ea6d5cf5c26dc31faee229e91b7dc1b",
+  "approval": {
+    "user_response": "ok",
+    "scope": "Only public nullable SizeContext/IconDefaultSizeContext signal proposal, including ButtonSizeContext alias; preserve provider props/helper return types",
+    "not_approval_for": "Chat density, Collapsible chevron, other context defaults, JS/Rust transfers, registry/renderer/fallback architecture, dependency changes or publication"
+  },
+  "api": {
+    "breaking": [
+      "SizeContext(pub Signal<Option<ElementSize>>)",
+      "IconDefaultSizeContext(pub Signal<Option<IconSize>>)"
+    ],
+    "alias": "ButtonSizeContext follows SizeContext",
+    "migration": "Wrap concrete constructor/write values in Some; handle Option on direct reads. Flatten try_consume_context with and_then when treating missing provider and nearest None alike.",
+    "preserved": [
+      "SizeProvider(size: ElementSize)",
+      "IconDefaultSizeProvider(size: IconSize)",
+      "use_size(Option<ElementSize>) -> ElementSize",
+      "use_icon_size(Option<IconSize>) -> IconSize",
+      "ordinary Medium fallback, explicit precedence, compatibility adapters"
+    ]
+  },
+  "semantics": "Both LayerContentBoundary sizing values are None; normal providers publish Some(size). Nearest None masks ancestors rather than falling through. Some(Medium) is distinct from absence; direct consumers retain their own fallback. Existing helper return defaults remain Medium.",
+  "ownership": "Size/Icon owners retained; Layer only provides their reset values, same hook order. No wrapper, private mask, merged context, dynamic registry, renderer/host, new service, listener/timer or dependency introduced.",
+  "upstream_sources": [
+    {
+      "path": "SizeContext/SizeContext.ts",
+      "sha256": "02fc6e0766aa236e05c78b0d5254e4f213c117c8a4ff4e287fe99b0c4dd92f82",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SizeContext/SizeContext.ts"
+    },
+    {
+      "path": "Icon/IconDefaultSizeContext.ts",
+      "sha256": "6b03d0be93770232f957ffb026ac562389d70dbfbd5c840ed306f59db4815481",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Icon/IconDefaultSizeContext.ts"
+    },
+    {
+      "path": "Layer/layerScopedContext.tsx",
+      "sha256": "4a3af8b04ec42b4c51ed1e1bfc0c1b142baaa3480a851b53ce9b7cc6fc59087b",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerScopedContext.tsx"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "README.md",
+      "sha256": "756f2f08c0a932871c13ed1bdd654f6a4fb8a0a06fc2bb406ebc44996210945f"
+    },
+    {
+      "path": "docs/layer-context-owner-audit.md",
+      "sha256": "36985e586e709665baf8217ee796a30bd2b9120ca0c3ef884070e5b68e8dcfc1"
+    },
+    {
+      "path": "docs/nullable-layer-sizing-port.md",
+      "sha256": "bca5c1e549d2b9020e2304c1449a5e1c448f655679edaafc5abab1f0c04fc153"
+    },
+    {
+      "path": "examples/showcase.rs",
+      "sha256": "d24b480abfe7a9a7ff7d24b302162b40979e9cc5db55403304d96dc12e531039"
+    },
+    {
+      "path": "examples/showcase/size_context.rs",
+      "sha256": "a56ed825b4d8483a80a91974b8f5f436ad7c0b605ded807164e4662e6972f7de"
+    },
+    {
+      "path": "src/compatibility/button_environment.rs",
+      "sha256": "88120ed78072cc9edaddda5c20039c258f9ce836eebbdf7143c083c506d5c107"
+    },
+    {
+      "path": "src/icon/icon_default_size_context.rs",
+      "sha256": "c70f6b8f50c723f2028792da27a60dc69b34a2f06883442af109f7433c24c6fb"
+    },
+    {
+      "path": "src/layer/layer_scoped_context.rs",
+      "sha256": "4b40b87bfa04c329bcf92b3afa16874a0330105da3020b23cf5e5f0c6b29fa7a"
+    },
+    {
+      "path": "src/size_context/size_context.rs",
+      "sha256": "3cdccb53b423f10f038e0ed2862c98f9ecaa73a8421e04b84ed210d6a3c9d612"
+    },
+    {
+      "path": "tests/button_group.rs",
+      "sha256": "7b64975c348a37c5474f3d2fa395aa6dc4c646f4bf571ac3affd123ce1fc53ae"
+    },
+    {
+      "path": "tests/compatibility.rs",
+      "sha256": "f25697c6942510a2848ed0dc13e185f3da971d190142086ed680e61e9ed2880c"
+    },
+    {
+      "path": "tests/layer_sizing_contexts.browser.mjs",
+      "sha256": "e8e2f4749f146c906fab26b9aadafa1efe0adc8e6debcffbb93b9893d8fed191"
+    },
+    {
+      "path": "tests/layer_sizing_contexts.rs",
+      "sha256": "4582d284997c34d4bfa19e2f7c5e10c2ab1b2a267943cb39a4a6895f49e2d3e1"
+    },
+    {
+      "path": "tests/size_context.rs",
+      "sha256": "d108152050a5ff5fb90e830580837d22e73bccc2ff8e1dd2c9a516d2d3a28a3b"
+    }
+  ],
+  "source_fingerprint": "db1b7321ad88a4ee2d765963cf365bf16cf6a029289b549280c0580432cf1c5a",
+  "checks": {
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-nullable-sizing-27b9cd1c/check-0.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "python3",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-nullable-sizing-27b9cd1c/check-1.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-nullable-sizing-27b9cd1c/check-2.log",
+        "log_sha256": "b76c715c7c3896a18c5e8d2ecbac8b42355de4ea8112bea3fa605a76174cf5a5"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "size_context",
+          "--test",
+          "compatibility",
+          "--test",
+          "button_group",
+          "--test",
+          "button_group_complete",
+          "--test",
+          "icon",
+          "--test",
+          "layer_resets",
+          "--test",
+          "button",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "toast_host",
+          "--test",
+          "input_group",
+          "--test",
+          "checkbox_list",
+          "--test",
+          "toolbar",
+          "--test",
+          "toggle_button_group",
+          "--test",
+          "tab_list",
+          "--test",
+          "segmented_control",
+          "--test",
+          "stepper"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-nullable-sizing-27b9cd1c/check-3.log",
+        "log_sha256": "89729ae2b4c30adb6fce43e5a0324f29b3bc8a3c701d6973c69570e57cd42efd"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-nullable-sizing-27b9cd1c/check-4.log",
+        "log_sha256": "f7efa8d018604ade90a88897cfb082c89cf805bc82d0d303714bbc313d54e8c2"
+      },
+      {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "size_context",
+          "--test",
+          "compatibility",
+          "--test",
+          "button_group",
+          "--test",
+          "button_group_complete",
+          "--test",
+          "icon",
+          "--test",
+          "layer_resets",
+          "--test",
+          "button",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "toast_host",
+          "--test",
+          "input_group",
+          "--test",
+          "checkbox_list",
+          "--test",
+          "toolbar",
+          "--test",
+          "toggle_button_group",
+          "--test",
+          "tab_list",
+          "--test",
+          "segmented_control",
+          "--test",
+          "stepper",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-nullable-sizing-27b9cd1c/check-5.log",
+        "log_sha256": "ebe5188d36b8876d4ff73ba6592474ce2358e6ae161fde2fdd0fbb3fde4cb903"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-nullable-sizing-27b9cd1c/check-6.log",
+        "log_sha256": "4d08cdc2fa068c02b73e0253b38d30e0e93e0ffdf84a888dd9a1a312af0d5bfe"
+      }
+    ],
+    "focused_rust_tests": 95,
+    "focused_rust_targets": 18,
+    "library_units": 77,
+    "rustdoc_tests": 22,
+    "browser": {
+      "budget_seconds": 75,
+      "automatic_retries": false,
+      "checks": [
+        {
+          "suite": "layer_sizing_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "icon",
+          "status": "passed"
+        },
+        {
+          "suite": "button",
+          "status": "passed"
+        },
+        {
+          "suite": "icon_button",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_resets",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_naming",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_provider_options",
+          "status": "passed"
+        },
+        {
+          "suite": "toast",
+          "status": "passed"
+        },
+        {
+          "suite": "input_group",
+          "status": "passed"
+        },
+        {
+          "suite": "selector",
+          "status": "passed"
+        },
+        {
+          "suite": "checkbox_list",
+          "status": "passed"
+        },
+        {
+          "suite": "toolbar",
+          "status": "passed"
+        },
+        {
+          "suite": "toggle_button_group",
+          "status": "passed"
+        },
+        {
+          "suite": "tab_list",
+          "status": "passed"
+        },
+        {
+          "suite": "segmented_control",
+          "status": "passed"
+        },
+        {
+          "suite": "stepper",
+          "status": "passed"
+        },
+        {
+          "suite": "dropdown_menu",
+          "status": "passed"
+        },
+        {
+          "suite": "use_press_feedback",
+          "status": "passed"
+        },
+        {
+          "suite": "use_imperative_dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_entrance_input",
+          "status": "passed"
+        }
+      ]
+    },
+    "additional_browser_failure": "button_group unchanged native half-gap assertion; same failure on isolated untouched base, unresolved",
+    "planning_regressions": 27,
+    "plan_index_format_css_whitespace": "passed",
+    "full_local_rust_all_target_clippy": "not run",
+    "remote_ci": "not run; local-only request"
+  },
+  "coverage": [
+    "five dedicated Rust regression tests, including actual showcase module",
+    "raw None vs Some(Medium), default/custom fallback, explicit precedence and direct alias",
+    "helper-only consumers subscribe independently of raw probes",
+    "independent Some/None writes to both public context signals and consumer mount retention",
+    "nearest direct None under concrete parent does not fall through",
+    "reactive parent/inner providers, sibling and nested-boundary isolation, no provider DOM wrapper",
+    "legacy adapters and real groups update while inner layer isolates parent values",
+    "Chrome actual Button size and Icon width at every update; retained input value/focus/probe/button/icon identity",
+    "unchanged existing assertions; direct test readers migrated map to and_then only"
+  ],
+  "failure_evidence": {
+    "candidate": {
+      "status": "failed unchanged browser assertion; icon suite not reached",
+      "suite": "button_group",
+      "line": 266,
+      "assertion": "the group must not steal its neighbour half-gap; native touch adjustment may choose the neighbour",
+      "actual": false,
+      "expected": true,
+      "new_sizing_suite": "passed before failure",
+      "budget_seconds": 75,
+      "automatic_retry": false,
+      "diagnosis": "pending untouched-base comparison; no product cause inferred"
+    },
+    "untouched_base": {
+      "base": "27b9cd1c8ea6d5cf5c26dc31faee229e91b7dc1b",
+      "exit": 1,
+      "isolated_target": "/tmp/astryx-nullable-sizing-27b9cd1c/baseline-target",
+      "freshness": "runtime marker confirmed original ButtonGroup and no new sizing fixture",
+      "source_status": "",
+      "suite_budget_seconds": 75,
+      "log": "/tmp/astryx-nullable-sizing-27b9cd1c/baseline-button-group.log"
+    },
+    "baseline_log": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: the group must not steal its neighbour half-gap; native touch adjustment may choose the neighbour\n    at file:///private/tmp/astryx-nullable-sizing-27b9cd1c/baseline/tests/button_group.browser.mjs:266:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v22.23.2\n",
+    "baseline_log_sha256": "1a05e1d4572c847d7edffa7e4ded1a412aa96eb17bc9ca82974ed0e68c8a14e4",
+    "browser_suite_sha256": "325b3d7384768c895be246742d32e9532cab782beadf754d2b17c39cdc4866f9",
+    "classification": "pre-existing assertion failure; cause not diagnosed. No assertion, comparator, timeout, hit geometry or retry policy changed; no repeat of failed suite to obtain a pass.",
+    "execution_note": "Initial new sizing browser suite passed then ButtonGroup failed, so initial icon was not reached. After adding review-driven sizing assertions, final independent 21-suite batch passed; ButtonGroup was not rerun on candidate.",
+    "baseline_target_isolation": "separate clean Git worktree and CARGO_TARGET_DIR; fresh preview/Chrome; runtime marker confirms original ButtonGroup and absent new sizing fixture"
+  },
+  "static_review": {
+    "result": "no concrete in-scope defect; read-only, not runtime",
+    "log_sha256": "9000b855747304096f0c92c90fa643a94e3002076b629717f13630ff7bc128eb",
+    "gaps_addressed_after_review": [
+      "helper-only subscriptions",
+      "legacy/real-group nullable layer transitions",
+      "computed real Button/Icon sizes at every transition",
+      "direct None masking a concrete parent"
+    ]
+  },
+  "preservation": {
+    "historical_audit_json_and_all_review_queue_bytes_unchanged": true,
+    "no_requirement_closed": true,
+    "no_hold_release_or_dispatch": true,
+    "live_plan": "267 tasks / 2289 requirements / 0 eligible / 253 held / 14 research results",
+    "inventory": "209/261 integrated, unchanged",
+    "styles_dependencies_and_existing_browser_assertions": "unchanged",
+    "historical_failures": "retained; ProgressBar not rerun or marked passed"
+  },
+  "remaining": [
+    "ButtonGroup half-gap native assertion fails candidate and base; cause unresolved",
+    "LayoutDivider/MetadataList whole-default absence",
+    "23 missing scoped counterparts and absent owners/consumers",
+    "InputGroup membership and shared-context over-resets",
+    "other separately approved public/ownership adaptations",
+    "Popover boundary/spacing/geometry",
+    "realm/cross-copy registry, late import mount stability, identity and hydration",
+    "full Layer renderer/fallback-host ownership",
+    "independent upstream paint, devices/cross-engine, actual speech and parent gates",
+    "full local suite/all-target Clippy and separately authorized remote CI"
+  ],
+  "publication": {
+    "push": false,
+    "merge": false,
+    "remote_ci": false,
+    "local_commit_only": true
+  }
+}
