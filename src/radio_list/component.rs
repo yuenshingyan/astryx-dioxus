@@ -119,9 +119,10 @@ pub fn RadioList(
         is_required,
         is_invalid,
     };
-    let mut context = use_context_provider(|| RadioListContext(Signal::new(settings.clone())));
-    if *context.0.peek() != settings {
-        context.0.set(settings);
+    let mut context =
+        use_context_provider(|| RadioListContext(Signal::new(Some(settings.clone()))));
+    if context.0.peek().as_ref() != Some(&settings) {
+        context.0.set(Some(settings));
     }
     let group_id = id.clone();
     let mount_id = id.clone();

@@ -35,9 +35,9 @@ pub fn RadioListItem(
     #[props(default)] style: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
-    let context = try_consume_context::<RadioListContext>()
+    let settings = try_consume_context::<RadioListContext>()
+        .and_then(|context| (context.0)())
         .ok_or_else(|| std::io::Error::other("RadioListItem requires a RadioList ancestor"))?;
-    let settings = (context.0)();
     let id = use_hook(|| format!("astryx-radio-list-item-{}", current_scope_id().0));
     let label_id = format!("{id}-label");
     let description_id = format!("{id}-desc");

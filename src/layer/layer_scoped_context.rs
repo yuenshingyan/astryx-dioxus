@@ -7,6 +7,7 @@ use crate::avatar::{AvatarSizeContext, AvatarStatusLabelContext};
 use crate::avatar_group::avatar_group_context::AvatarGroupContext;
 use crate::breadcrumbs::component::{BreadcrumbContext, BreadcrumbSettings};
 use crate::button_group::button_group_context::{ButtonGroupContext, ConnectedButtonGroupContext};
+use crate::collapsible::CollapsibleGroupPresentationContext;
 use crate::compatibility::{ButtonEnvironment, ButtonEnvironmentContext};
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormLayoutSettings};
 use crate::icon::IconDefaultSizeContext;
@@ -17,6 +18,7 @@ use crate::layout::layout_area_context::LayoutAreaContext;
 use crate::layout::layout_divider_context::LayoutDividerContext;
 use crate::layout::layout_slots_context::{LayoutSlots, LayoutSlotsContext};
 use crate::metadata_list::metadata_list_context::MetadataListContext;
+use crate::radio_list::{RadioListContext, RadioListReasonContext};
 use crate::size_context::SizeContext;
 use crate::text::text_clamp_context::TextClampContext;
 use crate::toggle_button::ToggleButtonGroupContext;
@@ -52,9 +54,18 @@ pub fn LayerContentBoundary(children: Element) -> Element {
     use_context_provider(|| ButtonEnvironmentContext(Signal::new(ButtonEnvironment::default())));
     use_context_provider(|| TextClampContext(Signal::new(false)));
     use_context_provider(ToggleButtonGroupContext::empty);
+    use_context_provider(|| CollapsibleGroupPresentationContext(Signal::new(None)));
+    // Membership and its disabled reason end together; an inner RadioList
+    // supplies both owners again without inheriting an outer group's actions.
+    use_context_provider(|| RadioListContext(Signal::new(None)));
+    use_context_provider(|| RadioListReasonContext(Signal::new(None)));
     children
 }
 
 #[cfg(test)]
 #[path = "../../tests/internal/layer_default_contexts.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../tests/internal/layer_membership_contexts.rs"]
+mod membership_tests;

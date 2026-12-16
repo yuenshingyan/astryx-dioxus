@@ -194,6 +194,8 @@ mod internationalization_provider;
 mod item;
 #[path = "showcase/kbd.rs"]
 mod kbd;
+#[path = "showcase/layer_membership_contexts.rs"]
+mod layer_membership_contexts;
 #[path = "showcase/layer_provider.rs"]
 mod layer_provider;
 #[path = "showcase/layer_scoped_context.rs"]
@@ -487,6 +489,7 @@ use input_group_text::InputGroupTextExamples;
 use internationalization_provider::InternationalizationProviderExamples;
 use item::ItemExamples;
 use kbd::KbdExamples;
+use layer_membership_contexts::LayerMembershipContextExamples;
 use layer_provider::LayerProviderExamples;
 use layer_scoped_context::LayerDefaultContextExamples;
 use layout::LayoutExamples;
@@ -1110,6 +1113,7 @@ fn App() -> Element {
             PopoverExamples {}
             LayerProviderExamples {}
             LayerDefaultContextExamples {}
+            LayerMembershipContextExamples {}
             HoverCardExamples {}
             DropdownMenuGroupExamples {}
             DropdownMenuRadioGroupExamples {}

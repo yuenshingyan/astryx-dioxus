@@ -1,0 +1,516 @@
+{
+  "schema_version": 1,
+  "status": "local partial scoped presentation/radio recovery, not full Layer or context migration",
+  "base": "751f0ff258e2f5f1fa6dfdd40907b6ff51536b96",
+  "scope_refs": [
+    "LayerProvider:06"
+  ],
+  "requirements_closed": false,
+  "contexts_added_to_boundary": [
+    "CollapsibleGroupPresentationContext -> None",
+    "RadioListContext -> None",
+    "RadioListReasonContext -> None"
+  ],
+  "paired_prerequisite": "RadioListSettings was nonoptional. Make the private membership signal optional and publish Some(settings) from real groups before resetting membership and disabled reason together. An unselected group remains Some(settings), not absence.",
+  "behavior_note": "RadioListItem beneath a LayerContentBoundary now needs a content-local RadioList; otherwise it reaches the existing recoverable missing-ancestor error before allocating resources. It no longer inherits an outer group native name, selection, actions or disabled reason. Public props and existing error message unchanged.",
+  "ownership": {
+    "preserved": "original Collapsible/RadioList files; distinct context types. Shared CollapsibleGroupContext coordination remains inherited; unrelated DropdownMenuRadioGroup protocol is not reset.",
+    "visibility": "minimum crate-level context/payload type visibility and module re-exports for Layer registration, not external API exports; payload fields remain owner-private",
+    "provider_order": "retain old provider prefix/order and append three scoped reset providers",
+    "not_added": "new public props, merged environment/context, private mask protocol, dependency, CSS, JS controller change, renderer/host/registry/announcement service or async resource"
+  },
+  "upstream": [
+    {
+      "path": "Collapsible/CollapsibleGroupContext.tsx",
+      "sha256": "4c4e5e172563428f21ad298adc06c502f2aa86717ef3762ea87032c0ee691b52",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Collapsible/CollapsibleGroupContext.tsx"
+    },
+    {
+      "path": "Collapsible/CollapsibleGroup.tsx",
+      "sha256": "3af1f6f580c4b64bef6be92da178365e434feb8eb64b956210e66feffa46b968",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Collapsible/CollapsibleGroup.tsx"
+    },
+    {
+      "path": "RadioList/RadioList.tsx",
+      "sha256": "087406a9fd5da5dafe280e8bbc86ec1dc2ba15b1c6bda539a3800997e3c2b196",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/RadioList/RadioList.tsx"
+    },
+    {
+      "path": "RadioList/RadioListReasonContext.ts",
+      "sha256": "16cede991b6cbb51a3443b483bab384960985d1dd841413317a237c662e07278",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/RadioList/RadioListReasonContext.ts"
+    },
+    {
+      "path": "RadioList/RadioListItem.tsx",
+      "sha256": "b0dc4c80e70067721b26a3474b67827ac6e4777d5cd5a07ec1c1787c648326ea",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/RadioList/RadioListItem.tsx"
+    },
+    {
+      "path": "Layer/layerScopedContext.tsx",
+      "sha256": "4a3af8b04ec42b4c51ed1e1bfc0c1b142baaa3480a851b53ce9b7cc6fc59087b",
+      "url": "https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layer/layerScopedContext.tsx"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "README.md",
+      "sha256": "034549c6b0075b1b9bbad14b04f1358cdd805d751b23757608ce429e8de3a92b"
+    },
+    {
+      "path": "docs/layer-divider-metadata-defaults-port.md",
+      "sha256": "f9c64f0602ccbe1f199a83bd008d55ef5b6d8383e113bf88b1e7474d6a02e22b"
+    },
+    {
+      "path": "docs/layer-membership-contexts-port.md",
+      "sha256": "2b44616542bf160d832d6bd5ca7ad4febf79ecbdbc8ab50a7482c14702a0fc3a"
+    },
+    {
+      "path": "examples/showcase.rs",
+      "sha256": "6c5fb0a3a52ca67c55c0da0003694b1554be3c67684dab2e7e7bf6c8c24015a0"
+    },
+    {
+      "path": "examples/showcase/layer_membership_contexts.rs",
+      "sha256": "922f7a3b177f90f582ebcb6a81a61ce6b8bdc7f8367edf0059d64f625c0ef9db"
+    },
+    {
+      "path": "src/collapsible/collapsible_group_context.rs",
+      "sha256": "59271cad908f3bfcf0bf941560232fcb56decf88c5d49f0c8d317846095e06c1"
+    },
+    {
+      "path": "src/collapsible/mod.rs",
+      "sha256": "306384fcb9b793bdc853e630c136bcdb4cd55bd1b64c219f3ea5a876925f94fe"
+    },
+    {
+      "path": "src/layer/layer_scoped_context.rs",
+      "sha256": "471d3a97a89f0cd1bc319bcf79070df9d786571f1f135dab6e86efc41a578802"
+    },
+    {
+      "path": "src/radio_list/component.rs",
+      "sha256": "d7e822afb4aefd029b633ced7369bb998678d91441c2495196175d12658a30e9"
+    },
+    {
+      "path": "src/radio_list/mod.rs",
+      "sha256": "83c29746a023b5f57738debb8aa89bb0304f1545930f55891b7c6efb4b9818b8"
+    },
+    {
+      "path": "src/radio_list/radio_list_context.rs",
+      "sha256": "8bac0ef55399b57e0e33153f0135b8e1bc771e20fa52ca532fe626665a0b52c8"
+    },
+    {
+      "path": "src/radio_list/radio_list_item.rs",
+      "sha256": "d06b17449b1edb199316be492e6c4eda2aa9d89f4746a295a2bb87c54c83e346"
+    },
+    {
+      "path": "src/radio_list/radio_list_reason_context.rs",
+      "sha256": "85857763c3f3ebd89113d0dcaf083be33e8664eb2f9b32d25f96c976cbd3575f"
+    },
+    {
+      "path": "tests/internal/layer_membership_contexts.rs",
+      "sha256": "6edf545752dbb17ecb75e98ffbece04223fe4fddc01434c471a75b130a766c4b"
+    },
+    {
+      "path": "tests/layer_membership_contexts.browser.mjs",
+      "sha256": "7a3fe4dd74bfd12d39835b3ea4893b69460097ad711e3bdd3459525aa3eab0aa"
+    },
+    {
+      "path": "tests/layer_membership_contexts.rs",
+      "sha256": "3d16c5327377579335f9a95d4788e2b68153910a894fa55339ba0d7161ec84ec"
+    }
+  ],
+  "source_fingerprint": "d448d60e2c0a730e7b9e7eefb2b4db1dcb0c409e30287a86470dab753e2d88dc",
+  "checks": {
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/final-check-0.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "python3",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/final-check-1.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/final-check-2.log",
+        "log_sha256": "0332919744f2c9f2c5294b7d5f1643d4ca043fece2fcba090d9a454c8bce4e73"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "collapsible",
+          "--test",
+          "collapsible_group",
+          "--test",
+          "radio_list",
+          "--test",
+          "radio_list_item",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/final-check-3.log",
+        "log_sha256": "bcc96cbffa3ff78f73df2958c8c6ed11c07f849f0e88cc592521a92324dc1d26"
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/final-check-4.log",
+        "log_sha256": "9c2187cf3c70d36b7497c3ee5577115bab563a0d3fb825c7ad2425b3c3387c5b"
+      },
+      {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "collapsible",
+          "--test",
+          "collapsible_group",
+          "--test",
+          "radio_list",
+          "--test",
+          "radio_list_item",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/final-check-5.log",
+        "log_sha256": "a585492fa82f20d133c8752d082e4f02c22410915b0afba658c7928d602c233b"
+      },
+      {
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/final-check-6.log",
+        "log_sha256": "69f278b5e5c582bf2e4bf5d0c34e94102b8dace2949550263b21521a80ee35c6"
+      }
+    ],
+    "post_test_boolean_naming_rechecks": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "collapsible",
+          "--test",
+          "collapsible_group",
+          "--test",
+          "radio_list",
+          "--test",
+          "radio_list_item",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/post-naming-check-3.log",
+        "log_sha256": "57bc981869bfeb7198fcd75ba11070ee8fc3040d5475a68ba17081e9472113df"
+      },
+      {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--test",
+          "layer_membership_contexts",
+          "--test",
+          "collapsible",
+          "--test",
+          "collapsible_group",
+          "--test",
+          "radio_list",
+          "--test",
+          "radio_list_item",
+          "--test",
+          "layer_default_contexts",
+          "--test",
+          "layer_sizing_contexts",
+          "--test",
+          "layer_resets",
+          "--test",
+          "dialog",
+          "--test",
+          "dialog_naming",
+          "--test",
+          "layer_provider_options",
+          "--test",
+          "toast_host",
+          "--test",
+          "button_group_complete",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit": 0,
+        "log": "/tmp/astryx-layer-membership-751f0ff2/post-naming-check-5.log",
+        "log_sha256": "e49a5982befd3450c209f873083ad1974bcabdefad02f6a488c7a48e91207ca5"
+      }
+    ],
+    "focused_rust_targets": 13,
+    "focused_rust_tests": 55,
+    "library_tests": 84,
+    "new_private_ssr_tests": 2,
+    "new_public_ssr_tests": 4,
+    "rustdoc_tests": 22,
+    "browser": {
+      "budget_seconds": 75,
+      "automatic_retries": false,
+      "checks": [
+        {
+          "suite": "layer_membership_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "radio_list",
+          "status": "passed"
+        },
+        {
+          "suite": "radio_list_item",
+          "status": "passed"
+        },
+        {
+          "suite": "collapsible",
+          "status": "passed"
+        },
+        {
+          "suite": "collapsible_group",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_default_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_sizing_contexts",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_resets",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_naming",
+          "status": "passed"
+        },
+        {
+          "suite": "layer_provider_options",
+          "status": "passed"
+        },
+        {
+          "suite": "toast",
+          "status": "passed"
+        },
+        {
+          "suite": "drawer",
+          "status": "passed"
+        },
+        {
+          "suite": "mobile_nav",
+          "status": "passed"
+        },
+        {
+          "suite": "use_imperative_dialog",
+          "status": "passed"
+        },
+        {
+          "suite": "dialog_entrance_input",
+          "status": "passed"
+        },
+        {
+          "suite": "input_group",
+          "status": "passed"
+        },
+        {
+          "suite": "dropdown_menu",
+          "status": "passed"
+        },
+        {
+          "suite": "dropdown_menu_radio_item",
+          "status": "passed"
+        }
+      ]
+    },
+    "planning_regressions": 27,
+    "plan_index_format_css_whitespace": "passed",
+    "full_local_rust_all_target_clippy": "not run",
+    "remote_ci": "not run; user local-only boundary"
+  },
+  "coverage": [
+    "raw missing versus None versus real owners, resets under inner providers and unaffected siblings",
+    "independent outer/inner disabled reasons with exact distinct tooltip IDs and current text",
+    "scoped disclosure chrome ends while shared coordination and inner groups remain live",
+    "single distinct-value exclusion, multiple mode and no standalone callback notifications",
+    "detached radios rejected through existing missing-owner error, valid local native names/availability/reasons",
+    "native disclosure clicks and radio keyboard selection; root and local callback counts isolated",
+    "settings-update input/value/focus/DOM retention; explicit distinction from native button focus transfer",
+    "teardown/remount fresh DOM and restored inherited state; detached native dispatch emits no parent callback, remounted native events deliver once",
+    "existing radio/collapsible/overlay/shared consumers retained, including DropdownMenuRadioItem protocol"
+  ],
+  "retained_failures": [
+    {
+      "kind": "two public baseline SSR regressions before production changes",
+      "exit": 101,
+      "result": "layer disclosure inherited compact/divided chrome; detached radio rendered with outer-radio name and outer disabled-reason ID",
+      "log": "   Compiling astryx-dioxus v0.1.0 (/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus)\n    Finished `test` profile [unoptimized] target(s) in 2.19s\n     Running tests/layer_membership_contexts.rs (target/debug/deps/layer_membership_contexts-2cc2b6bfaeccf25c)\n\nrunning 2 tests\ntest layer_clears_disclosure_presentation_but_preserves_group_coordination ... FAILED\ntest layer_radio_item_requires_a_content_local_group_instead_of_outer_membership ... FAILED\n\nfailures:\n\n---- layer_clears_disclosure_presentation_but_preserves_group_coordination stdout ----\n\nthread 'layer_clears_disclosure_presentation_but_preserves_group_coordination' (4615433) panicked at tests/layer_membership_contexts.rs:28:5:\n<div class=\"astryx-collapsible \" style=\"\" data-density=\"compact\" data-divided=\"true\" id=\"layer-disclosure\">\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- layer_radio_item_requires_a_content_local_group_instead_of_outer_membership stdout ----\n\nthread 'layer_radio_item_requires_a_content_local_group_instead_of_outer_membership' (4615434) panicked at tests/layer_membership_contexts.rs:42:5:\n<div class=\"astryx-field  \"><span class=\"astryx-field-label \" id=\"astryx-radio-list-5-label\" data-disabled=\"true\">Outer</span><div class=\"astryx-radio-list \" role=\"radiogroup\" data-orientation=\"vertical\" data-size=\"md\" aria-labelledby=\"astryx-radio-list-5-label\" aria-describedby=\"astryx-radio-list-5-tooltip\" aria-disabled=\"true\" data-astryx-radio-list=\"astryx-radio-list-5\" data-astryx-feedback-id=\"astryx-radio-list-5\" data-astryx-rendered-tooltip=\"\"><div class=\"astryx-item astryx-radio-list-item \" style=\"\" data-density=\"balanced\" data-align=\"center\" data-layout=\"stacked\" data-size=\"md\" data-disabled=\"disabled\"><span class=\"astryx-item__start\"><span class=\"astryx-radio-list-item__control\" data-size=\"md\"><input id=\"astryx-radio-list-item-9\" type=\"radio\" name=\"outer-radio\" value=\"detached\" form=\"\" aria-disabled=\"true\" data-radio-checked=\"false\" aria-labelledby=\"astryx-radio-list-item-9-label\" aria-describedby=\"astryx-radio-list-5-tooltip\"/><span class=\"astryx-radio-indicator \" aria-hidden=\"true\" data-size=\"md\" data-disabled=\"disabled\"></span></span></span><span class=\"astryx-item__content\"><span class=\"astryx-item__label\"><span id=\"astryx-radio-list-item-9-label\">Detached</span></span></span></div></div><div id=\"astryx-radio-list-5-tooltip\" class=\"astryx-tooltip astryx-button-tooltip\" role=\"tooltip\" popover=\"manual\">Outer reason</div></div>\n\n\nfailures:\n    layer_clears_disclosure_presentation_but_preserves_group_coordination\n    layer_radio_item_requires_a_content_local_group_instead_of_outer_membership\n\ntest result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nerror: test failed, to rerun pass `--test layer_membership_contexts`\n",
+      "log_sha256": "e5b426bf8103d7ec9b14f9f87c7f68dfa682ac906790578200254baa1329e0b7",
+      "outcome": "same core assertions pass after scoped resets"
+    },
+    {
+      "kind": "initial post-fix missing-owner SSR settlement",
+      "exit": 101,
+      "result": "radio no longer rendered, but error fallback had not yet been committed after render_element first pass",
+      "correction": "VirtualDom rebuild followed by standard single render_immediate_to_vec before SSR, as existing validation tests require; expected fallback/no-radio assertions unchanged",
+      "not_reached": "later radio_list/radio_list_item executions in that failed cargo command were not counted; subsequently executed in successful focused/final batches"
+    },
+    {
+      "kind": "historical ButtonGroup half-gap and ProgressBar budget",
+      "result": "old failure receipts preserved; no rerun, weakening or claimed pass in this slice"
+    }
+  ],
+  "static_review": {
+    "result": "no concrete in-scope implementation defect; static read-only, not runtime",
+    "report_sha256": "d40b1ef4130b0e3d833f6c521fb173673ce2752d734ae38a32fb13d21c131cad",
+    "gaps_addressed": [
+      "independent reason toggles and exact actual tooltip IDs",
+      "distinct-value single/multiple selection and suppression of standalone callbacks",
+      "teardown/remount with ancestor settings and callback delivery"
+    ],
+    "limit": "not an exhaustive listener/memory leak audit"
+  },
+  "interpretation_limits": [
+    "context-only showcase deliberately keeps DOM in place; not portal or full AX rehosting",
+    "native HTML enabledness/callbacks do not establish inherited ARIA semantics or speech",
+    "desktop Chrome CDP is not physical hardware/cross-engine evidence",
+    "presentation still lacks held omission-aware chevron contract; full RadioList payload not claimed",
+    "static provider list does not establish dynamic cross-copy registry, lazy import identity or hydration"
+  ],
+  "preservation": {
+    "all14_applied_research_objects_reports_queues_unchanged": true,
+    "historical_audit_and_prior_receipts_unchanged": true,
+    "previous_default_fixture_unchanged": true,
+    "no_queue_dispatch_hold_release_or_canonical_closure": true,
+    "live_plan": "267 tasks / 2289 open requirements / 0 eligible / 253 held / 14 research results",
+    "inventory": "209/261 integrated, unchanged",
+    "current_context_snapshot": "16 scoped counterparts registered, 20 still missing of 36; four extra local reset entries unchanged",
+    "assertions_comparators_budgets": "preserved; 75-second per browser suite; no automatic retries"
+  },
+  "remaining": [
+    "20 missing scoped counterparts and their original owners/default representations",
+    "InputGroup membership conflation and shared-context over-resets",
+    "separate omission-aware public API and ownership approvals",
+    "Popover content boundary/geometry, full renderer and fallback host",
+    "dynamic cross-copy/late-import registration, identity and hydration",
+    "independent upstream paint, physical/cross-engine, actual speech, parent gates",
+    "full local suite/all-target Clippy and separately authorized remote CI",
+    "historical ButtonGroup/ProgressBar failures"
+  ],
+  "publication": {
+    "push": false,
+    "merge": false,
+    "remote_ci": false,
+    "local_commit_only": true
+  }
+}

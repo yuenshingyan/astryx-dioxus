@@ -74,6 +74,11 @@ fixed or marked passed in this slice. They remain separate unresolved evidence.
 
 ## Still open
 
+Later [disclosure/radio scope recovery](layer-membership-contexts-port.md) adds
+three scoped counterparts, including the nullable radio membership prerequisite.
+The list below records this divider/metadata checkpoint; the newer receipt does
+not release broader registry/default or parent gates.
+
 The historical audit's four concrete-default representation mismatches now have
 local nullable counterparts across the sizing and this recovery. That does not
 complete their full context payloads or close a parent requirement. The 23 missing

@@ -28,10 +28,10 @@ pub(super) struct GroupSelection {
 pub(super) struct CollapsibleGroupContext(pub(super) Signal<GroupSelection>);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) struct GroupPresentation {
+pub(crate) struct GroupPresentation {
     pub(super) has_dividers: bool,
     pub(super) density: Option<CollapsibleGroupDensity>,
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct CollapsibleGroupPresentationContext(pub(super) Signal<Option<GroupPresentation>>);
+pub(crate) struct CollapsibleGroupPresentationContext(pub(crate) Signal<Option<GroupPresentation>>);
