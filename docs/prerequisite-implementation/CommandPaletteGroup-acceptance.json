@@ -1,0 +1,62 @@
+{
+  "component": "CommandPaletteGroup",
+  "status": "initial-source-audit-and-baseline; implementation-not-started",
+  "checkpoint": "04696367",
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "evidence_directory": ".git/astryx-evidence/command-palette-group-04696367",
+  "pinned_source_manifest": ".git/astryx-evidence/command-palette-group-04696367/pinned-sources.json",
+  "source_files_verified": 9,
+  "verification_method": "Fetch GitHub contents at the pin, decode bytes and recompute the Git blob before saving SHA256. Group owner/API, parent, List, Item and both named TSX/doc pairs verified. Context, Typeahead, tokens and neutral theme dependencies still require the targeted ownership audit before implementation.",
+  "inventory": {
+    "verified": 218,
+    "total": 261,
+    "outside": 43,
+    "open_details": 2239,
+    "delta": 0
+  },
+  "baseline": {
+    "ssr": {
+      "command": "cargo test --locked --offline --test command_palette_group",
+      "result": "passed",
+      "tests": 2,
+      "log": "baseline-ssr.log"
+    },
+    "browser": {
+      "runner": "scripts/verify_queue_contribution.py::run_browser(['command_palette_group'], env)",
+      "result": "failed",
+      "log": "baseline-native.log",
+      "failure": "Document-wide AX lookup expects Actions options ['New File','Save All'] but selects ['New File','Search Files','Save All'].",
+      "next_proof": "Compare AX backend node IDs against the actual Basic root and sibling examples. Recover saved enclosing AX-scoped assertion union before changing this harness. Keep exact pinned Basic labels/cases; do not admit Search Files into Basic.",
+      "automatic_retry": false,
+      "production_changed": false
+    }
+  },
+  "source_findings": [
+    "Group renders role=group and default heading accessible name, aria-hidden visible heading, separate stable root/heading targets and source spacing/typography/color; it owns no selection state.",
+    "Basic contains two Navigation and two Actions items. Its callbacks show application-owned Toast feedback. Existing Rust output feedback is an explicit difference, not proven source fidelity.",
+    "Showcase TSX renders an inline open data-driven CommandPalette using createStaticSource and six exact entries with auxiliaryData.group. Metadata also describes composition. Existing composed demo is not the missing data-driven implementation.",
+    "Current TypeaheadOption.group and source/search types already exist. Current public CommandPaletteOption has only value/label and the current parent filters flat options. Do not describe the entire Typeahead/Group implementation as absent."
+  ],
+  "implementation_plan": [
+    "Read preserved docs/prerequisite-reviews/CommandPaletteGroup.json and actual saved parent 0109c0f5, enclosing Group assertions e8c7be073 and AX repair 233ab5f. Preserve historical outcomes instead of restoring a whole tree or only a tip diff.",
+    "Audit pinned CommandPalette context and Typeahead search ownership. Prefer a compatible additive source-backed parent adapter under the existing CommandPalette owner, with minimal internal search sharing. Preserve current Context, Input, ListSurface, empty/announcement, Dialog, reset, entrance and shadow behavior. Do not add a group field to the existing public option struct or replace its API without approval.",
+    "Reconcile exact Basic notification behavior with the existing Toast owner. Do not introduce a Group-local service or mark inline output as identical to source Toast.",
+    "Add the actual six-entry data-driven named fixture beside the existing composed fixture. Test first-seen grouping order, launcher/picker selection versus highlight, query filtering, keyboard/pointer dispatch, root/heading customization, native attributes, scoped AX and teardown/remount.",
+    "Recover and run existing enclosing SSR/browser/reference assertions; keep original cases/comparators/tolerances and 75-second budgets. Add trusted CDP input separately from existing programmatic click checks. Source-derived replay is not independently executed React paint.",
+    "Run focused shared consumers and strict native/WASM/tooling/planning/parser checks before closing any supported details. Then isolate onto fetched main; require both unchanged exact-head first-attempt CI events and head/tree/ancestry verification for contribution and separate ledger."
+  ],
+  "requirements": [
+    "CommandPaletteGroup:01",
+    "CommandPaletteGroup:02",
+    "CommandPaletteGroup:03",
+    "CommandPaletteGroup:04"
+  ],
+  "closed_requirements": [],
+  "full_parent_complete": false,
+  "queue_dispatch_authorized": false,
+  "holds_released": false,
+  "breaking_api_changes_approved": false,
+  "dependency_changes_approved": false,
+  "ownership_changes_approved": false,
+  "unrun": "No implementation, recovered closure suite, shared-consumer verification, full check suite, independent upstream paint, publication or inventory advancement for this component has occurred."
+}
