@@ -1,5 +1,24 @@
 # CommandPaletteGroup checkpoint
 
+## Verified prerequisite follow-up
+
+- [#512](https://github.com/yuenshingyan/astryx-dioxus/pull/512) repairs the
+  document-wide AX lookup by matching scoped DOM backend IDs, restores the
+  enclosing assertions, and adds trusted pointer checks. The original failure
+  and exact pinned Basic labels are retained.
+- [#513](https://github.com/yuenshingyan/astryx-dioxus/pull/513) adds the missing
+  Typeahead-owned [static-source utility](create-static-source-port.md), including
+  optional keywords, exact query trimming and explicit scope-checked callback
+  adaptation without breaking the current source enum or component signatures.
+  All 15 extracted checks, 1,876 Rust/doc tests and six compiled browser suites
+  passed, as did both first-attempt exact-head CI events and tree/ancestry checks.
+
+These supersede the old source-access/unrun prerequisites below, not the missing
+source-backed CommandPalette parent or data-driven Group fixture. The saved
+parent still requires adaptation to the current context, retained list surface,
+empty-result announcements, Dialog repairs and source busy-state semantics.
+No Group canonical requirement or inventory status advances for either prerequisite.
+
 Compared Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `CommandPaletteGroup` source and API doc, the parent palette's grouping logic, `CommandPaletteList`, `CommandPaletteItem`, and both Group template docs and implementations.
 
 ## Implemented

@@ -1,6 +1,6 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "AX-prerequisite-repair-verified-published; parent-adapter-not-started",
+  "status": "AX-and-static-source-prerequisites-verified-published; parent-adapter-not-started",
   "checkpoint": "04696367",
   "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "evidence_directory": ".git/astryx-evidence/command-palette-group-04696367",
@@ -14,6 +14,15 @@
     "verification": "All 13 independent extraction checks passed, including the full existing check suite, 1869 passing Rust/doc tests with zero ignored, and compiled browser. Both exact-head CI events passed first attempt; unchanged head, checked/proposed/actual tree equality and fetched-main ancestry verified. Production, queues and inventory trees remain unchanged.",
     "receipt": "CommandPaletteGroup-ax-verification.json",
     "scope": "Test repair only, no requirement closure or inventory credit. The historical failed baseline is retained."
+  },
+  "published_static_source_prerequisite": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/513",
+    "merge": "afbc24f39bb60b5f964e7cb546b3ce77b7896106",
+    "checked_head": "31b5b26f48962aafa0bdc4d6bef79d8ff2f3092d",
+    "receipt": "createStaticSource.json",
+    "verification": "All 15 independent extracted checks passed: 1876 Rust/doc tests with none ignored, strict native/WASM Clippy and six compiled browser suites. Both first-attempt exact-head CI events, unchanged head, checked/proposed/actual trees, fetched-main ancestry and source fingerprint passed. Queues, canonical checklist and inventory trees unchanged.",
+    "compatibility": "Pure construction and search require no runtime. Explicit fallible callback adaptation rejects missing runtime/scope. Existing source enum and component signatures unchanged; optional keyword behavior and exact ECMAScript trim set implemented under Typeahead owner.",
+    "scope": "Prerequisite only, not source-backed parent or Group canonical closure."
   },
   "inventory": {
     "verified": 218,
@@ -69,5 +78,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Production adapter, recovered raster closure suite, broader parent/search shared-consumer acceptance and independent upstream paint remain unrun. Only the AX test prerequisite was published in #512; no Group canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Source-backed CommandPalette adapter, recovered Group raster closure suite, broader parent acceptance and independent upstream paint remain unrun. AX repair #512 and static source #513 are verified prerequisites only; no Group canonical requirement, parent, hold or inventory status advanced."
 }

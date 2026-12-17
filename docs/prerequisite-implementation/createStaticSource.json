@@ -1,0 +1,240 @@
+{
+  "component": "createStaticSource",
+  "scope": "Typeahead-owned prerequisite for source-backed CommandPalette; not Group closure",
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "source": {
+    "path": "packages/core/src/Typeahead/createStaticSource.ts",
+    "git_blob": "a4704957bbc7aff2984f21f224a156824935db62",
+    "sha256": "239626c195b45221cd32e132d7aa234b18475ceee665ea652c4315c7ffd5c6d2",
+    "method": "Decoded pinned GitHub bytes; recomputed Git blob before SHA256"
+  },
+  "base": "449aebf9ef5abbc6e01f8891cf17dbb120ce5b02",
+  "checked_implementation_head": "9b1cf7154c728c8bd07b8af3df430581a46ea88d",
+  "source_fingerprint": "55171f21e1253d8ba109b95973ddfbfebc0fdfb90eb694f3a5a53760757495bb",
+  "source_files": {
+    "README.md": "83f50445a0588537caa9389c3e183de2dc43ab12f2e94368667125db85cdf90d",
+    "docs/create-static-source-port.md": "2d8960efa076b9f19f422debc79f666c0951795d2bbfe944fb6464ed1b31d791",
+    "examples/showcase/static_source.rs": "418ce0903596da0ba7462d9a4f1fb73e3af8705dd78b7a2ca686e70429d3496c",
+    "examples/showcase/typeahead.rs": "a9b7e84e93f380eea679934de51625e31ccfd486f8f183cf0ebb4d352a6b4648",
+    "examples/static_source.rs": "38d1a53c2d24bb9db039cdc55561f88bb142b061aa84270b4ee660ddc0c1036a",
+    "scripts/test_verify_queue_contribution.py": "dbd05d8e69a6e8d4b5a0a8af6822b2905862aeb75dabf770decbd0b9e9cf6b95",
+    "scripts/verify_queue_contribution.py": "147545ac1db43fee976b5e79e0297ff5644630d56b709830d35a8c01062389be",
+    "src/lib.rs": "f577b37d461e8c215738ab1dfed7000d41fdb0fe9a445daf8f626cf9d8080e04",
+    "src/typeahead/create_static_source.rs": "771538afcf9ae096530f60a3c5df3fae65f26a2fd2b74a45b50a3b5ebea2e44c",
+    "src/typeahead/mod.rs": "becc7cdeb2871c374e1450280aa38d357666b3cf035db0034a8d087651fa3f0e",
+    "tests/create_static_source.browser.mjs": "56d1b49fc7aa0638adee5b0d7358947a9a463f911361e4d17b1100fc90977f3d",
+    "tests/create_static_source.rs": "8e64d4a252c2abcd7898c964f17224d4e08dfb643d65072f1bf5cf0b063a720e"
+  },
+  "checks": [
+    {
+      "name": "styles",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/bundle_styles.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.372
+    },
+    {
+      "name": "no-default",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--no-default-features"
+      ],
+      "exit_code": 0,
+      "seconds": 20.492
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 478.151
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 103.852
+    },
+    {
+      "name": "wasm",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "static_source",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit_code": 0,
+      "seconds": 55.982
+    },
+    {
+      "name": "wasm-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "static_source",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 68.465
+    },
+    {
+      "name": "runner",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_verify_queue_contribution.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.526
+    },
+    {
+      "name": "planning-tests",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_check_prerequisite_queue_plan.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.319
+    },
+    {
+      "name": "plan",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_prerequisite_queue_plan.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.346
+    },
+    {
+      "name": "index",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/index_astryx_tasks.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05
+    },
+    {
+      "name": "syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/create_static_source.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.135
+    },
+    {
+      "name": "browser",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['create_static_source','typeahead','typeahead_closure','base_typeahead','use_typeahead','command_palette_group'],os.environ.copy())"
+      ],
+      "exit_code": 0,
+      "seconds": 159.926
+    },
+    {
+      "name": "installed-parser",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.118
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.658
+    }
+  ],
+  "all_tests_passed": 1876,
+  "ignored_tests": 0,
+  "new_contract_tests": 7,
+  "compiled_browser_suites": [
+    "create_static_source",
+    "typeahead",
+    "typeahead_closure",
+    "base_typeahead",
+    "use_typeahead",
+    "command_palette_group"
+  ],
+  "runner_regressions": 28,
+  "queue": {
+    "tasks": 267,
+    "requirements": 2239,
+    "eligible": 0,
+    "held": 263,
+    "original_results": 4
+  },
+  "private_layer_or_ten_later_research_results_included": false,
+  "public_compatibility": "Existing TypeaheadSearchSource enum, props and signatures unchanged. New pure StaticTypeaheadSource supports outside-runtime use; explicit fallible callback adaptation requires a current scope. Typed option clones retain metadata/element allocation, not generic JS object/array identity.",
+  "static_review": "No concrete production blocker. Native callback test covers bootstrap; adapted search is covered indirectly by compiled browser input, not a direct native callback-context test.",
+  "failure_history": "Initial native fixture compared newly allocated Dioxus elements with original entries and failed identity-sensitive equality. Repaired to compare against original input clone, retaining element identity. Warning on ordinary App test helper resolved by snake_case, not suppression. Original log retained.",
+  "automatic_retries": false,
+  "budget_or_comparator_changes": false,
+  "inventory": 218,
+  "inventory_delta": 0,
+  "closed_requirements": [],
+  "full_parent_complete": false,
+  "unrun": "No source-backed CommandPalette adapter, Group requirement/parent closure, independent React paint, physical-device/speech/hydration or broader new-source lifetime claims."
+}

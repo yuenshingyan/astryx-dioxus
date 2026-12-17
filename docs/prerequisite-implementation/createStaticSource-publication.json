@@ -1,0 +1,36 @@
+{
+  "phase": "verified-merged-on-main",
+  "component": "createStaticSource-prerequisite",
+  "pr": 513,
+  "branch": "feat/static-typeahead-source",
+  "head": "31b5b26f48962aafa0bdc4d6bef79d8ff2f3092d",
+  "ci": {
+    "pull_request": {
+      "run": "50070502165",
+      "attempt": 1,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "31b5b26f48962aafa0bdc4d6bef79d8ff2f3092d"
+    },
+    "push": {
+      "run": "50070488640",
+      "attempt": 1,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "31b5b26f48962aafa0bdc4d6bef79d8ff2f3092d"
+    }
+  },
+  "checked_tree": "574ebe0abd7371941bfe69f1cb6047d7dfbda1ac",
+  "proposed_tree": "574ebe0abd7371941bfe69f1cb6047d7dfbda1ac",
+  "base": "449aebf9ef5abbc6e01f8891cf17dbb120ce5b02",
+  "merge_commit": "afbc24f39bb60b5f964e7cb546b3ce77b7896106",
+  "actual_tree": "574ebe0abd7371941bfe69f1cb6047d7dfbda1ac",
+  "fetched_main_ancestry": "passed",
+  "source_fingerprint": "55171f21e1253d8ba109b95973ddfbfebc0fdfb90eb694f3a5a53760757495bb",
+  "source_fingerprint_on_main": "verified",
+  "inventory": 218,
+  "inventory_delta": 0,
+  "open_details": 2239,
+  "canonical_closures": [],
+  "queues_and_inventory_unchanged": true
+}

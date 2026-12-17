@@ -1,0 +1,41 @@
+{
+  "component": "CommandPalette",
+  "scope": "Source-backed parent prerequisite for CommandPaletteGroup; plan only",
+  "status": "source-reviewed; production-adaptation-not-started",
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "source_manifest": ".git/astryx-evidence/command-palette-group-04696367/parent-pinned-sources.json",
+  "published_prerequisites": [512, 513],
+  "saved_parent": "0109c0f5d633d775bed8a82434e1ef060b49bca1:src/command_palette/with_options.rs",
+  "compatible_scope": [
+    "Keep CommandPalette, CommandPaletteOption and their existing props unchanged. Recover a source-backed additive CommandPaletteWithOptions under the current CommandPalette owner, using the now-published static-source adapter or existing custom source.",
+    "Reuse Typeahead's existing request/cancellation engine under its current owner. Review minimal crate-only visibility/re-exports; do not recreate search types or relocate engine ownership. Preserve current consumers' behavior.",
+    "Replace the saved PaletteInputSlot/PaletteInputState with the current CommandPaletteContext provider. Keep current Input, ListSurface and rendered-text empty announcement ownership, Dialog sizing/entrance/shadow repairs and default/overridden slots.",
+    "Use existing TypeaheadOption.group, descriptions and custom content. Keep launcher and controlled picker value/highlight separate; do not add a breaking field to CommandPaletteOption or change omission semantics of current Item props. Render explicit item state through the additive parent."
+  ],
+  "source_review_findings": [
+    "Pinned grouping uses first-seen headings, merges repeated headings, then appends ungrouped entries. Keyboard selectable order must equal DOM order. Empty-string group is still a supplied group.",
+    "Pinned parent clears the highlight for each query, does immediate optimistic label narrowing of previously committed results while a request runs, commits query/results together and rejects obsolete responses with a version token.",
+    "The saved parent reads the existing search answer directly. Current SearchState.start cancels and clears its answer. A wholesale restoration would omit source optimistic/stale-result behavior; reconcile this explicitly without changing existing Typeahead behavior.",
+    "Pinned parent announces nonempty settled query result counts, suppresses premature busy/empty announcements, and announces rich settled-empty content through rendered text. Current flat parent already owns an empty rendered-text hook; do not replace it with a synthetic status role.",
+    "Pinned close invalidates requests, clears query/results and uncontrolled value, cancels source work and clears stale announcements before requesting close. Inline Escape is local; modal Escape remains routed through Dialog's nested dismissal stack.",
+    "Pinned delegated hover uses an O(1) value-to-index lookup and a hover path that does not scroll. Saved per-row hover and linear active-position search need comparison before being treated as equivalent. Keyboard scroll and pointer highlight must remain distinct.",
+    "Pinned bootstrap can highlight the controlled selected value without scrolling inline previews. No selected value leaves highlight absent until navigation. Home/End stay editable-field caret keys; PageUp/PageDown navigate boundaries.",
+    "Source custom search supports errors/cancel and generic objects; current Rust source uses synchronous/pending typed results and owned request cancellation. Do not invent new transport/error/cancellation policies or claim arbitrary generic-object parity. Ask if an incompatible API or ownership change is unavoidable."
+  ],
+  "verification_gates": [
+    "SSR grouping order, duplicate headings, empty headings, ungrouped placement, metadata, explicit selected/highlighted/disabled states, default and overridden slots, dimensions and inherited scoped context.",
+    "Trusted native keyboard and pointer delivery across grouped DOM order, picker versus launcher, refused/deferred caller commits, current callback captures, query edits and controlled source replacement.",
+    "Controlled pending/partial/final answers, stale completions, close/reopen, actual hook-owner removal/remount, optimistic narrowing and settled announcement timing. Distinguish DOM/AX state and simulated source callbacks from speech and physical devices.",
+    "Keep existing flat parent, Input/Empty/List/Item, Typeahead/BaseTypeahead/useTypeahead and Group assertion union. Preserve exact source-derived raster comparators and resource budgets where recovered; do not call replay independent React paint.",
+    "Complete actual six-entry data-driven Group showcase beside current composed showcase. Reconcile Basic notification differences with existing Toast owner, without a new Group-local service.",
+    "Run focused/shared consumers and full strict tooling/planning/parser checks. Any bounded canonical closure requires its own evidence. Isolate onto fetched main and independently verify both exact-head first-attempt CI events, unchanged head, checked/proposed/actual trees and ancestry, then a separate ledger only if inventory advances."
+  ],
+  "inventory": 218,
+  "open_details": 2239,
+  "inventory_delta": 0,
+  "closed_requirements": [],
+  "full_parent_complete": false,
+  "breaking_api_or_ownership_changes_approved": false,
+  "queue_dispatch_authorized": false,
+  "historical_outcomes_and_holds_preserved": true
+}
