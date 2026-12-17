@@ -747,7 +747,7 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-10.json",
       "task_id": "useContainerReveal"
     },
-    "integration_status": "pending-review",
+    "integration_status": "merged",
     "hold": "Requires coordinator:select:useContainerReveal. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
   },
   {

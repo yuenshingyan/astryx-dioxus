@@ -12,8 +12,10 @@ was corrected while unchecked, backed by pinned metadata hashes and the earlier
 unchecked commit; original archives and IDs remain intact. Native layout/focus,
 nesting/dwell, forced states, live options and actual Thumbnail caller actions
 pass. Counts: **2,258 open requirements / 267 tasks / 0 eligible / 253 held /
-14 recorded research results**. Inventory stays **214/261** until isolated
-publication and a separate verified ledger. Parent and dispatch holds remain.
+14 recorded research results**. Isolated contribution **#504** and separate
+ledger **#505** passed all four first-attempt exact-head CI events, tree equality
+and fetched-main ancestry checks. Verified inventory is now **215/261**; 46 entries
+remain outside integration. Parent and dispatch holds remain.
 TopNavMenu #502/#503 is only an authorized partial merge with its Basic failure
 retained; it contributed no requirement or inventory advancement. See the
 [port](use-container-reveal-port.md) and

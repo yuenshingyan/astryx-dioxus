@@ -318,7 +318,7 @@
     {
       "id": "motion-gestures",
       "title": "Motion, gestures, reorder and reveal",
-      "component_count": 10,
+      "component_count": 9,
       "components": [
         "createAnimator",
         "useAnimator",
@@ -328,10 +328,9 @@
         "createDragToSnapPoints",
         "useDragToSnapPoints",
         "createReorderable",
-        "ListItem",
-        "useContainerReveal"
+        "ListItem"
       ],
-      "remaining_prerequisite": "Separate animator, motion, gesture factory/host and reorder ownership. Item already exists. Audit-only applied results do not supply runtime factories.",
+      "remaining_prerequisite": "Separate animator, motion, gesture factory/host and reorder ownership. Item already exists. useContainerReveal is verified published in #504; its CSS-only base is no longer missing. Audit-only applied results do not supply runtime factories.",
       "execution_state": "not-authorized; current owner review/scope approval required"
     },
     {
@@ -5116,10 +5115,10 @@
       "agent": "agent-10",
       "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
-      "integration_status": "pending-review",
-      "workstream": "motion-gestures",
+      "integration_status": "merged",
+      "workstream": "integrated-requirement-audit",
       "review_state": "selection-held",
-      "assessment": "current-requirement-audit-still-needed",
+      "assessment": "local-contract-verified-and-published-504; parent-held",
       "saved_assignment_states": {
         "applied": 2,
         "held": 1
