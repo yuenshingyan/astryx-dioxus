@@ -1,4 +1,4 @@
-# Top Nav Menu bounded recovery — publication blocked
+# Top Nav Menu bounded recovery — partial merge, acceptance held
 
 Compared with Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`:
 `TopNav/TopNavMenu.tsx`, its English API, TopNav context/navigation policy,
@@ -63,7 +63,9 @@ corners**, starting at `(113,8)`, expected `[38,38,41,255]`, actual
 `[40,40,43,255]`. Home bounds, colors and computed paint styles match. The cause
 is not established. Matching capture contexts, box-sizing and zero-motion
 experiments did not resolve it. Unhelpful capture-context/motion experiments were
-removed. The strict failure remains a publication blocker.
+removed. The strict failure remains an acceptance blocker. The user subsequently
+explicitly authorized merging the partial recovery with this known failure, without
+changing tolerances or advancing canonical requirements or inventory.
 
 The Showcase comparison passes its existing six Core light/dark closed,
 hover-open and row-hover frames. Its capture explicitly removes the Search focus
@@ -73,8 +75,14 @@ hover states. Neither static replay is independently executed upstream React.
 ## Publication and scope limits
 
 - **No canonical requirement is checked by this task. Inventory stays 214/261.**
-- Commit/push may preserve this bounded work in a draft PR. Do not merge or
-  advance the inventory while the required Basic comparison fails.
+- Partial recovery merged in [#502](https://github.com/yuenshingyan/astryx-dioxus/pull/502),
+  merge `91cd6ae6e2eaa6f34034c096db44c9835d7c3602`, after that explicit authorization.
+  Both exact-head CI events, unchanged head, checked/proposed/actual tree equality
+  and fetched-main ancestry were verified. This is **not accepted integration**.
+  See [the partial-merge receipt](top-nav-menu-partial-merge.json).
+- Earlier receipts preserve their pre-authorization draft/merge holds as history.
+  The authorization supersedes only that partial-merge hold, not the failed
+  acceptance check or any comparator, requirement, inventory or queue policy.
 - Do not increase Basic's pixel allowance or remove assertions without approval.
   The full migration parent remains unchecked.
 - Delay customization, complete mobile drawer integration, safe-triangle and

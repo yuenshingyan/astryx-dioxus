@@ -1,0 +1,36 @@
+{
+  "component": "TopNavMenu",
+  "status": "merged-partial-not-accepted-integration",
+  "authorization": "User repeated Commit, push and merge. Continue. in direct response to explicit request for authorization to merge with the known failed Basic replay, no tolerance changes and no requirement/inventory advancement.",
+  "contribution_pr": 502,
+  "checked_head": "7394b0d10295351fdc183a6892656885a673b9b0",
+  "checked_proposed_actual_tree": "1465e06baac8695a9345ea047cbf2261de60b73f",
+  "merge_commit": "91cd6ae6e2eaa6f34034c096db44c9835d7c3602",
+  "source_fingerprint": "0f5d49f3f932f53e23c24af41e7e1a1b36a42659413b67141a8decba52ce70b4",
+  "source_fingerprint_receipt": "prerequisite-implementation/TopNavMenu-publication.json",
+  "ci_events": {
+    "push": "49963722575",
+    "pull_request": "49963727974"
+  },
+  "verified_merged": true,
+  "fetched_main_ancestry_verified": true,
+  "known_failed_check": "Basic Core dark/open: 20 selected-Home corner pixels. Not waived as a pass. Assertions/comparators/budgets unchanged.",
+  "known_failure_scope": "Core dark/open: selected Home corners. Cause unconfirmed. No pass or renderer-only-cause claim.",
+  "progress": {
+    "closed_requirements": [],
+    "inventory_delta": 0,
+    "integrated_before": 214,
+    "integrated_after": 214,
+    "open_requirements_before": 2264,
+    "open_requirements_after": 2264
+  },
+  "unchanged_policies": [
+    "No comparator, tolerance, assertion or browser budget changes.",
+    "All full-migration parents remain open.",
+    "No queue dispatch or hold releases.",
+    "All original applied/failed task outcomes and recorded research results preserved.",
+    "Unrelated Layer/private work excluded from publication."
+  ],
+  "remaining": "Basic acceptance still fails. Resolve it before canonical acceptance/inventory advancement; partial-merge authorization does not waive future gates.",
+  "historical_receipts": "The implementation/publication/investigation receipts preserve their pre-authorization hold statements. This receipt supersedes only their prohibition on this specific partial merge."
+}
