@@ -735,14 +735,7 @@
     "owner": "agent-10",
     "phase": "review",
     "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
-    "requirements": [
-      "useContainerReveal:01",
-      "useContainerReveal:02",
-      "useContainerReveal:03",
-      "useContainerReveal:04",
-      "useContainerReveal:05",
-      "useContainerReveal:06"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:useContainerReveal"
     ],

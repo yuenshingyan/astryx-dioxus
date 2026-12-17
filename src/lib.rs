@@ -281,6 +281,10 @@ pub use hooks::use_clickable_container::{
     use_clickable_container, use_clickable_container_ref,
 };
 pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
+pub use hooks::use_container_reveal::{
+    ContainerRevealOptions, ContainerRevealProps, ContainerRevealState, ContentRevealOptions,
+    ContentRevealVisibility, UseContainerReveal, UseContainerRevealOptions, use_container_reveal,
+};
 pub use hooks::use_dev_warning::{use_dev_warning, use_dev_warning_when};
 pub use hooks::use_entry_animation::{
     EntryAnimationPreset, EntryAnimationStyle, use_entry_animation, use_entry_animation_scope,

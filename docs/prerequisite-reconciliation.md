@@ -4,7 +4,22 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useTableStickyColumns acceptance
+## Latest local useContainerReveal acceptance
+
+The CSS-only hook and named row-actions template now have executed proof for
+**useContainerReveal:01–06**. The prior no-associated-template inventory statement
+was corrected while unchecked, backed by pinned metadata hashes and the earlier
+unchecked commit; original archives and IDs remain intact. Native layout/focus,
+nesting/dwell, forced states, live options and actual Thumbnail caller actions
+pass. Counts: **2,258 open requirements / 267 tasks / 0 eligible / 253 held /
+14 recorded research results**. Inventory stays **214/261** until isolated
+publication and a separate verified ledger. Parent and dispatch holds remain.
+TopNavMenu #502/#503 is only an authorized partial merge with its Basic failure
+retained; it contributed no requirement or inventory advancement. See the
+[port](use-container-reveal-port.md) and
+[receipt](prerequisite-implementation/useContainerReveal.json).
+
+## Previous local useTableStickyColumns acceptance
 
 The coordinator verified **useTableStickyColumns:01–04**, recovered the saved
 assertion union, and fixed independently reproduced transformed-width/literal-key

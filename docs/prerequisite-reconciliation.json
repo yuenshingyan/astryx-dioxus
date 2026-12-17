@@ -5,9 +5,25 @@
   "archive_checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
   "limits": [
     "The assessment snapshot is planning-only, not a completed migration audit. Later local contract closures have separate executed receipts.",
-    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode, nine useGridFocus, four useIndicatorFocusRing and four useTableStickyColumns details are locally closed with verified evidence; the 2264 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
+    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode, nine useGridFocus, four useIndicatorFocusRing, four useTableStickyColumns and six useContainerReveal details are locally closed with verified evidence; the 2258 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
     "261 component reviews, 15 unintegrated discovery workstreams, 6 drafts and 10 selected reviews are different units; none is a guaranteed number of implementation steps.",
-    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the twenty-five separately evidenced useMediaQuery/useImageMode/useGridFocus/useIndicatorFocusRing/useTableStickyColumns detail checkboxes changed."
+    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the thirty-one separately evidenced useMediaQuery/useImageMode/useGridFocus/useIndicatorFocusRing/useTableStickyColumns/useContainerReveal detail checkboxes changed; the Container Reveal template statement was corrected while unchecked with pinned-source proof."
+  ],
+  "local_requirement_corrections": [
+    {
+      "kind": "associated-template-inventory",
+      "requirement": "useContainerReveal:06",
+      "original_text": "No UI style presets, own named inline examples, or associated templates.",
+      "corrected_text": "No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus.",
+      "reason": "Pinned CLI metadata explicitly associates a named template with this hook. Correct the unchecked false inventory statement, not an already-checked requirement.",
+      "template_name": "useContainerReveal — Reveal-on-hover Row Actions",
+      "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+      "source_path": "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs",
+      "source_fixture": "tests/fixtures/container-reveal/source-template.doc.mjs",
+      "source_git_blob": "7a692ccc2db5e999779f56fd90ebad53aecf7cc3",
+      "source_sha256": "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+      "unchecked_commit": "d9ddafb29e7a08f16935b62f965980a8e4f87034"
+    }
   ],
   "local_requirement_closures": [
     {
@@ -39,6 +55,12 @@
       "requirements": ["useTableStickyColumns:01", "useTableStickyColumns:02", "useTableStickyColumns:03", "useTableStickyColumns:04"],
       "receipt": "docs/prerequisite-implementation/useTableStickyColumns.json",
       "sha256": "1363300f05531735edd8acb59d03f8dcb08e32d70effdc3baaef61f22eb215b7"
+    },
+    {
+      "component": "useContainerReveal",
+      "requirements": ["useContainerReveal:01", "useContainerReveal:02", "useContainerReveal:03", "useContainerReveal:04", "useContainerReveal:05", "useContainerReveal:06"],
+      "receipt": "docs/prerequisite-implementation/useContainerReveal.json",
+      "sha256": "3a50a0557d86e82016132dff734d481214fbd068a74437f780b096daed24d810"
     }
   ],
   "snapshot_counts": {
@@ -5092,7 +5114,7 @@
       "component": "useContainerReveal",
       "requirement_owner": "review-remaining-useContainerReveal",
       "agent": "agent-10",
-      "open_requirement_count": 6,
+      "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
       "integration_status": "pending-review",
       "workstream": "motion-gestures",
@@ -5110,7 +5132,7 @@
         "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-10.json",
         "task_id": "useContainerReveal"
       },
-      "requirement_closure_claimed": false
+      "requirement_closure_claimed": true
     },
     {
       "component": "useDevWarning",

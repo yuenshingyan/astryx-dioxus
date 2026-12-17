@@ -1,6 +1,7 @@
 """Read-only tests for the prerequisite planning gate."""
 
 from copy import deepcopy
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -11,7 +12,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2264)
+        self.assertEqual(result["requirements"], 2258)
         self.assertEqual(result["held"], 253)
         # Reviews move from eligible to recorded without changing this selection.
         self.assertEqual(result["recorded_results"] + result["eligible"], 14)
@@ -69,6 +70,59 @@ class PlanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.validate()
 
+    def test_inventory_correction_cannot_rewrite_a_non_inventory_requirement(self):
+        ledger = gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")
+        row = deepcopy(ledger["local_requirement_corrections"][0])
+        row.update(requirement="useContainerReveal:01", original_text="Original behavior", corrected_text="Rewritten behavior")
+        index = SimpleNamespace(PIN=row["source_pin"], inventory=lambda _: [{"tasks": [{"id": row["requirement"], "text": row["corrected_text"]}]}])
+        with self.assertRaises(ValueError):
+            gate.corrected_requirement_texts(gate.ROOT, {"local_requirement_corrections": [row]},
+                                            {row["requirement"]: row["original_text"]},
+                                            {row["requirement"]: row["corrected_text"]}, index)
+
+    def test_inventory_correction_requires_ancestor_relationship(self):
+        ledger = gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")
+        row = ledger["local_requirement_corrections"][0]
+        index = SimpleNamespace(PIN=row["source_pin"], inventory=lambda _: [{"tasks": [{"id": row["requirement"], "text": row["corrected_text"]}]}])
+        with patch.object(gate.subprocess, "run", return_value=SimpleNamespace(returncode=1)) as ancestor:
+            with self.assertRaisesRegex(ValueError, "ancestor unchecked"):
+                gate.corrected_requirement_texts(gate.ROOT, ledger,
+                                                {row["requirement"]: row["original_text"]},
+                                                {row["requirement"]: row["corrected_text"]}, index)
+            ancestor.assert_called_once()
+
+    def test_inventory_correction_cannot_use_an_already_checked_snapshot(self):
+        ledger = gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")
+        row = ledger["local_requirement_corrections"][0]
+        index = SimpleNamespace(PIN=row["source_pin"], inventory=lambda _: [])
+        with self.assertRaisesRegex(ValueError, "precede closure as an unchecked"):
+            gate.corrected_requirement_texts(gate.ROOT, ledger,
+                                            {row["requirement"]: row["original_text"]},
+                                            {row["requirement"]: row["corrected_text"]}, index)
+
+    def test_ci_fetches_history_for_unchecked_ancestor_proof(self):
+        self.assertIn("fetch-depth: 0", (gate.ROOT / ".github/workflows/ci.yml").read_text())
+
+    def test_inventory_correction_requires_the_original_open_text(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"][0].update(original_text="invented original"))
+
+    def test_inventory_correction_rejects_duplicate_ids(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"].append(ledger["local_requirement_corrections"][0]))
+
+    def test_inventory_correction_requires_current_corrected_text(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"][0].update(corrected_text="invented correction"))
+
+    def test_inventory_correction_requires_the_pinned_source(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"][0].update(source_pin="0" * 40))
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"][0].update(source_sha256="0" * 64))
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"][0].update(source_git_blob="0" * 40))
+
+    def test_inventory_correction_requires_a_safe_fixture_path(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"][0].update(source_fixture="../outside.doc.mjs"))
+
+    def test_inventory_correction_requires_a_prior_unchecked_checkpoint(self):
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger["local_requirement_corrections"][0].update(unchecked_commit="98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5"))
+
     def test_local_closure_has_three_ids_without_releasing_its_parent(self):
         ledger = gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")
         closure = next(row for row in ledger["local_requirement_closures"] if row["component"] == "useMediaQuery")
@@ -113,6 +167,16 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(task["requirements"], [])
         self.assertTrue(task["hold"])
         self.assertNotIn("result", task)
+
+    def test_container_reveal_closure_retains_corrected_source_and_parent_hold(self):
+        ledger = gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")
+        row = next(row for row in ledger["local_requirement_closures"] if row["component"] == "useContainerReveal")
+        self.assertEqual(row["requirements"], [f"useContainerReveal:{n:02}" for n in range(1, 7)])
+        task = next(task for task in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-10.json") if task["component"] == "useContainerReveal")
+        self.assertEqual(task["requirements"], [])
+        self.assertTrue(task["hold"])
+        self.assertNotIn("result", task)
+        self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger.update(local_requirement_corrections=[]))
 
     def test_local_closure_cannot_lose_its_evidence_registry(self):
         self.validate_mutation("prerequisite-reconciliation.json", lambda ledger: ledger.update(local_requirement_closures=[]))

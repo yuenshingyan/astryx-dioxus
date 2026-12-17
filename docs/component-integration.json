@@ -15923,7 +15923,12 @@
     {
       "component": "useContainerReveal",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useContainerReveal:01", "useContainerReveal:02", "useContainerReveal:03", "useContainerReveal:04", "useContainerReveal:05", "useContainerReveal:06"],
+        "receipt": "docs/prerequisite-implementation/useContainerReveal.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useContainerReveal-closure-01.json",
         "docs/closure-evidence/useContainerReveal-closure-05.json",
