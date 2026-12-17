@@ -15,9 +15,12 @@ no-default/WASM and the installed parser. Callback/disposed-node behavior,
 ordinary refresh without remount and queued mutation/unmount were added after
 static review. No tolerance, budget or assertion was weakened.
 Counts: **2,239 open requirements / 267 tasks / 0 eligible / 253 held /
-14 recorded research results**. Verified inventory stays **217/261** pending
-isolated main-based checks, both exact-head CI events, head/tree/ancestry proof
-and separate ledger. Parent/dispatch holds and all historical outcomes remain.
+14 recorded research results**. Contribution **#510** and separate ledger
+**#511** passed all four first-attempt exact-head CI events, unchanged heads,
+checked/proposed/actual tree equality and fetched-main ancestry. The isolated
+candidate passed all 18 checks (80 library/30 planning tests versus 87/51
+locally), without private Layer/research. Verified inventory is **218/261**,
+with 43 entries outside. Parent/dispatch holds and historical outcomes remain.
 See the [port](use-icon-port.md) and [receipt](prerequisite-implementation/useIcon.json).
 
 ## Previous local useTableRowStatus acceptance

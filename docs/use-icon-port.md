@@ -1,8 +1,12 @@
 # useIcon bounded port
 
-Five bounded details are locally accepted after all 18 focused checks: 55 related
-SSR, 87 library tests, 22 docs, seven browsers and strict tooling. Independent
-main-based extraction, publication and a separate inventory ledger remain pending. No full-parent,
+Published in [#510](https://github.com/yuenshingyan/astryx-dioxus/pull/510), merge
+`ec156d6d0644f3ebbc44fdabc89d9cdacb0c8e10`. Both first-attempt exact-head CI
+events, unchanged head, checked/proposed/actual tree equality and fetched-main
+ancestry passed. [Integration proof](use-icon-integration.json) records
+**217 → 218**. Five details are checked; full parent remains open. All 18 isolated
+checks passed: 55 related SSR, 80 library tests (87 locally), 22 docs, seven
+browsers and strict tooling. No full-parent,
 Theme/Icon, hydration, physical-device, speech or independent React-paint gate
 is closed by these bounded contracts.
 

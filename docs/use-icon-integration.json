@@ -1,0 +1,54 @@
+{
+  "phase": "verified-merged-on-main",
+  "component": "useIcon",
+  "pr": 510,
+  "branch": "publish/use-icon-root",
+  "head": "8f2b866eeea10dd33c198e5c44791786cc72c30c",
+  "ci": {
+    "pull_request": {
+      "run": "50051507317",
+      "attempt": 1,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "8f2b866eeea10dd33c198e5c44791786cc72c30c"
+    },
+    "push": {
+      "run": "50051416691",
+      "attempt": 1,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "8f2b866eeea10dd33c198e5c44791786cc72c30c"
+    }
+  },
+  "checked_tree": "c92898433c7281bf7200ae8fb47eed7ed9e9f4ec",
+  "proposed_tree": "c92898433c7281bf7200ae8fb47eed7ed9e9f4ec",
+  "base": "755e2f4ef8f38a63640d9420ebe54bb00fbb8346",
+  "merge_commit": "ec156d6d0644f3ebbc44fdabc89d9cdacb0c8e10",
+  "actual_tree": "c92898433c7281bf7200ae8fb47eed7ed9e9f4ec",
+  "fetched_main_ancestry": "passed",
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/510",
+  "state": "MERGED",
+  "checked_head": "8f2b866eeea10dd33c198e5c44791786cc72c30c",
+  "source_fingerprint": "4a530dc81a239fc5aa62882f9348ecc3298075521bf8edf960c5436b92890b57",
+  "automatic_retries": false,
+  "budget_changes": false,
+  "inventory": {
+    "before": 217,
+    "after": 218,
+    "total": 261,
+    "outside_after": 43
+  },
+  "canonical_requirements_closed": [
+    "useIcon:01",
+    "useIcon:02",
+    "useIcon:03",
+    "useIcon:04",
+    "useIcon:05"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false,
+  "source_scope": "Explicit theme-owned registry, current shared root-name store and compatible raw lookup. Provider/unscoped call sites resolve directly; root scope returns transparent resource owner, caller generation preserves ordinary refresh. Icon hook slots remain consistent; direct/provider artwork has no root observer. Additive registry APIs and existing IconSource re-export, not a dependency, signature break, extra provider/context ownership or implicit registration/root synchronization.",
+  "evidence_limits": "55 related SSR, local 87 versus isolated 80 library tests, 22 docs, seven compiled browsers, 27 runner and 30 isolated planning tests plus both complete remote CI events. Exact default/package SVG trees are not independent React paint. Native CDP/scoped AX/resource instrumentation are not physical/cross-engine/speech/hydration acceptance.",
+  "known_boundaries": "Registration is explicit; it does not itself notify renderer, mutate providers or update the DOM. Node/closure Theme entries, inheritance, variants, slots, automatic root/provider registration and root synchronization remain separate.",
+  "preservation": "Existing assertion union and Icon RGBA comparator/cases/budget unchanged. All original outcomes/holds/immutable archives and current failures/static-review logs retained. Main retains 263 holds/four original results; private Layer/ten later outcomes excluded. Known TopNavMenu Basic and historical ButtonGroup/ProgressBar failures remain open without waiver transfer."
+}
