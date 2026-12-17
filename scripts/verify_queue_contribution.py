@@ -19,6 +19,7 @@ from urllib.request import urlopen
 BROWSER_TARGETS = {
     "aspect_ratio": ("aspect_ratio", "ASPECT_RATIO_URL"),
     "code": ("code_patterns", "CODE_URL"),
+    "create_static_source": ("static_source", "STATIC_SOURCE_URL"),
     "heading": ("heading_patterns", "HEADING_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "selectable_card_forced_colors": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),

@@ -584,11 +584,13 @@ pub use tree_list::{
     TreeListRowStyle, TreeListVariant, TreeListWithOptions,
 };
 pub use typeahead::{
-    BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, Typeahead, TypeaheadDialogRenderProps,
-    TypeaheadHandle, TypeaheadItem, TypeaheadItemContent, TypeaheadItemProps,
-    TypeaheadListboxRenderProps, TypeaheadMenu, TypeaheadOption, TypeaheadProps,
-    TypeaheadSearchContext, TypeaheadSearchResult, TypeaheadSearchSource, TypeaheadStatusPlacement,
-    TypeaheadWithOptions, TypeaheadWithOptionsProps,
+    BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, CreateStaticSourceOptions,
+    StaticSourceKeywords, StaticSourceScopeError, StaticTypeaheadSource, Typeahead,
+    TypeaheadDialogRenderProps, TypeaheadHandle, TypeaheadItem, TypeaheadItemContent,
+    TypeaheadItemProps, TypeaheadListboxRenderProps, TypeaheadMenu, TypeaheadOption,
+    TypeaheadProps, TypeaheadSearchContext, TypeaheadSearchResult, TypeaheadSearchSource,
+    TypeaheadStatusPlacement, TypeaheadWithOptions, TypeaheadWithOptionsProps,
+    create_static_source, create_static_source_with_options,
 };
 
 pub use use_snap_paging_hook::{SnapPages, SnapPaging, SnapPagingOptions, use_snap_paging};

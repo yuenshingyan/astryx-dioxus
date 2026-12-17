@@ -1,11 +1,16 @@
 mod base_typeahead;
 mod component;
+mod create_static_source;
 mod typeahead_item;
 mod types;
 
 pub use base_typeahead::{BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps};
 
 pub use component::{Typeahead, TypeaheadProps, TypeaheadWithOptions, TypeaheadWithOptionsProps};
+pub use create_static_source::{
+    CreateStaticSourceOptions, StaticSourceKeywords, StaticSourceScopeError, StaticTypeaheadSource,
+    create_static_source, create_static_source_with_options,
+};
 pub use typeahead_item::{TypeaheadItem, TypeaheadItemContent, TypeaheadItemProps};
 pub use types::{
     TypeaheadDialogRenderProps, TypeaheadHandle, TypeaheadListboxRenderProps, TypeaheadMenu,
