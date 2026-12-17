@@ -5,6 +5,10 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+#[path = "use_icon.rs"]
+mod use_icon_example;
+use use_icon_example::UseIconHookUsage;
+
 const PALETTE: [&str; 10] = [
     "blue", "red", "green", "gray", "cyan", "teal", "yellow", "orange", "pink", "purple",
 ];
@@ -68,6 +72,7 @@ pub fn IconExamples() -> Element {
                 }
             }
             UseIconRawGlyph {}
+            UseIconHookUsage {}
             IconRefContract {}
         }
     }

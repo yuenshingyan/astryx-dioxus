@@ -1,0 +1,47 @@
+{
+  "component": "useIcon",
+  "status": "locally-verified-awaiting-isolated-publication",
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "implementation_started": true,
+  "implemented_adapter": "Explicit theme-owned named registry; existing root-name store; provider/unscoped call-site lookup unchanged; root scoped helper returns transparent observation owner with caller generation for ordinary refresh. Icon consistently allocates lookup hook slots and disables unused observation. IconSource is additively re-exported; no prop/signature break.",
+  "closed_requirements": [],
+  "inventory_delta": 0,
+  "requirements": ["useIcon:01", "useIcon:02", "useIcon:03", "useIcon:04", "useIcon:05"],
+  "runtime_checks": "Prior baseline remains historical evidence. Expanded completion passed all 18 checks: 55 related SSR, 87 local library tests, 22 docs, seven browsers, 27 runner/51 planning regressions, strict native/no-default/WASM and installed parser. Separate executed closure proof is useIcon.json. Isolated extraction/rechecks, both exact-head CI events and ledger remain pending.",
+  "baseline_evidence": "/tmp/astryx-use-icon-d05bb02c/{baseline-ssr.log,baseline-native.log}",
+  "verified_sources": [
+    {"path":"packages/core/src/Icon/useIcon.ts","git_blob":"a9592ea7e99775cf5314841756cf573b7804d0a7","sha256":"182e9cac4c5de8138cfe7d7bd92d2bc4860f45d3dfe2a60acc3f5fc431f66534","bytes":1853},
+    {"path":"packages/core/src/Icon/useIcon.doc.mjs","git_blob":"6462b00434c1386ea70a32352a2b0464c2ed213b","sha256":"ff471896cd47f094720ce764d306df4f5962f1f5857e5a02adcdf2e8c9f3f8bf","bytes":4224},
+    {"path":"packages/core/src/Icon/Icon.doc.mjs","git_blob":"d9de13d9438b3f839b4d039334eb969b02c9cd8a","sha256":"705a38ee0e340816510e86a66461075c918b9628a1e2df6b4773b8d2580324e1","bytes":20947},
+    {"path":"packages/core/src/theme/useTheme.ts","git_blob":"8f6fcecadb6c6a4e5e3750749b8740e6a46715c3","sha256":"fa427d73139e07be4cf8e07cd95707a856c65c2395fa359da6dbad73404daa39","bytes":15424},
+    {"path":"packages/core/src/theme/themeRegistry.ts","git_blob":"b2eec6e1a0d47a402e19530ccc5c5576e2db6498","sha256":"33c2d6c03cd24e504a7ca9e3c90871e8bf8837745c4a00fe3a9d498af82c9e28","bytes":1826},
+    {"path":"packages/cli/assets/templates/blocks/components/Icon/useIconHookUsage.tsx","git_blob":"1acdf81c069a838f87974f8205d6d21f0afe7687","sha256":"2b83bbd878b7f81625819e50b20e0509912857cef466cea3611226b7c3fb64f9","bytes":1715},
+    {"path":"packages/cli/assets/templates/blocks/components/Icon/useIconHookUsage.doc.mjs","git_blob":"cd212a6da6798dfc2c93635c8aaa6d7cd0376822","sha256":"52b1871ed44be28086a5f17b01f145f0533019e6f672ea855fd40eb196327b96","bytes":723}
+  ],
+  "source_verification": "Seven pinned GitHub contents decoded and Git-blob verified; five Core files also match cached source byte-for-byte. Static source inspection does not establish independently executed React behavior.",
+  "existing_work": {
+    "files": ["src/icon/use_icon.rs", "src/icon/global_icon_registry.rs", "src/theme/use_theme.rs", "src/theme/component.rs", "tests/use_icon.rs", "tests/use_icon.browser.mjs", "tests/theme_icon_factories.rs"],
+    "published_prerequisite": "Row-status #508 and ledger #509 provide additive nearest-provider pure factory lookup and seven shared CSS icon defaults; no useIcon checkbox or full Theme/Icon closure was credited.",
+    "saved_work": "222bc1cc5 was inspected during row-status recovery; preserve its history rather than restoring its older separate ThemeWithIcons context over the current Theme definition.",
+    "gap": "Registered document-root theme fallback and the actual named Status Row recipe remain absent. Existing raw-glyph sample is not the source recipe."
+  },
+  "source_contract": [
+    "Nearest Theme definition wins by object identity; registered theme named by html[data-astryx-theme] is read only outside a provider. A missing entry then uses global overrides and built-in defaults, not an unrelated outer provider.",
+    "Source theme registry is server-safe, keyed by open theme name; registration replaces the same name, snapshots do not mutate storage. Keep it with the upstream themeRegistry owner, not under Icon or a first consumer.",
+    "Root-name observation is shared/refcounted and only active while consumers listen; direct-artwork/provider paths must not create unused subscriptions. Cleanup and provider/root transitions need actual runtime evidence.",
+    "Raw nodes have no added size/color wrapper; named function entries receive medium and may deliberately return empty. Keep open namespaced keys and all 29 exact default glyphs.",
+    "The source recipe has Passed/Flaky/Failed rows in Current theme and Theme with its own status icons groups, using actual Heroicons CheckBadge, ExclamationCircle and NoSymbol artwork. Verify actual package/source, not guessed aliases."
+  ],
+  "implementation_limits": [
+    "No new dependency, breaking public API, serialized format, ownership adaptation, variant/slot API, suppression, tolerance/budget change, automatic retry or queue dispatch is approved.",
+    "Preserve existing no-runtime/no-scope global/default lookup and ThemeName Send/Sync. Audit hook-order and event/non-render behavior before adding observation to the current stateless helper; do not silently invalidate previous callers. Ask if a consequential incompatibility is unavoidable.",
+    "Root registry and root observation are separate from node/closure Theme entries, theme inheritance, application variants, portals, cross-copy/hydration and physical/speech/independent paint gates. Keep those limits explicit."
+  ],
+  "verification_plan": [
+    "Preserve and extend the existing baseline assertion union; add registered/unregistered/missing/empty root names, precedence, provider/root swaps, same-name replacement and owner teardown/remount cases.",
+    "Compare actual raw default SVG structures and actual source-template artwork; verify inherited size/paint, medium factory requests and accessible naming ownership with scoped DOM/AX evidence.",
+    "Run focused SSR/native/lifecycle, library/docs, strict all-target/no-default/WASM, styles/fmt, runner/planning and installed v2 parser checks before supported detail closure.",
+    "Publish only fetched-main extraction with independent checks, both exact-head CI events and head/tree/ancestry proof, followed by a separate ledger; preserve all parents, historical outcomes and dispatch holds."
+  ],
+  "preservation": "Row-status #508 and ledger #509 are verified complete: 217/261 integrated and 2244 open details. This plan changes neither count. Private Layer/research remains unpublished; known TopNavMenu Basic and unrelated ButtonGroup/ProgressBar failures remain unresolved without waiver transfer."
+}

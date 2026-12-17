@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
+assert.ok(process.env.SHOWCASE_URL, 'SHOWCASE_URL is required');
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8150'});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL});
   await waitFor(`document.querySelector('#use-icon-inherited-glyph > svg') !== null`);
 
   const result = await evaluate(`(() => {

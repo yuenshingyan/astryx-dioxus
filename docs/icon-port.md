@@ -21,6 +21,16 @@ and provider identity tests are distinct from independent paint acceptance.
 Earlier assignment-only blockers below retain their historical context; see
 [row-status completion scope](use-table-row-status-port.md).
 
+## Registered-root artwork follow-up
+
+Named Icon and raw `use_icon` now share provider/explicitly registered document-root
+lookup before global/default artwork. The existing IconSource enum is re-exported;
+no component prop breaks. Direct artwork creates no root subscription; named/direct
+transitions retain hook order. Callback/unscoped use_icon construction stays hook-free
+at its caller, with call-site rather than eventual-placement semantics. Full root
+synchronization, node/closure Theme entries, variants, slots and independent paint
+remain open. See [useIcon verification](use-icon-port.md); no Icon detail closes here.
+
 ## Verification-only items
 
 - **Icon:01,06:** Kept the existing size precedence and decorative/named wrapper semantics. The SSR tests cover contextual sizes, explicit overrides, absent/empty and meaningful labels, and a named parent without a duplicate icon name.

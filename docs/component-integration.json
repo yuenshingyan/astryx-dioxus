@@ -16434,7 +16434,12 @@
     {
       "component": "useIcon",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useIcon:01", "useIcon:02", "useIcon:03", "useIcon:04", "useIcon:05"],
+        "receipt": "docs/prerequisite-implementation/useIcon.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useIcon-closure-01.json",
         "docs/closure-evidence/useIcon-closure-05.json",

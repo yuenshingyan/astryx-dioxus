@@ -34,6 +34,17 @@ root registry synchronization, inherited theme definitions, variants or slots.
 No Theme parent/detail closure is credited by the row-status work. See the
 [row-status scope and verification limits](use-table-row-status-port.md).
 
+## Explicit registry and root-artwork follow-up
+
+The theme-owned `register_theme`, `get_registered_theme` and
+`get_registered_themes` APIs now support explicit, server-safe named definitions
+and detached snapshots. `useIcon`/named `Icon` consult the registered document-root
+definition only without a provider, through the existing shared root-name store.
+Registration does not automatically register builders/providers, update the DOM,
+mutate mounted provider identity or notify renderers. This bounded adapter leaves
+automatic root synchronization and broader registry/Theme gates open. See the
+[useIcon scope](use-icon-port.md); no Theme checkbox is advanced here.
+
 ## Assignment coverage
 
 - Implemented: runtime and ahead-of-time token declarations (Theme:02, 04), CSS motion tokens (Theme:03), Ocean (Theme:05), Apply (Theme:06), Nested (Theme:07), Distinct (Theme:08), and state-driven Switch Themes (Theme:09). The Distinct example reuses the existing shared card content and scheme switch.

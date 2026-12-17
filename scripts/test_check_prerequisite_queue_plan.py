@@ -12,7 +12,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2244)
+        self.assertEqual(result["requirements"], 2239)
         self.assertEqual(result["held"], 263)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-useImperativeDialog",

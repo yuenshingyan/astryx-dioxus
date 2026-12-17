@@ -11,7 +11,7 @@ use dioxus::prelude::*;
 
 use super::IconSize;
 use super::default_icons::default_icon;
-use crate::theme::resolve_theme_icon;
+use crate::theme::{ThemeName, resolve_theme_icon};
 
 /// Size and optional application-defined variant supplied to registry artwork.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -117,8 +117,9 @@ pub(crate) fn resolve_icon(name: &str, request: IconRequest, fallback: Element) 
     resolve_global(name, request).unwrap_or(fallback)
 }
 
-pub(super) fn resolve_named_icon(name: &str, size: IconSize) -> Element {
+pub(super) fn resolve_named_icon(name: &str, size: IconSize, theme: Option<&ThemeName>) -> Element {
     if let Some(glyph) = resolve_theme_icon(
+        theme,
         name,
         IconRequest {
             size,
