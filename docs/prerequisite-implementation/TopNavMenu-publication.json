@@ -1,0 +1,357 @@
+{
+  "component": "TopNavMenu",
+  "status": "isolated-candidate-blocked-native-basic-raster",
+  "closed_requirements": [],
+  "full_component_complete": false,
+  "base": "f14cf47e4dc9d51b27072aa6d17f4b26890c407a",
+  "implementation_commit": "dd15f0159e0c0736fedced9e0aafb35159d3e9b8",
+  "source_fingerprint": "0f5d49f3f932f53e23c24af41e7e1a1b36a42659413b67141a8decba52ce70b4",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "5cec8205fac8e6a46ad2e61f0a4490be7fbbeb754af0bec94a17f30a1eea7092",
+    "assets/astryx.css": "6225d81cb4454a3523a21f6b945b03ee2d6fdacbe8a82cb2e9c25f64802d73a3",
+    "assets/styles/components/modal-and-popover.css": "1556b6892722b8183268062c7a50aca41a1ec9913cb830f93af456a9296b9e6a",
+    "assets/styles/components/navigation.css": "6d5363035df80a4c6822e745c4f024d0b3e7846be78f9ac2b4eab313d325cbd4",
+    "assets/styles/order.txt": "580226b92e609675491c4514b7b5907c155eecf1f8441ee705e2d73492d07f2d",
+    "assets/styles/theme/tokens.css": "7abb2f0ab4136c5126c9c40e69f79573bc97c3a1d177d0d68bfe646cd188cb86",
+    "examples/showcase.rs": "9a14568bf11a50a1b4d715246d724bc30b06652fa5412a762af5db757d483d42",
+    "examples/showcase/top_nav_menu.rs": "af5bb90e0f26ccbb3e4de26f7b8b875bde2f00fe13d82ddd201f5f44a9898ab8",
+    "src/nav_menu/nav_heading_menu.js": "21edaf9926a03a7fdb67f2078ba59438eaae091c8bd70c8824577260aa74795d",
+    "src/nav_menu/nav_heading_menu.rs": "dc4ae8355c0d1698ef4d9bb3000afe70ecd3a57ebc3501219da3d2380d980fb2",
+    "src/nav_menu/nav_heading_menu_item.rs": "12677da9805cfade4d374705a6f573c0dc5a292c2b145217d16154d2a5ddb332",
+    "src/popover/use_popover.js": "e0c8613f26aace4f7600eb4dffb7503448666b1b6289473a4b48856ddc9a3d28",
+    "src/popover/use_popover.rs": "e9aa76e6658531f5104a06f88bfbef0577f71a145fb95ac52b8c45dac743969d",
+    "src/top_nav/top_nav_menu.rs": "05dcc2ef8ae24bbad7ae93a4737305f76510e55d5adae6c180bac6b0e3d1ebdf",
+    "src/top_nav/top_nav_menu_focus.js": "b025d4e0ed2d77c05b10605621ec830c4d661db9eb066954cbe6b750dc67e595",
+    "tests/fixtures/top-nav-menu-closure/basic-reference.html": "fec6f4f1fd404450db3b4c44658bf97d75d60f4e768874ce3ff0ceb7e746bfe3",
+    "tests/fixtures/top-nav-menu-closure/controller-check.mjs": "5d6f02aa83bb04cc6cbf68970addd1e32e41c34fb42a0cd2ab6cd79fc915375b",
+    "tests/fixtures/top-nav-menu-closure/showcase-check.mjs": "0a22c5a9f40f77cbb1907e0ad8ef53906579d538b08cd1a1b04426e193b83cc3",
+    "tests/fixtures/top-nav-menu-closure/showcase-reference.html": "c4f203190ab934e96f550acddee3e2932ce485dd9c6a93029166e84969788825",
+    "tests/top_nav_menu.browser.mjs": "d2b8417a50503503062c19bcb177ee2afcc72b949ae489aa297c58f48f07da3c",
+    "tests/top_nav_menu.rs": "1bd87f49c4b5ef0b3af1b5e5ca39db6bc44a5282c25cd4d20c7535f9d08f90e0",
+    "tests/top_nav_menu_closure.browser.mjs": "aed7de98c0d4274ee952cb05fccd7583f9406b2492c5e4a806cbab939b502612",
+    "tests/top_nav_menu_showcase.browser.mjs": "ffeb8ad2fbd92627b599a9346268a1ba3eeb9d6f08885e5d96da68732e9ed099"
+  },
+  "checks": [
+    {
+      "kind": "format",
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.298,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/fmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "styles",
+      "name": "styles",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/bundle_styles.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.041,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/styles.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "rust",
+      "name": "ssr",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--test",
+        "top_nav_menu",
+        "--test",
+        "top_nav",
+        "--test",
+        "top_nav_item",
+        "--test",
+        "nav_heading_menu",
+        "--test",
+        "nav_heading_menu_item",
+        "--test",
+        "icon"
+      ],
+      "exit_code": 0,
+      "seconds": 84.145,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/ssr.log",
+      "log_sha256": "045e2e84a93d4d2e23c55a05458fc11f7fbfdc0a3c5ddd3ac8a6a60015bf9f38"
+    },
+    {
+      "kind": "rust",
+      "name": "units",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib"
+      ],
+      "exit_code": 0,
+      "seconds": 24.214,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/units.log",
+      "log_sha256": "28c69add1039442ee2d461ad1551f7f61ccafc2fcb02b9d7a0331ec70f588f01"
+    },
+    {
+      "kind": "rust",
+      "name": "docs",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--doc"
+      ],
+      "exit_code": 0,
+      "seconds": 8.491,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/docs.log",
+      "log_sha256": "cba140e0e94d7bf84e5bd12ac16da965570bb14cda1d96be8b32f8c22db4b9e7"
+    },
+    {
+      "kind": "build",
+      "name": "no-default",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--no-default-features"
+      ],
+      "exit_code": 0,
+      "seconds": 28.167,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/no-default.log",
+      "log_sha256": "9d56a917f6581ad2136f65fda7066293fd02312c2450a02d547e50b53129eedd"
+    },
+    {
+      "kind": "lint",
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--test",
+        "top_nav_menu",
+        "--test",
+        "top_nav",
+        "--test",
+        "top_nav_item",
+        "--test",
+        "nav_heading_menu",
+        "--test",
+        "nav_heading_menu_item",
+        "--test",
+        "icon",
+        "--example",
+        "showcase",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 75.172,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/clippy.log",
+      "log_sha256": "c64d10f32f2f753b2a4c3228ba89acf783d87719348624cef6697230fcc62069"
+    },
+    {
+      "kind": "build",
+      "name": "wasm",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit_code": 0,
+      "seconds": 65.053,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/wasm.log",
+      "log_sha256": "d9d5db087c99ca723ac158e9877f86656bccc18d264ccbfdb878e2cc63692100"
+    },
+    {
+      "kind": "lint",
+      "name": "wasm-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--example",
+        "showcase",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 65.532,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/wasm-clippy.log",
+      "log_sha256": "2cfbf754b835069d4c2ae22fbd75286bdc15906e7e47feb12bf8dd6b7d166f56"
+    },
+    {
+      "kind": "planning",
+      "name": "runner-tests",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_verify_queue_contribution.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.415,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/runner-tests.log",
+      "log_sha256": "215222b8fe222ec5ba6bd8f4b1497f4d558757c4387bd9b3ff9cc73274014e06"
+    },
+    {
+      "kind": "syntax",
+      "name": "browser-syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/top_nav_menu.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.131,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/browser-syntax.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "syntax",
+      "name": "basic-syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/top_nav_menu_closure.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.052,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/basic-syntax.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "syntax",
+      "name": "showcase-syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/top_nav_menu_showcase.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.051,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/showcase-syntax.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "simulation",
+      "name": "controller",
+      "command": [
+        "node",
+        "tests/fixtures/top-nav-menu-closure/controller-check.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.065,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/controller.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "browser",
+      "name": "live-and-showcase",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['top_nav_menu', 'top_nav_menu_showcase', 'top_nav_item'],os.environ.copy())"
+      ],
+      "exit_code": 0,
+      "seconds": 184.772,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/live-and-showcase.log",
+      "log_sha256": "4261e2a7d7b6dec4c4b5d01c72312b2409802f0445208e6b88d69fd5485f5971"
+    },
+    {
+      "kind": "browser",
+      "name": "basic-blocker",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['top_nav_menu_closure'],os.environ.copy())"
+      ],
+      "exit_code": 1,
+      "seconds": 38.736,
+      "log": "/tmp/astryx-top-nav-menu-draft-evidence/basic-blocker.log",
+      "log_sha256": "e977ed00259ceb725211759985b0713b5375a583beaa0a7021552b4a59f08b13"
+    }
+  ],
+  "passed_counts": {
+    "related_ssr": 16,
+    "library_units": 80,
+    "doctests": 22,
+    "browser_suites": 3,
+    "showcase_replay_frames": 6,
+    "runner_regressions": 21,
+    "planning_regressions": 19
+  },
+  "planning_logs": {
+    "planning-tests.log": "6c6f272fc711c1e85d89fd27f30e280517e0244e22c7955e66eb5e909e5b7dd3",
+    "installed-parser.log": "9ff9c6307b3bd387dd000f3ac6e38d38201df8d3d939990750ffe926d21cb85e"
+  },
+  "blocker": {
+    "suite": "top_nav_menu_closure",
+    "frame": "Core dark/open",
+    "changed_pixels": 20,
+    "first_difference": {
+      "x": 113,
+      "y": 8,
+      "expected": [
+        38,
+        38,
+        41,
+        255
+      ],
+      "actual": [
+        40,
+        40,
+        43,
+        255
+      ]
+    },
+    "location": "selected Home corners",
+    "diagnostic": "Equal bounds and computed paint styles; root cause unconfirmed. Basic retains its original stricter comparator, without the Showcase Home-corner allowance.",
+    "merge_authorized": false,
+    "required_resolution": "Fix underlying mismatch or obtain explicit approval for any comparator-policy change. Do not merge on remote CI success alone."
+  },
+  "budgets_changed": false,
+  "comparators_changed": false,
+  "automatic_retries": false,
+  "progress": {
+    "open_requirements": 2264,
+    "closed_requirements": 0,
+    "integrated": 214,
+    "verified_main_delta": 0
+  },
+  "publication": {
+    "draft_only": true,
+    "merged": false,
+    "ci_status": "not-yet-run-at-recording",
+    "must_not_merge_on_remote_ci_success_alone": true,
+    "unrelated_layer_private_work_excluded": true
+  },
+  "evidence_limits": "Desktop CDP keyboard/mouse/touch/pen; deterministic synthetic event/timer checks separate. Source-derived HTML replay is not independently executed React or physical-device/AT evidence."
+}
