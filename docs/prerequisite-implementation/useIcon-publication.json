@@ -1,0 +1,341 @@
+{
+  "component": "useIcon",
+  "status": "isolated-main-candidate-verified-awaiting-ci-and-merge",
+  "base_main": "755e2f4ef8f38a63640d9420ebe54bb00fbb8346",
+  "implementation_commit": "a23a2bad0335ac1bcc32ccc3eaffdd33a02a717e",
+  "local_implementation": "2bc44ac0",
+  "source_fingerprint": "4a530dc81a239fc5aa62882f9348ecc3298075521bf8edf960c5436b92890b57",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "feaf7da1f278cce7c50b294fc58da6c4618e67af0b45d0215b652a33b79e808c",
+    "assets/astryx.css": "e10bdc4810c266272e83c949f270c343e0613ff24e2b042827ab8d78e21abcec",
+    "examples/showcase/icon.rs": "c03f35b889e1100c669e9f7f9be0118ea574b30d966553a9e1e6a7d4d05692db",
+    "examples/showcase/use_icon.rs": "03396d52150dfe5aeae150052975e035ff967992574d321c2621f91222f6a97b",
+    "examples/use_icon.rs": "c283a93b445777c7dd647f7163e7e9c4e99e1cb13e82d7c150d1283a6fa5d05b",
+    "scripts/test_verify_queue_contribution.py": "97723f1a9832d64426e5c7e808d0bb57741fe6323326184da73952ce3ea9879e",
+    "scripts/verify_queue_contribution.py": "a91b533bddfbb0d487015bb487bafe6281473308f14ad9dc0a5c6585d914497f",
+    "src/icon/default_icons.rs": "6d596cac231c76cf01857388165a5b718957be0db50a352e3937b625c33aebac",
+    "src/icon/global_icon_registry.rs": "a1c62287b191119cec5811ae584d03734d2c1a3577ef86134d9005d3cb7eb6ff",
+    "src/icon/icon.rs": "0e614ca39522fa7de88d027f5950047c50f18dc63de1da52204444c7722ee359",
+    "src/icon/mod.rs": "66d32c7a8e929130ee0e7aa278c1cc8ece60dddd291e6052e6a150cccf0c7e26",
+    "src/icon/use_icon.rs": "9a6845f5b83be79ff60c586f926f6d79b55c9195b83356b90f8a520c06f7cd64",
+    "src/lib.rs": "c3beb4b14daafae412d57746f8a9b06a95e307f6e04074b92068e222ab552b8c",
+    "src/theme/component.rs": "254ee95b935e8e6b2834632570d2ad7349cafc49ef926dd0c9e7ed7ff90c6a10",
+    "src/theme/define_theme.rs": "2dccdd08484e7499153f3e07d5eed2b8e3d045113ecb1d27ab9bc9133c5f73ef",
+    "src/theme/mod.rs": "5788332b25fdf3b85742553d46d3d94516e94af166bb8a00eda5720b855c308c",
+    "src/theme/root_theme_name.js": "c76c3d93188bfbd88e24a2f0a40925e9246992083f5387089e935bea8aa5c316",
+    "src/theme/theme_registry.rs": "a1c89d34c80a2c9e463ecd563562c9cc69ef296762bec5087265ab0ed1afc0e4",
+    "src/theme/use_theme.rs": "c44db9b649fc7350980ee30e83b19edace04bf64dcaa4e4b4206195df7554bd5",
+    "tests/fixtures/row-status/default-icons.tsx": "ec00704fc18c28c4d3e31bb65891ed5439f042818aab9b3959dabd71f38698f3",
+    "tests/fixtures/row-status/source-icons.mjs": "ef218fecfef8888fdd7df6754f00b4bdb34117e7e5d8bbaaa27e6634c9a2cd14",
+    "tests/fixtures/use-icon/CheckBadgeIcon.js": "4b8ae6ad3c09f3b49ed9f0b9ef3750704adee69659f9343482a4aba1003885a0",
+    "tests/fixtures/use-icon/ExclamationCircleIcon.js": "1f1eba7f1f72501901dbb39c5a20069b3350deb6e92467871269691a4b36aa54",
+    "tests/fixtures/use-icon/NoSymbolIcon.js": "0974c6106314f436613a453541e6c303857948d7f266ed8c31843270a1b93f9d",
+    "tests/fixtures/use-icon/artwork.mjs": "d957f7bde9d41ca7a5bc52f098dfb57d7b1091f49521597cbccb2e0a849a5567",
+    "tests/fixtures/use-icon/heroicons-provenance.json": "0b9d98d14c3fb71c4f53ec474c5a8ae9d0ff214e5de2ebeda6fe591633b1af56",
+    "tests/use_icon.browser.mjs": "0bbc5b18692334350cc5def076309cfaac66d8b0ca6637bdab8af6b396660234",
+    "tests/use_icon.rs": "6ac77d3b536f0c444b9461d1a8037ed81e4c3ff300a412e7e6a0d81bbf67eb95",
+    "tests/use_icon_closure.rs": "fd3d7f1da0e36755f3d201ee9e9daed21fbf6e8aa7aa7e8f748dae637ac2b8b8",
+    "tests/use_icon_lifecycle.browser.mjs": "981596706b1f6d985b543e4628060eeff39a672db3494b974d00645526df8680"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.041,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.228,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_icon",
+          "--test",
+          "use_icon_closure",
+          "--test",
+          "theme_icon_factories",
+          "--test",
+          "icon",
+          "--test",
+          "icon_closure",
+          "--test",
+          "theme",
+          "--test",
+          "theme_closure",
+          "--test",
+          "use_theme_name",
+          "--test",
+          "use_theme_closure",
+          "--test",
+          "use_table_row_status",
+          "--test",
+          "use_table_row_status_closure"
+        ],
+        "exit_code": 0,
+        "seconds": 122.744,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-ssr.log",
+        "log_sha256": "f5c729eec8073ef5895d5ff4a4f1b6d2578cd6c50d40858e29b05e06277ef4de"
+      },
+      {
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 24.692,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-units.log",
+        "log_sha256": "564dc627a0c8ee91ae06e725e94e0edeaff12b03d979d8b2f3a7840f530c8b46"
+      },
+      {
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.428,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-docs.log",
+        "log_sha256": "0c709276363075beb584fb32c1f0a8c2a2f7e32bbe5129ca143c88ffb3be20e8"
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 28.179,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-no-default.log",
+        "log_sha256": "1409eda72a2cf14cd9af7dedeb8590ecafa9dbd8b2c77c34b318f946187bda04"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 99.229,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-clippy.log",
+        "log_sha256": "f6b723ba222674d7caf24ff869f1c7222a42cc0158acc2d88cd93ea254d87970"
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "use_icon",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 69.238,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-wasm.log",
+        "log_sha256": "57102048d02d544de6181f95cf96c92f84c6507ef51955a92aec641144f0c760"
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "use_icon",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 66.026,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-wasm-clippy.log",
+        "log_sha256": "ea113c1aef104fccb17bf52a01e34a51a50954c968d8de5eecef3e2aa23d6ef0"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.32,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-runner.log",
+        "log_sha256": "e0373c49fce1d94711b230d9ad487f07a2df4d2cea8ef655c4764365c0d44274"
+      },
+      {
+        "name": "primary-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_icon.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.13,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-primary-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_icon_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_icon','use_icon_lifecycle','icon','icon_closure','theme','use_theme_name','use_table_row_status_lifecycle'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 257.622,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-native.log",
+        "log_sha256": "06a4c30ba6b34952465292701985dd5e46f07c2b76691f822f617d84363dfe0a"
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 5.262,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-planning-tests.log",
+        "log_sha256": "382f53cd580d51f7e4747a01445c90f88cf436b0fd982f40f15704c6ced43918"
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.344,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-plan.log",
+        "log_sha256": "a5c02cf75f92c1b998618eda13b66cfc0c321a1bbf995acd4e8c90e8bce55dfc"
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-index.log",
+        "log_sha256": "283dabaf8e825b67873d124198ae1c65009e1744a30c68875eed788c0ca924f9"
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/installed_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.109,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-installed-parser.log",
+        "log_sha256": "946ce70840a00ab838c40827a3752ee16b5d0ba0459cec8f295f343ba11b4d7a"
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.018,
+        "log": "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/publication/runtime/verified-whitespace.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "counts": {
+      "ssr": 55,
+      "units": 80,
+      "docs": 22,
+      "compiled_browser_suites": 7,
+      "runner_regressions": 27,
+      "planning_regressions": 30
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "weakened_assertions_or_tolerances": false
+  },
+  "extraction": "Bounded patch onto fetched main. Main README, original queue checkpoint/results/holds and planning regressions retained; only useIcon additions and exact count closure reapplied. No private Layer ancestry/ten later research outcomes. Main retains 263 holds/four original outcomes; local coordinator retains 253/fourteen.",
+  "source_scope": "Explicit server-safe themeRegistry owner, existing theme root-name store, transparent root observer owner and compatible call-site helper. Additive registry functions and re-export of existing IconSource; no dependency, signature break, new provider/context ownership, variant/slot API or implicit registration/root synchronization.",
+  "remaining": [
+    "Both exact-head push and pull_request CI, unchanged head, checked/proposed/actual tree equality and fetched-main ancestry required before merge.",
+    "Separate verified inventory ledger required; inventory stays 217 until then.",
+    "Full parent/Theme/Icon, independent React paint, physical/cross-engine/speech/hydration/root synchronization gates remain open.",
+    "Known TopNavMenu Basic and historical ButtonGroup/ProgressBar failures remain unresolved; no waiver transferred."
+  ]
+}
