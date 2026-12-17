@@ -1,5 +1,12 @@
 # useContainerReveal bounded port
 
+Published in [#504](https://github.com/yuenshingyan/astryx-dioxus/pull/504), merge
+`fa55bde984473fa3de5e32f4a49def2640a4ac59`. Both first-attempt exact-head CI events,
+unchanged head, checked/proposed/actual tree equality and fetched-main ancestry
+were verified. [Integration proof](use-container-reveal-integration.json) records
+the separate inventory advance **214 → 215**. Six details are checked; full
+migration parent and independent evidence gates remain open.
+
 Source: Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`,
 `hooks/useContainerReveal.ts`, `hooks/containerReveal.stylex.ts`, English API,
 source tests, and CLI `Hooks/useContainerRevealHookUsage.{tsx,doc.mjs}`.
