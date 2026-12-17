@@ -33,7 +33,8 @@
   },
   "canonical_inventory_correction": {
     "id": "useContainerReveal:06",
-    "applied": false,
+    "applied": true,
+    "correction_scope": "Unchecked requirement useContainerReveal:06 corrected from pinned template metadata. ID, count, owner, historical archives and all recorded results remain unchanged; no closure.",
     "current_text": "No UI style presets, own named inline examples, or associated templates.",
     "contradiction": "Pinned template metadata has exampleFor: useContainerReveal and the named useContainerReveal — Reveal-on-hover Row Actions template.",
     "required_action": "Correct the unchecked current inventory statement with source provenance before assessing it. Preserve the requirement ID, historical archives and recorded results. Never check the false no-associated-template statement."
