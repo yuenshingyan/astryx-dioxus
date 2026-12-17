@@ -1,12 +1,20 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "initial-source-audit-and-baseline; implementation-not-started",
+  "status": "AX-prerequisite-repair-verified-published; parent-adapter-not-started",
   "checkpoint": "04696367",
   "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "evidence_directory": ".git/astryx-evidence/command-palette-group-04696367",
-  "pinned_source_manifest": ".git/astryx-evidence/command-palette-group-04696367/pinned-sources.json",
-  "source_files_verified": 9,
-  "verification_method": "Fetch GitHub contents at the pin, decode bytes and recompute the Git blob before saving SHA256. Group owner/API, parent, List, Item and both named TSX/doc pairs verified. Context, Typeahead, tokens and neutral theme dependencies still require the targeted ownership audit before implementation.",
+  "pinned_source_manifest": ".git/astryx-evidence/command-palette-group-04696367/parent-pinned-sources.json",
+  "source_files_verified": 20,
+  "verification_method": "Fetch GitHub contents at the pin, decode bytes and recompute the Git blob before saving SHA256. Adds original CommandPaletteContext.ts, Group/parent tests, busy lane, Typeahead createStaticSource/types/BaseTypeahead/index, tokens and neutral theme/palettes. Access is established; complete targeted semantic review before production edits.",
+  "published_prerequisite": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/512",
+    "merge": "449aebf9ef5abbc6e01f8891cf17dbb120ce5b02",
+    "checked_head": "ca6d0491468ce07847c166b067da8dec4fdc451a",
+    "verification": "All 13 independent extraction checks passed, including the full existing check suite, 1869 passing Rust/doc tests with zero ignored, and compiled browser. Both exact-head CI events passed first attempt; unchanged head, checked/proposed/actual tree equality and fetched-main ancestry verified. Production, queues and inventory trees remain unchanged.",
+    "receipt": "CommandPaletteGroup-ax-verification.json",
+    "scope": "Test repair only, no requirement closure or inventory credit. The historical failed baseline is retained."
+  },
   "inventory": {
     "verified": 218,
     "total": 261,
@@ -35,7 +43,10 @@
     "Group renders role=group and default heading accessible name, aria-hidden visible heading, separate stable root/heading targets and source spacing/typography/color; it owns no selection state.",
     "Basic contains two Navigation and two Actions items. Its callbacks show application-owned Toast feedback. Existing Rust output feedback is an explicit difference, not proven source fidelity.",
     "Showcase TSX renders an inline open data-driven CommandPalette using createStaticSource and six exact entries with auxiliaryData.group. Metadata also describes composition. Existing composed demo is not the missing data-driven implementation.",
-    "Current TypeaheadOption.group and source/search types already exist. Current public CommandPaletteOption has only value/label and the current parent filters flat options. Do not describe the entire Typeahead/Group implementation as absent."
+    "Current TypeaheadOption.group and source/search types already exist. Current public CommandPaletteOption has only value/label and the current parent filters flat options. Do not describe the entire Typeahead/Group implementation as absent.",
+    "Original context owns query, selected value, highlight, items and dispatch. Existing Rust context owns input wiring; adapt the saved additive WithOptions under the current CommandPalette owner instead of restoring PaletteInputSlot or replacing current Context.",
+    "Original static-source factory also supports optional keyword extraction, case-insensitive trimmed substring queries and bootstrap retaining original items. A label-only Local wrapper must not be presented as full factory parity. Keep any factory under the original Typeahead/createStaticSource owner.",
+    "Source grouping merges headings in first-seen order and appends ungrouped entries; keyboard flat order must match grouped DOM order. Picker selection must remain distinct from highlight. The saved parent is recovery material, not accepted implementation."
   ],
   "implementation_plan": [
     "Read preserved docs/prerequisite-reviews/CommandPaletteGroup.json and actual saved parent 0109c0f5, enclosing Group assertions e8c7be073 and AX repair 233ab5f. Preserve historical outcomes instead of restoring a whole tree or only a tip diff.",
@@ -58,5 +69,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "No implementation, recovered closure suite, shared-consumer verification, full check suite, independent upstream paint, publication or inventory advancement for this component has occurred."
+  "unrun": "Production adapter, recovered raster closure suite, broader parent/search shared-consumer acceptance and independent upstream paint remain unrun. Only the AX test prerequisite was published in #512; no Group canonical requirement, parent, hold or inventory status advanced."
 }
