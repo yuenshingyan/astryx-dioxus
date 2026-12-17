@@ -1,0 +1,590 @@
+{
+  "component": "useTablePagination",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "useTablePagination:01",
+    "useTablePagination:02",
+    "useTablePagination:03",
+    "useTablePagination:04",
+    "useTablePagination:05",
+    "useTablePagination:06",
+    "useTablePagination:07"
+  ],
+  "full_component_complete": false,
+  "base": "4cf6262ef5d2a9453318d05faaa1dc6885d53762",
+  "source_fingerprint": "b38d12baa112fd94db90d6d7fa83f4ebcdc4b57b0e5a06b75eab110df8cf7260",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "b3a1ea1806d16087bce529713bcfcd4e1123aee8572452a8f19afbc8707ddb63",
+    "assets/astryx.css": "6ce8631d09f65af9257372020444782ef922721ee048940b70dbce2f88e8e30b",
+    "assets/styles/components/fields-disclosures-navigation.css": "e87eddae8268db992fdfd80ca18bf13256b004bf5ef06fa0dc9f23047dcbfd8f",
+    "assets/styles/theme/tokens.css": "7abb2f0ab4136c5126c9c40e69f79573bc97c3a1d177d0d68bfe646cd188cb86",
+    "examples/showcase/table.rs": "8cda368b04876bbb3e2b2cf0bb340d778731d6a18b93ce290ac0c26b75e2fe25",
+    "examples/showcase/use_table_infinite_scroll.rs": "b74b220d4eb286f13cb7e987bca2fd8a5a68b468852f4b5ef9ff9a96a8fd4095",
+    "examples/showcase/use_table_pagination.rs": "38be5ea01f1c839bbf1981bf6d751e8951c232bcf990232c69d7b6e6d0daa46f",
+    "examples/showcase/use_table_pagination_cases.rs": "52b2f416fc39ea13e830111691f0a8e74170b5d3ffbb0f7a1d6115a1d6d96106",
+    "examples/table_pagination.rs": "67a42d86d273cb13abda860bc41babe664a90ab5dbb85ec8ba4d849a9bff1c00",
+    "scripts/test_check_prerequisite_queue_plan.py": "3027b9400e5099942b90b03f25a4977dd9403d385121b26146eedbb736191063",
+    "scripts/test_verify_queue_contribution.py": "1c9a875c7335602efce40169dee167dac046d7327821df745f8b83a2de6c17f7",
+    "scripts/verify_queue_contribution.py": "8c32830e31aed2fb4ab268626a0b5b6aa83cbbe1c69d38907e1ff7f5f34d3dbc",
+    "src/i18n/internationalization_context.rs": "4b479a80b9c6e63f323f72b59336cb0881e5216065bb58456824870571e8af12",
+    "src/lib.rs": "2d02d029e77fe5e455d6955ea66bd3b3528b0c561b732a0bfba6fe30aae4baf6",
+    "src/pagination/with_options.rs": "b3ff4c0eeeba2c42a90981dbddccaa43470009f4d6c49fb426a7ecbf2fdbf121",
+    "src/selector/component.rs": "de7a805ca56a609a90764b92ca55abb9def4e8afd32d5cfd38e9cee2fa99fab8",
+    "src/selector/sync_selector.js": "d15251ae17eddb7e3f95bee0720146ee8b8578f93fdcf335067b531b576784eb",
+    "src/table/component.rs": "8933942fe6a8d9bc9802653f7a18c8042c61683d1a72d418eb195aebb7917a8d",
+    "src/table/mod.rs": "e309b12e43cb4dc893051a1cec7c2878d7d4e025a9df50b043fe9903e6eb2453",
+    "src/table/plugins/mod.rs": "acf38e02e2d3f4aa9e5b0f25fd44aa9f50b458a72009cff5b35bec3594fbbe77",
+    "src/table/plugins/pagination/mod.rs": "9417ecb86d6701f6d34e4f44829db57974c3497825ae1fae828b7e0aaeb297e9",
+    "tests/use_table_infinite_scroll.rs": "ad52b84669302856a574a2afb64feafc9086399f1c7ad5c0282d67b33f1087c1",
+    "tests/use_table_pagination.browser.mjs": "037ba3674acbe1dc83102f7f26dd412d6886d7ff13b8d8ab53c80008ba383953",
+    "tests/use_table_pagination.rs": "9760b1e752c1f0206f27fa57f6509e8e33a8159c474ed3531d3dbec05f812342",
+    "tests/use_table_pagination_lifecycle.browser.mjs": "514afe40c49ca6c3d8f9db069e3eeecdfb82e9afe43d4797da766e5754769d1d"
+  },
+  "production_logic": "Source-owned Table pagination plugin composed through the approved optional public TablePlugins.pagination field. Shared Pagination owns controls; caller owns rows/requests/transport. No dependency or new TableProps field.",
+  "approval": {
+    "approved": true,
+    "authorization": "User repeated Commit, push and merge. Continue. in direct response to the explicit question approving addition of pagination: Option<TablePagination>, its exhaustive-literal break and migration of three repository callers. Approval is restricted to that described change.",
+    "change": "Add pub pagination: Option<TablePagination> to the existing public TablePlugins struct, retaining infinite_scroll and Default/Clone/Copy/PartialEq where supported.",
+    "reason": "Provide the pinned literal Table plugins.pagination integration rather than silently approving a wrapper substitute for requirement :07.",
+    "breaking_effect": "Existing exhaustive TablePlugins { infinite_scroll: ... } literals stop compiling. Callers must add pagination: None or ..TablePlugins::default(). Default-based callers retain pagination disabled.",
+    "repository_callers_to_migrate": [
+      "examples/showcase/use_table_infinite_scroll.rs: InfiniteScrollHookUsage",
+      "examples/showcase/use_table_infinite_scroll.rs: InfiniteScrollRecovery",
+      "tests/use_table_infinite_scroll.rs: plugin fixture"
+    ],
+    "limits": "Approval would cover this optional pagination slot and those caller migrations only. It would not approve other breaking APIs, non_exhaustive conversion, dependencies, ownership changes, diagnostic suppression, comparator changes, retries, budget increases or queue dispatch/hold releases. No TableProps field addition is proposed."
+  },
+  "requirements": {
+    "useTablePagination:01": {
+      "status": "verified-local",
+      "assertions": [
+        "All five displays in the complete SSR matrix and live native Pages/Count/Compact/Dots/None changes. None retains exactly the two previous/next arrows. Known counts, unknown-total fallback and default Pages verified."
+      ]
+    },
+    "useTablePagination:02": {
+      "status": "verified-local",
+      "assertions": [
+        "All four placements in SSR and actual native updates. Above/below/both controls are adjacent to and outside the common viewport; source --spacing-2 margins are exact. Position None removes wrappers but leaves rows."
+      ]
+    },
+    "useTablePagination:03": {
+      "status": "verified-local",
+      "assertions": [
+        "Default center plus start/end, exact authored CSS and independently proven computed serialization; the original strict end-versus-start geometric movement assertion remains. All alignments are crossed with display and placement in SSR."
+      ]
+    },
+    "useTablePagination:04": {
+      "status": "verified-local",
+      "assertions": [
+        "Controlled page, Items/Pages/Unknown totals, cursor exhaustion/backtracking and page-zero normalization. Stable plugin identity, latest callback captures and different handler handles are tested. Deferred/refused page and size requests leave display/state unchanged until caller commit. All rows/transport remain caller-owned."
+      ]
+    },
+    "useTablePagination:05": {
+      "status": "verified-local",
+      "assertions": [
+        "Default ten and no selector without options. Consumer counts 7/10/11, medium versus small density, exact offered values, fractional/zero/nonfinite size normalization. Trusted native typeahead emits real input/change and size-before-page callbacks; dual selectors synchronize. Retained thirteen rows prove no implicit slicing."
+      ]
+    },
+    "useTablePagination:06": {
+      "status": "verified-local",
+      "assertions": [
+        "Default and custom names, distinct top/bottom suffixes in DOM and scoped AX, live French provider names and caller labels with localized suffixes. Localized fallback consumes context without introducing conditional hook slots."
+      ]
+    },
+    "useTablePagination:07": {
+      "status": "verified-local",
+      "assertions": [
+        "Literal TablePlugins.pagination integration around the existing viewport, approved exhaustive-literal migration of three existing infinite-scroll callers, preserved default disabled traits, actual hook-owner teardown/remount and unchanged Table/infinite-scroll native and SSR contracts. No fetch/slice/cancellation/business-operation ownership."
+      ]
+    }
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "files": [
+      {
+        "path": "packages/core/src/Table/plugins/pagination/useTablePagination.tsx",
+        "git_blob": "930d4ca0fa330af5965fac25b837e6de87457b4d",
+        "sha256": "0581a377ff04c0a0f2878c0f7ed810b9da6997c6e53722d8106be18b900967c2",
+        "bytes": 9507
+      },
+      {
+        "path": "packages/core/src/Table/useTablePagination.doc.mjs",
+        "git_blob": "90e24d29e1a9afabdbb85a1e11ad9c2e2810ff36",
+        "sha256": "55d399231429d3e188d6b99abb946a8058e2448418964dadd2917b0be864ee6d",
+        "bytes": 4652
+      },
+      {
+        "path": "packages/core/src/Table/types.ts",
+        "git_blob": "5ee9af36a48b7a91444bb8c06cce75fb6f1f81f3",
+        "sha256": "5c95d062fd70f09710ecfae80c2506bf0339c85690ddf2de9b411dc6742af958",
+        "bytes": 29208
+      }
+    ]
+  },
+  "recovery": {
+    "original": "c105df669530169555572ccad8145748f2c7e663",
+    "compatible_adapter": "ab04da3b52f33fbd322c94a9fda00964c56c7143",
+    "earlier_adapter_and_failure": [
+      "f9e49b117",
+      "89855c716"
+    ],
+    "finding": "Recovered assertion union and compatible logic reconciled with current Table/Pagination. Wrapper-only adapter is not falsely credited as literal plugin parity. Saved outcomes remain unchanged.",
+    "queue_runtime_execution": false
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.066,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-styles.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.493,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-fmt.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_table_pagination",
+          "--test",
+          "pagination",
+          "--test",
+          "pagination_closure",
+          "--test",
+          "table",
+          "--test",
+          "use_table_infinite_scroll",
+          "--test",
+          "use_table_selection_state",
+          "--test",
+          "use_table_selection",
+          "--test",
+          "use_table_selection_closure"
+        ],
+        "exit_code": 0,
+        "seconds": 7.489,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-ssr.log",
+        "kind": "rust",
+        "log_sha256": "f3d14cd1578fedebe58f168f53ba619790e0bdefd9559fdb54da91149a2495c0"
+      },
+      {
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 24.757,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-units.log",
+        "kind": "rust",
+        "log_sha256": "06dd13201583e77c77e44dfe6252a5966993958bd797a09b7716b46b7ffe63ed"
+      },
+      {
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.626,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-docs.log",
+        "kind": "rust",
+        "log_sha256": "760124c99751ac824397914530003e105429cd7d7ce53199d6dbe2a83470f647"
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 19.804,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-no-default.log",
+        "kind": "tooling",
+        "log_sha256": "3fa3026f15f364506939bb7feab38e85fde15a64de7499efdc5e3c8b48008872"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 1.299,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-clippy.log",
+        "kind": "tooling",
+        "log_sha256": "81de2403ad532b532da88f4c5e624c39575ed9578859eeaed6f063c29f12da77"
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "table_pagination",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 57.686,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-wasm.log",
+        "kind": "tooling",
+        "log_sha256": "fa290d2914f0004b9d1149a2b8ddb49c491527c6e22811a212adb14d220f41d5"
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "table_pagination",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 70.889,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-wasm-clippy.log",
+        "kind": "tooling",
+        "log_sha256": "c4d965e29e1d596135ec1a1976797541d1d3371387a5efe815512506488c11a9"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.853,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-runner.log",
+        "kind": "tooling",
+        "log_sha256": "a04cbb5acb484cab9ef64cc3c32c87df3e7bc3f7ecc7bb4a6aec87325426a372"
+      },
+      {
+        "name": "primary-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_pagination.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.143,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-primary-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_pagination_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.054,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-lifecycle-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_table_pagination','use_table_pagination_lifecycle','table','use_table_infinite_scroll'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 139.473,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-native.log",
+        "kind": "browser",
+        "log_sha256": "805532c2552e0a7555d06188007fb44b35b4b3c7cde684deb7a33b8b18268e3c"
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 24.187,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-planning-tests.log",
+        "kind": "tooling",
+        "log_sha256": "fa47d8750d458f65d28a25dce418c3dd780ffda2926cd9e624d549bb96f7c5da"
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.651,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-plan.log",
+        "kind": "tooling",
+        "log_sha256": "97605c3cbc7aef37a45c84087d5b6bab2c786284ffb92858b46d0ec533134b8c"
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-index.log",
+        "kind": "tooling",
+        "log_sha256": "ba412837a827787883b00ee41f37b6f6cad1683f49078dd3cf1813f8773d4c68"
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/tmp/validate_astryx_installed_queue_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.11,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-installed-parser.log",
+        "kind": "tooling",
+        "log_sha256": "6c22aa4d553c44c0971f7bc0992c8cbb980bbe916e93f118c95f0b38fc249b8f"
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.038,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/final-whitespace.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "passed_counts": {
+      "focused_related_ssr": 44,
+      "library_units": 87,
+      "doctests": 22,
+      "compiled_browser_suites": 4,
+      "runner_regressions": 23,
+      "planning_regressions": 51
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "weakened_assertions": false,
+    "paint_comparator_or_tolerance_changes": false,
+    "cssom_assertion_correction": "Saved computed flex-start/flex-end checks corrected to exact Chrome-159 flow-start/flow-end while additionally retaining exact authored flex-start/flex-end checks and original movement. Independent port-free probe strictly asserts native 0/100px placement and both authored/computed strings. No acceptable-value list or numeric tolerance introduced.",
+    "input_scope": "Trusted CDP key/mouse input, native selector typeahead, DOM focus and scoped AX. Explicit simulated selector changes separately prove rollback/callback logic. No physical device/AT speech/independent React paint claim.",
+    "unrun_locally": "Full cargo test across every existing integration suite is left to both exact-head CI events; focused existing suites, full library/doctests and all-target Clippy executed locally.",
+    "post_closure_checks": [
+      {
+        "name": "closed-count-corrected-planning-tests.log",
+        "exit_code": 0,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/closed-count-corrected-planning-tests.log",
+        "log_sha256": "8f6d434360874031a6b9fc6e9c9059b3666f0dc654fd99fc224c0f90eb99d123"
+      },
+      {
+        "name": "closed-count-corrected-plan.log",
+        "exit_code": 0,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/closed-count-corrected-plan.log",
+        "log_sha256": "4c86afd65e9a3f2269fae5f0635bc9374acc4efb53b292fcb22b7627dd37f365"
+      },
+      {
+        "name": "closed-parser.log",
+        "exit_code": 0,
+        "log": "/tmp/astryx-table-pagination-51b1dc70/closed-parser.log",
+        "log_sha256": "048bf41ac0ab48abcd94f0b591b895e7d67b2bbbf01995a104b0eb9821965b98"
+      }
+    ]
+  },
+  "review": {
+    "kind": "static-read-only",
+    "blocking_production_findings": [],
+    "log": "/tmp/astryx-table-pagination-51b1dc70/static-review.log",
+    "followup": "Added different callback handles, refused/deferred commit and actual hook-owner disposal/remount assertions. Read i18n/internationalization_context.rs:84-89: use_message is a context lookup/signal read, not a use_hook slot; conditional calls do not alter hook order. Native locale/label/position/remount tests pass.",
+    "not_original_runtime_acceptance": true
+  },
+  "preserved_runs": {
+    "alignment-diagnostic-native.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/alignment-diagnostic-native.log",
+      "sha256": "d89eee13617f0a47fab87a8b78fe7ef919052f1505b98a3791cd9d1937b2e8a2"
+    },
+    "closed-count-corrected-plan.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/closed-count-corrected-plan.log",
+      "sha256": "4c86afd65e9a3f2269fae5f0635bc9374acc4efb53b292fcb22b7627dd37f365"
+    },
+    "closed-count-corrected-planning-tests.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/closed-count-corrected-planning-tests.log",
+      "sha256": "8f6d434360874031a6b9fc6e9c9059b3666f0dc654fd99fc224c0f90eb99d123"
+    },
+    "closed-parser.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/closed-parser.log",
+      "sha256": "048bf41ac0ab48abcd94f0b591b895e7d67b2bbbf01995a104b0eb9821965b98"
+    },
+    "closed-plan.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/closed-plan.log",
+      "sha256": "4c86afd65e9a3f2269fae5f0635bc9374acc4efb53b292fcb22b7627dd37f365"
+    },
+    "closed-planning-tests.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/closed-planning-tests.log",
+      "sha256": "09ae6e2e6674d3d59855008b250d4f119108d5498343b698312aaa35cf4e4907"
+    },
+    "corrected-ssr.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/corrected-ssr.log",
+      "sha256": "6a2d3a7de78782e5301b13d6334259a2bd1762dd7dbff17123a1a1e53e6384d7"
+    },
+    "cssom-corrected-native.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/cssom-corrected-native.log",
+      "sha256": "906fc9b6d6290bffaa73dedea0cdbc47f9c08aecc786d358c98ad9dd0574429e"
+    },
+    "frontmost-native-selector.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/frontmost-native-selector.log",
+      "sha256": "e4bd8d357975f78f7331d2801e76e6d00de3e56effe4993ffe5289168dc0b77b"
+    },
+    "independent-selector-diagnostic.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/independent-selector-diagnostic.log",
+      "sha256": "63bfeafe12c91102bdb91abb4f1076b63d7a85eaee18d3aed1ef99f07599919d"
+    },
+    "initial-clippy.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/initial-clippy.log",
+      "sha256": "46a7c9342974ea19f95fb8a2ddd329a061053c24a5346e776fdae82cdc668120"
+    },
+    "initial-native.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/initial-native.log",
+      "sha256": "fd033abf8b8eb066b0a040d4ba56e2f9157761f4fac0d608b617c6277bd25688"
+    },
+    "initial-ssr.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/initial-ssr.log",
+      "sha256": "05559874a19c08c6ac107a719cac2abb7b6b0a797cfecca2c5dcd3c557b7f241"
+    },
+    "mounted-cssom-native.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/mounted-cssom-native.log",
+      "sha256": "69882c0bcfbab6b77c89ab8848d182cbecd6bc5d8fc99215aba13d5cb202cfec"
+    },
+    "native-arrow-and-controlled.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/native-arrow-and-controlled.log",
+      "sha256": "e4bd8d357975f78f7331d2801e76e6d00de3e56effe4993ffe5289168dc0b77b"
+    },
+    "native-keycode-diagnostic.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/native-keycode-diagnostic.log",
+      "sha256": "e4bd8d357975f78f7331d2801e76e6d00de3e56effe4993ffe5289168dc0b77b"
+    },
+    "native-open-selector.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/native-open-selector.log",
+      "sha256": "e4bd8d357975f78f7331d2801e76e6d00de3e56effe4993ffe5289168dc0b77b"
+    },
+    "native-open-then-move.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/native-open-then-move.log",
+      "sha256": "9d11c72d95ccd0ede9cddabcc71993832741ce9e908b4edb2484e1c6a1f17dde"
+    },
+    "native-typeahead.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/native-typeahead.log",
+      "sha256": "4d6b3a97852e7dee9f9c81871596dc1575a4895c9977ea6d7c97cae51a909e48"
+    },
+    "option-value-ssr.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/option-value-ssr.log",
+      "sha256": "612c9b201dd279272f7d5119fcd301ea274e5bd23a23471bef66c59f65801cef"
+    },
+    "runner-tests.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/runner-tests.log",
+      "sha256": "f697ed6ec3d7e01ab3e10a695856784a92b618f373ed9c41db25ece661b110ab"
+    },
+    "selector-markup-diagnostic.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/selector-markup-diagnostic.log",
+      "sha256": "76450693320976e76a25e217f0ea1446889002a83fc4b2be2005e502a561c5a8"
+    },
+    "static-review.log": {
+      "path": "/tmp/astryx-table-pagination-51b1dc70/static-review.log",
+      "sha256": "817cd9336d0d73e9b0437aed81f82e3dd16b781bbd397e4143309def57f88999"
+    }
+  },
+  "failure_classification": [
+    "SSR display-text count included the shared Selector empty placeholder and actual current-value choice. Exact offered option values now counted; two controls and requested values retained. Original failed expected counts preserved.",
+    "Saved CSSOM flex-start/flex-end expectations differ from Chrome 159 serialization. Independent probe establishes exact authored/computed strings and geometry; production unchanged and original movement assertion retained.",
+    "Independent probe initially ran before document body/mount; explicit mounted fixture readiness fixes the harness. Original null-body exception retained.",
+    "End/Space/Arrow/Enter CDP sequences generated trusted unprevented events but no change in both independent plain select and actual control. Native typeahead positively emits trusted input/change and commits 11 with size-before-page order. Menu-arrow interaction remains unclaimed. No simulated event is called native.",
+    "After seven evidenced closures, the planning regression correctly rejected its old exact 2258 open-count expectation. Updated that exact expectation to 2251, preserving all other planner assertions; all 51 regressions and installed parser then passed. Original failed-count log retained."
+  ],
+  "source_boundaries": [
+    "Exclusive TablePaginationTotal prevents conflicting source inputs; pinned implementation gives totalPages precedence contrary to one comment.",
+    "Exactly one known page suppresses wrappers; zero retains empty wrappers and shared control renders empty.",
+    "Finite numeric inputs use Rust u32 count range; unknown total/cursors and transport stay caller-owned.",
+    "Shared Selector need not offer an unlisted normalized current size."
+  ],
+  "progress": {
+    "open_before": 2258,
+    "open_after_local_closure": 2251,
+    "closed_details": 7,
+    "verified_main_inventory_delta": 0
+  },
+  "remaining_gates": [
+    "Full parent remains unchecked. Independent upstream React paint, cross-engine, physical/hybrid-device, speech and hydration gates remain open.",
+    "Native picker-menu arrow interaction did not select in the independent plain control or fixture; trusted typeahead is established, not physical/native-menu acceptance.",
+    "Current-main isolated extraction/rechecks, both exact-head push and pull_request CI, checked/proposed/actual tree equality and fetched-main ancestry remain mandatory before inventory publication.",
+    "TopNavMenu known failed replay remains open; its specific partial-merge waiver does not transfer. Historical ButtonGroup/ProgressBar failures remain unresolved and were not rerun.",
+    "Private Layer ancestry and fourteen local research outcomes must stay outside this contribution. No hold release, queue dispatch, history rewrite, dependency, suppression, tolerance/budget increase or automatic retry."
+  ]
+}

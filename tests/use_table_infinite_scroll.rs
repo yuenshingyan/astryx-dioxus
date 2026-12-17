@@ -18,6 +18,7 @@ fn Fixture(mode: Mode, has_more: bool, is_loading: bool) -> Element {
     let infinite_scroll = use_table_infinite_scroll(has_more, is_loading, || async { Ok(()) });
     let plugins = TablePlugins {
         infinite_scroll: Some(infinite_scroll),
+        ..TablePlugins::default()
     };
     let messages = [(
         "fr".into(),

@@ -4,7 +4,25 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useContainerReveal acceptance
+## Latest local useTablePagination acceptance
+
+The specifically approved optional `TablePlugins.pagination` field and controlled
+plugin now have executed proof for **useTablePagination:01–07**. All 18 selected
+checks passed: 44 related SSR, 87 local units, 22 docs, four compiled browsers,
+23 runner and 51 planning regressions, strict native/no-default/WASM and the
+installed parser. New captures and replacement callbacks, refused/deferred
+commits, real native selector typeahead, scoped AX and actual hook-owner remount
+are covered. Exact CSSOM serialization was independently established while
+retaining authored values and geometric assertions. Development failures remain
+recorded; native menu-arrow selection is not claimed.
+Counts: **2,251 open requirements / 267 tasks / 0 eligible / 253 held /
+14 recorded research results**. Verified inventory remains **215/261** while
+isolated main-based extraction/rechecks, both exact-head CI events, merge proof
+and a separate integration ledger remain pending. Parent/dispatch holds remain.
+See the [bounded port](use-table-pagination-port.md) and
+[receipt](prerequisite-implementation/useTablePagination.json).
+
+## Previous local useContainerReveal acceptance
 
 The CSS-only hook and named row-actions template now have executed proof for
 **useContainerReveal:01–06**. The prior no-associated-template inventory statement

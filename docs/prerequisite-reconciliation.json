@@ -5,9 +5,9 @@
   "archive_checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
   "limits": [
     "The assessment snapshot is planning-only, not a completed migration audit. Later local contract closures have separate executed receipts.",
-    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode, nine useGridFocus, four useIndicatorFocusRing, four useTableStickyColumns and six useContainerReveal details are locally closed with verified evidence; the 2258 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
+    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode, nine useGridFocus, four useIndicatorFocusRing, four useTableStickyColumns, six useContainerReveal and seven useTablePagination details are locally closed with verified evidence; the 2251 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
     "261 component reviews, 15 unintegrated discovery workstreams, 6 drafts and 10 selected reviews are different units; none is a guaranteed number of implementation steps.",
-    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the thirty-one separately evidenced useMediaQuery/useImageMode/useGridFocus/useIndicatorFocusRing/useTableStickyColumns/useContainerReveal detail checkboxes changed; the Container Reveal template statement was corrected while unchecked with pinned-source proof."
+    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the thirty-eight separately evidenced useMediaQuery/useImageMode/useGridFocus/useIndicatorFocusRing/useTableStickyColumns/useContainerReveal/useTablePagination detail checkboxes changed; the Container Reveal template statement was corrected while unchecked with pinned-source proof."
   ],
   "local_requirement_corrections": [
     {
@@ -61,6 +61,12 @@
       "requirements": ["useContainerReveal:01", "useContainerReveal:02", "useContainerReveal:03", "useContainerReveal:04", "useContainerReveal:05", "useContainerReveal:06"],
       "receipt": "docs/prerequisite-implementation/useContainerReveal.json",
       "sha256": "3a50a0557d86e82016132dff734d481214fbd068a74437f780b096daed24d810"
+    },
+    {
+      "component": "useTablePagination",
+      "requirements": ["useTablePagination:01", "useTablePagination:02", "useTablePagination:03", "useTablePagination:04", "useTablePagination:05", "useTablePagination:06", "useTablePagination:07"],
+      "receipt": "docs/prerequisite-implementation/useTablePagination.json",
+      "sha256": "50a6864fbc4a5bd4b0ab1e9081e41931c1f261fca139d64eea576bc2c8147b6c"
     }
   ],
   "snapshot_counts": {
@@ -6312,7 +6318,7 @@
       "component": "useTablePagination",
       "requirement_owner": "review-remaining-useTablePagination",
       "agent": "agent-09",
-      "open_requirement_count": 7,
+      "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
       "integration_status": "pending-review",
       "workstream": "table",
@@ -6330,7 +6336,7 @@
         "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-09.json",
         "task_id": "useTablePagination"
       },
-      "requirement_closure_claimed": false
+      "requirement_closure_claimed": true
     },
     {
       "component": "useTableRowExpansion",

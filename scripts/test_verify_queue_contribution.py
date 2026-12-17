@@ -36,6 +36,15 @@ class SelectionTests(unittest.TestCase):
              ["use_container_reveal", "use_container_reveal_lifecycle"]),
         )
 
+    def test_nested_table_plugin_selects_its_hook_and_lifecycle_suites(self):
+        suites = {"tests/use_table_pagination.rs", "tests/use_table_pagination.browser.mjs",
+                  "tests/use_table_pagination_lifecycle.browser.mjs"}
+        self.assertEqual(
+            selection({"src/table/plugins/pagination/mod.rs"}, suites),
+            (True, False, ["use_table_pagination"],
+             ["use_table_pagination", "use_table_pagination_lifecycle"]),
+        )
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))

@@ -1,10 +1,11 @@
 {
   "component": "useTablePagination",
-  "status": "awaiting-public-api-approval",
+  "status": "verified-bounded-implementation-awaiting-isolated-publication",
   "closed_requirements": [],
   "inventory_delta": 0,
-  "implementation_started": false,
-  "runtime_checks": "not-run; source and saved-work inspection only",
+  "implementation_started": true,
+  "runtime_checks": "All 18 final focused checks passed: 44 related SSR, 87 local library units, 22 docs, four compiled browser suites, 23 runner and 51 local planning regressions, strict native/no-default/WASM, styles/fmt and installed parser. Executed closure proof is separate in useTablePagination.json. Isolated main-based rechecks/publication remain pending. Original development failures are preserved.",
+  "assertion_correction": "The saved exact CSSOM flex-start/flex-end assertions predate installed Chrome 159 serialization. Independent port-free geometry proves authored flex-start/flex-end, computed flow-start/flow-end and exact 0/100px placement. Corrected assertions require both exact authored and computed values and retain original movement assertions; no assertion/tolerance or paint comparator is weakened.",
   "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "requirements": ["useTablePagination:01", "useTablePagination:02", "useTablePagination:03", "useTablePagination:04", "useTablePagination:05", "useTablePagination:06", "useTablePagination:07"],
   "verified_sources": [
@@ -20,7 +21,8 @@
     "assessment": "Saved controlled hook/layout code and assertions exist. The original added an incompatible public TablePlugins field; the later adapter intentionally avoided that change but explicitly left literal plugins.pagination parity blocked. Reconcile with current Table/Pagination, not a whole saved-tree replacement."
   },
   "approval_request": {
-    "approved": false,
+    "approved": true,
+    "authorization": "User repeated Commit, push and merge. Continue. in direct response to the explicit question approving addition of pagination: Option<TablePagination>, its exhaustive-literal break and migration of three repository callers. Approval is restricted to that described change.",
     "change": "Add pub pagination: Option<TablePagination> to the existing public TablePlugins struct, retaining infinite_scroll and Default/Clone/Copy/PartialEq where supported.",
     "reason": "Provide the pinned literal Table plugins.pagination integration rather than silently approving a wrapper substitute for requirement :07.",
     "breaking_effect": "Existing exhaustive TablePlugins { infinite_scroll: ... } literals stop compiling. Callers must add pagination: None or ..TablePlugins::default(). Default-based callers retain pagination disabled.",
@@ -52,5 +54,5 @@
     "Run focused SSR/unit/doc, strict native/no-default/WASM, compiled browser, styles/fmt, runner/planning and actual installed-parser checks. Keep budgets and assertions unchanged; no automatic retries.",
     "Close only supported canonical details and keep the full parent open. Extract onto fetched main, reverify, require both exact-head CI events and unchanged head/tree/ancestry, then publish a separate verified inventory ledger."
   ],
-  "preservation": "No public API/code change, canonical closure, inventory advance, task-result rewrite or hold release is authorized or performed by this plan. The specific historical TopNavMenu known-failure authorization is unrelated."
+  "preservation": "Only the described pagination field addition/caller migration is approved. No canonical closure, inventory advance, task-result rewrite, broader breaking change or hold release is authorized by this plan. The specific historical TopNavMenu known-failure authorization is unrelated."
 }

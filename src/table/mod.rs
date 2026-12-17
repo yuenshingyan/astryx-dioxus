@@ -36,6 +36,10 @@ pub use plugins::grouped_rows::{
 pub use plugins::infinite_scroll::{
     TableInfiniteScroll, TableLoadFailed, use_table_infinite_scroll,
 };
+pub use plugins::pagination::{
+    TablePagination, TablePaginationAlign, TablePaginationPosition, TablePaginationTotal,
+    TablePaginationVariant, UseTablePaginationConfig, use_table_pagination,
+};
 pub use plugins::row_index::{
     TableRowIndex, TableRowIndexKey, UseTableRowIndexConfig, use_table_row_index,
 };

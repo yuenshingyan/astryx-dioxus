@@ -12,6 +12,8 @@ mod use_table_filtering;
 mod use_table_grouped_rows;
 #[path = "use_table_infinite_scroll.rs"]
 mod use_table_infinite_scroll;
+#[path = "use_table_pagination.rs"]
+mod use_table_pagination;
 #[path = "use_table_row_index.rs"]
 mod use_table_row_index;
 #[path = "use_table_row_status.rs"]
@@ -41,6 +43,7 @@ use self::use_table_filter_state::TableFilterStateExamples;
 use self::use_table_filtering::TableFilteringExamples;
 use self::use_table_grouped_rows::TableGroupedRowsTable;
 use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
+use self::use_table_pagination::TablePaginationExamples;
 use self::use_table_row_index::TableRowIndexTable;
 use self::use_table_row_status::TableRowStatusTable;
 use self::use_table_selection::TableSelectionExamples;
@@ -96,6 +99,7 @@ pub(super) fn TableExamples() -> Element {
             ColumnVisibilityPicker {}
             InfiniteScrollHookUsage {}
             InfiniteScrollRecovery {}
+            TablePaginationExamples {}
             FileTreeWithExpandableFolders {}
             TableTreeTable {}
             TableGroupedRowsTable {}
