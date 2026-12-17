@@ -33,6 +33,7 @@ BROWSER_TARGETS = {
     "use_indicator_focus_ring_lifecycle": ("indicator_focus_ring", "INDICATOR_FOCUS_RING_URL"),
     "use_container_reveal_lifecycle": ("container_reveal", "CONTAINER_REVEAL_URL"),
     "use_table_sticky_columns_lifecycle": ("table_sticky_columns", "TABLE_STICKY_COLUMNS_URL"),
+    "use_table_pagination_lifecycle": ("table_pagination", "TABLE_PAGINATION_URL"),
     "use_streaming_text": ("markdown_patterns", "USE_STREAMING_TEXT_EXAMPLE_URL"),
 }
 MANUAL_SUITES = {"stack_published", "tooltip_safari"}
@@ -54,6 +55,9 @@ def selection(changed, candidates):
                 owners.add(path.stem)
             if len(parts) > 2 and parts[1] != "showcase":
                 owners.add(parts[1])
+            if parts[:3] == ("src", "table", "plugins") and len(parts) > 4:
+                owner = "use_table_" + parts[3]
+                owners.update((owner, owner + "_lifecycle"))
         if parts[:3] == ("assets", "styles", "components"):
             implementation = True
             browser_required = True

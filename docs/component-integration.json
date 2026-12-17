@@ -19197,7 +19197,12 @@
     {
       "component": "useTablePagination",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useTablePagination:01", "useTablePagination:02", "useTablePagination:03", "useTablePagination:04", "useTablePagination:05", "useTablePagination:06", "useTablePagination:07"],
+        "receipt": "docs/prerequisite-implementation/useTablePagination.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useTablePagination-closure-05.json",
         "docs/use-table-pagination-port.md",

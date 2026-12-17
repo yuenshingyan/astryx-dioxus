@@ -53,6 +53,12 @@
       "requirements": ["useContainerReveal:01", "useContainerReveal:02", "useContainerReveal:03", "useContainerReveal:04", "useContainerReveal:05", "useContainerReveal:06"],
       "receipt": "docs/prerequisite-implementation/useContainerReveal.json",
       "sha256": "3a50a0557d86e82016132dff734d481214fbd068a74437f780b096daed24d810"
+    },
+    {
+      "component": "useTablePagination",
+      "requirements": ["useTablePagination:01", "useTablePagination:02", "useTablePagination:03", "useTablePagination:04", "useTablePagination:05", "useTablePagination:06", "useTablePagination:07"],
+      "receipt": "docs/prerequisite-implementation/useTablePagination.json",
+      "sha256": "50a6864fbc4a5bd4b0ab1e9081e41931c1f261fca139d64eea576bc2c8147b6c"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

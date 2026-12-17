@@ -1,0 +1,58 @@
+{
+  "component": "useTablePagination",
+  "status": "verified-bounded-implementation-awaiting-isolated-publication",
+  "closed_requirements": [],
+  "inventory_delta": 0,
+  "implementation_started": true,
+  "runtime_checks": "All 18 final focused checks passed: 44 related SSR, 87 local library units, 22 docs, four compiled browser suites, 23 runner and 51 local planning regressions, strict native/no-default/WASM, styles/fmt and installed parser. Executed closure proof is separate in useTablePagination.json. Isolated main-based rechecks/publication remain pending. Original development failures are preserved.",
+  "assertion_correction": "The saved exact CSSOM flex-start/flex-end assertions predate installed Chrome 159 serialization. Independent port-free geometry proves authored flex-start/flex-end, computed flow-start/flow-end and exact 0/100px placement. Corrected assertions require both exact authored and computed values and retain original movement assertions; no assertion/tolerance or paint comparator is weakened.",
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "requirements": ["useTablePagination:01", "useTablePagination:02", "useTablePagination:03", "useTablePagination:04", "useTablePagination:05", "useTablePagination:06", "useTablePagination:07"],
+  "verified_sources": [
+    {"path":"packages/core/src/Table/plugins/pagination/useTablePagination.tsx","git_blob":"930d4ca0fa330af5965fac25b837e6de87457b4d","sha256":"0581a377ff04c0a0f2878c0f7ed810b9da6997c6e53722d8106be18b900967c2","bytes":9507},
+    {"path":"packages/core/src/Table/useTablePagination.doc.mjs","git_blob":"90e24d29e1a9afabdbb85a1e11ad9c2e2810ff36","sha256":"55d399231429d3e188d6b99abb946a8058e2448418964dadd2917b0be864ee6d","bytes":4652},
+    {"path":"packages/core/src/Table/types.ts","git_blob":"5ee9af36a48b7a91444bb8c06cce75fb6f1f81f3","sha256":"5c95d062fd70f09710ecfae80c2506bf0339c85690ddf2de9b411dc6742af958","bytes":29208}
+  ],
+  "source_verification": "All three cached files byte-verified against pinned GitHub contents and computed Git blob SHA-1; not independently executed upstream behavior.",
+  "saved_work": {
+    "original": "c105df669530169555572ccad8145748f2c7e663",
+    "compatible_adapter": "ab04da3b52f33fbd322c94a9fda00964c56c7143",
+    "earlier_adapter_and_failure": ["f9e49b117", "89855c716"],
+    "assessment": "Saved controlled hook/layout code and assertions exist. The original added an incompatible public TablePlugins field; the later adapter intentionally avoided that change but explicitly left literal plugins.pagination parity blocked. Reconcile with current Table/Pagination, not a whole saved-tree replacement."
+  },
+  "approval_request": {
+    "approved": true,
+    "authorization": "User repeated Commit, push and merge. Continue. in direct response to the explicit question approving addition of pagination: Option<TablePagination>, its exhaustive-literal break and migration of three repository callers. Approval is restricted to that described change.",
+    "change": "Add pub pagination: Option<TablePagination> to the existing public TablePlugins struct, retaining infinite_scroll and Default/Clone/Copy/PartialEq where supported.",
+    "reason": "Provide the pinned literal Table plugins.pagination integration rather than silently approving a wrapper substitute for requirement :07.",
+    "breaking_effect": "Existing exhaustive TablePlugins { infinite_scroll: ... } literals stop compiling. Callers must add pagination: None or ..TablePlugins::default(). Default-based callers retain pagination disabled.",
+    "repository_callers_to_migrate": [
+      "examples/showcase/use_table_infinite_scroll.rs: InfiniteScrollHookUsage",
+      "examples/showcase/use_table_infinite_scroll.rs: InfiniteScrollRecovery",
+      "tests/use_table_infinite_scroll.rs: plugin fixture"
+    ],
+    "limits": "Approval would cover this optional pagination slot and those caller migrations only. It would not approve other breaking APIs, non_exhaustive conversion, dependencies, ownership changes, diagnostic suppression, comparator changes, retries, budget increases or queue dispatch/hold releases. No TableProps field addition is proposed."
+  },
+  "source_differences_to_resolve": [
+    "Pinned implementation gives explicit totalPages precedence when supplied; a source comment claims totalItems precedence. Compare actual implementation and existing Pagination before selecting a typed configuration contract; do not blindly copy the saved adapter's precedence.",
+    "Pinned plugin hides wrappers for exactly one resolved page without hasMore; the saved adapter additionally hides zero. Verify zero/empty behavior through the actual shared Pagination; do not introduce an unsupported policy.",
+    "Variant none means arrows-only; position none means no automatic controls. They are independent.",
+    "Plugin identity stays stable while current controlled config/callbacks update. Rows, slicing, transport, errors and cursors remain caller-owned.",
+    "Preserve defaults pageSize 10, pages/below/center, md control size and localized label. Both-position landmarks need distinct top/bottom names. Validate page/page-size inputs at the public boundary."
+  ],
+  "proposed_owners_after_approval": [
+    "src/table/plugins/pagination/mod.rs and existing Table plugin exports",
+    "src/table/component.rs, placing controls around the Table frame outside its scroll viewport",
+    "existing src/pagination owner for shared controls; avoid duplicating that component",
+    "existing i18n owner and shared spacing token --spacing-2",
+    "additive exports, focused showcase, SSR/native compiled tests and a dedicated controlled lifecycle fixture"
+  ],
+  "verification_plan_after_approval": [
+    "Recover only compatible current-owner logic and saved assertions; preserve original failures, audits and immutable archives.",
+    "Cover all five displays, four positions, three alignments, controlled known-item/known-page/unknown-total modes, page-size changes/callback order, live config and stable identity; no row slicing or network ownership.",
+    "Verify default/custom/distinct both-position names in DOM and AX; native keyboard and pointer controls; placement outside scroll viewport and no layout/behavior regression to infinite-scroll plugins/default callers.",
+    "Run focused SSR/unit/doc, strict native/no-default/WASM, compiled browser, styles/fmt, runner/planning and actual installed-parser checks. Keep budgets and assertions unchanged; no automatic retries.",
+    "Close only supported canonical details and keep the full parent open. Extract onto fetched main, reverify, require both exact-head CI events and unchanged head/tree/ancestry, then publish a separate verified inventory ledger."
+  ],
+  "preservation": "Only the described pagination field addition/caller migration is approved. No canonical closure, inventory advance, task-result rewrite, broader breaking change or hold release is authorized by this plan. The specific historical TopNavMenu known-failure authorization is unrelated."
+}

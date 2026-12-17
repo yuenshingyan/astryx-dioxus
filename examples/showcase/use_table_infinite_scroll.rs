@@ -45,7 +45,7 @@ pub(super) fn InfiniteScrollHookUsage() -> Element {
         h3 { "useTableInfiniteScroll - Load More Products" }
         Table {
             id: "infinite-scroll-products", label: "Products",
-            data: products(count), plugins: TablePlugins { infinite_scroll: Some(plugin) },
+            data: products(count), plugins: TablePlugins { infinite_scroll: Some(plugin), ..TablePlugins::default() },
         }
     }
 }
@@ -105,7 +105,7 @@ pub(super) fn InfiniteScrollRecovery() -> Element {
         }
         Table {
             id: "infinite-scroll-recovery", label: "Request recovery",
-            data: products(1), plugins: TablePlugins { infinite_scroll: Some(plugin) },
+            data: products(1), plugins: TablePlugins { infinite_scroll: Some(plugin), ..TablePlugins::default() },
         }
     }
 }

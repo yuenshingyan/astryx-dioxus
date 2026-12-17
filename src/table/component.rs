@@ -9,6 +9,7 @@ use super::plugins::column_resize::{
 use super::plugins::filtering::{TableFilteringPlugin, provide_filtering};
 use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::infinite_scroll::{AdmissionFailure, InfiniteScrollSurface};
+use super::plugins::pagination::PaginationSurface;
 use super::plugins::row_index::{TableRowIndex, provide_row_index_header};
 use super::plugins::row_status::{TableRowStatusPlugin, provide_row_status_header};
 use super::plugins::selection::{TableSelectionPlugin, provide_selection_header};
@@ -230,7 +231,7 @@ pub fn Table(
     });
     let infinite_scroll = infinite_scroll.map(|plugin| (plugin, viewport_id.clone()));
     let column_resize = column_resize.map(|plugin| (plugin, viewport_id.clone()));
-    rsx! {
+    let viewport = rsx! {
         div {
             class: "astryx-scrollable-area astryx-table-scroll-wrapper",
             role: "group", "aria-label": viewport_label, "aria-labelledby": labelled_by.clone(),
@@ -258,5 +259,6 @@ pub fn Table(
                 }
             }
         }
-    }
+    };
+    rsx! { PaginationSurface { plugin: plugins.pagination, children: viewport } }
 }

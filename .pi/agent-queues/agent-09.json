@@ -637,15 +637,7 @@
     "owner": "agent-09",
     "phase": "review",
     "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
-    "requirements": [
-      "useTablePagination:01",
-      "useTablePagination:02",
-      "useTablePagination:03",
-      "useTablePagination:04",
-      "useTablePagination:05",
-      "useTablePagination:06",
-      "useTablePagination:07"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:useTablePagination"
     ],
