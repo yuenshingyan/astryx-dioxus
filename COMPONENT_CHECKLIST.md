@@ -4229,13 +4229,13 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Table/useTablePagination.doc.mjs).
 
   - **Control choices and ownership**
-    - [ ] `variant`: `pages` (default), `count`, `compact`, `dots`, `none`.
-    - [ ] `position`: `below` (default), `above`, `both`, `none`.
-    - [ ] `align`: `start`, `center` (default), `end`.
-    - [ ] Controlled 1-based `page` and `onPageChange`; totals via `totalItems`, `totalPages`, or unknown-total cursor `hasMore`.
-    - [ ] `pageSize` default `10`; consumer-defined `pageSizeOptions` show selector, with `onPageSizeChange` handling user change. Supplied numbers are not fixed style sizes.
-    - [ ] `label` default `Table pagination`; both-position landmarks get distinct `(top)` / `(bottom)` suffixes.
-    - [ ] Return TablePlugin for `plugins.pagination`; headless config composition, not a separate data-fetching mode.
+    - [x] `variant`: `pages` (default), `count`, `compact`, `dots`, `none`.
+    - [x] `position`: `below` (default), `above`, `both`, `none`.
+    - [x] `align`: `start`, `center` (default), `end`.
+    - [x] Controlled 1-based `page` and `onPageChange`; totals via `totalItems`, `totalPages`, or unknown-total cursor `hasMore`.
+    - [x] `pageSize` default `10`; consumer-defined `pageSizeOptions` show selector, with `onPageSizeChange` handling user change. Supplied numbers are not fixed style sizes.
+    - [x] `label` default `Table pagination`; both-position landmarks get distinct `(top)` / `(bottom)` suffixes.
+    - [x] Return TablePlugin for `plugins.pagination`; headless config composition, not a separate data-fetching mode.
 
 - [ ] **[useTableRowExpansion](https://astryx.atmeta.com/components/useTableRowExpansion)**
 

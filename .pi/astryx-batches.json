@@ -10074,36 +10074,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useTablePagination:01",
-            "text": "`variant`: `pages` (default), `count`, `compact`, `dots`, `none`."
-          },
-          {
-            "id": "useTablePagination:02",
-            "text": "`position`: `below` (default), `above`, `both`, `none`."
-          },
-          {
-            "id": "useTablePagination:03",
-            "text": "`align`: `start`, `center` (default), `end`."
-          },
-          {
-            "id": "useTablePagination:04",
-            "text": "Controlled 1-based `page` and `onPageChange`; totals via `totalItems`, `totalPages`, or unknown-total cursor `hasMore`."
-          },
-          {
-            "id": "useTablePagination:05",
-            "text": "`pageSize` default `10`; consumer-defined `pageSizeOptions` show selector, with `onPageSizeChange` handling user change. Supplied numbers are not fixed style sizes."
-          },
-          {
-            "id": "useTablePagination:06",
-            "text": "`label` default `Table pagination`; both-position landmarks get distinct `(top)` / `(bottom)` suffixes."
-          },
-          {
-            "id": "useTablePagination:07",
-            "text": "Return TablePlugin for `plugins.pagination`; headless config composition, not a separate data-fetching mode."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useTableTreeState",
