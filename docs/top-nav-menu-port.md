@@ -73,8 +73,10 @@ hover states. Neither static replay is independently executed upstream React.
 ## Publication and scope limits
 
 - **No canonical requirement is checked by this task. Inventory stays 214/261.**
-- Commit/push may preserve this bounded work in a draft PR. Do not merge or
-  advance the inventory while the required Basic comparison fails.
+- Bounded work is preserved in draft PR [#502](https://github.com/yuenshingyan/astryx-dioxus/pull/502),
+  head `115b80f888f272a4989ef76e35fb3a6598251b84`. The isolated candidate reproduces
+  the same 20-pixel failure. Do not merge or advance the inventory while the
+  required Basic comparison fails.
 - Do not increase Basic's pixel allowance or remove assertions without approval.
   The full migration parent remains unchecked.
 - Delay customization, complete mobile drawer integration, safe-triangle and
