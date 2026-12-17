@@ -1,0 +1,330 @@
+{
+  "component": "useTablePagination",
+  "status": "isolated-main-candidate-verified-awaiting-ci-and-merge",
+  "base_main": "a7e2367ae220fec6dea5b203e5f33d633fadf753",
+  "implementation_commit": "e08be4703036e2ab6216dac9fc1fecf063eef110",
+  "local_implementation": "7dafcd26",
+  "source_fingerprint": "e1a3332611b4b668d97c4c6e88aa8d63bf6939a3669c267a9eb7a8562b383172",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "b3a1ea1806d16087bce529713bcfcd4e1123aee8572452a8f19afbc8707ddb63",
+    "assets/astryx.css": "6ce8631d09f65af9257372020444782ef922721ee048940b70dbce2f88e8e30b",
+    "assets/styles/components/fields-disclosures-navigation.css": "e87eddae8268db992fdfd80ca18bf13256b004bf5ef06fa0dc9f23047dcbfd8f",
+    "assets/styles/theme/tokens.css": "7abb2f0ab4136c5126c9c40e69f79573bc97c3a1d177d0d68bfe646cd188cb86",
+    "examples/showcase/table.rs": "8cda368b04876bbb3e2b2cf0bb340d778731d6a18b93ce290ac0c26b75e2fe25",
+    "examples/showcase/use_table_infinite_scroll.rs": "b74b220d4eb286f13cb7e987bca2fd8a5a68b468852f4b5ef9ff9a96a8fd4095",
+    "examples/showcase/use_table_pagination.rs": "38be5ea01f1c839bbf1981bf6d751e8951c232bcf990232c69d7b6e6d0daa46f",
+    "examples/showcase/use_table_pagination_cases.rs": "52b2f416fc39ea13e830111691f0a8e74170b5d3ffbb0f7a1d6115a1d6d96106",
+    "examples/table_pagination.rs": "67a42d86d273cb13abda860bc41babe664a90ab5dbb85ec8ba4d849a9bff1c00",
+    "scripts/test_check_prerequisite_queue_plan.py": "108b5ffd10ba9468e85a2facf5d540bb94fefdcf2a66f28a9824ec4304983f5d",
+    "scripts/test_verify_queue_contribution.py": "1c9a875c7335602efce40169dee167dac046d7327821df745f8b83a2de6c17f7",
+    "scripts/verify_queue_contribution.py": "8c32830e31aed2fb4ab268626a0b5b6aa83cbbe1c69d38907e1ff7f5f34d3dbc",
+    "src/i18n/internationalization_context.rs": "4b479a80b9c6e63f323f72b59336cb0881e5216065bb58456824870571e8af12",
+    "src/lib.rs": "9cb0416372c0bbbec65cc8c7fa2872a2be8ea376dc9e38cf3da21c7a4811ed26",
+    "src/pagination/with_options.rs": "b3ff4c0eeeba2c42a90981dbddccaa43470009f4d6c49fb426a7ecbf2fdbf121",
+    "src/selector/component.rs": "de7a805ca56a609a90764b92ca55abb9def4e8afd32d5cfd38e9cee2fa99fab8",
+    "src/selector/sync_selector.js": "d15251ae17eddb7e3f95bee0720146ee8b8578f93fdcf335067b531b576784eb",
+    "src/table/component.rs": "8933942fe6a8d9bc9802653f7a18c8042c61683d1a72d418eb195aebb7917a8d",
+    "src/table/mod.rs": "e309b12e43cb4dc893051a1cec7c2878d7d4e025a9df50b043fe9903e6eb2453",
+    "src/table/plugins/mod.rs": "acf38e02e2d3f4aa9e5b0f25fd44aa9f50b458a72009cff5b35bec3594fbbe77",
+    "src/table/plugins/pagination/mod.rs": "9417ecb86d6701f6d34e4f44829db57974c3497825ae1fae828b7e0aaeb297e9",
+    "tests/use_table_infinite_scroll.rs": "ad52b84669302856a574a2afb64feafc9086399f1c7ad5c0282d67b33f1087c1",
+    "tests/use_table_pagination.browser.mjs": "037ba3674acbe1dc83102f7f26dd412d6886d7ff13b8d8ab53c80008ba383953",
+    "tests/use_table_pagination.rs": "9760b1e752c1f0206f27fa57f6509e8e33a8159c474ed3531d3dbec05f812342",
+    "tests/use_table_pagination_lifecycle.browser.mjs": "514afe40c49ca6c3d8f9db069e3eeecdfb82e9afe43d4797da766e5754769d1d"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.055,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-styles.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.541,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-fmt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_table_pagination",
+          "--test",
+          "pagination",
+          "--test",
+          "pagination_closure",
+          "--test",
+          "table",
+          "--test",
+          "use_table_infinite_scroll",
+          "--test",
+          "use_table_selection_state",
+          "--test",
+          "use_table_selection",
+          "--test",
+          "use_table_selection_closure"
+        ],
+        "exit_code": 0,
+        "seconds": 90.351,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-ssr.log",
+        "log_sha256": "814cdfb362f43943177b815af0ce19cfa45a637586933ca47e5a2cb0e52bf540"
+      },
+      {
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 25.591,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-units.log",
+        "log_sha256": "4de0e285a7b7d8b15518f1cd285d4257294daadc66697eca9bd6dba1f7b5defe"
+      },
+      {
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.543,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-docs.log",
+        "log_sha256": "57471cac3d84ac88a3141a1d2203d4cde7341765bc656cc3fe92bbd0f0f4a456"
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 30.547,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-no-default.log",
+        "log_sha256": "b8bb2595ca843a68c3c975c0bf75217e223927e8feb86eb48134c38fa308b1b7"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 101.736,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-clippy.log",
+        "log_sha256": "4d3f1ec4bf4f54b982ed492a41604aae0ed880b727651f54267adb06e86337e1"
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "table_pagination",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 69.924,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-wasm.log",
+        "log_sha256": "16206d30fca0dcdf38cd71b1a0a929103cd717615d4b2b82494839aa00bb310e"
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "table_pagination",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 66.542,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-wasm-clippy.log",
+        "log_sha256": "a52ca1e3469723c853c65d93d8c4c7d3c52e2c118f2f51ce4e76ea5305f10292"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.528,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-runner.log",
+        "log_sha256": "efba593dbccdf8a5145263db8a430f3114222f7521a5357b142b74bf485b5945"
+      },
+      {
+        "name": "primary-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_pagination.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.137,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-primary-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_pagination_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.051,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-lifecycle-syntax.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_table_pagination','use_table_pagination_lifecycle','table','use_table_infinite_scroll'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 199.597,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-native.log",
+        "log_sha256": "805532c2552e0a7555d06188007fb44b35b4b3c7cde684deb7a33b8b18268e3c"
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 5.49,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-planning-tests.log",
+        "log_sha256": "900212cc19c1184222949b107af7c20556e3cf763866e5e49f8d53ebe1a0af80"
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.348,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-plan.log",
+        "log_sha256": "3a64010ba668d2bc36f4f09fd6db13bfcf4408fff28bcc901bc1ddbcc0393d2f"
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-index.log",
+        "log_sha256": "f4bddd1305d9dc607a1511f784a302725cb6d3b6faa9d43a8684e8e36edd2b2a"
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/tmp/validate_astryx_installed_queue_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.112,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-installed-parser.log",
+        "log_sha256": "7d1dc8d18a6bece6d2039929c7af1c05acd03bfe96819e1acf84acd924b9acd7"
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.019,
+        "log": "/tmp/astryx-table-pagination-publication-evidence/runtime/final-whitespace.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "counts": {
+      "ssr": 44,
+      "units": 80,
+      "docs": 22,
+      "compiled_browser_suites": 4,
+      "runner_regressions": 23,
+      "planning_regressions": 30
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "weakened_assertions_or_tolerances": false
+  },
+  "extraction": "Bounded patch onto fetched main. Main versions retained for README, queue checkpoint/results/holds and planning regressions; only pagination additions/count closure reapplied. The private Layer ancestry and ten later local reviews are not imported. Canonical parent remains unchecked. Main retains 263 holds/four original outcomes; local coordinator retains 253 holds/fourteen outcomes.",
+  "compatibility_break": "Explicitly approved optional TablePlugins.pagination field. External exhaustive literals need pagination: None or ..TablePlugins::default(); repository three callers migrated. No other API/dependency/ownership break authorized.",
+  "remaining": [
+    "Both exact-head push and pull_request CI, unchanged head, checked/proposed/actual tree equality and fetched-main ancestry are still required.",
+    "Separate verified inventory ledger required; inventory stays 215 until then.",
+    "Independent React paint, cross-engine, physical/native menu arrows, speech/hydration and full parent remain open.",
+    "TopNavMenu Basic known failure and unrelated historical ButtonGroup/ProgressBar failures remain unresolved; no waiver transferred."
+  ]
+}

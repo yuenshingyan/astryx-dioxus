@@ -16,9 +16,12 @@ are covered. Exact CSSOM serialization was independently established while
 retaining authored values and geometric assertions. Development failures remain
 recorded; native menu-arrow selection is not claimed.
 Counts: **2,251 open requirements / 267 tasks / 0 eligible / 253 held /
-14 recorded research results**. Verified inventory remains **215/261** while
-isolated main-based extraction/rechecks, both exact-head CI events, merge proof
-and a separate integration ledger remain pending. Parent/dispatch holds remain.
+14 recorded research results**. Isolated contribution **#506** and separate
+ledger **#507** passed all four first-attempt exact-head CI events, unchanged
+heads, checked/proposed/actual tree equality and fetched-main ancestry. The
+isolated candidate separately passed all 18 checks (80 units/30 planning
+regressions versus 87/51 locally), without private Layer/research. Verified
+inventory is **216/261**, with 45 entries outside. Parent/dispatch holds remain.
 See the [bounded port](use-table-pagination-port.md) and
 [receipt](prerequisite-implementation/useTablePagination.json).
 

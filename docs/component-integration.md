@@ -18,12 +18,12 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified integration
 
-**215 / 261 integrated; 46 outside integration.** `useContainerReveal` was
-verified merged in [#504](https://github.com/yuenshingyan/astryx-dioxus/pull/504),
-advancing 214 → 215. Its six detail requirements are checked; its full-migration
-parent remains open. [Publication proof](use-container-reveal-integration.json)
+**216 / 261 integrated; 45 outside integration.** `useTablePagination` was
+verified merged in [#506](https://github.com/yuenshingyan/astryx-dioxus/pull/506),
+advancing 215 → 216. Its seven detail requirements are checked; its full-migration
+parent remains open. [Publication proof](use-table-pagination-integration.json)
 records exact head/tree/CI/ancestry checks. Both CI events passed first attempts.
-No retry or budget change was needed. Six bounded hook entries now retain 31
+No retry or budget change was needed. Seven bounded hook entries now retain 38
 detail closures, without closing their full-migration parents.
 TopNavMenu #502/#503 remains an authorized partial recovery with its Basic replay
 failure retained; it contributes no inventory or requirement advancement.
@@ -249,6 +249,7 @@ CI rerun. Unrelated local work was not published.
 | useIndicatorFocusRing | [#498](https://github.com/yuenshingyan/astryx-dioxus/pull/498) | `c4d9f507339887adb3475866d86c2cd50276cbb8` |
 | useTableStickyColumns | [#500](https://github.com/yuenshingyan/astryx-dioxus/pull/500) | `7c1b656cc9e078dbdd082d0bd8732e7ad487f48a` |
 | useContainerReveal | [#504](https://github.com/yuenshingyan/astryx-dioxus/pull/504) | `fa55bde984473fa3de5e32f4a49def2640a4ac59` |
+| useTablePagination | [#506](https://github.com/yuenshingyan/astryx-dioxus/pull/506) | `036c06f5e986e9014dac200df04dc0b84cf823bf` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.

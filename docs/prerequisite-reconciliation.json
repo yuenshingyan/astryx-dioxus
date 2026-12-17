@@ -354,16 +354,15 @@
     {
       "id": "table",
       "title": "Table geometry, pagination and expansion",
-      "component_count": 6,
+      "component_count": 5,
       "components": [
         "Table",
         "useTableColumnsVirtualization",
         "useTableRowsVirtualization",
         "useTableInfiniteScroll",
-        "useTablePagination",
         "useTableRowExpansion"
       ],
-      "remaining_prerequisite": "Filtering and TableColumn exist; useTableStickyColumns is verified published in PR #500. Geometry/windowing/pagination/expansion remain distinct. Reuse saved implementations, preserve pixel failures and the 120s TableHeaderCell exception only.",
+      "remaining_prerequisite": "Filtering and TableColumn exist; useTableStickyColumns is verified published in PR #500 and useTablePagination in #506. Geometry/windowing/expansion remain distinct; pagination parent gates remain open. Reuse saved implementations, preserve pixel failures and the 120s TableHeaderCell exception only.",
       "execution_state": "not-authorized; current owner review/scope approval required"
     },
     {
@@ -6320,7 +6319,7 @@
       "agent": "agent-09",
       "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
-      "integration_status": "pending-review",
+      "integration_status": "merged",
       "workstream": "table",
       "review_state": "selection-held",
       "assessment": "current-requirement-audit-still-needed",

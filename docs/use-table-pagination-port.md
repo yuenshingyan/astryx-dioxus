@@ -1,8 +1,11 @@
 # useTablePagination bounded port
 
-Locally verified implementation; isolated publication and its separate integration
-ledger are still pending. Seven detail contracts are covered. The full-migration
-parent, independent paint/device/speech and hydration gates remain open.
+Published in [#506](https://github.com/yuenshingyan/astryx-dioxus/pull/506), merge
+`036c06f5e986e9014dac200df04dc0b84cf823bf`. Both first-attempt exact-head CI
+events, unchanged head, checked/proposed/actual tree equality and fetched-main
+ancestry passed. [Integration proof](use-table-pagination-integration.json)
+records **215 → 216**. Seven details are checked; the full-migration parent,
+independent paint/device/speech and hydration gates remain open.
 
 Source: Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`,
 `Table/plugins/pagination/useTablePagination.tsx`, `Table/useTablePagination.doc.mjs`
