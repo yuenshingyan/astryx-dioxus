@@ -18,13 +18,13 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**216 / 261 integrated; 45 outside integration.** useTablePagination was
-verified merged in [#506](https://github.com/yuenshingyan/astryx-dioxus/pull/506),
-advancing 215 → 216. Its seven detail requirements are checked; its full-migration
-parent remains open. [Publication proof](use-table-pagination-integration.json)
+**217 / 261 integrated; 44 outside integration.** useTableRowStatus was
+verified merged in [#508](https://github.com/yuenshingyan/astryx-dioxus/pull/508),
+advancing 216 → 217. Its seven detail requirements are checked; its full-migration
+parent remains open. [Publication proof](use-table-row-status-integration.json)
 records exact head/tree/CI/ancestry checks. Both CI events passed first attempts.
-No retry or budget change was needed. The seven bounded hook entries now retain
-38 detail closures, without closing their full-migration parents.
+No retry or budget change was needed. The eight bounded hook entries now retain
+45 detail closures, without closing their full-migration parents.
 TopNavMenu #502/#503 remains an authorized partial recovery with its Basic replay
 failure retained; it contributes no inventory or requirement advancement.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
@@ -250,6 +250,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 | useTableStickyColumns | [#500](https://github.com/yuenshingyan/astryx-dioxus/pull/500) | `7c1b656cc9e078dbdd082d0bd8732e7ad487f48a` |
 | useContainerReveal | [#504](https://github.com/yuenshingyan/astryx-dioxus/pull/504) | `fa55bde984473fa3de5e32f4a49def2640a4ac59` |
 | useTablePagination | [#506](https://github.com/yuenshingyan/astryx-dioxus/pull/506) | `036c06f5e986e9014dac200df04dc0b84cf823bf` |
+| useTableRowStatus | [#508](https://github.com/yuenshingyan/astryx-dioxus/pull/508) | `a6926ba92f751d46af01f7b26b8334ff65f06133` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
