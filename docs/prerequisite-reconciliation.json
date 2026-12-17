@@ -374,12 +374,11 @@
     {
       "id": "theme-artwork",
       "title": "Theme artwork and status paint",
-      "component_count": 2,
+      "component_count": 1,
       "components": [
-        "useIcon",
-        "useTableRowStatus"
+        "useIcon"
       ],
-      "remaining_prerequisite": "Reconcile saved artwork with merged Theme/Icon; do not redo global registration.",
+      "remaining_prerequisite": "useTableRowStatus is verified published in #508; provider-local pure factories and seven CSS icon tokens are available. Recheck useIcon root registered-theme fallback and named source recipe without redoing global registration or claiming full variants/slots.",
       "execution_state": "not-authorized; current owner review/scope approval required"
     },
     {
@@ -6396,7 +6395,7 @@
       "agent": "agent-07",
       "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
-      "integration_status": "pending-review",
+      "integration_status": "merged",
       "workstream": "theme-artwork",
       "review_state": "selection-held",
       "assessment": "current-requirement-audit-still-needed",

@@ -1,0 +1,52 @@
+{
+  "component": "useTableRowStatus",
+  "pr": 508,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/508",
+  "state": "MERGED",
+  "checked_head": "3a9bbb83ecfea408bd228853dc27fdbb694dfbc2",
+  "merge_commit": "a6926ba92f751d46af01f7b26b8334ff65f06133",
+  "checked_tree": "6d008e74a129553ffd6b248f5884832817966339",
+  "proposed_tree": "6d008e74a129553ffd6b248f5884832817966339",
+  "actual_tree": "6d008e74a129553ffd6b248f5884832817966339",
+  "fetched_main_ancestry": "passed",
+  "ci": {
+    "pull_request": {
+      "run": "50033087447",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "pull_request",
+      "headSha": "3a9bbb83ecfea408bd228853dc27fdbb694dfbc2"
+    },
+    "push": {
+      "run": "50033021403",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "headSha": "3a9bbb83ecfea408bd228853dc27fdbb694dfbc2"
+    }
+  },
+  "automatic_retries": false,
+  "budget_changes": false,
+  "inventory": {
+    "before": 216,
+    "after": 217,
+    "total": 261,
+    "outside_after": 44
+  },
+  "canonical_requirements_closed": [
+    "useTableRowStatus:01",
+    "useTableRowStatus:02",
+    "useTableRowStatus:03",
+    "useTableRowStatus:04",
+    "useTableRowStatus:05",
+    "useTableRowStatus:06",
+    "useTableRowStatus:07"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false,
+  "source_fingerprint": "021a3982175f39b1dafdd14818c16910f3a6a034d97f5a3a8eeb54343ac6a9a7",
+  "source_scope": "Existing Table.row_status adapter/getter unchanged. Additive pure provider-local IconFactory pointers live in current Theme definition; existing Icon resolver reads nearest context, retaining ThemeName Send/Sync/Debug/Eq. Seven missing shared CSS icon defaults are ported under theme owner. No dependency, public API break, extra provider/context ownership, variant/slot/root registry API or cascade reorganization.",
+  "evidence_limits": "55 related SSR, local 87 versus isolated 80 library tests, 22 docs, seven compiled browsers and strict tooling, plus both complete remote CI events. Exact source-derived default SVG trees are separate from independently executed React paint. Trusted pointer/checkbox keyboard and scoped AX do not prove physical/hybrid devices, speech or hydration.",
+  "known_boundaries": "Blank-label suppression is deliberate Rust validation of invalid input. Literal plugins.rowStatus/general transforms remain outside the existing adapter. Theme factories do not implement node/closure entries, root registration, inheritance, variants or slots. No full Theme/Icon/Tooltip/Table closure.",
+  "preservation": "Existing assertions and Icon RGBA comparator/cases remain unchanged; eager hidden matrix mounting was repaired with lazy disclosure after unchanged-main baseline passed under the same 75-second budget. All initial failures, static reviews, original outcomes, immutable archives and parent/dispatch holds remain. Main retains 263 holds/four original results, local fourteen/private Layer ancestry excluded. TopNavMenu Basic and historical ButtonGroup/ProgressBar failures remain open with no waiver reused."
+}

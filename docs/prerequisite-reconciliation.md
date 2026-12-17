@@ -16,9 +16,12 @@ parser. The existing Icon RGBA replay and its 75-second limit remain unchanged;
 eager hidden matrix mounting was fixed with lazy disclosure after a passing
 unchanged-main baseline. All failures and source differences remain recorded.
 Counts: **2,244 open requirements / 267 tasks / 0 eligible / 253 held /
-14 recorded research results**. Inventory stays **216/261** pending isolated
-main-based extraction/rechecks, both exact-head CI events, tree/ancestry proof
-and a separate ledger. Full parents and dispatch holds remain. See the
+14 recorded research results**. Isolated contribution **#508** and separate
+ledger **#509** passed all four first-attempt exact-head CI events, unchanged
+heads, checked/proposed/actual tree equality and fetched-main ancestry. The
+candidate separately passed all 18 checks (80 library/30 planning tests versus
+87/51 locally) without private Layer/research. Inventory is **217/261**, with
+44 entries outside integration. Full parents and dispatch holds remain. See the
 [port](use-table-row-status-port.md) and
 [receipt](prerequisite-implementation/useTableRowStatus.json).
 

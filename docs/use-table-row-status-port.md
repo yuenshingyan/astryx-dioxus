@@ -1,9 +1,12 @@
 # useTableRowStatus bounded port
 
-Seven bounded details are locally accepted after all 18 focused checks: 55 related
-SSR tests, 87 local library tests, 22 docs, seven compiled browser suites and strict
-tooling. No new inventory entry or parent closure is claimed before independent
-main-based extraction/publication and its separate verified ledger.
+Published in [#508](https://github.com/yuenshingyan/astryx-dioxus/pull/508), merge
+`a6926ba92f751d46af01f7b26b8334ff65f06133`. Both first-attempt exact-head CI
+events, unchanged head, checked/proposed/actual tree equality and fetched-main
+ancestry passed. [Integration proof](use-table-row-status-integration.json)
+records **216 → 217**. Seven details are checked; the full parent remains open.
+All 18 isolated checks passed: 55 related SSR, 80 library tests (87 locally),
+22 docs, seven compiled browser suites and strict tooling.
 
 Source pin: Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`.
 The hook, source tests, English API, Table types and CLI
