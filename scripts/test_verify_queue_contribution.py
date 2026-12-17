@@ -73,6 +73,12 @@ class SelectionTests(unittest.TestCase):
                  ["use_table_row_status", "use_table_row_status_lifecycle"]),
             )
 
+    def test_root_theme_registry_and_recipe_fixture_select_icon_suites(self):
+        suites = {"tests/use_icon.rs", "tests/use_icon_closure.rs", "tests/use_icon.browser.mjs", "tests/use_icon_lifecycle.browser.mjs"}
+        for path in ["src/theme/theme_registry.rs", "src/theme/root_theme_name.js", "tests/fixtures/use-icon/CheckBadgeIcon.js", "tests/fixtures/row-status/default-icons.tsx"]:
+            self.assertEqual(selection({path}, suites),
+                (True, not path.endswith(".rs"), ["use_icon", "use_icon_closure"], ["use_icon", "use_icon_lifecycle"]))
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))

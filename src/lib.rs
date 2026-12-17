@@ -350,7 +350,8 @@ pub use i18n::{
 };
 pub use icon::{
     Icon, IconDefaultSizeContext, IconDefaultSizeProvider, IconEntry, IconFactory, IconRequest,
-    IconSize, InvalidIconName, get_extended_icon, register_icons, use_icon, use_icon_size,
+    IconSize, IconSource, InvalidIconName, get_extended_icon, register_icons, use_icon,
+    use_icon_size,
 };
 pub use icon_button::IconButton;
 pub use indicator::{
@@ -537,7 +538,8 @@ pub use theme::{
     InvalidSyntaxColor, InvalidThemeName, MediaTheme, MediaThemeFallback, MediaThemeMode,
     MediaThemeProps, ResolvedTheme, ResolvedThemeMode, SyntaxColor, SyntaxTheme,
     SyntaxThemeDefinition, SyntaxThemePreset, SyntaxThemeProps, SyntaxTokenValue, Theme, ThemeMode,
-    ThemeName, ThemeProps, resolve_theme_tokens,
+    ThemeName, ThemeProps, get_registered_theme, get_registered_themes, register_theme,
+    resolve_theme_tokens,
 };
 pub use theme::{
     InvalidTextName, TextColor, TextDisplay, TextJustify, TextSize, TextType, TextWeight, TextWrap,

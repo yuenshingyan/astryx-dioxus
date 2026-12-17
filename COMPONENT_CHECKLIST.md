@@ -4050,11 +4050,11 @@ These changes are available for review. The table records focused evidence, not 
   - Sources: [English hook doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Icon/useIcon.doc.mjs), [Icon vocabulary](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Icon/Icon.doc.mjs).
 
   - **Registry choices and resolution**
-    - [ ] Semantic names: `close`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronsLeft`, `chevronsRight`, `check`, `success`, `error`, `warning`, `info`, `calendar`, `clock`, `externalLink`, `menu`, `moreHorizontal`, `search`, `upload`, `arrowUp`, `arrowDown`, `arrowsUpDown`, `funnel`, `eyeSlash`, `viewColumns`, `copy`, `checkDouble`, `wrench`, `stop`, `microphone`.
-    - [ ] Namespaced extension key (documented example `richtext:bold`): application/library-registered open vocabulary, not a closed style list; unregistered namespaced glyph renders nothing.
-    - [ ] Resolve nearest Theme icons; outside Theme use the registered theme named by document root; then `registerIcons()` override; finally built-in default.
-    - [ ] Return raw React node without size/color wrapper; built-ins are `1em` squares in `currentColor`; function entries are evaluated at `{size: 'md'}` and may intentionally return `null`.
-    - [ ] No hook size/color/label modes: use `<Icon icon={name}>` for another size, color, or accessible label. Theme-aware semantic success/warning/error glyphs are the documented custom-component pattern.
+    - [x] Semantic names: `close`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronsLeft`, `chevronsRight`, `check`, `success`, `error`, `warning`, `info`, `calendar`, `clock`, `externalLink`, `menu`, `moreHorizontal`, `search`, `upload`, `arrowUp`, `arrowDown`, `arrowsUpDown`, `funnel`, `eyeSlash`, `viewColumns`, `copy`, `checkDouble`, `wrench`, `stop`, `microphone`.
+    - [x] Namespaced extension key (documented example `richtext:bold`): application/library-registered open vocabulary, not a closed style list; unregistered namespaced glyph renders nothing.
+    - [x] Resolve nearest Theme icons; outside Theme use the registered theme named by document root; then `registerIcons()` override; finally built-in default.
+    - [x] Return raw React node without size/color wrapper; built-ins are `1em` squares in `currentColor`; function entries are evaluated at `{size: 'md'}` and may intentionally return `null`.
+    - [x] No hook size/color/label modes: use `<Icon icon={name}>` for another size, color, or accessible label. Theme-aware semantic success/warning/error glyphs are the documented custom-component pattern.
 
 - [ ] **[useLightbox](https://astryx.atmeta.com/components/useLightbox)**
 
