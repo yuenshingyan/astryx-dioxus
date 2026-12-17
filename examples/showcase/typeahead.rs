@@ -1,4 +1,9 @@
+#[path = "static_source.rs"]
+mod static_source;
+
 use dioxus::prelude::*;
+
+use static_source::StaticSourceExample;
 
 use astryx_dioxus::{
     BaseTypeaheadOption, Center, FieldStatusInput, Icon, IconSize, InputStatusType, SizeValue,
@@ -68,6 +73,7 @@ pub(super) fn TypeaheadExamples() -> Element {
                 labels: &["New York", "San Francisco", "London", "Berlin", "Tokyo", "Singapore", "Sydney", "Toronto"] }
 
             TypeaheadMenuExample {}
+            StaticSourceExample {}
         }
     }
 }

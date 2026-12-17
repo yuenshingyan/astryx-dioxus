@@ -2,6 +2,10 @@
 
 Reusable Astryx UI components for Dioxus 0.7.
 
+[Static Typeahead sources](docs/create-static-source-port.md) provide pure label/keyword
+search and explicit, scope-checked adaptation to the existing Typeahead API.
+This prerequisite does not complete the source-backed CommandPalette migration.
+
 ## Status
 
 Button implements the upstream variants, sizes, loading/actions, slots,
