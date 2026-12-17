@@ -1,0 +1,50 @@
+{
+  "component": "CommandPaletteGroup",
+  "scope": "Browser test repair only; not component acceptance",
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "baseline": {
+    "ssr_tests": 2,
+    "ssr_result": "passed",
+    "browser_result": "failed",
+    "failure": "Global AX name lookup selects Actions ['New File','Search Files','Save All'] instead of Basic's ['New File','Save All'].",
+    "preserved_log": ".git/astryx-evidence/command-palette-group-04696367/baseline-native.log"
+  },
+  "independent_scope_probe": {
+    "production_changed": false,
+    "method": "Describe the actual Basic Actions DOM node through CDP and compare its backendNodeId to all accessible Actions groups, including the old global first match.",
+    "old_match": {
+      "backend_node_id": 51929,
+      "labels": ["New File", "Search Files", "Save All"]
+    },
+    "actual_basic": {
+      "backend_node_id": 24865,
+      "labels": ["New File", "Save All"]
+    },
+    "result": "The nodes differ; Basic DOM labels and its scoped AX option labels agree exactly. IDs identify this diagnostic execution, not future test expectations."
+  },
+  "source_proof": {
+    "path": "packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroupBasic.tsx",
+    "git_blob": "ab70778459333e4245e8ebbe5fb7d99d26324998",
+    "sha256": "060eefba71dfe75b0e1c10a0f09cb52b4a945abe0a4307ac398437077fc86474",
+    "method": "Decoded pinned GitHub contents and recomputed the Git blob; Basic contains Navigation home/dashboard and Actions new-file/save-all, not Search Files."
+  },
+  "repair": [
+    "Recover saved e8c7be073 enclosing assertions and 233ab5f scoped AX repair, not only the tip diff. Match each direct DOM group to AX by backend node ID, then retain exact group names, labels, hidden-heading assertions and ordering.",
+    "Retain all original layout and activation cases; check direct group/item nesting, titles, all ten programmatic activations and the entire false persistent-selection vector after every activation.",
+    "Require SHOWCASE_URL so a missing compiled-preview URL cannot silently test another server.",
+    "Add separate trusted CDP pointer activation in Basic and Composed examples, retaining the all-false persistent-selection assertions. Programmatic click is not described as trusted input."
+  ],
+  "verification": {
+    "repaired_browser": "passed on compiled showcase with managed Chrome/preview cleanup",
+    "budget_seconds": 75,
+    "automatic_retry": false,
+    "comparator_or_tolerance_change": false,
+    "production_or_public_api_change": false
+  },
+  "inventory_delta": 0,
+  "closed_requirements": [],
+  "full_parent_complete": false,
+  "holds_released": false,
+  "queue_dispatch_authorized": false,
+  "remaining": "Data-driven parent/source adapter, exact notification behavior, enclosing source-replay recovery, broader shared-consumer verification and independent acceptance remain open. This repair does not claim raster, independently executed React paint, keyboard navigation, physical input, speech, hydration or full Group migration. Historical outcomes and failed baseline remain intact."
+}
