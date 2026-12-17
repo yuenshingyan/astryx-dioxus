@@ -6,6 +6,7 @@ mod define_theme;
 mod media_theme;
 mod syntax;
 mod theme_motion;
+mod theme_registry;
 mod tokens;
 /// Shared typography contracts owned by the upstream theme module.
 pub mod types;
@@ -18,10 +19,14 @@ pub use syntax::{
     SyntaxThemeProps, SyntaxTokenValue,
 };
 
+pub use theme_registry::{get_registered_theme, get_registered_themes, register_theme};
 pub use tokens::{ResolvedThemeMode, resolve_theme_tokens};
 pub use types::{
     InvalidTextName, TextColor, TextDisplay, TextJustify, TextSize, TextType, TextWeight, TextWrap,
     WordBreak,
 };
 pub use use_theme::ResolvedTheme;
-pub(crate) use use_theme::resolve_theme_icon;
+pub(crate) use use_theme::{
+    IconThemeLookup, current_icon_theme_lookup, resolve_theme_icon, use_root_icon_theme_definition,
+    use_theme_definition,
+};

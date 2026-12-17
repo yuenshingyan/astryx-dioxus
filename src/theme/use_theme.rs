@@ -4,20 +4,57 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use dioxus::prelude::dioxus_core::Runtime;
+use dioxus::prelude::dioxus_core::{Runtime, Task};
 use dioxus::prelude::*;
 
 use super::component::{ThemeContext, ThemeMode, ThemeName};
+use super::theme_registry::get_registered_theme;
 use super::tokens::{ResolvedThemeMode, resolve_theme_tokens};
 use crate::IconRequest;
 
-pub(crate) fn resolve_theme_icon(name: &str, request: IconRequest) -> Option<Element> {
-    // Preserve global/builtin lookups outside a runtime; only provider lookup
-    // needs a current scope. The context read subscribes Icon to live updates.
-    Runtime::try_current()?.try_current_scope_id()?;
-    let context = try_consume_context::<ThemeContext>()?;
-    let factory = context.0.read().theme.icon_factory(name)?;
-    Some(factory(request))
+pub(crate) enum IconThemeLookup {
+    Unscoped,
+    Provider(ThemeName),
+    Root,
+}
+
+pub(crate) fn current_icon_theme_lookup() -> IconThemeLookup {
+    if Runtime::try_current()
+        .and_then(|runtime| runtime.try_current_scope_id())
+        .is_none()
+    {
+        return IconThemeLookup::Unscoped;
+    }
+    match try_consume_context::<ThemeContext>() {
+        Some(context) => IconThemeLookup::Provider(context.0.read().theme.clone()),
+        None => IconThemeLookup::Root,
+    }
+}
+
+pub(crate) fn use_theme_definition(is_enabled: bool) -> Option<ThemeName> {
+    let source = if is_enabled {
+        current_icon_theme_lookup()
+    } else {
+        IconThemeLookup::Unscoped
+    };
+    let root_name = use_root_theme_name(matches!(&source, IconThemeLookup::Root));
+    match source {
+        IconThemeLookup::Provider(theme) => Some(theme),
+        IconThemeLookup::Root => root_name.and_then(|name| get_registered_theme(&name)),
+        IconThemeLookup::Unscoped => None,
+    }
+}
+
+pub(crate) fn use_root_icon_theme_definition() -> Option<ThemeName> {
+    use_root_theme_name(true).and_then(|name| get_registered_theme(&name))
+}
+
+pub(crate) fn resolve_theme_icon(
+    theme: Option<&ThemeName>,
+    name: &str,
+    request: IconRequest,
+) -> Option<Element> {
+    Some(theme?.icon_factory(name)?(request))
 }
 
 /// The active theme and effective scheme for consumers that cannot use CSS variables.
@@ -124,24 +161,37 @@ impl ThemeName {
 
 fn use_root_theme_name(should_watch: bool) -> Option<String> {
     let mut name = use_signal(|| None);
-    let mut controller = use_signal(|| None::<document::Eval>);
+    let mut watched = use_signal(|| should_watch);
+    if *watched.peek() != should_watch {
+        watched.set(should_watch);
+    }
+    let mut controller = use_signal(|| None::<(document::Eval, Task)>);
     use_effect(move || {
+        let should_watch = watched();
+        let previous = *controller.peek();
+        if let Some((eval, task)) = previous {
+            let _ = eval.send(());
+            task.cancel();
+            controller.set(None);
+        }
+        name.set(None);
         if !should_watch {
             return;
         }
         let mut eval = document::eval(include_str!("root_theme_name.js"));
-        controller.set(Some(eval));
-        spawn(async move {
+        let task = spawn(async move {
             while let Ok(next) = eval.recv::<Option<String>>().await {
                 if *name.peek() != next {
                     name.set(next);
                 }
             }
         });
+        controller.set(Some((eval, task)));
     });
     use_drop(move || {
-        if let Some(eval) = *controller.peek() {
+        if let Some((eval, task)) = *controller.peek() {
             let _ = eval.send(());
+            task.cancel();
         }
     });
     if should_watch { name() } else { None }

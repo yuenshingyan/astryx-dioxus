@@ -7816,28 +7816,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useIcon:01",
-            "text": "Semantic names: `close`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronsLeft`, `chevronsRight`, `check`, `success`, `error`, `warning`, `info`, `calendar`, `clock`, `externalLink`, `menu`, `moreHorizontal`, `search`, `upload`, `arrowUp`, `arrowDown`, `arrowsUpDown`, `funnel`, `eyeSlash`, `viewColumns`, `copy`, `checkDouble`, `wrench`, `stop`, `microphone`."
-          },
-          {
-            "id": "useIcon:02",
-            "text": "Namespaced extension key (documented example `richtext:bold`): application/library-registered open vocabulary, not a closed style list; unregistered namespaced glyph renders nothing."
-          },
-          {
-            "id": "useIcon:03",
-            "text": "Resolve nearest Theme icons; outside Theme use the registered theme named by document root; then `registerIcons()` override; finally built-in default."
-          },
-          {
-            "id": "useIcon:04",
-            "text": "Return raw React node without size/color wrapper; built-ins are `1em` squares in `currentColor`; function entries are evaluated at `{size: 'md'}` and may intentionally return `null`."
-          },
-          {
-            "id": "useIcon:05",
-            "text": "No hook size/color/label modes: use `<Icon icon={name}>` for another size, color, or accessible label. Theme-aware semantic success/warning/error glyphs are the documented custom-component pattern."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useTruncation",

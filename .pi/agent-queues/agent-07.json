@@ -658,13 +658,7 @@
     "owner": "agent-07",
     "phase": "review",
     "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
-    "requirements": [
-      "useIcon:01",
-      "useIcon:02",
-      "useIcon:03",
-      "useIcon:04",
-      "useIcon:05"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:useIcon"
     ],

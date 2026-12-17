@@ -5,9 +5,9 @@
   "archive_checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
   "limits": [
     "The assessment snapshot is planning-only, not a completed migration audit. Later local contract closures have separate executed receipts.",
-    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode, nine useGridFocus, four useIndicatorFocusRing, four useTableStickyColumns, six useContainerReveal, seven useTablePagination and seven useTableRowStatus details are locally closed with verified evidence; the 2244 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
+    "The snapshot assigned 2289 open requirements once. Three useMediaQuery, five useImageMode, nine useGridFocus, four useIndicatorFocusRing, four useTableStickyColumns, six useContainerReveal, seven useTablePagination, seven useTableRowStatus and five useIcon details are locally closed with verified evidence; the 2239 remaining open IDs each retain one canonical owner. Partial evidence does not close requirements.",
     "261 component reviews, 15 unintegrated discovery workstreams, 6 drafts and 10 selected reviews are different units; none is a guaranteed number of implementation steps.",
-    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the forty-five separately evidenced useMediaQuery/useImageMode/useGridFocus/useIndicatorFocusRing/useTableStickyColumns/useContainerReveal/useTablePagination/useTableRowStatus detail checkboxes changed; the Container Reveal template statement was corrected while unchecked with pinned-source proof."
+    "209 integrated entries still need their remaining requirements/independent gates audited. No saved result or parent hold is cleared. Only the fifty separately evidenced useMediaQuery/useImageMode/useGridFocus/useIndicatorFocusRing/useTableStickyColumns/useContainerReveal/useTablePagination/useTableRowStatus/useIcon detail checkboxes changed; the Container Reveal template statement was corrected while unchecked with pinned-source proof."
   ],
   "local_requirement_corrections": [
     {
@@ -73,6 +73,12 @@
       "requirements": ["useTableRowStatus:01", "useTableRowStatus:02", "useTableRowStatus:03", "useTableRowStatus:04", "useTableRowStatus:05", "useTableRowStatus:06", "useTableRowStatus:07"],
       "receipt": "docs/prerequisite-implementation/useTableRowStatus.json",
       "sha256": "16e44525db52eeb77edf911e07265dbe0cefbca95c4866bc6a08fdcafe1c384e"
+    },
+    {
+      "component": "useIcon",
+      "requirements": ["useIcon:01", "useIcon:02", "useIcon:03", "useIcon:04", "useIcon:05"],
+      "receipt": "docs/prerequisite-implementation/useIcon.json",
+      "sha256": "077245999e5ff7295d174eb17f9d5b17b6c36839a3fe271da08e093d939ba251"
     }
   ],
   "snapshot_counts": {
@@ -5334,7 +5340,7 @@
       "component": "useIcon",
       "requirement_owner": "review-remaining-useIcon",
       "agent": "agent-07",
-      "open_requirement_count": 5,
+      "open_requirement_count": 0,
       "checklist_section": "Supporting Hooks and Utilities",
       "integration_status": "pending-review",
       "workstream": "theme-artwork",
@@ -5352,7 +5358,7 @@
         "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json",
         "task_id": "useIcon"
       },
-      "requirement_closure_claimed": false
+      "requirement_closure_claimed": true
     },
     {
       "component": "useImageMode",

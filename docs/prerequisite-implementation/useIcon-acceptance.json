@@ -1,12 +1,13 @@
 {
   "component": "useIcon",
-  "status": "source-audited-baseline-passed-root-fallback-scope-planned",
+  "status": "locally-verified-awaiting-isolated-publication",
   "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
-  "implementation_started": false,
+  "implementation_started": true,
+  "implemented_adapter": "Explicit theme-owned named registry; existing root-name store; provider/unscoped call-site lookup unchanged; root scoped helper returns transparent observation owner with caller generation for ordinary refresh. Icon consistently allocates lookup hook slots and disables unused observation. IconSource is additively re-exported; no prop/signature break.",
   "closed_requirements": [],
   "inventory_delta": 0,
   "requirements": ["useIcon:01", "useIcon:02", "useIcon:03", "useIcon:04", "useIcon:05"],
-  "runtime_checks": "Unchanged baseline passed two use_icon rendering tests plus six theme_icon_factories tests and the existing compiled use_icon browser suite. Expanded root-fallback/recipe verification is not run; no useIcon detail is closed.",
+  "runtime_checks": "Prior baseline remains historical evidence. Expanded completion passed all 18 checks: 55 related SSR, 87 local library tests, 22 docs, seven browsers, 27 runner/51 planning regressions, strict native/no-default/WASM and installed parser. Separate executed closure proof is useIcon.json. Isolated extraction/rechecks, both exact-head CI events and ledger remain pending.",
   "baseline_evidence": "/tmp/astryx-use-icon-d05bb02c/{baseline-ssr.log,baseline-native.log}",
   "verified_sources": [
     {"path":"packages/core/src/Icon/useIcon.ts","git_blob":"a9592ea7e99775cf5314841756cf573b7804d0a7","sha256":"182e9cac4c5de8138cfe7d7bd92d2bc4860f45d3dfe2a60acc3f5fc431f66534","bytes":1853},

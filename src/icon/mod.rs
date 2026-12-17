@@ -11,8 +11,8 @@ pub use global_icon_registry::{
     IconEntry, IconFactory, IconRequest, InvalidIconName, get_extended_icon, register_icons,
 };
 
-pub use component::Icon;
 pub(crate) use component::render_icon;
+pub use component::{Icon, IconSource};
 pub use icon_default_size_context::{
     IconDefaultSizeContext, IconDefaultSizeProvider, use_icon_size,
 };

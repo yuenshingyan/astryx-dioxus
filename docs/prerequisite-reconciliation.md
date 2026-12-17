@@ -4,7 +4,23 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useTableRowStatus acceptance
+## Latest local useIcon acceptance
+
+The five supported **useIcon:01–05** details now have executed proof: explicit
+registered-root lookup, provider/call-site compatibility, all 29 exact default
+SVGs, the actual source Status Row/three Heroicons and shared observer cleanup.
+All 18 focused checks passed: 55 related SSR, 87 local library tests, 22 docs,
+seven compiled browsers, 27 runner and 51 planning regressions, strict native/
+no-default/WASM and the installed parser. Callback/disposed-node behavior,
+ordinary refresh without remount and queued mutation/unmount were added after
+static review. No tolerance, budget or assertion was weakened.
+Counts: **2,239 open requirements / 267 tasks / 0 eligible / 253 held /
+14 recorded research results**. Verified inventory stays **217/261** pending
+isolated main-based checks, both exact-head CI events, head/tree/ancestry proof
+and separate ledger. Parent/dispatch holds and all historical outcomes remain.
+See the [port](use-icon-port.md) and [receipt](prerequisite-implementation/useIcon.json).
+
+## Previous local useTableRowStatus acceptance
 
 The existing hook/adapter now has executed proof for **useTableRowStatus:01–07**.
 A missing semantic-theme glyph prerequisite was repaired within current

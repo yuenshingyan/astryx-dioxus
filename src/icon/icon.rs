@@ -8,6 +8,7 @@ use super::svg_ref::IconSvgRef;
 #[cfg(target_arch = "wasm32")]
 use super::svg_ref::use_svg_ref;
 use super::{IconSize, use_icon_size};
+use crate::theme::use_theme_definition;
 
 /// Artwork passed directly or looked up by a semantic or namespaced name.
 #[derive(Clone, PartialEq)]
@@ -54,10 +55,11 @@ pub fn Icon(
     #[props(default)] svg_ref: Option<IconSvgRef>,
 ) -> Element {
     let size = use_icon_size(size);
+    let theme = use_theme_definition(matches!(&icon, IconSource::Name(_)));
     let (glyph, is_empty) = match icon {
         IconSource::Artwork(glyph) => (glyph, false),
         IconSource::Name(name) => {
-            let glyph = resolve_named_icon(&name, size);
+            let glyph = resolve_named_icon(&name, size, theme.as_ref());
             let is_empty = glyph
                 .as_ref()
                 .is_ok_and(|node| *node == VNode::placeholder());

@@ -35,6 +35,7 @@ BROWSER_TARGETS = {
     "use_table_sticky_columns_lifecycle": ("table_sticky_columns", "TABLE_STICKY_COLUMNS_URL"),
     "use_table_pagination_lifecycle": ("table_pagination", "TABLE_PAGINATION_URL"),
     "use_table_row_status_lifecycle": ("table_row_status", "TABLE_ROW_STATUS_URL"),
+    "use_icon_lifecycle": ("use_icon", "USE_ICON_URL"),
     "use_streaming_text": ("markdown_patterns", "USE_STREAMING_TEXT_EXAMPLE_URL"),
 }
 MANUAL_SUITES = {"stack_published", "tooltip_safari"}
@@ -64,6 +65,13 @@ def selection(changed, candidates):
                     "assets/styles/theme/tokens.css"}:
             owners.update({"theme_icon_factories", "use_table_row_status_closure",
                            "use_table_row_status", "use_table_row_status_lifecycle"})
+        if file in {"src/theme/theme_registry.rs", "src/theme/use_theme.rs", "src/theme/root_theme_name.js",
+                    "src/icon/use_icon.rs", "src/icon/icon.rs", "src/icon/global_icon_registry.rs"}:
+            owners.update({"use_icon", "use_icon_closure", "use_icon_lifecycle"})
+        if parts[:3] in {("tests", "fixtures", "row-status"), ("tests", "fixtures", "use-icon")}:
+            implementation = True
+            browser_required = True
+            owners.update({"use_icon", "use_icon_closure", "use_icon_lifecycle"})
         if parts[:3] == ("tests", "fixtures", "row-status"):
             implementation = True
             browser_required = True
