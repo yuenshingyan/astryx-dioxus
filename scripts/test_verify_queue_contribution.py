@@ -27,6 +27,15 @@ class SelectionTests(unittest.TestCase):
             (True, True, [], ["metadata_list"]),
         )
 
+    def test_hook_styles_require_compiled_hook_and_lifecycle_suites(self):
+        suites = {"tests/use_container_reveal.rs", "tests/use_container_reveal.browser.mjs",
+                  "tests/use_container_reveal_lifecycle.browser.mjs"}
+        self.assertEqual(
+            selection({"assets/styles/hooks/container_reveal.css"}, suites),
+            (True, True, ["use_container_reveal"],
+             ["use_container_reveal", "use_container_reveal_lifecycle"]),
+        )
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))

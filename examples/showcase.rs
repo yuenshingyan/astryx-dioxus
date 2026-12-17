@@ -372,6 +372,8 @@ mod typography_animation;
 mod use_clickable_container;
 #[path = "showcase/use_collator.rs"]
 mod use_collator;
+#[path = "showcase/use_container_reveal.rs"]
+mod use_container_reveal;
 #[path = "showcase/use_grid_focus.rs"]
 mod use_grid_focus;
 #[path = "showcase/use_hotkeys.rs"]
@@ -578,6 +580,7 @@ use tree_list_catalog::TreeListCatalogExamples;
 use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
 use use_clickable_container::UseClickableContainerExamples;
+use use_container_reveal::UseContainerRevealExamples;
 use use_grid_focus::UseGridFocusExamples;
 use use_hotkeys::UseHotkeysExamples;
 use use_image_mode::UseImageModeExamples;
@@ -1144,6 +1147,7 @@ fn App() -> Element {
             UseGridFocusExamples {}
             UseImageModeExamples {}
             UseIndicatorFocusRingExamples {}
+            UseContainerRevealExamples {}
             UseMediaQueryExamples {}
             UseMergedRefsExamples {}
             UseOverflowExamples {}

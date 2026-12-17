@@ -31,6 +31,7 @@ BROWSER_TARGETS = {
     "use_image_mode_lifecycle": ("image_mode", "IMAGE_MODE_URL"),
     "use_grid_focus_lifecycle": ("grid_focus", "GRID_FOCUS_URL"),
     "use_indicator_focus_ring_lifecycle": ("indicator_focus_ring", "INDICATOR_FOCUS_RING_URL"),
+    "use_container_reveal_lifecycle": ("container_reveal", "CONTAINER_REVEAL_URL"),
     "use_table_sticky_columns_lifecycle": ("table_sticky_columns", "TABLE_STICKY_COLUMNS_URL"),
     "use_streaming_text": ("markdown_patterns", "USE_STREAMING_TEXT_EXAMPLE_URL"),
 }
@@ -57,6 +58,11 @@ def selection(changed, candidates):
             implementation = True
             browser_required = True
             owners.add(path.stem.replace("-", "_"))
+        if parts[:3] == ("assets", "styles", "hooks"):
+            implementation = True
+            browser_required = True
+            owner = "use_" + path.stem.replace("-", "_")
+            owners.update((owner, owner + "_lifecycle"))
 
     rust, browser = set(), set()
     for file in candidates:

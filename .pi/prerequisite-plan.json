@@ -1,6 +1,22 @@
 {
   "version": 1,
   "mode": "planning-only",
+  "local_requirement_corrections": [
+    {
+      "kind": "associated-template-inventory",
+      "requirement": "useContainerReveal:06",
+      "original_text": "No UI style presets, own named inline examples, or associated templates.",
+      "corrected_text": "No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus.",
+      "reason": "Pinned CLI metadata explicitly associates a named template with this hook. Correct the unchecked false inventory statement, not an already-checked requirement.",
+      "template_name": "useContainerReveal — Reveal-on-hover Row Actions",
+      "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+      "source_path": "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs",
+      "source_fixture": "tests/fixtures/container-reveal/source-template.doc.mjs",
+      "source_git_blob": "7a692ccc2db5e999779f56fd90ebad53aecf7cc3",
+      "source_sha256": "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+      "unchecked_commit": "1323d8c7c524f080d8bf2299058114c9fc4da3cd"
+    }
+  ],
   "local_requirement_closures": [
     {
       "component": "useMediaQuery",
@@ -31,6 +47,12 @@
       "requirements": ["useTableStickyColumns:01", "useTableStickyColumns:02", "useTableStickyColumns:03", "useTableStickyColumns:04"],
       "receipt": "docs/prerequisite-implementation/useTableStickyColumns.json",
       "sha256": "1363300f05531735edd8acb59d03f8dcb08e32d70effdc3baaef61f22eb215b7"
+    },
+    {
+      "component": "useContainerReveal",
+      "requirements": ["useContainerReveal:01", "useContainerReveal:02", "useContainerReveal:03", "useContainerReveal:04", "useContainerReveal:05", "useContainerReveal:06"],
+      "receipt": "docs/prerequisite-implementation/useContainerReveal.json",
+      "sha256": "3a50a0557d86e82016132dff734d481214fbd068a74437f780b096daed24d810"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

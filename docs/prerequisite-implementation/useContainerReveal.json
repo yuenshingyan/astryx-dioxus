@@ -1,0 +1,549 @@
+{
+  "component": "useContainerReveal",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "useContainerReveal:01",
+    "useContainerReveal:02",
+    "useContainerReveal:03",
+    "useContainerReveal:04",
+    "useContainerReveal:05",
+    "useContainerReveal:06"
+  ],
+  "full_component_complete": false,
+  "base": "d9ddafb29e7a08f16935b62f965980a8e4f87034",
+  "source_fingerprint": "3108709b5d8f0296f7e66c51080f6ce7bc514726f49a87b9b9561aaf2d42c4c4",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    ".github/workflows/ci.yml": "1ab23709a9150aa26ff667db4ff23f8f61d87721ce7c38c3885681d90d347bf9",
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "8dc24f60e1e19fc149dd8d82bd641932edeebe3933b30597049e183f13a314c2",
+    "assets/astryx.css": "6ce8631d09f65af9257372020444782ef922721ee048940b70dbce2f88e8e30b",
+    "assets/styles/hooks/container_reveal.css": "d49319e28d788ad3f4a7793d72212ce5e9dec46027a55809a54c86b3fafd61ae",
+    "assets/styles/order.txt": "d4d18e454b7458304df233428e8622ae42f85ff4ddb990bf39783f332d5b21e0",
+    "assets/styles/theme/tokens.css": "7abb2f0ab4136c5126c9c40e69f79573bc97c3a1d177d0d68bfe646cd188cb86",
+    "examples/container_reveal.rs": "ca104f54c229efe49e2f19f31ae7046625c99ce0ffc98013974bce82059ff7ea",
+    "examples/showcase.rs": "2eb7cd025a7e5ae9099d8041c82a18a67bd1a0a4dd76539eb4794f0aaad6b9e0",
+    "examples/showcase/use_container_reveal.rs": "4d7536d8e50b23a8b0c2dac55dbf910f145bd2b78bc17f37106e1f14f320ca2b",
+    "scripts/check_prerequisite_queue_plan.py": "8435feac2d6d33e1d90578b51046a09ae9e6ce98d6ef936db4786537c7def632",
+    "scripts/test_check_prerequisite_queue_plan.py": "920889947430f1e3edc59bc06a186d2982a5abe286041caa891d4e680701eb63",
+    "scripts/test_verify_queue_contribution.py": "5537a434bf93913f0cfc9bbd94453bfb4738619189388b556aad3d50dad52a26",
+    "scripts/verify_queue_contribution.py": "45b145316ec8c3adeac2e37901edbd5625a033f2825900dbfc7bdc0e00b1cb45",
+    "src/button/button.rs": "6d37981cf301dc4d07e5632894bbb447612b4821eb2ae9a6508d1fbb8c0e4d8b",
+    "src/hooks/mod.rs": "bfc3858b8cc862fcd0ec96185cc2354c645b260a38f983c9bb6b5a5c1da904bc",
+    "src/hooks/use_container_reveal.rs": "7b03c79d508fa0d57c99d710f4eaf138c113984b93f3b0d82e6c39181beb7c9d",
+    "src/icon/icon.rs": "33a336a50d8d4404b04b7cbfbfc0fe9f3f247a68c3d9370b155fd473f78f07a7",
+    "src/item/component.rs": "60130de43d2103a2c15ebc6715d4cbac44a122b99a6517d3668b6679a93599fb",
+    "src/lib.rs": "690ee1421899bb75ec9b8f8172519f934cb9850e1462eaffe05caf344d9ea1cf",
+    "src/thumbnail/component.rs": "be4f413a6578318d17f3625b6073e33e1d107d3e1db2b3227a4430144da198f9",
+    "tests/fixtures/container-reveal/source-template.doc.mjs": "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+    "tests/use_container_reveal.browser.mjs": "331fdc4f32eb290ae982ecb8a87d2361c8c5cb4c0b344369e671dc1a50d6f5f5",
+    "tests/use_container_reveal.rs": "8d36a72c2c6730eaa85d4aa4ce75d622e7db6f12571c752b1821bb983bd38e81",
+    "tests/use_container_reveal_lifecycle.browser.mjs": "41ca70f89c50eb6e7b80c6a1bc653dafd48ca03b44872ccc32cf537c068cc2d1"
+  },
+  "production_logic": "New additive CSS-only hook under original hooks owner; sibling stylesheet mapped to assets/styles/hooks, append-only bundle registration. No new dependency, browser bridge, public API break or existing ownership/cascade reorganization.",
+  "requirements": {
+    "useContainerReveal:01": {
+      "status": "verified-local",
+      "assertions": [
+        "Default enabled and disabled/reenabled compiled props; disabled getters ignore all force/dwell/content options and remove hook styles; static caller CSS remains."
+      ]
+    },
+    "useContainerReveal:02": {
+      "status": "verified-local",
+      "assertions": [
+        "Natural and active/inactive state, zero/180ms/restored dwell, updates while continuously hovered, native-disabled and aria-disabled hover guards with positive prerequisites; keyboard focus and coarse-primary branch override inactive."
+      ]
+    },
+    "useContainerReveal:03": {
+      "status": "verified-local",
+      "assertions": [
+        "All twelve getter choices; native reveal/conceal, default/preserved layout, independent shown/hidden overrides across four modes; hidden yields to focus and preserved caller positioning stays absolute."
+      ]
+    },
+    "useContainerReveal:04": {
+      "status": "verified-local",
+      "assertions": [
+        "Hover/focus do not rerender caller; nested state/dwell reset; actual native Tab reaches visually hidden mounted actions with AX names; coarse primary declaration/emulation and reduced motion intent timing; 500 flat rows."
+      ]
+    },
+    "useContainerReveal:05": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual edit/delete row callbacks, actual Thumbnail with caller-owned Copy/Remove reporting and preserved overlay positioning; pointer intent/sweep in all four modes, focus interrupts pending dwell, token-timed exit retains flow; no hook-owned browser resources."
+      ]
+    },
+    "useContainerReveal:06": {
+      "status": "verified-local",
+      "assertions": [
+        "Pinned named CLI template and metadata verified; three filenames, descriptions, six Edit/Delete labels, actual integrity-verified React Heroicons, caller-owned commands and mounted/native focus behavior. Original no-template statement corrected while unchecked, with unchanged ID and immutable archive."
+      ]
+    }
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "files": [
+      {
+        "path": "packages/core/src/hooks/useContainerReveal.ts",
+        "git_blob": "24f756d65752580948c11070203f26b3ac876030",
+        "sha256": "33d2565918a8b866b2c2edc960578f3a135cf99aa99f96c7c88fc311909d8d35",
+        "bytes": 6267
+      },
+      {
+        "path": "packages/core/src/hooks/containerReveal.stylex.ts",
+        "git_blob": "8ecc91469e2a51d33013a05ce2a190206335a8ed",
+        "sha256": "2801e50a25e54a9447f66bde31637778eba8026c9373d987626aca0d28198730",
+        "bytes": 10012
+      },
+      {
+        "path": "packages/core/src/hooks/useContainerReveal.doc.mjs",
+        "git_blob": "5870dcd593d3cbd7e286dd1f9d88945356f075f4",
+        "sha256": "f5ee99ec285aa0fee0123376eb14ff1acccf77b8b3d197abd1a92437f309ad8b",
+        "bytes": 8710
+      },
+      {
+        "path": "packages/core/src/hooks/useContainerReveal.test.tsx",
+        "git_blob": "f0994c6838323995bafa1aedb44d44b10ae8d747",
+        "sha256": "05744945d3504dfd7e7384f06feef88760cddc145adbf3dcd79da301b4b2fd0c",
+        "bytes": 8068
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.tsx",
+        "git_blob": "431969df1b79936fa246bd1a45df7c121c32a4fe",
+        "sha256": "76cb238195dd8c2178bdc12dc278426bac764a19b924558db5b1bb8cd616fe60",
+        "bytes": 2242
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs",
+        "git_blob": "7a692ccc2db5e999779f56fd90ebad53aecf7cc3",
+        "sha256": "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+        "bytes": 684
+      }
+    ]
+  },
+  "heroicons": {
+    "package": "@heroicons/react",
+    "version": "2.2.0",
+    "integrity": "sha512-LMcepvRaS9LYHJGsF0zzmgKCUim/X3N/DQKc4jepAXJ7l8QxJ1PmxJzqplF2Z3FE4PqBAIGyJAQ/w4B5dsqbtQ==",
+    "archive_sha256": "d00fc573f383a5a17f1c5223e05781f93fa32c9419dcf4f592676b5a03534222",
+    "files": [
+      {
+        "path": "package/24/outline/esm/PencilIcon.js",
+        "sha256": "49f72e2fddfddce8ba6e033ea1bddd22d46631db6d85dd5f1284f4ab768de9d0",
+        "paths": [
+          "m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
+        ]
+      },
+      {
+        "path": "package/24/outline/esm/TrashIcon.js",
+        "sha256": "b22cbc0a9bf802bca6efbfead74818a345b656907edc1f0538650dd5dbaef708",
+        "paths": [
+          "m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+        ]
+      }
+    ]
+  },
+  "canonical_inventory_correction": {
+    "kind": "associated-template-inventory",
+    "requirement": "useContainerReveal:06",
+    "original_text": "No UI style presets, own named inline examples, or associated templates.",
+    "corrected_text": "No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus.",
+    "reason": "Pinned CLI metadata explicitly associates a named template with this hook. Correct the unchecked false inventory statement, not an already-checked requirement.",
+    "template_name": "useContainerReveal — Reveal-on-hover Row Actions",
+    "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "source_path": "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs",
+    "source_fixture": "tests/fixtures/container-reveal/source-template.doc.mjs",
+    "source_git_blob": "7a692ccc2db5e999779f56fd90ebad53aecf7cc3",
+    "source_sha256": "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+    "unchecked_commit": "d9ddafb29e7a08f16935b62f965980a8e4f87034"
+  },
+  "recovery": {
+    "audits": [
+      "e15de054f6534eed86251ed4b1b6b5240aa5fd6d",
+      "f2d0fb9f710bcf22b06fdd2c79fd30169c029d8c"
+    ],
+    "preparation": "165d13b24",
+    "finding": "No saved implementation. Original applied audit outcomes remain as historical audits, not fabricated runtime success.",
+    "queue_runtime_execution": false
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.064,
+        "log": "/tmp/astryx-container-reveal-e28d376f/styles.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.669,
+        "log": "/tmp/astryx-container-reveal-e28d376f/fmt.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_container_reveal",
+          "--test",
+          "item",
+          "--test",
+          "button",
+          "--test",
+          "card",
+          "--test",
+          "icon",
+          "--test",
+          "thumbnail"
+        ],
+        "exit_code": 0,
+        "seconds": 0.707,
+        "log": "/tmp/astryx-container-reveal-e28d376f/ssr.log",
+        "kind": "rust",
+        "log_sha256": "5766c21616ce992f8df67c49f7f259889170b8311ad5163636238b86d9b36d11"
+      },
+      {
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 0.288,
+        "log": "/tmp/astryx-container-reveal-e28d376f/units.log",
+        "kind": "rust",
+        "log_sha256": "f7db159e0d25826428fe67e162a00d6689bbad35910b58b789fedc4c27af0e3b"
+      },
+      {
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 9.747,
+        "log": "/tmp/astryx-container-reveal-e28d376f/docs.log",
+        "kind": "rust",
+        "log_sha256": "c9256c37838d69cb85c414665d641091b2913525bb595a0b10bf3b6c6f85a574"
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.18,
+        "log": "/tmp/astryx-container-reveal-e28d376f/no-default.log",
+        "kind": "tooling",
+        "log_sha256": "9ae36bb22d8f0f810a77044760863f70b81405396a32cce477ec08eecd4e6d59"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_container_reveal",
+          "--test",
+          "item",
+          "--test",
+          "button",
+          "--test",
+          "card",
+          "--test",
+          "icon",
+          "--test",
+          "thumbnail",
+          "--example",
+          "showcase",
+          "--example",
+          "container_reveal",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.254,
+        "log": "/tmp/astryx-container-reveal-e28d376f/clippy.log",
+        "kind": "tooling",
+        "log_sha256": "f694a9e074374d315f58b8a63ce849858b1b8708cf56b3d194218605bd2a9d6e"
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "container_reveal",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.256,
+        "log": "/tmp/astryx-container-reveal-e28d376f/wasm.log",
+        "kind": "tooling",
+        "log_sha256": "8a10254974bbd1a52574924f2ba6e2e78269a27b8d61c996e00c4498f15edb56"
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "container_reveal",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.222,
+        "log": "/tmp/astryx-container-reveal-e28d376f/wasm-clippy.log",
+        "kind": "tooling",
+        "log_sha256": "40108eb5c2e432741fc7f36afdf5c793ec02b19e7b1ce5e51bdd2ba377bd26cb"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.519,
+        "log": "/tmp/astryx-container-reveal-e28d376f/runner.log",
+        "kind": "tooling",
+        "log_sha256": "91de90be0a98eb8ebc8dca25031691243b5c15fabf9a20700338348650071a5f"
+      },
+      {
+        "name": "primary-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_container_reveal.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.132,
+        "log": "/tmp/astryx-container-reveal-e28d376f/primary-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_container_reveal_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.051,
+        "log": "/tmp/astryx-container-reveal-e28d376f/lifecycle-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_container_reveal','use_container_reveal_lifecycle','item','thumbnail'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 67.536,
+        "log": "/tmp/astryx-container-reveal-e28d376f/native.log",
+        "kind": "browser",
+        "log_sha256": "48aebb27a8412ac1086502fb6bee554feb8b6c49ee9a3b39d0066f424ea0aa24"
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 24.468,
+        "log": "/tmp/astryx-container-reveal-e28d376f/planning-tests.log",
+        "kind": "tooling",
+        "log_sha256": "d00f51d83cc9ceba8ec65a70d54813f812402a15a38930e73dc557df3729d357"
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.656,
+        "log": "/tmp/astryx-container-reveal-e28d376f/plan.log",
+        "kind": "tooling",
+        "log_sha256": "97605c3cbc7aef37a45c84087d5b6bab2c786284ffb92858b46d0ec533134b8c"
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05,
+        "log": "/tmp/astryx-container-reveal-e28d376f/index.log",
+        "kind": "tooling",
+        "log_sha256": "ba412837a827787883b00ee41f37b6f6cad1683f49078dd3cf1813f8773d4c68"
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/tmp/validate_astryx_installed_queue_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.108,
+        "log": "/tmp/astryx-container-reveal-e28d376f/installed-parser.log",
+        "kind": "tooling",
+        "log_sha256": "83f1b8b03d7adaf76eca2943e3322bf00400e27b468e20367529cfa5540c9978"
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049,
+        "log": "/tmp/astryx-container-reveal-e28d376f/whitespace.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "passed_counts": {
+      "focused_related_ssr": 50,
+      "library_units": 87,
+      "doctests": 22,
+      "compiled_browser_suites": 4,
+      "runner_regressions": 22,
+      "planning_regressions": 51
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "comparator_changes": false,
+    "input_scope": "Desktop compiled Rust/Dioxus with trusted CDP key/mouse input, real DOM focus and separate coarse-pointer media emulation. No physical-device/AT speech or independently executed React paint claim."
+  },
+  "review": {
+    "kind": "static-read-only",
+    "exit_code": 0,
+    "blocking_findings": [],
+    "added_evidence": "Native/aria-disabled guards; all four dwell variants; focus interrupt and no-rerender; restored nonzero dwell; continuously hovered live options; pinned source focus/coarse conceal exceptions. Supplemental review found and resolved three provenance blockers: CI fetches full history, exact audited ID/text/blob tuple prevents non-inventory rewrites, and git ancestry plus prior unchecked-text proof rejects unrelated/closed snapshots. Negative regressions added.",
+    "not_runtime_original_acceptance": true
+  },
+  "preserved_runs": {
+    "initial-ssr.log": {
+      "sha256": "578c6c128569350a044d906773b06810568a9d11f526620185c8c49b6943f1bb",
+      "path": "/tmp/astryx-container-reveal-e28d376f/initial-ssr.log"
+    },
+    "initial-native.log": {
+      "sha256": "9e02c9c210ff0071459542b699b1acb0ed979dbac8bafdcf01aa8464783a5557",
+      "path": "/tmp/astryx-container-reveal-e28d376f/initial-native.log"
+    },
+    "artwork-corrected-native.log": {
+      "sha256": "4825abda954fbc806f126cf17495dd23b915a8e73affce12fade84c204c1f0c1",
+      "path": "/tmp/astryx-container-reveal-e28d376f/artwork-corrected-native.log"
+    },
+    "intrinsic-grid-native.log": {
+      "sha256": "180395d23a0407783b84fa88531c976a237ab8181ce5ac3bd04b961f77652208",
+      "path": "/tmp/astryx-container-reveal-e28d376f/intrinsic-grid-native.log"
+    },
+    "settled-control-native.log": {
+      "sha256": "620e3f9fa28b347853f8e1527595f94f1d964dff114658d9523012341a72fabe",
+      "path": "/tmp/astryx-container-reveal-e28d376f/settled-control-native.log"
+    },
+    "live-option-diagnostic.log": {
+      "sha256": "1941ab532a8875a932afe33fc508e1533d3079ca83ae0fb80bee575d962f12c2",
+      "path": "/tmp/astryx-container-reveal-e28d376f/live-option-diagnostic.log"
+    },
+    "optional-style-binding-native.log": {
+      "sha256": "a7672a6b5873d01351175b6585cdf796476bb023735c774d92e7874ed7f7e1cb",
+      "path": "/tmp/astryx-container-reveal-e28d376f/optional-style-binding-native.log"
+    },
+    "static-review.log": {
+      "sha256": "2cc2fe07a9a8a51a75a5c6ab50aaef68829aaa199caa6dd61c59d963bcf4f47f",
+      "path": "/tmp/astryx-container-reveal-e28d376f/static-review.log"
+    },
+    "provenance-review.log": {
+      "sha256": "c5169981c7e2c48e73e9f4ef1d930403e951d63179deb7185c9ab8462d63e98f",
+      "path": "/tmp/astryx-container-reveal-e28d376f/provenance-review.log"
+    }
+  },
+  "failure_classification": [
+    "Initial Rust fixture compilation: formatted key and moved Option in RSX formatting; fixed without suppression.",
+    "Initial artwork assertion found unresolved semantic registry aliases, fixed with actual pinned-template Heroicons source; assertion retained.",
+    "Grid stretch obscured intrinsic flow-size change; fixture aligns items start, geometric assertion retained.",
+    "A trusted intended control click changed Rust delay to zero (data-delay-ms=0, render count incremented), while a composed style retained 180ms. Supported fixture now binds optional hook style directly; disabled/zero/nonzero/remount assertions retained. No renderer-internal fix or old unchanged production regression claimed."
+  ],
+  "progress": {
+    "open_before": 2264,
+    "open_after_local_closure": 2258,
+    "closed_details": 6,
+    "verified_main_inventory_delta": 0
+  },
+  "remaining_gates": [
+    "Full migration parent remains unchecked; independent React paint, cross-engine, physical/hybrid-device and speech/hydration acceptance remain open.",
+    "Focus does not cancel hover conceal, and forced active conceals inverted children even on coarse pointer, matching pinned declarations; not a universal accessibility/touch guarantee.",
+    "Isolated current-main extraction, rechecks, both exact-head CI events, checked/proposed/actual tree equality and fetched-main ancestry remain required before publication/inventory ledger.",
+    "Specific TopNavMenu failed-Basic partial-merge authorization does not apply here. Its failure remains open.",
+    "Unrelated ButtonGroup/ProgressBar failures remain unresolved and were not rerun; Layer/private research remains unpublished.",
+    "No queue dispatch/hold release, archive/result rewrite, new dependency, diagnostic suppression, assertion/tolerance/budget change or automatic retry."
+  ]
+}

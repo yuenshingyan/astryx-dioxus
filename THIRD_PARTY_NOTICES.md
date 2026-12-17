@@ -68,6 +68,7 @@ The implementations under `src/toast/`, `src/avatar/`, `src/token/`, `src/stack_
 - Code Block follows `CodeBlock/CodeBlock.tsx`, its spec, and the adapted `useUser.ts` showcase at the same pin. See `docs/code-block-port.md`.
 - Timestamp follows the absolute formats in `Timestamp/Timestamp.tsx`, its spec, and the fixed instant in its showcase at the same pin. Its UTC calendar conversion adapts Howard Hinnant’s public-domain `civil_from_days` algorithm. See `docs/timestamp-port.md`.
 - Timer follows `Timer/Timer.tsx`, its component spec, and four catalog templates at the same pin. See `docs/timer-port.md`.
+- useContainerReveal follows `hooks/useContainerReveal.{ts,doc.mjs,test.tsx}`, `hooks/containerReveal.stylex.ts`, and the CLI-owned `Hooks/useContainerRevealHookUsage.{tsx,doc.mjs}` at the same pin. The source template metadata is preserved under `tests/fixtures/container-reveal/`; see `docs/use-container-reveal-port.md`.
 - useGridFocus follows `hooks/useGridFocus.{ts,doc.mjs,test.tsx}` and the CLI-owned `Hooks/useGridFocusHookUsage.{tsx,doc.mjs}` at the same pin. The Color Swatch Grid retains all sixteen original names/colors and its eight-column keyboard/selection behavior. Calendar framing is a hook consumer, not a completed Calendar migration. See `docs/use-grid-focus-port.md`.
 - useImageMode follows `hooks/useImageMode.{ts,doc.mjs,test.ts}` and `packages/cli/assets/templates/blocks/components/Hooks/useImageModeHookUsage.{tsx,doc.mjs}` at the same pin. Its offline night photo in `tests/fixtures/media-theme/moody-scene-horizontal-1.png` is copied from `apps/docsite/public/template-assets/moody-scene-horizontal-1.png` (Git blob `05115dd7bce5a8089c10f560e06cca9e7003bb02`), not a substitute image.
 - Thumbnail follows `Thumbnail/Thumbnail.tsx` and its five catalog templates at the same pin. The offline PNGs in `tests/fixtures/thumbnail/` come from the embedded gallery assets. See `docs/thumbnail-port.md`.
@@ -225,6 +226,8 @@ follows `packages/core/src/Code/` and the four CLI `components/Code/` templates
 at the same pinned revision. Shared typography tokens remain theme-owned.
 
 ## Heroicons (showcase glyphs only)
+
+- `examples/showcase/use_container_reveal.rs` uses the pinned row-actions template's Pencil and Trash outline paths from `@heroicons/react` 2.2.0 (archive integrity verified). No package dependency is installed.
 
 - `examples/showcase/top_nav_menu.rs` and its source-derived replay fixtures use the pinned templates' Chart Bar, Cog 6 Tooth, Users, and Magnifying Glass outline paths.
 

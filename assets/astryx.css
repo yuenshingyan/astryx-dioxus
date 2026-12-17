@@ -8436,3 +8436,108 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-rich-text__document li:last-child,
   .astryx-rich-text__document > :last-child { margin-block-end: 0; }
 }
+/* Adapted from Astryx hooks/containerReveal.stylex.ts. See THIRD_PARTY_NOTICES.md. */
+.astryx-container-reveal {
+  --_hover-delay: 0s;
+  --_reveal-opacity: 0;
+  --_reveal-position: absolute;
+  --_reveal-delay: 0s, var(--duration-fast);
+  --_reveal-delay-reduced: 0s, 0s;
+  --_conceal-opacity: 1;
+  --_fade-delay: 0s;
+}
+
+@media (hover: hover) {
+  .astryx-container-reveal:where(:hover:not(:disabled, [aria-disabled="true"])) {
+    --_reveal-opacity: 1;
+    --_reveal-position: static;
+    --_reveal-delay: var(--_hover-delay), var(--_hover-delay);
+    --_reveal-delay-reduced: var(--_hover-delay), var(--_hover-delay);
+    --_conceal-opacity: 0;
+    --_fade-delay: var(--_hover-delay);
+  }
+}
+
+/* Equal-specificity conditions preserve StyleX's per-condition composition. */
+.astryx-container-reveal--inactive {
+  --_reveal-opacity: 0;
+  --_reveal-position: absolute;
+  --_reveal-delay: 0s, var(--duration-fast);
+  --_reveal-delay-reduced: 0s, 0s;
+  --_conceal-opacity: 1;
+  --_fade-delay: 0s;
+}
+
+.astryx-container-reveal:where(:focus-within) {
+  --_reveal-opacity: 1;
+  --_reveal-position: static;
+  --_reveal-delay: 0s, 0s;
+  --_reveal-delay-reduced: 0s, 0s;
+  --_fade-delay: 0s;
+}
+
+@media (pointer: coarse) {
+  .astryx-container-reveal {
+    --_reveal-opacity: 1;
+    --_reveal-position: static;
+    --_reveal-delay: 0s, 0s;
+    --_reveal-delay-reduced: 0s, 0s;
+    --_fade-delay: 0s;
+  }
+}
+
+.astryx-container-reveal--active {
+  --_reveal-opacity: 1;
+  --_reveal-position: static;
+  --_reveal-delay: 0s, 0s;
+  --_reveal-delay-reduced: 0s, 0s;
+  --_conceal-opacity: 0;
+  --_fade-delay: 0s;
+}
+
+.astryx-container-reveal__content {
+  transition-property: opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+  transition-delay: var(--_fade-delay, 0s);
+}
+.astryx-container-reveal__content--reveal {
+  opacity: var(--_reveal-opacity, 1);
+}
+.astryx-container-reveal__content--conceal {
+  opacity: var(--_conceal-opacity, 1);
+}
+.astryx-container-reveal__content--reveal:where(:not(.astryx-container-reveal__content--preserved)) {
+  transition-property: opacity, position;
+  transition-duration: var(--duration-fast), 0s;
+  transition-behavior: allow-discrete;
+  transition-delay: var(--_reveal-delay, 0s, 0s);
+  position: var(--_reveal-position, static);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-container-reveal__content { transition-duration: 0s; }
+  .astryx-container-reveal__content--reveal:where(:not(.astryx-container-reveal__content--preserved)) {
+    transition-duration: 0s, 0s;
+    transition-delay: var(--_reveal-delay-reduced, 0s, 0s);
+  }
+}
+
+.astryx-container-reveal__content--shown {
+  opacity: 1;
+  position: static;
+  transition-delay: 0s;
+}
+.astryx-container-reveal__content--hidden {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.astryx-container-reveal__content--hidden:where(:not(.astryx-container-reveal__content--preserved)) {
+  position: absolute;
+}
+.astryx-container-reveal__content--hidden:where(:focus-within) {
+  opacity: 1;
+}
+.astryx-container-reveal__content--hidden:where(:focus-within:not(.astryx-container-reveal__content--preserved)) {
+  position: static;
+}
