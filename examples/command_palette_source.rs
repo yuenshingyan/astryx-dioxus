@@ -117,6 +117,7 @@ fn Harness() -> Element {
         },
     };
     let version = callback_version();
+    let picker_value = if is_picker() { Some(selected()) } else { None };
     rsx! {
         button { id:"close",onclick:move |_|is_open.set(false),"Close" }
         button { id:"open",onclick:move |_|is_open.set(true),"Open" }
@@ -145,7 +146,7 @@ fn Harness() -> Element {
         output { id:"callback-version","{version}" }
         CommandPaletteWithOptions {
             is_open:is_open(),is_inline:true,label:"Source commands",search_source:source,
-            value:is_picker().then(||selected()),max_height:360,
+            value:picker_value,max_height:360,
             on_open_change:move |open:bool|{if !open {close_requests+=1;}},
             on_value_change:move |value:String|{
                 activated.set(format!("{value}:{version}"));

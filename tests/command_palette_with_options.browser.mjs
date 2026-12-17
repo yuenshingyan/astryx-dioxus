@@ -4,6 +4,13 @@ assert.ok(process.env.COMMAND_PALETTE_SOURCE_URL, 'COMMAND_PALETTE_SOURCE_URL is
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.addScriptToEvaluateOnNewDocument', {source: `
     window.paletteListeners=new Map();
+    window.paletteHoldClearTimers=false; window.paletteHeldClearTimers=new Map();let timerId=-1;
+    const set=window.setTimeout.bind(window),clear=window.clearTimeout.bind(window);
+    window.setTimeout=(fn,delay,...args)=>{
+      if(delay===2000 && window.paletteHoldClearTimers){const id=timerId--;window.paletteHeldClearTimers.set(id,()=>fn(...args));return id;}
+      return set(fn,delay,...args);
+    };
+    window.clearTimeout=id=>{if(!window.paletteHeldClearTimers.delete(id))clear(id);};
     const add=Element.prototype.addEventListener,remove=Element.prototype.removeEventListener;
     Element.prototype.addEventListener=function(type,fn,...rest){
       if(type==='mouseover'&&this.classList.contains('astryx-command-palette-list'))window.paletteListeners.set(this,(window.paletteListeners.get(this)||0)+1);
@@ -99,10 +106,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`window.announcements.filter(text=>text==='Nothing matches').length===1`);
   await evaluate(`${input}.select()`);await send('Input.insertText',{text:'miss-two'});
   await waitFor(`window.announcements.filter(text=>text==='Nothing matches').length===2`);
-  await evaluate(`${input}.select()`);await send('Input.insertText',{text:'Alpha'});
+  // Hold only the shared channel's automatic expiry. A missing bootstrap clear
+  // must not pass merely because its normal two-second timer eventually runs.
+  await evaluate(`window.paletteHoldClearTimers=true;${input}.select()`);await send('Input.insertText',{text:'Alpha'});
   await waitFor(`window.announcements.some(text=>text==='Found 1 commands')`);
+  assert.equal(await evaluate('window.paletteHeldClearTimers.size'),1);
   await evaluate(`${input}.select()`);await press('Backspace',8);
   await waitFor(`${rows}?.length===6 && document.querySelector('[data-astryx-live-region="polite"]').textContent===''`);
+  assert.equal(await evaluate('window.paletteHeldClearTimers.size'),0,'bootstrap explicitly cancels automatic expiry');
+  await evaluate('window.paletteHoldClearTimers=false');
   // Source callbacks below are controlled external boundaries, not a live network.
   await click('pending'); await waitFor(`${rows}?.length===6`);
   await evaluate(`${input}.focus()`); await send('Input.insertText',{text:'A'});
