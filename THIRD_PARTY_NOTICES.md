@@ -226,6 +226,8 @@ at the same pinned revision. Shared typography tokens remain theme-owned.
 
 ## Heroicons (showcase glyphs only)
 
+- `examples/showcase/top_nav_menu.rs` and its source-derived replay fixtures use the pinned templates' Chart Bar, Cog 6 Tooth, Users, and Magnifying Glass outline paths.
+
 - `examples/showcase/breadcrumb_item.rs` includes the original Showcase's Home outline path.
 - `examples/showcase/button_group.rs` includes the clipboard-document, scissors, clipboard, and chevron-down outline SVG paths used by the original named showcase.
 - `examples/showcase/center.rs` includes the bold, italic, underline, list-bullet, link, photo, and inbox outline glyphs.

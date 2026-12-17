@@ -26,6 +26,7 @@
   --color-background-error-inverted: light-dark(#aa071e, #e3193b);
   --color-background-surface: light-dark(#fff, #1f1f22);
   --color-background-card: light-dark(#fff, #1f1f22);
+  --color-background-popover: light-dark(#fff, #28292c);
   --color-background-muted: light-dark(#0536590c, #1111127f);
   --color-on-dark: #fff;
   --color-on-light: #000;
@@ -62,7 +63,7 @@
   --color-text-teal: light-dark(#083943, #40dccd);
   --color-background-yellow: light-dark(#e2a40033, #e2a40033);
   --color-text-yellow: light-dark(#753f07, #fbce03);
-  --color-neutral: light-dark(#0536591a, #dfe2e533);
+  --color-neutral: light-dark(rgba(5, 54, 89, 0.1), rgba(223, 226, 229, 0.2));
   --color-overlay: light-dark(#01122866, #11111299);
   --color-shadow: light-dark(rgba(5, 54, 89, 0.1), rgba(0, 0, 0, 0.3));
   --color-on-dark: #fff;
@@ -236,6 +237,7 @@
   --color-on-warning-muted: var(--color-text-yellow);
   --color-on-error-muted: var(--color-text-red);
   --color-on-warning: #111;
+  --color-background-popover: light-dark(#fff, #1b1b1b);
   --color-background-gray: light-dark(#e2e2e2, #303030);
   --color-text-gray: light-dark(#1b1b1b, #d4d4d4);
   --color-background-blue: light-dark(#b9d7ff, #253c5a);
