@@ -79,6 +79,13 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(selection({path}, suites),
                 (True, not path.endswith(".rs"), ["use_icon", "use_icon_closure"], ["use_icon", "use_icon_lifecycle"]))
 
+    def test_static_source_owner_selects_its_isolated_compiled_consumer(self):
+        suites = {"tests/create_static_source.rs", "tests/create_static_source.browser.mjs"}
+        self.assertEqual(selection({"src/typeahead/create_static_source.rs"}, suites),
+                         (True, False, ["create_static_source"], ["create_static_source"]))
+        self.assertEqual(BROWSER_TARGETS["create_static_source"],
+                         ("static_source", "STATIC_SOURCE_URL"))
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))
