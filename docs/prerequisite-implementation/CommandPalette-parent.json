@@ -1,0 +1,241 @@
+{
+  "component": "CommandPalette source-backed prerequisite",
+  "phase": "DRAFT-BLOCKED-DO-NOT-MERGE",
+  "base": "afbc24f39bb60b5f964e7cb546b3ce77b7896106",
+  "checked_implementation_head": "0aac1fb370c006d57aed42e23c0f9d6b2d71d68b",
+  "source_fingerprint": "f8532b793adcba525d02e75867795c5524330498ba3023a0073ad983f3f1467b",
+  "source_files": {
+    "README.md": "c98610e0df3cc16bcb907c04b954641fc4966e39799dff630c2f59a3020bb9b8",
+    "docs/command-palette-source-port.md": "0cddc68717e4e5cac57f7a8c165d464029c245cfca7fb10d9e95071f01b19122",
+    "examples/command_palette_source.rs": "216ba69d8983a4f0e1155f7e910fe9fab91420430cf897e6ac9fc669618562c5",
+    "examples/showcase/command_palette_group.rs": "119164f3caa35136caab685b0c81e20e251bd8aa6d78442db24597fbb3f92772",
+    "examples/showcase/command_palette_pending.js": "c7c16dcf52b8f1dcc2cb259995560fcc611f36473d95f19a28d731ec3f932798",
+    "scripts/test_verify_queue_contribution.py": "2728a68d3f31456c666f2de3403ad223d2deaeef0f9adace8a6367632dfef4bc",
+    "scripts/verify_queue_contribution.py": "a4c822dad03d8dbecbf8f41daec688c6afa9fc4feaf2132b2f2391433ef9471a",
+    "src/command_palette/mod.rs": "40d9df902a21bd044c4739f742b3eb983c49a880100d388376c6f2d277158313",
+    "src/command_palette/source_list.js": "f9c1c6c38575d38dd66a69999be426a3a7e63eaaa5ce9dbad18aa81d0d34c694",
+    "src/command_palette/with_options.rs": "18a8456435eae3bb31923cc486bddc0b0c70057c41f87ab5d762d6d738f5c162",
+    "src/hooks/use_announce_rendered_text/mod.rs": "e26e42f974ffbd59ef4dbe9afd6bd632ec82a4daeb7b61102c877a5ee8a9decf",
+    "src/hooks/use_announce_rendered_text/use_announce_rendered_text.js": "e4bf1dfa5da8b101fbe588220eef094643892aad151621b201c864177737cec4",
+    "src/lib.rs": "08123ed26cf41ad594ad2350cad451e218691731e6821a27587ab9c276829248",
+    "src/typeahead/base_typeahead/search.rs": "595bc891c49ccbcc4fbc98617b8a4be4ee2bf2510df7bcc7d78ae50cdf8f12a9",
+    "src/typeahead/create_static_source.rs": "af67adee2fa134b53dfd7d4d0ae628f60edce1315117c4c05e81767fe081a490",
+    "src/typeahead/mod.rs": "1692e6d5e7308806c1982f205a37abc7a1e8fd26843d4b40d34c9cceda96b24f",
+    "tests/announcement.browser.mjs": "a8357734cff438c6311e0610d988bc555042cc09160f8437eff36d82ceffa2f1",
+    "tests/command_palette_group.browser.mjs": "58773f582defcbfb642d56b88f74923da7b5fe1a59fceef6c6d56eff2a72436b",
+    "tests/command_palette_with_options.browser.mjs": "102352983802f9e4df6a279cf09b84448c5ec51023d23067d6b995d5136d1d73",
+    "tests/command_palette_with_options.rs": "e1ece4c259ba61ff501a293a8fe45d44b2f3a1542742ccd9d41d5d37c215a07f"
+  },
+  "checks": [
+    {
+      "name": "styles",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/bundle_styles.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.061
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.414
+    },
+    {
+      "name": "no-default",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--no-default-features"
+      ],
+      "exit_code": 0,
+      "seconds": 21.202
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 491.726
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 89.313
+    },
+    {
+      "name": "wasm",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit_code": 0,
+      "seconds": 53.474
+    },
+    {
+      "name": "wasm-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 65.192
+    },
+    {
+      "name": "runner",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_verify_queue_contribution.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.369
+    },
+    {
+      "name": "planning-tests",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_check_prerequisite_queue_plan.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.191
+    },
+    {
+      "name": "plan",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_prerequisite_queue_plan.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.34
+    },
+    {
+      "name": "index",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/index_astryx_tasks.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.048
+    },
+    {
+      "name": "syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/command_palette_with_options.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.133
+    },
+    {
+      "name": "browser",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'text'],os.environ.copy())"
+      ],
+      "exit_code": 0,
+      "seconds": 256.488
+    },
+    {
+      "name": "installed-parser",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.112
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6
+    }
+  ],
+  "checks_limit": "These 15 draft-only checks exclude the known failed REQUIRED Spinner browser gate. They do not authorize acceptance or merge. No comparator/case/budget was weakened.",
+  "passed_rust_doc_tests": 1881,
+  "ignored_tests": 0,
+  "passed_compiled_browser_suites": 16,
+  "failed_required_gate": {
+    "suite": "spinner",
+    "assertion": "no per-frame style-recalculation loop",
+    "predicate": "UpdateLayoutTree events <= 2 in unchanged 1200ms trace",
+    "candidate_log": ".git/astryx-evidence/palette-parent-4bf65bde/local-failed-spinner/browser.log",
+    "unchanged_main_log": ".git/astryx-evidence/palette-parent-4bf65bde/unchanged-main-spinner.log",
+    "unchanged_main_head": "31b5b26f48962aafa0bdc4d6bef79d8ff2f3092d",
+    "unchanged_main_tree_equals_base_merge": true,
+    "root_cause_confirmed": false,
+    "merge_waiver": false,
+    "automatic_retry": false,
+    "threshold_changed": false,
+    "rerun_excluded_from_draft_checks_but_still_required": true
+  },
+  "static_review": "Two concrete announcement bugs fixed: bootstrap status clearing and per-occasion empty output. Pending same-owner close/delayed-bootstrap, old publishers and listener disposal added. Follow-up found bootstrap regression could pass by auto-expiry; fixture now controls only that expiry so a missing clear cannot pass. No remaining bounded production blocker identified by read-only review, but required runtime gate still fails.",
+  "source_hooks": "Pinned useAnnounceRenderedText.ts verified Git blob, including its occasion contract. Old helper retains default empty occasion; four-field JS configurations remain accepted with an optional fifth field.",
+  "compatibility": "Flat public API/props and Typeahead source enum unchanged. Existing engine behavior unchanged apart from crate visibility; source and grouping stay with their original owners.",
+  "open_scope": "Exact delayed Loading/busy-start-settle, ICU/generic source errors, modal-specific interaction, full composed context inheritance, independent React paint/device/speech/hydration and Group acceptance remain open. Basic notification adapter still differs from Toast.",
+  "inventory": 218,
+  "open_details": 2239,
+  "inventory_delta": 0,
+  "canonical_closures": [],
+  "full_parent_complete": false,
+  "holds_released": false,
+  "queue_dispatch_authorized": false,
+  "private_layer_or_ten_later_research_results_included": false
+}

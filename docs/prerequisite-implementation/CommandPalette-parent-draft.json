@@ -1,0 +1,36 @@
+{
+  "phase": "DRAFT-BLOCKED-required-Spinner-replay",
+  "pr": 514,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+  "head": "4d24a86301b76991de270aebfae7fa25178ad516",
+  "ci": {
+    "push": {
+      "run": 50093715308,
+      "attempt": 1,
+      "head": "4d24a86301b76991de270aebfae7fa25178ad516",
+      "event": "push",
+      "conclusion": "success"
+    },
+    "pull_request": {
+      "run": 50093731110,
+      "attempt": 1,
+      "head": "4d24a86301b76991de270aebfae7fa25178ad516",
+      "event": "pull_request",
+      "conclusion": "success"
+    }
+  },
+  "base": "afbc24f39bb60b5f964e7cb546b3ce77b7896106",
+  "checked_tree": "d19c22418c82e5a62f054361ca703fa2574731f5",
+  "proposed_tree": "d19c22418c82e5a62f054361ca703fa2574731f5",
+  "head_unchanged": true,
+  "source_fingerprint": "f8532b793adcba525d02e75867795c5524330498ba3023a0073ad983f3f1467b",
+  "is_draft": true,
+  "is_merged": false,
+  "merge_authorized": false,
+  "required_failed_gate": "Spinner idle style-recalculation trace, reproduced on unchanged main",
+  "failure_waiver": false,
+  "inventory": 218,
+  "open_details": 2239,
+  "inventory_delta": 0,
+  "canonical_closures": []
+}

@@ -19,6 +19,13 @@ parent still requires adaptation to the current context, retained list surface,
 empty-result announcements, Dialog repairs and source busy-state semantics.
 No Group canonical requirement or inventory status advances for either prerequisite.
 
+The additive parent and six-entry data-driven recipe are now in **draft
+[#514](https://github.com/yuenshingyan/astryx-dioxus/pull/514)**. Its main-based
+extraction passes 1,881 Rust/doc tests, 16 browsers and both first-attempt
+exact-head CI events. It is **not merged**: the required Spinner idle trace fails
+on both candidate and unchanged main. No waiver or comparator/budget change is
+authorized. See [blocked receipt](prerequisite-implementation/CommandPalette-parent.json).
+
 Compared Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `CommandPaletteGroup` source and API doc, the parent palette's grouping logic, `CommandPaletteList`, `CommandPaletteItem`, and both Group template docs and implementations.
 
 ## Implemented

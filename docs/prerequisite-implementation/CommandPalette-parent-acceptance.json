@@ -1,7 +1,16 @@
 {
   "component": "CommandPalette",
   "scope": "Source-backed parent prerequisite for CommandPaletteGroup; plan only",
-  "status": "source-reviewed; production-adaptation-not-started",
+  "status": "implemented; draft-514-blocked-required-Spinner-replay",
+  "draft": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+    "checked_head": "4d24a86301b76991de270aebfae7fa25178ad516",
+    "receipt": "CommandPalette-parent.json",
+    "verification": "1881 Rust/doc tests and 16 browser suites pass on independent fetched-main extraction. Both first-attempt exact-head CI events pass, unchanged head and checked/proposed tree/source fingerprint verified. This is not merge authorization.",
+    "failed_required_gate": "Spinner idle style-recalculation trace fails both candidate and unchanged main. Root cause unconfirmed. No waiver, retry, threshold/budget increase or merge authorization.",
+    "merged": false,
+    "remaining": "Resolve required Spinner gate or obtain explicit task-specific approval before merge. Exact delayed Loading/busy-start-settle, ICU/generic errors/modal/independent paint and full Parent/Group acceptance remain open."
+  },
   "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "source_manifest": ".git/astryx-evidence/command-palette-group-04696367/parent-pinned-sources.json",
   "published_prerequisites": [512, 513],

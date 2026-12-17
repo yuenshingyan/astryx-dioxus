@@ -1,6 +1,14 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "AX-and-static-source-prerequisites-verified-published; parent-adapter-not-started",
+  "status": "AX-and-static-source-prerequisites-published; parent-draft-514-blocked-required-Spinner-replay",
+  "parent_draft": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+    "receipt": "CommandPalette-parent.json",
+    "implemented": "Additive source-backed parent and exact six-entry data-driven Group recipe. Keeps flat API and source enum, current context, list surface and Typeahead request owner. Adds source-backed rendered-text occasion compatibility under its original hook owner.",
+    "verification": "1881 Rust/doc and 16 browser suites pass on main-based extraction; both first-attempt exact-head CI and checked/proposed tree/source equality pass.",
+    "blocking_gate": "Required Spinner idle trace fails on candidate and unchanged main. Draft remains unmerged; no waiver, comparison/budget relaxation, canonical closure or inventory credit.",
+    "remaining": "Spinner gate resolution, Group source-replay recovery, Basic Toast difference, exact Loading/ICU/modal/independent acceptance and parent closure remain open."
+  },
   "checkpoint": "04696367",
   "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "evidence_directory": ".git/astryx-evidence/command-palette-group-04696367",
@@ -78,5 +86,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Source-backed CommandPalette adapter, recovered Group raster closure suite, broader parent acceptance and independent upstream paint remain unrun. AX repair #512 and static source #513 are verified prerequisites only; no Group canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Recovered Group raster closure suite, full parent acceptance and independent upstream paint remain unrun. Parent implementation/data-driven recipe are tested but blocked as draft #514 by required Spinner replay failure, also reproduced unchanged main. AX repair #512 and static source #513 remain verified prerequisites only; no canonical requirement, parent, hold or inventory status advanced."
 }
