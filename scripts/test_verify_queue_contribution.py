@@ -45,6 +45,34 @@ class SelectionTests(unittest.TestCase):
              ["use_table_pagination", "use_table_pagination_lifecycle"]),
         )
 
+    def test_nested_row_status_owner_selects_existing_and_lifecycle_suites(self):
+        suites = {"tests/use_table_row_status.rs", "tests/use_table_row_status.browser.mjs",
+                  "tests/use_table_row_status_lifecycle.browser.mjs"}
+        self.assertEqual(
+            selection({"src/table/plugins/row_status/use_table_row_status.rs"}, suites),
+            (True, False, ["use_table_row_status"],
+             ["use_table_row_status", "use_table_row_status_lifecycle"]),
+        )
+
+    def test_row_status_pinned_artwork_requires_compiled_consumers(self):
+        suites = {"tests/use_table_row_status_closure.rs", "tests/use_table_row_status.browser.mjs",
+                  "tests/use_table_row_status_lifecycle.browser.mjs"}
+        self.assertEqual(
+            selection({"tests/fixtures/row-status/default-icons.tsx"}, suites),
+            (True, True, ["use_table_row_status_closure"],
+             ["use_table_row_status", "use_table_row_status_lifecycle"]),
+        )
+
+    def test_theme_factories_and_palette_select_their_consumers(self):
+        suites = {"tests/theme_icon_factories.rs", "tests/use_table_row_status_closure.rs",
+                  "tests/use_table_row_status.browser.mjs", "tests/use_table_row_status_lifecycle.browser.mjs"}
+        for owner in ["src/theme/component.rs", "src/icon/global_icon_registry.rs", "assets/styles/theme/tokens.css"]:
+            self.assertEqual(
+                selection({owner}, suites),
+                (True, owner.endswith(".css"), ["theme_icon_factories", "use_table_row_status_closure"],
+                 ["use_table_row_status", "use_table_row_status_lifecycle"]),
+            )
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))

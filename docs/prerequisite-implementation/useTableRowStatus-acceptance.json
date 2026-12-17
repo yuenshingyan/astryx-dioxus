@@ -1,0 +1,51 @@
+{
+  "component": "useTableRowStatus",
+  "status": "locally-verified-awaiting-isolated-publication",
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "implementation_started": true,
+  "shared_prerequisites": {
+    "theme_icons": "Initial static review found source semantic-theme glyph coverage blocked. Added provider-local pure IconFactory function pointers to the current ThemeName definition and existing Icon resolver. ThemeName Send/Sync/Debug/Eq, nearest same-name identity, live replacement, empty/global fallback and no-runtime/scope lookup are tested. This is additive, without ownership changes or a separate provider; node/closure entries, root registry, inheritance, variants and slots remain open.",
+    "palette": "Native unmodified Core paint found seven missing shared CSS tokens; values now match existing token_defaults.tsv and Git-verified tokens.stylex.ts. Shared palette remains in assets/styles/theme/tokens.css; bundle order is unchanged.",
+    "artwork": "All 29 default glyphs and three semantic SVG trees compare exactly against hash-verified pinned defaultIcons.tsx. JSX numeric overrides and spread precedence are projected literally; not independently executed React paint.",
+    "saved_bridge": "Inspected 222bc1cc5. Its older ThemeWithIcons/ThemeIconsContext shape was not substituted for the current provider-bound Theme definition. No old closure claims or wider variant API imported.",
+    "review": "Supplemental read-only review found no concrete bounded production blocker; themed owner teardown/remount assertions were added after its coverage note."
+  },
+  "closed_requirements": [],
+  "inventory_delta": 0,
+  "runtime_checks": "Unchanged baseline first passed four Rust tests and one compiled native suite. Expanded verification then passed all 18 checks: 55 related SSR, 87 local library tests, 22 docs, seven compiled browsers, 26 runner and 51 local planning regressions, strict native/no-default/WASM and installed parser. Separate executed closure receipt is useTableRowStatus.json; isolated extraction/rechecks/publication and inventory ledger remain pending.",
+  "baseline_checks": [
+    {"command":["cargo","test","--locked","--offline","--test","use_table_row_status"],"exit_code":0,"log":"/tmp/astryx-table-row-status-33ffa650/baseline-ssr.log","sha256":"27676f6b007c53be210e5985e5d962c8c859f1388101aa170f5c410499d210e5"},
+    {"command":["scripts/verify_queue_contribution.py::run_browser", "use_table_row_status"],"exit_code":0,"log":"/tmp/astryx-table-row-status-33ffa650/baseline-native.log","sha256":"f41f16fc8362c37ae1bb4be51ae30236ef9684ff945c86ffd5fc83891d7ba0cf"}
+  ],
+  "requirements": ["useTableRowStatus:01", "useTableRowStatus:02", "useTableRowStatus:03", "useTableRowStatus:04", "useTableRowStatus:05", "useTableRowStatus:06", "useTableRowStatus:07"],
+  "verified_sources": [
+    {"path":"packages/core/src/Table/plugins/rowStatus/useTableRowStatus.tsx","git_blob":"8da50e283b764f10a0505bdddfd37dc51f8668bf","sha256":"caf049edf125ba64b5f30ac6ec81ca012aea972de020e4a7b906a87a026bbc29","bytes":8393},
+    {"path":"packages/core/src/Table/plugins/rowStatus/useTableRowStatus.test.tsx","git_blob":"18b4067c287434856271ebd8a22de016c2730ecc","sha256":"1df9b525be8b52f95db9e4925d4634ad32b7749c42cda36dd89a28d5e3501778","bytes":16650},
+    {"path":"packages/core/src/Table/useTableRowStatus.doc.mjs","git_blob":"08b3138f1524c6024e437da61d70d962b9b0c958","sha256":"036de1c13f7c23a10e7563437fb1248866a39559b278b1d05c999ca0445667ab","bytes":3217},
+    {"path":"packages/core/src/Table/types.ts","git_blob":"5ee9af36a48b7a91444bb8c06cce75fb6f1f81f3","sha256":"5c95d062fd70f09710ecfae80c2506bf0339c85690ddf2de9b411dc6742af958","bytes":29208},
+    {"path":"packages/cli/assets/templates/blocks/components/Table/TableRowStatusTable.tsx","git_blob":"881e7b17f06ff9b4590eb0f928dc3f64c7c8e0ec","sha256":"2ffe5e87e4a15b9e94e459f2c1bf26e663b931ff5912b6cd2c0f25c8779e4f34","bytes":1836},
+    {"path":"packages/cli/assets/templates/blocks/components/Table/TableRowStatusTable.doc.mjs","git_blob":"d25ebb1afacb856cc7d0647795ca1e4239813802","sha256":"28b05475016635f35452ba38d483118f1032a4e2be1762bad26548627a94f76e","bytes":600}
+  ],
+  "source_verification": "Six pinned GitHub contents fetched, decoded and Git-blob verified. Four Core files additionally match the complete cached upstream tree byte-for-byte. Static source inspection is not executed upstream acceptance.",
+  "existing_work": {
+    "implementation_commit": "1ee8b09b9",
+    "owners": ["src/table/plugins/row_status/use_table_row_status.rs", "src/table/component.rs", "src/table/table_body.rs", "src/table/table_row.rs"],
+    "assertions": ["tests/use_table_row_status.rs", "tests/use_table_row_status.browser.mjs"],
+    "showcase": "examples/showcase/use_table_row_status.rs",
+    "assessment": "Existing typed exclusive status branches, paint-only custom dots/icons, stable Rc getter identity and six source-template jobs are recoverable. Existing assertions cover semantic glyphs/tokens, custom colors, all 29 documented icon names, localization, empty cells and hover tooltip. Inspect every assertion before extending; do not replace the union with weaker fixtures."
+  },
+  "bounded_scope": [
+    "Keep existing public row_status Table adapter and current source owners. No new TablePlugins field, public API break, dependency, ownership move or policy is approved; source literal plugins.rowStatus parity remains a separate parent concern.",
+    "Verify all ten named custom paints as dots and explicit icons, raw CSS/custom-property paint, all three semantic statuses, all 29 documented icon names and null/blank-label boundaries. Preserve released named Icon color mapping rather than unifying dot/icon paints.",
+    "Add controlled live data/status/getter changes, unchanged versus replaced getter identity and callback evaluation evidence without caching row results. Verify source 28px gutter, exact 8px dots and unchanged caller row order/selection/index composition.",
+    "Retain exact source jobs, owners, labels and states; verify localized visually blank column header and role-img names using scoped AX. Separate token mutation diagnostics from actual active-theme paint and hover tooltip evidence.",
+    "Exercise actual hook/Table owner removal/remount and live localization; keep Tooltip resources under Tooltip ownership. Do not claim physical devices, speech, hydration, independent React paint or full Table/Tooltip acceptance."
+  ],
+  "verification_plan": [
+    "Run unchanged existing focused SSR/native suites first and preserve failures; no automatic retries or baseline replacement.",
+    "Add bounded SSR/native lifecycle assertions, mandatory mounted fixture URLs and nested-owner runner selection without weakening existing values, comparators or budgets.",
+    "Run related SSR/library/docs, strict all-target/native/no-default/WASM, styles/fmt, runner/planning and actual installed version-2 parser checks.",
+    "Only supported canonical details may close after executed proof. Preserve parent/dispatch holds and all historical outcomes. Re-extract onto fetched main, independently recheck and require both exact-head CI events plus head/tree/ancestry proof, followed by a separate ledger."
+  ],
+  "preservation": "Pagination #506 and ledger #507 are complete and verified: 216/261 integrated, 2251 open details. This source-audit plan changes neither count. Private Layer ancestry and ten later local research results remain unpublished. TopNavMenu's known Basic failure/partial-merge authorization is unrelated; no transferred waiver, queue dispatch or hold release."
+}
