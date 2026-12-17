@@ -7,7 +7,7 @@ use dioxus::prelude::*;
 
 use super::use_announce::ANNOUNCE_CONTROLLER;
 
-type WireConfig = (String, bool, String, u64);
+type WireConfig = (String, bool, String, u64, String);
 
 fn start_controller(config: &WireConfig) -> document::Eval {
     let controller = document::eval(&format!(
@@ -35,10 +35,27 @@ pub(crate) fn use_announce_rendered_text(
     is_active: bool,
     fallback_text: String,
 ) -> EventHandler<MountedEvent> {
+    use_announce_rendered_text_on_occasion(root_selector, is_active, fallback_text, String::new())
+}
+
+/// Re-announces unchanged rendered words when a new source-owned occasion settles.
+/// Existing callers keep their appearance/text-change deduplication policy.
+pub(crate) fn use_announce_rendered_text_on_occasion(
+    root_selector: String,
+    is_active: bool,
+    fallback_text: String,
+    occasion: String,
+) -> EventHandler<MountedEvent> {
     let mut controller = use_signal(|| None::<document::Eval>);
     let revision = use_hook(|| Rc::new(Cell::new(0_u64)));
     revision.set(revision.get().wrapping_add(1));
-    let config = (root_selector, is_active, fallback_text, revision.get());
+    let config = (
+        root_selector,
+        is_active,
+        fallback_text,
+        revision.get(),
+        occasion,
+    );
     use_drop(move || {
         if let Some(controller) = *controller.peek() {
             let _ = controller.send("dispose");

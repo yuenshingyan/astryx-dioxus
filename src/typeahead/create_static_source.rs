@@ -102,7 +102,7 @@ impl StaticTypeaheadSource {
     }
 }
 
-fn is_ecmascript_whitespace(character: char) -> bool {
+pub(crate) fn is_ecmascript_whitespace(character: char) -> bool {
     matches!(
         character,
         '\u{0009}'..='\u{000d}'

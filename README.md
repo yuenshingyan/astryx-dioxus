@@ -4,7 +4,9 @@ Reusable Astryx UI components for Dioxus 0.7.
 
 [Static Typeahead sources](docs/create-static-source-port.md) provide pure label/keyword
 search and explicit, scope-checked adaptation to the existing Typeahead API.
-This prerequisite does not complete the source-backed CommandPalette migration.
+The additive [source-backed palette](docs/command-palette-source-port.md) now
+uses that API with grouping, controlled picker state and cancellable pending
+requests. These prerequisites do not complete CommandPalette or Group migration.
 
 ## Status
 

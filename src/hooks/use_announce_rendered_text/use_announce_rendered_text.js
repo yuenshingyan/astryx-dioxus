@@ -48,7 +48,8 @@ const isEligible = () => config?.[1] && currentElement?.isConnected
   && !currentElement.parentElement?.closest(LIVE_CONTAINER);
 const update = next => {
   config = next;
-  const [selector, isActive, fallbackText, revision] = next;
+  // The optional occasion keeps older four-field configurations compatible.
+  const [selector, isActive, fallbackText, revision, occasion = ''] = next;
   // The selector is an internal boundary, but still fail silent for a malformed
   // or non-unique external root rather than reading an unrelated element.
   let matches;
@@ -86,8 +87,9 @@ const update = next => {
         return !target || target.closest(HIDDEN) ? '' : renderedText(target);
       }).join(' ')) || normalizeText(fallbackText);
   }
-  if (!text || spoken === text) return;
-  spoken = text;
+  const utterance = `${occasion}\u0000${text}`;
+  if (!text || spoken === utterance) return;
+  spoken = utterance;
   if ((isFirst && renderedWithLoadingPage) || isHydration || document.readyState !== 'complete') return;
   // Bind the root as well as eligibility: a span/div swap must not expose a
   // queued share whose old DOM root has already gone away.

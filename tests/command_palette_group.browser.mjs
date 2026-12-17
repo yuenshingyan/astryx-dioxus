@@ -87,6 +87,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       '#command-palette-group-${example} [role=option]'), option => option.getAttribute('aria-selected'))`),
       Array.from({length: example === 'basic' ? 4 : 6}, () => 'false'));
   }
+  const data = `document.getElementById('command-palette-group-data')`;
+  await waitFor(`${data}?.querySelectorAll('[role=option]').length === 6`);
+  assert.deepEqual(await evaluate(`Array.from(${data}.querySelectorAll('[role=group]'), group => [
+    group.getAttribute('aria-label'), Array.from(group.querySelectorAll('[role=option]'), n => [n.dataset.value,n.textContent.trim()])])`), [
+    ['Recent Files', [['index','index.tsx'],['app','App.tsx']]],
+    ['Commands', [['settings','Open Settings'],['terminal','Toggle Terminal']]],
+    ['Preferences', [['theme','Color Theme'],['font','Font Size']]],
+  ]);
+  assert.equal(await evaluate(`${data}.querySelector('input[role=combobox]').hasAttribute('aria-activedescendant')`), false);
   assert.deepEqual(exceptions, []);
   console.log('CommandPaletteGroup: scoped labelled options, layout, all programmatic activations and trusted pointer delivery without persistent selection passed');
 });

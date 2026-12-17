@@ -65,9 +65,11 @@ async function contracts(source) {
       if (resolve) { const next = resolve; resolve = null; next(value); } else queue.push(value);
       await Promise.resolve(); await Promise.resolve();
     };
-    const render = (name = fallback, active = isActive, sameRevision = false) => post([
-      `#${element.id}`, active, name, sameRevision ? revision : ++revision,
-    ]);
+    const render = (name = fallback, active = isActive, sameRevision = false, occasion) => {
+      const config = [`#${element.id}`, active, name, sameRevision ? revision : ++revision];
+      if (occasion !== undefined) config.push(occasion);
+      return post(config);
+    };
     await render();
     return { render, drop: async () => { await post('dispose'); await task; } };
   };
@@ -96,6 +98,16 @@ async function contracts(source) {
   clear();
   await a.drop();
   initial.remove();
+  const occasionRoot = root('occasion', 'Nothing matches');
+  const occasionOwner = await mount(occasionRoot);
+  settle(); clear();
+  await occasionOwner.render('Loading', true, false, 'first query');
+  settle(); check(text() === 'Nothing matches', 'first occasion re-announces existing words'); clear();
+  await occasionOwner.render('Loading', true, false, 'first query');
+  check(!frames.size && !text(), 'same occasion and words remain deduplicated');
+  await occasionOwner.render('Loading', true, false, 'second query');
+  settle(); check(text() === 'Nothing matches', 'new occasion re-announces unchanged words'); clear();
+  await occasionOwner.drop(); occasionRoot.remove();
   const exposed = root('exposed');
   const exposedOwner = await mount(exposed, 'Exposed status');
   settle(); await exposedOwner.drop();

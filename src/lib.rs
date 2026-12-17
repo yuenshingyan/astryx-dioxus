@@ -207,8 +207,10 @@ pub use collapsible::{
 pub use command_palette::{
     CommandPalette, CommandPaletteEmpty, CommandPaletteEmptyProps, CommandPaletteFooter,
     CommandPaletteFooterProps, CommandPaletteGroup, CommandPaletteGroupProps, CommandPaletteInput,
-    CommandPaletteInputProps, CommandPaletteItem, CommandPaletteItemProps, CommandPaletteList,
-    CommandPaletteListProps, CommandPaletteOption, CommandPaletteProps,
+    CommandPaletteInputProps, CommandPaletteItem, CommandPaletteItemProps,
+    CommandPaletteItemRenderProps, CommandPaletteList, CommandPaletteListProps,
+    CommandPaletteOption, CommandPaletteProps, CommandPaletteWithOptions,
+    CommandPaletteWithOptionsProps,
 };
 pub use complex_selector::{
     ComplexSelector, ComplexSelectorChangeAction, ComplexSelectorContent, ComplexSelectorHandle,
