@@ -22,6 +22,18 @@ let ocean = ThemeName::define_theme(
 
 `ocean` is example data. `with_motion("expressive".parse()?, 1.17)` sets a character (`crisp`, `standard`, or `expressive`) and a continuous duration multiplier clamped to 0.75–1.5. The character sets entrance and move easing, not exit easing. Explicit tokens override generated tokens. `ThemeName::with_syntax` still writes a `SyntaxThemeDefinition` to the same scope; a closer `SyntaxTheme` or per-block override takes precedence. See [SyntaxTheme port notes](syntax-theme-port.md).
 
+## Bounded icon-factory follow-up
+
+`ThemeName::with_icon_factories` adds an optional table of pure `IconFactory`
+function pointers to the existing Theme definition. Matching nearest-provider
+artwork precedes global/builtin icons, explicit empty output remains empty, and
+same-name provider identities are isolated. Factory requests use the resolved
+size with variant None. The method validates keys and retains ThemeName's
+Send/Sync/Debug/Eq contracts. It does not implement node/closure-valued entries,
+root registry synchronization, inherited theme definitions, variants or slots.
+No Theme parent/detail closure is credited by the row-status work. See the
+[row-status scope and verification limits](use-table-row-status-port.md).
+
 ## Assignment coverage
 
 - Implemented: runtime and ahead-of-time token declarations (Theme:02, 04), CSS motion tokens (Theme:03), Ocean (Theme:05), Apply (Theme:06), Nested (Theme:07), Distinct (Theme:08), and state-driven Switch Themes (Theme:09). The Distinct example reuses the existing shared card content and scheme switch.

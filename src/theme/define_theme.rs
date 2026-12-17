@@ -2,10 +2,48 @@
 
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
+use std::sync::Arc;
 
 use super::component::InvalidThemeName;
+use crate::InvalidIconName;
+use crate::icon::global_icon_registry::{IconFactory, validated_entries};
 
 pub(super) type ThemeTokens = BTreeMap<String, ThemeTokenValue>;
+
+/// Provider-local factory identity; no virtual nodes or UI-thread closures are
+/// stored in ThemeName, preserving its Send/Sync contract.
+#[derive(Clone)]
+pub(super) struct ThemeIconFactories(Arc<BTreeMap<String, IconFactory>>);
+
+impl ThemeIconFactories {
+    pub(super) fn new(
+        icons: impl IntoIterator<Item = (String, IconFactory)>,
+    ) -> Result<Self, InvalidIconName> {
+        Ok(Self(Arc::new(
+            validated_entries(icons)?.into_iter().collect(),
+        )))
+    }
+
+    pub(super) fn get(&self, name: &str) -> Option<IconFactory> {
+        self.0.get(name).copied()
+    }
+}
+
+impl PartialEq for ThemeIconFactories {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+impl Eq for ThemeIconFactories {}
+
+impl fmt::Debug for ThemeIconFactories {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ThemeIconFactories")
+            .field("keys", &self.0.keys())
+            .finish()
+    }
+}
 
 /// A mode-independent CSS value or values in light, dark order.
 #[derive(Clone, Debug, PartialEq, Eq)]

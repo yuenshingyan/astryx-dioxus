@@ -24,3 +24,4 @@ pub use types::{
     WordBreak,
 };
 pub use use_theme::ResolvedTheme;
+pub(crate) use use_theme::resolve_theme_icon;

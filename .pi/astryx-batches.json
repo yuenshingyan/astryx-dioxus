@@ -7878,36 +7878,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "useTableRowStatus:01",
-            "text": "Required `getStatus(item)` returns semantic `{status,label}`, custom `{color,icon?,label}`, or `null` for empty status cell."
-          },
-          {
-            "id": "useTableRowStatus:02",
-            "text": "Semantic `status`: `success`, `warning`, `error`; theme resolves matching glyph and tone, cannot combine with custom color/icon branch."
-          },
-          {
-            "id": "useTableRowStatus:03",
-            "text": "Custom named paint choices documented in type: `accent`, `success`, `error`, `warning`, `red`, `orange`, `green`, `yellow`, `blue`, `gray`; arbitrary CSS string also accepted, not a closed palette."
-          },
-          {
-            "id": "useTableRowStatus:04",
-            "text": "Custom marker without icon is stable `8px` dot, even for semantic-named colors; explicit icon uses caller glyph. Named custom icons retain released Icon color mapping; raw CSS color icons inherit exact paint."
-          },
-          {
-            "id": "useTableRowStatus:05",
-            "text": "Explicit icon names: `close`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronsLeft`, `chevronsRight`, `check`, `success`, `error`, `warning`, `info`, `calendar`, `clock`, `externalLink`, `menu`, `moreHorizontal`, `search`, `upload`, `arrowUp`, `arrowDown`, `arrowsUpDown`, `funnel`, `eyeSlash`, `viewColumns`, `copy`, `checkDouble`, `wrench`, `stop`, `microphone`."
-          },
-          {
-            "id": "useTableRowStatus:06",
-            "text": "Required `label` becomes role-img accessible name plus supplemental hover tooltip; column header visually blank with localized screen-reader `Row status` name (`@astryx.table.rowStatus.columnHeader`)."
-          },
-          {
-            "id": "useTableRowStatus:07",
-            "text": "Memoize getStatus with useCallback for stable plugin identity; status color alone does not replace label."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "createAnimator",

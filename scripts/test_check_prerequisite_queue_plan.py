@@ -12,7 +12,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2251)
+        self.assertEqual(result["requirements"], 2244)
         self.assertEqual(result["held"], 253)
         # Reviews move from eligible to recorded without changing this selection.
         self.assertEqual(result["recorded_results"] + result["eligible"], 14)

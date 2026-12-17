@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
 import {withTarget} from './card_metrics.mjs';
 
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+export async function checkRowStatus({send, evaluate, waitFor, exceptions}) {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setDeviceMetricsOverride', {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
   const jobs = `document.getElementById('table-row-status-jobs')`;
   const custom = `document.getElementById('table-row-status-custom-paint')`;
   await waitFor(`${jobs}?.tBodies[0]?.rows.length === 6 && ${custom}?.tBodies[0]?.rows.length === 3`);
@@ -24,6 +24,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       header: [header.scope, header.textContent.trim(), hiddenLabel.position, hiddenLabel.clip],
       columnWidth: [header, ...rows.map(row => row.cells[0])].every(cell => Math.abs(cell.getBoundingClientRect().width - 28) < 1),
       jobs: rows.map(row => row.cells[1].textContent.trim()),
+      owners: rows.map(row => row.cells[2].textContent.trim()),
+      states: rows.map(row => row.cells[3].textContent.trim()),
       statuses: rows.map((_, index) => status(index).getAttribute('aria-label')),
       distinctSemanticGlyphs: new Set(glyphs).size,
       semanticAndCustomColors: [0, 1, 2, 5].map(index => getComputedStyle(status(index).querySelector('svg')).color),
@@ -33,6 +35,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     header: ['col', 'Row status', 'absolute', 'rect(0px, 0px, 0px, 0px)'],
     columnWidth: true,
     jobs: ['build-core', 'lint', 'unit-tests', 'docsite-deploy', 'smoke-test', 'snapshot-review'],
+    owners: ['Ava', 'Liam', 'Zoe', 'Max', 'Mia', 'Noah'],
+    states: ['failed', 'running', 'succeeded', 'queued', 'succeeded', 'needsAttention'],
     statuses: ['Failed', 'Running', 'Succeeded', 'Queued', 'Succeeded', 'Needs attention'],
     distinctSemanticGlyphs: 3,
     semanticAndCustomColors: ['rgb(21, 22, 23)', 'rgb(41, 42, 43)', 'rgb(31, 32, 33)', 'rgb(41, 42, 43)'],
@@ -84,4 +88,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1, y: 1});
   await waitFor(`!${tip}.matches(':popover-open')`);
   assert.deepEqual(exceptions, []);
-});
+  console.log('useTableRowStatus: unchanged template/paint/geometry/AX/hover assertion union passed');
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  assert.ok(process.env.SHOWCASE_URL, 'SHOWCASE_URL is required');
+  await withTarget(async target => {
+    await target.send('Page.navigate', {url: process.env.SHOWCASE_URL});
+    await checkRowStatus(target);
+  });
+}

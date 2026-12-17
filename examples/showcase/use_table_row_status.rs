@@ -8,6 +8,13 @@ use astryx_dioxus::{
     UseTableRowStatusConfig, use_table_row_status,
 };
 
+#[path = "use_table_row_status_cases.rs"]
+mod cases;
+use cases::{LiveRowStatus, RowStatusMatrix};
+#[path = "use_table_row_status_theme.rs"]
+mod theme_cases;
+use theme_cases::ThemedRowStatusExamples;
+
 #[derive(Clone, Copy)]
 enum JobState {
     Failed,
@@ -70,7 +77,9 @@ const JOBS: [(&str, &str, &str, JobState); 6] = [
 ];
 
 #[component]
-pub(super) fn TableRowStatusTable() -> Element {
+pub(super) fn TableRowStatusTable(#[props(default)] has_diagnostics: bool) -> Element {
+    // Avoid mounting dozens of unused Tooltip controllers in the full showcase.
+    let mut is_matrix_open = use_signal(|| false);
     let get_status = use_hook(|| -> TableRowStatusGetter {
         Rc::new(|row| {
             JOBS.iter()
@@ -105,6 +114,11 @@ pub(super) fn TableRowStatusTable() -> Element {
         h3 { "useTableRowStatus - Semantic and Custom Markers" }
         Table { id: "table-row-status-jobs", label: "Jobs", data, row_status, has_hover: true }
         CustomStatusPaint {}
+        details { id: "row-status-matrix-disclosure",
+            summary { onclick: move |_| is_matrix_open.toggle(), "Row status marker matrix" }
+            if is_matrix_open() { RowStatusMatrix {} ThemedRowStatusExamples {} }
+        }
+        if has_diagnostics { LiveRowStatus {} }
     }
 }
 

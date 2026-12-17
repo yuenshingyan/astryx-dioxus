@@ -766,15 +766,7 @@
     "owner": "agent-07",
     "phase": "review",
     "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
-    "requirements": [
-      "useTableRowStatus:01",
-      "useTableRowStatus:02",
-      "useTableRowStatus:03",
-      "useTableRowStatus:04",
-      "useTableRowStatus:05",
-      "useTableRowStatus:06",
-      "useTableRowStatus:07"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:useTableRowStatus"
     ],

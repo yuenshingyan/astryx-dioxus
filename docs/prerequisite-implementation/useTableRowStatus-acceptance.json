@@ -1,11 +1,18 @@
 {
   "component": "useTableRowStatus",
-  "status": "source-audited-unchanged-baseline-passed-expanded-verification-planned",
+  "status": "locally-verified-awaiting-isolated-publication",
   "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
-  "implementation_started": false,
+  "implementation_started": true,
+  "shared_prerequisites": {
+    "theme_icons": "Initial static review found source semantic-theme glyph coverage blocked. Added provider-local pure IconFactory function pointers to the current ThemeName definition and existing Icon resolver. ThemeName Send/Sync/Debug/Eq, nearest same-name identity, live replacement, empty/global fallback and no-runtime/scope lookup are tested. This is additive, without ownership changes or a separate provider; node/closure entries, root registry, inheritance, variants and slots remain open.",
+    "palette": "Native unmodified Core paint found seven missing shared CSS tokens; values now match existing token_defaults.tsv and Git-verified tokens.stylex.ts. Shared palette remains in assets/styles/theme/tokens.css; bundle order is unchanged.",
+    "artwork": "All 29 default glyphs and three semantic SVG trees compare exactly against hash-verified pinned defaultIcons.tsx. JSX numeric overrides and spread precedence are projected literally; not independently executed React paint.",
+    "saved_bridge": "Inspected 222bc1cc5. Its older ThemeWithIcons/ThemeIconsContext shape was not substituted for the current provider-bound Theme definition. No old closure claims or wider variant API imported.",
+    "review": "Supplemental read-only review found no concrete bounded production blocker; themed owner teardown/remount assertions were added after its coverage note."
+  },
   "closed_requirements": [],
   "inventory_delta": 0,
-  "runtime_checks": "Unchanged existing baseline executed for this task: four focused Rust tests and the compiled use_table_row_status browser suite passed. Expanded lifecycle/paint matrix, final checks and acceptance are still pending; no detail is closed.",
+  "runtime_checks": "Unchanged baseline first passed four Rust tests and one compiled native suite. Expanded verification then passed all 18 checks: 55 related SSR, 87 local library tests, 22 docs, seven compiled browsers, 26 runner and 51 local planning regressions, strict native/no-default/WASM and installed parser. Separate executed closure receipt is useTableRowStatus.json; isolated extraction/rechecks/publication and inventory ledger remain pending.",
   "baseline_checks": [
     {"command":["cargo","test","--locked","--offline","--test","use_table_row_status"],"exit_code":0,"log":"/tmp/astryx-table-row-status-33ffa650/baseline-ssr.log","sha256":"27676f6b007c53be210e5985e5d962c8c859f1388101aa170f5c410499d210e5"},
     {"command":["scripts/verify_queue_contribution.py::run_browser", "use_table_row_status"],"exit_code":0,"log":"/tmp/astryx-table-row-status-33ffa650/baseline-native.log","sha256":"f41f16fc8362c37ae1bb4be51ae30236ef9684ff945c86ffd5fc83891d7ba0cf"}

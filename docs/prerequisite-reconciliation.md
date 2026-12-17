@@ -4,7 +4,25 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useTablePagination acceptance
+## Latest local useTableRowStatus acceptance
+
+The existing hook/adapter now has executed proof for **useTableRowStatus:01–07**.
+A missing semantic-theme glyph prerequisite was repaired within current
+Theme/Icon owners using additive pure factory pointers (preserving ThemeName
+Send/Sync/Debug/Eq), plus seven missing shared CSS icon tokens. All 18 checks
+passed: 55 related SSR, 87 local library tests, 22 docs, seven compiled browsers,
+26 runner and 51 planning regressions, strict native/no-default/WASM and installed
+parser. The existing Icon RGBA replay and its 75-second limit remain unchanged;
+eager hidden matrix mounting was fixed with lazy disclosure after a passing
+unchanged-main baseline. All failures and source differences remain recorded.
+Counts: **2,244 open requirements / 267 tasks / 0 eligible / 253 held /
+14 recorded research results**. Inventory stays **216/261** pending isolated
+main-based extraction/rechecks, both exact-head CI events, tree/ancestry proof
+and a separate ledger. Full parents and dispatch holds remain. See the
+[port](use-table-row-status-port.md) and
+[receipt](prerequisite-implementation/useTableRowStatus.json).
+
+## Previous local useTablePagination acceptance
 
 The specifically approved optional `TablePlugins.pagination` field and controlled
 plugin now have executed proof for **useTablePagination:01–07**. All 18 selected

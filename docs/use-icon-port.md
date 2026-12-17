@@ -2,6 +2,18 @@
 
 Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Icon/useIcon.ts`, `Icon/useIcon.doc.mjs`, `Icon/Icon.doc.mjs`, `Icon/defaultIcons.tsx`, `Icon/globalIconRegistry.tsx`, `theme/useTheme.ts`, `theme/themeRegistry.ts`, and the `Icon/useIconHookUsage` template. Also inspected the saved Icon and Theme changes in `222bc1cc`.
 
+## Current bounded row-status follow-up
+
+Provider-local pure function-pointer artwork is now supported through
+`ThemeName::with_icon_factories` and the existing nearest Theme context. `Icon`
+and `use_icon` share that lookup before global/default artwork; explicit empty
+output remains final. Same-name nesting/live replacement and medium versus xsm
+requests have focused coverage. This does not add root theme registration,
+node/closure-valued entries, inherited variants or component slots, and does not
+close useIcon's own requirements. Earlier assignment history below is preserved;
+its provider-only blocker is superseded by this bounded repair. See the
+[row-status scope](use-table-row-status-port.md).
+
 ## Implementation
 
 - `src/icon/use_icon.rs` exposes `use_icon(name: &str) -> Element` using the same named resolver as `Icon`, without the component's wrapper. It always requests medium artwork with no variant, regardless of the surrounding icon size. Use `Icon { icon: name, ... }` for explicit sizing, color, or accessible labeling.

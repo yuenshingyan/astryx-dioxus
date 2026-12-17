@@ -9,6 +9,18 @@ Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Icon.tsx`
 - **Icon:08:** On web, `svg_ref` reports the actual descendant SVG or `None` if absent/detached. Lookup follows updates to Icon's own props and resolved glyph, not an independently redrawn child component. Native renderers do not supply a DOM handle. The existing direct-artwork wrapper stays in place; `xstyle` declarations compose between the base styles and inline `style`, and `class` joins the base class.
 - **Icon:09–13:** `examples/showcase/icon.rs` contains `IconNonSemanticColors`, `IconSemanticColors`, `IconShowcase`, `IconSizes`, and `IconStatusIcons`. The palette arrangement is present but its exact theme paint is blocked below.
 
+## Current bounded row-status follow-up
+
+`ThemeName::with_icon_factories` now supplies nearest-provider pure factories to
+the shared named resolver; it preserves ThemeName Send/Sync and terminal empty
+outputs without adding variants or a separate Icon-owned provider. Seven named
+CSS icon paints needed by row status now match existing pinned token defaults.
+The remaining hue/info palette, complete Theme registry/variant/slot contracts
+and independent palette/paint gates are not closed here. Exact pinned SVG trees
+and provider identity tests are distinct from independent paint acceptance.
+Earlier assignment-only blockers below retain their historical context; see
+[row-status completion scope](use-table-row-status-port.md).
+
 ## Verification-only items
 
 - **Icon:01,06:** Kept the existing size precedence and decorative/named wrapper semantics. The SSR tests cover contextual sizes, explicit overrides, absent/empty and meaningful labels, and a named parent without a duplicate icon name.

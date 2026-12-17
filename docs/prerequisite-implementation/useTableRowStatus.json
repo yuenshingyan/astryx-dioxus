@@ -1,0 +1,655 @@
+{
+  "component": "useTableRowStatus",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "useTableRowStatus:01",
+    "useTableRowStatus:02",
+    "useTableRowStatus:03",
+    "useTableRowStatus:04",
+    "useTableRowStatus:05",
+    "useTableRowStatus:06",
+    "useTableRowStatus:07"
+  ],
+  "full_component_complete": false,
+  "base": "fafa9160b0b3372a3167393d8352051efa5490e3",
+  "source_fingerprint": "cf71a55193fe664ea0260589df8c0e3e77984f266cc1e26aae6e70a9139d63a4",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "813ebbb0cd9baef78aeeaf86ad0a08f8cc7cb7450461adc19c0501c961af0f8e",
+    "assets/astryx.css": "e10bdc4810c266272e83c949f270c343e0613ff24e2b042827ab8d78e21abcec",
+    "assets/styles/components/table.css": "a0377d83dad45a23d1dacb907b1cd54957fd644fea1375c28104f87ff654c5fb",
+    "assets/styles/order.txt": "d4d18e454b7458304df233428e8622ae42f85ff4ddb990bf39783f332d5b21e0",
+    "assets/styles/theme/tokens.css": "120239c1f00b3dc5b1993f26d7f477b9fc25ca997a28443a20c9042fe4de8035",
+    "examples/showcase/use_table_row_status.rs": "75cc638ee50006af38a6a66933ac2b6f1a5ef51ddd521c4ee6859130b0376e45",
+    "examples/showcase/use_table_row_status_cases.rs": "cb76ca9020cb3b1f34c2bee05bc65c4d0c4363d9eb5eaa04b4e428d7848d8416",
+    "examples/showcase/use_table_row_status_theme.rs": "3424271f73f1029b99bdb1fb334e388acea00ec5526db9a39d35622cd763a4d2",
+    "examples/table_row_status.rs": "4c339853a6f3d35674dccd2bf92a4c4133a6082fb19a7d8d35e677c79c7b3900",
+    "scripts/test_verify_queue_contribution.py": "d250fa170ea3ff7e1206f1298bd1cdfe4c582eb814ea21e859ecb887357441e1",
+    "scripts/verify_queue_contribution.py": "8287db432c0795ab4a5d21c2faa04fccc8f7107d465ac4a3de9dd1da75794fec",
+    "src/icon/default_icons.rs": "6d596cac231c76cf01857388165a5b718957be0db50a352e3937b625c33aebac",
+    "src/icon/global_icon_registry.rs": "0d586bffa27205ed9c6525cb200715797bd32e24bf9c235aa719d77269bb3c76",
+    "src/icon/icon.rs": "33a336a50d8d4404b04b7cbfbfc0fe9f3f247a68c3d9370b155fd473f78f07a7",
+    "src/icon/mod.rs": "bb952d17bdade079f8aa3dc63b320e63fe2fb246f3c8037b139c118e5001a61c",
+    "src/icon/use_icon.rs": "dfb2f60ffb48a35eba275ee3bbdec811f96b6f1a8130224ca7907fd288977127",
+    "src/lib.rs": "76d9c92f315c5b348658a22b822ef57fee5d4dd96355f73ebbad08812410b1a4",
+    "src/table/component.rs": "8933942fe6a8d9bc9802653f7a18c8042c61683d1a72d418eb195aebb7917a8d",
+    "src/table/data.rs": "0be3ced6015f6293fd913246f0f8a138a139e28c4050817b3d056750babe97f1",
+    "src/table/mod.rs": "e309b12e43cb4dc893051a1cec7c2878d7d4e025a9df50b043fe9903e6eb2453",
+    "src/table/plugins/mod.rs": "acf38e02e2d3f4aa9e5b0f25fd44aa9f50b458a72009cff5b35bec3594fbbe77",
+    "src/table/plugins/row_status/use_table_row_status.rs": "a5ed5856569628e460f21efbfebcaad741d0c7d7c4d88338a25fb1aea831b35e",
+    "src/theme/component.rs": "254ee95b935e8e6b2834632570d2ad7349cafc49ef926dd0c9e7ed7ff90c6a10",
+    "src/theme/define_theme.rs": "2dccdd08484e7499153f3e07d5eed2b8e3d045113ecb1d27ab9bc9133c5f73ef",
+    "src/theme/mod.rs": "fcbaa472e476b49597eb9db1401cc5898c303e37d87504497bcd7e6f55ff119b",
+    "src/theme/token_defaults.tsv": "f3c543ca96f83114c6cb6ccc84d9156b785f1bf433b26eb45be74793dae32c34",
+    "src/theme/use_theme.rs": "50b90f694f0e58962a4be6db208674356df2d547d33c6efafd810cd8f5482600",
+    "tests/fixtures/row-status/default-icons.tsx": "ec00704fc18c28c4d3e31bb65891ed5439f042818aab9b3959dabd71f38698f3",
+    "tests/fixtures/row-status/source-icons.mjs": "ef218fecfef8888fdd7df6754f00b4bdb34117e7e5d8bbaaa27e6634c9a2cd14",
+    "tests/theme_icon_factories.rs": "b0112f74799eeaae36e4995ec9f92aebfafa083f3ccd076dc22316583a010e15",
+    "tests/use_table_row_status.browser.mjs": "8960633f8b768ac4b5f51fb88302927dae97aada9b3a2694c1882c4c20d97a01",
+    "tests/use_table_row_status.rs": "6adb91f5adf5b11265e317cd5ffa20e4ad900a3db7174becc20fd0c421a244c6",
+    "tests/use_table_row_status_closure.rs": "8b9d5b6d10a4ad3ec5d2e8d8e609375134759a0f94a7b9a252988332c9d2f947",
+    "tests/use_table_row_status_lifecycle.browser.mjs": "2649b555ec0c509a392030d75fb84201118da9ac7f30ccb8c5b19a8e184ec024"
+  },
+  "production_logic": "Existing row-status implementation and public Table.row_status adapter unchanged. Source-owned additive provider factory table in current ThemeName, nearest context read through existing Icon resolver, seven missing shared CSS token defaults. No dependency, breaking public API, new provider/context ownership or cascade reordering. ThemeName Send/Sync/Debug/Eq retained.",
+  "requirements": {
+    "useTableRowStatus:01": {
+      "status": "verified-local",
+      "assertions": [
+        "Exclusive semantic/custom typed getter outcomes and null cells; live semantic/icon/dot/null transitions, current original caller rows, empty-data named header and all invalid blank-label branches. Invalid labels are deliberately suppressed as a Rust boundary policy, not claimed identical source handling."
+      ]
+    },
+    "useTableRowStatus:02": {
+      "status": "verified-local",
+      "assertions": [
+        "All success/warning/error default SVG trees match exact pinned source. Each semantic outcome also uses the correct nearest provider factory/glyph and semantic tone; same-name nested providers, live replacement and owner remount remain isolated. Rust enum prevents mixed semantic/custom fields."
+      ]
+    },
+    "useTableRowStatus:03": {
+      "status": "verified-local",
+      "assertions": [
+        "All ten documented named paints as both dots and explicit icons, plus exact raw RGB and CSS-variable paint on both paths. Seven missing shared CSS variables now match pinned token defaults; actual Core light/dark observed before separate mutation diagnostics. Open CSS strings remain caller content."
+      ]
+    },
+    "useTableRowStatus:04": {
+      "status": "verified-local",
+      "assertions": [
+        "All ten named dots are exactly 8 by 8 with 50% radius and no SVG, including success/error/warning names. Explicit icons preserve the distinct released mapping (accent versus icon-accent, warning for orange/yellow). Raw icons inherit exact color; live branch updates clear obsolete inline paint."
+      ]
+    },
+    "useTableRowStatus:05": {
+      "status": "verified-local",
+      "assertions": [
+        "All 29 explicit names render exactly the hash-verified pinned default SVG structures, including child paths/attributes, solid fill rules and menu 2px override; all have appropriate caller labels. This is source structure, not independent React paint."
+      ]
+    },
+    "useTableRowStatus:06": {
+      "status": "verified-local",
+      "assertions": [
+        "56 distinct scoped AX image names without duplicate descriptions, named visually blank/localized header, original six jobs/owners/states, actual hover tooltip. Live locale/labels and invalid-label empty cells; open tooltip and themed provider owner removal/remount. AX inclusion is not speech."
+      ]
+    },
+    "useTableRowStatus:07": {
+      "status": "verified-local",
+      "assertions": [
+        "Stable Rc plugin identity with same-getter mounted updates and increasing actual evaluations (no stale row cache); different allocation changes identity and visible output. Native checkbox selection survives caller reorder, row index and status-column removal. Existing Rust Table.row_status adapter retained without claiming literal plugins.rowStatus/full Table-transform parity."
+      ]
+    }
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "files": [
+      {
+        "path": "packages/core/src/Table/plugins/rowStatus/useTableRowStatus.tsx",
+        "git_blob": "8da50e283b764f10a0505bdddfd37dc51f8668bf",
+        "sha256": "caf049edf125ba64b5f30ac6ec81ca012aea972de020e4a7b906a87a026bbc29",
+        "bytes": 8393
+      },
+      {
+        "path": "packages/core/src/Table/plugins/rowStatus/useTableRowStatus.test.tsx",
+        "git_blob": "18b4067c287434856271ebd8a22de016c2730ecc",
+        "sha256": "1df9b525be8b52f95db9e4925d4634ad32b7749c42cda36dd89a28d5e3501778",
+        "bytes": 16650
+      },
+      {
+        "path": "packages/core/src/Table/useTableRowStatus.doc.mjs",
+        "git_blob": "08b3138f1524c6024e437da61d70d962b9b0c958",
+        "sha256": "036de1c13f7c23a10e7563437fb1248866a39559b278b1d05c999ca0445667ab",
+        "bytes": 3217
+      },
+      {
+        "path": "packages/core/src/Table/types.ts",
+        "git_blob": "5ee9af36a48b7a91444bb8c06cce75fb6f1f81f3",
+        "sha256": "5c95d062fd70f09710ecfae80c2506bf0339c85690ddf2de9b411dc6742af958",
+        "bytes": 29208
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Table/TableRowStatusTable.tsx",
+        "git_blob": "881e7b17f06ff9b4590eb0f928dc3f64c7c8e0ec",
+        "sha256": "2ffe5e87e4a15b9e94e459f2c1bf26e663b931ff5912b6cd2c0f25c8779e4f34",
+        "bytes": 1836
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Table/TableRowStatusTable.doc.mjs",
+        "git_blob": "d25ebb1afacb856cc7d0647795ca1e4239813802",
+        "sha256": "28b05475016635f35452ba38d483118f1032a4e2be1762bad26548627a94f76e",
+        "bytes": 600
+      }
+    ]
+  },
+  "shared_upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "files": [
+      {
+        "path": "packages/core/src/Icon/Icon.tsx",
+        "git_blob": "621ee583154999ce296f3f35f093e5960173253a",
+        "sha256": "c6b5f770ab735800fef1770945f3ff1543810c8231350de30b4c137be0e45e8c",
+        "bytes": 16133
+      },
+      {
+        "path": "packages/core/src/Icon/defaultIcons.tsx",
+        "git_blob": "8bd4b70b6a505e3ace376cce5db8adc17477364b",
+        "sha256": "ec00704fc18c28c4d3e31bb65891ed5439f042818aab9b3959dabd71f38698f3",
+        "bytes": 8752
+      },
+      {
+        "path": "packages/core/src/Icon/useIcon.ts",
+        "git_blob": "a9592ea7e99775cf5314841756cf573b7804d0a7",
+        "sha256": "182e9cac4c5de8138cfe7d7bd92d2bc4860f45d3dfe2a60acc3f5fc431f66534",
+        "bytes": 1853
+      },
+      {
+        "path": "packages/core/src/Icon/nearestTheme.test.tsx",
+        "git_blob": "3da49742a836fa4ce6f0051fa132aa9d29b50763",
+        "sha256": "55cde01df919e871ce3df53504c5607c6fae650cb0f6d157834005ab37d89e2d",
+        "bytes": 4192
+      },
+      {
+        "path": "packages/core/src/theme/defineTheme.ts",
+        "git_blob": "61452e617273c33346901bc2ecb91e17ee5de9b5",
+        "sha256": "9ca620ca1c239aad0cb21713c6233da234f6e2b876ecb82740a1734be6ee48d7",
+        "bytes": 41495
+      },
+      {
+        "path": "packages/core/src/theme/tokens.stylex.ts",
+        "git_blob": "ec6ecd40da08501602ad730274d028d79640a1c9",
+        "sha256": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818",
+        "bytes": 22274
+      }
+    ]
+  },
+  "recovery": {
+    "implementation": "1ee8b09b9",
+    "saved_icon_bridge": "222bc1cc5",
+    "original_saved_row_status": [
+      "166ecd49f4936a8508855d4371ac34cff69b59e1",
+      "785616e0bf96b163dc0bf066880c09cc9ab55e59"
+    ],
+    "finding": "Original assertion union and six CLI jobs retained. Older separate ThemeWithIcons/ThemeIconsContext bridge inspected, not substituted for current Theme definitions or wider API claims. Historical outcomes unchanged.",
+    "queue_runtime_execution": false
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.048,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-styles.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.221,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-fmt.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_table_row_status",
+          "--test",
+          "use_table_row_status_closure",
+          "--test",
+          "theme_icon_factories",
+          "--test",
+          "table",
+          "--test",
+          "use_table_grouped_rows",
+          "--test",
+          "use_table_row_index",
+          "--test",
+          "icon",
+          "--test",
+          "icon_closure",
+          "--test",
+          "use_icon",
+          "--test",
+          "theme",
+          "--test",
+          "theme_closure"
+        ],
+        "exit_code": 0,
+        "seconds": 3.743,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-ssr.log",
+        "kind": "rust",
+        "log_sha256": "c5ae314c05eca2de15e3bdf4686dacabdab300553d55d788ca8ec30e9209e196"
+      },
+      {
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 0.302,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-units.log",
+        "kind": "rust",
+        "log_sha256": "fdf73079b33f1c023a7265afb915189b105f541f264d41921b0c5bceaac71946"
+      },
+      {
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.932,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-docs.log",
+        "kind": "rust",
+        "log_sha256": "d2d2f6b64aaa32e46a84df12e617f1adfafcbfa7a41ce97ceed7e744ba00de1b"
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.176,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-no-default.log",
+        "kind": "tooling",
+        "log_sha256": "60752725ea6f194f20ebc7150276eef9d351f09c52a8c6e784e05f6a10ca45df"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 1.339,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-clippy.log",
+        "kind": "tooling",
+        "log_sha256": "5239aafa5faaa98ac6337cf84c2cd095b2d28fc35bce4a852ccd146b692acf2d"
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "table_row_status",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.252,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-wasm.log",
+        "kind": "tooling",
+        "log_sha256": "8a10254974bbd1a52574924f2ba6e2e78269a27b8d61c996e00c4498f15edb56"
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "table_row_status",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.216,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-wasm-clippy.log",
+        "kind": "tooling",
+        "log_sha256": "40108eb5c2e432741fc7f36afdf5c793ec02b19e7b1ce5e51bdd2ba377bd26cb"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.331,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-runner.log",
+        "kind": "tooling",
+        "log_sha256": "a0dca096c70801843d0bda8df14481f51df4125eaeeddd98a36ca51738ba503b"
+      },
+      {
+        "name": "primary-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_row_status.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.156,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-primary-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_table_row_status_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-lifecycle-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_table_row_status','use_table_row_status_lifecycle','table','icon','icon_closure','use_icon','theme'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 142.423,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-native.log",
+        "kind": "browser",
+        "log_sha256": "77d948f4ae9a317fb8ca3be27ff19289e07b52219a5de2f263a96c36681a5113"
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 23.722,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-planning-tests.log",
+        "kind": "tooling",
+        "log_sha256": "55f3ed379caf2f35262dbdffcfdeaac3dfe30b4c0d373f092dac343bf0cb7f4b"
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.644,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-plan.log",
+        "kind": "tooling",
+        "log_sha256": "4c86afd65e9a3f2269fae5f0635bc9374acc4efb53b292fcb22b7627dd37f365"
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.048,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-index.log",
+        "kind": "tooling",
+        "log_sha256": "f4bddd1305d9dc607a1511f784a302725cb6d3b6faa9d43a8684e8e36edd2b2a"
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/tmp/validate_astryx_installed_queue_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.109,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-installed-parser.log",
+        "kind": "tooling",
+        "log_sha256": "f104e97bd0e29c3203932cc4a8458874db5078cb00a77c10cd4264f8c4e11e7b"
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.044,
+        "log": "/tmp/astryx-table-row-status-33ffa650/verified-whitespace.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "passed_counts": {
+      "focused_related_ssr": 55,
+      "library_units": 87,
+      "doctests": 22,
+      "compiled_browser_suites": 7,
+      "runner_regressions": 26,
+      "planning_regressions": 51
+    },
+    "engine": "Chrome/159.0.8154.107",
+    "suite_budget_seconds": 75,
+    "automatic_retries": false,
+    "weakened_assertions": false,
+    "paint_comparator_or_tolerance_changes": false,
+    "input_scope": "Trusted CDP pointer controls and checkbox Space input, real DOM focus, scoped AX, exact source-derived SVG trees and actual Core/token diagnostic paint. Existing Icon RGBA comparator/cases unchanged. No physical/AT speech/hydration or independently executed React paint claim.",
+    "unrun_locally": "Full cargo test over every existing integration suite is left to both exact-head CI events; focused existing SSR, full library/docs and all-target Clippy executed."
+  },
+  "review": {
+    "initial": "static-review.log",
+    "initial_findings": "Missing shared active-theme glyph resolution and incomplete observable assertions; blank-label suppression differs from invalid source input.",
+    "followup": "shared-owner-review.log",
+    "followup_production_blockers": [],
+    "coverage_followup": "Added actual themed-provider teardown/remount alongside live-table teardown. All remaining row-status contract gaps now have executed SSR/native evidence, with explicit source adapter/invalid-label boundaries.",
+    "scope": "Read-only static reviews are not independently executed upstream acceptance."
+  },
+  "preserved_runs": {
+    "baseline-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/baseline-native.log",
+      "sha256": "f41f16fc8362c37ae1bb4be51ae30236ef9684ff945c86ffd5fc83891d7ba0cf"
+    },
+    "baseline-ssr.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/baseline-ssr.log",
+      "sha256": "27676f6b007c53be210e5985e5d962c8c859f1388101aa170f5c410499d210e5"
+    },
+    "final-clippy.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-clippy.log",
+      "sha256": "eea0aca1925e1b1f17cf58984edd108fc69064ddf03fe26b65f730c228a5758d"
+    },
+    "final-docs.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-docs.log",
+      "sha256": "8bef0c084a36070dabeeece84fcdfd6bcacd5e3945085452b8c341d9f127cba9"
+    },
+    "final-fmt.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-lifecycle-syntax.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-lifecycle-syntax.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-native.log",
+      "sha256": "53d2a118eaa445e1077fb165504018a0d598a986e82090e08a93a1e743b69db5"
+    },
+    "final-no-default.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-no-default.log",
+      "sha256": "29f7817c9f379710f6c6dfa4f3a75825914149202cf0b77ca3bba3a270f78bfc"
+    },
+    "final-primary-syntax.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-primary-syntax.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-runner.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-runner.log",
+      "sha256": "ffd892ef068fb2fa4d25b953824947711859cc9ad6d7ace58ad7bcdd481b8dc3"
+    },
+    "final-ssr.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-ssr.log",
+      "sha256": "76459db595edaf63ba503d3a31d6a84636f21b0f0aaf22eb8f2bca512c69811a"
+    },
+    "final-styles.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-styles.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-units.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-units.log",
+      "sha256": "8872008ae137411e3948db28344c4ed46e84ee27aa90979e1148ddda7a096dcc"
+    },
+    "final-wasm-clippy.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-wasm-clippy.log",
+      "sha256": "fdcb6b283f8ea52a167a377d3e7ce9f3e8d9a83a4670ee297034463a9e1a0f8a"
+    },
+    "final-wasm.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/final-wasm.log",
+      "sha256": "9fcc5edb512484323258fd586cda48976a467875316e5171dd18d8974770e64c"
+    },
+    "identity-binding-ssr.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/identity-binding-ssr.log",
+      "sha256": "367fea3193288810083618cfa7556d730939dd844ab238188b05453390dd4452"
+    },
+    "initial-clippy.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/initial-clippy.log",
+      "sha256": "f528957ed55ec1774e126ef61a44ce5bd00051f7b361581621ae82bc5f375f7d"
+    },
+    "initial-expanded-ssr.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/initial-expanded-ssr.log",
+      "sha256": "eaae71a82c2fa923976796ab92f5e723eb087496a45566702149ff6f40b1adf5"
+    },
+    "initial-full-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/initial-full-native.log",
+      "sha256": "53d2a118eaa445e1077fb165504018a0d598a986e82090e08a93a1e743b69db5"
+    },
+    "jsx-projection-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/jsx-projection-native.log",
+      "sha256": "41d498ef87c91c2e8d7f65a1592717c8052c3b0926f8803feba538f818339b9c"
+    },
+    "lazy-matrix-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/lazy-matrix-native.log",
+      "sha256": "08abc7e44a62b922f288b1a3a690ce8803095ddace37f22b565cacc88a560820"
+    },
+    "runner-tests.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/runner-tests.log",
+      "sha256": "57f6533285dfbc0670d3c35d19090a54e259efc8b9fb59a32f3488de1793e893"
+    },
+    "runtime-import-ssr.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/runtime-import-ssr.log",
+      "sha256": "24b8c18021866c438cc806e8635f4255c92212d76745c63dda506859ae8774f0"
+    },
+    "shared-owner-review.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/shared-owner-review.log",
+      "sha256": "03b5059b111f9bc57e72ff2566f258697b3009b78963ee99aee0d5ef22aea4a6"
+    },
+    "shared-token-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/shared-token-native.log",
+      "sha256": "60d61baf27c3883c1f0430e16cb0d62f1cf08285629a375454c5da0ec18adc13"
+    },
+    "static-review.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/static-review.log",
+      "sha256": "80c911e3d06ed204bd9aa535bec2b801264687ca521e061be2926b90929178e8"
+    },
+    "theme-factories-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/theme-factories-native.log",
+      "sha256": "148d09de658f3565a9354650426bf230374a40e4da294c432b1933a2418bbd9b"
+    },
+    "theme-factories-ssr.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/theme-factories-ssr.log",
+      "sha256": "15da56042475d87eabbc5449ba292f4d0466c5273d786ffb4ce29c9443961d42"
+    },
+    "unchanged-main-icon-native.log": {
+      "path": "/tmp/astryx-table-row-status-33ffa650/unchanged-main-icon-native.log",
+      "sha256": "e29ac52846db24ed3f75a3309ca8514a79fd58f53c384775bc3ea1d3d3150ead"
+    }
+  },
+  "failure_classification": [
+    "RSX fixture moved a non-Copy plugin before identity formatting; identity now computed before RSX, no extra clone/suppression.",
+    "New SSR proposed the dot accent token for a named Icon. Pinned Icon source proves --color-accent, and all exact released mapping expectations are now explicit. Original failed expectation retained.",
+    "Runtime type is not in the Dioxus prelude glob; imported explicit re-export. Provider lookup guards both absent runtime and absent current scope, preserving previous fallback behavior.",
+    "Source JSX projection initially did not handle literal numeric strokeWidth override after spread. Correct projection now preserves last-attribute JSX precedence (menu 2px); SVG comparator/cases unchanged.",
+    "Native unmodified Core paint exposed missing shared CSS icon defaults. Ported seven pinned values under the theme owner rather than tolerating text/literal fallback paints.",
+    "Eager hidden matrix caused unchanged Icon replay to exceed 75 seconds. Unchanged-main replay passed. Lazy disclosure mount then passed under unchanged budget/cases/comparator; native regression asserts closed/remounted matrix has no unused controllers. No unchanged automatic retry."
+  ],
+  "source_boundaries": [
+    "Required empty/whitespace labels suppress markers (manual Rust validation), not identical handling of invalid source inputs.",
+    "Existing Table.row_status adapter remains; no literal plugins.rowStatus/general column-transform parity or new TablePlugins field claimed.",
+    "ThemeName factory pointers are additive and Send/Sync-safe; node/closure theme entries, root registry, inheritance, variants and component icon slots remain separate.",
+    "Seven named defaults and source mappings do not complete all Theme/Icon palette, color-generation or paint gates."
+  ],
+  "progress": {
+    "open_before": 2251,
+    "open_after_local_closure": 2244,
+    "closed_details": 7,
+    "verified_main_inventory_delta": 0
+  },
+  "remaining_gates": [
+    "Full parent and broader Table/Theme/Icon/Tooltip contracts remain open. Independent React paint, cross-engine, physical/hybrid-device, speech and hydration acceptance is unestablished.",
+    "Isolated current-main extraction, independent focused checks, both unchanged exact-head CI events, checked/proposed/actual tree equality and fetched-main ancestry plus separate ledger remain mandatory.",
+    "TopNavMenu Basic failure/partial-merge waiver is unrelated and not transferred. Historical ButtonGroup/ProgressBar failures remain unresolved and were not rerun.",
+    "Private Layer ancestry and ten later local research results remain outside publication. All parent/dispatch holds, original outcomes and immutable archives stay intact. No new dependency, suppression, comparator/tolerance/budget increase or automatic retry."
+  ]
+}
