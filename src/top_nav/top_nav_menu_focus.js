@@ -9,6 +9,7 @@ const focusFirst = () => {
 };
 let hoverTimer;
 let pickTimer;
+let pressedPointer;
 let lastRelease;
 let isHoverOpen = false;
 let suppressHoverUntil = 0;
@@ -20,6 +21,7 @@ const onBeforeToggle = event => {
   isHoverOpen = false;
   clearHoverTimer();
   clearTimeout(pickTimer);
+  pressedPointer = undefined;
   lastRelease = undefined;
 };
 const onToggle = () => {
@@ -57,17 +59,27 @@ const onActivate = event => {
   focusFirst();
 };
 const getRow = event => event.target.closest?.('[role="menuitem"]');
+const onPointerDown = event => {
+  if (!event.defaultPrevented && event.isPrimary && event.button === 0) {
+    pressedPointer = {id: event.pointerId, type: event.pointerType};
+  }
+};
 const onPointerUp = event => {
   lastRelease = {row: getRow(event), pointerType: event.pointerType};
 };
+const clearPress = event => {
+  if (pressedPointer?.id === event.pointerId) pressedPointer = undefined;
+};
 const onPick = event => {
   const row = getRow(event);
-  // Older browsers expose a MouseEvent for click; a zero-detail click is
-  // keyboard or programmatic activation, not the previous pointer release.
-  const pointerType = event.pointerType || (event.detail > 0 && (
-    (lastRelease && lastRelease.row === row && lastRelease.pointerType) ||
-    (event.sourceCapabilities?.firesTouchEvents ? 'touch' : 'mouse')
-  ));
+  // NavHeadingMenu synthesizes a plain MouseEvent during window capture on
+  // pointerup, before the native release bubbles back to this controller.
+  const isMenuPressClick = event.constructor === MouseEvent && !event.isTrusted && event.detail === 0;
+  const pointerType = event.pointerType || (isMenuPressClick && pressedPointer?.type) ||
+    (event.detail > 0 && (
+      (lastRelease && lastRelease.row === row && lastRelease.pointerType) ||
+      (event.sourceCapabilities?.firesTouchEvents ? 'touch' : 'mouse')
+    ));
   lastRelease = undefined;
   if (pointerType === 'mouse' || row?.closest('[role="menu"]') !== menu ||
       row.matches('[aria-disabled="true"], [data-top-nav-keep-open="true"]')) return;
@@ -82,12 +94,16 @@ const onPick = event => {
 };
 const onTab = event => {
   if (event.defaultPrevented || event.key !== 'Tab' || !menu.contains(event.target)) return;
+  // Resume native tab order from the trigger so Tab can leave the menu.
   trigger.focus({preventScroll: true});
-  dioxus.send(true);
+  dioxus.send(false);
 };
 menu.addEventListener('beforetoggle', onBeforeToggle);
 menu.addEventListener('toggle', onToggle);
+menu.addEventListener('pointerdown', onPointerDown);
 menu.addEventListener('pointerup', onPointerUp, true);
+window.addEventListener('pointerup', clearPress);
+window.addEventListener('pointercancel', clearPress);
 menu.addEventListener('click', onPick, true);
 document.addEventListener('keydown', onTab);
 nav?.addEventListener(peerEvent, onPeerOpen);
@@ -108,7 +124,10 @@ finally {
   }
   menu.removeEventListener('beforetoggle', onBeforeToggle);
   menu.removeEventListener('toggle', onToggle);
+  menu.removeEventListener('pointerdown', onPointerDown);
   menu.removeEventListener('pointerup', onPointerUp, true);
+  window.removeEventListener('pointerup', clearPress);
+  window.removeEventListener('pointercancel', clearPress);
   menu.removeEventListener('click', onPick, true);
   document.removeEventListener('keydown', onTab);
 }

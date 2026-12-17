@@ -102,6 +102,7 @@
   .astryx-top-nav__end:not([data-balanced]) { flex-shrink: 0; margin-inline-start: auto; min-inline-size: fit-content; max-inline-size: 100%; }
 
   .astryx-top-nav-item {
+    box-sizing: border-box;
     display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-1-5) var(--spacing-3);
     background: transparent; border: 0; border-radius: var(--radius-element); color: var(--color-text-secondary);
     font: inherit; font-size: var(--text-label-size); line-height: var(--text-label-leading);

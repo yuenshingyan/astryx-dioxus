@@ -36,6 +36,14 @@ fn renders_named_popup_with_rich_rows_and_inert_rejected_destination() {
     assert!(trigger.contains(">Tools"), "{trigger}");
     assert_eq!(attribute(trigger, "aria-haspopup"), "menu");
     assert_eq!(attribute(trigger, "aria-expanded"), "false");
+    assert!(
+        trigger.contains("astryx-top-nav-menu__chevron"),
+        "{trigger}"
+    );
+    assert!(
+        trigger.contains("width:1em;height:1em;font-size:inherit"),
+        "{trigger}"
+    );
     let popup_start = popup.find("<div ").unwrap();
     let (popup, rows) = popup[popup_start..].split_once('>').unwrap();
     assert_eq!(attribute(popup, "id"), popup_id);
