@@ -18,13 +18,15 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**214 / 261 integrated; 47 outside integration.** useTableStickyColumns was
-verified merged in [#500](https://github.com/yuenshingyan/astryx-dioxus/pull/500),
-advancing 213 → 214. Its four detail requirements are checked; its full-migration
-parent remains open. [Publication proof](use-table-sticky-columns-integration.json)
+**215 / 261 integrated; 46 outside integration.** useContainerReveal was
+verified merged in [#504](https://github.com/yuenshingyan/astryx-dioxus/pull/504),
+advancing 214 → 215. Its six detail requirements are checked; its full-migration
+parent remains open. [Publication proof](use-container-reveal-integration.json)
 records exact head/tree/CI/ancestry checks. Both CI events passed first attempts.
-No retry or budget change was needed. The five bounded hook entries now retain
-25 detail closures, without closing their full-migration parents.
+No retry or budget change was needed. The six bounded hook entries now retain
+31 detail closures, without closing their full-migration parents.
+TopNavMenu #502/#503 remains an authorized partial recovery with its Basic replay
+failure retained; it contributes no inventory or requirement advancement.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
 CI rerun. Historical counts below retain their original checkpoints.
 
@@ -246,6 +248,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 | useGridFocus | [#496](https://github.com/yuenshingyan/astryx-dioxus/pull/496) | `ede34a5352d5deff018851eff01f1e50ff233f6c` |
 | useIndicatorFocusRing | [#498](https://github.com/yuenshingyan/astryx-dioxus/pull/498) | `c4d9f507339887adb3475866d86c2cd50276cbb8` |
 | useTableStickyColumns | [#500](https://github.com/yuenshingyan/astryx-dioxus/pull/500) | `7c1b656cc9e078dbdd082d0bd8732e7ad487f48a` |
+| useContainerReveal | [#504](https://github.com/yuenshingyan/astryx-dioxus/pull/504) | `fa55bde984473fa3de5e32f4a49def2640a4ac59` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.

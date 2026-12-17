@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "7c1b656cc9e078dbdd082d0bd8732e7ad487f48a",
+  "main_checkpoint": "fa55bde984473fa3de5e32f4a49def2640a4ac59",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -15922,8 +15922,10 @@
     },
     {
       "component": "useContainerReveal",
-      "integration_status": "pending-review",
+      "integration_status": "merged",
       "dependency_review": "reviewed",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/504",
+      "verified_main_merge": "fa55bde984473fa3de5e32f4a49def2640a4ac59",
       "local_acceptance": {
         "status": "accepted",
         "requirements": ["useContainerReveal:01", "useContainerReveal:02", "useContainerReveal:03", "useContainerReveal:04", "useContainerReveal:05", "useContainerReveal:06"],
