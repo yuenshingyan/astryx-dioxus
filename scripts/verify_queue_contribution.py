@@ -20,6 +20,7 @@ BROWSER_TARGETS = {
     "aspect_ratio": ("aspect_ratio", "ASPECT_RATIO_URL"),
     "code": ("code_patterns", "CODE_URL"),
     "create_static_source": ("static_source", "STATIC_SOURCE_URL"),
+    "command_palette_with_options": ("command_palette_source", "COMMAND_PALETTE_SOURCE_URL"),
     "heading": ("heading_patterns", "HEADING_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "selectable_card_forced_colors": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
@@ -61,6 +62,12 @@ def selection(changed, candidates):
             if parts[:3] == ("src", "table", "plugins") and len(parts) > 4:
                 owner = "use_table_" + parts[3]
                 owners.update((owner, owner + "_lifecycle"))
+        if file in {"src/command_palette/source_list.js", "src/command_palette/with_options.rs",
+                    "src/typeahead/base_typeahead/search.rs", "src/typeahead/create_static_source.rs"}:
+            owners.add("command_palette_with_options")
+        if file in {"src/hooks/use_announce_rendered_text/mod.rs",
+                    "src/hooks/use_announce_rendered_text/use_announce_rendered_text.js"}:
+            owners.update({"command_palette_with_options", "announcement", "spinner", "text"})
         if file in {"src/theme/component.rs", "src/theme/define_theme.rs", "src/theme/use_theme.rs",
                     "src/icon/global_icon_registry.rs", "src/icon/icon.rs", "src/icon/use_icon.rs",
                     "assets/styles/theme/tokens.css"}:
