@@ -1,0 +1,147 @@
+{
+  "component": "TopNavMenu",
+  "status": "strict-basic-raster-still-failed",
+  "closed_requirements": [],
+  "inventory_delta": 0,
+  "integrated": 214,
+  "open_requirements": 2264,
+  "draft_pr": 502,
+  "checked_published_head": "115b80f888f272a4989ef76e35fb3a6598251b84",
+  "remote_ci": [
+    {
+      "id": 49957399774,
+      "event": "push",
+      "head_sha": "115b80f888f272a4989ef76e35fb3a6598251b84",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49957399774"
+    },
+    {
+      "id": 49957477990,
+      "event": "pull_request",
+      "head_sha": "115b80f888f272a4989ef76e35fb3a6598251b84",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49957477990"
+    }
+  ],
+  "remote_ci_is_not_native_raster_acceptance": true,
+  "source_changes_from_investigation": false,
+  "comparator_changes": false,
+  "assertion_removal": false,
+  "automatic_retries": false,
+  "budget_seconds": 75,
+  "diagnostic_archive": {
+    "scope": "Local-only branch, never push this ancestry: includes unrelated private coordinator work",
+    "branch": "verify/top-nav-raster-investigation",
+    "commit": "af4e055e5e8d2effb3c446e652f074ccc8f2e06a",
+    "path": "tests/top_nav_menu_closure.browser.mjs",
+    "script_sha256": "449b50dc912a15256e74406ca3041f17e3c4f092007b4c36d86f80ceb8378381",
+    "execution": "Additional isolation controls, followed by the unchanged required comparison; overall exit 1. Original production test restored after archival."
+  },
+  "controls": {
+    "identical_reference_twice": {
+      "changed_pixels": 0,
+      "scope": "One paired same-run control, not a flakiness-free guarantee"
+    },
+    "identical_port_twice": {
+      "changed_pixels": 0,
+      "scope": "One paired same-run control"
+    },
+    "remove_only_home_background_both_frames": {
+      "changed_pixels": 0,
+      "existing_icon_corner_pixels": 8
+    },
+    "same_opaque_home_background_both_frames": {
+      "changed_pixels": 20,
+      "first_difference": {
+        "x": 113,
+        "y": 8,
+        "expected": [
+          48,
+          48,
+          51,
+          255
+        ],
+        "actual": [
+          53,
+          53,
+          55,
+          255
+        ]
+      }
+    },
+    "freeze_native_popup_placement_without_geometry_change": {
+      "changed_pixels": 20,
+      "native_and_frozen_rects_exactly_equal": true
+    },
+    "common_stage_compositing_probe": {
+      "changed_pixels": 32,
+      "existing_icon_corner_pixels": 20,
+      "outcome": "Did not fix; not retained"
+    },
+    "universal_border_box_probe": {
+      "changed_pixels": 20,
+      "outcome": "Did not fix; not retained"
+    },
+    "restore_core_owner_and_remove_clone_dioxus_ids": {
+      "changed_pixels": 20,
+      "outcome": "Did not fix; diagnostic variant archived, production test unchanged"
+    },
+    "capture_time_inputs": {
+      "measured": "Immediately after two animation frames, before captureScreenshot",
+      "home_and_ancestor_bounds_equal": true,
+      "home_pseudos_equal": true,
+      "neutral_token_equal": true,
+      "home_style_difference": "zero-duration transition-property all versus none; prior equal-none probe did not fix",
+      "group_style_difference": "border-box versus content-box; full-reset probe did not fix"
+    }
+  },
+  "conclusion": "Difference is associated with the rounded Home fill, not necessarily translucent blending: opaque fill still differs. Underlay alone matches. Root cause not established; no production regression or renderer-only cause is claimed. Required comparison remains failed.",
+  "review": {
+    "execution": "Static read-only inspection only",
+    "exit_code": 0,
+    "not_runtime_or_independent_original_acceptance": true
+  },
+  "logs": {
+    "repeated-input-controls.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/repeated-input-controls.log",
+      "sha256": "ade19fd8afbd87836f53b7edb2c1b42b0513a6543d236aa00a78783ae1b37390"
+    },
+    "ancestor-inputs.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/ancestor-inputs.log",
+      "sha256": "56a8170187f7203aebfd366e9ccbf1b0a565e8f456383c66204c01235453d932"
+    },
+    "restored-core-capture-owner.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/restored-core-capture-owner.log",
+      "sha256": "2fbb6a02318c85c0f87d2279931d7c925fd52c9d5a5275cdd98d2ef374c831a3"
+    },
+    "independent-raster-review.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/independent-raster-review.log",
+      "sha256": "158323ff32d50c0cdcdb50bd53135a1c740ea2c51392f07f2a1109cf0b94e1de"
+    },
+    "frozen-placement-probe.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/frozen-placement-probe.log",
+      "sha256": "c45c8f703b8109b1a720e6b374a2d57f930068cd4b2f8b661d725e49e8111691"
+    },
+    "background-isolation.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/background-isolation.log",
+      "sha256": "b481a05511deecca5e26264adcb17046599a81dd8a7a0c429e03130a55e3d84b"
+    },
+    "composite-stage-probe.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/composite-stage-probe.log",
+      "sha256": "747e4b7bbd32dcf1e76dfdcd1ef17e162ea026d6e351262a510f5c0c5b6221f9"
+    },
+    "full-reset-probe.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/full-reset-probe.log",
+      "sha256": "061cc915093e0f64d8617fedb56b99d2a808eadf57e2260bfe7cfdcd76bb1959"
+    },
+    "capture-time-inputs.log": {
+      "path": "/tmp/astryx-top-nav-menu-55fb4b37/capture-time-inputs.log",
+      "sha256": "6f18a7fb2c835964a42c20487f74a502c1366a829afb2eed2a99d9729a48e607"
+    }
+  },
+  "holds": "Keep draft and all canonical/inventory/full-migration/queue holds unchanged. A generic repeated publication request is not taken as comparator-policy approval."
+}

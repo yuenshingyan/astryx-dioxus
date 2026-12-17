@@ -2,7 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::popover::use_popover;
-use crate::{NavHeadingMenu, NavHeadingMenuItem};
+use crate::{Icon, IconSize, NavHeadingMenu, NavHeadingMenuItem};
 
 /// A link or action in a Top Nav menu.
 #[derive(Clone, PartialEq)]
@@ -39,7 +39,8 @@ pub fn TopNavMenu(label: String, items: Vec<TopNavMenuItemData>) -> Element {
             "aria-haspopup": "menu", "aria-expanded": is_open.to_string(), "aria-controls": id.clone(),
             onclick: move |_| request.call(!is_open),
             "{label}"
-            span { "aria-hidden": "true", "⌄" }
+            Icon { icon: "chevronDown", size: IconSize::Small, class: "astryx-top-nav-menu__chevron",
+                style: "width:1em;height:1em;font-size:inherit" }
         }
         NavHeadingMenu { id: id.clone(), class: "astryx-top-nav-menu", popover: "manual", tabindex: -1,
             "aria-labelledby": trigger_id.clone(), "data-open": is_open.to_string(), style: "position-anchor:--{id}",

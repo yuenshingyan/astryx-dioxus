@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import {withTarget} from './card_metrics.mjs';
 
-await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
+const url=process.env.SHOWCASE_URL;
+assert.ok(url,'SHOWCASE_URL is required for the compiled TopNavMenu examples.');
+export async function checkTopNavMenu({browser, send, evaluate, pause, waitFor, exceptions}) {
+  console.log(`TopNavMenu engine: ${browser.Browser}`);
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls:['https://*']});
-  await send('Page.navigate', {url:process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8265'});
+  await send('Page.bringToFront');
+  await send('Emulation.setFocusEmulationEnabled', {enabled:true});
+  await send('Page.navigate', {url});
   const trigger = "document.querySelector('#top-nav-menu-examples button[aria-haspopup=menu]')";
   const controlledPanel = button => `document.getElementById(${button}.getAttribute('aria-controls'))`;
   const menuOpen = menu => `${menu}.matches(':popover-open')`;
@@ -138,7 +144,6 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   await pick(action(1), 'touch');
   await waitFor(`${actionsOpen} && ${action(1)}.textContent.includes('Connected (check 2)')`);
   assert.deepEqual(exceptions, []);
-  console.log('TopNavMenu: named examples, rich rows, hover timing, destinations, and modality-specific picks passed');
 
   await press('Escape', 27);
   await waitFor(`!${actionsOpen}`);
@@ -147,4 +152,8 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   await waitFor(`document.activeElement === ${item(0)}`);
   await press('Tab', 9);
   await waitFor(`${closed} && document.activeElement.id === 'tools-search'`);
-});
+  assert.deepEqual(exceptions, []);
+  console.log('TopNavMenu: named examples, rich rows, hover timing, destinations, modality-specific picks and native Tab exit passed');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await withTarget(checkTopNavMenu);
