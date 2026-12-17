@@ -1,0 +1,52 @@
+{
+  "component": "useTablePagination",
+  "pr": 506,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/506",
+  "state": "MERGED",
+  "checked_head": "4cf0d6b4b5c2f12b3e86bc75d69fb2a4bb77279b",
+  "merge_commit": "036c06f5e986e9014dac200df04dc0b84cf823bf",
+  "checked_tree": "15f531feadec7fe8d5563fb9b316e63a27c8b948",
+  "proposed_tree": "15f531feadec7fe8d5563fb9b316e63a27c8b948",
+  "actual_tree": "15f531feadec7fe8d5563fb9b316e63a27c8b948",
+  "fetched_main_ancestry": "passed",
+  "ci": {
+    "pull_request": {
+      "run": "50014651147",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "pull_request",
+      "headSha": "4cf0d6b4b5c2f12b3e86bc75d69fb2a4bb77279b"
+    },
+    "push": {
+      "run": "50014593044",
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "headSha": "4cf0d6b4b5c2f12b3e86bc75d69fb2a4bb77279b"
+    }
+  },
+  "automatic_retries": false,
+  "budget_changes": false,
+  "inventory": {
+    "before": 215,
+    "after": 216,
+    "total": 261,
+    "outside_after": 45
+  },
+  "canonical_requirements_closed": [
+    "useTablePagination:01",
+    "useTablePagination:02",
+    "useTablePagination:03",
+    "useTablePagination:04",
+    "useTablePagination:05",
+    "useTablePagination:06",
+    "useTablePagination:07"
+  ],
+  "parent_complete": false,
+  "unrelated_local_work_published": false,
+  "source_fingerprint": "e1a3332611b4b668d97c4c6e88aa8d63bf6939a3669c267a9eb7a8562b383172",
+  "source_scope": "Approved optional exhaustive TablePlugins.pagination field, source-owned controlled plugin and current Table/Pagination composition. Three repository exhaustive literals migrated. Exclusive totals, live callbacks, caller-owned rows/transport; no TableProps field, dependency or wider API/ownership change.",
+  "evidence_limits": "44 related SSR, local 87 versus isolated 80 units, 22 docs, four compiled browser suites and strict tooling, plus both complete remote CI events. Native typeahead/input/change, mouse/keyboard commands and scoped AX are distinct from physical input, speech, hydration and independently executed React paint.",
+  "known_boundaries": "Source zero-total empty wrappers/exactly-one-page hiding retained. Rust positive u32 numeric domain; conflicting totals cannot be represented. Independent plain-select and fixture menu-arrow transport failed; trusted typeahead positively passed, not native-menu acceptance. Exact authored/computed CSSOM and independent 0/100px probe preserve strict geometry without a tolerance change.",
+  "preservation": "Parent/dispatch holds, original failed/applied outcomes and immutable archives retained. Main retains four original results/263 holds; local fourteen results/private Layer ancestry excluded. TopNavMenu Basic failure and historical ButtonGroup/ProgressBar failures remain open; no waiver reused."
+}
