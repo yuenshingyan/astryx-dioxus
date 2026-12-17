@@ -1,0 +1,394 @@
+{
+  "component": "useContainerReveal",
+  "status": "isolated-current-main-accepted",
+  "full_component_complete": false,
+  "closed_requirements": [
+    "useContainerReveal:01",
+    "useContainerReveal:02",
+    "useContainerReveal:03",
+    "useContainerReveal:04",
+    "useContainerReveal:05",
+    "useContainerReveal:06"
+  ],
+  "base": "21cc2cbea718a4323cc38aca5cd4e6206b19bce3",
+  "checked_implementation_commit": "afd9622491c896fc5d97f48d73e2b3d139e50c32",
+  "source_fingerprint": "223a83167c7c61984590865b0c51461c0cdb763af2a10787a1efbf6b635d20b1",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    ".github/workflows/ci.yml": "1ab23709a9150aa26ff667db4ff23f8f61d87721ce7c38c3885681d90d347bf9",
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "8dc24f60e1e19fc149dd8d82bd641932edeebe3933b30597049e183f13a314c2",
+    "assets/astryx.css": "6ce8631d09f65af9257372020444782ef922721ee048940b70dbce2f88e8e30b",
+    "assets/styles/hooks/container_reveal.css": "d49319e28d788ad3f4a7793d72212ce5e9dec46027a55809a54c86b3fafd61ae",
+    "assets/styles/order.txt": "d4d18e454b7458304df233428e8622ae42f85ff4ddb990bf39783f332d5b21e0",
+    "assets/styles/theme/tokens.css": "7abb2f0ab4136c5126c9c40e69f79573bc97c3a1d177d0d68bfe646cd188cb86",
+    "examples/container_reveal.rs": "ca104f54c229efe49e2f19f31ae7046625c99ce0ffc98013974bce82059ff7ea",
+    "examples/showcase.rs": "14d911edee13bd6ce5cd9e7233a1abf599ca21d0ef18096416ecaf0feba568bb",
+    "examples/showcase/use_container_reveal.rs": "4d7536d8e50b23a8b0c2dac55dbf910f145bd2b78bc17f37106e1f14f320ca2b",
+    "scripts/check_prerequisite_queue_plan.py": "7eb4aeb8ca5b8983d85dfa45bffda9db05aa81052226b210c407812a157721fc",
+    "scripts/test_check_prerequisite_queue_plan.py": "3d8c6cd580655c44452b1e8ef10ef1cc3206a09b2a6470d171f75786d58bb664",
+    "scripts/test_verify_queue_contribution.py": "5537a434bf93913f0cfc9bbd94453bfb4738619189388b556aad3d50dad52a26",
+    "scripts/verify_queue_contribution.py": "45b145316ec8c3adeac2e37901edbd5625a033f2825900dbfc7bdc0e00b1cb45",
+    "src/button/button.rs": "6d37981cf301dc4d07e5632894bbb447612b4821eb2ae9a6508d1fbb8c0e4d8b",
+    "src/hooks/mod.rs": "bfc3858b8cc862fcd0ec96185cc2354c645b260a38f983c9bb6b5a5c1da904bc",
+    "src/hooks/use_container_reveal.rs": "7b03c79d508fa0d57c99d710f4eaf138c113984b93f3b0d82e6c39181beb7c9d",
+    "src/icon/icon.rs": "33a336a50d8d4404b04b7cbfbfc0fe9f3f247a68c3d9370b155fd473f78f07a7",
+    "src/item/component.rs": "60130de43d2103a2c15ebc6715d4cbac44a122b99a6517d3668b6679a93599fb",
+    "src/lib.rs": "341d57e93e1b877f81a0c9b31be6ac3fb46675acec86e03b5400e16589819777",
+    "src/thumbnail/component.rs": "be4f413a6578318d17f3625b6073e33e1d107d3e1db2b3227a4430144da198f9",
+    "tests/fixtures/container-reveal/source-template.doc.mjs": "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+    "tests/use_container_reveal.browser.mjs": "331fdc4f32eb290ae982ecb8a87d2361c8c5cb4c0b344369e671dc1a50d6f5f5",
+    "tests/use_container_reveal.rs": "8d36a72c2c6730eaa85d4aa4ce75d622e7db6f12571c752b1821bb983bd38e81",
+    "tests/use_container_reveal_lifecycle.browser.mjs": "41ca70f89c50eb6e7b80c6a1bc653dafd48ca03b44872ccc32cf537c068cc2d1"
+  },
+  "canonical_inventory_correction": {
+    "kind": "associated-template-inventory",
+    "requirement": "useContainerReveal:06",
+    "original_text": "No UI style presets, own named inline examples, or associated templates.",
+    "corrected_text": "No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus.",
+    "reason": "Pinned CLI metadata explicitly associates a named template with this hook. Correct the unchecked false inventory statement, not an already-checked requirement.",
+    "template_name": "useContainerReveal — Reveal-on-hover Row Actions",
+    "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "source_path": "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs",
+    "source_fixture": "tests/fixtures/container-reveal/source-template.doc.mjs",
+    "source_git_blob": "7a692ccc2db5e999779f56fd90ebad53aecf7cc3",
+    "source_sha256": "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+    "unchecked_commit": "1323d8c7c524f080d8bf2299058114c9fc4da3cd"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.04,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/styles.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.227,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/fmt.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ssr",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--test",
+          "use_container_reveal",
+          "--test",
+          "item",
+          "--test",
+          "button",
+          "--test",
+          "card",
+          "--test",
+          "icon",
+          "--test",
+          "thumbnail"
+        ],
+        "exit_code": 0,
+        "seconds": 87.746,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/ssr.log",
+        "kind": "rust",
+        "log_sha256": "9098b6b2e55f103b8db8d7c8f69e733db3e1fae7262f35b9e46b7a93c9a29931"
+      },
+      {
+        "name": "units",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "seconds": 25.821,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/units.log",
+        "kind": "rust",
+        "log_sha256": "207ad325811e6b1e3f33c14e16a9a577d0abe784078c94bc92787b85baa59638"
+      },
+      {
+        "name": "docs",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "--doc"
+        ],
+        "exit_code": 0,
+        "seconds": 8.555,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/docs.log",
+        "kind": "rust",
+        "log_sha256": "a026a8c2d869afaa7cb57eaf525672f5273dbff745f271567d812cb6ba9c9c9a"
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 29.139,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/no-default.log",
+        "kind": "tooling",
+        "log_sha256": "c86d462b750ebf9941b68ad57794ed32608a5fb65936f945cc6d4edaa36d45fc"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--test",
+          "use_container_reveal",
+          "--test",
+          "item",
+          "--test",
+          "button",
+          "--test",
+          "card",
+          "--test",
+          "icon",
+          "--test",
+          "thumbnail",
+          "--example",
+          "showcase",
+          "--example",
+          "container_reveal",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 80.221,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/clippy.log",
+        "kind": "tooling",
+        "log_sha256": "8c054c84c71e70928640cb243ca0c72a8fd2def1dbcb36bd0663b4d9c09c0f4b"
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "container_reveal",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 67.928,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/wasm.log",
+        "kind": "tooling",
+        "log_sha256": "7974cf54208238336a3b6f0e086328a6ec8e12eed07cbb2cee849ec690d30288"
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--example",
+          "showcase",
+          "--example",
+          "container_reveal",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 69.195,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/wasm-clippy.log",
+        "kind": "tooling",
+        "log_sha256": "4a2bbf6d863f7a90929bf1cd4ba1d10d41386c7e63e46c0b9e8a569e1ae671ea"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.56,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/runner.log",
+        "kind": "tooling",
+        "log_sha256": "dc6de27aaccbbdc0eb7dfccefb4c53271acc52e66a362fc725460aa13d175701"
+      },
+      {
+        "name": "primary-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_container_reveal.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.137,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/primary-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "lifecycle-syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/use_container_reveal_lifecycle.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.051,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/lifecycle-syntax.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['use_container_reveal','use_container_reveal_lifecycle','item','thumbnail'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 193.849,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/native.log",
+        "kind": "browser",
+        "log_sha256": "48aebb27a8412ac1086502fb6bee554feb8b6c49ee9a3b39d0066f424ea0aa24"
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 5.867,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/planning-tests.log",
+        "kind": "tooling",
+        "log_sha256": "ac914b8960a21fa1b14b2cf102b4d258c4a0b5a2524eb722649f9e47656f90b3"
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.356,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/plan.log",
+        "kind": "tooling",
+        "log_sha256": "009447d66f3283ee1020c8af6510579af9704785ad673ba0802472e9e9b55cbf"
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/index.log",
+        "kind": "tooling",
+        "log_sha256": "ba412837a827787883b00ee41f37b6f6cad1683f49078dd3cf1813f8773d4c68"
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/tmp/validate_astryx_installed_queue_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.11,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/installed-parser.log",
+        "kind": "tooling",
+        "log_sha256": "19800dbe8fb83b6222ae5791922ad4f499b29344e28974d4b9de14eabcbe4a4c"
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.018,
+        "log": "/tmp/astryx-container-reveal-publication-evidence/whitespace.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "passed_counts": {
+      "focused_related_ssr": 50,
+      "library_units": 80,
+      "doctests": 22,
+      "compiled_browser_suites": 4,
+      "runner_regressions": 22,
+      "planning_regressions": 30
+    },
+    "budget_seconds_per_browser_suite": 75,
+    "automatic_retries": false,
+    "assertion_or_comparator_changes": false,
+    "engine": "Chrome/159.0.8154.107"
+  },
+  "extraction": {
+    "root_implementation": "09d9b94e",
+    "unchecked_correction_commit": "1323d8c7c524f080d8bf2299058114c9fc4da3cd",
+    "scope": "Only bounded hook code/fixtures/docs/tooling, six closures and audited inventory correction. Main retains four original research results and 263 held tasks. No private Layer or ten later research results imported.",
+    "readme_conflict": "Initial selective three-way extraction returned exit 1 on README context absent from main. Resolved by preserving main and adding only the requested hook entry; unrelated local GridFocus paragraph not imported. Candidate then passed all 18 checks.",
+    "guard_note": "Planning-only gate evaluated on clean committed candidate; no staged implementation guard weakening."
+  },
+  "remaining_gates": [
+    "Full migration parent remains unchecked; independent React paint, cross-engine, physical/hybrid-device and speech/hydration acceptance remain open.",
+    "Focus does not cancel hover conceal, and forced active conceals inverted children even on coarse pointer, matching pinned declarations; not a universal accessibility/touch guarantee.",
+    "Isolated current-main extraction, rechecks, both exact-head CI events, checked/proposed/actual tree equality and fetched-main ancestry remain required before publication/inventory ledger.",
+    "Specific TopNavMenu failed-Basic partial-merge authorization does not apply here. Its failure remains open.",
+    "Unrelated ButtonGroup/ProgressBar failures remain unresolved and were not rerun; Layer/private research remains unpublished.",
+    "No queue dispatch/hold release, archive/result rewrite, new dependency, diagnostic suppression, assertion/tolerance/budget change or automatic retry."
+  ],
+  "progress": {
+    "closed_details": 6,
+    "open_requirements": 2258,
+    "verified_main_inventory_delta": 0,
+    "inventory_before_ledger": 214
+  }
+}

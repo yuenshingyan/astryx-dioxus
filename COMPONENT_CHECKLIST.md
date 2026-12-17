@@ -4509,14 +4509,15 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[useContainerReveal](https://astryx.atmeta.com/components/useContainerReveal)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useContainerReveal.doc.mjs).
+  - [Bounded implementation and verification](docs/use-container-reveal-port.md): six details verified locally; full migration parent remains open. Pinned conceal/focus/coarse exceptions and original-paint/device/speech limits remain explicit.
 
   - **Actual trigger and content modes**
-    - [ ] `isEnabled`: true (default), false (inert, no styles, content always shown), reactive after mount.
-    - [ ] getContainerProps: optional hoverDelay dwell gate; forceState `active` or `inactive` versus natural hover/focus; inactive still yields to keyboard focus/coarse pointer.
-    - [ ] getContentRevealProps: isRevealInverted true/false for conceal-on-hover versus reveal; isLayoutPreserved true/false for reserved box/opacity-only; forceVisibility `shown` or `hidden` versus natural state, hidden yields to focus.
-    - [ ] CSS-only scoped state, no hover React rerender; nested container shadows parent. Concealed content stays mounted/tabbable/accessibility-visible (not display:none), focus-within reveals, coarse primary pointer always sees affordances; reduced motion honored.
-    - [ ] Row edit/copy/remove and media/Thumbnail overlay controls; hoverDelay recommended 100–250ms, keyboard/touch immediate; force state for drag/scroll/open-menu gates. Essential actions remain discoverable.
-    - [ ] No UI style presets, own named inline examples, or associated templates.
+    - [x] `isEnabled`: true (default), false (inert, no styles, content always shown), reactive after mount.
+    - [x] getContainerProps: optional hoverDelay dwell gate; forceState `active` or `inactive` versus natural hover/focus; inactive still yields to keyboard focus/coarse pointer.
+    - [x] getContentRevealProps: isRevealInverted true/false for conceal-on-hover versus reveal; isLayoutPreserved true/false for reserved box/opacity-only; forceVisibility `shown` or `hidden` versus natural state, hidden yields to focus.
+    - [x] CSS-only scoped state, no hover React rerender; nested container shadows parent. Concealed content stays mounted/tabbable/accessibility-visible (not display:none), focus-within reveals, coarse primary pointer always sees affordances; reduced motion honored.
+    - [x] Row edit/copy/remove and media/Thumbnail overlay controls; hoverDelay recommended 100–250ms, keyboard/touch immediate; force state for drag/scroll/open-menu gates. Essential actions remain discoverable.
+    - [x] No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus.
 
 - [ ] **[useDevWarning](https://astryx.atmeta.com/components/useDevWarning)**
 

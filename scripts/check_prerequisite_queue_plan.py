@@ -11,6 +11,17 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = {"Tooltip", "useTooltip", "useImperativeDialog"}
+# Only this audited false template-inventory statement may differ from the archive.
+# A kind label or a genuine template alone must never authorize arbitrary prose edits.
+AUDITED_TEMPLATE_CORRECTIONS = {
+    "useContainerReveal:06": (
+        "No UI style presets, own named inline examples, or associated templates.",
+        "No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus.",
+        "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs",
+        "7a692ccc2db5e999779f56fd90ebad53aecf7cc3",
+        "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
+    ),
+}
 SHARED = {
     "src/lib.rs", "src/dialog/mod.rs", "src/tooltip/mod.rs",
     "examples/showcase.rs", "assets/astryx.css", "assets/styles/order.txt",
@@ -79,6 +90,58 @@ def check_report(report, task, checkpoint):
             raise ValueError("Suite declarations must be arrays of names")
 
 
+def corrected_requirement_texts(root, registry, originals, current_texts, index):
+    """Audit template-inventory corrections committed before checkbox closure."""
+    expected = dict(originals)
+    seen = set()
+    for row in registry.get("local_requirement_corrections", []):
+        ident = row["requirement"]
+        component = ident.split(":", 1)[0]
+        path = Path(row["source_fixture"])
+        commit = row["unchecked_commit"]
+        audit = tuple(row.get(key) for key in (
+            "original_text", "corrected_text", "source_path", "source_git_blob", "source_sha256",
+        ))
+        if (ident in seen or ident not in originals
+                or AUDITED_TEMPLATE_CORRECTIONS.get(ident) != audit
+                or row.get("kind") != "associated-template-inventory"
+                or row.get("original_text") != originals[ident]
+                or not row.get("reason") or not row.get("template_name")
+                or row.get("corrected_text") == originals[ident]
+                or current_texts.get(ident) != row.get("corrected_text")
+                or row.get("source_pin") != index.PIN
+                or not row.get("source_path", "").startswith("packages/cli/assets/templates/blocks/")
+                or not row["source_path"].endswith(".doc.mjs")
+                or path.is_absolute() or ".." in path.parts
+                or not path.as_posix().startswith("tests/fixtures/")
+                or len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
+            raise ValueError("Invalid source-backed template inventory correction")
+        data = (root / path).read_bytes()
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        source = data.decode("utf-8")
+        if (blob != row.get("source_git_blob")
+                or hashlib.sha256(data).hexdigest() != row.get("source_sha256")
+                or f"exampleFor: '{component}'" not in source
+                or f"name: '{row['template_name']}'" not in source):
+            raise ValueError("Inventory correction source metadata or hashes changed")
+        ancestor = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=root,
+            capture_output=True, check=False,
+        )
+        if ancestor.returncode != 0:
+            raise ValueError("Inventory correction needs an available ancestor unchecked commit")
+        prior = subprocess.check_output(
+            ["git", "show", f"{commit}:COMPONENT_CHECKLIST.md"], cwd=root, text=True,
+        )
+        unchecked = {task["id"]: task["text"]
+                     for entry in index.inventory(prior) for task in entry["tasks"]}
+        if unchecked.get(ident) != row["corrected_text"]:
+            raise ValueError("Inventory correction must precede closure as an unchecked requirement")
+        expected[ident] = row["corrected_text"]
+        seen.add(ident)
+    return expected
+
+
 def check_local_closures(root, plan, index, expected, tasks):
     archived = read_json(root / f".pi/queue-history/{plan['checkpoint']}/astryx-batches.json")
     originals = {task["id"]: task["text"] for queue in archived["agents"].values()
@@ -88,6 +151,7 @@ def check_local_closures(root, plan, index, expected, tasks):
                          if line.lstrip().startswith("- [x]") else line
                          for line in checklist.splitlines())
     texts = {task["id"]: task["text"] for entry in index.inventory(unmarked) for task in entry["tasks"]}
+    expected_texts = corrected_requirement_texts(root, plan, originals, texts, index)
     claimed = Counter()
     for row in plan.get("local_requirement_closures", []):
         ids, path = row["requirements"], row["receipt"]
@@ -111,7 +175,7 @@ def check_local_closures(root, plan, index, expected, tasks):
         for ident in ids:
             evidence = receipt.get("requirements", {}).get(ident, {})
             if (not ident.startswith(row["component"] + ":") or ident in expected
-                    or ident not in originals or texts.get(ident) != originals[ident]
+                    or ident not in originals or texts.get(ident) != expected_texts[ident]
                     or evidence.get("status") != "verified-local" or not evidence.get("assertions")):
                 raise ValueError("A closure must preserve its checked canonical text and observable proof")
         claimed.update(ids)
