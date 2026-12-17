@@ -4,10 +4,12 @@ use std::fmt::{Display, Formatter};
 use dioxus::prelude::*;
 
 use super::define_theme::{
-    InvalidThemeDefinition, ThemeTokenValue, ThemeTokens, validate_tokens, write_declarations,
+    InvalidThemeDefinition, ThemeIconFactories, ThemeTokenValue, ThemeTokens, validate_tokens,
+    write_declarations,
 };
 use super::syntax::SyntaxThemeDefinition;
 use super::theme_motion::{MotionCharacter, motion_tokens};
+use crate::{IconFactory, InvalidIconName};
 
 /// A named stylesheet-backed or runtime theme.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,6 +23,7 @@ pub struct ThemeName {
 struct RuntimeTheme {
     tokens: ThemeTokens,
     motion: ThemeTokens,
+    icons: Option<ThemeIconFactories>,
 }
 
 impl ThemeName {
@@ -70,6 +73,27 @@ impl ThemeName {
             ..RuntimeTheme::default()
         }));
         Ok(theme)
+    }
+
+    /// Sets provider-local semantic and namespaced artwork factories.
+    ///
+    /// The nearest Theme's matching factory precedes global overrides and built-ins.
+    /// Factories are pure synchronous functions, receive the resolved size (variant
+    /// is currently None), and may intentionally return empty artwork. This bounded
+    /// surface preserves Send/Sync; it does not store UI-thread nodes or closures,
+    /// implement theme inheritance, root registration or component icon slots.
+    /// Keys must be nonempty and contain no control characters.
+    pub fn with_icon_factories(
+        mut self,
+        icons: impl IntoIterator<Item = (String, IconFactory)>,
+    ) -> Result<Self, InvalidIconName> {
+        let icons = ThemeIconFactories::new(icons)?;
+        self.runtime.get_or_insert_default().icons = Some(icons);
+        Ok(self)
+    }
+
+    pub(super) fn icon_factory(&self, name: &str) -> Option<IconFactory> {
+        self.runtime.as_ref()?.icons.as_ref()?.get(name)
     }
 
     /// Sets motion character and tempo. Finite tempos clamp to 0.75–1.5;

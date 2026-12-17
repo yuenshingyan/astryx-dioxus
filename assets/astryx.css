@@ -8,6 +8,13 @@
   --color-text-primary: light-dark(#0a1317, #dfe2e5);
   --color-text-secondary: light-dark(#4e606f, #aaafb5);
   --color-icon-secondary: light-dark(#4e606f, #aaafb5);
+  --color-icon-accent: light-dark(#0064e0, #2694fe);
+  --color-icon-blue: light-dark(#0064e0, #2694fe);
+  --color-icon-gray: light-dark(#4e606f, #aaafb5);
+  --color-icon-green: light-dark(#0d8626, #26a756);
+  --color-icon-orange: light-dark(#e9690b, #fb8c00);
+  --color-icon-red: light-dark(#d31130, #e3193b);
+  --color-icon-yellow: light-dark(#fbc02d, #ffee58);
   --_field-status-core-glyph: inline-flex;
   --_field-status-neutral-glyph: none;
   --color-success-muted: light-dark(#0b991f33, #0b991f3f);

@@ -4,10 +4,21 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
+use dioxus::prelude::dioxus_core::Runtime;
 use dioxus::prelude::*;
 
 use super::component::{ThemeContext, ThemeMode, ThemeName};
 use super::tokens::{ResolvedThemeMode, resolve_theme_tokens};
+use crate::IconRequest;
+
+pub(crate) fn resolve_theme_icon(name: &str, request: IconRequest) -> Option<Element> {
+    // Preserve global/builtin lookups outside a runtime; only provider lookup
+    // needs a current scope. The context read subscribes Icon to live updates.
+    Runtime::try_current()?.try_current_scope_id()?;
+    let context = try_consume_context::<ThemeContext>()?;
+    let factory = context.0.read().theme.icon_factory(name)?;
+    Some(factory(request))
+}
 
 /// The active theme and effective scheme for consumers that cannot use CSS variables.
 #[derive(Clone, Debug, PartialEq, Eq)]

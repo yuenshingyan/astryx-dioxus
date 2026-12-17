@@ -4268,14 +4268,14 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Table/useTableRowStatus.doc.mjs).
 
   - **Exclusive status branches and paint choices**
-    - [ ] Required `getStatus(item)` returns semantic `{status,label}`, custom `{color,icon?,label}`, or `null` for empty status cell.
-    - [ ] Semantic `status`: `success`, `warning`, `error`; theme resolves matching glyph and tone, cannot combine with custom color/icon branch.
-    - [ ] Custom named paint choices documented in type: `accent`, `success`, `error`, `warning`, `red`, `orange`, `green`, `yellow`, `blue`, `gray`; arbitrary CSS string also accepted, not a closed palette.
-    - [ ] Custom marker without icon is stable `8px` dot, even for semantic-named colors; explicit icon uses caller glyph. Named custom icons retain released Icon color mapping; raw CSS color icons inherit exact paint.
-    - [ ] Explicit icon names: `close`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronsLeft`, `chevronsRight`, `check`, `success`, `error`, `warning`, `info`, `calendar`, `clock`, `externalLink`, `menu`, `moreHorizontal`, `search`, `upload`, `arrowUp`, `arrowDown`, `arrowsUpDown`, `funnel`, `eyeSlash`, `viewColumns`, `copy`, `checkDouble`, `wrench`, `stop`, `microphone`.
+    - [x] Required `getStatus(item)` returns semantic `{status,label}`, custom `{color,icon?,label}`, or `null` for empty status cell.
+    - [x] Semantic `status`: `success`, `warning`, `error`; theme resolves matching glyph and tone, cannot combine with custom color/icon branch.
+    - [x] Custom named paint choices documented in type: `accent`, `success`, `error`, `warning`, `red`, `orange`, `green`, `yellow`, `blue`, `gray`; arbitrary CSS string also accepted, not a closed palette.
+    - [x] Custom marker without icon is stable `8px` dot, even for semantic-named colors; explicit icon uses caller glyph. Named custom icons retain released Icon color mapping; raw CSS color icons inherit exact paint.
+    - [x] Explicit icon names: `close`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronsLeft`, `chevronsRight`, `check`, `success`, `error`, `warning`, `info`, `calendar`, `clock`, `externalLink`, `menu`, `moreHorizontal`, `search`, `upload`, `arrowUp`, `arrowDown`, `arrowsUpDown`, `funnel`, `eyeSlash`, `viewColumns`, `copy`, `checkDouble`, `wrench`, `stop`, `microphone`.
   - **Accessibility and stability**
-    - [ ] Required `label` becomes role-img accessible name plus supplemental hover tooltip; column header visually blank with localized screen-reader `Row status` name (`@astryx.table.rowStatus.columnHeader`).
-    - [ ] Memoize getStatus with useCallback for stable plugin identity; status color alone does not replace label.
+    - [x] Required `label` becomes role-img accessible name plus supplemental hover tooltip; column header visually blank with localized screen-reader `Row status` name (`@astryx.table.rowStatus.columnHeader`).
+    - [x] Memoize getStatus with useCallback for stable plugin identity; status color alone does not replace label.
 
 - [ ] **[useTableRowsVirtualization](https://astryx.atmeta.com/components/useTableRowsVirtualization)**
 

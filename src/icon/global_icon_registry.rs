@@ -11,6 +11,7 @@ use dioxus::prelude::*;
 
 use super::IconSize;
 use super::default_icons::default_icon;
+use crate::theme::resolve_theme_icon;
 
 /// Size and optional application-defined variant supplied to registry artwork.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -84,7 +85,7 @@ pub fn register_icons(
     Ok(())
 }
 
-fn validated_entries<T>(
+pub(crate) fn validated_entries<T>(
     icons: impl IntoIterator<Item = (String, T)>,
 ) -> Result<Vec<(String, T)>, InvalidIconName> {
     icons
@@ -117,6 +118,15 @@ pub(crate) fn resolve_icon(name: &str, request: IconRequest, fallback: Element) 
 }
 
 pub(super) fn resolve_named_icon(name: &str, size: IconSize) -> Element {
+    if let Some(glyph) = resolve_theme_icon(
+        name,
+        IconRequest {
+            size,
+            variant: None,
+        },
+    ) {
+        return glyph;
+    }
     resolve_global(
         name,
         IconRequest {

@@ -19505,7 +19505,12 @@
     {
       "component": "useTableRowStatus",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useTableRowStatus:01", "useTableRowStatus:02", "useTableRowStatus:03", "useTableRowStatus:04", "useTableRowStatus:05", "useTableRowStatus:06", "useTableRowStatus:07"],
+        "receipt": "docs/prerequisite-implementation/useTableRowStatus.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useTableRowStatus-closure-01.json",
         "docs/closure-evidence/useTableRowStatus-closure-05.json",

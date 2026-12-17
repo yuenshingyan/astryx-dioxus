@@ -59,6 +59,12 @@
       "requirements": ["useTablePagination:01", "useTablePagination:02", "useTablePagination:03", "useTablePagination:04", "useTablePagination:05", "useTablePagination:06", "useTablePagination:07"],
       "receipt": "docs/prerequisite-implementation/useTablePagination.json",
       "sha256": "50a6864fbc4a5bd4b0ab1e9081e41931c1f261fca139d64eea576bc2c8147b6c"
+    },
+    {
+      "component": "useTableRowStatus",
+      "requirements": ["useTableRowStatus:01", "useTableRowStatus:02", "useTableRowStatus:03", "useTableRowStatus:04", "useTableRowStatus:05", "useTableRowStatus:06", "useTableRowStatus:07"],
+      "receipt": "docs/prerequisite-implementation/useTableRowStatus.json",
+      "sha256": "16e44525db52eeb77edf911e07265dbe0cefbca95c4866bc6a08fdcafe1c384e"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

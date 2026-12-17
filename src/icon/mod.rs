@@ -8,7 +8,7 @@ mod svg_ref;
 mod use_icon;
 
 pub use global_icon_registry::{
-    IconEntry, IconRequest, InvalidIconName, get_extended_icon, register_icons,
+    IconEntry, IconFactory, IconRequest, InvalidIconName, get_extended_icon, register_icons,
 };
 
 pub use component::Icon;
