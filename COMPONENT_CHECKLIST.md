@@ -4516,7 +4516,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] getContentRevealProps: isRevealInverted true/false for conceal-on-hover versus reveal; isLayoutPreserved true/false for reserved box/opacity-only; forceVisibility `shown` or `hidden` versus natural state, hidden yields to focus.
     - [ ] CSS-only scoped state, no hover React rerender; nested container shadows parent. Concealed content stays mounted/tabbable/accessibility-visible (not display:none), focus-within reveals, coarse primary pointer always sees affordances; reduced motion honored.
     - [ ] Row edit/copy/remove and media/Thumbnail overlay controls; hoverDelay recommended 100–250ms, keyboard/touch immediate; force state for drag/scroll/open-menu gates. Essential actions remain discoverable.
-    - [ ] No UI style presets, own named inline examples, or associated templates.
+    - [ ] No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus.
 
 - [ ] **[useDevWarning](https://astryx.atmeta.com/components/useDevWarning)**
 

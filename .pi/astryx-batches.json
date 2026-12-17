@@ -11352,7 +11352,7 @@
           },
           {
             "id": "useContainerReveal:06",
-            "text": "No UI style presets, own named inline examples, or associated templates."
+            "text": "No UI style presets or own named inline examples. Associated `useContainerRevealHookUsage` — **useContainerReveal — Reveal-on-hover Row Actions**: three file rows retain mounted Edit/Delete actions and reveal them on hover or keyboard focus."
           }
         ]
       },

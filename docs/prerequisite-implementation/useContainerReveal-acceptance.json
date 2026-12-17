@@ -1,0 +1,67 @@
+{
+  "component": "useContainerReveal",
+  "status": "selected-source-verified-not-implemented",
+  "closed_requirements": [],
+  "inventory_delta": 0,
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "requirements": ["useContainerReveal:01", "useContainerReveal:02", "useContainerReveal:03", "useContainerReveal:04", "useContainerReveal:05", "useContainerReveal:06"],
+  "recovery": {
+    "preparation": "165d13b24",
+    "saved_audits": ["e15de054f6534eed86251ed4b1b6b5240aa5fd6d", "f2d0fb9f710bcf22b06fdd2c79fd30169c029d8c"],
+    "finding": "Saved results contain blocked audits, not a hook, stylesheet, mount or focused runtime suite. Do not classify these as recovered implementation or reset their historical outcomes."
+  },
+  "source_verification": {
+    "status": "six-files-byte-verified-against-pinned-GitHub-blobs",
+    "receipt": "/tmp/astryx-container-reveal-e28d376f/pinned-sources.json",
+    "scope": [
+      "packages/core/src/hooks/useContainerReveal.ts",
+      "packages/core/src/hooks/containerReveal.stylex.ts",
+      "packages/core/src/hooks/useContainerReveal.doc.mjs",
+      "packages/core/src/hooks/useContainerReveal.test.tsx",
+      "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.tsx",
+      "packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs"
+    ],
+    "verified_blobs": [
+      {"path":"packages/core/src/hooks/useContainerReveal.ts","git_blob":"24f756d65752580948c11070203f26b3ac876030","sha256":"33d2565918a8b866b2c2edc960578f3a135cf99aa99f96c7c88fc311909d8d35","bytes":6267},
+      {"path":"packages/core/src/hooks/containerReveal.stylex.ts","git_blob":"8ecc91469e2a51d33013a05ce2a190206335a8ed","sha256":"2801e50a25e54a9447f66bde31637778eba8026c9373d987626aca0d28198730","bytes":10012},
+      {"path":"packages/core/src/hooks/useContainerReveal.doc.mjs","git_blob":"5870dcd593d3cbd7e286dd1f9d88945356f075f4","sha256":"f5ee99ec285aa0fee0123376eb14ff1acccf77b8b3d197abd1a92437f309ad8b","bytes":8710},
+      {"path":"packages/core/src/hooks/useContainerReveal.test.tsx","git_blob":"f0994c6838323995bafa1aedb44d44b10ae8d747","sha256":"05744945d3504dfd7e7384f06feef88760cddc145adbf3dcd79da301b4b2fd0c","bytes":8068},
+      {"path":"packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.tsx","git_blob":"431969df1b79936fa246bd1a45df7c121c32a4fe","sha256":"76cb238195dd8c2178bdc12dc278426bac764a19b924558db5b1bb8cd616fe60","bytes":2242},
+      {"path":"packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs","git_blob":"7a692ccc2db5e999779f56fd90ebad53aecf7cc3","sha256":"5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615","bytes":684}
+    ],
+    "runtime_acceptance": "not-run"
+  },
+  "canonical_inventory_correction": {
+    "id": "useContainerReveal:06",
+    "applied": true,
+    "correction_scope": "Unchecked requirement useContainerReveal:06 corrected from pinned template metadata. ID, count, owner, historical archives and all recorded results remain unchanged; no closure.",
+    "current_text": "No UI style presets, own named inline examples, or associated templates.",
+    "contradiction": "Pinned template metadata has exampleFor: useContainerReveal and the named useContainerReveal — Reveal-on-hover Row Actions template.",
+    "required_action": "Correct the unchecked current inventory statement with source provenance before assessing it. Preserve the requirement ID, historical archives and recorded results. Never check the false no-associated-template statement."
+  },
+  "proposed_scope": {
+    "hook_owner": "src/hooks/use_container_reveal.rs",
+    "stylesheet_owner": "Original hooks/containerReveal.stylex.ts owner; proposed assets/styles/hooks/container_reveal.css",
+    "cascade": "Append-only registration proposed. Do not reorder existing entries. Obtain approval before any ownership change, alternative ownership adaptation or existing cascade reorganization.",
+    "exports": "Selected additive public hook APIs through src/hooks/mod.rs and src/lib.rs; do not change existing APIs.",
+    "showcase": "Named three-file-row template with existing Card/Item/Button/Icon/Text/Layout owners, plus a dedicated options/lifecycle fixture.",
+    "operations": "Caller owns edit/delete and other business actions. Hook remains CSS-only; no hover rerender, timer, listener, observer, subscription or application-owned transport.",
+    "dependencies": "No new dependencies. Reuse shared duration/easing tokens."
+  },
+  "acceptance": [
+    "SSR: enabled getters supply container/content attributes; disabled getters supply neither class nor style, including options passed while disabled; compiled fixture toggles enabled in both directions.",
+    "Native fine pointer: reveal and conceal, four layout/mode combinations, nonnegative dwell configuration and rapid sweep/exit sequencing. Assert the supported DOM/CSS state, not only class names.",
+    "Force states: active and inactive, combined dwell; inactive yields to keyboard focus and coarse primary pointer. Content shown/hidden overrides are independent; hidden yields to focus with and without layout preservation.",
+    "Nested containers reset inherited state and dwell; outside-container content fails visible. Hover and focus do not invoke a Rust render. Large flat list has no per-row browser resources.",
+    "Real DOM keyboard focus reaches visually hidden mounted actions; focus reveals immediately; inspect AX inclusion separately from speech. Coarse primary pointer is distinct from any-pointer coarse on a hybrid system. Reduced motion removes fade/exit motion, not dwell intent timing.",
+    "Named template preserves three filenames, supporting description, Edit/Delete accessible names, actual glyph source and three distinct caller-owned row actions. Compare supported appearance/state inputs with pinned source; do not claim independently executed React or physical devices.",
+    "Strict focused native/WASM/no-default checks, SSR/unit/doc tests, generated styles, formatting, unchanged 75-second browser budgets, runner/planning regressions and installed parser. Preserve failed checks; no automatic retries or comparator/tolerance/budget changes.",
+    "Only supported canonical details may close. Full-migration parents, queue dispatch holds and historical results remain unchanged. Extract an isolated current-main candidate, rerun checks, then require both exact-head CI events plus unchanged head/tree/ancestry before publication and any separate inventory ledger."
+  ],
+  "not_authorized_by_this_plan": [
+    "No queue dispatch or hold releases.",
+    "No dependency, diagnostic-suppression, breaking API or ownership-change approval.",
+    "No transfer of the specific TopNavMenu known-failure partial-merge authorization to this or any other component.",
+    "No runtime, appearance, physical-device, speech, hydration or complete-migration acceptance claim."
+  ]
+}
