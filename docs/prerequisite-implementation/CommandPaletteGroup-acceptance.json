@@ -1,6 +1,10 @@
 {
   "component": "CommandPaletteGroup",
   "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
+  "replay_recovery": {
+    "receipt": "CommandPaletteGroup-replay.json",
+    "status": "Focused baselines pass: original four exact RGBA Basic/composed light/dark comparisons, then six including the actual source-backed data list. Reference, comparator, geometry, original cases and 75-second budget unchanged. Full verification/publication and per-requirement review remain pending; no closure credit."
+  },
   "parent_publication": {
     "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
     "merge": "58c40b18e47b2673076a16d259c0ab4549422b7f",
@@ -93,5 +97,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Recovered Group raster closure suite, full parent acceptance and independent upstream paint remain unrun. Parent implementation/data-driven recipe are verified published in #514 after the required Spinner blocker was resolved. AX repair #512, static source #513 and parent #514 are prerequisites only; no Group canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Full verification/publication of recovered Group replay, full parent acceptance and independent upstream paint remain unrun. Focused exact replay baselines now pass for Basic, composed and actual source-backed data lists. Parent implementation/data-driven recipe are verified published in #514 after required Spinner isolation repair; #515 records it. No Group canonical requirement, parent, hold or inventory status advanced."
 }

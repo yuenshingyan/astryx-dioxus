@@ -77,6 +77,13 @@ def selection(changed, candidates):
         if file in {"src/theme/theme_registry.rs", "src/theme/use_theme.rs", "src/theme/root_theme_name.js",
                     "src/icon/use_icon.rs", "src/icon/icon.rs", "src/icon/global_icon_registry.rs"}:
             owners.update({"use_icon", "use_icon_closure", "use_icon_lifecycle"})
+        if file in {"src/command_palette/command_palette_group.rs", "examples/showcase/command_palette_group.rs",
+                    "assets/styles/components/command-palette.css"}:
+            owners.update({"command_palette_group", "command_palette_group_closure"})
+        if parts[:3] == ("tests", "fixtures", "command-palette-group-closure"):
+            implementation = True
+            browser_required = True
+            owners.update({"command_palette_group", "command_palette_group_closure"})
         if parts[:3] in {("tests", "fixtures", "row-status"), ("tests", "fixtures", "use-icon")}:
             implementation = True
             browser_required = True

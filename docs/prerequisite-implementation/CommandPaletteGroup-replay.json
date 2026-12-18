@@ -1,0 +1,49 @@
+{
+  "component": "CommandPaletteGroup",
+  "status": "recovered; focused-baselines-passed; not-published-or-accepted",
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "prerequisite_publications": [512, 513, 514, 515],
+  "recovery": {
+    "saved_commit": "233ab5f16029ce1c6bc749097272cf874eebb49d",
+    "files": [
+      "tests/command_palette_group_closure.browser.mjs",
+      "tests/fixtures/command-palette-group-closure/reference.html"
+    ],
+    "reference_changed": false,
+    "original_case_union_preserved": true,
+    "original_comparator_unchanged": true,
+    "tolerance": "Exact RGBA equality, no tolerance",
+    "clip": "320x360, original dimensions and geometry checks",
+    "process_budget_seconds": 75
+  },
+  "focused_checks": [
+    {
+      "case_set": "Restored original Basic/composed light/dark source replay",
+      "result": "passed",
+      "comparisons": 4,
+      "log": ".git/astryx-evidence/palette-group-replay-40da6597/baseline-replay.log"
+    },
+    {
+      "case_set": "Original four plus actual source-backed data-list light/dark replay",
+      "result": "passed",
+      "comparisons": 6,
+      "log": ".git/astryx-evidence/palette-group-replay-40da6597/source-backed-data-replay.log"
+    }
+  ],
+  "extensions": [
+    "Require the managed compiled SHOWCASE_URL; no implicit external preview.",
+    "Wait for the actual data-driven six-entry source to bootstrap before capture.",
+    "Extract that actual parent's list, rather than a newly composed stand-in, and compare its exact labels/groups/list paint against the same six source entries in the unchanged reference.",
+    "Runner selects both observable Group behavior and exact replay for Group owner/example/styles/reference changes."
+  ],
+  "evidence_limits": "The saved HTML is a source-derived replay, not independently executed React paint or a published screenshot. Cloned list capture proves list paint/geometry only, not the full palette shell, callbacks, physical input, speech, hydration or Basic Toast behavior.",
+  "remaining": "Run the recovered assertion union and shared-consumer/tooling/planning gates on a committed candidate, finish per-requirement evidence review, retain Basic feedback/full-parent/independent gates, then isolate and independently verify publication. No canonical or inventory closure is credited by this focused replay alone.",
+  "automatic_retries": false,
+  "budgets_or_comparators_weakened": false,
+  "inventory": 218,
+  "open_details": 2239,
+  "inventory_delta": 0,
+  "canonical_closures": [],
+  "full_parent_complete": false,
+  "holds_released": false
+}
