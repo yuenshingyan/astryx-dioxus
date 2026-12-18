@@ -64,9 +64,11 @@ inheritance, modal-specific interaction parity, independent React paint, physica
 input, speech and hydration remain open. The busy spinner and pending/settled
 DOM/live-region transitions are not evidence of spoken screen-reader output.
 No canonical requirements, full parents, inventory, historical outcomes or queue
-holds advance. Basic still uses inline application feedback rather than its source
-Toast; the six-entry data-driven Group recipe is now added beside the existing
-composed example, but is not marked fully migrated.
+holds advance. The current Group follow-up restores Basic's exact source Toast
+messages using the existing public host, while retaining labeled diagnostic output;
+its full verification/publication is pending (see the Group port notes). The
+six-entry data-driven recipe sits beside the existing composed example, but full
+Group migration remains open.
 
 ## Preserved development evidence
 

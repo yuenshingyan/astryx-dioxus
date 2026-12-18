@@ -31,6 +31,25 @@ supersedes, without erasing, the [historical blocked receipt](prerequisite-imple
 The source-backed parent/data-driven implementation gaps below are historical;
 Group source-replay/Basic notification/full-parent and independent gates remain open.
 
+## Replay publication and current feedback follow-up
+
+[#516](https://github.com/yuenshingyan/astryx-dioxus/pull/516) verified-publishes
+six exact RGBA list comparisons: Basic, composed and actual source-backed data,
+each light/dark. All 15 extracted checks, 1,881 Rust/doc tests and 18 browsers
+passed, followed by both first-attempt exact-head CI and head/tree/ancestry/source
+checks. The unchanged source-derived reference is not executed React paint.
+
+Basic now also uses the existing `use_toast`/`ToastViewport` APIs for all four
+exact pinned callback messages. The host is application-owned beneath the example's
+Neutral scope, not a new Group service or library ownership change. Diagnostic
+outputs remain as labeled extras; they are no longer a substitute for the source
+notification. Focused behavioral checks confirm visibly committed Toast bodies
+and dismissal, and all six exact list replays still pass. Full verification and
+publication of this feedback follow-up remain pending; no canonical/inventory
+credit is claimed. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
+
+## Historical implementation checkpoint
+
 Compared Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `CommandPaletteGroup` source and API doc, the parent palette's grouping logic, `CommandPaletteList`, `CommandPaletteItem`, and both Group template docs and implementations.
 
 ## Implemented

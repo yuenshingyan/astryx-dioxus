@@ -2,13 +2,26 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     CommandPaletteGroup, CommandPaletteItem, CommandPaletteList, CommandPaletteWithOptions,
-    TypeaheadOption, create_static_source,
+    ToastOptions, ToastViewport, TypeaheadOption, create_static_source, use_toast,
 };
 
 #[component]
 fn Basic() -> Element {
     let mut selected = use_signal(String::new);
-    let on_select = EventHandler::new(move |value| selected.set(value));
+    let show_toast = use_toast();
+    let on_select = EventHandler::new(move |value: String| {
+        let message = match value.as_str() {
+            "home" => Some("Demo: Home would open here"),
+            "dashboard" => Some("Demo: the dashboard would open here"),
+            "new-file" => Some("Demo: a new file would be created here"),
+            "save-all" => Some("Demo: all files would be saved here"),
+            _ => None,
+        };
+        selected.set(value);
+        if let (Some(show), Some(message)) = (&show_toast, message) {
+            let _ = show(ToastOptions::new(rsx! { "{message}" }));
+        }
+    });
     rsx! {
         section { id: "command-palette-group-basic",
             h3 { "CommandPaletteGroup — Basic" }
@@ -92,10 +105,12 @@ pub(super) fn CommandPaletteGroupExamples() -> Element {
     rsx! {
         section { id: "command-palette-group-examples", "data-astryx-theme": "neutral",
             h2 { "CommandPaletteGroup" }
-            p { "Select a command to see its value. Standalone examples use pointer activation; keyboard navigation is owned by the parent palette." }
-            Basic {}
-            ComposedShowcase {}
-            DataDrivenShowcase {}
+            p { "Basic actions show the source notification; the outputs also report diagnostic values. Standalone items use pointer activation; keyboard navigation is owned by the data-driven parent palette." }
+            ToastViewport { label: "Command palette example notifications",
+                Basic {}
+                ComposedShowcase {}
+                DataDrivenShowcase {}
+            }
         }
     }
 }

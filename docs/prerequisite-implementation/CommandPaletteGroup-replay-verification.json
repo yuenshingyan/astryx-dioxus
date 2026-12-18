@@ -1,0 +1,221 @@
+{
+  "component": "CommandPaletteGroup source-derived replay recovery",
+  "phase": "independently-verified-extraction-pending-CI-publication",
+  "base": "34ea10320e8bbff5fedffe8d369c5207a8a2658f",
+  "runtime_checked_head": "98051b2c7090db11091aab96be2c55dd6e5fac44",
+  "metadata_only_since_runtime_checks": true,
+  "source_fingerprint": "58a3ceeed7d5f705492276e318fdba8dc85b40267f9967f89cbe999a0e256a57",
+  "source_files": {
+    "docs/prerequisite-implementation/CommandPaletteGroup-acceptance.json": "076efc75327d40b756734616aa44812e53920459088f41d1dcc441e94f47671c",
+    "docs/prerequisite-implementation/CommandPaletteGroup-replay.json": "a3968e6fbbc1138ef6804c761b5c0903c95684de150f17ef470ff244b153593d",
+    "scripts/test_verify_queue_contribution.py": "b03187fa095fdd38150837502862678712c1463a4feeeb77f69df3a35a9008e2",
+    "scripts/verify_queue_contribution.py": "38bc5f90fde556f7893af9815eb314ac59315a20ed7319ba44eae03f1527152f",
+    "tests/command_palette_group_closure.browser.mjs": "164aae704017182ad98f539d860e63f15f8360c5890e5234d7aa0defae78caac",
+    "tests/fixtures/command-palette-group-closure/reference.html": "b739fdb00c8b8ef201176751beed413d1236bfa0be3ab5d9aed41f1794d9def7"
+  },
+  "checks": [
+    {
+      "name": "styles",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/bundle_styles.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.064
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.729
+    },
+    {
+      "name": "no-default",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--no-default-features"
+      ],
+      "exit_code": 0,
+      "seconds": 0.564
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 20.335
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.22
+    },
+    {
+      "name": "wasm",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit_code": 0,
+      "seconds": 0.224
+    },
+    {
+      "name": "wasm-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22
+    },
+    {
+      "name": "runner",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_verify_queue_contribution.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.531
+    },
+    {
+      "name": "planning-tests",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_check_prerequisite_queue_plan.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.457
+    },
+    {
+      "name": "plan",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_prerequisite_queue_plan.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.347
+    },
+    {
+      "name": "index",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/index_astryx_tasks.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.049
+    },
+    {
+      "name": "syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/command_palette_group_closure.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.138
+    },
+    {
+      "name": "browser",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text'],os.environ.copy())"
+      ],
+      "exit_code": 0,
+      "seconds": 203.042
+    },
+    {
+      "name": "installed-parser",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.111
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.107
+    }
+  ],
+  "target_directory": "/Users/yuenshingyanhindy/vscode/rust/astryx-palette-source-publish/target/palette-verified",
+  "rust_doc_tests": 1881,
+  "ignored_tests": 0,
+  "compiled_browser_suites": 18,
+  "source_replay_comparisons": 6,
+  "reference_matches_saved_233ab5f": true,
+  "exact_rgba": true,
+  "comparison_tolerance": "none",
+  "original_cases_and_comparator_preserved": true,
+  "process_budget_seconds": 75,
+  "automatic_retries": false,
+  "production_or_CSS_changes": false,
+  "queue_and_inventory_unchanged": true,
+  "inventory": 218,
+  "open_details": 2239,
+  "canonical_closures": [],
+  "full_parent_complete": false,
+  "private_layer_or_later_research_published": false,
+  "limits": "Source-derived HTML replay, not independently executed React paint. List extraction/clone covers list paint and geometry, not parent shell, Basic Toast, callbacks, physical input, speech or hydration. Full Group/Parent acceptance and per-requirement review remain open."
+}

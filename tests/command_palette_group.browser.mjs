@@ -7,6 +7,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL});
+  const basicMessages = {
+    home: 'Demo: Home would open here',
+    dashboard: 'Demo: the dashboard would open here',
+    'new-file': 'Demo: a new file would be created here',
+    'save-all': 'Demo: all files would be saved here',
+  };
+  const checkBasicToast = async value => {
+    const body = `Array.from(document.querySelectorAll('[aria-label="Command palette example notifications"] .astryx-hosted-toast__body')).find(n => n.textContent === ${JSON.stringify(basicMessages[value])})`;
+    await waitFor(`${body}?.checkVisibility({opacityProperty:true,visibilityProperty:true})`);
+    assert.equal(await evaluate(`${body}.closest('[role=region]').getAttribute('aria-label')`), 'Command palette example notifications');
+    // Keep the real queue clear between cases; do not override its source timing.
+    await evaluate(`${body}.closest('.astryx-toast-viewport__row').querySelector('button[aria-label="Dismiss"]').click()`);
+    await waitFor(`!(${body})`);
+  };
   const groupSelector = ':is(#command-palette-group-basic, #command-palette-group-composed) > [role=listbox] > [role=group]';
   const groups = `document.querySelectorAll(${JSON.stringify(groupSelector)})`;
   await waitFor(`${groups}.length === 5`);
@@ -63,6 +77,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await waitFor(`document.getElementById('${output}').textContent === '${value}'`);
       assert.deepEqual(await evaluate(`Array.from(${options}, option => option.getAttribute('aria-selected'))`),
         values.map(() => 'false'), `${example}: activation of ${value} does not select any option`);
+      if (example === 'basic') await checkBasicToast(value);
     }
   }
   // Programmatic activation above is distinct from trusted browser pointer delivery.
@@ -86,6 +101,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(
       '#command-palette-group-${example} [role=option]'), option => option.getAttribute('aria-selected'))`),
       Array.from({length: example === 'basic' ? 4 : 6}, () => 'false'));
+    if (example === 'basic') await checkBasicToast(value);
   }
   const data = `document.getElementById('command-palette-group-data')`;
   await waitFor(`${data}?.querySelectorAll('[role=option]').length === 6`);

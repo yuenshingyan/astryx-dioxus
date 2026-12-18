@@ -1,0 +1,37 @@
+{
+  "phase": "verified-merged-on-main",
+  "component": "CommandPaletteGroup-replay",
+  "pr": 516,
+  "branch": "test/command-palette-group-replay",
+  "head": "7395d7929d98332fc5d9c1fcbab85b3d1259f787",
+  "ci": {
+    "pull_request": {
+      "run": "50309855671",
+      "attempt": 1,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "7395d7929d98332fc5d9c1fcbab85b3d1259f787"
+    },
+    "push": {
+      "run": "50309846422",
+      "attempt": 1,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "7395d7929d98332fc5d9c1fcbab85b3d1259f787"
+    }
+  },
+  "checked_tree": "e7879b0da72df0ca0f3d95c57f9529522f38b158",
+  "proposed_tree": "e7879b0da72df0ca0f3d95c57f9529522f38b158",
+  "base": "34ea10320e8bbff5fedffe8d369c5207a8a2658f",
+  "merge_commit": "6505dd444ed373b74adeb9f0efd0f7053acb751f",
+  "actual_tree": "e7879b0da72df0ca0f3d95c57f9529522f38b158",
+  "fetched_main_ancestry": "passed",
+  "source_fingerprint": "58a3ceeed7d5f705492276e318fdba8dc85b40267f9967f89cbe999a0e256a57",
+  "source_fingerprint_on_main": "verified",
+  "inventory": 218,
+  "open_details": 2239,
+  "canonical_closures": [],
+  "production_queues_inventory_unchanged": true,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/516",
+  "scope": "Exact source-derived Group replay, not independently executed React paint or full Group acceptance."
+}
