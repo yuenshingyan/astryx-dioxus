@@ -84,7 +84,7 @@
       "component": "CommandPaletteGroup",
       "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
       "receipt": "docs/prerequisite-implementation/CommandPaletteGroup.json",
-      "sha256": "a4461fd902dc27e94085c7c2702ac55cc8592937d9a25f8e4eb933ab485232b5"
+      "sha256": "7c6421af3e7b2710c244680c97b1fb2cd76ff5b4421b4457f22f6094906c6701"
     }
   ],
   "snapshot_counts": {

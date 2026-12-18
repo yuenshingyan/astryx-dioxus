@@ -145,6 +145,29 @@ def applied_report_assignment(root, task, closed_requirements):
     return {**task, "requirements": original_ids}
 
 
+def check_retained_applied_result(root, task, receipt):
+    """A hashed coordinator receipt must detect deletion of both live artifacts."""
+    retained = receipt.get("history_preservation", {}).get("retained_applied_review")
+    if retained is None:
+        return
+    report_path = root / f"docs/prerequisite-reviews/{task['component']}.json"
+    try:
+        if (retained.get("checkpoint") != task["checkpoint"]
+                or retained.get("result") != task.get("result")
+                or retained.get("result", {}).get("state") != "applied"
+                or hashlib.sha256(report_path.read_bytes()).hexdigest() != retained.get("report_sha256")):
+            raise ValueError("A retained applied report or result was changed or removed")
+    except (OSError, TypeError, AttributeError) as err:
+        raise ValueError("Cannot verify the receipt-anchored applied report and result") from err
+
+
+def check_closure_coverage(originals, current, claimed):
+    if (not set(current) <= set(originals)
+            or set(claimed) != set(originals) - set(current)
+            or any(count != 1 for count in claimed.values())):
+        raise ValueError("Every newly checked requirement needs exactly one verified local closure")
+
+
 def corrected_requirement_texts(root, registry, originals, current_texts, index):
     """Audit template-inventory corrections committed before checkbox closure."""
     expected = dict(originals)
@@ -197,7 +220,7 @@ def corrected_requirement_texts(root, registry, originals, current_texts, index)
     return expected
 
 
-def check_local_requirement_closures(root, checkpoint, ledger, integration, index):
+def check_local_requirement_closures(root, checkpoint, ledger, integration, index, tasks):
     original = read_json(root / f".pi/queue-history/{checkpoint}/astryx-batches.json")
     original_requirements = {
         task["id"]: task["text"]
@@ -256,10 +279,10 @@ def check_local_requirement_closures(root, checkpoint, ledger, integration, inde
                     "status": "accepted", "requirements": requirements, "receipt": path,
                 }):
             raise ValueError("Integration readiness must reference the same local closure evidence")
+        check_retained_applied_result(root, tasks[f"review-remaining-{component}"], receipt)
         closures[component] = requirements
         claimed.update(requirements)
-    if set(claimed) != set(original_requirements) - current or any(count != 1 for count in claimed.values()):
-        raise ValueError("Every newly checked requirement needs exactly one verified local closure")
+    check_closure_coverage(original_requirements, current, claimed)
     if any(row.get("local_acceptance") and name not in closures for name, row in integration.items()):
         raise ValueError("Local integration readiness cannot exist without verified requirement closures")
     return closures
@@ -299,7 +322,7 @@ def check_reconciliation(root, plan, tasks, index):
     if Counter(row["component"] for row in rows) != Counter(reviews.keys()):
         raise ValueError("Reconciliation must cover every canonical component once")
     integration = {row["component"]: row for row in read_json(root / "docs/component-integration.json")["components"]}
-    closures = check_local_requirement_closures(root, checkpoint, ledger, integration, index)
+    closures = check_local_requirement_closures(root, checkpoint, ledger, integration, index, tasks)
     for row in rows:
         task = reviews[row["component"]]
         if (row.get("requirement_owner") != task["id"] or row.get("agent") != task["owner"]

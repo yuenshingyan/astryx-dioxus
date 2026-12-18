@@ -330,6 +330,19 @@ class PlanTests(unittest.TestCase):
         with patch.object(gate.Path, "exists", exists):
             self.validate_mutation("agent-01.json", mutate)
 
+    def test_closed_group_report_and_result_cannot_be_removed_together(self):
+        target = gate.ROOT / "docs/prerequisite-reviews/CommandPaletteGroup.json"
+        original = gate.Path.exists
+
+        def exists(path):
+            return False if path == target else original(path)
+
+        def mutate(tasks):
+            next(task for task in tasks if task["component"] == "CommandPaletteGroup").pop("result")
+
+        with patch.object(gate.Path, "exists", exists):
+            self.validate_mutation("agent-06.json", mutate)
+
     def test_report_cannot_claim_runtime_success(self):
         task = {"id": "review-test", "component": "Test", "requirements": ["Test:01"]}
         report = {

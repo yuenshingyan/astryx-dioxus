@@ -399,6 +399,11 @@
     "blocking_findings": []
   },
   "history_preservation": {
+    "retained_applied_review": {
+      "checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
+      "result": {"state": "applied", "commit": "12d1588b7bc9272da543ca2b88d179b64f2fd2a3"},
+      "report_sha256": "cbe6ef8fdea1b19aca6a7a631f72e5f196f4ff3858ee4fe627871a37019c54e5"
+    },
     "permission": "User directly continued after explicit request for strict historical-assignment validation, preserving reports/results/holds. This is not permission to rewrite them or release parent gates.",
     "historical_report_path": "docs/prerequisite-reviews/CommandPaletteGroup.json",
     "report_note": "The fourteen coordinator outcomes remain private; the four main outcomes remain unchanged. Only current open-ID ownership changes.",
