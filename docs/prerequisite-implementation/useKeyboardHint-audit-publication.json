@@ -1,0 +1,83 @@
+{
+  "component": "useKeyboardHint",
+  "status": "read-only-audit-verified-published; expanded-shared-Layer-scope-awaiting-approval",
+  "publication": {
+    "phase": "verified-merged-on-main",
+    "component": "useKeyboardHint",
+    "pr": 520,
+    "branch": "docs/audit-keyboard-hint",
+    "head": "689f6c5f0081f713fbd39dd1b0464cf91eeed5c6",
+    "ci": {
+      "pull_request": {
+        "run": "50332598260",
+        "attempt": 1,
+        "event": "pull_request",
+        "conclusion": "success",
+        "headSha": "689f6c5f0081f713fbd39dd1b0464cf91eeed5c6"
+      },
+      "push": {
+        "run": "50332586123",
+        "attempt": 1,
+        "event": "push",
+        "conclusion": "success",
+        "headSha": "689f6c5f0081f713fbd39dd1b0464cf91eeed5c6"
+      }
+    },
+    "checked_tree": "0ca782b2d5441657b46c2b801f62d4fd830fd863",
+    "proposed_tree": "0ca782b2d5441657b46c2b801f62d4fd830fd863",
+    "base": "80ca374affab622b6ac1c6bf01eae45b4c5b5f68",
+    "merge_commit": "94084fceac06188394e13fdb393c5e8ee071b119",
+    "actual_tree": "0ca782b2d5441657b46c2b801f62d4fd830fd863",
+    "fetched_main_ancestry": "passed"
+  },
+  "source_revalidation": {
+    "status": "passed",
+    "fetched_main": "94084fceac06188394e13fdb393c5e8ee071b119",
+    "published_source_fingerprint": "8218790c20540a4910cabde3eaf222f7fe20612dd84c42d8852b20c7987abba5",
+    "source_file_count": 11,
+    "upstream_pinned_files": 18
+  },
+  "preservation": {
+    "only_three_documentation_paths_published": [
+      "README.md",
+      "docs/prerequisite-implementation/useKeyboardHint-audit.json",
+      "docs/use-keyboard-hint-audit.md"
+    ],
+    "all_fourteen_coordinator_reports_results_and_ten_queues_byte_unchanged": true,
+    "main_original_results": 4,
+    "coordinator_held": 254,
+    "main_held": 263,
+    "zero_eligible_both": true,
+    "private_Layer_or_research_ancestry_published": false,
+    "canonical_ids_text_or_holds_changed": false,
+    "new_worker_outcome_or_queue_dispatch": false
+  },
+  "checks": {
+    "main_planning_tests": 47,
+    "coordinator_planning_tests": 68,
+    "plan_index_installed_v2_parser": "passed in both contexts; parse-only",
+    "CI": "push and pull_request both attempt 1 at unchanged exact head; checked/proposed/actual tree equality, confirmed merged state and fetched-main ancestry",
+    "new_hook_or_Layer_runtime_browser_pixel_React_device_speech_hydration_tests": "not run; this is an audit without implementation"
+  },
+  "closure": {
+    "requirements_closed": [],
+    "full_parent_closed": false,
+    "inventory_delta": 0,
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "open_ids": 2235
+  },
+  "decision_requested": {
+    "scope": "Port the original shared Layer dismissal/depth owners and integrate current FocusTrap/Dialog Escape routing; then source-owned context-layer/anchored-hint prerequisites, hook and three consumer integrations.",
+    "why_explicit": "This expands beyond a hook and changes shared event arbitration. Do not modify current consumer behavior without scope approval and executed replacement proof.",
+    "not_authorized": [
+      "Public signature break or dependency",
+      "Hook-local alternate stack or renderer owner",
+      "New global Layer/Toast fallback policy or cross-copy protocol guesses",
+      "Queue dispatch, ownership reassignment or hold release",
+      "Private Layer/research ancestry publication",
+      "Canonical wording correction or closure/inventory advancement"
+    ]
+  }
+}
