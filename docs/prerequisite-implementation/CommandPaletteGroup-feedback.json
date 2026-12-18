@@ -1,6 +1,13 @@
 {
   "component": "CommandPaletteGroup Basic recipe feedback",
-  "status": "implemented; focused-browser-and-replay-passed; full-verification-and-publication-pending",
+  "status": "independently-verified-extraction; exact-head-CI-and-publication-pending",
+  "independent_verification": {
+    "receipt": "CommandPaletteGroup-feedback-verification.json",
+    "checks": 15,
+    "rust_doc_tests": 1881,
+    "compiled_browser_suites": 20,
+    "result": "All passed on committed fetched-main extraction using its own target directory. Includes Toast/useToast consumers, all prior Group assertions and six exact RGBA comparisons."
+  },
   "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "source": {
     "path": "packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroupBasic.tsx",
@@ -31,7 +38,7 @@
     ]
   },
   "evidence_limits": "An application-owned explicit host adapts the gallery environment; this is not full global Layer/Toast host, root fallback, independently executed React or full-page Toast paint parity. Diagnostic outputs are retained extras outside the source list. CDP input/scoped DOM visibility is not physical input or speech.",
-  "remaining": "Run full shared-consumer/tooling/planning/parser gates and independently check a fetched-main extraction. Complete per-requirement review before any canonical/inventory credit, then both exact-head CI events and tree/ancestry gates. Full parent/independent acceptance remains open.",
+  "remaining": "Both first-attempt exact-head CI events and head/tree/ancestry gates before merge. Static review supports the four exact details at bounded level, but canonical closure is not claimed: preserve the applied historical report and resolve its original-assignment versus current-open-assignment validation contract first. Full parent/independent acceptance remains open.",
   "new_dependency_or_public_break": false,
   "new_library_provider_or_ownership_boundary": false,
   "automatic_retries": false,

@@ -3,7 +3,8 @@
   "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
   "feedback_followup": {
     "receipt": "CommandPaletteGroup-feedback.json",
-    "status": "Existing public Toast host/hook now emit all four exact source messages. Original diagnostic-output and activation/selection assertions retained. Focused visible-body/dismissal/trusted-pointer checks and all six exact list replays pass; full verification/per-requirement review/publication pending. No canonical credit."
+    "status": "Verified published in #517, merge 4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac. All 15 independent checks, 1881 Rust/doc tests and 20 browsers including Toast/useToast and six exact replays passed. Both first-attempt exact-head CI events, unchanged head/trees/source fingerprint and fetched-main ancestry verified. Read-only review supports all four exact details at bounded level, but closure recording needs the historical-assignment validation decision. Report/result/holds unchanged; no canonical credit.",
+    "publication": "CommandPaletteGroup-feedback-publication.json"
   },
   "replay_recovery": {
     "receipt": "CommandPaletteGroup-replay.json",
@@ -102,5 +103,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Full Group/parent acceptance and independent upstream paint remain unrun. Exact Group replay is verified published in #516. Basic source Toast feedback is restored using existing public APIs and focused browser/replay checks pass, but its full verification/per-requirement review/publication remain pending. No Group canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Full Group/parent acceptance and independent upstream paint remain unrun. Exact Group replay is verified published in #516. Basic source Toast feedback is verified published in #517 after all 15 checks and 20 browsers. Bounded per-detail review supports all four details; canonical recording is pending the historical-report/current-assignment validation decision. No Group canonical requirement, parent, hold or inventory status advanced."
 }

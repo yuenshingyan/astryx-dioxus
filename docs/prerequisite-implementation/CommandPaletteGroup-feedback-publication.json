@@ -1,0 +1,38 @@
+{
+  "phase": "verified-merged-on-main",
+  "component": "CommandPaletteGroup-feedback",
+  "pr": 517,
+  "branch": "feat/command-palette-group-feedback",
+  "head": "9566c7b56f9529490a602ebae3f6757126a16f5a",
+  "ci": {
+    "pull_request": {
+      "run": "50316533690",
+      "attempt": 1,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "9566c7b56f9529490a602ebae3f6757126a16f5a"
+    },
+    "push": {
+      "run": "50316521622",
+      "attempt": 1,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "9566c7b56f9529490a602ebae3f6757126a16f5a"
+    }
+  },
+  "checked_tree": "8ef62c8bcca57f90955684a2d348b46b8825f997",
+  "proposed_tree": "8ef62c8bcca57f90955684a2d348b46b8825f997",
+  "base": "6505dd444ed373b74adeb9f0efd0f7053acb751f",
+  "merge_commit": "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac",
+  "actual_tree": "8ef62c8bcca57f90955684a2d348b46b8825f997",
+  "fetched_main_ancestry": "passed",
+  "source_fingerprint": "cc1b15479c6e1b91a732d8b673c455163374c052a821756d18f75e59f967f085",
+  "source_fingerprint_on_main": "verified",
+  "inventory": 218,
+  "open_details": 2239,
+  "canonical_closures": [],
+  "library_queues_inventory_unchanged": true,
+  "recording_policy_decision_pending": true,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/517",
+  "scope": "Exact Basic Toast feedback via existing APIs; no full Group acceptance or canonical closure."
+}
