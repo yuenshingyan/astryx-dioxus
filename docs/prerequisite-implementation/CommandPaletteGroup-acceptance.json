@@ -3,7 +3,7 @@
   "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
   "feedback_followup": {
     "receipt": "CommandPaletteGroup-feedback.json",
-    "status": "Existing public Toast host/hook now emit all four exact source messages. Original diagnostic-output and activation/selection assertions retained. Focused visible-body/dismissal/trusted-pointer checks and all six exact list replays pass; full verification/per-requirement review/publication pending. No canonical credit."
+    "status": "All four exact source messages are visibly committed through existing Toast APIs, with original activation/output/selection assertions retained. All 15 independent extracted checks, 1881 Rust/doc tests and 20 browsers pass, including Toast/useToast and six exact list replays. Static review supports all four details at bounded level; exact-head CI/publication and historical-report/current-assignment recording policy remain pending. No canonical credit."
   },
   "replay_recovery": {
     "receipt": "CommandPaletteGroup-replay.json",
@@ -102,5 +102,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Full Group/parent acceptance and independent upstream paint remain unrun. Exact Group replay is verified published in #516. Basic source Toast feedback is restored using existing public APIs and focused browser/replay checks pass, but its full verification/per-requirement review/publication remain pending. No Group canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Full Group/parent acceptance and independent upstream paint remain unrun. Exact Group replay is verified published in #516. Basic source Toast feedback is restored using existing APIs; all 15 independent extracted checks and 20 browsers pass. Its exact-head publication gates and the historical-report/current-assignment validation decision remain pending; no canonical closure has been recorded. No Group canonical requirement, parent, hold or inventory status advanced."
 }

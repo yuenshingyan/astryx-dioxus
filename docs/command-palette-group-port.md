@@ -43,10 +43,11 @@ Basic now also uses the existing `use_toast`/`ToastViewport` APIs for all four
 exact pinned callback messages. The host is application-owned beneath the example's
 Neutral scope, not a new Group service or library ownership change. Diagnostic
 outputs remain as labeled extras; they are no longer a substitute for the source
-notification. Focused behavioral checks confirm visibly committed Toast bodies
-and dismissal, and all six exact list replays still pass. Full verification and
-publication of this feedback follow-up remain pending; no canonical/inventory
-credit is claimed. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
+notification. All 15 checks pass on an independent fetched-main extraction:
+1,881 Rust/doc tests and 20 browser suites, including Toast/useToast, visibly
+committed message/dismissal checks and all six exact list replays. Exact-head
+CI/publication and the historical-report/current-assignment validation decision
+remain pending; no canonical/inventory credit is claimed. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
 
 ## Historical implementation checkpoint
 

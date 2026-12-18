@@ -1,0 +1,238 @@
+{
+  "component": "CommandPaletteGroup Basic feedback",
+  "phase": "independently-verified-extraction-pending-CI-publication",
+  "base": "6505dd444ed373b74adeb9f0efd0f7053acb751f",
+  "runtime_checked_head": "71ae00b77dc90dff0bba0542512c895fb472f51b",
+  "metadata_only_since_runtime_checks": true,
+  "source_fingerprint": "cc1b15479c6e1b91a732d8b673c455163374c052a821756d18f75e59f967f085",
+  "source_files": {
+    "docs/command-palette-group-port.md": "dac28c1ed8e39be24ebd30586c1cd3075e36d61f6812181e4c48b4661afa5fa2",
+    "docs/command-palette-source-port.md": "77afd0cc76f0ae55216e9c33cf8b271f4056e4dbdb16165dc4d78dd8b642dd31",
+    "docs/prerequisite-implementation/CommandPaletteGroup-acceptance.json": "75a699678dc32515c111ebb83f2eb2ea3f826c116f7073f9976ab7d72b63af89",
+    "docs/prerequisite-implementation/CommandPaletteGroup-feedback.json": "8ad19885e60ce52d97c405624aa95bc899b9be35c734e90f62ce35e27dda5ff2",
+    "docs/prerequisite-implementation/CommandPaletteGroup-replay-publication.json": "cf19ff96aad5cbf73afdb8c5fe9505d59c37a5526ecd108028955fea541f686f",
+    "examples/showcase/command_palette_group.rs": "b4453d0c57aac0f38d562c58ba9ff7d4e0f670a75356478bbc79d8f976dc9d7b",
+    "tests/command_palette_group.browser.mjs": "59694bd3804d6ff0a13c7636f5b42df7975a47a44dc344f3667a0f2c7f99bbe1"
+  },
+  "checks": [
+    {
+      "name": "styles",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/bundle_styles.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.058
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.604
+    },
+    {
+      "name": "no-default",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--no-default-features"
+      ],
+      "exit_code": 0,
+      "seconds": 0.549
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 86.931
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 44.065
+    },
+    {
+      "name": "wasm",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit_code": 0,
+      "seconds": 34.923
+    },
+    {
+      "name": "wasm-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 42.294
+    },
+    {
+      "name": "runner",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_verify_queue_contribution.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.48
+    },
+    {
+      "name": "planning-tests",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_check_prerequisite_queue_plan.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.322
+    },
+    {
+      "name": "plan",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_prerequisite_queue_plan.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.347
+    },
+    {
+      "name": "index",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/index_astryx_tasks.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.048
+    },
+    {
+      "name": "syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/command_palette_group.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13
+    },
+    {
+      "name": "browser",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast'],os.environ.copy())"
+      ],
+      "exit_code": 0,
+      "seconds": 294.754
+    },
+    {
+      "name": "installed-parser",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.112
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.078
+    }
+  ],
+  "target_directory": "/Users/yuenshingyanhindy/vscode/rust/astryx-palette-source-publish/target/palette-verified",
+  "rust_doc_tests": 1881,
+  "ignored_tests": 0,
+  "compiled_browser_suites": 20,
+  "source_replay_comparisons": 6,
+  "required_budgets_unchanged": true,
+  "process_budget_seconds": 75,
+  "new_dependency_public_break_or_library_ownership_change": false,
+  "static_review": {
+    "kind": "read-only, not independently executed runtime",
+    "log_sha256": "66d18729f376740380e40f26c7803675b74bb88dfe18ea308ae830942e9f0b14",
+    "verdict": "All four exact details supported at bounded level; no concrete production blocker. Explicit public ToastViewport is a documented application-owned gallery host adapter, not a new Group service.",
+    "remaining_full_gates": "Full migration/parent, independent React paint, physical-device/speech/hydration, global Layer/fallback and full-page Toast paint remain open."
+  },
+  "recording_policy_gate": {
+    "current_local_applied_report": "docs/prerequisite-reviews/CommandPaletteGroup.json",
+    "original_assigned_requirements": [
+      "CommandPaletteGroup:01",
+      "CommandPaletteGroup:02",
+      "CommandPaletteGroup:03",
+      "CommandPaletteGroup:04"
+    ],
+    "report_and_result_preserved": true,
+    "issue": "Canonical closure removes current open IDs, but check_report requires exact equality with the untouched historical applied report assignments. Do not rewrite that report, discard its result, or silently relax the validator.",
+    "decision_pending": "Permit strict historical report validation against its recorded original assignment, with independently verified closed IDs excluded only from current ownership. Existing holds/results/archives and exact canonical text must remain."
+  },
+  "inventory": 218,
+  "open_details": 2239,
+  "canonical_closures": [],
+  "full_parent_complete": false,
+  "queues_and_inventory_unchanged": true,
+  "private_layer_or_later_research_results_published": false,
+  "automatic_retries": false,
+  "comparators_or_tolerances_weakened": false,
+  "limits": "Real exact source Toast messages and caller-owned host, with retained diagnostic output. Not full-page source Toast paint or global root fallback acceptance. CDP trusted pointer and programmatic activation are distinguished from physical input and speech."
+}

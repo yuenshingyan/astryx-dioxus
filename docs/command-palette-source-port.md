@@ -66,7 +66,7 @@ DOM/live-region transitions are not evidence of spoken screen-reader output.
 No canonical requirements, full parents, inventory, historical outcomes or queue
 holds advance. The current Group follow-up restores Basic's exact source Toast
 messages using the existing public host, while retaining labeled diagnostic output;
-its full verification/publication is pending (see the Group port notes). The
+its independent checks pass and exact-head publication is pending (see the Group port notes). The
 six-entry data-driven recipe sits beside the existing composed example, but full
 Group migration remains open.
 
