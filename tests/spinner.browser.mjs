@@ -1,6 +1,7 @@
 // Node 22+ and an isolated Chrome CDP endpoint; no npm dependencies.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+assert.ok(process.env.SPINNER_URL,'SPINNER_URL must identify the isolated compiled Spinner example');
 const endpoint=process.env.CDP_URL??'http://127.0.0.1:9222';
 const target=await(await fetch(`${endpoint}/json/new?about:blank`,{method:'PUT'})).json();
 const socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject});
@@ -16,9 +17,10 @@ const metrics=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),ring=e
 try {
  await send('Page.enable');await send('Runtime.enable');await send('Accessibility.enable');
  await send('Emulation.setDeviceMetricsOverride',{width:1200,height:1600,deviceScaleFactor:1,mobile:false});
- await send('Page.navigate',{url:process.env.SHOWCASE_URL??'http://127.0.0.1:8080'});
+ await send('Page.navigate',{url:process.env.SPINNER_URL});
  await waitFor('Boolean(document.getElementById("sp-showcase"))&&document.querySelector("#sp-sm [data-astryx-spinner-rotor]").getAnimations()[0]?.startTime===0');
  await evaluate('document.fonts.ready.then(()=>true)');
+ assert.equal(await evaluate('document.querySelectorAll("[data-astryx-timer-id]").length'),0,'unrelated Timer updates must not contaminate the Spinner idle trace');
  for(const mode of ['light','dark']) {
   if(mode==='dark')await click('sp-theme');
   const actual=await evaluate(`Array.from(document.querySelectorAll('[data-spinner-named]')).map(${metrics})`);

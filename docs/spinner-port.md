@@ -67,7 +67,25 @@ node tests/icon_button.browser.mjs
 node tests/link.browser.mjs
 ```
 
-Use the existing loopback Chrome/CDP setup from [Button browser testing](button-port.md#browser-checks). CDP_URL and SHOWCASE_URL can override defaults. Rebuild the watch-disabled showcase before testing and wait for its initial build to finish.
+Use the existing loopback Chrome/CDP setup from [Button browser testing](button-port.md#browser-checks). The Spinner suite requires `SPINNER_URL` pointing to the watch-disabled `spinner` example and accepts `CDP_URL`. That preview reuses `examples/showcase/spinner.rs` unchanged, with the same bundled Figtree font and styles. Other showcase suites still use `SHOWCASE_URL`. The contribution runner starts and cleans up the correct preview automatically.
+
+### Idle-trace isolation repair
+
+The old full-gallery route hid unrelated examples but left their Timer callbacks
+running. The required 1,200ms idle trace observed seven style recalculations on
+the failing diagnostic; Timer callbacks fired during that trace. A controlled
+full-gallery run stopping only callbacks whose bodies match the actual
+`src/timer/timer.js` tick passed the **unchanged entire Spinner suite**, with two
+style recalculations and zero Paint/Layout events. The unchanged suite also
+passed against the isolated Spinner preview, without stopping any of its work.
+
+The runner now selects that preview and the suite rejects accidental live Timer
+siblings. Every original case, comparator, `<= 2` style threshold, trace duration,
+75-second process budget, motion/paint/compositor assertion and dynamic feedback
+check remains. Neither Timer nor Spinner production behavior changed; no trace
+events are filtered. Initial failures and diagnostic traces are preserved in
+`.git/astryx-evidence/spinner-repair-117ae055/`. This is test isolation, not a new
+migration/physical-device/speech/hydration acceptance claim.
 
 - Rust tests cover the complete 96 size × shade × content × decorative matrix, root/native attributes, name precedence and empty fallbacks, rich labels, unique label references, hidden/legacy adapters and recoverable validation.
 - `spinner-neutral-reference.json` freezes all nine actual catalog controls in light/dark. Comparisons include native tags, type/shade/text, display/gap, root/ring dimensions, arc/track paint, radius/stroke/dash/caps, rotation period and both label typographies. Width permits 1/32 CSS pixel, SVG opacity permits 0.0001 for StyleX's rounded 0.302 versus exact 77/255 (the same 8-bit alpha); other compared fields match exactly. First font family is Figtree; differing unused system fallback stacks are not asserted identical. The catalog release is not asserted identical to the pinned commit. Tests use frozen evidence, not live services.
