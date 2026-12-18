@@ -119,6 +119,9 @@ The [integration ledger](docs/component-integration.md) records verified recover
 of preserved changes for 219 of 261 inventory entries; 42 remain outside integration.
 This is not migration completion. Independent appearance, device, speech and parent
 review gates remain separate, including for integrated entries.
+The [useKeyboardHint audit](docs/use-keyboard-hint-audit.md) records its still-missing
+shared Layer prerequisites and the proposed FocusTrap/Dialog Escape-routing scope.
+All eight hook details remain open; this read-only audit is not a port.
 
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.

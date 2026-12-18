@@ -1,0 +1,275 @@
+{
+  "component": "useKeyboardHint",
+  "status": "source-audited; shared-Layer-scope-decision-required; not-implemented",
+  "mode": "coordinator-read-only-research; not an applied worker outcome or closure receipt",
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "files": [
+      {
+        "path": "packages/core/src/hooks/useKeyboardHint.tsx",
+        "git_blob": "d8840a08c5ed67ead36d03e77d84d1af6a213e2d",
+        "sha256": "b5f4df93d61fc2bb85f244a9b0e17883b963b032eaa7a04c2b74bc3baacb11e4",
+        "bytes": 9738
+      },
+      {
+        "path": "packages/core/src/hooks/useKeyboardHint.doc.mjs",
+        "git_blob": "b23f0ca5be1c165f35bb5478582bbe6ff7d52608",
+        "sha256": "726dfb92eff538d1c728790a77671220ac15267dc348d963b8205cf5eafcb67d",
+        "bytes": 6581
+      },
+      {
+        "path": "packages/core/src/hooks/useKeyboardHint.test.tsx",
+        "git_blob": "c474bda49fe1659ef5bc6410a5c856c17243df62",
+        "sha256": "056fecaf5a21f3dffd6b9731facc5e8f0b6e105c01c97497451b688b55b832da",
+        "bytes": 9357
+      },
+      {
+        "path": "packages/core/src/hooks/anchoredHint.tsx",
+        "git_blob": "955324e9884a7271b0f98d441d9ae7f9e458148b",
+        "sha256": "e6e9a3bf4e950ba4ee49c9f1f93a9658d11a80d19b5a8dbc233a16447d758af8",
+        "bytes": 3208
+      },
+      {
+        "path": "packages/core/src/Layer/useLayer.tsx",
+        "git_blob": "46a979075030e09b37bb6cf853d7194bef210470",
+        "sha256": "648771dace1c639c288f164bc835328e03854b7db2c440608b479ab5eaa2c35b",
+        "bytes": 100613
+      },
+      {
+        "path": "packages/core/src/Layer/useLayerDismissal.ts",
+        "git_blob": "bb8ac0a662b62c3cfe0e7b1ebfc4a6d44b8d82b3",
+        "sha256": "251b7ea164ea04922ec0472ed6fd062fec3a18663f77fef386eb8b0bbb99773b",
+        "bytes": 7328
+      },
+      {
+        "path": "packages/core/src/Layer/layerStack.ts",
+        "git_blob": "d83aed04eeb999178c686405cc5036a632391dcb",
+        "sha256": "e8bc33645b9c98071b9dea65099668e5a5c3dbd44dce87f0dd4835bf4d1ad5df",
+        "bytes": 19308
+      },
+      {
+        "path": "packages/core/src/Layer/LayerDepthContext.tsx",
+        "git_blob": "5954c832495bddb618509c49a61759d1a4923e7b",
+        "sha256": "ea123d4ff3a2e43f7ba869f1bca9bdbed153a6f1d04a32a38e8111bbcc7a6121",
+        "bytes": 2486
+      },
+      {
+        "path": "packages/core/src/Layer/layerScopedContext.tsx",
+        "git_blob": "3e209225d83f5b6e5ba4d41678802bcff2777d0d",
+        "sha256": "4a3af8b04ec42b4c51ed1e1bfc0c1b142baaa3480a851b53ce9b7cc6fc59087b",
+        "bytes": 2069
+      },
+      {
+        "path": "packages/core/src/utils/sharedRealm.ts",
+        "git_blob": "742046774dbef2c0756224214870d4bca1c1b753",
+        "sha256": "8fc16b9e502fd7a39cf84ce06c5e7ae70a42f257ef55132eced5683f5e8d6542",
+        "bytes": 5640
+      },
+      {
+        "path": "packages/core/src/utils/ime.ts",
+        "git_blob": "c997ccaa47be20997fa99935767e15a6d15f14ea",
+        "sha256": "2e04051ea42283d6023bc4c79e1c9af6714ff8e3ef1faccefa6d392d9d7d2d2d",
+        "bytes": 1612
+      },
+      {
+        "path": "packages/core/src/Toolbar/Toolbar.tsx",
+        "git_blob": "c6b70196c044a774fa59361fa339bda89e15f806",
+        "sha256": "10550744685c3bce022460e3f1afefb1c343ad98898c1a2e8bbbc7fc73834ec7",
+        "bytes": 15566
+      },
+      {
+        "path": "packages/core/src/TabList/TabList.tsx",
+        "git_blob": "8513e9b8f3bbd84d720d535fffc12ccad6f01ac5",
+        "sha256": "fed3aea3b2d4c98e26b21b2fb114b53fa81b4a374c4d3d5555ff0e11c1b2752a",
+        "bytes": 28000
+      },
+      {
+        "path": "packages/core/src/SegmentedControl/SegmentedControl.tsx",
+        "git_blob": "47a0884d98d7a236387846024d223e4243bdfbe4",
+        "sha256": "375b25d2aa4a1cc43fe35956ba2fe5c765b8af79487f3dcf060acb79b5bd3c39",
+        "bytes": 22878
+      },
+      {
+        "path": "packages/core/src/Dialog/Dialog.tsx",
+        "git_blob": "efec753325d7a669d8092dc1fd1884269471d558",
+        "sha256": "1813000c0f0e96da5d23b01ed443a79a4ce381477c23f95ffb6011a821c4f485",
+        "bytes": 38026
+      },
+      {
+        "path": "packages/core/src/theme/tokens.stylex.ts",
+        "git_blob": "ec6ecd40da08501602ad730274d028d79640a1c9",
+        "sha256": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818",
+        "bytes": 22274
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Hooks/useKeyboardHintHookUsage.tsx",
+        "git_blob": "3f37bb845655abcde6b0f2ce103af258625af463",
+        "sha256": "49b877440a20c121e54fb6e24a753ec981268aa313bd8bbafbcb769a916e1341",
+        "bytes": 2377
+      },
+      {
+        "path": "packages/core/src/hooks/useFocusTrap.ts",
+        "git_blob": "09a4821dd6a94adc0754efdf2a6bf286e3fac602",
+        "sha256": "9f7bb2c308260f2e5c19d15ce716de0184e34e28d32809b20498ea22fc02be13",
+        "bytes": 25061
+      }
+    ],
+    "verification": "Raw bytes Git-blob SHA1 equal pinned Git tree, with independent SHA256; no browser/runtime proof."
+  },
+  "published_main": "80ca374affab622b6ac1c6bf01eae45b4c5b5f68",
+  "published_source_fingerprint": "8218790c20540a4910cabde3eaf222f7fe20612dd84c42d8852b20c7987abba5",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "published_source_files": {
+    "assets/styles/order.txt": "d4d18e454b7458304df233428e8622ae42f85ff4ddb990bf39783f332d5b21e0",
+    "src/dialog/component.rs": "7a44e4355be4e3f0628bbe1face7ec4313177155dd3540935dbfbfac9010a0b0",
+    "src/dialog/dialog.js": "7d35820938dd81adcdd6f384321283b44bce279a00a1be94f9c19673735deeb5",
+    "src/hooks/mod.rs": "bfc3858b8cc862fcd0ec96185cc2354c645b260a38f983c9bb6b5a5c1da904bc",
+    "src/hooks/use_focus_trap.rs": "2537362e954a28d2b93ac10835d1773d34f90ecf8bc902ffd378f9c5ce1d5ecc",
+    "src/hooks/use_focus_trap/dom.js": "ce985f495532c2663750f1dca365cb5193dd1a697830ce1794176ab09189dbf5",
+    "src/layer/mod.rs": "cc0a1553cdce85cfd3933ada266d95853f97811f6ace1e9377f855c5590b6a74",
+    "src/layer/use_layer.rs": "77112c3edf617f8f57198c1a779205b54e5641a11b6ff0f1d71e3e4d307d1252",
+    "src/segmented_control/component.rs": "abe7bd6474a9bcca38fa65c6e9879472baa3dadffac99149046297e4a9e00e1c",
+    "src/tab_list/component.rs": "647466a00f2f18734a02d39913f52b10758379e742b1a23ec5ae2a4fc153594d",
+    "src/toolbar/component.rs": "24a5293673a3fdaee58223781b7229772f679e6cf6541773208276d5079343ed"
+  },
+  "requirements": [
+    {
+      "id": "useKeyboardHint:01",
+      "status": "open-unverified"
+    },
+    {
+      "id": "useKeyboardHint:02",
+      "status": "open-unverified"
+    },
+    {
+      "id": "useKeyboardHint:03",
+      "status": "open-unverified"
+    },
+    {
+      "id": "useKeyboardHint:04",
+      "status": "open-unverified"
+    },
+    {
+      "id": "useKeyboardHint:05",
+      "status": "open-unverified"
+    },
+    {
+      "id": "useKeyboardHint:06",
+      "status": "open-unverified"
+    },
+    {
+      "id": "useKeyboardHint:07",
+      "status": "open-unverified"
+    },
+    {
+      "id": "useKeyboardHint:08",
+      "status": "open-unverified"
+    }
+  ],
+  "closed_requirements": [],
+  "full_component_complete": false,
+  "inventory_delta": 0,
+  "open_requirement_count": 2235,
+  "verified_inventory": {
+    "integrated": 219,
+    "total": 261,
+    "outside": 42
+  },
+  "unchanged_queue_state": {
+    "mode": "planning-only",
+    "coordinator": {
+      "tasks": 267,
+      "eligible": 0,
+      "held": 254,
+      "results": 14,
+      "held_and_recorded_overlap": true
+    },
+    "main": {
+      "tasks": 267,
+      "eligible": 0,
+      "held": 263,
+      "original_results": 4
+    },
+    "new_worker_outcome": false,
+    "queue_dispatch": false,
+    "scope_hold_or_assignment_change": false,
+    "historical_result_or_report_rewrite": false,
+    "private_Layer_or_later_research_outcomes_included": false
+  },
+  "recovery_references": [
+    "7cfca8943e59734547e262c142965dffaae36cd2",
+    "92e444f77e54a6a30f8e3f02ae1ea168516a8558"
+  ],
+  "source_owners": {
+    "Layer": [
+      "useLayer context controller/hosting",
+      "useLayerDismissal",
+      "layerStack",
+      "LayerDepthContext"
+    ],
+    "hooks": [
+      "anchoredHint shared renderer",
+      "useKeyboardHint"
+    ],
+    "utils": [
+      "sharedRealm versioned cross-copy state",
+      "sharedContext",
+      "ime"
+    ],
+    "consumers": [
+      "Toolbar",
+      "TabList",
+      "SegmentedControl"
+    ],
+    "shared_consumer_arbitration": [
+      "useFocusTrap",
+      "Dialog"
+    ]
+  },
+  "static_findings": [
+    {
+      "id": "missing-shared-owners",
+      "evidence": "Published use_layer.rs is LayerPlacement only; no shared hint controller/renderer/dismissal/depth integration. Existing roving focus/Kbd/private Layer work is not closure proof."
+    },
+    {
+      "id": "focus-trap-listener-order",
+      "evidence": "Published FocusTrapController installs its own document keydown and directly invokes onEscape after preventDefault; it does not rank a new hint registration. A hint-only second listener cannot establish one-top-layer semantics independent of registration order."
+    },
+    {
+      "id": "required-dialog-prevented-escape",
+      "evidence": "Published required Dialog prevents Escape at its element. Upstream participates as a block layer, permitting a deeper hint to consume Escape first. A new bubble-phase stack alone cannot override an already prevented event."
+    }
+  ],
+  "findings_execution": "Static control flow only; no browser reproduction or new runtime pass is claimed.",
+  "decision_requested": {
+    "scope": "Port the original shared Layer dismissal/depth owners and integrate current FocusTrap/Dialog Escape routing; then source-owned context-layer/anchored-hint prerequisites, hook and three consumer integrations.",
+    "why_explicit": "This expands beyond a hook and changes shared event arbitration. Do not modify current consumer behavior without scope approval and executed replacement proof.",
+    "not_authorized": [
+      "Public signature break or dependency",
+      "Hook-local alternate stack or renderer owner",
+      "New global Layer/Toast fallback policy or cross-copy protocol guesses",
+      "Queue dispatch, ownership reassignment or hold release",
+      "Private Layer/research ancestry publication",
+      "Canonical wording correction or closure/inventory advancement"
+    ]
+  },
+  "required_gates": [
+    "Nested hint/dialog/required-dialog one-press priority and focus retained",
+    "Prevented/IME Escape, close requests and controlled refusal",
+    "Logical same-commit nesting, DOM containment ties, stable active-cycle ordering",
+    "Document/copy separation and shared-protocol identity, callback refresh, listener cleanup",
+    "Exact options and no-time-limit default; one-shot transitions and owner/timer cleanup",
+    "Outside focus-visible gating, portal exclusion, internal reanchor and native arrow-handler composition",
+    "Source-owned passive last-child anchored Kbd/localized surface; layout/AX unchanged",
+    "Actual Toolbar/TabList/SegmentedControl integration and five-star recipe",
+    "Exact source-backed comparison under unchanged 75-second browser process budget; independent React/device/speech/hydration remain distinct"
+  ],
+  "verification": {
+    "pin_and_published_source_hashes": "passed",
+    "runtime_implementation_checks": "not run; no implementation changed",
+    "browser_or_pixel_or_react_checks": "not run",
+    "physical_device_speech_hydration": "not run",
+    "planning_and_parser": "Independent main extraction: 47 planning tests, plan/index validation and actual installed v2 parser passed; zero eligible, 263 held, four original results. This is not hook runtime proof.",
+    "new_dependency_or_suppression_or_budget_relaxation": false
+  }
+}
