@@ -71,6 +71,12 @@
       "requirements": ["useIcon:01", "useIcon:02", "useIcon:03", "useIcon:04", "useIcon:05"],
       "receipt": "docs/prerequisite-implementation/useIcon.json",
       "sha256": "077245999e5ff7295d174eb17f9d5b17b6c36839a3fe271da08e093d939ba251"
+    },
+    {
+      "component": "CommandPaletteGroup",
+      "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
+      "receipt": "docs/prerequisite-implementation/CommandPaletteGroup.json",
+      "sha256": "a4461fd902dc27e94085c7c2702ac55cc8592937d9a25f8e4eb933ab485232b5"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

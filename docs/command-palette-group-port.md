@@ -43,11 +43,17 @@ Basic now also uses the existing `use_toast`/`ToastViewport` APIs for all four
 exact pinned callback messages. The host is application-owned beneath the example's
 Neutral scope, not a new Group service or library ownership change. Diagnostic
 outputs remain as labeled extras; they are no longer a substitute for the source
-notification. All 15 checks pass on an independent fetched-main extraction:
-1,881 Rust/doc tests and 20 browser suites, including Toast/useToast, visibly
-committed message/dismissal checks and all six exact list replays. Exact-head
-CI/publication and the historical-report/current-assignment validation decision
-remain pending; no canonical/inventory credit is claimed. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
+notification. This follow-up was verified merged in
+[#517](https://github.com/yuenshingyan/astryx-dioxus/pull/517), merge
+`4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac`: all 15 independent checks, 1,881
+Rust/doc tests and 20 browsers including Toast/useToast and six exact comparisons
+pass. Both first-attempt exact-head CI events and head/trees/source/ancestry checks
+passed. Bounded review supports the four exact Group details; canonical recording
+now uses the narrowly approved strict historical-assignment validator, without a
+report rewrite or hold release. The four exact details have separate executed
+[closure evidence](prerequisite-implementation/CommandPaletteGroup.json): **2,239 →
+2,235 open details**. The full parent remains unchecked; verified inventory stays
+218/261 pending independent closure publication and its separate ledger. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
 
 ## Historical implementation checkpoint
 

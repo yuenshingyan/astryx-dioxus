@@ -1,9 +1,17 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
+  "status": "four-bounded-details-locally-accepted; publication-ledger-and-full-parent-open",
+  "bounded_closure": {
+    "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
+    "receipt": "CommandPaletteGroup.json",
+    "historical_recording": "Approved strict original-assignment validation preserves the applied report/result byte-for-byte. Current ownership excludes only verified closed IDs; original assignment order, source queue/report, identity/scope/dependencies and holds are checked. No report schema or canonical wording changes.",
+    "inventory_delta": 0,
+    "remaining": "Main-based independent checks, exact-head push/PR CI, head/trees/ancestry and separate inventory ledger. Full Group/parent and independent React/device/speech/hydration gates remain open."
+  },
   "feedback_followup": {
     "receipt": "CommandPaletteGroup-feedback.json",
-    "status": "All four exact source messages are visibly committed through existing Toast APIs, with original activation/output/selection assertions retained. All 15 independent extracted checks, 1881 Rust/doc tests and 20 browsers pass, including Toast/useToast and six exact list replays. Static review supports all four details at bounded level; exact-head CI/publication and historical-report/current-assignment recording policy remain pending. No canonical credit."
+    "status": "Verified published in #517, merge 4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac. All 15 independent checks, 1881 Rust/doc tests and 20 browsers including Toast/useToast and six exact replays passed. Both first-attempt exact-head CI events, unchanged head/trees/source fingerprint and fetched-main ancestry verified. Read-only review supports all four exact details at bounded level, but closure recording needs the historical-assignment validation decision. Report/result/holds unchanged; no canonical credit.",
+    "publication": "CommandPaletteGroup-feedback-publication.json"
   },
   "replay_recovery": {
     "receipt": "CommandPaletteGroup-replay.json",
@@ -102,5 +110,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Full Group/parent acceptance and independent upstream paint remain unrun. Exact Group replay is verified published in #516. Basic source Toast feedback is restored using existing APIs; all 15 independent extracted checks and 20 browsers pass. Its exact-head publication gates and the historical-report/current-assignment validation decision remain pending; no canonical closure has been recorded. No Group canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Full Group/parent acceptance and independent upstream paint remain unrun. Exact Group replay is verified published in #516. Basic source Toast feedback is verified published in #517 after all 15 checks and 20 browsers. Bounded per-detail review supports all four details; canonical recording is pending the historical-report/current-assignment validation decision. No Group canonical requirement, parent, hold or inventory status advanced."
 }

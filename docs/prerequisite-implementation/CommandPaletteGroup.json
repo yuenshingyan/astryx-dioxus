@@ -1,0 +1,422 @@
+{
+  "component": "CommandPaletteGroup",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "CommandPaletteGroup:01",
+    "CommandPaletteGroup:02",
+    "CommandPaletteGroup:03",
+    "CommandPaletteGroup:04"
+  ],
+  "full_component_complete": false,
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "base": "2f7c2237d1829ecec202705de8c93aa1e0936fbf",
+  "requirements": {
+    "CommandPaletteGroup:01": {
+      "status": "verified-local",
+      "assertions": [
+        "Pinned owner has no finite variants. Exact named group, decorative hidden heading, direct List/Item composition, class/style and native role/name override are covered by retained SSR and scoped backend-ID AX checks. Root and heading theme targets stay distinct."
+      ]
+    },
+    "CommandPaletteGroup:02": {
+      "status": "verified-local",
+      "assertions": [
+        "First-seen repeated headings and trailing ungrouped entries, empty heading, controlled selected versus highlight/disabled state and launcher nonpersistent selection are verified through actual source-backed parent and composed lists. Native keyboard/pointer, refused/deferred commits, current callbacks, partial/obsolete answers, close/reopen and owner cleanup retain parent boundaries."
+      ]
+    },
+    "CommandPaletteGroup:03": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual Basic sections and all four exact item/value/label pairs match pinned TSX. Existing public Toast host/hook display each of the four original callback bodies; browser verifies committed scoped visibility and dismissal, original all-false selection vectors and a trusted dashboard pointer case. Labeled diagnostic outputs are retained extras, not source notification replacements."
+      ]
+    },
+    "CommandPaletteGroup:04": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual six-entry data-driven source recipe and documented composed counterpart match source metadata/TSX. Exact ordered groups/entries and six unchanged-RGBA light/dark list comparisons pass. Original Basic/composed replay reference, four cases, comparator, geometry and 75-second process budgets retained; data list adds two cases without replacing originals."
+      ]
+    }
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "files": [
+      {
+        "path": "packages/core/src/CommandPalette/CommandPaletteGroup.tsx",
+        "git_blob": "e0cac32fb47e532ca937a9787c1c501549bad9ce",
+        "sha256": "7c9a33733d68a42ea57a928a4d6ed20caa2562f53cb2340fe8122071bcc95924",
+        "bytes": 3109
+      },
+      {
+        "path": "packages/core/src/CommandPalette/CommandPaletteGroup.doc.mjs",
+        "git_blob": "346af01449c8407d8eca7f6ca77cc017c882b98e",
+        "sha256": "189f87ef5caa1a4a4929b627bd46cddcbe1dcc80fe42bec571cb93c159498ed2",
+        "bytes": 2035
+      },
+      {
+        "path": "packages/core/src/CommandPalette/CommandPalette.tsx",
+        "git_blob": "1bd245e6f9a8504a822ef5f1f3a6666f34d39b39",
+        "sha256": "244f151978d0119f9b1170d9b6f7fa3bebec2a11a56b2d73e61c191fc5ec7fea",
+        "bytes": 25301
+      },
+      {
+        "path": "packages/core/src/CommandPalette/CommandPaletteList.tsx",
+        "git_blob": "eb335986a9f57c542d81620fbedddf0363186219",
+        "sha256": "45eaa561ab73c87779511931421101d5fe707c1e34f9e0790c12140e12778297",
+        "bytes": 3354
+      },
+      {
+        "path": "packages/core/src/CommandPalette/CommandPaletteItem.tsx",
+        "git_blob": "1f8fb6e8d8ee53b393f595bd8d8c2425e37cdccc",
+        "sha256": "29cc2ea1412decec8ca46d27c06c7b271e26b15623dc6ed8fef133d6a283e436",
+        "bytes": 7101
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroupBasic.tsx",
+        "git_blob": "ab70778459333e4245e8ebbe5fb7d99d26324998",
+        "sha256": "060eefba71dfe75b0e1c10a0f09cb52b4a945abe0a4307ac398437077fc86474",
+        "bytes": 1374
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroupBasic.doc.mjs",
+        "git_blob": "d9ffb4ec610d1e3cbfa14537a04e8e4504d58abf",
+        "sha256": "534d9ebfa4333a52c8dfbdd2bccc6e75846ad97c6ae3cfb3704334b4f3517279",
+        "bytes": 607
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroupShowcase.tsx",
+        "git_blob": "3ebbe026d61c7a3fdb0ee0e6615d71af5fefd2bb",
+        "sha256": "f913e1f93cf4b5291fe4df0c6de6016fb0edcdeddc4c4902a0073fa39006d690",
+        "bytes": 1172
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroupShowcase.doc.mjs",
+        "git_blob": "7337b491a46035f5e5ed8eb933aaf53150dc99fe",
+        "sha256": "35da292a58046c8675d2f5f957ae6f8cf5bdd4a8f8b81e60ebc855ed25ea532e",
+        "bytes": 597
+      },
+      {
+        "path": "packages/core/src/CommandPalette/CommandPaletteContext.ts",
+        "git_blob": "7c2c498a2c51ca14925387d1c1e56f2ac3e8f0d1",
+        "sha256": "48cde9078d243e253099c5117debc98c048eaad12fa99be8d5f147cd05940c70",
+        "bytes": 2130
+      },
+      {
+        "path": "packages/core/src/CommandPalette/CommandPaletteGroup.test.tsx",
+        "git_blob": "913db8dae422e57c639573832eb6516faa2820a4",
+        "sha256": "2b695cc2f16f510be8468398ec0c5490836226ea4833b1f0d831063b50082415",
+        "bytes": 4469
+      },
+      {
+        "path": "packages/core/src/CommandPalette/CommandPalette.test.tsx",
+        "git_blob": "7b999feeb5994034bb7c24d77ef2afc95be578a6",
+        "sha256": "f571b5c015b0faf38bd1d2583594a19d85b52238bbe52e77298921cb1428cb72",
+        "bytes": 44228
+      },
+      {
+        "path": "packages/core/src/CommandPalette/busyStartSettle.ts",
+        "git_blob": "ac7ec9dcf50fb4627ef96bdb990c6bccd035322d",
+        "sha256": "51c64729f9302e735aae107831a6db934b8888b5808e98065c8fb9bdbade9bfd",
+        "bytes": 1157
+      },
+      {
+        "path": "packages/core/src/Typeahead/createStaticSource.ts",
+        "git_blob": "a4704957bbc7aff2984f21f224a156824935db62",
+        "sha256": "239626c195b45221cd32e132d7aa234b18475ceee665ea652c4315c7ffd5c6d2",
+        "bytes": 2195
+      },
+      {
+        "path": "packages/core/src/Typeahead/types.ts",
+        "git_blob": "ff68284fe226a37b94cc15d413984d2ef2c32bf1",
+        "sha256": "7763b0ef73bea1824c9a4990d7a2f8b44f8cbd3271ac5377913deb0c81a0a6a5",
+        "bytes": 4539
+      },
+      {
+        "path": "packages/core/src/Typeahead/BaseTypeahead.tsx",
+        "git_blob": "7e49d504d09187ec5cc9f519de745b9fa5aaaa06",
+        "sha256": "e85bd6a075c8bd0c3a0159deeea7a1522a623bce0a14e642ceabee525bd38b09",
+        "bytes": 91232
+      },
+      {
+        "path": "packages/core/src/Typeahead/index.ts",
+        "git_blob": "2464b53b6222c4955b4fd46d55161cdd4efc38a9",
+        "sha256": "4bf4ef64d1451faec893ce34c62b3385689b087e4cfa3685838da2403db496dc",
+        "bytes": 1071
+      },
+      {
+        "path": "packages/core/src/theme/tokens.stylex.ts",
+        "git_blob": "ec6ecd40da08501602ad730274d028d79640a1c9",
+        "sha256": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818",
+        "bytes": 22274
+      },
+      {
+        "path": "packages/themes/neutral/src/neutralTheme.ts",
+        "git_blob": "69b053e64622468f34212b9b3b7dc274c8f38947",
+        "sha256": "e18a6fc9e16d2050e5007b8a19617df3b1958b5170f261ea5edeefce92aab64f",
+        "bytes": 17455
+      },
+      {
+        "path": "packages/themes/neutral/src/neutralPalettes.generated.ts",
+        "git_blob": "da461a800635107c911c27676ad293e991158778",
+        "sha256": "ec0bb6a557ebb7a988ea7ec47f8f69f19dc500c98ce1643310fbb74b3333652d",
+        "bytes": 10705
+      }
+    ]
+  },
+  "source_fingerprint": "cc1b15479c6e1b91a732d8b673c455163374c052a821756d18f75e59f967f085",
+  "source_files": {
+    "docs/command-palette-group-port.md": "dac28c1ed8e39be24ebd30586c1cd3075e36d61f6812181e4c48b4661afa5fa2",
+    "docs/command-palette-source-port.md": "77afd0cc76f0ae55216e9c33cf8b271f4056e4dbdb16165dc4d78dd8b642dd31",
+    "docs/prerequisite-implementation/CommandPaletteGroup-acceptance.json": "75a699678dc32515c111ebb83f2eb2ea3f826c116f7073f9976ab7d72b63af89",
+    "docs/prerequisite-implementation/CommandPaletteGroup-feedback.json": "8ad19885e60ce52d97c405624aa95bc899b9be35c734e90f62ce35e27dda5ff2",
+    "docs/prerequisite-implementation/CommandPaletteGroup-replay-publication.json": "cf19ff96aad5cbf73afdb8c5fe9505d59c37a5526ecd108028955fea541f686f",
+    "examples/showcase/command_palette_group.rs": "b4453d0c57aac0f38d562c58ba9ff7d4e0f670a75356478bbc79d8f976dc9d7b",
+    "tests/command_palette_group.browser.mjs": "59694bd3804d6ff0a13c7636f5b42df7975a47a44dc344f3667a0f2c7f99bbe1"
+  },
+  "runtime_evidence_head": "9566c7b56f9529490a602ebae3f6757126a16f5a",
+  "runtime_publication": "https://github.com/yuenshingyan/astryx-dioxus/pull/517",
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.058,
+        "kind": "tooling"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.604,
+        "kind": "tooling"
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.549,
+        "kind": "tooling"
+      },
+      {
+        "name": "tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline"
+        ],
+        "exit_code": 0,
+        "seconds": 86.931,
+        "kind": "rust"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 44.065,
+        "kind": "tooling"
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "command_palette_source",
+          "--example",
+          "spinner",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 34.923,
+        "kind": "tooling"
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "command_palette_source",
+          "--example",
+          "spinner",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 42.294,
+        "kind": "tooling"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.48,
+        "kind": "tooling"
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 5.322,
+        "kind": "tooling"
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.347,
+        "kind": "tooling"
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.048,
+        "kind": "tooling"
+      },
+      {
+        "name": "syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/command_palette_group.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.13,
+        "kind": "tooling"
+      },
+      {
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 294.754,
+        "kind": "browser"
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.112,
+        "kind": "tooling"
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.078,
+        "kind": "tooling"
+      }
+    ],
+    "passed_counts": {
+      "independent_main_rust_doc_tests": 1881,
+      "compiled_browser_suites": 20,
+      "exact_source_replay_comparisons": 6
+    },
+    "target_isolation": "Separate per-worktree target directory; no reuse of coordinator private-type artifacts.",
+    "automatic_retries": false,
+    "weakened_assertions": false,
+    "budget_seconds": 75,
+    "input_limits": "CDP native keyboard/pointer and scoped DOM/AX plus programmatic activation; not physical device or speech. Exact source-derived HTML is not independently executed React paint."
+  },
+  "review": {
+    "kind": "read-only static, not runtime",
+    "log_sha256": "66d18729f376740380e40f26c7803675b74bb88dfe18ea308ae830942e9f0b14",
+    "supported_details": [
+      "CommandPaletteGroup:01",
+      "CommandPaletteGroup:02",
+      "CommandPaletteGroup:03",
+      "CommandPaletteGroup:04"
+    ],
+    "blocking_findings": []
+  },
+  "history_preservation": {
+    "permission": "User directly continued after explicit request for strict historical-assignment validation, preserving reports/results/holds. This is not permission to rewrite them or release parent gates.",
+    "historical_report_path": "docs/prerequisite-reviews/CommandPaletteGroup.json",
+    "report_note": "The fourteen coordinator outcomes remain private; the four main outcomes remain unchanged. Only current open-ID ownership changes.",
+    "canonical_text_changed": false,
+    "new_report_fields": false,
+    "queue_execution": false
+  },
+  "remaining_gates": [
+    "The full Group and parent migration checkboxes stay open; no full migration/independent acceptance claim.",
+    "StyleX/ref/React API equivalence, complete composed-context inheritance, exact Loading/ICU/generic-source/modal behavior and global Layer/Toast fallback remain outside this bounded detail closure.",
+    "Independent React paint/full-page Toast paint, cross-engine/physical/hybrid input, screen-reader speech and hydration are not established.",
+    "Both unchanged exact-head first-attempt CI events, checked/proposed/actual tree equality and fetched-main ancestry plus a separate verified inventory ledger are still required for inventory advancement.",
+    "All immutable archives, historical failures, outcomes and existing holds remain; no queue dispatch, source-text correction, budget/tolerance change or failed-replay waiver."
+  ],
+  "progress": {
+    "open_before": 2239,
+    "open_after_local_closure": 2235,
+    "closed_details": 4,
+    "verified_main_inventory_delta": 0
+  }
+}

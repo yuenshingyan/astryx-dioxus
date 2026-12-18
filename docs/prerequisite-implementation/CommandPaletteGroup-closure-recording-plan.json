@@ -1,0 +1,45 @@
+{
+  "component": "CommandPaletteGroup",
+  "status": "bounded-validation-extension-approved-and-implemented; four-details-locally-accepted",
+  "decision": "User directly continued after the explicit request for strict historical-assignment validation. Permission is narrow: validate recorded original queue/report, preserve bytes/results/archives, change only verified current ownership, keep all parent/dispatch gates. No serialized report field or public component API change.",
+  "implementation": "scripts/check_prerequisite_queue_plan.py::applied_report_assignment is called only after the existing executed closure/hash/canonical-text gate succeeds. It requires an applied full ancestor commit, byte-exact report, one original assignment, unchanged identity/instructions/scope/dependencies, exact remaining current-ID order and retained original/new hold. Original report schema and findings still validate. Invalid/missing/rewritten/forged history is rejected.",
+  "verification": "13 new Git-backed shared regressions pass, alongside all 51 prior coordinator planning tests. Existing strict guards and Container Reveal-only text correction remain. All 14 report/result snapshots compare unchanged; zero eligible tasks. Full publication/ledger gates remain.",
+  "supported_bounded_details": [
+    "CommandPaletteGroup:01",
+    "CommandPaletteGroup:02",
+    "CommandPaletteGroup:03",
+    "CommandPaletteGroup:04"
+  ],
+  "implementation_publications": [512, 513, 514, 515, 516, 517],
+  "evidence": "Source-backed implementation, full independent checks, exact source-derived replays and existing Toast feedback now pass. Read-only review supports all four exact details, with full-parent/independent acceptance boundaries retained.",
+  "recording_conflict": {
+    "validator": "scripts/check_prerequisite_queue_plan.py::check_report",
+    "original_contract": "Historical report requirements had to equal the canonical task's current requirements exactly. The approved strict history branch supersedes this only for separately verified closures of applied reports.",
+    "preserved_applied_report": "docs/prerequisite-reviews/CommandPaletteGroup.json",
+    "preserved_task": "review-remaining-CommandPaletteGroup",
+    "recorded_result": "12d1588b7bc9272da543ca2b88d179b64f2fd2a3",
+    "problem": "After recording canonical closure the current open-ID array would be empty, while the unchanged applied historical report still correctly contains its four original assignments. Do not erase/rewrite its findings or result to satisfy the current validator.",
+    "readonly_probe": ".git/astryx-evidence/palette-group-feedback-0d230e36/historical-assignment-contract.log",
+    "probe_result": "Original task/report validate. A hypothetical empty current assignment is rejected with 'Report omitted or changed requirements'. Actual files, assignments, results and holds remain unchanged."
+  },
+  "historical_proposed_decision": "Permit strict validation of an applied historical report against its recorded original assignment, while independently verified closed IDs are excluded only from current canonical ownership. This is a proposed validation-contract extension, not implemented permission.",
+  "required_safeguards_if_approved": [
+    "Retain every report/result byte and immutable archive. Obtain and verify the recorded original assignment/report, not an arbitrary declared ID list.",
+    "Accept only canonical IDs with exact unchanged requirement text and matching executed closure receipt/hash; retain the audited Container Reveal correction as the only text-correction exception.",
+    "Current open IDs still have exactly one canonical owner; no duplicated/reassigned closed IDs, missing outcome or forged history proof.",
+    "Preserve all fourteen local outcomes, four main outcomes, parent/dispatch holds and planning-only/no-execution mode. Do not transfer private queues or ancestry to main.",
+    "Reject missing/changed original evidence, extra/missing/reordered report assignments, unverified closure IDs and edited reports; add explicit regression tests before changing the policy.",
+    "Use the actual installed version-2 parser and all existing strict planning/runtime/publication gates. No diagnostic suppression, assertion/tolerance/budget relaxation, automatic retry or hold release."
+  ],
+  "not_authorized_by_this_plan": [
+    "Changing validator semantics without the requested decision",
+    "Editing the applied historical report/result",
+    "Changing public component APIs or serialized report fields",
+    "Closing the full Group/parent migration or claiming React/device/speech/hydration acceptance",
+    "Queue dispatch or parent/dispatch hold release"
+  ],
+  "inventory": 218,
+  "open_details": 2235,
+  "canonical_closures": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
+  "inventory_delta": 0
+}

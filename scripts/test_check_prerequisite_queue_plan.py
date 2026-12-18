@@ -6,13 +6,14 @@ import unittest
 from unittest.mock import patch
 
 import check_prerequisite_queue_plan as gate
+from test_applied_review_history import AppliedReviewHistoryTests
 
 
 class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2239)
+        self.assertEqual(result["requirements"], 2235)
         self.assertEqual(result["held"], 263)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-useImperativeDialog",
