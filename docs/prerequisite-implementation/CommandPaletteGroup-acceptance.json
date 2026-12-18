@@ -1,0 +1,97 @@
+{
+  "component": "CommandPaletteGroup",
+  "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
+  "parent_publication": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+    "merge": "58c40b18e47b2673076a16d259c0ab4549422b7f",
+    "receipt": "CommandPalette-parent-publication.json",
+    "verification": "All 15 independent extracted checks, 1881 Rust/doc tests and 17 browsers, including original Spinner assertions, pass. Both first-attempt exact-head CI events and exact head/trees/source fingerprint/ancestry verified. Spinner blocker resolved through proven measurement isolation, no waiver or comparison/budget change.",
+    "remaining": "Recover Group source-replay assertions; resolve Basic Toast versus application output boundary; retain full Parent and independent acceptance gates. No Group canonical or inventory credit yet."
+  },
+  "historical_parent_draft": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+    "receipt": "CommandPalette-parent.json",
+    "implemented": "Additive source-backed parent and exact six-entry data-driven Group recipe. Keeps flat API and source enum, current context, list surface and Typeahead request owner. Adds source-backed rendered-text occasion compatibility under its original hook owner.",
+    "verification": "1881 Rust/doc and 16 browser suites pass on main-based extraction; both first-attempt exact-head CI and checked/proposed tree/source equality pass.",
+    "blocking_gate": "Required Spinner idle trace fails on candidate and unchanged main. Draft remains unmerged; no waiver, comparison/budget relaxation, canonical closure or inventory credit.",
+    "remaining": "Spinner gate resolution, Group source-replay recovery, Basic Toast difference, exact Loading/ICU/modal/independent acceptance and parent closure remain open."
+  },
+  "checkpoint": "04696367",
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "evidence_directory": ".git/astryx-evidence/command-palette-group-04696367",
+  "pinned_source_manifest": ".git/astryx-evidence/command-palette-group-04696367/parent-pinned-sources.json",
+  "source_files_verified": 20,
+  "verification_method": "Fetch GitHub contents at the pin, decode bytes and recompute the Git blob before saving SHA256. Adds original CommandPaletteContext.ts, Group/parent tests, busy lane, Typeahead createStaticSource/types/BaseTypeahead/index, tokens and neutral theme/palettes. Access is established; complete targeted semantic review before production edits.",
+  "published_prerequisite": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/512",
+    "merge": "449aebf9ef5abbc6e01f8891cf17dbb120ce5b02",
+    "checked_head": "ca6d0491468ce07847c166b067da8dec4fdc451a",
+    "verification": "All 13 independent extraction checks passed, including the full existing check suite, 1869 passing Rust/doc tests with zero ignored, and compiled browser. Both exact-head CI events passed first attempt; unchanged head, checked/proposed/actual tree equality and fetched-main ancestry verified. Production, queues and inventory trees remain unchanged.",
+    "receipt": "CommandPaletteGroup-ax-verification.json",
+    "scope": "Test repair only, no requirement closure or inventory credit. The historical failed baseline is retained."
+  },
+  "published_static_source_prerequisite": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/513",
+    "merge": "afbc24f39bb60b5f964e7cb546b3ce77b7896106",
+    "checked_head": "31b5b26f48962aafa0bdc4d6bef79d8ff2f3092d",
+    "receipt": "createStaticSource.json",
+    "verification": "All 15 independent extracted checks passed: 1876 Rust/doc tests with none ignored, strict native/WASM Clippy and six compiled browser suites. Both first-attempt exact-head CI events, unchanged head, checked/proposed/actual trees, fetched-main ancestry and source fingerprint passed. Queues, canonical checklist and inventory trees unchanged.",
+    "compatibility": "Pure construction and search require no runtime. Explicit fallible callback adaptation rejects missing runtime/scope. Existing source enum and component signatures unchanged; optional keyword behavior and exact ECMAScript trim set implemented under Typeahead owner.",
+    "scope": "Prerequisite only, not source-backed parent or Group canonical closure."
+  },
+  "inventory": {
+    "verified": 218,
+    "total": 261,
+    "outside": 43,
+    "open_details": 2239,
+    "delta": 0
+  },
+  "baseline": {
+    "ssr": {
+      "command": "cargo test --locked --offline --test command_palette_group",
+      "result": "passed",
+      "tests": 2,
+      "log": "baseline-ssr.log"
+    },
+    "browser": {
+      "runner": "scripts/verify_queue_contribution.py::run_browser(['command_palette_group'], env)",
+      "result": "failed",
+      "log": "baseline-native.log",
+      "failure": "Document-wide AX lookup expects Actions options ['New File','Save All'] but selects ['New File','Search Files','Save All'].",
+      "next_proof": "Compare AX backend node IDs against the actual Basic root and sibling examples. Recover saved enclosing AX-scoped assertion union before changing this harness. Keep exact pinned Basic labels/cases; do not admit Search Files into Basic.",
+      "automatic_retry": false,
+      "production_changed": false
+    }
+  },
+  "source_findings": [
+    "Group renders role=group and default heading accessible name, aria-hidden visible heading, separate stable root/heading targets and source spacing/typography/color; it owns no selection state.",
+    "Basic contains two Navigation and two Actions items. Its callbacks show application-owned Toast feedback. Existing Rust output feedback is an explicit difference, not proven source fidelity.",
+    "Showcase TSX renders an inline open data-driven CommandPalette using createStaticSource and six exact entries with auxiliaryData.group. Metadata also describes composition. Existing composed demo is not the missing data-driven implementation.",
+    "Current TypeaheadOption.group and source/search types already exist. Current public CommandPaletteOption has only value/label and the current parent filters flat options. Do not describe the entire Typeahead/Group implementation as absent.",
+    "Original context owns query, selected value, highlight, items and dispatch. Existing Rust context owns input wiring; adapt the saved additive WithOptions under the current CommandPalette owner instead of restoring PaletteInputSlot or replacing current Context.",
+    "Original static-source factory also supports optional keyword extraction, case-insensitive trimmed substring queries and bootstrap retaining original items. A label-only Local wrapper must not be presented as full factory parity. Keep any factory under the original Typeahead/createStaticSource owner.",
+    "Source grouping merges headings in first-seen order and appends ungrouped entries; keyboard flat order must match grouped DOM order. Picker selection must remain distinct from highlight. The saved parent is recovery material, not accepted implementation."
+  ],
+  "implementation_plan": [
+    "Read preserved docs/prerequisite-reviews/CommandPaletteGroup.json and actual saved parent 0109c0f5, enclosing Group assertions e8c7be073 and AX repair 233ab5f. Preserve historical outcomes instead of restoring a whole tree or only a tip diff.",
+    "Audit pinned CommandPalette context and Typeahead search ownership. Prefer a compatible additive source-backed parent adapter under the existing CommandPalette owner, with minimal internal search sharing. Preserve current Context, Input, ListSurface, empty/announcement, Dialog, reset, entrance and shadow behavior. Do not add a group field to the existing public option struct or replace its API without approval.",
+    "Reconcile exact Basic notification behavior with the existing Toast owner. Do not introduce a Group-local service or mark inline output as identical to source Toast.",
+    "Add the actual six-entry data-driven named fixture beside the existing composed fixture. Test first-seen grouping order, launcher/picker selection versus highlight, query filtering, keyboard/pointer dispatch, root/heading customization, native attributes, scoped AX and teardown/remount.",
+    "Recover and run existing enclosing SSR/browser/reference assertions; keep original cases/comparators/tolerances and 75-second budgets. Add trusted CDP input separately from existing programmatic click checks. Source-derived replay is not independently executed React paint.",
+    "Run focused shared consumers and strict native/WASM/tooling/planning/parser checks before closing any supported details. Then isolate onto fetched main; require both unchanged exact-head first-attempt CI events and head/tree/ancestry verification for contribution and separate ledger."
+  ],
+  "requirements": [
+    "CommandPaletteGroup:01",
+    "CommandPaletteGroup:02",
+    "CommandPaletteGroup:03",
+    "CommandPaletteGroup:04"
+  ],
+  "closed_requirements": [],
+  "full_parent_complete": false,
+  "queue_dispatch_authorized": false,
+  "holds_released": false,
+  "breaking_api_changes_approved": false,
+  "dependency_changes_approved": false,
+  "ownership_changes_approved": false,
+  "unrun": "Recovered Group raster closure suite, full parent acceptance and independent upstream paint remain unrun. Parent implementation/data-driven recipe are verified published in #514 after the required Spinner blocker was resolved. AX repair #512, static source #513 and parent #514 are prerequisites only; no Group canonical requirement, parent, hold or inventory status advanced."
+}
