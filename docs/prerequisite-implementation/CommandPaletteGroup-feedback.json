@@ -1,0 +1,52 @@
+{
+  "component": "CommandPaletteGroup Basic recipe feedback",
+  "status": "independently-verified-extraction; exact-head-CI-and-publication-pending",
+  "independent_verification": {
+    "receipt": "CommandPaletteGroup-feedback-verification.json",
+    "checks": 15,
+    "rust_doc_tests": 1881,
+    "compiled_browser_suites": 20,
+    "result": "All passed on committed fetched-main extraction using its own target directory. Includes Toast/useToast consumers, all prior Group assertions and six exact RGBA comparisons."
+  },
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "source": {
+    "path": "packages/cli/assets/templates/blocks/components/CommandPaletteGroup/CommandPaletteGroupBasic.tsx",
+    "git_blob": "ab70778459333e4245e8ebbe5fb7d99d26324998",
+    "sha256": "060eefba71dfe75b0e1c10a0f09cb52b4a945abe0a4307ac398437077fc86474",
+    "method": "Pinned bytes decoded and Git blob recomputed; the four original callback messages were read directly before implementation."
+  },
+  "implementation": [
+    "Basic calls existing public use_toast with ToastOptions::new for the exact Home, dashboard, new-file and save-all messages.",
+    "The example supplies an existing public ToastViewport beneath the example's Neutral scope. The reusable Group, Toast, Layer and request/provider ownership is unchanged. No new notification service, root fallback or library API is introduced.",
+    "All original diagnostic outputs, group/option structure, accessible names and nonpersistent-selection assertions remain. Output is explicitly labeled diagnostic, not a substitute for source notification.",
+    "Notification timing/options are not overridden. The browser uses the existing queue's Dismiss control between cases rather than changing auto-hide defaults."
+  ],
+  "source_messages": {
+    "home": "Demo: Home would open here",
+    "dashboard": "Demo: the dashboard would open here",
+    "new-file": "Demo: a new file would be created here",
+    "save-all": "Demo: all files would be saved here"
+  },
+  "focused_checks": {
+    "browser_log": ".git/astryx-evidence/palette-group-feedback-0d230e36/initial-browser.log",
+    "result": "passed",
+    "cases": [
+      "All original ten programmatic option activations and all-false persistent selection vectors.",
+      "Exact visibly committed source Toast body in the example's scoped notification region for all four Basic values, followed by actual queue dismissal.",
+      "Existing trusted CDP Basic/dashboard and Composed/settings pointer cases; Basic also checks its actual source Toast message.",
+      "All six exact RGBA Basic/composed/actual data-list light/dark source replays after adding the host. Reference, cases, comparator, clip, geometry and 75-second budget unchanged."
+    ]
+  },
+  "evidence_limits": "An application-owned explicit host adapts the gallery environment; this is not full global Layer/Toast host, root fallback, independently executed React or full-page Toast paint parity. Diagnostic outputs are retained extras outside the source list. CDP input/scoped DOM visibility is not physical input or speech.",
+  "remaining": "Both first-attempt exact-head CI events and head/tree/ancestry gates before merge. Static review supports the four exact details at bounded level, but canonical closure is not claimed: preserve the applied historical report and resolve its original-assignment versus current-open-assignment validation contract first. Full parent/independent acceptance remains open.",
+  "new_dependency_or_public_break": false,
+  "new_library_provider_or_ownership_boundary": false,
+  "automatic_retries": false,
+  "budgets_comparators_or_tolerances_weakened": false,
+  "inventory": 218,
+  "open_details": 2239,
+  "inventory_delta": 0,
+  "canonical_closures": [],
+  "full_parent_complete": false,
+  "holds_released": false
+}
