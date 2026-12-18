@@ -145,6 +145,29 @@ def applied_report_assignment(root, task, closed_requirements):
     return {**task, "requirements": original_ids}
 
 
+def check_retained_applied_result(root, task, receipt):
+    """A hashed coordinator receipt must detect deletion of both live artifacts."""
+    retained = receipt.get("history_preservation", {}).get("retained_applied_review")
+    if retained is None:
+        return
+    report_path = root / f"docs/prerequisite-reviews/{task['component']}.json"
+    try:
+        if (retained.get("checkpoint") != task["checkpoint"]
+                or retained.get("result") != task.get("result")
+                or retained.get("result", {}).get("state") != "applied"
+                or hashlib.sha256(report_path.read_bytes()).hexdigest() != retained.get("report_sha256")):
+            raise ValueError("A retained applied report or result was changed or removed")
+    except (OSError, TypeError, AttributeError) as err:
+        raise ValueError("Cannot verify the receipt-anchored applied report and result") from err
+
+
+def check_closure_coverage(originals, current, claimed):
+    if (not set(current) <= set(originals)
+            or set(claimed) != set(originals) - set(current)
+            or any(count != 1 for count in claimed.values())):
+        raise ValueError("Every newly checked requirement needs exactly one verified local closure")
+
+
 def corrected_requirement_texts(root, registry, originals, current_texts, index):
     """Audit template-inventory corrections committed before checkbox closure."""
     expected = dict(originals)
@@ -197,6 +220,34 @@ def corrected_requirement_texts(root, registry, originals, current_texts, index)
     return expected
 
 
+def canonical_open_requirements(root, plan, index):
+    """Keep pre-plan historical closures separate without a count-only exception."""
+    commit = plan.get("canonical_open_checkpoint", "")
+    if (not isinstance(commit, str) or len(commit) != 40
+            or any(char not in "0123456789abcdef" for char in commit)):
+        raise ValueError("Canonical coverage needs a full pre-closure plan checkpoint")
+    ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"],
+                              cwd=root, capture_output=True, check=False)
+    if ancestor.returncode != 0:
+        raise ValueError("Canonical coverage checkpoint must be an available ancestor")
+    try:
+        prior = json.loads(subprocess.check_output(
+            ["git", "show", f"{commit}:.pi/prerequisite-plan.json"], cwd=root,
+            stderr=subprocess.PIPE,
+        ))
+        checklist = subprocess.check_output(["git", "show", f"{commit}:COMPONENT_CHECKLIST.md"],
+                                           cwd=root, text=True, stderr=subprocess.PIPE)
+        ids = {task["id"] for entry in index.inventory(checklist) for task in entry["tasks"]}
+        if (prior.get("local_requirement_closures") or prior.get("checkpoint") != plan["checkpoint"]
+                or prior.get("upstream") != plan["upstream"]
+                or prior.get("summary", {}).get("requirements") != len(ids)
+                or len(ids) != plan["summary"]["requirements"]):
+            raise ValueError("Canonical checkpoint must retain the initial pre-closure requirement set")
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, KeyError) as err:
+        raise ValueError("Cannot read the original canonical plan requirement set") from err
+    return ids
+
+
 def check_local_closures(root, plan, index, expected, tasks):
     archived = read_json(root / f".pi/queue-history/{plan['checkpoint']}/astryx-batches.json")
     originals = {task["id"]: task["text"] for queue in archived["agents"].values()
@@ -235,11 +286,13 @@ def check_local_closures(root, plan, index, expected, tasks):
                     or ident not in originals or texts.get(ident) != expected_texts[ident]
                     or evidence.get("status") != "verified-local" or not evidence.get("assertions")):
                 raise ValueError("A closure must preserve its checked canonical text and observable proof")
+        check_retained_applied_result(root, owner, receipt)
         closures[row["component"]] = ids
         claimed.update(ids)
     # The original summary remains the pre-closure snapshot. Each reduction in
     # its open count needs distinct evidence; deleting unproved work is invalid.
-    if len(expected) + len(claimed) != plan["summary"]["requirements"] or any(n != 1 for n in claimed.values()):
+    check_closure_coverage(canonical_open_requirements(root, plan, index), expected, claimed)
+    if len(expected) + len(claimed) != plan["summary"]["requirements"]:
         raise ValueError("Every newly closed requirement needs exactly one evidence record")
     return closures
 

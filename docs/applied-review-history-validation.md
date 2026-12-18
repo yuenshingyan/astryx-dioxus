@@ -26,9 +26,19 @@ original assignment, not an invented list of old IDs:
    against the original task. Then keep the current task's requirements unchanged.
 
 Missing/nonancestor commits, edited reports, missing/ambiguous queue assignments,
-changed scope, unproved IDs, missing results and released holds fail. Thirteen
-Git-backed regression tests exercise these cases without depending on private
-coordinator commits in main's CI.
+changed scope, unproved IDs, missing results and released holds fail. Sixteen
+shared regressions exercise these cases without depending on private coordinator
+commits in main's CI. A coordinator-only anchor in its hashed closure receipt
+records the expected applied result/report hash, so deleting both live artifacts
+cannot skip validation. That private anchor is not copied into main's receipt;
+main retains its own four original outcomes.
+
+Canonical coverage compares exact ID sets and rejects reopening historical checked
+IDs, not only count changes. Main proves its pre-closure open-ID baseline from the
+full ancestor commit that first introduced the plan, including its source checklist,
+empty closure registry and exact original summary. This preserves the 28 historical
+pre-plan closures without treating them as new claims or permitting count-preserving
+checkbox swaps. The coordinator uses its existing assessment archive's exact set.
 
 The coordinator retains all fourteen report/result snapshots. Its newly explicit
 closed Group-review hold overlaps that preserved result: 254 held, 14 recorded,

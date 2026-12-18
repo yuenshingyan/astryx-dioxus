@@ -1,6 +1,8 @@
 """Git-backed tests for historical reports after separately verified closure."""
 
+from collections import Counter
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -150,6 +152,42 @@ class AppliedReviewHistoryTests(unittest.TestCase):
             task = {**self.task, "result": {"state": "applied", "commit": commit}}
             with self.subTest(ids=original_ids), self.assertRaises(ValueError):
                 self.assignment(task)
+
+    def test_receipt_anchor_detects_deletion_of_both_report_and_result(self):
+        report_hash = hashlib.sha256(self.report_path.read_bytes()).hexdigest()
+        receipt = {"history_preservation": {"retained_applied_review": {
+            "checkpoint": self.task["checkpoint"], "result": self.task["result"],
+            "report_sha256": report_hash,
+        }}}
+        gate.check_retained_applied_result(self.root, self.task, receipt)
+        missing = deepcopy(self.task)
+        missing.pop("result")
+        self.report_path.unlink()
+        with self.assertRaises(ValueError):
+            gate.check_retained_applied_result(self.root, missing, receipt)
+
+    def test_receipt_anchor_rejects_changed_result_and_changed_report(self):
+        receipt = {"history_preservation": {"retained_applied_review": {
+            "checkpoint": self.task["checkpoint"], "result": self.task["result"],
+            "report_sha256": hashlib.sha256(self.report_path.read_bytes()).hexdigest(),
+        }}}
+        with self.assertRaises(ValueError):
+            gate.check_retained_applied_result(self.root, {**self.task, "result": {"state": "applied", "commit": "0" * 40}}, receipt)
+        self.report_path.write_bytes(self.report_path.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            gate.check_retained_applied_result(self.root, self.task, receipt)
+
+    def test_exact_closure_set_rejects_count_preserving_checkbox_swaps_and_reopening(self):
+        originals = {"Test:01", "Test:02", "Test:03"}
+        gate.check_closure_coverage(originals, {"Test:02", "Test:03"}, Counter({"Test:01": 1}))
+        for current, claimed in [
+            ({"Old:01", "Test:03"}, Counter({"Test:01": 1})),
+            ({"Old:01", "Test:02", "Test:03"}, Counter({"Test:01": 1})),
+            ({"Test:02", "Test:03"}, Counter({"Test:01": 2})),
+            ({"Test:03"}, Counter({"Test:01": 1})),
+        ]:
+            with self.subTest(current=current, claimed=claimed), self.assertRaises(ValueError):
+                gate.check_closure_coverage(originals, current, claimed)
 
     def test_historical_hold_cannot_be_reworded(self):
         self.prior["hold"] = "Original dispatch hold"

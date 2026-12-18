@@ -36,6 +36,12 @@ class PlanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.validate()
 
+    def test_canonical_coverage_needs_original_ancestor_not_a_postclosure_snapshot(self):
+        for commit in ["0" * 40, "HEAD", "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac"]:
+            with self.subTest(commit=commit):
+                self.validate_mutation("prerequisite-plan.json", lambda plan: plan.update(canonical_open_checkpoint=commit))
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan.pop("canonical_open_checkpoint"))
+
     def test_indicator_focus_closure_has_four_ids_and_retains_its_hold(self):
         plan = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")
         closure = next(row for row in plan["local_requirement_closures"] if row["component"] == "useIndicatorFocusRing")
