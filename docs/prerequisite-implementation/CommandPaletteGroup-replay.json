@@ -1,6 +1,13 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "recovered; focused-baselines-passed; not-published-or-accepted",
+  "status": "independently-verified-extraction; exact-head-CI-and-merge-pending",
+  "independent_verification": {
+    "receipt": "CommandPaletteGroup-replay-verification.json",
+    "checks": 15,
+    "rust_doc_tests": 1881,
+    "compiled_browser_suites": 18,
+    "result": "All passed on a fetched-main extraction using its own target directory. The six exact replay comparisons preserve the recovered reference, original cases/comparator/geometry and 75-second process budget. No canonical closure or full migration acceptance is inferred."
+  },
   "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
   "prerequisite_publications": [512, 513, 514, 515],
   "recovery": {
@@ -37,7 +44,7 @@
     "Runner selects both observable Group behavior and exact replay for Group owner/example/styles/reference changes."
   ],
   "evidence_limits": "The saved HTML is a source-derived replay, not independently executed React paint or a published screenshot. Cloned list capture proves list paint/geometry only, not the full palette shell, callbacks, physical input, speech, hydration or Basic Toast behavior.",
-  "remaining": "Run the recovered assertion union and shared-consumer/tooling/planning gates on a committed candidate, finish per-requirement evidence review, retain Basic feedback/full-parent/independent gates, then isolate and independently verify publication. No canonical or inventory closure is credited by this focused replay alone.",
+  "remaining": "Require both unchanged exact-head first-attempt CI events, checked/proposed/actual tree equality and fetched-main ancestry before publication. Per-requirement review, Basic feedback/full-parent/independent gates remain open. No canonical or inventory closure is credited by replay evidence alone.",
   "automatic_retries": false,
   "budgets_or_comparators_weakened": false,
   "inventory": 218,
