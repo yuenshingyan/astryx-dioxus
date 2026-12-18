@@ -52,8 +52,11 @@ passed. Bounded review supports the four exact Group details; canonical recordin
 now uses the narrowly approved strict historical-assignment validator, without a
 report rewrite or hold release. The four exact details have separate executed
 [closure evidence](prerequisite-implementation/CommandPaletteGroup.json): **2,239 →
-2,235 open details**. The full parent remains unchecked; verified inventory stays
-218/261 pending independent closure publication and its separate ledger. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
+2,235 open details**. The full parent remains unchecked. Strict closure
+[#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518) passed both first-attempt
+exact-head CI events and checked/proposed/actual tree plus fetched-main ancestry
+checks. [Publication proof](command-palette-group-integration.json) supports the
+separate **219/261 inventory ledger**, not full parent/independent acceptance. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
 
 ## Historical implementation checkpoint
 

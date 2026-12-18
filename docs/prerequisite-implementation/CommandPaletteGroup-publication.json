@@ -1,0 +1,226 @@
+{
+  "component": "CommandPaletteGroup",
+  "status": "bounded-details-and-separate-ledger-verified-published",
+  "contribution": {
+    "phase": "verified-merged-on-main",
+    "component": "CommandPaletteGroup",
+    "pr": 518,
+    "branch": "feat/accept-command-palette-group",
+    "head": "6fdc028534c304930ed0f84af2ae7861e39d3550",
+    "ci": {
+      "push": {
+        "run": "50325905622",
+        "attempt": 1,
+        "event": "push",
+        "conclusion": "success",
+        "headSha": "6fdc028534c304930ed0f84af2ae7861e39d3550"
+      },
+      "pull_request": {
+        "run": "50325917892",
+        "attempt": 1,
+        "event": "pull_request",
+        "conclusion": "success",
+        "headSha": "6fdc028534c304930ed0f84af2ae7861e39d3550"
+      }
+    },
+    "checked_tree": "a38222d62fd10b98ed0ee8d559c39f24e338657c",
+    "proposed_tree": "a38222d62fd10b98ed0ee8d559c39f24e338657c",
+    "base": "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac",
+    "merge_commit": "10b3703693d20c18596a5a60d603a5318cde38bd",
+    "actual_tree": "a38222d62fd10b98ed0ee8d559c39f24e338657c",
+    "fetched_main_ancestry": "passed"
+  },
+  "ledger": {
+    "phase": "verified-merged-on-main",
+    "component": "CommandPaletteGroup",
+    "pr": 519,
+    "branch": "docs/record-command-palette-group",
+    "head": "4ba08d303320e8607529bf564d82d27b3c3b284f",
+    "ci": {
+      "pull_request": {
+        "run": "50328069767",
+        "attempt": 1,
+        "event": "pull_request",
+        "conclusion": "success",
+        "headSha": "4ba08d303320e8607529bf564d82d27b3c3b284f"
+      },
+      "push": {
+        "run": "50328054319",
+        "attempt": 1,
+        "event": "push",
+        "conclusion": "success",
+        "headSha": "4ba08d303320e8607529bf564d82d27b3c3b284f"
+      }
+    },
+    "checked_tree": "9ecc6404b05c1fc229cdcd4598d5e95a1aec61dc",
+    "proposed_tree": "9ecc6404b05c1fc229cdcd4598d5e95a1aec61dc",
+    "base": "10b3703693d20c18596a5a60d603a5318cde38bd",
+    "merge_commit": "80ca374affab622b6ac1c6bf01eae45b4c5b5f68",
+    "actual_tree": "9ecc6404b05c1fc229cdcd4598d5e95a1aec61dc",
+    "fetched_main_ancestry": "passed"
+  },
+  "main_inventory": {
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "open_ids": 2235,
+    "bounded_details": 54,
+    "group_parent_complete": false
+  },
+  "source_revalidation": {
+    "contribution_fingerprint": "95eab53bd58a86a9c223243adc8e3ec206c4e734017464830422399fe52dd1b8",
+    "post_ledger_fingerprint_same_paths": "b62ca1154c91fdca82a3295e5db10a4206cfb40365b9e31521ad2b39dff0846e",
+    "permitted_ledger_only_changes": [
+      "README.md",
+      "docs/command-palette-group-integration.json",
+      "docs/command-palette-group-port.md",
+      "docs/component-integration.json",
+      "docs/component-integration.md",
+      "docs/prerequisite-implementation/CommandPaletteGroup-acceptance.json"
+    ],
+    "no_code_or_immutable_receipt_change_after_checks": true
+  },
+  "coordinator_preservation": {
+    "status": "all-fourteen-results-and-report-bytes-identical",
+    "outcomes": {
+      "review-remaining-useTooltip": {
+        "result": {
+          "state": "applied",
+          "commit": "88c35544086148be07ea88d38a723a4daf5a4840"
+        },
+        "report": "docs/prerequisite-reviews/useTooltip.json",
+        "sha256": "59e6ce5ee5b76284b3307ee6be913ce08c2b9a0cb54e8955a82c3b713a4429c1"
+      },
+      "review-remaining-ChatComposerTokenElement": {
+        "result": {
+          "state": "applied",
+          "commit": "00c7cbe5b7c92317b6326d74287712f415036991"
+        },
+        "report": "docs/prerequisite-reviews/ChatComposerTokenElement.json",
+        "sha256": "b162ec596f8d2d71505730b1869e06506aa6e31527c581ee4426109b775723f0"
+      },
+      "review-remaining-createPanGesture": {
+        "result": {
+          "state": "applied",
+          "commit": "282adb6f46d0d06243d8c1158a2ae6498204857c"
+        },
+        "report": "docs/prerequisite-reviews/createPanGesture.json",
+        "sha256": "a2ddc22e67e0c14c006c03a0627f8eb7e5355f902d3b37b4271cc8b46510b9a1"
+      },
+      "review-remaining-DateInput": {
+        "result": {
+          "state": "applied",
+          "commit": "5d78c195267850f1d18223920f348db86de22d0c"
+        },
+        "report": "docs/prerequisite-reviews/DateInput.json",
+        "sha256": "a73ce569cd85fa8a152d5d5064d52a6d96102dde3baf88ce87afb9f613daf824"
+      },
+      "review-remaining-Dialog": {
+        "result": {
+          "state": "applied",
+          "commit": "0245151ceb718f9061daff36d4074ad73aaf4ce8"
+        },
+        "report": "docs/prerequisite-reviews/Dialog.json",
+        "sha256": "e6c08b3362d71f9b5f35485c74f3599819c29ac81c0cfe1aee6f36523a5d88e8"
+      },
+      "review-remaining-Table": {
+        "result": {
+          "state": "applied",
+          "commit": "8026a94f6e8ec38dcf12d262779d1811cc65e9bc"
+        },
+        "report": "docs/prerequisite-reviews/Table.json",
+        "sha256": "6921aa9684a89085155492ab9472476ec1a9ecf8426a5fcc181ec069989b9499"
+      },
+      "review-remaining-useImperativeDialog": {
+        "result": {
+          "state": "applied",
+          "commit": "438c8479ed9226e11218a13723a499e6e0f4f18e"
+        },
+        "report": "docs/prerequisite-reviews/useImperativeDialog.json",
+        "sha256": "ad5e07c331b93039f205b1d484e3be8d382170f2f39cae9fd48f1645a57f2021"
+      },
+      "review-remaining-CommandPaletteGroup": {
+        "result": {
+          "state": "applied",
+          "commit": "12d1588b7bc9272da543ca2b88d179b64f2fd2a3"
+        },
+        "report": "docs/prerequisite-reviews/CommandPaletteGroup.json",
+        "sha256": "cbe6ef8fdea1b19aca6a7a631f72e5f196f4ff3858ee4fe627871a37019c54e5"
+      },
+      "review-remaining-useLayer": {
+        "result": {
+          "state": "applied",
+          "commit": "400e0d1faed6d3fe480b159ce5de4fcac49c03d8"
+        },
+        "report": "docs/prerequisite-reviews/useLayer.json",
+        "sha256": "81f0e56c9b4557dd844f822303733c126d1d015912b8ac2319a2094737c19312"
+      },
+      "review-remaining-LayerProvider": {
+        "result": {
+          "state": "applied",
+          "commit": "226c585b2ab7c9be42d7082204201465fbc76a79"
+        },
+        "report": "docs/prerequisite-reviews/LayerProvider.json",
+        "sha256": "fe924acb98c41237f4c3ed026fcb776ad0d9ac68bcdf214f36188bd05788c8f0"
+      },
+      "review-remaining-createAnimator": {
+        "result": {
+          "state": "applied",
+          "commit": "d4665835dd0e837164f28454df6d3d077dba3b40"
+        },
+        "report": "docs/prerequisite-reviews/createAnimator.json",
+        "sha256": "a8ea4d5a15aac0fe02e794b078a5efddb54a8b503ffe4303683d1e3002d28a4d"
+      },
+      "review-remaining-RichTextEditor": {
+        "result": {
+          "state": "applied",
+          "commit": "5d2851c34c3259a2ddf4603395671b29d3cc2506"
+        },
+        "report": "docs/prerequisite-reviews/RichTextEditor.json",
+        "sha256": "ec07721806b51dd5be4ff08a117c4520e139f3e7929c21563cfb9a72a0316c35"
+      },
+      "review-remaining-useResizable": {
+        "result": {
+          "state": "applied",
+          "commit": "1fbc0fb9b138c31aa65156bc8620f6eadd94f5e1"
+        },
+        "report": "docs/prerequisite-reviews/useResizable.json",
+        "sha256": "af8f92a629d8690461d44c94b578efbab328fde685386046b99d8cd5a0ee71d4"
+      },
+      "review-remaining-Tooltip": {
+        "result": {
+          "state": "applied",
+          "commit": "6a56b2cef2f9f72d62ba0a6032653df28e5d598f"
+        },
+        "report": "docs/prerequisite-reviews/Tooltip.json",
+        "sha256": "6f1d94411e29defc2c1f261391940208d3d31b4bbc5a4edc571c055b58f474a9"
+      }
+    },
+    "queue_mode": "planning-only",
+    "tasks": 267,
+    "eligible": 0,
+    "held": 254,
+    "recorded_results": 14,
+    "hold_and_recorded_count_overlap": true,
+    "coordinator_only_receipt_sha256": "7c6421af3e7b2710c244680c97b1fb2cd76ff5b4421b4457f22f6094906c6701",
+    "private_anchor_not_transferred": true
+  },
+  "main_preservation": {
+    "tasks": 267,
+    "eligible": 0,
+    "held": 263,
+    "original_results": 4,
+    "public_receipt_sha256": "a4461fd902dc27e94085c7c2702ac55cc8592937d9a25f8e4eb933ab485232b5",
+    "private_research_outcomes_or_ancestry_transferred": false
+  },
+  "checks": {
+    "independent_extraction": 15,
+    "rust_doc_tests": 1881,
+    "compiled_browser_suites": 20,
+    "main_planning_tests": 47,
+    "coordinator_planning_tests": 68,
+    "shared_regressions": 16,
+    "actual_installed_v2_parser": "passed; parse-only"
+  },
+  "limitations": "All full parents and independent React/paint/device/speech/hydration/global Layer/Toast gates remain open. No dispatch, hold release, report/result/archive rewrite, canonical text correction, API/dependency change, suppression, automatic retry, comparator/tolerance/budget increase or failed-replay waiver. Two local merge-helper startup errors occurred before CI inspection (generated pycache and missing state parent); no workflow attempt was retried."
+}

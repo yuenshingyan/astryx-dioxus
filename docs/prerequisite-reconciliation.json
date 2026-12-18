@@ -417,9 +417,8 @@
     {
       "id": "commands",
       "title": "Command palette and combobox",
-      "component_count": 3,
+      "component_count": 2,
       "components": [
-        "CommandPaletteGroup",
         "CommandPaletteItem",
         "useCombobox"
       ],
@@ -1533,7 +1532,7 @@
       "agent": "agent-06",
       "open_requirement_count": 0,
       "checklist_section": "Additional Components and Subcomponents from the Sidebar",
-      "integration_status": "pending-review",
+      "integration_status": "merged",
       "workstream": "commands",
       "review_state": "selected-current-review",
       "assessment": "current-requirement-audit-still-needed",

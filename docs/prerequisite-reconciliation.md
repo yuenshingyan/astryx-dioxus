@@ -4,7 +4,39 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest local useIcon acceptance
+## Latest verified CommandPaletteGroup detail acceptance
+
+The four exact **CommandPaletteGroup:01–04** details now have executed proof and
+verified publication through contribution **#518** and separate ledger **#519**.
+Inventory is **219/261 integrated, 42 outside**. All four CI events passed their
+first attempts at unchanged heads; checked/proposed/actual trees, confirmed
+merges/fetched-main ancestry and source revalidation passed.
+
+Current coordinator counts: **2,235 open IDs / 267 tasks / 0 eligible / 254 held /
+14 recorded results**. The closed Group review's new explicit hold overlaps its
+preserved applied result. All fourteen reports/results are unchanged. Main keeps
+its four original outcomes/263 holds and receives no private Group report or
+coordinator receipt anchor. Archives and parent/dispatch holds remain intact.
+
+Strict original-assignment proof validates historical report bytes/queue identity,
+order/scope/dependencies at the recorded ancestor commit, after the executed
+closure/hash/canonical-text gate. A private hashed receipt anchor catches deletion
+of both retained artifacts. Exact ID coverage rejects count-preserving checkbox
+swaps; main proves the initial plan's 28 pre-plan closures rather than reinterpreting
+them. Sixteen shared regressions plus coordinator integration checks pass: **68
+local / 47 isolated-main planning tests**. Two static-audit findings were repaired;
+follow-up found no bounded blocker. Independent extraction passed all **15 checks,
+1,881 Rust/doc tests, 20 browser suites**, strict native/WASM Clippy and the actual
+installed v2 parser. No queue execution, diagnostic suppression, canonical wording
+rewrite, assertion/comparator/tolerance/budget relaxation or CI retry.
+
+Nine hooks retain 50 details; Group adds four, **54 bounded closures**. Every full
+parent remains unchecked. Independent React/full-page paint, physical devices,
+speech/hydration and broader Group/CommandPalette/Layer/Toast gates remain open.
+See [public proof](command-palette-group-integration.json) and the coordinator's
+[complete publication record](prerequisite-implementation/CommandPaletteGroup-publication.json).
+
+## Previous local useIcon acceptance
 
 The five supported **useIcon:01–05** details now have executed proof: explicit
 registered-root lookup, provider/call-site compatibility, all 29 exact default

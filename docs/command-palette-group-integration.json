@@ -1,0 +1,90 @@
+{
+  "phase": "verified-merged-on-main",
+  "component": "CommandPaletteGroup",
+  "pr": 518,
+  "branch": "feat/accept-command-palette-group",
+  "head": "6fdc028534c304930ed0f84af2ae7861e39d3550",
+  "ci": {
+    "push": {
+      "run": "50325905622",
+      "attempt": 1,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "6fdc028534c304930ed0f84af2ae7861e39d3550"
+    },
+    "pull_request": {
+      "run": "50325917892",
+      "attempt": 1,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "6fdc028534c304930ed0f84af2ae7861e39d3550"
+    }
+  },
+  "checked_tree": "a38222d62fd10b98ed0ee8d559c39f24e338657c",
+  "proposed_tree": "a38222d62fd10b98ed0ee8d559c39f24e338657c",
+  "base": "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac",
+  "merge_commit": "10b3703693d20c18596a5a60d603a5318cde38bd",
+  "actual_tree": "a38222d62fd10b98ed0ee8d559c39f24e338657c",
+  "fetched_main_ancestry": "passed",
+  "status": "implementation-verified-merged; separate ledger pending own CI/merge",
+  "bounded_requirements": [
+    "CommandPaletteGroup:01",
+    "CommandPaletteGroup:02",
+    "CommandPaletteGroup:03",
+    "CommandPaletteGroup:04"
+  ],
+  "inventory": {
+    "before": 218,
+    "after": 219,
+    "total": 261,
+    "outside": 42,
+    "full_component_complete": false,
+    "open_requirement_count": 2235,
+    "bounded_detail_count": 54
+  },
+  "source_revalidation": {
+    "status": "passed",
+    "commit": "10b3703693d20c18596a5a60d603a5318cde38bd",
+    "source_fingerprint": "95eab53bd58a86a9c223243adc8e3ec206c4e734017464830422399fe52dd1b8",
+    "source_files": {
+      ".pi/agent-queues/agent-06.json": "548dd7ffc8c5e6fc5a5c679cb27d62a8ad5e1f48d5a2b6eaa657aa2148810a83",
+      ".pi/astryx-batches.json": "f30e9ec976ccc26e65f81601a60575bdf74e7e04268ede736f757478a109d0d2",
+      ".pi/prerequisite-plan.json": "938df26ece2aae65fb38f50b1f47cdcae04a4e192e4a7fa4f8a7162fe46609ea",
+      "COMPONENT_CHECKLIST.md": "7f573f2879de58110ecc2af7ece2a7d9a8e164e25712a05c5c29b80582afd33a",
+      "docs/applied-review-history-validation.md": "dbbe3fa9019944cb931e2bcd35a99cfe0807dbade51cd184f1b150c9b0abf003",
+      "docs/command-palette-group-port.md": "35dbe0ba8c4323076b230bebebf0b68f13107e2090573618f82bf5d3a2b23ad6",
+      "docs/component-integration.json": "07f84b8a10d9158bb51cbb7f67b4f63bfb2fbdc65690cb31a4b2d4aec4d57ba7",
+      "docs/prerequisite-implementation/CommandPaletteGroup-acceptance.json": "210c8b7d34c62e142eaa0bbb85a2ac6b739823641b48969dc99913e9c0136962",
+      "docs/prerequisite-implementation/CommandPaletteGroup-closure-recording-plan.json": "d02ceb45c585601a0ad0c926ffbf302a7d536f356f67cce078e216409d55bb93",
+      "docs/prerequisite-implementation/CommandPaletteGroup.json": "a4461fd902dc27e94085c7c2702ac55cc8592937d9a25f8e4eb933ab485232b5",
+      "scripts/check_prerequisite_queue_plan.py": "34c5f675c289418836f7f402a023967b75b8516318fd73e106eccd32d742ff61",
+      "scripts/test_applied_review_history.py": "aab8ababcf24a623ed2029e729bd2be42eab28435a076de98cd3428e08aab44b",
+      "scripts/test_check_prerequisite_queue_plan.py": "1f58815174c380ce298caed08b1c7eeab3363a5039227248febf3bd88849d271"
+    },
+    "note": "Validated fetched main at contribution merge before ledger documentation changes. Ledger changes only reporting metadata; hashed closure receipts remain unchanged."
+  },
+  "executed_verification": {
+    "independent_checks": 15,
+    "rust_doc_tests": 1881,
+    "compiled_browser_suites": 20,
+    "planning_main": 47,
+    "planning_coordinator": 68,
+    "shared_history_regressions": 16,
+    "static_review": "Two concrete findings repaired, negative regressions added, read-only follow-up no remaining bounded blocker. Static review is not runtime proof."
+  },
+  "preservation": {
+    "main_original_outcomes": 4,
+    "main_held": 263,
+    "coordinator_outcomes_private": 14,
+    "coordinator_held": 254,
+    "held_and_recorded_overlap": true,
+    "queues_dispatched": false,
+    "reports_results_archives_or_holds_rewritten": false,
+    "private_anchor_or_report_published": false,
+    "canonical_wording_changed": false,
+    "automatic_retry_or_suppression": false,
+    "budget_or_comparator_changed": false,
+    "receipt_main_sha256": "a4461fd902dc27e94085c7c2702ac55cc8592937d9a25f8e4eb933ab485232b5"
+  },
+  "remaining_gates": "Full Group/parent migration, StyleX/ref API equivalence, complete composed inheritance/loading/ICU/generic-source/modal/global Layer fallback, independent React/full-page paint/device/speech/hydration remain open. Exact-head push/PR CI and head/checked-proposed-actual trees/ancestry then separate inventory ledger still required."
+}

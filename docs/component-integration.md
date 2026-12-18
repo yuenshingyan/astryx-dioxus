@@ -18,13 +18,17 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified integration
 
-**218 / 261 integrated; 43 outside integration.** `useIcon` was
-verified merged in [#510](https://github.com/yuenshingyan/astryx-dioxus/pull/510),
-advancing 217 → 218. Its five detail requirements are checked; its full-migration
-parent remains open. [Publication proof](use-icon-integration.json)
-records exact head/tree/CI/ancestry checks. Both CI events passed first attempts.
-No retry or budget change was needed. Nine bounded hook entries now retain 50
-detail closures, without closing their full-migration parents.
+**219 / 261 integrated; 42 outside integration.** CommandPaletteGroup was
+verified merged in [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518),
+advancing 218 → 219 after source prerequisites #512–517; separate ledger #519
+also passed its own exact-head dual first-attempt CI and tree/ancestry gates.
+Its four exact details are checked; the full-migration parent remains open.
+[Publication proof](command-palette-group-integration.json) records the contribution
+checks and source revalidation. Nine hooks retain 50 details; Group adds four:
+**54 bounded closures**, **2,235 open IDs**, all ten full parents still unchecked.
+No reports/results/archives/holds or canonical wording changed. All fourteen
+coordinator outcomes and its private receipt anchor remain local; main retains
+its four original outcomes. No queue execution or diagnostic/budget relaxation.
 TopNavMenu #502/#503 remains an authorized partial recovery with its Basic replay
 failure retained; it contributes no inventory or requirement advancement.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
@@ -34,6 +38,7 @@ CI rerun. Unrelated local work was not published.
 
 | Component | PR | Verified merge on fetched main |
 | --- | --- | --- |
+| CommandPaletteGroup | [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518) | `10b3703693d20c18596a5a60d603a5318cde38bd` |
 | useTableFilterState | [#248](https://github.com/yuenshingyan/astryx-dioxus/pull/248) | `8671e3e3fb133d4819eb21252a3b64ee8dbd0cc8` |
 | Divider | [#249](https://github.com/yuenshingyan/astryx-dioxus/pull/249) | `5d094598105706ed54be2bd39955404d20353ffd` |
 | Toolbar | [#250](https://github.com/yuenshingyan/astryx-dioxus/pull/250) | `4049bb81f2cd5ec8cb9668f1b4e9995b1e6a3070` |

@@ -1,12 +1,14 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "four-bounded-details-locally-accepted; publication-ledger-and-full-parent-open",
+  "status": "four-bounded-details-verified-published; full-parent-open",
   "bounded_closure": {
     "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
     "receipt": "CommandPaletteGroup.json",
     "historical_recording": "Approved strict original-assignment validation preserves the applied report/result byte-for-byte. Current ownership excludes only verified closed IDs; original assignment order, source queue/report, identity/scope/dependencies and holds are checked. No report schema or canonical wording changes.",
-    "inventory_delta": 0,
-    "remaining": "Main-based independent checks, exact-head push/PR CI, head/trees/ancestry and separate inventory ledger. Full Group/parent and independent React/device/speech/hydration gates remain open."
+    "inventory_delta": 1,
+    "publication": "https://github.com/yuenshingyan/astryx-dioxus/pull/518",
+    "proof": "docs/command-palette-group-integration.json",
+    "remaining": "Full Group/parent and independent React/device/speech/hydration gates remain open. Separate inventory ledger requires its own unchanged-head dual first-attempt CI and tree/ancestry gates."
   },
   "feedback_followup": {
     "receipt": "CommandPaletteGroup-feedback.json",
