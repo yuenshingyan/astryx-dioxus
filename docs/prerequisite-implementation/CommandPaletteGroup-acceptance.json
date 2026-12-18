@@ -1,9 +1,14 @@
 {
   "component": "CommandPaletteGroup",
   "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
+  "feedback_followup": {
+    "receipt": "CommandPaletteGroup-feedback.json",
+    "status": "Existing public Toast host/hook now emit all four exact source messages. Original diagnostic-output and activation/selection assertions retained. Focused visible-body/dismissal/trusted-pointer checks and all six exact list replays pass; full verification/per-requirement review/publication pending. No canonical credit."
+  },
   "replay_recovery": {
     "receipt": "CommandPaletteGroup-replay.json",
-    "status": "All 15 independent extracted checks pass, with 1881 Rust/doc tests, 18 browsers and six exact RGBA Basic/composed/actual data-list comparisons. Reference, comparator, geometry, original cases and 75-second budget unchanged. Exact-head CI/publication and per-requirement acceptance review remain pending; no canonical closure credit."
+    "status": "Verified published in #516, merge 6505dd444ed373b74adeb9f0efd0f7053acb751f. All 15 extracted checks, 1881 Rust/doc tests, 18 browsers and six exact comparisons passed. Both first-attempt exact-head CI events, unchanged head/trees/source fingerprint and fetched-main ancestry verified. Original reference/cases/comparator/geometry/budget retained. Per-requirement review remains open; no canonical or inventory credit.",
+    "publication": "CommandPaletteGroup-replay-publication.json"
   },
   "parent_publication": {
     "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
@@ -97,5 +102,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Exact-head CI/publication of the fully checked recovered Group replay, full parent acceptance and independent upstream paint remain pending. All 15 extracted checks pass, including six exact replay comparisons for Basic, composed and actual source-backed data lists. Parent implementation/data-driven recipe are verified published in #514 after required Spinner isolation repair; #515 records it. No Group canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Full Group/parent acceptance and independent upstream paint remain unrun. Exact Group replay is verified published in #516. Basic source Toast feedback is restored using existing public APIs and focused browser/replay checks pass, but its full verification/per-requirement review/publication remain pending. No Group canonical requirement, parent, hold or inventory status advanced."
 }
