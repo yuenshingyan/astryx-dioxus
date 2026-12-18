@@ -269,7 +269,7 @@
     "runtime_implementation_checks": "not run; no implementation changed",
     "browser_or_pixel_or_react_checks": "not run",
     "physical_device_speech_hydration": "not run",
-    "planning_and_parser": "run separately before publication; do not infer runtime proof",
+    "planning_and_parser": "Independent main extraction: 47 planning tests, plan/index validation and actual installed v2 parser passed; zero eligible, 263 held, four original results. This is not hook runtime proof.",
     "new_dependency_or_suppression_or_budget_relaxation": false
   }
 }
