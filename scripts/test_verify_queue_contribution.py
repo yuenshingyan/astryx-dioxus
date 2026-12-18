@@ -110,6 +110,16 @@ class SelectionTests(unittest.TestCase):
                          (True, False, ["spinner"], ["spinner"]))
         self.assertEqual(BROWSER_TARGETS["spinner"], ("spinner", "SPINNER_URL"))
 
+    def test_group_owner_and_reference_select_exact_source_replay(self):
+        suites = {"tests/command_palette_group.rs", "tests/command_palette_group.browser.mjs",
+                  "tests/command_palette_group_closure.browser.mjs"}
+        for path in ["src/command_palette/command_palette_group.rs", "examples/showcase/command_palette_group.rs",
+                     "assets/styles/components/command-palette.css",
+                     "tests/fixtures/command-palette-group-closure/reference.html"]:
+            self.assertEqual(selection({path}, suites),
+                             (True, path.endswith((".css", ".html")), ["command_palette_group"],
+                              ["command_palette_group", "command_palette_group_closure"]))
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))
