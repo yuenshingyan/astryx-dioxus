@@ -6335,24 +6335,7 @@
         "kind": "component",
         "section": "Additional Components and Subcomponents from the Sidebar",
         "open": true,
-        "tasks": [
-          {
-            "id": "CommandPaletteGroup:01",
-            "text": "No finite visual variant documented; heading string and CommandPaletteItem children inside CommandPaletteList; optional layout xstyle."
-          },
-          {
-            "id": "CommandPaletteGroup:02",
-            "text": "Composed group alternative to data-driven auxiliaryData.group, not a separate selection mode."
-          },
-          {
-            "id": "CommandPaletteGroup:03",
-            "text": "**CommandPaletteGroup — Basic** (`CommandPaletteGroupBasic.doc.mjs`): composed labelled command sections."
-          },
-          {
-            "id": "CommandPaletteGroup:04",
-            "text": "**CommandPaletteGroup** (`CommandPaletteGroupShowcase.doc.mjs`): data-driven and composed grouping forms."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "DrawerHeader",

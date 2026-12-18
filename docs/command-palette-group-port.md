@@ -49,8 +49,11 @@ notification. This follow-up was verified merged in
 Rust/doc tests and 20 browsers including Toast/useToast and six exact comparisons
 pass. Both first-attempt exact-head CI events and head/trees/source/ancestry checks
 passed. Bounded review supports the four exact Group details; canonical recording
-remains pending the historical-assignment validation decision, not a report rewrite
-or hold release. No canonical/inventory credit is claimed. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
+now uses the narrowly approved strict historical-assignment validator, without a
+report rewrite or hold release. The four exact details have separate executed
+[closure evidence](prerequisite-implementation/CommandPaletteGroup.json): **2,239 →
+2,235 open details**. The full parent remains unchecked; verified inventory stays
+218/261 pending independent closure publication and its separate ledger. [Feedback evidence](prerequisite-implementation/CommandPaletteGroup-feedback.json).
 
 ## Historical implementation checkpoint
 

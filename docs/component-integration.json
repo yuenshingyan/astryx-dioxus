@@ -3787,7 +3787,12 @@
     {
       "component": "CommandPaletteGroup",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
+        "receipt": "docs/prerequisite-implementation/CommandPaletteGroup.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/CommandPaletteGroup-closure-01.json",
         "tests/fixtures/command-palette-group-closure/reference.html"

@@ -6,14 +6,15 @@ import unittest
 from unittest.mock import patch
 
 import check_prerequisite_queue_plan as gate
+from test_applied_review_history import AppliedReviewHistoryTests
 
 
 class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2239)
-        self.assertEqual(result["held"], 253)
+        self.assertEqual(result["requirements"], 2235)
+        self.assertEqual(result["held"], 254)
         # Reviews move from eligible to recorded without changing this selection.
         self.assertEqual(result["recorded_results"] + result["eligible"], 14)
         self.assertLessEqual(set(result["eligible_ids"]), {
@@ -34,8 +35,10 @@ class PlanTests(unittest.TestCase):
             for task in original(gate.ROOT / f".pi/agent-queues/agent-{agent:02}.json")
             if not task.get("hold") and task["id"] not in frozen
         )
-        self.assertEqual(len(selected), 10)
-        for completed in (0, 5, 10):
+        # Group's closed review keeps its applied result and a new explicit hold;
+        # only the other nine selected reviews can still move to recorded state.
+        self.assertEqual(len(selected), 9)
+        for completed in (0, 5, 9):
             recorded = set(selected[:completed])
 
             def read(path):
@@ -52,9 +55,9 @@ class PlanTests(unittest.TestCase):
 
             with self.subTest(completed=completed), patch.object(gate, "read_json", side_effect=read):
                 result = gate.validate()
-                self.assertEqual(result["eligible"], 10 - completed)
-                self.assertEqual(result["recorded_results"], 4 + completed)
-                self.assertEqual(result["held"], 253)
+                self.assertEqual(result["eligible"], 9 - completed)
+                self.assertEqual(result["recorded_results"], 5 + completed)
+                self.assertEqual(result["held"], 254)
 
     def validate_mutation(self, filename, mutate):
         original = gate.read_json

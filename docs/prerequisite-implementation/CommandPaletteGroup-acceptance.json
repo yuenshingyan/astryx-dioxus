@@ -1,6 +1,13 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
+  "status": "four-bounded-details-locally-accepted; publication-ledger-and-full-parent-open",
+  "bounded_closure": {
+    "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
+    "receipt": "CommandPaletteGroup.json",
+    "historical_recording": "Approved strict original-assignment validation preserves the applied report/result byte-for-byte. Current ownership excludes only verified closed IDs; original assignment order, source queue/report, identity/scope/dependencies and holds are checked. No report schema or canonical wording changes.",
+    "inventory_delta": 0,
+    "remaining": "Main-based independent checks, exact-head push/PR CI, head/trees/ancestry and separate inventory ledger. Full Group/parent and independent React/device/speech/hydration gates remain open."
+  },
   "feedback_followup": {
     "receipt": "CommandPaletteGroup-feedback.json",
     "status": "Verified published in #517, merge 4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac. All 15 independent checks, 1881 Rust/doc tests and 20 browsers including Toast/useToast and six exact replays passed. Both first-attempt exact-head CI events, unchanged head/trees/source fingerprint and fetched-main ancestry verified. Read-only review supports all four exact details at bounded level, but closure recording needs the historical-assignment validation decision. Report/result/holds unchanged; no canonical credit.",

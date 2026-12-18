@@ -2,6 +2,18 @@
 
 ## Latest local state after execution
 
+Four bounded CommandPaletteGroup details now have executed closure receipts:
+**2,235 open IDs** remain. The full parent stays unchecked. The applied report
+is byte-exact at its recorded ancestor commit and still describes its original
+four assignments; current open ownership is empty. Strict history validation
+checks the original queue/report, unchanged report bytes, original order/scope,
+executed closure proof and retained hold. No report/result/archive is rewritten.
+All **14 local outcomes** remain; the newly explicit closed-review hold gives
+**254 held** (overlapping the preserved Group result), with zero eligible tasks.
+Main retains its own four original outcomes/263 holds. No dispatch or parent
+release is authorized; inventory advancement still requires verified publication
+and a separate ledger.
+
 The next [useGridFocus acceptance](use-grid-focus-port.md) closes nine more
 canonical details: **2,272 open IDs** remain. Native callbacks, focus/selection,
 roving ownership and cleanup have current local proof. No parent or dispatch hold

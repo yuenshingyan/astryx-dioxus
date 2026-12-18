@@ -90,6 +90,61 @@ def check_report(report, task, checkpoint):
             raise ValueError("Suite declarations must be arrays of names")
 
 
+def applied_report_assignment(root, task, closed_requirements):
+    """Use recorded assignments only after the separate executed-closure gate passed."""
+    if not closed_requirements:
+        return task
+    result = task.get("result")
+    if not isinstance(result, dict) or result.get("state") != "applied":
+        raise ValueError("A historical report with closed IDs needs its preserved applied result")
+    commit = result.get("commit", "")
+    owner = task.get("owner")
+    if (not isinstance(commit, str) or len(commit) != 40
+            or any(char not in "0123456789abcdef" for char in commit)
+            or not isinstance(owner, str)
+            or owner not in {f"agent-{number:02}" for number in range(1, 11)}):
+        raise ValueError("A closed applied review needs its recorded full commit and owner")
+    report_path = f"docs/prerequisite-reviews/{task['component']}.json"
+    try:
+        ancestor = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=root,
+            capture_output=True, check=False,
+        )
+        if ancestor.returncode != 0:
+            raise ValueError("A closed applied report needs an available ancestor result commit")
+        report_bytes = subprocess.check_output(
+            ["git", "show", f"{commit}:{report_path}"], cwd=root, stderr=subprocess.PIPE,
+        )
+        queue = json.loads(subprocess.check_output(
+            ["git", "show", f"{commit}:.pi/agent-queues/{owner}.json"], cwd=root,
+            stderr=subprocess.PIPE,
+        ))
+        if not isinstance(queue, list) or any(not isinstance(prior, dict) for prior in queue):
+            raise ValueError("Recorded review queue must contain task objects")
+        assignments = [prior for prior in queue if prior.get("id") == task["id"]]
+        if len(assignments) != 1:
+            raise ValueError("Recorded applied review needs exactly one original assignment")
+        prior = assignments[0]
+        original_ids = prior["requirements"]
+        mutable = {"requirements", "hold", "result"}
+        if ({key: value for key, value in prior.items() if key not in mutable}
+                != {key: value for key, value in task.items() if key not in mutable}
+                or prior.get("phase") != "review"
+                or not isinstance(original_ids, list)
+                or any(not isinstance(ident, str) for ident in original_ids)
+                or len(set(original_ids)) != len(original_ids)
+                or not set(closed_requirements) <= set(original_ids)
+                or task["requirements"] != [ident for ident in original_ids if ident not in closed_requirements]
+                or not task.get("hold")
+                or (prior.get("hold") and task["hold"] != prior["hold"])
+                or (root / report_path).read_bytes() != report_bytes):
+            raise ValueError("Closed applied review changed its original assignment, report or hold")
+        check_report(json.loads(report_bytes), prior, prior["checkpoint"])
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, KeyError, TypeError) as err:
+        raise ValueError("Cannot verify the recorded applied review assignment and report") from err
+    return {**task, "requirements": original_ids}
+
+
 def corrected_requirement_texts(root, registry, originals, current_texts, index):
     """Audit template-inventory corrections committed before checkbox closure."""
     expected = dict(originals)
@@ -213,7 +268,7 @@ def check_local_requirement_closures(root, checkpoint, ledger, integration, inde
 def check_reconciliation(root, plan, tasks, index):
     checkpoint = plan.get("assessment_checkpoint")
     if not checkpoint:
-        return {}
+        return {}, {}
     archive = f".pi/queue-history/{checkpoint}"
     historical = {}
     for agent in (f"agent-{number:02}" for number in range(1, 11)):
@@ -268,7 +323,7 @@ def check_reconciliation(root, plan, tasks, index):
     for receipt in ledger.get("completed_slice_receipts", []):
         if hashlib.sha256((root / receipt["path"]).read_bytes()).hexdigest() != receipt["sha256"]:
             raise ValueError(f"Historical slice receipt changed: {receipt['path']}")
-    return preserved
+    return preserved, closures
 
 
 def validate(root=ROOT):
@@ -315,7 +370,7 @@ def validate(root=ROOT):
     assigned = Counter(req for _, task in lanes for req in task["requirements"])
     if set(assigned) != expected or any(count != 1 for count in assigned.values()):
         raise ValueError("Each open checklist requirement needs exactly one owner")
-    preserved = check_reconciliation(root, plan, tasks, index)
+    preserved, closures = check_reconciliation(root, plan, tasks, index)
     milestones = plan["coordinator_milestones"]
     if set(tasks) & set(milestones):
         raise ValueError("Task and milestone IDs overlap")
@@ -344,7 +399,8 @@ def validate(root=ROOT):
                 raise ValueError(f"Applied review needs its report: {task['id']}")
             if path.exists():
                 report = read_json(path)
-                check_report(report, task, task["checkpoint"])
+                assignment = applied_report_assignment(root, task, closures.get(component, []))
+                check_report(report, assignment, task["checkpoint"])
                 if component in PILOT:
                     recorded = read_json(root / "docs/saved-work-after-wiring-review.json")
                     prior = next(row for row in recorded["entries"] if row["component"] == component)
