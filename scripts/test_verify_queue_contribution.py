@@ -104,6 +104,12 @@ class SelectionTests(unittest.TestCase):
                              (True, path.endswith(".js"), [],
                               ["announcement", "command_palette_with_options", "spinner", "text"]))
 
+    def test_spinner_preview_isolates_the_existing_example_from_live_timer_siblings(self):
+        suites = {"tests/spinner.rs", "tests/spinner.browser.mjs"}
+        self.assertEqual(selection({"examples/spinner.rs"}, suites),
+                         (True, False, ["spinner"], ["spinner"]))
+        self.assertEqual(BROWSER_TARGETS["spinner"], ("spinner", "SPINNER_URL"))
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))

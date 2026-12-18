@@ -24,6 +24,7 @@ BROWSER_TARGETS = {
     "heading": ("heading_patterns", "HEADING_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "selectable_card_forced_colors": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
+    "spinner": ("spinner", "SPINNER_URL"),
     "stack": ("stack", "STACK_URL"),
     "stack_patterns": ("stack", "STACK_URL"),
     "stack_raster": ("stack", "STACK_URL"),
