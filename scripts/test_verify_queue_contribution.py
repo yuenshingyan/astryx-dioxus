@@ -86,6 +86,30 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(BROWSER_TARGETS["create_static_source"],
                          ("static_source", "STATIC_SOURCE_URL"))
 
+    def test_source_palette_and_shared_search_select_the_additive_consumer(self):
+        suites = {"tests/command_palette_with_options.rs", "tests/command_palette_with_options.browser.mjs"}
+        for path in ["src/command_palette/with_options.rs", "src/command_palette/source_list.js",
+                     "src/typeahead/base_typeahead/search.rs", "src/typeahead/create_static_source.rs"]:
+            self.assertEqual(selection({path}, suites),
+                             (True, path.endswith(".js"), ["command_palette_with_options"], ["command_palette_with_options"]))
+        self.assertEqual(BROWSER_TARGETS["command_palette_with_options"],
+                         ("command_palette_source", "COMMAND_PALETTE_SOURCE_URL"))
+
+    def test_rendered_occasion_hook_selects_existing_and_new_consumers(self):
+        suites = {f"tests/{name}.browser.mjs" for name in
+                  ["announcement", "command_palette_with_options", "spinner", "text"]}
+        for path in ["src/hooks/use_announce_rendered_text/mod.rs",
+                     "src/hooks/use_announce_rendered_text/use_announce_rendered_text.js"]:
+            self.assertEqual(selection({path}, suites),
+                             (True, path.endswith(".js"), [],
+                              ["announcement", "command_palette_with_options", "spinner", "text"]))
+
+    def test_spinner_preview_isolates_the_existing_example_from_live_timer_siblings(self):
+        suites = {"tests/spinner.rs", "tests/spinner.browser.mjs"}
+        self.assertEqual(selection({"examples/spinner.rs"}, suites),
+                         (True, False, ["spinner"], ["spinner"]))
+        self.assertEqual(BROWSER_TARGETS["spinner"], ("spinner", "SPINNER_URL"))
+
     def test_docs_only_do_not_need_a_build(self):
         self.assertEqual(selection({"docs/popover-port.md"}, {"tests/popover.rs"}),
                          (False, False, [], []))

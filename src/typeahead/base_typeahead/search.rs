@@ -10,7 +10,7 @@ use crate::typeahead::{
 };
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub(in crate::typeahead) enum SearchPhase {
+pub(crate) enum SearchPhase {
     #[default]
     Idle,
     Debouncing,
@@ -19,13 +19,13 @@ pub(in crate::typeahead) enum SearchPhase {
 }
 
 #[derive(Clone, Default)]
-pub(in crate::typeahead) struct SearchAnswer {
+pub(crate) struct SearchAnswer {
     pub items: Vec<TypeaheadOption>,
     pub phase: SearchPhase,
 }
 
 #[derive(Clone, Copy)]
-pub(in crate::typeahead) struct SearchState {
+pub(crate) struct SearchState {
     pub answer: Signal<SearchAnswer>,
     request: Signal<Option<Request>>,
 }
@@ -145,7 +145,7 @@ impl SearchState {
     }
 }
 
-pub(in crate::typeahead) fn use_search_state() -> SearchState {
+pub(crate) fn use_search_state() -> SearchState {
     let state = SearchState {
         answer: use_signal(SearchAnswer::default),
         request: use_signal(|| None::<Request>),
