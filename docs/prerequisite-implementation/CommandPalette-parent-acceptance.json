@@ -1,8 +1,20 @@
 {
   "component": "CommandPalette",
   "scope": "Source-backed parent prerequisite for CommandPaletteGroup; plan only",
-  "status": "implemented; draft-514-blocked-required-Spinner-replay",
-  "draft": {
+  "status": "bounded-prerequisite-verified-published-514; full-parent-open",
+  "publication": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+    "merge": "58c40b18e47b2673076a16d259c0ab4549422b7f",
+    "checked_head": "eab3106fb99336876897f52e793da5e60c5de099",
+    "receipt": "CommandPalette-parent-publication.json",
+    "verification": "Fresh per-worktree targets: all 15 extracted checks, 1881 Rust/doc tests and 17 browsers pass. Both first-attempt exact-head CI events, unchanged head, checked/proposed/actual tree equality, source fingerprint and fetched-main ancestry verified.",
+    "spinner_resolution": "Test isolation, not production/tolerance change. Full-gallery trace includes unrelated hidden Timer callbacks; controlled diagnostic stops only those callbacks and original suite passes. Isolated preview reuses unchanged Spinner example and entire original suite passes without suppressed work. Root cause and historical failures retained.",
+    "waiver": false,
+    "inventory_delta": 0,
+    "canonical_closures": [],
+    "remaining": "Exact Loading/busy-start-settle, ICU/generic errors/modal/independent acceptance and full Parent/Group gates remain open."
+  },
+  "historical_draft": {
     "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
     "checked_head": "4d24a86301b76991de270aebfae7fa25178ad516",
     "receipt": "CommandPalette-parent.json",

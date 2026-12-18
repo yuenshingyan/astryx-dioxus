@@ -1,7 +1,14 @@
 {
   "component": "CommandPaletteGroup",
-  "status": "AX-and-static-source-prerequisites-published; parent-draft-514-blocked-required-Spinner-replay",
-  "parent_draft": {
+  "status": "AX-static-source-and-parent-prerequisites-verified-published; Group-acceptance-open",
+  "parent_publication": {
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+    "merge": "58c40b18e47b2673076a16d259c0ab4549422b7f",
+    "receipt": "CommandPalette-parent-publication.json",
+    "verification": "All 15 independent extracted checks, 1881 Rust/doc tests and 17 browsers, including original Spinner assertions, pass. Both first-attempt exact-head CI events and exact head/trees/source fingerprint/ancestry verified. Spinner blocker resolved through proven measurement isolation, no waiver or comparison/budget change.",
+    "remaining": "Recover Group source-replay assertions; resolve Basic Toast versus application output boundary; retain full Parent and independent acceptance gates. No Group canonical or inventory credit yet."
+  },
+  "historical_parent_draft": {
     "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
     "receipt": "CommandPalette-parent.json",
     "implemented": "Additive source-backed parent and exact six-entry data-driven Group recipe. Keeps flat API and source enum, current context, list surface and Typeahead request owner. Adds source-backed rendered-text occasion compatibility under its original hook owner.",
@@ -86,5 +93,5 @@
   "breaking_api_changes_approved": false,
   "dependency_changes_approved": false,
   "ownership_changes_approved": false,
-  "unrun": "Recovered Group raster closure suite, full parent acceptance and independent upstream paint remain unrun. Parent implementation/data-driven recipe are tested but blocked as draft #514 by required Spinner replay failure, also reproduced unchanged main. AX repair #512 and static source #513 remain verified prerequisites only; no canonical requirement, parent, hold or inventory status advanced."
+  "unrun": "Recovered Group raster closure suite, full parent acceptance and independent upstream paint remain unrun. Parent implementation/data-driven recipe are verified published in #514 after the required Spinner blocker was resolved. AX repair #512, static source #513 and parent #514 are prerequisites only; no Group canonical requirement, parent, hold or inventory status advanced."
 }

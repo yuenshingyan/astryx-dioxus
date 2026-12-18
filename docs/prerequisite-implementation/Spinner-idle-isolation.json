@@ -1,0 +1,42 @@
+{
+  "scope": "Spinner browser measurement isolation, no production changes",
+  "phase": "verified-with-unchanged-assertions",
+  "approved_scope": "Direct continuation after explicit request to fix the pre-existing Spinner blocker; not a failed-replay waiver.",
+  "evidence_directory": ".git/astryx-evidence/spinner-repair-117ae055",
+  "root_cause": "Full-gallery CSS hiding leaves unrelated Timer callbacks active. Whole-page trace counts their style work even though the Spinner rotor is not causing it.",
+  "original_failure_preserved": true,
+  "original_diagnostic_style_count": 7,
+  "trace_window_ms": 1200,
+  "style_threshold_max": 2,
+  "counterfactual": {
+    "method": "Stop only timeout callbacks whose function bodies match actual src/timer/timer.js tick, then execute the complete unchanged Spinner suite on the full gallery. No production source edit.",
+    "timer_elements": 13,
+    "tracked_timeout_ids": 20,
+    "tracked_id_note": "Includes previously cancelled IDs; not a claim of 20 active timer controllers.",
+    "style_count": 2,
+    "paint_layout_count": 0,
+    "full_original_suite": "passed"
+  },
+  "isolated_control": {
+    "method": "The complete original suite passes against new examples/spinner.rs, reusing unchanged examples/showcase/spinner.rs with bundled font/styles and no unrelated gallery components. No Timer suppression.",
+    "full_original_suite": "passed"
+  },
+  "repair": [
+    "Select the isolated preview through BROWSER_TARGETS.spinner and required SPINNER_URL.",
+    "Reject accidental Timer siblings in the suite.",
+    "Retain all original named/state/native/raster/motion/announcement/paint/compositor cases and comparisons. No event filtering."
+  ],
+  "process_budget_seconds": 75,
+  "threshold_tolerance_or_comparator_changes": false,
+  "automatic_retries": false,
+  "production_spinner_timer_css_changed": false,
+  "source_fixture_changed": false,
+  "build_cache_repair": "Shared worktree target produced a concrete private nullable-size/main non-nullable-size artifact mismatch. Fresh per-worktree target directories now isolate verification. Cargo refused cleaning the legacy target without a valid CACHEDIR.TAG; the guard was respected. Only this task\u2019s freshly tagged coordinator package artifacts were subsequently cleaned to reclaim disk, after passing verification. Source/logs unchanged.",
+  "historical_failures_superseded_not_erased": [
+    "docs/prerequisite-implementation/CommandPalette-parent.json",
+    ".git/astryx-evidence/palette-parent-4bf65bde/local-failed-spinner/browser.log",
+    ".git/astryx-evidence/palette-parent-4bf65bde/unchanged-main-spinner.log"
+  ],
+  "inventory_delta": 0,
+  "canonical_closures": []
+}

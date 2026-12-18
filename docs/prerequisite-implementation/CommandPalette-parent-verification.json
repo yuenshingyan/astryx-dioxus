@@ -1,0 +1,241 @@
+{
+  "component": "CommandPalette source-backed prerequisite",
+  "phase": "verified-extracted-pending-new-head-CI-and-merge",
+  "base": "afbc24f39bb60b5f964e7cb546b3ce77b7896106",
+  "checked_implementation_head": "7d9030c671aa8853d23f54eb22c8107019111fa2",
+  "source_fingerprint": "bb105467102a24cc4c3d69a229ceb0473bd9ffe0b4657550c5c31521e22bc976",
+  "source_files": {
+    "README.md": "c98610e0df3cc16bcb907c04b954641fc4966e39799dff630c2f59a3020bb9b8",
+    "docs/command-palette-source-port.md": "0cddc68717e4e5cac57f7a8c165d464029c245cfca7fb10d9e95071f01b19122",
+    "docs/prerequisite-implementation/CommandPalette-parent.json": "abf8e88652f3ffa1ae6dc56a41dc9b526d5b0fbe0e2cb2fcfa98ae9f33b6bcd4",
+    "docs/spinner-port.md": "e72216f6451f6c4b3a0cd70be5299de42e91f67f5eea25cddaa62089692f6b59",
+    "examples/command_palette_source.rs": "216ba69d8983a4f0e1155f7e910fe9fab91420430cf897e6ac9fc669618562c5",
+    "examples/showcase/command_palette_group.rs": "119164f3caa35136caab685b0c81e20e251bd8aa6d78442db24597fbb3f92772",
+    "examples/showcase/command_palette_pending.js": "c7c16dcf52b8f1dcc2cb259995560fcc611f36473d95f19a28d731ec3f932798",
+    "examples/spinner.rs": "769c9d3fefda85240f2ab0b51c91f947fb123b2e80e6177a0c8cdc02b5f33da1",
+    "scripts/test_verify_queue_contribution.py": "c808a1247b2f8b1aa9173caaf81dbf55cffbda33b48bfc11c9cfdaf12a4db84c",
+    "scripts/verify_queue_contribution.py": "cd130df0f2a09874991ed6f136a42f719f59aada512a7c858a6dcd3fa069ab59",
+    "src/command_palette/mod.rs": "40d9df902a21bd044c4739f742b3eb983c49a880100d388376c6f2d277158313",
+    "src/command_palette/source_list.js": "f9c1c6c38575d38dd66a69999be426a3a7e63eaaa5ce9dbad18aa81d0d34c694",
+    "src/command_palette/with_options.rs": "18a8456435eae3bb31923cc486bddc0b0c70057c41f87ab5d762d6d738f5c162",
+    "src/hooks/use_announce_rendered_text/mod.rs": "e26e42f974ffbd59ef4dbe9afd6bd632ec82a4daeb7b61102c877a5ee8a9decf",
+    "src/hooks/use_announce_rendered_text/use_announce_rendered_text.js": "e4bf1dfa5da8b101fbe588220eef094643892aad151621b201c864177737cec4",
+    "src/lib.rs": "08123ed26cf41ad594ad2350cad451e218691731e6821a27587ab9c276829248",
+    "src/typeahead/base_typeahead/search.rs": "595bc891c49ccbcc4fbc98617b8a4be4ee2bf2510df7bcc7d78ae50cdf8f12a9",
+    "src/typeahead/create_static_source.rs": "af67adee2fa134b53dfd7d4d0ae628f60edce1315117c4c05e81767fe081a490",
+    "src/typeahead/mod.rs": "1692e6d5e7308806c1982f205a37abc7a1e8fd26843d4b40d34c9cceda96b24f",
+    "tests/announcement.browser.mjs": "a8357734cff438c6311e0610d988bc555042cc09160f8437eff36d82ceffa2f1",
+    "tests/command_palette_group.browser.mjs": "58773f582defcbfb642d56b88f74923da7b5fe1a59fceef6c6d56eff2a72436b",
+    "tests/command_palette_with_options.browser.mjs": "102352983802f9e4df6a279cf09b84448c5ec51023d23067d6b995d5136d1d73",
+    "tests/command_palette_with_options.rs": "e1ece4c259ba61ff501a293a8fe45d44b2f3a1542742ccd9d41d5d37c215a07f",
+    "tests/spinner.browser.mjs": "416e72440f1cec5b2f3a2b1145180b8d84d35bb305549482a0c19d24429dbc1a"
+  },
+  "checks": [
+    {
+      "name": "styles",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/bundle_styles.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.064
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.396
+    },
+    {
+      "name": "no-default",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--no-default-features"
+      ],
+      "exit_code": 0,
+      "seconds": 46.787
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 514.973
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 101.265
+    },
+    {
+      "name": "wasm",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit_code": 0,
+      "seconds": 67.993
+    },
+    {
+      "name": "wasm-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 67.009
+    },
+    {
+      "name": "runner",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_verify_queue_contribution.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.43
+    },
+    {
+      "name": "planning-tests",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_check_prerequisite_queue_plan.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.289
+    },
+    {
+      "name": "plan",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_prerequisite_queue_plan.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.345
+    },
+    {
+      "name": "index",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/index_astryx_tasks.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05
+    },
+    {
+      "name": "syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/command_palette_with_options.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.136
+    },
+    {
+      "name": "browser",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text'],os.environ.copy())"
+      ],
+      "exit_code": 0,
+      "seconds": 307.977
+    },
+    {
+      "name": "installed-parser",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.087
+    }
+  ],
+  "target_directory": "/Users/yuenshingyanhindy/vscode/rust/astryx-palette-source-publish/target/palette-verified",
+  "all_tests_passed": 1881,
+  "ignored_tests": 0,
+  "compiled_browser_suites": 17,
+  "all_required_focused_gates_passed": true,
+  "spinner_repair": "Spinner-idle-isolation.json",
+  "historical_blocked_receipt": "CommandPalette-parent.json",
+  "old_draft_head": "4d24a86301b76991de270aebfae7fa25178ad516",
+  "old_draft_CI_does_not_authorize_new_head": true,
+  "static_review": "Bootstrap status clearing, per-occasion empty outcomes, same-owner pending close/reopen and controlled bootstrap-expiry regression repaired. No remaining bounded production blocker identified; broader source acceptance explicitly open.",
+  "queues_inventory_and_checklist_unchanged": true,
+  "inventory": 218,
+  "open_details": 2239,
+  "inventory_delta": 0,
+  "canonical_closures": [],
+  "full_parent_complete": false,
+  "queue_dispatch_authorized": false,
+  "budgets_or_comparators_weakened": false,
+  "failed_replay_waiver": false,
+  "automatic_retries": false,
+  "private_layer_or_later_research_published": false,
+  "remaining": "Exact Loading/busy-start-settle, ICU/generic source errors, full composed context inheritance, modal-specific interactions, independent React/device/speech/hydration and full Group/Parent acceptance remain open. Basic still differs from source Toast."
+}

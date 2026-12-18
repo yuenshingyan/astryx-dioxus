@@ -1,0 +1,42 @@
+{
+  "phase": "verified-merged-on-main",
+  "component": "CommandPalette-source-prerequisite",
+  "pr": 514,
+  "branch": "feat/command-palette-source",
+  "head": "eab3106fb99336876897f52e793da5e60c5de099",
+  "ci": {
+    "push": {
+      "run": "50298750573",
+      "attempt": 1,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "eab3106fb99336876897f52e793da5e60c5de099"
+    },
+    "pull_request": {
+      "run": "50298756852",
+      "attempt": 1,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "eab3106fb99336876897f52e793da5e60c5de099"
+    }
+  },
+  "checked_tree": "94abcabbaf54cfad6856ae7d822a07e078d36553",
+  "proposed_tree": "94abcabbaf54cfad6856ae7d822a07e078d36553",
+  "base": "afbc24f39bb60b5f964e7cb546b3ce77b7896106",
+  "merge_commit": "58c40b18e47b2673076a16d259c0ab4549422b7f",
+  "actual_tree": "94abcabbaf54cfad6856ae7d822a07e078d36553",
+  "fetched_main_ancestry": "passed",
+  "source_fingerprint": "bb105467102a24cc4c3d69a229ceb0473bd9ffe0b4657550c5c31521e22bc976",
+  "source_fingerprint_on_main": "verified",
+  "required_spinner_replay": "passed with original assertions/budgets on isolated unchanged recipe",
+  "failed_replay_waiver": false,
+  "inventory": 218,
+  "open_details": 2239,
+  "inventory_delta": 0,
+  "canonical_closures": [],
+  "queues_checklist_inventory_unchanged": true,
+  "url": "https://github.com/yuenshingyan/astryx-dioxus/pull/514",
+  "historical_blocked_receipt": "CommandPalette-parent.json",
+  "verified_extraction_receipt": "CommandPalette-parent-verification.json",
+  "scope": "Bounded source-backed palette prerequisite and Spinner test isolation; not full Parent or Group acceptance."
+}
