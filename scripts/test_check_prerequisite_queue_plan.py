@@ -6,13 +6,14 @@ import unittest
 from unittest.mock import patch
 
 import check_prerequisite_queue_plan as gate
+from test_applied_review_history import AppliedReviewHistoryTests
 
 
 class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2239)
+        self.assertEqual(result["requirements"], 2235)
         self.assertEqual(result["held"], 263)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-useImperativeDialog",
@@ -34,6 +35,12 @@ class PlanTests(unittest.TestCase):
         with patch.object(gate, "read_json", side_effect=read):
             with self.assertRaises(ValueError):
                 gate.validate()
+
+    def test_canonical_coverage_needs_original_ancestor_not_a_postclosure_snapshot(self):
+        for commit in ["0" * 40, "HEAD", "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac"]:
+            with self.subTest(commit=commit):
+                self.validate_mutation("prerequisite-plan.json", lambda plan: plan.update(canonical_open_checkpoint=commit))
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan.pop("canonical_open_checkpoint"))
 
     def test_indicator_focus_closure_has_four_ids_and_retains_its_hold(self):
         plan = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")

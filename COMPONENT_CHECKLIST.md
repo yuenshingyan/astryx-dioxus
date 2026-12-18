@@ -2761,11 +2761,11 @@ These changes are available for review. The table records focused evidence, not 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/CommandPalette/CommandPaletteGroup.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/CommandPaletteGroup).
 
   - **Grouping content**
-    - [ ] No finite visual variant documented; heading string and CommandPaletteItem children inside CommandPaletteList; optional layout xstyle.
-    - [ ] Composed group alternative to data-driven auxiliaryData.group, not a separate selection mode.
+    - [x] No finite visual variant documented; heading string and CommandPaletteItem children inside CommandPaletteList; optional layout xstyle.
+    - [x] Composed group alternative to data-driven auxiliaryData.group, not a separate selection mode.
   - **Templates**
-    - [ ] **CommandPaletteGroup — Basic** (`CommandPaletteGroupBasic.doc.mjs`): composed labelled command sections.
-    - [ ] **CommandPaletteGroup** (`CommandPaletteGroupShowcase.doc.mjs`): data-driven and composed grouping forms.
+    - [x] **CommandPaletteGroup — Basic** (`CommandPaletteGroupBasic.doc.mjs`): composed labelled command sections.
+    - [x] **CommandPaletteGroup** (`CommandPaletteGroupShowcase.doc.mjs`): data-driven and composed grouping forms.
 
 - [ ] **[Command Palette Input](https://astryx.atmeta.com/components/CommandPaletteInput)**
 

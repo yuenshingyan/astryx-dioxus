@@ -1,0 +1,241 @@
+{
+  "component": "CommandPaletteGroup",
+  "phase": "bounded-details-accepted-extraction-verified-pending-CI-and-ledger",
+  "base": "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac",
+  "checked_implementation_head": "20114f5ea9cc6984e2bfa5894d3a30c628b52234",
+  "source_fingerprint": "95eab53bd58a86a9c223243adc8e3ec206c4e734017464830422399fe52dd1b8",
+  "source_files": {
+    ".pi/agent-queues/agent-06.json": "548dd7ffc8c5e6fc5a5c679cb27d62a8ad5e1f48d5a2b6eaa657aa2148810a83",
+    ".pi/astryx-batches.json": "f30e9ec976ccc26e65f81601a60575bdf74e7e04268ede736f757478a109d0d2",
+    ".pi/prerequisite-plan.json": "938df26ece2aae65fb38f50b1f47cdcae04a4e192e4a7fa4f8a7162fe46609ea",
+    "COMPONENT_CHECKLIST.md": "7f573f2879de58110ecc2af7ece2a7d9a8e164e25712a05c5c29b80582afd33a",
+    "docs/applied-review-history-validation.md": "dbbe3fa9019944cb931e2bcd35a99cfe0807dbade51cd184f1b150c9b0abf003",
+    "docs/command-palette-group-port.md": "35dbe0ba8c4323076b230bebebf0b68f13107e2090573618f82bf5d3a2b23ad6",
+    "docs/component-integration.json": "07f84b8a10d9158bb51cbb7f67b4f63bfb2fbdc65690cb31a4b2d4aec4d57ba7",
+    "docs/prerequisite-implementation/CommandPaletteGroup-acceptance.json": "210c8b7d34c62e142eaa0bbb85a2ac6b739823641b48969dc99913e9c0136962",
+    "docs/prerequisite-implementation/CommandPaletteGroup-closure-recording-plan.json": "d02ceb45c585601a0ad0c926ffbf302a7d536f356f67cce078e216409d55bb93",
+    "docs/prerequisite-implementation/CommandPaletteGroup.json": "a4461fd902dc27e94085c7c2702ac55cc8592937d9a25f8e4eb933ab485232b5",
+    "scripts/check_prerequisite_queue_plan.py": "34c5f675c289418836f7f402a023967b75b8516318fd73e106eccd32d742ff61",
+    "scripts/test_applied_review_history.py": "aab8ababcf24a623ed2029e729bd2be42eab28435a076de98cd3428e08aab44b",
+    "scripts/test_check_prerequisite_queue_plan.py": "1f58815174c380ce298caed08b1c7eeab3363a5039227248febf3bd88849d271"
+  },
+  "checks": [
+    {
+      "name": "styles",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/bundle_styles.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.059
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.724
+    },
+    {
+      "name": "no-default",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--no-default-features"
+      ],
+      "exit_code": 0,
+      "seconds": 0.645
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 20.618
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.502
+    },
+    {
+      "name": "wasm",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit_code": 0,
+      "seconds": 0.261
+    },
+    {
+      "name": "wasm-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--example",
+        "showcase",
+        "--example",
+        "command_palette_source",
+        "--example",
+        "spinner",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.227
+    },
+    {
+      "name": "runner",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_verify_queue_contribution.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.805
+    },
+    {
+      "name": "planning-tests",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/test_check_prerequisite_queue_plan.py"
+      ],
+      "exit_code": 0,
+      "seconds": 11.151
+    },
+    {
+      "name": "plan",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_prerequisite_queue_plan.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.452
+    },
+    {
+      "name": "index",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/index_astryx_tasks.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.049
+    },
+    {
+      "name": "syntax",
+      "command": [
+        "node",
+        "--check",
+        "tests/command_palette_group.browser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.161
+    },
+    {
+      "name": "browser",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast'],os.environ.copy())"
+      ],
+      "exit_code": 0,
+      "seconds": 267.441
+    },
+    {
+      "name": "installed-parser",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.115
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.096
+    }
+  ],
+  "rust_doc_tests": 1881,
+  "compiled_browser_suites": 20,
+  "main_planning_tests": 47,
+  "coordinator_planning_tests": 68,
+  "new_shared_history_regressions": 16,
+  "closed_requirements": [
+    "CommandPaletteGroup:01",
+    "CommandPaletteGroup:02",
+    "CommandPaletteGroup:03",
+    "CommandPaletteGroup:04"
+  ],
+  "full_component_complete": false,
+  "open_requirements": 2235,
+  "inventory_verified_before_ledger": 218,
+  "expected_inventory_after_separate_verified_ledger": 219,
+  "main_tasks": 267,
+  "main_held": 263,
+  "main_original_results": 4,
+  "coordinator_tasks": 267,
+  "coordinator_held": 254,
+  "coordinator_results": 14,
+  "held_result_counts_overlap": true,
+  "private_research_reports_or_anchor_included": false,
+  "scope": "Approved strict historical-assignment validation and four bounded Group details only; report schema/canonical text unchanged. Main baseline proves 28 historical pre-plan closures, not a count-only allowance. Original Container Reveal correction remains the only audited text exception.",
+  "audit_findings_resolved": [
+    "Hashed coordinator-only anchor prevents deleting both retained report and result to skip validation; private anchor not copied to main.",
+    "Exact closure set and no-reopened-ID guard, with ancestor initial plan/checklist proof, replace Main count-only coverage while preserving 28 historical closures."
+  ],
+  "audit_followup": "Read-only review found no remaining concrete blocker in inspected scope; static review is not runtime evidence.",
+  "no_production_or_dependency_change": true,
+  "no_queue_execution_or_hold_release": true,
+  "no_diagnostic_suppression_retry_comparator_or_budget_relaxation": true,
+  "remaining": "Full Group/parent migration, StyleX/ref API equivalence, complete composed inheritance/loading/ICU/generic-source/modal/global Layer fallback, independent React/full-page paint/device/speech/hydration remain open. Exact-head push/PR CI and head/checked-proposed-actual trees/ancestry then separate inventory ledger still required."
+}

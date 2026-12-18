@@ -3787,7 +3787,12 @@
     {
       "component": "CommandPaletteGroup",
       "integration_status": "pending-review",
-      "dependency_review": "required",
+      "dependency_review": "reviewed",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
+        "receipt": "docs/prerequisite-implementation/CommandPaletteGroup.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/CommandPaletteGroup-closure-01.json",
         "tests/fixtures/command-palette-group-closure/reference.html"
@@ -16203,9 +16208,17 @@
         "docs/closure-evidence/useGridFocus-closure-01.json",
         "docs/closure-evidence/useGridFocus-closure-09.json",
         "docs/use-grid-focus-port.md",
-        "tests/use_grid_focus.browser.mjs"
+        "tests/use_grid_focus.browser.mjs",
+        "tests/use_grid_focus_lifecycle.browser.mjs",
+        "tests/use_grid_focus.rs",
+        "examples/grid_focus.rs",
+        "examples/showcase/use_grid_focus.rs",
+        "src/hooks/use_grid_focus.rs",
+        "src/hooks/use_grid_focus/dom.rs",
+        "src/hooks/use_grid_focus/dom.js",
+        "docs/prerequisite-implementation/useGridFocus.json"
       ],
-      "shared_candidate_paths": [],
+      "shared_candidate_paths": ["examples/showcase.rs", "scripts/verify_queue_contribution.py", "THIRD_PARTY_NOTICES.md"],
       "assignments": [
         {
           "id": "useGridFocus-closure-01",
@@ -16507,9 +16520,16 @@
         "tests/use_image_mode.browser.mjs",
         "tests/use_image_mode.rs",
         "tests/use_image_mode_closure.browser.mjs",
-        "tests/use_image_mode_closure.rs"
+        "tests/use_image_mode_closure.rs",
+        "tests/use_image_mode_lifecycle.browser.mjs",
+        "src/hooks/use_image_mode.rs",
+        "src/hooks/use_image_mode.js",
+        "examples/showcase/use_image_mode.rs",
+        "examples/image_mode.rs",
+        "tests/fixtures/media-theme/moody-scene-horizontal-1.png",
+        "docs/prerequisite-implementation/useImageMode.json"
       ],
-      "shared_candidate_paths": [],
+      "shared_candidate_paths": ["examples/showcase.rs", "scripts/verify_queue_contribution.py", "THIRD_PARTY_NOTICES.md"],
       "assignments": [
         {
           "id": "useImageMode-closure-01",
@@ -17371,13 +17391,28 @@
       "dependency_review": "reviewed",
       "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/492",
       "verified_main_merge": "e576c104f93c90524ed8b8b1009737b279231600",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"],
+        "receipt": "docs/prerequisite-implementation/useMediaQuery.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/useMediaQuery-closure-01.json",
         "docs/use-media-query-port.md",
         "tests/use_media_query.browser.mjs",
-        "tests/use_media_query.rs"
+        "tests/use_media_query.rs",
+        "tests/use_media_query_lifecycle.browser.mjs",
+        "examples/showcase/use_media_query.rs",
+        "examples/media_query.rs",
+        "src/hooks/use_media_query.rs",
+        "src/hooks/use_media_query/browser.rs",
+        "src/hooks/use_media_query/browser.js",
+        "docs/prerequisite-implementation/useMediaQuery.json"
       ],
-      "shared_candidate_paths": [],
+      "shared_candidate_paths": [
+        "examples/showcase.rs",
+        "scripts/verify_queue_contribution.py"
+      ],
       "assignments": [
         {
           "id": "useMediaQuery-closure-01",
