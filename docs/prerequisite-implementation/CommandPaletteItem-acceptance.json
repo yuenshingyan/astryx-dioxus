@@ -1,0 +1,51 @@
+{
+  "component": "CommandPaletteItem",
+  "phase": "local-six-detail-gates-passed; exact-head-CI-and-publication-pending",
+  "receipt": "docs/prerequisite-implementation/CommandPaletteItem.json",
+  "receipt_sha256": "aa8e460ba3889b0052335193ebf1b0b5060d90eadf392e9b3a56307f7737cb82",
+  "canonical_ids": ["CommandPaletteItem:01", "CommandPaletteItem:02", "CommandPaletteItem:03", "CommandPaletteItem:04", "CommandPaletteItem:05", "CommandPaletteItem:06"],
+  "implementation_head": "f6330624a8ed1c3733def2f8a74605136c626651",
+  "verification": {
+    "independent_checks": 18,
+    "rust_doc_tests": 1896,
+    "compiled_browser_suites": 53,
+    "runner_tests": 42,
+    "runtime_module_tests": 7,
+    "main_planning_tests": 47,
+    "exact_light_dark_source_replay_comparisons": 6,
+    "parent_or_manual_acceptance": false,
+    "independent_upstream_React_paint": false
+  },
+  "closure_recording_verification": {
+    "status": "passed",
+    "checks": [
+      {"command": "python3 -B scripts/check_prerequisite_queue_plan.py --check", "exit_code": 0},
+      {"command": "python3 -B scripts/test_check_prerequisite_queue_plan.py", "exit_code": 0},
+      {"command": "python3 -B scripts/index_astryx_tasks.py --check", "exit_code": 0},
+      {"command": "installed v2 parsePlan/eligible on the current plan and ten agent files; parse-only", "exit_code": 0}
+    ],
+    "open_details_before": 2235,
+    "open_details_after": 2229,
+    "bounded_details_total": 60,
+    "canonical_wording_changed": false,
+    "parent_checkbox_closed": false,
+    "exact_count_regression_updated": "2235 to2229 for the six proved closures, with explicit exact Item ID-set assertion; not a tolerance or comparator relaxation",
+    "task_count": 267,
+    "eligible": 0,
+    "held": 263,
+    "original_main_outcomes": 4,
+    "queues_dispatched": false
+  },
+  "inventory": {
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "status": "unchanged until implementation exact-head CI/merge/source revalidation and a separately verified integration ledger"
+  },
+  "remaining_gates": [
+    "First-attempt exact-head push and pull_request CI, unchanged head and checked/proposed/actual tree equality, confirmed merge and fetched-main source fingerprint revalidation.",
+    "Separate integration ledger exact-head CI/merge before claiming220/261 integrated and41 outside. This does not close the full Item/parent checkbox.",
+    "Full parent/composed inheritance/loading/ICU/modal/global Layer, independent executed React/full-page paint, physical devices, speech, hydration and complete theme/StyleX/ref equivalence remain open.",
+    "Preserve all archived assignments/reports/results/holds and the private coordinator ancestry; no automatic dispatch, retry, suppression, budget change or comparator relaxation."
+  ]
+}

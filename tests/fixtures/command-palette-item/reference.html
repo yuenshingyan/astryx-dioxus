@@ -1,0 +1,17 @@
+<!-- Offline pinned-source replay, not independent React paint.
+ Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e: CommandPalette{Item,List}.tsx,
+ Item Basic/Showcase TSX, Text.tsx/Kbd.tsx, theme tokens and Neutral palette.
+ All dimensions/paint are independent literal source values, not copied computed styles. -->
+<style>
+.reference-item-list {overflow-y:auto;max-height:100%;padding:.25rem;flex:1;display:flex;flex-direction:column;gap:.125rem}
+.reference-item {display:flex;align-items:center;gap:.5rem;width:100%;box-sizing:border-box;padding-inline:.75rem;padding-block:.5rem;border-radius:.375rem;border:none;font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.875rem;color:light-dark(#000,#fff);background-color:transparent;text-align:start;outline:none;user-select:none}
+.reference-item[data-highlighted] {background-color:light-dark(#0000000d,#ffffff0d)}
+.reference-item[data-selected] {background-color:light-dark(#d4d4d4,#474747)}
+.reference-item[data-disabled] {opacity:.5}
+.reference-label {flex-grow:1;font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.875rem;line-height:1.4286;font-weight:400}
+.reference-keys {display:inline-flex;align-items:center;gap:.25rem;flex-shrink:0}
+.reference-keys>kbd {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;min-height:1lh;padding-inline:.25rem;border-radius:.375rem;background-color:light-dark(#0000000f,#ffffff1a);border-bottom:2px solid light-dark(#d4d4d4,#525252);color:light-dark(#000,#fff);font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.75rem;font-weight:500;line-height:1.6667;user-select:none}
+</style>
+<template data-example="basic"><div class="reference-item-list"><div class="reference-item">New File</div><div class="reference-item" data-highlighted>Open Recent</div><div class="reference-item">Save All</div><div class="reference-item" data-disabled>Publish (disabled)</div></div></template>
+<template data-example="inline"><div class="reference-item-list"></div></template>
+<template data-example="states"><div class="reference-item-list"></div></template>

@@ -104,6 +104,16 @@ def selection(changed, candidates):
             implementation = True
             browser_required = True
             owners.update({"dialog_layer_boundary", "layer_click_boundary", "dialog"})
+        if (file in {"src/command_palette/command_palette_item.rs", "src/command_palette/command_palette_item.js",
+                     "src/command_palette/command_palette_context.rs", "src/command_palette/component.rs",
+                     "src/command_palette/with_options.rs", "src/command_palette/source_list.js",
+                     "examples/showcase/command_palette_item.rs", "assets/styles/components/command-palette.css"}
+                or parts[:3] == ("tests", "fixtures", "command-palette-item")):
+            implementation = True
+            browser_required = True
+            owners.update({"command_palette_item", "command_palette_item_acceptance", "command_palette_item_closure",
+                           "command_palette", "command_palette_with_options", "command_palette_group",
+                           "command_palette_group_closure", "use_press_feedback"})
         if file in {"src/command_palette/source_list.js", "src/command_palette/with_options.rs",
                     "src/typeahead/base_typeahead/search.rs", "src/typeahead/create_static_source.rs"}:
             owners.add("command_palette_with_options")
@@ -443,6 +453,9 @@ def run_native_suites(rust, browser, env):
     if "layer_click_boundary" in browser:
         subprocess.run(["cargo", "test", "--locked", "--offline", "--lib",
                         "layer::layer_click_boundary::tests"], check=True, env=env)
+    if "command_palette_item_acceptance" in browser:
+        subprocess.run(["cargo", "test", "--locked", "--offline", "--lib",
+                        "command_palette::command_palette_item::tests"], check=True, env=env)
     if rust:
         subprocess.run(["cargo", "test", "--locked", "--offline", *(
             arg for name in rust for arg in ("--test", name)
@@ -468,6 +481,8 @@ def main():
     print(f"Focused Rust: {', '.join(rust) or 'none'}; browser: {', '.join(browser) or 'none'}", flush=True)
     if "layer_click_boundary" in browser:
         print("Focused library unit filter: layer::layer_click_boundary::tests", flush=True)
+    if "command_palette_item_acceptance" in browser:
+        print("Focused library unit filter: command_palette::command_palette_item::tests", flush=True)
     if args.list:
         return
     env = {**os.environ, "CARGO_INCREMENTAL": "0", "CARGO_BUILD_JOBS": "2",

@@ -9,3 +9,7 @@ pub(super) struct DialogContext {
     pub(super) title_id: String,
     pub(super) is_inline: Memo<bool>,
 }
+
+pub(crate) fn use_is_inline_dialog() -> bool {
+    try_consume_context::<DialogContext>().is_some_and(|context| (context.is_inline)())
+}

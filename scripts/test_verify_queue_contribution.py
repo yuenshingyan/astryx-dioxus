@@ -113,6 +113,22 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(selection({path}, candidates), (True, True, ["layer_host"], names))
         self.assertEqual(BROWSER_TARGETS["popover_operations"], ("layer_hosts", "LAYER_HOST_URL"))
 
+    def test_palette_item_gate_selects_context_template_and_paint_proof(self):
+        names = ["command_palette", "command_palette_group", "command_palette_group_closure",
+                 "command_palette_item", "command_palette_item_acceptance", "command_palette_item_closure",
+                 "command_palette_with_options", "use_press_feedback"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/command_palette_item_acceptance.rs"}
+        for path in ["src/command_palette/command_palette_item.rs", "src/command_palette/command_palette_context.rs",
+                     "src/command_palette/with_options.rs", "examples/showcase/command_palette_item.rs",
+                     "assets/styles/components/command-palette.css", "tests/fixtures/command-palette-item/reference.html"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates),
+                                 (True, True, ["command_palette_item_acceptance"], names))
+        with patch("verify_queue_contribution.subprocess.run") as run:
+            run_native_suites([], ["command_palette_item_acceptance"], {})
+        run.assert_called_once_with(["cargo", "test", "--locked", "--offline", "--lib",
+                                     "command_palette::command_palette_item::tests"], check=True, env={})
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(
@@ -184,7 +200,7 @@ class SelectionTests(unittest.TestCase):
         for path in ["src/command_palette/with_options.rs", "src/command_palette/source_list.js",
                      "src/typeahead/base_typeahead/search.rs", "src/typeahead/create_static_source.rs"]:
             self.assertEqual(selection({path}, suites),
-                             (True, path.endswith(".js"), ["command_palette_with_options"], ["command_palette_with_options"]))
+                             (True, path.endswith(".js") or path == "src/command_palette/with_options.rs", ["command_palette_with_options"], ["command_palette_with_options"]))
         self.assertEqual(BROWSER_TARGETS["command_palette_with_options"],
                          ("command_palette_source", "COMMAND_PALETTE_SOURCE_URL"))
 
