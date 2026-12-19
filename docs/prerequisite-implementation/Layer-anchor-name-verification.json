@@ -1,0 +1,317 @@
+{
+  "component": "Layer-anchor-name-prerequisite",
+  "status": "bounded-helper-and-existing-presentation-verified; pending-exact-head-CI-and-merge",
+  "base": "b47aefb1628978b16e34ce3c4c972dde1de4f502",
+  "checked_implementation_head": "4c1694e48c67fc8bfd1c68bb992cc3a2c1ac9b56",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "upstream": [
+    {
+      "path": "packages/core/src/Layer/anchorName.ts",
+      "git_blob": "847329a1d7930ecedacc088e6c5a2484fe28c337",
+      "sha256": "fec59ea972508b0f48330f43b3c21562d627215beede61b4979f95f60272d02a"
+    },
+    {
+      "path": "packages/core/src/Layer/anchorName.test.ts",
+      "git_blob": "df62ea586d319f698d109ed95185f5673eedfb09",
+      "sha256": "c3fe641d1888d4c65c352172bc1a5d813d958128570ce4cba821ed76c9caa63e"
+    },
+    {
+      "path": "packages/core/src/Layer/useLayer.tsx",
+      "git_blob": "46a979075030e09b37bb6cf853d7194bef210470",
+      "sha256": "648771dace1c639c288f164bc835328e03854b7db2c440608b479ab5eaa2c35b"
+    }
+  ],
+  "source_fingerprint": "49d4db106f5c3a1657ce4767c1823fab11910925aff3be6fb949e4b83b2ecc85",
+  "fingerprint_algorithm": "SHA256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "README.md": "97303dd9e471fcbb69ad92425ec0abfce6f2c21dded87d812806d073fd3dac43",
+    "docs/layer-anchor-name-port.md": "8eb968bfbaa93b3da58a1023b329298ab92fb128b7597adcde85a4546b494259",
+    "docs/tooltip-presentation.md": "d510fe0f4a243273df8cc564045c2191e3bf77fd7b277581786b7635f949f09f",
+    "scripts/bundle_runtime_modules.py": "dae3123f8d3be8d65658de142c9df8e9b4701d2fdf87b4c6497327676b515b1e",
+    "scripts/test_bundle_runtime_modules.py": "875f413e55eb8fb93557aa547076f5a24f2f065cf0be59463235eb013868e411",
+    "scripts/test_verify_queue_contribution.py": "e548136908ac17e7386b6744da172ce4adb874885b58629a857256017a1a02bb",
+    "scripts/verify_queue_contribution.py": "019bc25c59111b475aa4f27c89c7b6d83e6d2342fe7c18e6549dac01830cc980",
+    "src/layer/anchor_name.js": "c76be4168ba4f458261b06f467f3acded21e62d9d2adc511d26ed6e5dcbb1764",
+    "src/layer/truncation_presentation.js": "d31f360e9c3e25ea7ede4061da92953ecfece0f6b96a1fac9e17738a298a494c",
+    "src/layer/truncation_presentation_module.js": "c5237dc9896af34e64fb6a67b1b83613627a036364b89bf76e8acbaddf237f3d",
+    "src/tooltip/pattern_tooltip.rs": "2a93ee0e56bbbcf92ffd74c6b3d909d8d69a619f38e05b4527869bfb0d220632",
+    "src/tooltip/use_tooltip.rs": "90a562d6d64dfbcd569be2621ff441eafd0c96d2adcd0c0f5201c5e5b754cb21",
+    "tests/layer_anchor_names.browser.mjs": "56ace2449aae6567ee82edcdca9dac1fce1253445305943dc483658c8921908e",
+    "tests/text.browser.mjs": "cc4e9ee5f6f8f9b32006d174d3797a618bcee6f9f72930128d17c7c752e790db",
+    "tests/text_tooltip.browser.mjs": "d183a36cde24a940b6656baebe47f4a15dd0af26cef19e156de18e86285909bd",
+    "tests/tooltip_presentation.browser.mjs": "9b0acca6ed9cc19190fe66938021eb7b37486f77d6a978b23837dfb4639b257c"
+  },
+  "scope": "Four original Layer-owned anchor-name list helpers used by the existing Layer truncation presentation; Tooltip remains an independent demand-loaded asset. No global binding registry, reference counting, historical snapshot restore or Popover/HoverCard lifetime policy invented.",
+  "source_adaptations": [
+    "Normalize native CSS none to an empty list, consistent with existing Layer truncation; pinned plain split could create invalid none-plus-name lists.",
+    "Preserve current important priority for nonempty CSS writes; empty writes remove the declaration as before.",
+    "Checked generated Layer module combines the independently editable anchor-name/presentation sources without presentation in eval. Cargo needs no Python generator.",
+    "Two Rust asset declarations and existing direct-source test loaders use generated filename. Text retains exact2 module requests and additionally checks1 Tooltip,1 Layer,distinct URLs."
+  ],
+  "proof": [
+    "Original list cases plus native CSS priority/none, exact0 no-op and1 present-remove style mutations, later application changes and second-document helpers",
+    "Two actual manual top-layer surfaces share one anchor and preserve sibling/later names through independent hide/dispose",
+    "Compiled Dioxus Text uses the actual demand-loaded Tooltip/Layer assets; trusted CDP hover shows/hides the binding while application names/important priority remain intact",
+    "Existing source-derived visual comparisons/lifecycle/demand-load failure-recovery/modal/reduced-motion suites retained; not independent React paint"
+  ],
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.084
+      },
+      {
+        "name": "runtime-modules",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_runtime_modules.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.047
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.49
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.476
+      },
+      {
+        "name": "tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline"
+        ],
+        "exit_code": 0,
+        "seconds": 19.082
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 1.314
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 0.234
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 0.257
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.506
+      },
+      {
+        "name": "module-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_bundle_runtime_modules.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.117
+      },
+      {
+        "name": "recovery-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_recover_terminated_queue_tasks.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.052
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 9.506
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.434
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05
+      },
+      {
+        "name": "syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/layer_anchor_names.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.146
+      },
+      {
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast', 'layer_dismissal', 'use_focus_trap', 'dialog', 'use_imperative_dialog_closure', 'use_imperative_alert_dialog_closure', 'alert_dialog', 'lightbox', 'power_search', 'tokenizer', 'input_stream', 'input_hold_interaction', 'dialog_entrance_input', 'dialog_naming', 'dialog_header_closure', 'layer_anchor_names', 'tooltip_presentation', 'text_tooltip', 'heading', 'button', 'icon_button', 'link'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 649.238
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.115
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.095
+      }
+    ],
+    "rust_doc_tests": 1883,
+    "browser_suites": 41,
+    "runner_tests": 35,
+    "module_generator_tests": 6,
+    "recovery_tests": 3,
+    "main_planning_tests": 47,
+    "actual_installed_v2_parser": "passed; parse-only",
+    "read_only_review": "Initial review identified only old asset basename assertion; corrected with independent exact asset checks. Follow-up found no bounded blocker. Static review is not execution proof.",
+    "browser_process_budget_seconds": 75,
+    "automatic_retry": false,
+    "diagnostic_suppression": false,
+    "assertion_comparator_tolerance_trace_or_budget_relaxation": false
+  },
+  "retained_failures": [
+    "Initial new MutationObserver test read takeRecords after microtask delivery; callback now counts delivered plus queued records, retaining exact0/1 assertions.",
+    "Full compiled Text test initially recognized only old asset basename; total2 assertion remains, with independent1 Tooltip/1 generated Layer checks. All failed logs retained."
+  ],
+  "preservation": {
+    "dependency_public_signature_CSS_token_asset_bundle_canonical_text_change": false,
+    "private_Layer_research_ancestry_imported": false,
+    "queue_dispatch_assignment_hold_archive_report_result_change": false,
+    "Popover_HoverCard_snapshot_restore_unchanged": true,
+    "main_tasks": 267,
+    "main_eligible": 0,
+    "main_held": 263,
+    "main_original_results": 4,
+    "coordinator_private_results": 14,
+    "coordinator_held": 254,
+    "held_recorded_overlap": true
+  },
+  "closure": {
+    "closed_requirements": [],
+    "full_parent_complete": false,
+    "inventory_delta": 0,
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "open_ids": 2235
+  },
+  "remaining_gates": [
+    "Exact-head push and pull_request CI both attempt1; checked/proposed/actual trees, merged state/fetched-main ancestry and source revalidation",
+    "Full context-layer/hosting/inheritance/public Rust hook/anchored hint/useKeyboardHint and consumer migrations remain open",
+    "No complete CSS escaped-comma tokenization, computed-style ownership/reference counting or arbitrary identical-name ownership guarantee",
+    "No independent React/paint, physical devices/speech/hydration or cross-engine/complete Layer acceptance"
+  ]
+}
