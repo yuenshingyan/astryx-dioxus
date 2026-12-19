@@ -1,0 +1,374 @@
+{
+  "component": "Layer-corrective-host-prerequisite",
+  "status": "bounded-host-resolver-and-existing-HoverCard-path-verified; pending-exact-head-CI-and-merge",
+  "base": "6664a7a5a48cc1f81701d8584bc77e652b7e315a",
+  "checked_implementation_head": "7da9528e1e613e19e6dcb15cc3f573e88956d260",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "upstream": [
+    {
+      "path": "packages/core/src/Layer/layerHost.ts",
+      "git_blob": "ec677261afe692aa44d25d7fc651f92a4455f418",
+      "sha256": "1653c409c98aa4ae36396aacabb46a5061210fc2654ff5fb8022fac6bec93a8a"
+    },
+    {
+      "path": "packages/core/src/Layer/layerHost.test.ts",
+      "git_blob": "f6466417a452a275b620220d60acd077df94e465",
+      "sha256": "11deab6ae984ce58b7e691c10154dd8919318a5a1a66d4acc7d916dae1f1c9d9"
+    },
+    {
+      "path": "packages/core/src/Layer/layerPortalBoundary.test.ts",
+      "git_blob": "6f3946fd5474d2fdd4e1c817041d60a7e6b423af",
+      "sha256": "5809e3cf05f4f4c4cd39b1d44027931abc8e9c4204b64a774499659f96b73a74"
+    },
+    {
+      "path": "packages/core/src/Layer/useLayer.tsx",
+      "git_blob": "46a979075030e09b37bb6cf853d7194bef210470",
+      "sha256": "648771dace1c639c288f164bc835328e03854b7db2c440608b479ab5eaa2c35b"
+    },
+    {
+      "path": "packages/core/src/privateAttributes/layerPortalBoundary.stylex.ts",
+      "git_blob": "7bea3061aa7d0bed0671406003c75f269c4008b5",
+      "sha256": "f19f0a706a2b3ee2a580e5587e9173d89e72118651788c6c4a605a45551ba9b0"
+    },
+    {
+      "path": "packages/core/src/privateAttributes/layerRoot.stylex.ts",
+      "git_blob": "cfb7349cacfbbca307ee48a2ad1223a206c3443d",
+      "sha256": "ebe9c6261aabb5e6faf5391d0aa24eafd9cf1ebfd3c760ff90d7beba0fe5e621"
+    }
+  ],
+  "source_fingerprint": "d55e942f60f30dad5f982b32c9f161ea116ff8d88701d741c3b842187518f753",
+  "fingerprint_algorithm": "SHA256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "README.md": "0c5c40d0713ee3490c43d321eb39bac00a11dc08010f8e812d0b6a7dc034a090",
+    "docs/layer-host-port.md": "2d96835661fd98abbd9d2fbc82c543a74cbe1fb2a7dc87ace1d97a2929f6163d",
+    "examples/layer_hosts.rs": "12218f6bc6cf0f757c6749a269bb0344cedca98a635d30dcf97d9096452f9ea6",
+    "scripts/test_verify_queue_contribution.py": "fe62ec6f366005a6e799f6f2a42b06c8eda05cbbf4b8ae30841078bbbdc9f386",
+    "scripts/verify_queue_contribution.py": "644a5b229c405e49786dfa3e4a55df199166540f301c5e6530743500c35a597a",
+    "src/hover_card/hover_card.js": "ec240a608b8165eddd6db9d522ebd475fae2fcbb8c77c3ba79f79569e1f83140",
+    "src/hover_card/use_hover_card.rs": "4155846f6e7ef03e7c0006e74eb5800776bd6db9b66bbc9fc308fa45aaba74b7",
+    "src/layer/layer_host.js": "c01dadd543f2c51916a22d1e96d4ae03ea09eddb084430554a5a1a95863d52c1",
+    "src/layer/layer_host.rs": "5974e55024a235d6f8904e98f414c95ab58109c582a151c047bdbb761b2895d2",
+    "src/layer/mod.rs": "67c998524258c113d883daa57ef7af2405937409d8a234a18a9a5e7432d3d5b7",
+    "src/private_attributes/layer_portal_boundary.js": "15a63bec62e2df075b6f5196ce8006971598c428ffd6b5d64a67b9884a04889e",
+    "src/private_attributes/layer_root.rs": "38fbe53bb6735151a019bae040ac066021dccafc1d8976bea3d2619815c0d2fd",
+    "src/private_attributes/mod.rs": "3bca41ef9c24da12ce2aa22fbed1ec8a922b9bfc03812e4e003fb6b4bcbf7627",
+    "tests/fixtures/layer-host/source_unsafe.json": "90209013bbc6bfef794b199c2be286c78284961bdb2306be4c95891a0febb294",
+    "tests/layer_host.browser.mjs": "c64e28259e5c9e74a167eeec5bf55fa9514c82a68069f19002203a5e7174b820",
+    "tests/layer_host.rs": "66e56eb729e17936e52b1c1a653242936b0bae0a2f3f8d4ef6a5d35996ea7529"
+  },
+  "scope": "Original Layer safe-host resolver/private attribute owners in existing HoverCard inert-marker path; no public portal API, dependency, global fallback or independent context-owner changes. HoverCard gets existing layer-root props before nested mount. Native invoker uses actual positioning element in its own realm.",
+  "proof": [
+    "All61 pinned unsafe tags,15 boundary cases,4 real HTML-parser inert-template cases, second-document source resolver",
+    "Actual Rust SSR restricted host surfaces remain inert and layer-root marked before client effects",
+    "Compiled Dioxus safe/phrasing/structural placement, declared managed/layer-owned boundaries, callback delivery after movement, native Tab entry and scope variables",
+    "Compiled actual nested HoverCards remain in their owning surface, both native popovers open across outer hide-delay, trusted nested pointer callback and owner disposal",
+    "Compiled native modal inside outer table contains the corrected surface and callback; programmatic application owner removal cleans moved surface",
+    "All original4 HoverCard suites, SelectableCard layer compatibility and previous41 bounded regression suites retained"
+  ],
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.071
+      },
+      {
+        "name": "runtime-modules",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_runtime_modules.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.043
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.625
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 21.015
+      },
+      {
+        "name": "tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline"
+        ],
+        "exit_code": 0,
+        "seconds": 466.93
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 95.852
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--example",
+          "layer_hosts",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 55.707
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--example",
+          "layer_hosts",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 68.003
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.561
+      },
+      {
+        "name": "module-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_bundle_runtime_modules.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.117
+      },
+      {
+        "name": "recovery-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_recover_terminated_queue_tasks.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.053
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 9.503
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.404
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.049
+      },
+      {
+        "name": "syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/layer_host.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.133
+      },
+      {
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast', 'layer_dismissal', 'use_focus_trap', 'dialog', 'use_imperative_dialog_closure', 'use_imperative_alert_dialog_closure', 'alert_dialog', 'lightbox', 'power_search', 'tokenizer', 'input_stream', 'input_hold_interaction', 'dialog_entrance_input', 'dialog_naming', 'dialog_header_closure', 'layer_anchor_names', 'tooltip_presentation', 'text_tooltip', 'heading', 'button', 'icon_button', 'link', 'layer_host', 'hover_card', 'use_hover_card', 'hover_card_closure', 'use_hover_card_closure', 'selectable_card_layer'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 716.501
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.105
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.029
+      }
+    ],
+    "rust_doc_tests": 1885,
+    "browser_suites": [
+      "command_palette_with_options",
+      "command_palette",
+      "command_palette_input",
+      "command_palette_empty",
+      "command_palette_empty_closure",
+      "command_palette_footer",
+      "command_palette_item",
+      "command_palette_list",
+      "command_palette_group",
+      "command_palette_group_closure",
+      "typeahead",
+      "typeahead_closure",
+      "base_typeahead",
+      "use_typeahead",
+      "announcement",
+      "toast",
+      "use_toast",
+      "use_focus_trap",
+      "dialog",
+      "use_imperative_dialog_closure",
+      "use_imperative_alert_dialog_closure",
+      "alert_dialog",
+      "lightbox",
+      "power_search",
+      "tokenizer",
+      "input_stream",
+      "input_hold_interaction",
+      "dialog_entrance_input",
+      "dialog_naming",
+      "dialog_header_closure",
+      "tooltip_presentation",
+      "text_tooltip",
+      "button",
+      "icon_button",
+      "link",
+      "hover_card",
+      "use_hover_card",
+      "hover_card_closure",
+      "use_hover_card_closure",
+      "selectable_card_layer",
+      "create_static_source",
+      "spinner",
+      "text",
+      "layer_anchor_names",
+      "layer_dismissal",
+      "heading",
+      "layer_host"
+    ],
+    "runner_tests": 36,
+    "runtime_module_tests": 6,
+    "recovery_tests": 3,
+    "main_planning_tests": 47,
+    "installed_v2_parser": "passed; parse-only; no dispatch"
+  },
+  "retained_failures_and_reviews": [
+    "focused-browser.log: new nearest-safe test fixture accidentally included outer unsafe ul; restored intended safe-wrapper fixture and separately retained structural-ancestor assertion matching source",
+    "structural-corrected-browser.log: trusted disposal toggle covered by native preview; owner-removal fixture now explicitly programmatic with actual unmount plus strict surface-disconnect assertions",
+    "static-review.log: concrete nested unmarked HoverCard and example-only suite-selection gaps",
+    "nested-unmarked-regression.log: actual compiled nested surface failed exact owner-parent assertion before fix",
+    "nested-marked-browser.log: same strict nesting assertion/callback/open-across-delay/disposal and SelectableCard consumer pass after source-owned root props",
+    "draft-before-nesting/: first four checks passed then draft verification deliberately stopped before publication",
+    "nested-follow-up-review.log: no remaining bounded functional regression; linked verification record was pending and is supplied by this file"
+  ],
+  "unchanged": [
+    "75-second browser process budgets",
+    "all existing HoverCard assertions",
+    "canonical requirements and inventory",
+    "queue assignments/results/reports, immutable archives and all holds",
+    "dependencies and CSS bundle",
+    "private coordinator runtime and unpublished Layer adaptations"
+  ],
+  "limits": [
+    "Full context-layer controller/rendering, writing/theme inheritance, all-family marks, live ancestor rehosting, public Rust dismissal API and Layer fallback remain open",
+    "Physical node movement is not proof of logical event delivery across Dioxus renderer roots or React portal inheritance",
+    "Declared integration marks are fixtures, not a live rich-text/lexical renderer",
+    "Second-document source utility is not compiled cross-document renderer interoperability",
+    "No independent React paint, hydration, physical device or speech verification",
+    "No canonical detail closures or parent migration credit; all eight useKeyboardHint details remain open"
+  ],
+  "inventory": {
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "open_details": 2235
+  }
+}
