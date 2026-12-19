@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 from verify_queue_contribution import (
-    BROWSER_TARGETS, evidence_suites, launch_chrome, run_browser, run_browser_suite,
+    BROWSER_TARGETS, evidence_suites, launch_chrome, run_browser, run_browser_suite, run_native_suites,
     selection, verify_batch_coverage, wait_for_chrome,
 )
 
@@ -61,6 +61,32 @@ class SelectionTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(selection({path}, candidates), (True, True, ["layer_host"], names))
         self.assertEqual(BROWSER_TARGETS["layer_host"], ("layer_hosts", "LAYER_HOST_URL"))
+
+    def test_layer_press_boundary_example_and_inventory_select_actual_consumers(self):
+        names = ["hover_card", "hover_card_closure", "layer_click_boundary", "layer_host",
+                 "selectable_card_layer", "use_hover_card", "use_hover_card_closure"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/layer_host.rs"}
+        for path in ["src/layer/layer_click_boundary.rs", "examples/layer_click_boundary.rs",
+                     "tests/fixtures/layer-click-boundary/source_events.json"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True, ["layer_host"], names))
+        self.assertEqual(BROWSER_TARGETS["layer_click_boundary"], ("layer_click_boundary", "LAYER_CLICK_BOUNDARY_URL"))
+
+    def test_boundary_focus_runs_private_library_tests_before_integration_suites(self):
+        env = {"CARGO_BUILD_JOBS": "2"}
+        with patch("verify_queue_contribution.subprocess.run") as run:
+            run_native_suites(["layer_host"], ["layer_click_boundary"], env)
+        self.assertEqual(run.call_args_list, [
+            call(["cargo", "test", "--locked", "--offline", "--lib", "layer::layer_click_boundary::tests"], check=True, env=env),
+            call(["cargo", "test", "--locked", "--offline", "--test", "layer_host"], check=True, env=env),
+        ])
+
+    def test_other_focus_preserves_test_only_command_and_empty_selection(self):
+        env = {}
+        with patch("verify_queue_contribution.subprocess.run") as run:
+            run_native_suites(["button"], ["button"], env)
+            run_native_suites([], [], env)
+        run.assert_called_once_with(["cargo", "test", "--locked", "--offline", "--test", "button"], check=True, env=env)
 
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"

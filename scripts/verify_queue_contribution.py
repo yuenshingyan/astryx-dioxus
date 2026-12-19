@@ -25,6 +25,7 @@ BROWSER_TARGETS = {
     "layer_dismissal": ("layer_dismissal", "LAYER_DISMISSAL_URL"),
     "layer_anchor_names": ("text_patterns", "TEXT_URL"),
     "layer_host": ("layer_hosts", "LAYER_HOST_URL"),
+    "layer_click_boundary": ("layer_click_boundary", "LAYER_CLICK_BOUNDARY_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "selectable_card_forced_colors": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "spinner": ("spinner", "SPINNER_URL"),
@@ -68,12 +69,13 @@ def selection(changed, candidates):
                 owners.update((owner, owner + "_lifecycle"))
         if (file in {"src/layer/layer_host.js", "src/layer/layer_host.rs", "src/layer/mod.rs",
                      "src/private_attributes/layer_portal_boundary.js", "src/private_attributes/layer_root.js",
-                     "src/private_attributes/layer_root.rs", "src/private_attributes/mod.rs", "examples/layer_hosts.rs"}
+                     "src/private_attributes/layer_root.rs", "src/private_attributes/mod.rs", "examples/layer_hosts.rs",
+                     "src/layer/layer_click_boundary.rs", "examples/layer_click_boundary.rs"}
                 or parts[:2] == ("src", "hover_card")
-                or parts[:3] == ("tests", "fixtures", "layer-host")):
+                or parts[:3] in {("tests", "fixtures", "layer-host"), ("tests", "fixtures", "layer-click-boundary")}):
             implementation = True
             browser_required = True
-            owners.update({"layer_host", "hover_card", "hover_card_closure",
+            owners.update({"layer_host", "layer_click_boundary", "hover_card", "hover_card_closure",
                            "use_hover_card", "use_hover_card_closure", "selectable_card_layer"})
         if file in {"src/layer/anchor_name.js", "src/layer/truncation_presentation.js",
                     "src/layer/truncation_presentation_module.js", "src/tooltip/use_tooltip.rs",
@@ -426,6 +428,18 @@ def verify_closure_selection(changed, tracked):
     return verify_selection(changed, tracked, explicit=(rust, browser))
 
 
+def run_native_suites(rust, browser, env):
+    # The boundary's private composition tests are library tests, not integration
+    # binaries. A --test-only command would silently omit this required proof.
+    if "layer_click_boundary" in browser:
+        subprocess.run(["cargo", "test", "--locked", "--offline", "--lib",
+                        "layer::layer_click_boundary::tests"], check=True, env=env)
+    if rust:
+        subprocess.run(["cargo", "test", "--locked", "--offline", *(
+            arg for name in rust for arg in ("--test", name)
+        )], check=True, env=env)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="List selected suites without running them.")
@@ -443,15 +457,14 @@ def main():
     except ValueError as error:
         parser.exit(1, f"{error}\n")
     print(f"Focused Rust: {', '.join(rust) or 'none'}; browser: {', '.join(browser) or 'none'}", flush=True)
+    if "layer_click_boundary" in browser:
+        print("Focused library unit filter: layer::layer_click_boundary::tests", flush=True)
     if args.list:
         return
     env = {**os.environ, "CARGO_INCREMENTAL": "0", "CARGO_BUILD_JOBS": "2",
            "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0",
            "CARGO_TARGET_DIR": str(Path.cwd() / "target")}
-    if rust:
-        subprocess.run(["cargo", "test", "--locked", "--offline", *(
-            arg for name in rust for arg in ("--test", name)
-        )], check=True, env=env)
+    run_native_suites(rust, browser, env)
     if browser:
         run_browser(browser, env)
 
