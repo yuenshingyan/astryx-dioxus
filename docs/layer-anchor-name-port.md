@@ -42,7 +42,10 @@ A checked generated `src/layer/truncation_presentation_module.js` combines the t
 independently editable **Layer-owned** sources into the existing demand-loaded
 asset. Tooltip and Layer remain separate modules. No presentation implementation
 is concatenated into the eval bridge. The two Rust asset declarations and existing
-source-module test loaders now use the generated module; all assertions remain.
+source-module test loaders now use the generated module. Text's existing two-module
+request assertion retains its exact count and additionally checks one Tooltip asset
+and one independently named Layer asset; the new Layer filename is not treated as
+an old duplicate basename. Other assertions remain unchanged.
 Run `python3 scripts/bundle_runtime_modules.py` after changing either source.
 The existing CI check rejects missing or edited outputs, and committed output
 keeps Cargo builds independent of Python.
