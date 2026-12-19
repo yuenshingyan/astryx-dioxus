@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {withTarget} from './card_metrics.mjs';
 
 assert.ok(process.env.LAYER_CLICK_BOUNDARY_URL,'compiled boundary example required');
 const fixture=JSON.parse(await readFile(new URL('./fixtures/layer-click-boundary/source_events.json',import.meta.url),'utf8'));
-const events=fixture.native_events;
-assert.equal(events.length,21);
+const upstream=await readFile(new URL('./fixtures/layer-click-boundary/upstream.ts',import.meta.url));
+const expectedHash='4cdce6e435c278b268fdd1870b57ab75d77db2249e0d6820108e5319a5f9ef28';
+assert.equal(fixture.pin,'476a3153417dbf75c565f7df05b0784e94ddd59e');
+assert.equal(fixture.path,'packages/core/src/Layer/layerClickBoundary.ts');
+assert.equal(fixture.sha256,expectedHash);
+assert.equal(createHash('sha256').update(upstream).digest('hex'),expectedHash,'immutable pinned upstream bytes');
+const sourceEvents=[...upstream.toString().split('const BOUNDARY_EVENTS = [')[1].split('] as const;')[0].matchAll(/'(on\w+)'/g)].map(match=>match[1]);
+assert.equal(sourceEvents.length,21);
+assert.deepEqual(fixture.source_events,sourceEvents,'inventory must retain the exact pinned source order');
+const events=sourceEvents.map(name=>name==='onDoubleClick'?'dblclick':name.slice(2).toLowerCase());
+assert.deepEqual(fixture.native_events,events,'native aliases must derive from the pinned source events');
 await withTarget(async ({send,evaluate,waitFor,exceptions})=>{
   await send('Page.navigate',{url:process.env.LAYER_CLICK_BOUNDARY_URL});
   await waitFor(`document.querySelector('[data-boundary-trigger="inline"]')`);

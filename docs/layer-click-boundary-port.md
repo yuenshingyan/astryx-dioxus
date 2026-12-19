@@ -22,7 +22,12 @@ to the native event, but does not transfer this propagation flag to native
 `stopPropagation()`. The adapter therefore uses metadata only, without calling
 native propagation or default-prevention methods. Existing HTML callbacks receive
 the original platform payload in their original callback scope and do their own
-typed conversion; forwarding a different payload would be incorrect.
+typed conversion; forwarding a different payload would be incorrect. This
+composition follows the locked bridge's implementation and raw-payload unit
+proof. The compiled HoverCard consumer currently supplies no own-root handlers;
+ordinary typed own-root HTML callbacks and their original-scope/native-cancellation
+path are not claimed as compiled interoperability proof. A future consumer of
+that private composition path must supply its own compiled evidence.
 
 Only HoverCard consumes the new helper. It replaces the previous mark-only
 attributes during render, preserving the mark before nested surfaces select a
@@ -39,6 +44,9 @@ migrated into this boundary.
   replacement, no default prevention and preservation of caller cancellation.
 - `examples/layer_click_boundary.rs` runs actual compiled Dioxus HoverCards in
   inline, corrective, nested and SelectableCard positions.
+- The browser checks the fixture's pin/path/SHA-256, hashes a byte-identical
+  pinned upstream file, and derives the exact source-event order and native
+  aliases from those bytes. An inventory count alone is not sufficient.
 - A pinned-source event inventory drives 84 explicitly **synthetic** press
   cases (21 in each position). Child callbacks run, framework ancestor counters
   stay zero, and native parent capture/bubble, document and window listeners
@@ -52,6 +60,10 @@ migrated into this boundary.
 - The compiled pre-fix counterexample delivered all 21 inline press events to
   the framework ancestor. That failed evidence and the unchanged strict
   regression are retained separately from later successful checks.
+- Focused verification explicitly runs the three colocated library tests before
+  integration binaries whenever this boundary's browser suite is selected;
+  `cargo test --test ...` alone would omit them. Other focused commands and
+  closure-evidence formats are unchanged.
 
 Native capture observations do not claim a new Dioxus framework capture API or
 complete React event equivalence. Synthetic pointer-capture/touch events are not

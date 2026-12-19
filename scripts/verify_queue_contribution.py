@@ -428,6 +428,18 @@ def verify_closure_selection(changed, tracked):
     return verify_selection(changed, tracked, explicit=(rust, browser))
 
 
+def run_native_suites(rust, browser, env):
+    # The boundary's private composition tests are library tests, not integration
+    # binaries. A --test-only command would silently omit this required proof.
+    if "layer_click_boundary" in browser:
+        subprocess.run(["cargo", "test", "--locked", "--offline", "--lib",
+                        "layer::layer_click_boundary::tests"], check=True, env=env)
+    if rust:
+        subprocess.run(["cargo", "test", "--locked", "--offline", *(
+            arg for name in rust for arg in ("--test", name)
+        )], check=True, env=env)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="List selected suites without running them.")
@@ -445,15 +457,14 @@ def main():
     except ValueError as error:
         parser.exit(1, f"{error}\n")
     print(f"Focused Rust: {', '.join(rust) or 'none'}; browser: {', '.join(browser) or 'none'}", flush=True)
+    if "layer_click_boundary" in browser:
+        print("Focused library unit filter: layer::layer_click_boundary::tests", flush=True)
     if args.list:
         return
     env = {**os.environ, "CARGO_INCREMENTAL": "0", "CARGO_BUILD_JOBS": "2",
            "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0",
            "CARGO_TARGET_DIR": str(Path.cwd() / "target")}
-    if rust:
-        subprocess.run(["cargo", "test", "--locked", "--offline", *(
-            arg for name in rust for arg in ("--test", name)
-        )], check=True, env=env)
+    run_native_suites(rust, browser, env)
     if browser:
         run_browser(browser, env)
 
