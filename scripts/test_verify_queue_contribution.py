@@ -51,6 +51,17 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(selection({path}, candidates), (True, True, [], names))
         self.assertEqual(BROWSER_TARGETS["layer_anchor_names"], ("text_patterns", "TEXT_URL"))
 
+    def test_host_resolver_and_protocol_select_compiled_hover_consumers(self):
+        names = ["hover_card", "hover_card_closure", "layer_host", "selectable_card_layer", "use_hover_card", "use_hover_card_closure"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/layer_host.rs"}
+        for path in ["src/layer/layer_host.js", "src/layer/layer_host.rs",
+                     "src/private_attributes/layer_portal_boundary.js", "src/private_attributes/layer_root.js",
+                     "src/private_attributes/layer_root.rs", "src/private_attributes/mod.rs", "examples/layer_hosts.rs",
+                     "src/hover_card/hover_card.js", "tests/fixtures/layer-host/source_unsafe.json"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True, ["layer_host"], names))
+        self.assertEqual(BROWSER_TARGETS["layer_host"], ("layer_hosts", "LAYER_HOST_URL"))
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(

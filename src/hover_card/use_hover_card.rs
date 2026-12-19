@@ -1,6 +1,8 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::layer::LAYER_HOST_CONTROLLER;
+use crate::private_attributes::layer_root::layer_root_props;
 use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerPlacement, PopoverAlignment};
 
@@ -228,12 +230,13 @@ impl HoverCardHandle {
                 "data-hover-delay": self.options.delay.to_string(),
                 "data-hide-delay": self.options.hide_delay.to_string(),
                 style,
+                ..layer_root_props(),
                 {content}
             }
         };
         // Inert in server HTML so the parser never repairs a paragraph, heading
-        // or link containing the card. Keep the marker stable when moving the
-        // actual mounted node within the renderer root (for delegated events).
+        // or link containing the card. Keep the marker stable while Layer's
+        // source-owned resolver selects the actual surface's corrective host.
         rsx! {
             template {
                 id: "{id}-host",
@@ -307,7 +310,9 @@ pub fn use_hover_card_with_events(
         if let Some(eval) = *controller.peek() {
             let _ = eval.send("dispose");
         }
-        let mut eval = document::eval(&format!("{INPUT_STREAM_CONTROLLER}\n{CONTROLLER}"));
+        let mut eval = document::eval(&format!(
+            "{INPUT_STREAM_CONTROLLER}\n{LAYER_HOST_CONTROLLER}\n{CONTROLLER}"
+        ));
         if eval.send(&mount_id).is_err() {
             return;
         }

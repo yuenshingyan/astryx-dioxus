@@ -24,6 +24,7 @@ BROWSER_TARGETS = {
     "heading": ("heading_patterns", "HEADING_URL"),
     "layer_dismissal": ("layer_dismissal", "LAYER_DISMISSAL_URL"),
     "layer_anchor_names": ("text_patterns", "TEXT_URL"),
+    "layer_host": ("layer_hosts", "LAYER_HOST_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "selectable_card_forced_colors": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "spinner": ("spinner", "SPINNER_URL"),
@@ -65,6 +66,15 @@ def selection(changed, candidates):
             if parts[:3] == ("src", "table", "plugins") and len(parts) > 4:
                 owner = "use_table_" + parts[3]
                 owners.update((owner, owner + "_lifecycle"))
+        if (file in {"src/layer/layer_host.js", "src/layer/layer_host.rs", "src/layer/mod.rs",
+                     "src/private_attributes/layer_portal_boundary.js", "src/private_attributes/layer_root.js",
+                     "src/private_attributes/layer_root.rs", "src/private_attributes/mod.rs", "examples/layer_hosts.rs"}
+                or parts[:2] == ("src", "hover_card")
+                or parts[:3] == ("tests", "fixtures", "layer-host")):
+            implementation = True
+            browser_required = True
+            owners.update({"layer_host", "hover_card", "hover_card_closure",
+                           "use_hover_card", "use_hover_card_closure", "selectable_card_layer"})
         if file in {"src/layer/anchor_name.js", "src/layer/truncation_presentation.js",
                     "src/layer/truncation_presentation_module.js", "src/tooltip/use_tooltip.rs",
                     "src/tooltip/pattern_tooltip.rs", "scripts/bundle_runtime_modules.py"}:
