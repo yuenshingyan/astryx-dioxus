@@ -26,6 +26,7 @@ BROWSER_TARGETS = {
     "layer_anchor_names": ("text_patterns", "TEXT_URL"),
     "layer_host": ("layer_hosts", "LAYER_HOST_URL"),
     "layer_click_boundary": ("layer_click_boundary", "LAYER_CLICK_BOUNDARY_URL"),
+    "dialog_layer_boundary": ("dialog_layer_boundary", "DIALOG_LAYER_BOUNDARY_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "selectable_card_forced_colors": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "spinner": ("spinner", "SPINNER_URL"),
@@ -75,7 +76,7 @@ def selection(changed, candidates):
                 or parts[:3] in {("tests", "fixtures", "layer-host"), ("tests", "fixtures", "layer-click-boundary")}):
             implementation = True
             browser_required = True
-            owners.update({"layer_host", "layer_click_boundary", "hover_card", "hover_card_closure",
+            owners.update({"layer_host", "layer_click_boundary", "dialog", "dialog_layer_boundary", "hover_card", "hover_card_closure",
                            "use_hover_card", "use_hover_card_closure", "selectable_card_layer"})
         if file in {"src/layer/anchor_name.js", "src/layer/truncation_presentation.js",
                     "src/layer/truncation_presentation_module.js", "src/tooltip/use_tooltip.rs",
@@ -91,10 +92,15 @@ def selection(changed, candidates):
             implementation = True
             browser_required = True
             owners.update({"layer_depth", "layer_dismissal", "use_focus_trap", "dialog",
+                           "dialog_layer_boundary", "layer_click_boundary",
                            "use_imperative_dialog", "use_imperative_dialog_closure",
                            "use_imperative_alert_dialog_closure", "command_palette", "command_palette_with_options",
                            "alert_dialog", "lightbox", "power_search", "tokenizer", "input_stream",
                            "input_hold_interaction", "dialog_entrance_input", "dialog_naming", "dialog_header_closure"})
+        if file in {"examples/dialog_layer_boundary.rs", "tests/dialog_layer_boundary.browser.mjs"}:
+            implementation = True
+            browser_required = True
+            owners.update({"dialog_layer_boundary", "layer_click_boundary", "dialog"})
         if file in {"src/command_palette/source_list.js", "src/command_palette/with_options.rs",
                     "src/typeahead/base_typeahead/search.rs", "src/typeahead/create_static_source.rs"}:
             owners.add("command_palette_with_options")

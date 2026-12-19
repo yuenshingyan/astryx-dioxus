@@ -88,6 +88,19 @@ class SelectionTests(unittest.TestCase):
             run_native_suites([], [], env)
         run.assert_called_once_with(["cargo", "test", "--locked", "--offline", "--test", "button"], check=True, env=env)
 
+    def test_dialog_boundary_consumers_and_example_select_compiled_callback_proof(self):
+        names = ["dialog", "dialog_layer_boundary", "layer_click_boundary"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {
+            "tests/dialog.rs", "tests/dialog_layer_boundary.rs"}
+        for path in ["src/dialog/component.rs", "src/layer/layer_click_boundary.rs",
+                     "examples/dialog_layer_boundary.rs", "tests/dialog_layer_boundary.browser.mjs",
+                     "tests/fixtures/layer-click-boundary/upstream.ts"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates),
+                                 (True, True, ["dialog", "dialog_layer_boundary"], names))
+        self.assertEqual(BROWSER_TARGETS["dialog_layer_boundary"],
+                         ("dialog_layer_boundary", "DIALOG_LAYER_BOUNDARY_URL"))
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(

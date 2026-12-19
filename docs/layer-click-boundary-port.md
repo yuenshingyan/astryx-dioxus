@@ -6,6 +6,11 @@ applies it to existing HoverCard surfaces. It is not a full Layer/context render
 an all-overlay boundary migration, or closure of any keyboard-hint requirement.
 No canonical requirements, inventory, queues, reports, archives or holds change.
 
+This document records the initial HoverCard-only prerequisite. The separately
+approved [Dialog follow-up](dialog-layer-boundary-port.md) adds modal/inline caller
+callback proof. Initial verification records and their limitations remain
+historical evidence, not retroactively expanded acceptance.
+
 ## Contract and ownership
 
 `src/layer/layer_click_boundary.rs` constructs the source's 21 boundary event
@@ -29,7 +34,7 @@ ordinary typed own-root HTML callbacks and their original-scope/native-cancellat
 path are not claimed as compiled interoperability proof. A future consumer of
 that private composition path must supply its own compiled evidence.
 
-Only HoverCard consumes the new helper. It replaces the previous mark-only
+At the initial publication, only HoverCard consumed the new helper. It replaces the previous mark-only
 attributes during render, preserving the mark before nested surfaces select a
 host. HoverCard's surface, public props, caller-owned operations, inert template,
 corrective hosting, visibility, timers, refs and disposal stay with HoverCard.
