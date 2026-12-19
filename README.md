@@ -128,6 +128,8 @@ lifecycle. The [corrective-host resolver](docs/layer-host-port.md) now supports
 HoverCard's existing mount path with source-owned unsafe/managed/dialog boundaries.
 The [framework-only press boundary](docs/layer-click-boundary-port.md) stops HoverCard
 presses in the virtual tree without stopping native document/window delivery.
+The approved [Dialog follow-up](docs/dialog-layer-boundary-port.md) forwards caller
+click callbacks in both modes and adds the modal-only press boundary; inline previews still bubble.
 The full context renderer and all eight hook details remain open; this is not a completed port.
 
 Publishing remains disabled until package metadata and licensing are confirmed.

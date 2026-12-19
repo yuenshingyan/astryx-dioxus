@@ -1,0 +1,387 @@
+{
+  "component": "Dialog-framework-press-boundary-prerequisite",
+  "status": "approved-caller-attributes-and-modal-boundary-verified; pending-exact-head-CI-and-merge",
+  "base": "b127afb343bb13bd90eb617c00f37a978bb638f3",
+  "checked_implementation_head": "69d15fd211357168f0c37fc77482e652b3bc0122",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "approved_contract_change": "User explicitly approved forwarding previously ignored Dialog caller onclick callbacks in modal and inline modes. Existing attributes Vec API only; no named onclick builder prop added. Other owned guards retained, malformed non-callback onclick values remain inert.",
+  "upstream": [
+    {
+      "path": "packages/core/src/Dialog/Dialog.tsx",
+      "git_blob": "efec753325d7a669d8092dc1fd1884269471d558",
+      "sha256": "1813000c0f0e96da5d23b01ed443a79a4ce381477c23f95ffb6011a821c4f485"
+    },
+    {
+      "path": "packages/core/src/Layer/layerClickBoundary.ts",
+      "git_blob": "221243a7eff9574e9bf305ed9014e0ffffaad1a0",
+      "sha256": "4cdce6e435c278b268fdd1870b57ab75d77db2249e0d6820108e5319a5f9ef28"
+    },
+    {
+      "path": "packages/core/src/Layer/layerClickBoundary.test.tsx",
+      "git_blob": "9c8d60208f545cc542008a37cd0dad0fdd45202d",
+      "sha256": "faeba9b30bfb060db6f9975ad82c0ce0997ecc5160c36cccecd4e972b896b3c8"
+    },
+    {
+      "path": "packages/core/src/privateAttributes/layerRoot.stylex.ts",
+      "git_blob": "cfb7349cacfbbca307ee48a2ad1223a206c3443d",
+      "sha256": "ebe9c6261aabb5e6faf5391d0aa24eafd9cf1ebfd3c760ff90d7beba0fe5e621"
+    }
+  ],
+  "locked_bridge_inspection": {
+    "dioxus-web-0.7.10/src/dom.rs": "489dfb41a0fcf8fd7903137b34f79d05d12e726a4564d86eae9349657fc34d2b",
+    "dioxus-web-0.7.10/src/document.rs": "1c1a84e4a0823084efa908b65835e4aadbd6a8d9651abef036bd389d3b417d94",
+    "dioxus-web-0.7.10/src/ts/eval.ts": "742b503e2e9973abaaf120451fa9af747096e62244347f966e62cee6031e03b1",
+    "dioxus-web-0.7.10/src/js/eval.js": "2cd20723c2c3cc52d648d1f5670df929733b359036044d3fd6c9507d929f28b6",
+    "dioxus-core-0.7.10/src/events.rs": "688f95a7ef9fcbfa732da118215cdb81a9c036d98713d2b574047ef66f9c21d1",
+    "dioxus-html-0.7.10/src/events/mod.rs": "6278c536a1b08cb8521df9b90eebd8d06140d34414f6cae27de2397412a187f5"
+  },
+  "source_fingerprint": "82b18ff95e259bc52f8790ee7898dc218721220ca51336dd125386964c0090fc",
+  "fingerprint_algorithm": "SHA256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "README.md": "d39b4228724801022a727fb00213cf56a55cc120e3caa04146f7a61916d25cdd",
+    "docs/dialog-layer-boundary-port.md": "f81dcdc4651f7e5ab8dab6925ba38023882c284ef6f25debe13bdb5600c876ce",
+    "docs/layer-click-boundary-port.md": "7c194c25c7b15f6ebae935cd758b97bc0b674e006a3fd4cb0268ef0ae7211b21",
+    "examples/dialog_layer_boundary.rs": "f2ae8651e3b8d70a8635049f4e7fd067ba51d86bd4fc77d9adeee166c2a01e88",
+    "scripts/test_verify_queue_contribution.py": "1902489e4b997464659a727452d3f5f8f1678652e7d3976e6c284a3732579cca",
+    "scripts/verify_queue_contribution.py": "a2dc42ebeaf56e53a4ca9f54f975a530f1929f1f01dc2da1db54cd9386bdf7e3",
+    "src/dialog/component.rs": "868e186541da9ea2c3ad7d3da5a338c649d5f511c9b25f502da8efbe6a054c1c",
+    "src/dialog/dialog.js": "bc88c24feec19953b85697efdef84c924372458b67ad98f805c9cbc8d78d4bcb",
+    "src/layer/layer_click_boundary.rs": "d8a4f29e6bfe8e33a0fc397d24b684b40718d2f905269a0251bf85bd5cbda82f",
+    "src/private_attributes/layer_root.rs": "38fbe53bb6735151a019bae040ac066021dccafc1d8976bea3d2619815c0d2fd",
+    "tests/dialog_layer_boundary.browser.mjs": "eacd90b8280d2f8c2684d5580ea5ffb352c6f116f867076d5733f662a06c3b76",
+    "tests/dialog_layer_boundary.rs": "7e42a793c341e0d24cd18eefa2bb6c85c6f77e3f8792c43f65a7b839681fc2a4",
+    "tests/fixtures/layer-click-boundary/source_events.json": "bc7db732d37de41f0608b6d8f4357bc9316407a7de926e4ee5442c8a55112ab2",
+    "tests/fixtures/layer-click-boundary/upstream.ts": "4cdce6e435c278b268fdd1870b57ab75d77db2249e0d6820108e5319a5f9ef28"
+  },
+  "scope": "Dialog-owned attributes normalized and composed through existing private Layer21-event metadata-only boundary for modals; duplicate listeners removed before composition. Inline previews retain ordinary callback/ancestor bubbling with no automatic root mark/boundary. No native backdrop/dismissal/focus or provider ownership changes.",
+  "proof": [
+    "Three SSR tests: no callback execution, only modal root marked, owned attribute guards preserved and malformed onclick text inert",
+    "Compiled42 synthetic ordinary typed Mouse/Pointer/Touch callbacks acrossmodalinline: child-before-own exactlyonce, original callback scope, actual mousecoordinates, modal ancestorzero/inline ancestorone, native capture/parent/document/window exactonce without new prevention",
+    "Compiled callback replacement and native default cancellation through ordinary own-root HTML callbacks, trusted5-event pointer/mouse sequences and native link default action",
+    "Nested native modal own callback scope/exactonce with no outer-root/ancestor click; existing Escape nesting retained",
+    "Actual pass-through observation of all locked Dioxus evaluator sends: Form/Required emitzero, Info emits exactlytrue and awaitsRust notification counter; caller cancellation does not undo already-made nativeBackdropdecision",
+    "Active modal explicitly reopened and :modal asserted before mode switch; oldnode disconnected/closed and inline outside positivecontrol retained",
+    "Native JS backdrop controller/private Layer helper/root owner unchanged; same raw-source event oracle preserved; full49 bounded regression suites retain original assertions/budgets"
+  ],
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.056
+      },
+      {
+        "name": "runtime-modules",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_runtime_modules.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.04
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.368
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.256
+      },
+      {
+        "name": "tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline"
+        ],
+        "exit_code": 0,
+        "seconds": 243.202
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 89.345
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--example",
+          "layer_hosts",
+          "--example",
+          "layer_click_boundary",
+          "--example",
+          "dialog_layer_boundary",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 56.503
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--example",
+          "layer_hosts",
+          "--example",
+          "layer_click_boundary",
+          "--example",
+          "dialog_layer_boundary",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 68.658
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.52
+      },
+      {
+        "name": "module-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_bundle_runtime_modules.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.117
+      },
+      {
+        "name": "recovery-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_recover_terminated_queue_tasks.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.053
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 9.623
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.431
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.07
+      },
+      {
+        "name": "syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/dialog_layer_boundary.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.134
+      },
+      {
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast', 'layer_dismissal', 'use_focus_trap', 'dialog', 'use_imperative_dialog_closure', 'use_imperative_alert_dialog_closure', 'alert_dialog', 'lightbox', 'power_search', 'tokenizer', 'input_stream', 'input_hold_interaction', 'dialog_entrance_input', 'dialog_naming', 'dialog_header_closure', 'layer_anchor_names', 'tooltip_presentation', 'text_tooltip', 'heading', 'button', 'icon_button', 'link', 'layer_host', 'hover_card', 'use_hover_card', 'hover_card_closure', 'use_hover_card_closure', 'selectable_card_layer', 'layer_click_boundary', 'dialog_layer_boundary'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 779.953
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.11
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.089
+      }
+    ],
+    "rust_doc_tests": 1891,
+    "browser_suites": [
+      "command_palette_with_options",
+      "command_palette",
+      "command_palette_input",
+      "command_palette_empty",
+      "command_palette_empty_closure",
+      "command_palette_footer",
+      "command_palette_item",
+      "command_palette_list",
+      "command_palette_group",
+      "command_palette_group_closure",
+      "typeahead",
+      "typeahead_closure",
+      "base_typeahead",
+      "use_typeahead",
+      "announcement",
+      "toast",
+      "use_toast",
+      "use_focus_trap",
+      "dialog",
+      "use_imperative_dialog_closure",
+      "use_imperative_alert_dialog_closure",
+      "alert_dialog",
+      "lightbox",
+      "power_search",
+      "tokenizer",
+      "input_stream",
+      "input_hold_interaction",
+      "dialog_entrance_input",
+      "dialog_naming",
+      "dialog_header_closure",
+      "tooltip_presentation",
+      "text_tooltip",
+      "button",
+      "icon_button",
+      "link",
+      "hover_card",
+      "use_hover_card",
+      "hover_card_closure",
+      "use_hover_card_closure",
+      "selectable_card_layer",
+      "create_static_source",
+      "spinner",
+      "text",
+      "layer_anchor_names",
+      "layer_dismissal",
+      "heading",
+      "layer_host",
+      "layer_click_boundary",
+      "dialog_layer_boundary"
+    ],
+    "runner_tests": 40,
+    "runtime_module_tests": 6,
+    "recovery_tests": 3,
+    "main_planning_tests": 47,
+    "installed_v2_parser": "passed; parse-only; no dispatch"
+  },
+  "retained_failures_and_reviews": [
+    "native-focused.log: draft borrow of boundary iterator prevented moving it; corrected retain/extend without callback cloning",
+    "wasm-focused.log: draft fixture unit enum passed instead of initializer closure; corrected",
+    "pre-fix-compiled-regression.log: original public component fails root21 callback assertion; fixed source restored exactly after controlled baseline run",
+    "focused-browser.log: new scope assertion included separate coordinate diagnostic record; predicate corrected without dropping callback scope checks",
+    "typed-scope-corrected-browser.log/live-callback-diagnostic.log/focus-prepared-browser.log: visible log growth moved inline target during press; hidden machine log plus strict target-stability assertion fixes fixture; programmatic focus attempt didnotfix and isnotretained",
+    "stable-log-browser.log/clear-diagnostic.log: late nativehover after modal transition can follow a reset; neutral pointer and twoframe drain precede exactempty reset, no automaticretry",
+    "native-guard.log: no named onclick builder exists; deliberately kept existing attributes Vec API instead of introducing a new prop",
+    "noncallback-guard-browser.log/settled-reset-browser.log: strict typed callback, guard and legacyfocused passes",
+    "static-review.log: no production blocker; found inactive cleanup and fixed50ms absence race",
+    "draft-before-notification-barrier/: draft verification stopped before publication to address review",
+    "channel-observed-browser.log: activecleanup and actualsendboundary proof passes, fixeddelay removed",
+    "barrier-follow-up-review.log: no remaining bounded blocker; locked evaluator observation and attributes-only limits explicit"
+  ],
+  "unchanged": [
+    "75-second browser process budgets and all earlier assertion sets",
+    "native dialog.js backdrop/focus behavior, shared dismissal/depth and existing closed-inline hidden-node behavior",
+    "CSS, dependencies, canonical requirements/inventory, queues/results/reports/archives and all holds",
+    "private coordinator runtime and unpublished Layer adaptations"
+  ],
+  "limits": [
+    "Rust close notification remains asynchronous; no synchronous React onOpenChange/caller ordering claim across native JS evaluator bridge",
+    "Send-boundary observation is test instrumentation tied to locked Dioxus0.7.10, not a new public protocol or crossversion proof",
+    "No named onclick builder prop; typed handlers use existing attributes Vec",
+    "Compiled own-root path proven for these Dialog branches only, not every future Layer consumer",
+    "Synthetic touch/capture is not physical gestures or real pointer-capture acquisition; no framework-capture equivalence claim",
+    "No independent React paint/hydration/speech/cross-renderer logical-event/device proof; otheroverlay families and full context hosting/inheritance remain open",
+    "No canonical closures or parent credit; all eight useKeyboardHint details remainopen",
+    "Known unrelated TopNavMenu20pixel failure and other parent blockers unchanged; no waiver transferred"
+  ],
+  "inventory": {
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "open_details": 2235
+  }
+}

@@ -1,11 +1,12 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 
 use super::dialog_context::DialogContext;
 use super::dialog_dismissal::use_dialog_dismissal;
 use crate::layer::input_hold::ENTRANCE_INPUT_CONTROLLER;
-use crate::layer::use_layer_depth;
+use crate::layer::{layer_click_boundary, use_layer_depth};
 use crate::layout::padding::spacing_step_css;
 use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerContentBoundary, LayerDepthProvider, SizeValue, SizeValueError, SpacingStep};
@@ -112,7 +113,10 @@ pub fn Dialog(
     #[props(default)]
     position: Option<DialogPosition>,
     #[props(default)] class: String,
-    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    /// Additional root attributes and callbacks. Caller press handlers run before
+    /// the modal's framework-only boundary; inline preview handlers still bubble.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     use_context_provider(|| DialogFocusOwner);
     let owner = use_hook(|| {
@@ -198,10 +202,22 @@ pub fn Dialog(
                     | "data-dialog-entering"
                     | "data-dialog-name-mode"
                     | "onmounted"
-                    | "onclick"
                     | "aria-labelledby"
                     | "aria-label"
             )
+        })
+        .map(|mut attribute| {
+            // The approved behavior accepts callbacks, not native inline-script
+            // attributes. Keep malformed onclick values inert in both modes.
+            if attribute.name == "onclick"
+                && !matches!(
+                    &attribute.value,
+                    AttributeValue::Listener(_) | AttributeValue::None
+                )
+            {
+                attribute.value = AttributeValue::None;
+            }
+            attribute
         })
         .collect();
     let has_role = attributes.iter().any(|attribute| attribute.name == "role");
@@ -211,6 +227,13 @@ pub fn Dialog(
             LayerDepthProvider { LayerContentBoundary { {children} } }
         } };
     }
+    let boundary = layer_click_boundary(&attributes);
+    // Dioxus can combine duplicate listener attributes rather than overwrite
+    // them. Keep only the composed handler for each boundary event, so a caller
+    // runs once. Unrelated caller attributes and inline behavior stay intact.
+    let mut attributes = attributes;
+    attributes.retain(|attribute| !boundary.iter().any(|owned| owned.name == attribute.name));
+    attributes.extend(boundary);
     let role = (!has_role && purpose == DialogPurpose::Required).then_some("alertdialog");
     let purpose = match purpose {
         DialogPurpose::Info => "info",
@@ -221,7 +244,6 @@ pub fn Dialog(
         dialog { class, "data-variant": variant, "data-purpose": purpose, "data-open": is_open.to_string(),
             "data-astryx-dialog-owner": owner, "data-dialog-name-mode": name_mode.as_str(),
             style, role, "aria-label": label, "aria-labelledby": labelled_by,
-            onclick: move |event| event.stop_propagation(),
             onmounted: move |event| {
                 dismissal_mounted.call(event);
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
