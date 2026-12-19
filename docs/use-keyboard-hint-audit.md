@@ -1,5 +1,11 @@
 # useKeyboardHint: prerequisite audit
 
+Follow-up: the shared Layer/FocusTrap/Dialog scope and subsequent explicit
+ordering correction were approved. The [bounded prerequisite](shared-layer-dismissal-port.md)
+implements those pieces; it does not supply the context-layer renderer, anchored
+hint or hook. The [failed draft history](shared-layer-dismissal-draft.md) remains.
+The original read-only audit below retains its source checkpoint and is not runtime acceptance.
+
 **Source-backed read-only audit, not an implementation or closure receipt.**
 All eight detail IDs and the full parent remain open. Inventory stays **219/261**,
 with **2,235 open details**. No queue task was dispatched or selected, and no
