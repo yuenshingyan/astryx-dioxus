@@ -14,3 +14,8 @@ function realmValue(key, create, accepts = () => true) {
   globalThis[key] = value;
   return value;
 }
+
+// Same name/version protocol as sharedKey; module and eval consumers share it.
+function sharedState(name, version, create) {
+  return realmValue(sharedKey(name, version), create);
+}

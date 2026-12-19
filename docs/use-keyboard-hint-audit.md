@@ -1,5 +1,10 @@
 # useKeyboardHint: prerequisite audit
 
+Follow-up: the shared Layer/FocusTrap/Dialog scope was approved. Its
+[implementation draft](shared-layer-dismissal-draft.md) is blocked by an inherited
+three-layer ordering ambiguity requiring a new explicit decision. The original
+read-only audit below retains its source checkpoint and is not runtime acceptance.
+
 **Source-backed read-only audit, not an implementation or closure receipt.**
 All eight detail IDs and the full parent remain open. Inventory stays **219/261**,
 with **2,235 open details**. No queue task was dispatched or selected, and no

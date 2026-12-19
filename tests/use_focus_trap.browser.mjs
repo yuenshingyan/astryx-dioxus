@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {withTarget} from './card_metrics.mjs';
+import {moduleUrl as productionModuleUrl} from './fixtures/layer-dismissal/module_url.mjs';
 
-const source = await readFile(new URL('../src/hooks/use_focus_trap/dom.js', import.meta.url));
-const moduleUrl = `data:text/javascript;base64,${source.toString('base64')}`;
+const moduleUrl = await productionModuleUrl(new URL('../src/hooks/use_focus_trap/dom.js', import.meta.url));
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`(async () => {

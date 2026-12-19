@@ -20,6 +20,18 @@ class SelectionTests(unittest.TestCase):
             (True, True, ["popover"], ["popover"]),
         )
 
+    def test_shared_dismissal_requires_compiled_owners_and_legacy_consumers(self):
+        browsers = ["command_palette", "command_palette_with_options", "dialog", "layer_dismissal",
+                    "use_focus_trap", "use_imperative_dialog"]
+        candidates = {f"tests/{name}.browser.mjs" for name in browsers} | {"tests/layer_depth.rs"}
+        for path in ["src/layer/layer_stack.js", "src/layer/layer_depth_context.rs",
+                     "src/dialog/dialog_dismissal.rs", "src/hooks/use_focus_trap/dom.rs",
+                     "src/utils/shared_realm.js", "src/utils/shared_realm_module.js",
+                     "tests/fixtures/layer-dismissal/module_url.mjs"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True, ["layer_depth"], browsers))
+        self.assertEqual(BROWSER_TARGETS["layer_dismissal"], ("layer_dismissal", "LAYER_DISMISSAL_URL"))
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(

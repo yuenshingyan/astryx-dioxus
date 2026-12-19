@@ -1,4 +1,6 @@
 // Adapted from Meta Astryx useFocusTrap at 476a3153417dbf75c565f7df05b0784e94ddd59e.
+import {LayerDismissalController} from '../../layer/use_layer_dismissal.js';
+
 const FOCUSABLE = 'button, a[href], area[href], input:not([type="hidden"]), select, textarea, ' +
   '[tabindex], [contenteditable], audio[controls], video[controls], iframe, details > summary:first-child';
 const activeRoots = new WeakSet();
@@ -45,19 +47,24 @@ function precedes(a, b) {
 export class FocusTrapController {
   #root;
   #doc;
-  #onEscape;
-  #hasEscape = false;
+  #dismissal;
   #activation = null;
   #pendingTab = null;
 
   constructor(root, onEscape) {
     this.#root = root;
     this.#doc = root.ownerDocument;
-    this.#onEscape = onEscape;
+    this.#dismissal = new LayerDismissalController({
+      getContainer: () => this.#root,
+      // Preserve this public hook's focus-inside Escape contract. The shared
+      // stack still arbitrates among this trap and layers above its content.
+      isPresent: () => this.#root.contains(this.#doc.activeElement),
+      onDismiss: onEscape,
+    });
   }
 
-  setOptions(isActive, hasEscape) {
-    this.#hasEscape = hasEscape;
+  setOptions(isActive, hasEscape, depth = 0) {
+    this.#dismissal.setOptions(isActive && hasEscape, depth, 'close', true, this.#root.ownerDocument);
     if (isActive && !this.#activation) {
       const opener = this.#doc.activeElement;
       this.#activation = {opener, hadFocusInside: this.#root.contains(opener)};
@@ -104,21 +111,13 @@ export class FocusTrapController {
   };
 
   #onKeyDown = event => {
-    if (event.key !== 'Tab' && event.key !== 'Escape') return;
+    if (event.key !== 'Tab') return;
     this.#clearPendingTab();
     const active = this.#doc.activeElement;
     if (event.defaultPrevented || !this.#root.contains(active) ||
         !this.#root.contains(event.target)) return;
     for (let node = active; node !== this.#root; node = node.parentElement) {
       if (activeRoots.has(node) || node.matches('dialog[open]')) return;
-    }
-
-    if (event.key === 'Escape') {
-      if (this.#hasEscape && !event.isComposing && event.keyCode !== 229) {
-        event.preventDefault();
-        this.#onEscape();
-      }
-      return;
     }
 
     if (event.ctrlKey || event.metaKey) return;

@@ -1,0 +1,112 @@
+{
+  "component": "Layer-dismissal-prerequisite",
+  "status": "blocked-ordering-decision; draft-only-do-not-merge",
+  "base": "94084fceac06188394e13fdb393c5e8ee071b119",
+  "approved_scope": "User directly continued after explicit request to expand from useKeyboardHint to original shared Layer dismissal/depth and FocusTrap/Dialog event arbitration. This is not approval to choose a new ordering policy.",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "source_fingerprint": "8161b02182b89db4d6bdc4a61cfcc163d92d6c3cca8ed2d0fd5c0ddc47086c66",
+  "source_files": {
+    ".github/workflows/ci.yml": "b1d6a7b68e3abad8fc4e8f6842e0a9ef428d3c69eb74e031590eaa3d672d579d",
+    "README.md": "2c6313b49865e01e57b422182f9d0ba121ff4785151ed1f88fd8e7e848494445",
+    "docs/shared-layer-dismissal-draft.md": "8eb4767fec73e17e2577abb23df4d7620abee7afc98740b966145f017ec0440a",
+    "docs/use-keyboard-hint-audit.md": "59bc5d9aaf7f4f627c97e272a4c12bd229f664cd3bff2fdd0a5775d5bc589875",
+    "examples/layer_dismissal.rs": "f97b5e4a13ee3e53a315efc9f7aefdbbf3a7944d0fca41734f6187a4d6314a54",
+    "scripts/bundle_runtime_modules.py": "1706a6fbdcede3f40d1a0c0f8db2594ce5b4b2c0cdddf51f364e5fa90badf20c",
+    "scripts/test_bundle_runtime_modules.py": "b9c0222adac2fcee238d20707f2879e06ad7321096ea511f41d42b047ef2512b",
+    "scripts/test_verify_queue_contribution.py": "70ac514101e2d15fa75e7bf7b1132c9629f6a4bfc7185687240afbd275512181",
+    "scripts/verify_queue_contribution.py": "969f1398674c11dea23305f50bef2c94e8124ed6ffc5c2196f3102a9cc6eea70",
+    "src/dialog/component.rs": "668475f75eb461439edf02cc0f05f331535afcae6f77764b859f47bf79ba3f38",
+    "src/dialog/dialog.js": "bc88c24feec19953b85697efdef84c924372458b67ad98f805c9cbc8d78d4bcb",
+    "src/dialog/dialog_dismissal.js": "64588e4c6e92ef883f98b3362633260411aa66ad84b1c905614038d52283d9f3",
+    "src/dialog/dialog_dismissal.rs": "7ce5d636d5b5ce34863d955920247889b0c6e2136d72a8e5aee8b7249d3d9996",
+    "src/dialog/mod.rs": "4b69336c730a799d7a88ecdd87c9cc6bf5933cc2abb0fd882c05db6378fb659c",
+    "src/hooks/use_focus_trap/dom.js": "e9340f9505fa11f2007228d0b67de0933d6a582da84264eb5f4bf00737ed39a0",
+    "src/hooks/use_focus_trap/dom.rs": "ef8e02bbe2bca9f6d94e706915509442a13681e87e9b4a6d4b2ff538ad6f6a5b",
+    "src/layer/layer_depth_context.rs": "e19eb6fb7ac86dfeb65f46d13d64d4b97c39352ba95df0b750334ba48084ef0b",
+    "src/layer/layer_stack.js": "79299f918045538fb59455abfd962deca3225afab103a391d5f65223c2d4f567",
+    "src/layer/mod.rs": "d745b6d8ecd3407dad2c054f69c287530b112d88c7c48ddba607764e28304389",
+    "src/layer/use_layer_dismissal.js": "cb45624862abfb00b7827b7c7cc0903f719f49161e4a79cc0ffe64cf6bc95aea",
+    "src/layer/use_layer_dismissal.rs": "9cadc28d0fc2ab1296935ffb8e9f7c74fb311646d0e7003e6c6e84b08613c986",
+    "src/lib.rs": "a12b8a6b95b313fa74e1aed474b8c35dee7e05813f14739ebe9746e9b88bbc64",
+    "src/utils/ime.js": "b929504bf515df02dd9d56b6bedc91e55f20798605522d87a100e337e1d92b2f",
+    "src/utils/shared_realm.js": "211db2ed40be6abb9a2335484e3a94f73cb67fb5e811336515fd04f2f6a511cf",
+    "src/utils/shared_realm_module.js": "176f4c6a5d8328698ee8040abd83184f486f24ab7b7a5b0941234a1ff12636e8",
+    "tests/fixtures/layer-dismissal/module_url.mjs": "5cc5a8969311bc4b0d2a30a287f12868138892064766cceee895f1e113248cd8",
+    "tests/layer_depth.rs": "0eefad890e7211a5ffa27417a3ab92e1de0a0d72851fced146c7803d30dd7793",
+    "tests/layer_dismissal.browser.mjs": "91e14a5d7476a886c39cd2eb8553681108bcf0a6729ec2f16a5ed43449f6cb7a",
+    "tests/use_focus_trap.browser.mjs": "5453514056c41655b7c2d1ec439c0e334f7a0af4b4071b61f08d204fbda5acbe"
+  },
+  "source_owners_preserved": true,
+  "public_signatures_broken": false,
+  "dependency_added": false,
+  "existing_dioxus_realm_protocol_preserved": true,
+  "private_coordinator_ancestry_or_research_transferred": false,
+  "new_core": "Layer-owned shared stack/lifecycle, independent LayerDepthProvider, FocusTrap compatibility adapter and Dialog-owned native close channel; checked generated ESM helper and explicit WASM snippet dependencies.",
+  "compatibility_boundaries": [
+    "FocusTrap retains public focus-inside Escape contract; presence filter is an explicit compatibility adapter, not full source-equivalence claim.",
+    "Required native-boundary prevention remains only while required Dialog is topmost, through the shared dispatcher. All original assertions retained.",
+    "Existing Dioxus shared realm namespace/eval helper preserved; adapter shares that protocol, not React Core registry. No cross-Rust-crate context or React interoperability claim."
+  ],
+  "repaired_finding": {
+    "issue": "Active unregister-first reconfiguration cleared the only document composition flag and listeners.",
+    "fix": "Register replacement with stable token before unregistering old entry; preserve continuous active-document state.",
+    "proof": "Post-review core and compiled purpose-change/native cancel cases passed before the retained ordering case; programmatic composition, not physical IME."
+  },
+  "merge_blocker": {
+    "issue": "Pinned pairwise scan has a containment/sequence cycle for three present equal-depth layers.",
+    "registration_order": [
+      "child",
+      "unrelated-peer",
+      "ancestor"
+    ],
+    "actual_Escape_owner": "ancestor",
+    "required_invariant": "A present child must not lose to its ancestor through an unrelated registration cycle.",
+    "execution": "Reproduced in Chrome, then retained as a strict failing final assertion in tests/layer_dismissal.browser.mjs.",
+    "exception_or_waiver": false
+  },
+  "proposed_policy_awaiting_approval": [
+    "Limit to present entries in the event document at greatest logical depth.",
+    "Remove DOM ancestors of other candidates at that depth.",
+    "Choose greatest stable active-cycle sequence among remaining independent leaf candidates."
+  ],
+  "verification": {
+    "rust_doc_passed": 1883,
+    "styles_runtime_module_fmt_native_no_default_strict_clippy_WASM_and_strict_WASM_clippy": "passed",
+    "runner_tests": 33,
+    "module_generation_tests": 4,
+    "main_planning_tests": 47,
+    "main_plan_index_actual_installed_v2_parser": "passed; zero eligible, 263 held, four original results unchanged",
+    "legacy_browser_suites_passed": [
+      "use_focus_trap",
+      "dialog",
+      "command_palette",
+      "use_imperative_dialog_closure",
+      "use_imperative_alert_dialog_closure",
+      "command_palette_with_options"
+    ],
+    "new_layer_dismissal_browser": "FAILED: final retained three-layer ordering assertion; earlier core/compiled cases executed successfully. Not accepted despite passing build checks.",
+    "CI": "not started at record creation; draft must not merge even if build CI passes",
+    "browser_process_budget_seconds": 75,
+    "automatic_retry_suppression_assertion_or_comparator_relaxation": false
+  },
+  "retained_development_failures": [
+    "Missing transitive local snippets prevented compiled app load.",
+    "link_to modules became blobs and did not preserve relative static imports.",
+    "Direct js_sys import unavailable; no dependency added.",
+    "Attempted ESM export conversion broke eval-safe helper; reverted and preserved namespace via checked generated adapter.",
+    "Required native-boundary prevention assertion failed, repaired through shared topmost dispatch.",
+    "Initial verification named a nonexistent use_imperative_dialog browser file; corrected to existing closure suites and retained initial log.",
+    "Final three-layer ordering regression remains failing."
+  ],
+  "closure": {
+    "closed_requirements": [],
+    "full_parent_complete": false,
+    "inventory_delta": 0,
+    "integrated": 219,
+    "outside": 42,
+    "open_details": 2235,
+    "queue_dispatch_or_hold_release": false,
+    "canonical_text_change": false
+  },
+  "remaining": "Explicit ordering-policy approval and permutation tests, then full unchanged-head verification/publication. Context layer/anchored hint/public Rust useLayerDismissal API/useKeyboardHint/three consumers, other overlay families and independent React/paint/device/speech/hydration remain open."
+}

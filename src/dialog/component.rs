@@ -3,10 +3,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use dioxus::prelude::*;
 
 use super::dialog_context::DialogContext;
+use super::dialog_dismissal::use_dialog_dismissal;
 use crate::layer::input_hold::ENTRANCE_INPUT_CONTROLLER;
+use crate::layer::use_layer_depth;
 use crate::layout::padding::spacing_step_css;
 use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
-use crate::{LayerContentBoundary, SizeValue, SizeValueError, SpacingStep};
+use crate::{LayerContentBoundary, LayerDepthProvider, SizeValue, SizeValueError, SpacingStep};
 
 /// Which automatic dismissal methods a dialog allows.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -131,6 +133,13 @@ pub fn Dialog(
     };
     let mount_owner = owner.clone();
     let request_close = use_callback(move |()| on_open_change.call(false));
+    let dismissal_mounted = use_dialog_dismissal(
+        is_open,
+        is_inline,
+        purpose == DialogPurpose::Required,
+        use_layer_depth(),
+        request_close,
+    );
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
@@ -199,7 +208,7 @@ pub fn Dialog(
     if is_inline {
         return rsx! { div { class, "data-variant": variant, style, hidden: !is_open,
             "aria-label": label, "aria-labelledby": labelled_by, ..attributes,
-            LayerContentBoundary { {children} }
+            LayerDepthProvider { LayerContentBoundary { {children} } }
         } };
     }
     let role = (!has_role && purpose == DialogPurpose::Required).then_some("alertdialog");
@@ -213,7 +222,8 @@ pub fn Dialog(
             "data-astryx-dialog-owner": owner, "data-dialog-name-mode": name_mode.as_str(),
             style, role, "aria-label": label, "aria-labelledby": labelled_by,
             onclick: move |event| event.stop_propagation(),
-            onmounted: move |_| {
+            onmounted: move |event| {
+                dismissal_mounted.call(event);
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
                 let mut eval = document::eval(&format!(
                     "{INPUT_STREAM_CONTROLLER}\n{ENTRANCE_INPUT_CONTROLLER}\n{}",
@@ -226,7 +236,7 @@ pub fn Dialog(
                 });
             },
             ..attributes,
-            LayerContentBoundary { {children} }
+            LayerDepthProvider { LayerContentBoundary { {children} } }
         }
     }
 }

@@ -119,20 +119,9 @@ listenInput(doc, 'keydown', event => {
   // Focus modality changes on a key; actual pointer history does not.
   isPointerInput = false;
 }, {signal, capture: true});
-// Repeated Escape close requests can become uncancelable in the native close
-// watcher. Block the key's default action for required flows before it reaches
-// that watcher; keep cancel handling for other native close-request sources.
-dialog.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !event.isComposing &&
-      dialog.dataset.open === 'true' && dialog.dataset.purpose === 'required') {
-    event.preventDefault();
-  }
-}, {signal});
-dialog.addEventListener('cancel', event => {
-  if (event.target !== dialog) return; // A file picker can emit its own cancel.
-  event.preventDefault();
-  if (dialog.dataset.open === 'true' && dialog.dataset.purpose !== 'required') dioxus.send(true);
-}, {signal});
+// Escape arbitration and native cancel requests belong to the Dialog-owned
+// dismissal binding, which registers with the shared Layer stack. Required
+// dialogs block only when topmost, so a nested hint may consume Escape first.
 dialog.addEventListener('pointerdown', event => {
   backdropPress = event.button === 0 && outside(event) ? {id: event.pointerId, endedOutside: false} : undefined;
 }, {signal, capture: true});
