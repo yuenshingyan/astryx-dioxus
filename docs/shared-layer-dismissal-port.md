@@ -18,9 +18,13 @@ scoped content, theme, inset or toast contexts. Existing prop shapes remain.
 FocusTrap retains its public focus-inside Escape contract using a live presence
 predicate. That adapter is deliberate, not complete source equivalence. Tab
 navigation/focus restoration and every original browser assertion are retained.
-Dialog owns `cancel`; the stack owns ranking. Inline dialogs opt out. A required
-Dialog performs native-boundary prevention through the shared dispatcher only
-when it is topmost, so a registered child can consume the first Escape.
+Dialog owns `cancel`; the stack owns ranking. Stack close decisions use the
+Dialog's native `requestClose()` channel when available, retaining existing cancel
+observers and caller-controlled refusal. The capability fallback emits one explicit
+synthetic cancel notification; it is not reported as a trusted native event. Both
+paths are tested. Inline dialogs opt out. A required Dialog performs native-boundary
+prevention through the shared dispatcher only when it is topmost, so a registered
+child can consume the first Escape.
 
 The existing `astryx.dioxus.shared/` namespace and eval-safe helper remain intact.
 A generated ESM adapter exposes that same helper; run

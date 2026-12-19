@@ -7,6 +7,7 @@ assert.ok(process.env.LAYER_DISMISSAL_URL, 'managed compiled layer-dismissal exa
 const stackUrl = await moduleUrl(new URL('../src/layer/layer_stack.js', import.meta.url), 'A');
 const controllerUrl = await moduleUrl(new URL('../src/layer/use_layer_dismissal.js', import.meta.url), 'A');
 const copyUrl = await moduleUrl(new URL('../src/layer/use_layer_dismissal.js', import.meta.url), 'B');
+const dialogUrl = await moduleUrl(new URL('../src/dialog/dialog_dismissal.js', import.meta.url), 'A');
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const escape = async () => {
@@ -113,6 +114,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate('b.dispose()');
   assert.deepEqual(await evaluate('counts'), {keydown:0, compositionstart:0, compositionend:0, blur:0});
   await evaluate(`document.addEventListener = add; document.removeEventListener = remove; clear()`);
+
+  const cancelChannels = await evaluate(`(async () => {
+    const {DialogDismissalController: DialogController} = await import(${JSON.stringify(dialogUrl)});
+    const results = [];
+    for (const fallback of [false, true]) {
+      const root = document.createElement('dialog');
+      root.innerHTML = '<button>Cancel-channel focus</button>'; document.body.append(root);
+      if (fallback) Object.defineProperty(root, 'requestClose', {value:undefined, configurable:true});
+      let requests = 0; const events = [];
+      const controller = new DialogController(root, () => requests++);
+      controller.setOptions(true, false, false, 0);
+      root.addEventListener('cancel', event => events.push({prevented:event.defaultPrevented, trusted:event.isTrusted}));
+      root.showModal();
+      const claimed = key(root.querySelector('button'));
+      results.push({fallback, requests, events, claimed, stillOpen:root.open});
+      controller.dispose(); root.close(); root.remove();
+    }
+    return results;
+  })()`);
+  console.log('Dialog-owned cancel capability paths:', JSON.stringify(cancelChannels));
+  assert.equal(cancelChannels.length, 2);
+  for (const result of cancelChannels) {
+    assert.equal(result.requests, 1, JSON.stringify(result));
+    assert.equal(result.events.length, 1, JSON.stringify(result));
+    assert.equal(result.events[0].prevented, true, JSON.stringify(result));
+    assert.equal(result.claimed, true, JSON.stringify(result));
+    assert.equal(result.stillOpen, true, 'cancel notification does not bypass caller-controlled refusal');
+    if (result.fallback) assert.equal(result.events[0].trusted, false, 'legacy capability fallback is an explicit synthetic notification');
+  }
 
   const orders = await evaluate(`(${orderingCases})(Controller, Copy)`);
   assert.equal(orders.length, 102, 'all registration/replacement permutations, fresh cycles and boundary fixtures run');

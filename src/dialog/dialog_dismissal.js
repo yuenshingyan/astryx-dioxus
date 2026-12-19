@@ -15,7 +15,7 @@ export class DialogDismissalController {
     this.#dismissal = new LayerDismissalController({
       getContainer: () => this.#dialog,
       isPresent: () => this.#dialog.open,
-      onDismiss: () => this.#requestClose(),
+      onDismiss: () => this.#requestCancel(),
     });
     dialog.addEventListener('cancel', this.#onCancel);
     dialog.addEventListener('keydown', this.#onKeyDown);
@@ -25,6 +25,19 @@ export class DialogDismissalController {
     this.#isActive = isOpen && !isInline;
     this.#behavior = isRequired ? 'block' : 'close';
     this.#dismissal.setOptions(isOpen, depth, this.#behavior, !isInline, this.#dialog.ownerDocument);
+  }
+
+  #requestCancel() {
+    // Existing Dialog consumers observe cancel requests as well as controlled
+    // state changes. Route the stack's decision through that same owned channel
+    // without allowing a second native Escape close-watcher action.
+    if (typeof this.#dialog.requestClose === 'function') {
+      this.#dialog.requestClose();
+    } else {
+      const event = this.#dialog.ownerDocument.createEvent('Event');
+      event.initEvent('cancel', false, true);
+      this.#dialog.dispatchEvent(event);
+    }
   }
 
   #onKeyDown = event => {
