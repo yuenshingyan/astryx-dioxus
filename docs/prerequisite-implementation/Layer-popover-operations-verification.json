@@ -1,0 +1,377 @@
+{
+  "component": "Layer-Popover-operation-ledger-prerequisite",
+  "status": "bounded-source-ledger-and-existing-HoverCard-accounting-verified; pending-exact-head-CI-and-merge",
+  "base": "94c33acc238633c1d95a286843509da18591b980",
+  "checked_implementation_head": "a2459767cd140053d64b606734797548640989c3",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "upstream": [
+    {
+      "path": "packages/core/src/Layer/popoverOperations.ts",
+      "git_blob": "c516a4b44c3705381349807a650ab5789c04a55e",
+      "sha256": "d802f9e94c532b1e7bb2dfda64d0643c02a610e4f3aa40f8048faa14bfd83ced"
+    },
+    {
+      "path": "packages/core/src/Layer/popoverOperations.test.ts",
+      "git_blob": "5e77b6123b80e101f40902511810319c08084409",
+      "sha256": "d8c8094095851778872e4f67a5f8a1ba35ce23e5da0ed6251cc04e5c5a7ff955"
+    },
+    {
+      "path": "packages/core/src/Layer/useLayer.tsx",
+      "git_blob": "46a979075030e09b37bb6cf853d7194bef210470",
+      "sha256": "648771dace1c639c288f164bc835328e03854b7db2c440608b479ab5eaa2c35b"
+    },
+    {
+      "path": "packages/core/src/utils/sharedRealm.ts",
+      "git_blob": "742046774dbef2c0756224214870d4bca1c1b753",
+      "sha256": "8fc16b9e502fd7a39cf84ce06c5e7ae70a42f257ef55132eced5683f5e8d6542"
+    }
+  ],
+  "source_fingerprint": "0697dd61e604fc8c2ed0ba41fa93825f0dc1e257fab176ccce84ef51f985b6c4",
+  "fingerprint_algorithm": "SHA256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    "README.md": "56bde49e1d58baa879ddf9d1a18ff09712df7e897a49cd895992473b2b6828b6",
+    "docs/popover-operations-port.md": "1b1a9183e8c802b7ecb2a9c881f7190858af5a21d30b73819fd432f2ce75c479",
+    "examples/layer_hosts.rs": "12218f6bc6cf0f757c6749a269bb0344cedca98a635d30dcf97d9096452f9ea6",
+    "scripts/bundle_runtime_modules.py": "ebd4ab6ea460fdbc194218561de34fb346dad00242ad322c1b56094032f2e5c4",
+    "scripts/test_bundle_runtime_modules.py": "3bb5f807d4bdf15cdfdbc464e8b18416f7a6ef368f93228a2a89d03adf89ece3",
+    "scripts/test_verify_queue_contribution.py": "f26294d57898be45f783c3eb77e2ee8688df11a08a9440f20fb67966330bf239",
+    "scripts/verify_queue_contribution.py": "c2a19d424a88cdf0efa279cabda33ab1ab7db4be4b7b86e313498e71ffdcb820",
+    "src/hover_card/hover_card.js": "5bef43ace98af2b20fcab812e338bb4220acef2a232ece38671930620e0e71c1",
+    "src/hover_card/use_hover_card.rs": "6034d7be1b9a6fb3c3f9e69aeb333bf685642a0db4cc57c5f9abe2ebeefc6a24",
+    "src/layer/layer_host.js": "c01dadd543f2c51916a22d1e96d4ae03ea09eddb084430554a5a1a95863d52c1",
+    "src/layer/popover_operations.js": "ace313c228c69e38283e3bcb5a723a2728ee877e1703120d3140610012157a0e",
+    "src/utils/input_stream.rs": "5fda4840ae0a143378598a77fe48181b2bd11d5d19dbfb76e6b87e90309e8f7a",
+    "src/utils/shared_realm.js": "65131f856280ad085868e4f6b90a38ab90676cc90adb7ccf164efce82eaa6340",
+    "src/utils/shared_realm_module.js": "e00c7f30a679ad7b7197d52032df368ab08c4744143fc5ccd9c361626294ea2c",
+    "tests/popover_operations.browser.mjs": "a1807f7d91480ea0e193ab25d700636c0391fdb1ca698edb40a467952b8790e4"
+  },
+  "scope": "Original Layer per-document own/native-hide accounting and callback batch replay; original utils weak constructors on existing Dioxus-private namespace. HoverCard existing native show/close/disposal calls counted and unrequested logical-open hides observed. No reveal scheduling/retry/public API/dependency/anchor lifetime or global Layer fallback changes.",
+  "source_adaptations": [
+    "Private count/ended/replay helpers qualified to avoid name collisions in existing scoped eval concatenation; five operation entry names retained",
+    "Existing astryx.dioxus.shared namespace preserved; not React Core registry; weak constructors follow pinned sharedState without inventing shape-validation policy",
+    "Generated existing shared-realm module additionally exports weak constructors; raw eval owner remains independently editable"
+  ],
+  "proof": [
+    "21 real-DOM source-order/document/copy checks: immediate/nested/same-realm copies, operation errors/finally, browser/own distinction and overlap, postponed replay, removal backstop and second-document isolation",
+    "10 controlled blank-page scheduler/resource checks: exact timer/listener loser cleanup, late toggles/no negative drift, batch then separate callbacks, caught expected replay error and surviving callback",
+    "Actual native auto-popover closes from trusted Escape and exposes browser-hide state during actual beforetoggle; separate from synthetic toggle helper probes",
+    "Compiled Dioxus HoverCard show/normal-close/disposal expose active own count during native events, then queued probe replays after count ends; external native hide while logical-open remains true exposes distinct browser count",
+    "Actual generated-module/eval weak-helper interoperability executed in generator regression; same registered version shares weak objects and version change isolates",
+    "Original compiled HoverCard call sites fail unchanged accounting/replay assertion in retained baseline run; fixed files restored byte-exact afterward",
+    "All previous49 bounded browser suites retained; no scheduling recovery algorithm claimed"
+  ],
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.063
+      },
+      {
+        "name": "runtime-modules",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_runtime_modules.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.042
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.295
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 22.5
+      },
+      {
+        "name": "tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline"
+        ],
+        "exit_code": 0,
+        "seconds": 500.167
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 91.162
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--example",
+          "layer_hosts",
+          "--example",
+          "layer_click_boundary",
+          "--example",
+          "dialog_layer_boundary",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 54.616
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "text_patterns",
+          "--example",
+          "layer_hosts",
+          "--example",
+          "layer_click_boundary",
+          "--example",
+          "dialog_layer_boundary",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 67.331
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.47
+      },
+      {
+        "name": "module-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_bundle_runtime_modules.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.265
+      },
+      {
+        "name": "recovery-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_recover_terminated_queue_tasks.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.052
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 9.429
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.407
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05
+      },
+      {
+        "name": "syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/popover_operations.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.052
+      },
+      {
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast', 'layer_dismissal', 'use_focus_trap', 'dialog', 'use_imperative_dialog_closure', 'use_imperative_alert_dialog_closure', 'alert_dialog', 'lightbox', 'power_search', 'tokenizer', 'input_stream', 'input_hold_interaction', 'dialog_entrance_input', 'dialog_naming', 'dialog_header_closure', 'layer_anchor_names', 'tooltip_presentation', 'text_tooltip', 'heading', 'button', 'icon_button', 'link', 'layer_host', 'hover_card', 'use_hover_card', 'hover_card_closure', 'use_hover_card_closure', 'selectable_card_layer', 'layer_click_boundary', 'dialog_layer_boundary', 'popover_operations'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 786.812
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.11
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.075
+      }
+    ],
+    "rust_doc_tests": 1891,
+    "browser_suites": [
+      "command_palette_with_options",
+      "command_palette",
+      "command_palette_input",
+      "command_palette_empty",
+      "command_palette_empty_closure",
+      "command_palette_footer",
+      "command_palette_item",
+      "command_palette_list",
+      "command_palette_group",
+      "command_palette_group_closure",
+      "typeahead",
+      "typeahead_closure",
+      "base_typeahead",
+      "use_typeahead",
+      "announcement",
+      "toast",
+      "use_toast",
+      "use_focus_trap",
+      "dialog",
+      "use_imperative_dialog_closure",
+      "use_imperative_alert_dialog_closure",
+      "alert_dialog",
+      "lightbox",
+      "power_search",
+      "tokenizer",
+      "input_stream",
+      "input_hold_interaction",
+      "dialog_entrance_input",
+      "dialog_naming",
+      "dialog_header_closure",
+      "tooltip_presentation",
+      "text_tooltip",
+      "button",
+      "icon_button",
+      "link",
+      "hover_card",
+      "use_hover_card",
+      "hover_card_closure",
+      "use_hover_card_closure",
+      "selectable_card_layer",
+      "create_static_source",
+      "spinner",
+      "text",
+      "layer_anchor_names",
+      "layer_dismissal",
+      "heading",
+      "layer_host",
+      "popover_operations",
+      "layer_click_boundary",
+      "dialog_layer_boundary"
+    ],
+    "runner_tests": 41,
+    "runtime_module_tests": 7,
+    "recovery_tests": 3,
+    "main_planning_tests": 47,
+    "installed_v2_parser": "passed; parse-only; no dispatch"
+  },
+  "retained_failures_and_reviews": [
+    "pre-fix-compiled-regression.log: original HoverCard native calls do not enter shared own ledger or schedule deferred probe; unchanged compiled assertion fails",
+    "hover_card.js.base/.fixed and use_hover_card.rs.base/.fixed: baseline/fixed source byte archives; fixed content restored in finally",
+    "focused-browser.log: new helper/native/compiled suite plus existing HoverCard/useHoverCard pass",
+    "static-review.log: no bounded correctness/resource/interop/evidence blocker; full verification pending at review time"
+  ],
+  "unchanged": [
+    "75-second browser process budgets and all earlier assertion sets",
+    "HoverCard reveal scheduling, requested/actual visibility notifications, timers, anchor snapshot restore and caller-owned operations",
+    "CSS, dependencies, canonical requirements/inventory, queues/results/reports/archives and all holds",
+    "private coordinator runtime and unpublished Layer adaptations"
+  ],
+  "limits": [
+    "Deferred replay tested as helper contract; HoverCard has no new deferred reveal retry or full context-controller recovery algorithm",
+    "Detached batch callbacks do not serially wait for new asynchronous operations started by earlier callbacks; callers recheck conditions on replay",
+    "Expected replay error is caught by controlled fake-scheduler harness; not independent uncaught browser-error delivery proof",
+    "Fake schedulers used only synchronously on blank helper page and restored before real native/compiled cases; no production clocks altered",
+    "Two helper copies share existing Dioxus-private slots in same JS realm; not React/cross-window realm or separately compiled Rust library interoperability proof",
+    "Logical-open external hide observation does not reconcile existing caller state or alter anchor restore semantics",
+    "No full context hosting/inheritance, all-overlay migration, caller replay cancellation, independent React paint/hydration/device/speech proof; all eight useKeyboardHint details remain open",
+    "No canonical detail/parent credit or hold release; known unrelated TopNavMenu20-pixel failure and other retained blockers unchanged"
+  ],
+  "inventory": {
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "open_details": 2235
+  }
+}
