@@ -32,9 +32,11 @@ was also downloaded/verified (`69b053e64622468f34212b9b3b7dc274c8f38947`).
 
 - `src/text/truncation_tooltip.js` owns measured overflow and first interest.
   Overflow preloads presentation, without creating a layer or description.
-- `src/tooltip/truncation_presentation.js` and
-  `src/layer/truncation_presentation.js` are **separate Dioxus assets**, loaded
-  by native dynamic imports. Neither module's implementation is concatenated
+- `src/tooltip/truncation_presentation.js` and the generated
+  `src/layer/truncation_presentation_module.js` are **separate Dioxus assets**,
+  loaded by native dynamic imports. The latter combines the independently
+  editable Layer presentation and [anchor-name helper](layer-anchor-name-port.md)
+  sources under their original Layer owner. Neither presentation is concatenated
   into the eval bridge. Existing dependencies/features suffice.
 - Tooltip owns the document-shared loaded/pending cache and pending presentation
   actions. Held hover starts its 200ms delay when code becomes available; focus

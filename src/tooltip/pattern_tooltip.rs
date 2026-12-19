@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 
 const TRUNCATION_PRESENTATION: Asset = asset!("/src/tooltip/truncation_presentation.js");
-const TRUNCATION_LAYER_PRESENTATION: Asset = asset!("/src/layer/truncation_presentation.js");
+const TRUNCATION_LAYER_PRESENTATION: Asset = asset!("/src/layer/truncation_presentation_module.js");
 
 pub(crate) fn use_pattern_tooltip(id: String, name: String) -> EventHandler<MountedEvent> {
     let mut controller = use_signal(|| None::<document::Eval>);

@@ -6,7 +6,7 @@ import {inputStreamSources} from './internal/input_stream_sources.mjs';
 const page = await openTooltipPage();
 const {evaluate, waitFor, send} = page;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const moduleUrls = await Promise.all(['src/tooltip/truncation_presentation.js', 'src/layer/truncation_presentation.js'].map(async path => `data:text/javascript;base64,${Buffer.from(await readFile(path)).toString('base64')}`));
+const moduleUrls = await Promise.all(['src/tooltip/truncation_presentation.js', 'src/layer/truncation_presentation_module.js'].map(async path => `data:text/javascript;base64,${Buffer.from(await readFile(path)).toString('base64')}`));
 const scripts = await Promise.all([...inputStreamSources, 'src/private_attributes/layer_root.js','src/layer/layer_surface_press.js','src/utils/trigger_focus.js','src/layer/gesture_counter.js','src/layer/use_touch_trigger.js','src/text/truncation_tooltip.js','src/tooltip/use_tooltip.js','src/motion/theme_timing.js','src/hooks/use_press_feedback/press_feedback.js'].map(p=>readFile(p,'utf8')));
 try {
   await evaluate(`(()=>{const truncationPresentationUrls = ${JSON.stringify(moduleUrls)};${scripts.join('\n')}

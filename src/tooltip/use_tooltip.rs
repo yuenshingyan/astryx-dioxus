@@ -11,7 +11,7 @@ use crate::{LayerPlacement, PopoverAlignment};
 
 pub(crate) const TRUNCATION_PRESENTATION: Asset = asset!("/src/tooltip/truncation_presentation.js");
 pub(crate) const TRUNCATION_LAYER_PRESENTATION: Asset =
-    asset!("/src/layer/truncation_presentation.js");
+    asset!("/src/layer/truncation_presentation_module.js");
 
 pub(crate) const TOOLTIP_CONTROLLER: &str = concat!(
     include_str!("../private_attributes/layer_root.js"),

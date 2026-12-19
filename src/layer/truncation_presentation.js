@@ -13,13 +13,9 @@ const closeTransitionKeepsShown = tip => {
 };
 export const createLayerPresentation = (element, tip, placement) => {
   const name = `--astryx-truncation-${tip.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-  const names = () => (element.style.getPropertyValue('anchor-name') || '').split(',').map(x => x.trim()).filter(x => x && x !== 'none');
-  const add = () => element.style.setProperty('anchor-name', [...new Set([...names(), name])].join(', '));
-  const remove = () => {
-    const remaining = names().filter(x => x !== name);
-    if (remaining.length) element.style.setProperty('anchor-name', remaining.join(', '));
-    else element.style.removeProperty('anchor-name');
-  };
+  // The generated Layer module supplies the independently owned list helpers.
+  const add = () => addAnchorName(element, name);
+  const remove = () => removeAnchorName(element, name);
   tip.style.positionAnchor = name;
   tip.dataset.placement = placement;
   let generation = 0;

@@ -40,6 +40,17 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(selection({"src/layer/layer_stack.js"}, candidates),
                          (True, True, [], names))
 
+    def test_anchor_sources_and_generator_require_real_presentation_consumers(self):
+        names = ["button", "heading", "icon_button", "layer_anchor_names", "link", "text",
+                 "text_tooltip", "tooltip_presentation"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names}
+        for path in ["src/layer/anchor_name.js", "src/layer/truncation_presentation.js",
+                     "src/layer/truncation_presentation_module.js", "src/tooltip/use_tooltip.rs",
+                     "src/tooltip/pattern_tooltip.rs", "scripts/bundle_runtime_modules.py"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True, [], names))
+        self.assertEqual(BROWSER_TARGETS["layer_anchor_names"], ("text_patterns", "TEXT_URL"))
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(

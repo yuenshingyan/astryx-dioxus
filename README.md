@@ -122,7 +122,10 @@ review gates remain separate, including for integrated entries.
 The [useKeyboardHint audit](docs/use-keyboard-hint-audit.md) records its missing
 shared Layer prerequisites. The [shared dismissal prerequisite](docs/shared-layer-dismissal-port.md)
 adds depth/FocusTrap/Dialog routing and the explicitly approved correction to the
-inherited ordering cycle. All eight hook details remain open; this is not a completed port.
+inherited ordering cycle. The [Layer anchor-name helper](docs/layer-anchor-name-port.md)
+is used by the existing demand-loaded truncation presentation without changing its
+lifecycle. The full context renderer and all eight hook details remain open; this
+is not a completed port.
 
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.
