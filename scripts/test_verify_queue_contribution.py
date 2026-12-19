@@ -101,6 +101,18 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(BROWSER_TARGETS["dialog_layer_boundary"],
                          ("dialog_layer_boundary", "DIALOG_LAYER_BOUNDARY_URL"))
 
+    def test_popover_ledger_and_weak_helper_changes_select_compiled_consumers(self):
+        names = ["dialog", "dialog_layer_boundary", "hover_card", "hover_card_closure",
+                 "layer_click_boundary", "layer_host", "popover_operations", "selectable_card_layer",
+                 "use_hover_card", "use_hover_card_closure"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/layer_host.rs"}
+        for path in ["src/layer/popover_operations.js", "src/utils/shared_realm.js",
+                     "src/utils/shared_realm_module.js", "scripts/bundle_runtime_modules.py",
+                     "src/hover_card/use_hover_card.rs", "src/hover_card/hover_card.js"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True, ["layer_host"], names))
+        self.assertEqual(BROWSER_TARGETS["popover_operations"], ("layer_hosts", "LAYER_HOST_URL"))
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(

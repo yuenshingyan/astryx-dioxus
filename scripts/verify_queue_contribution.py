@@ -25,6 +25,7 @@ BROWSER_TARGETS = {
     "layer_dismissal": ("layer_dismissal", "LAYER_DISMISSAL_URL"),
     "layer_anchor_names": ("text_patterns", "TEXT_URL"),
     "layer_host": ("layer_hosts", "LAYER_HOST_URL"),
+    "popover_operations": ("layer_hosts", "LAYER_HOST_URL"),
     "layer_click_boundary": ("layer_click_boundary", "LAYER_CLICK_BOUNDARY_URL"),
     "dialog_layer_boundary": ("dialog_layer_boundary", "DIALOG_LAYER_BOUNDARY_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
@@ -71,12 +72,14 @@ def selection(changed, candidates):
         if (file in {"src/layer/layer_host.js", "src/layer/layer_host.rs", "src/layer/mod.rs",
                      "src/private_attributes/layer_portal_boundary.js", "src/private_attributes/layer_root.js",
                      "src/private_attributes/layer_root.rs", "src/private_attributes/mod.rs", "examples/layer_hosts.rs",
-                     "src/layer/layer_click_boundary.rs", "examples/layer_click_boundary.rs"}
+                     "src/layer/layer_click_boundary.rs", "examples/layer_click_boundary.rs",
+                     "src/layer/popover_operations.js", "src/utils/shared_realm.js",
+                     "src/utils/shared_realm_module.js", "scripts/bundle_runtime_modules.py"}
                 or parts[:2] == ("src", "hover_card")
                 or parts[:3] in {("tests", "fixtures", "layer-host"), ("tests", "fixtures", "layer-click-boundary")}):
             implementation = True
             browser_required = True
-            owners.update({"layer_host", "layer_click_boundary", "dialog", "dialog_layer_boundary", "hover_card", "hover_card_closure",
+            owners.update({"layer_host", "popover_operations", "layer_click_boundary", "dialog", "dialog_layer_boundary", "hover_card", "hover_card_closure",
                            "use_hover_card", "use_hover_card_closure", "selectable_card_layer"})
         if file in {"src/layer/anchor_name.js", "src/layer/truncation_presentation.js",
                     "src/layer/truncation_presentation_module.js", "src/tooltip/use_tooltip.rs",

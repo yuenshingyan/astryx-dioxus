@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,7 @@ class RuntimeModuleTests(unittest.TestCase):
     def test_module_exports_do_not_depend_on_trailing_whitespace(self):
         self.assertEqual(module_source('function sharedState() {}\n\n'),
                          module_source('function sharedState() {}'))
-        self.assertTrue(module_source('').endswith('export {sharedKey, realmValue, sharedState};\n'))
+        self.assertTrue(module_source('').endswith('export {sharedKey, realmValue, sharedState, sharedWeakMap, sharedWeakSet};\n'))
 
     def test_check_rejects_missing_or_edited_generated_module_without_writing(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -48,6 +49,21 @@ class RuntimeModuleTests(unittest.TestCase):
                     bundle.main()
                 self.assertEqual(edited.exception.code, 1)
                 self.assertEqual(output.read_bytes(), before)
+
+    def test_weak_helpers_share_existing_eval_and_module_protocol(self):
+        source = (ROOT / SOURCE).read_text()
+        module = (ROOT / OUTPUT).read_text()
+        script = ("import assert from 'node:assert/strict'; const source=" + json.dumps(source)
+                  + "; const module=await import('data:text/javascript,'+encodeURIComponent(" + json.dumps(module) + "));"
+                  + "const other=new Function(source+'\\nreturn {sharedWeakMap,sharedWeakSet}')();"
+                  + "const key={},map=module.sharedWeakMap('test/weak-map',1),set=module.sharedWeakSet('test/weak-set',1);"
+                  + "assert.ok(map instanceof WeakMap);assert.ok(set instanceof WeakSet);map.set(key,7);set.add(key);"
+                  + "assert.equal(other.sharedWeakMap('test/weak-map',1).get(key),7);"
+                  + "assert.equal(other.sharedWeakSet('test/weak-set',1).has(key),true);"
+                  + "assert.notEqual(module.sharedWeakMap('test/weak-map',2),map);")
+        result = subprocess.run(['node', '--input-type=module', '-e', script],
+                                capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
 
     def test_layer_bundle_preserves_both_source_owners(self):
         anchors = (ROOT / ANCHOR_SOURCE).read_text()
