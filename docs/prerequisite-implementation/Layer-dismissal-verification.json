@@ -1,0 +1,465 @@
+{
+  "component": "Layer-dismissal-prerequisite",
+  "status": "bounded-prerequisite-verified; pending-final-head-CI-and-merge",
+  "base": "94084fceac06188394e13fdb393c5e8ee071b119",
+  "checked_implementation_head": "56befd8a5b004daff44ce02088aa94bac058a556",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "files": [
+      {
+        "path": "packages/core/src/hooks/useKeyboardHint.tsx",
+        "git_blob": "d8840a08c5ed67ead36d03e77d84d1af6a213e2d",
+        "sha256": "b5f4df93d61fc2bb85f244a9b0e17883b963b032eaa7a04c2b74bc3baacb11e4",
+        "bytes": 9738
+      },
+      {
+        "path": "packages/core/src/hooks/useKeyboardHint.doc.mjs",
+        "git_blob": "b23f0ca5be1c165f35bb5478582bbe6ff7d52608",
+        "sha256": "726dfb92eff538d1c728790a77671220ac15267dc348d963b8205cf5eafcb67d",
+        "bytes": 6581
+      },
+      {
+        "path": "packages/core/src/hooks/useKeyboardHint.test.tsx",
+        "git_blob": "c474bda49fe1659ef5bc6410a5c856c17243df62",
+        "sha256": "056fecaf5a21f3dffd6b9731facc5e8f0b6e105c01c97497451b688b55b832da",
+        "bytes": 9357
+      },
+      {
+        "path": "packages/core/src/hooks/anchoredHint.tsx",
+        "git_blob": "955324e9884a7271b0f98d441d9ae7f9e458148b",
+        "sha256": "e6e9a3bf4e950ba4ee49c9f1f93a9658d11a80d19b5a8dbc233a16447d758af8",
+        "bytes": 3208
+      },
+      {
+        "path": "packages/core/src/Layer/useLayer.tsx",
+        "git_blob": "46a979075030e09b37bb6cf853d7194bef210470",
+        "sha256": "648771dace1c639c288f164bc835328e03854b7db2c440608b479ab5eaa2c35b",
+        "bytes": 100613
+      },
+      {
+        "path": "packages/core/src/Layer/useLayerDismissal.ts",
+        "git_blob": "bb8ac0a662b62c3cfe0e7b1ebfc4a6d44b8d82b3",
+        "sha256": "251b7ea164ea04922ec0472ed6fd062fec3a18663f77fef386eb8b0bbb99773b",
+        "bytes": 7328
+      },
+      {
+        "path": "packages/core/src/Layer/layerStack.ts",
+        "git_blob": "d83aed04eeb999178c686405cc5036a632391dcb",
+        "sha256": "e8bc33645b9c98071b9dea65099668e5a5c3dbd44dce87f0dd4835bf4d1ad5df",
+        "bytes": 19308
+      },
+      {
+        "path": "packages/core/src/Layer/LayerDepthContext.tsx",
+        "git_blob": "5954c832495bddb618509c49a61759d1a4923e7b",
+        "sha256": "ea123d4ff3a2e43f7ba869f1bca9bdbed153a6f1d04a32a38e8111bbcc7a6121",
+        "bytes": 2486
+      },
+      {
+        "path": "packages/core/src/Layer/layerScopedContext.tsx",
+        "git_blob": "3e209225d83f5b6e5ba4d41678802bcff2777d0d",
+        "sha256": "4a3af8b04ec42b4c51ed1e1bfc0c1b142baaa3480a851b53ce9b7cc6fc59087b",
+        "bytes": 2069
+      },
+      {
+        "path": "packages/core/src/utils/sharedRealm.ts",
+        "git_blob": "742046774dbef2c0756224214870d4bca1c1b753",
+        "sha256": "8fc16b9e502fd7a39cf84ce06c5e7ae70a42f257ef55132eced5683f5e8d6542",
+        "bytes": 5640
+      },
+      {
+        "path": "packages/core/src/utils/ime.ts",
+        "git_blob": "c997ccaa47be20997fa99935767e15a6d15f14ea",
+        "sha256": "2e04051ea42283d6023bc4c79e1c9af6714ff8e3ef1faccefa6d392d9d7d2d2d",
+        "bytes": 1612
+      },
+      {
+        "path": "packages/core/src/Toolbar/Toolbar.tsx",
+        "git_blob": "c6b70196c044a774fa59361fa339bda89e15f806",
+        "sha256": "10550744685c3bce022460e3f1afefb1c343ad98898c1a2e8bbbc7fc73834ec7",
+        "bytes": 15566
+      },
+      {
+        "path": "packages/core/src/TabList/TabList.tsx",
+        "git_blob": "8513e9b8f3bbd84d720d535fffc12ccad6f01ac5",
+        "sha256": "fed3aea3b2d4c98e26b21b2fb114b53fa81b4a374c4d3d5555ff0e11c1b2752a",
+        "bytes": 28000
+      },
+      {
+        "path": "packages/core/src/SegmentedControl/SegmentedControl.tsx",
+        "git_blob": "47a0884d98d7a236387846024d223e4243bdfbe4",
+        "sha256": "375b25d2aa4a1cc43fe35956ba2fe5c765b8af79487f3dcf060acb79b5bd3c39",
+        "bytes": 22878
+      },
+      {
+        "path": "packages/core/src/Dialog/Dialog.tsx",
+        "git_blob": "efec753325d7a669d8092dc1fd1884269471d558",
+        "sha256": "1813000c0f0e96da5d23b01ed443a79a4ce381477c23f95ffb6011a821c4f485",
+        "bytes": 38026
+      },
+      {
+        "path": "packages/core/src/theme/tokens.stylex.ts",
+        "git_blob": "ec6ecd40da08501602ad730274d028d79640a1c9",
+        "sha256": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818",
+        "bytes": 22274
+      },
+      {
+        "path": "packages/cli/assets/templates/blocks/components/Hooks/useKeyboardHintHookUsage.tsx",
+        "git_blob": "3f37bb845655abcde6b0f2ce103af258625af463",
+        "sha256": "49b877440a20c121e54fb6e24a753ec981268aa313bd8bbafbcb769a916e1341",
+        "bytes": 2377
+      },
+      {
+        "path": "packages/core/src/hooks/useFocusTrap.ts",
+        "git_blob": "09a4821dd6a94adc0754efdf2a6bf286e3fac602",
+        "sha256": "9f7bb2c308260f2e5c19d15ce716de0184e34e28d32809b20498ea22fc02be13",
+        "bytes": 25061
+      },
+      {
+        "path": "packages/core/src/Layer/index.ts",
+        "git_blob": "3d49d1f86eddf08481558a74acf729edf6056b8e",
+        "sha256": "f59bbde7bebd92ed1dded680b2fa99ec69e35d31d67b0ae5f41632b72e98ef17",
+        "bytes": 2454
+      }
+    ],
+    "verification": "Raw bytes Git-blob SHA1 equal pinned Git tree, with independent SHA256; no browser/runtime proof."
+  },
+  "source_fingerprint": "a1f0444ec63334c530089086d6a8c15adad58bfac7aa780e03a0957caaa732a5",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, file bytes, NUL",
+  "source_files": {
+    ".github/workflows/ci.yml": "b1d6a7b68e3abad8fc4e8f6842e0a9ef428d3c69eb74e031590eaa3d672d579d",
+    "README.md": "67493d5109f7cf1b0cff7302d383830221c79a63689f46280d6e33f68915ca64",
+    "docs/prerequisite-implementation/Layer-dismissal-draft.json": "d6157a13a173d1396ed91b53920d2dc44b8f1a87d5247c120be406703e2dd3cd",
+    "docs/shared-layer-dismissal-draft.md": "523edbed807151729b6292d301ef0c1cff820acfdabbeaa20a3b4d898c002364",
+    "docs/shared-layer-dismissal-port.md": "3d305baae3acf9b66c43901568084a87e9d3caa2458bfec134ef9a520135facc",
+    "docs/use-keyboard-hint-audit.md": "023dfbcf7006783a2adc427a677ec5b5611064bf7e09dccf7437ee7c809f8508",
+    "examples/layer_dismissal.rs": "f97b5e4a13ee3e53a315efc9f7aefdbbf3a7944d0fca41734f6187a4d6314a54",
+    "scripts/bundle_runtime_modules.py": "1706a6fbdcede3f40d1a0c0f8db2594ce5b4b2c0cdddf51f364e5fa90badf20c",
+    "scripts/test_bundle_runtime_modules.py": "b9c0222adac2fcee238d20707f2879e06ad7321096ea511f41d42b047ef2512b",
+    "scripts/test_verify_queue_contribution.py": "7c80cbd4fbf015fa443436f9a5dcd9eefb688e8fa13a95750451356e01bbcf4f",
+    "scripts/verify_queue_contribution.py": "9a89a4443e7c8c08395fd5df8fce18c295d2ba668c87d477a8463d9f63333e37",
+    "src/dialog/component.rs": "668475f75eb461439edf02cc0f05f331535afcae6f77764b859f47bf79ba3f38",
+    "src/dialog/dialog.js": "bc88c24feec19953b85697efdef84c924372458b67ad98f805c9cbc8d78d4bcb",
+    "src/dialog/dialog_dismissal.js": "1dec318633a09500e6408bbd8752f12a9cb669b1191d351fa4bcbfad01de335b",
+    "src/dialog/dialog_dismissal.rs": "7ce5d636d5b5ce34863d955920247889b0c6e2136d72a8e5aee8b7249d3d9996",
+    "src/dialog/mod.rs": "4b69336c730a799d7a88ecdd87c9cc6bf5933cc2abb0fd882c05db6378fb659c",
+    "src/hooks/use_focus_trap/dom.js": "e9340f9505fa11f2007228d0b67de0933d6a582da84264eb5f4bf00737ed39a0",
+    "src/hooks/use_focus_trap/dom.rs": "ef8e02bbe2bca9f6d94e706915509442a13681e87e9b4a6d4b2ff538ad6f6a5b",
+    "src/layer/layer_depth_context.rs": "e19eb6fb7ac86dfeb65f46d13d64d4b97c39352ba95df0b750334ba48084ef0b",
+    "src/layer/layer_stack.js": "5bd96810ed5622513d1e3b7fdfb35f77222aed02282edfc8f983888d91f16e52",
+    "src/layer/mod.rs": "d745b6d8ecd3407dad2c054f69c287530b112d88c7c48ddba607764e28304389",
+    "src/layer/use_layer_dismissal.js": "cb45624862abfb00b7827b7c7cc0903f719f49161e4a79cc0ffe64cf6bc95aea",
+    "src/layer/use_layer_dismissal.rs": "9cadc28d0fc2ab1296935ffb8e9f7c74fb311646d0e7003e6c6e84b08613c986",
+    "src/lib.rs": "a12b8a6b95b313fa74e1aed474b8c35dee7e05813f14739ebe9746e9b88bbc64",
+    "src/utils/ime.js": "b929504bf515df02dd9d56b6bedc91e55f20798605522d87a100e337e1d92b2f",
+    "src/utils/shared_realm.js": "211db2ed40be6abb9a2335484e3a94f73cb67fb5e811336515fd04f2f6a511cf",
+    "src/utils/shared_realm_module.js": "176f4c6a5d8328698ee8040abd83184f486f24ab7b7a5b0941234a1ff12636e8",
+    "tests/fixtures/layer-dismissal/module_url.mjs": "5cc5a8969311bc4b0d2a30a287f12868138892064766cceee895f1e113248cd8",
+    "tests/fixtures/layer-dismissal/order_cases.mjs": "83b332be99bb35171292f52d153d57e7ecb0ea453c6807906a4da2211c27c4b2",
+    "tests/layer_depth.rs": "0eefad890e7211a5ffa27417a3ab92e1de0a0d72851fced146c7803d30dd7793",
+    "tests/layer_dismissal.browser.mjs": "d906262471916dca32fce47b7e58f8a835246571cd8f3202750947d93a460764",
+    "tests/use_focus_trap.browser.mjs": "5453514056c41655b7c2d1ec439c0e334f7a0af4b4071b61f08d204fbda5acbe"
+  },
+  "approved_ordering": [
+    "Present entries in event document at greatest logical depth",
+    "Exclude DOM ancestors of other candidates at that depth",
+    "Greatest stable active-cycle sequence among remaining independent leaves"
+  ],
+  "approval": "User directly continued after the explicit replacement-policy question; this correction is no longer an unspecified behavior choice. It deliberately replaces the pinned cyclic scan.",
+  "proof": {
+    "original_ancestor_guard_retained": true,
+    "exact_peer_winner_added": true,
+    "ordering_cases": 102,
+    "cases": "36 initial/replacement permutations plus 36 fresh-cycle cases, 24 four-node chain permutations and six boundary fixtures. Uses actual source-module graph in real documents; distinct from compiled Rust/Dioxus bridge tests.",
+    "same_null_containers_eligible": true,
+    "absent_disabled_entries_do_not_exclude_parent": true,
+    "no_modality_priority_or_nontransitive_sort": true
+  },
+  "repaired_issues": [
+    {
+      "issue": "Pinned containment/sequence scan chose ancestor over present child through unrelated peer",
+      "resolution": "Approved depth/leaf/active-sequence selection, with retained failure and permutation/active-cycle guards"
+    },
+    {
+      "issue": "Active unregister-first replacement lost last-document composition protection",
+      "resolution": "Register replacement with stable token before old removal; core and compiled native cancel/purpose-change cases pass"
+    },
+    {
+      "issue": "Direct stack callback bypassed existing AlertDialog cancel observers",
+      "resolution": "Dialog-owned native requestClose when present; explicit synthetic notification fallback. Original AlertDialog assertion unchanged; native channel isTrusted=true and fallback isTrusted=false observed in Chrome; both preserve controlled refusal."
+    }
+  ],
+  "compatibility": [
+    "Existing public signatures, eval helper and Dioxus realm namespace preserved; generated ESM adapter freshness and negative tests in CI",
+    "FocusTrap focus-inside presence predicate is deliberate compatibility adapter, not full upstream equivalence",
+    "LayerDepthProvider is independent of content/theme/inset/toast owners and adds no DOM",
+    "Required native boundary prevention uses same dispatcher only when topmost; other overlay families remain outside universal arbitration scope",
+    "No new dependency, protocol-shape or global fallback policy, private Layer/research ancestry or diagnostic suppression"
+  ],
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.06
+      },
+      {
+        "name": "runtime-modules",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/bundle_runtime_modules.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.038
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.53
+      },
+      {
+        "name": "no-default",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--lib",
+          "--no-default-features"
+        ],
+        "exit_code": 0,
+        "seconds": 0.535
+      },
+      {
+        "name": "tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline"
+        ],
+        "exit_code": 0,
+        "seconds": 18.22
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 1.378
+      },
+      {
+        "name": "wasm",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "layer_dismissal",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "exit_code": 0,
+        "seconds": 52.677
+      },
+      {
+        "name": "wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "--example",
+          "showcase",
+          "--example",
+          "layer_dismissal",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 65.184
+      },
+      {
+        "name": "runner",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.308
+      },
+      {
+        "name": "module-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_bundle_runtime_modules.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.109
+      },
+      {
+        "name": "recovery-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_recover_terminated_queue_tasks.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.05
+      },
+      {
+        "name": "planning-tests",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/test_check_prerequisite_queue_plan.py"
+        ],
+        "exit_code": 0,
+        "seconds": 9.197
+      },
+      {
+        "name": "plan",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_prerequisite_queue_plan.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.414
+      },
+      {
+        "name": "index",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/index_astryx_tasks.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.048
+      },
+      {
+        "name": "syntax",
+        "command": [
+          "node",
+          "--check",
+          "tests/layer_dismissal.browser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.129
+      },
+      {
+        "name": "browser",
+        "command": [
+          "python3",
+          "-B",
+          "-c",
+          "import importlib.util,os;s=importlib.util.spec_from_file_location('r','scripts/verify_queue_contribution.py');r=importlib.util.module_from_spec(s);s.loader.exec_module(r);r.run_browser(['command_palette_with_options', 'command_palette', 'command_palette_input', 'command_palette_empty', 'command_palette_empty_closure', 'command_palette_footer', 'command_palette_item', 'command_palette_list', 'command_palette_group', 'command_palette_group_closure', 'typeahead', 'typeahead_closure', 'base_typeahead', 'use_typeahead', 'create_static_source', 'announcement', 'spinner', 'text', 'toast', 'use_toast', 'layer_dismissal', 'use_focus_trap', 'dialog', 'use_imperative_dialog_closure', 'use_imperative_alert_dialog_closure', 'alert_dialog', 'lightbox', 'power_search', 'tokenizer', 'input_stream', 'input_hold_interaction', 'dialog_entrance_input', 'dialog_naming', 'dialog_header_closure'],os.environ.copy())"
+        ],
+        "exit_code": 0,
+        "seconds": 494.874
+      },
+      {
+        "name": "installed-parser",
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "/Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/use-icon-f1bd6a79/installed_parser.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.114
+      },
+      {
+        "name": "whitespace",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.084
+      }
+    ],
+    "rust_doc_tests": 1883,
+    "browser_suites": 34,
+    "runner_tests": 34,
+    "module_generator_tests": 4,
+    "recovery_tests": 3,
+    "planning_tests": 47,
+    "actual_installed_v2_parser": "passed; parse-only",
+    "read_only_reviews": "Initial ordering review and cancel-channel follow-up found no concrete bounded blocker; static review is not runtime verification",
+    "browser_process_budget_seconds": 75,
+    "automatic_retry": false,
+    "assertion_comparator_tolerance_budget_relaxation": false,
+    "trace_filtering": false
+  },
+  "historical_draft": {
+    "head": "f1485505f3de80f4917572fe9b33b2ecae7e3da5",
+    "record": "docs/prerequisite-implementation/Layer-dismissal-draft.json",
+    "record_sha256": "d6157a13a173d1396ed91b53920d2dc44b8f1a87d5247c120be406703e2dd3cd",
+    "source_files_verified_against_original_head": true,
+    "earlier_CI_passed_but_browser_blocker_not_waived": true,
+    "all_failed_logs_and_original_artifact_preserved": true
+  },
+  "closure": {
+    "closed_requirements": [],
+    "full_parent_complete": false,
+    "inventory_delta": 0,
+    "integrated": 219,
+    "total": 261,
+    "outside": 42,
+    "open_ids": 2235
+  },
+  "queue_preservation": {
+    "main_tasks": 267,
+    "eligible": 0,
+    "held": 263,
+    "original_results": 4,
+    "coordinator_private_results": 14,
+    "coordinator_held": 254,
+    "held_recorded_counts_overlap": true,
+    "dispatch_assignment_hold_archive_report_result_or_canonical_text_changes": false
+  },
+  "publication_gates": [
+    "Fresh push and pull_request CI both attempt1 at unchanged final head",
+    "Checked/proposed/actual tree equality, confirmed merged state and fetched-main ancestry",
+    "Source fingerprint revalidation on fetched main; no inventory ledger increment"
+  ],
+  "remaining_gates": [
+    "Context-layer controller/rendering/hosting, anchored hints, public Rust useLayerDismissal API, useKeyboardHint and three integrations remain incomplete",
+    "Other overlay families are not all migrated into the stack; no universal event arbitration claim",
+    "No independent React/paint, physical IME/device/platform-back, speech, cross-Rust-crate context or hydration proof",
+    "Private Layer/research adaptations and full parent/dispatch holds stay separate"
+  ]
+}
