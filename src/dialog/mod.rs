@@ -5,6 +5,7 @@ mod dialog_header;
 mod use_imperative_dialog;
 
 pub use component::{Dialog, DialogPosition, DialogProps, DialogPurpose, DialogVariant};
+pub(crate) use dialog_context::use_is_inline_dialog;
 
 pub use dialog_header::{DialogHeader, DialogHeaderEdgeCompensation, DialogHeaderProps};
 pub use use_imperative_dialog::{

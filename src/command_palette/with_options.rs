@@ -306,12 +306,19 @@ pub fn CommandPaletteWithOptions(
         handle_key,
         listbox_id: (has_results && is_open).then(|| id.clone()),
         active_option_id: active_id.filter(|_| is_open),
+        item_ids: Rc::new(
+            selectable
+                .iter()
+                .map(|(index, item)| (item.id.clone(), format!("{id}-{index}")))
+                .collect(),
+        ),
+        selected_value: value.clone(),
+        select_item: select,
         is_inline,
         is_busy: is_open && is_busy,
     });
     let render_option = |(index, item): (usize, &TypeaheadOption)| {
         let is_selected = value.as_deref() == Some(item.id.as_str());
-        let is_highlighted = !item.is_disabled && active == Some(item.id.as_str());
         let content = render_item.map_or_else(
             || rsx! { "{item.label}" },
             |render| {
@@ -323,7 +330,7 @@ pub fn CommandPaletteWithOptions(
         );
         rsx! {
             CommandPaletteItem { key: "{item.id}", id: "{id}-{index}", value: item.id.clone(),
-                is_highlighted, is_selected, is_disabled: item.is_disabled, on_select: select,
+                is_disabled: item.is_disabled,
                 attributes: vec![onmousedown(move |event: MouseEvent| event.prevent_default())],
                 span { class: "astryx-command-palette__item-content", {content} }
                 if is_selected { CheckIndicator { state: CheckIndicatorState::Checked } }

@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
@@ -118,6 +120,16 @@ pub fn CommandPalette(
         handle_key,
         listbox_id: (has_results && is_open).then(|| id.clone()),
         active_option_id: active_id,
+        item_ids: Rc::new(
+            matches
+                .iter()
+                .map(|(source_index, option)| {
+                    (option.value.clone(), format!("{id}-{source_index}"))
+                })
+                .collect(),
+        ),
+        selected_value: None,
+        select_item: select,
         is_inline,
         is_busy: is_open && is_busy,
     });
@@ -130,9 +142,8 @@ pub fn CommandPalette(
                 attributes: vec![onmounted(move |event: MountedEvent| on_results_mounted.call(event))],
                 "aria-busy": (is_open && is_busy).then_some("true"),
                 if has_results {
-                    for (position, (source_index, option)) in matches.into_iter().enumerate() {
+                    for (source_index, option) in matches {
                         CommandPaletteItem { key: "{option.value}", id: "{id}-{source_index}", value: option.value.clone(),
-                            is_highlighted: position == index, on_select: select,
                             attributes: vec![onmousedown(move |event: MouseEvent| event.prevent_default())],
                             "{option.label}"
                         }

@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 
 #[derive(Clone, PartialEq)]
@@ -7,6 +10,9 @@ pub(super) struct CommandPaletteState {
     pub(super) handle_key: EventHandler<KeyboardEvent>,
     pub(super) listbox_id: Option<String>,
     pub(super) active_option_id: Option<String>,
+    pub(super) item_ids: Rc<HashMap<String, String>>,
+    pub(super) selected_value: Option<String>,
+    pub(super) select_item: EventHandler<String>,
     pub(super) is_inline: bool,
     pub(super) is_busy: bool,
 }
