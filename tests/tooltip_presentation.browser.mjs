@@ -17,7 +17,7 @@ const server = createServer(async (req,res) => {
     const complete = async () => {
       res.setHeader('Content-Type','text/javascript');
       if (mode === 'fail') {res.writeHead(503); res.end('unavailable'); return;}
-      res.end(await readFile(path === '/tooltip.js' ? 'src/tooltip/truncation_presentation.js' : 'src/layer/truncation_presentation.js'));
+      res.end(await readFile(path === '/tooltip.js' ? 'src/tooltip/truncation_presentation.js' : 'src/layer/truncation_presentation_module.js'));
     };
     if (mode === 'hold') held.push(complete); else await complete();
     return;

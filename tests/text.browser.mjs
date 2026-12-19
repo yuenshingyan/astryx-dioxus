@@ -97,7 +97,13 @@ try {
   }
   await click('tx-theme');
   await waitFor('!!document[Symbol.for("astryx.dioxus.truncation-presentation.v1")]?.loaded');
-  assert.equal(await evaluate('performance.getEntriesByType("resource").filter(entry=>/\\/assets\\/truncation_presentation-.*\\.js$/.test(new URL(entry.name).pathname)).length'),2,'Dioxus requests separate Tooltip and Layer asset modules');
+  const presentationAssets = await evaluate('performance.getEntriesByType("resource").map(entry=>new URL(entry.name).pathname)');
+  const tooltipAssets = presentationAssets.filter(path => /\/assets\/truncation_presentation-[^/]+\.js$/.test(path));
+  const layerAssets = presentationAssets.filter(path => /\/assets\/truncation_presentation_module-[^/]+\.js$/.test(path));
+  assert.equal(tooltipAssets.length + layerAssets.length, 2, 'Dioxus requests separate Tooltip and Layer asset modules');
+  assert.equal(tooltipAssets.length, 1, 'exactly one Tooltip-owned asset is requested');
+  assert.equal(layerAssets.length, 1, 'exactly one generated Layer-owned asset is requested');
+  assert.notEqual(tooltipAssets[0], layerAssets[0], 'the two source owners remain separate module requests');
   assert.deepEqual(await evaluate('["tx-hook-build","tx-hook-bundle","tx-hook-readme"].map(id=>document.getElementById(id).dataset.hookState)'), ['true','true','false']);
   await waitFor(`document.querySelectorAll('#tx-hook [role="tooltip"][data-tooltip-anchor]').length === 2 &&
     ['tx-hook-build','tx-hook-bundle'].every(id => document.getElementById(id).hasAttribute('aria-describedby'))`);

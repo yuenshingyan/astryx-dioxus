@@ -23,6 +23,7 @@ BROWSER_TARGETS = {
     "command_palette_with_options": ("command_palette_source", "COMMAND_PALETTE_SOURCE_URL"),
     "heading": ("heading_patterns", "HEADING_URL"),
     "layer_dismissal": ("layer_dismissal", "LAYER_DISMISSAL_URL"),
+    "layer_anchor_names": ("text_patterns", "TEXT_URL"),
     "interactive_card_boundaries": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "selectable_card_forced_colors": ("interactive_card_boundaries", "INTERACTIVE_CARD_BOUNDARIES_URL"),
     "spinner": ("spinner", "SPINNER_URL"),
@@ -64,6 +65,13 @@ def selection(changed, candidates):
             if parts[:3] == ("src", "table", "plugins") and len(parts) > 4:
                 owner = "use_table_" + parts[3]
                 owners.update((owner, owner + "_lifecycle"))
+        if file in {"src/layer/anchor_name.js", "src/layer/truncation_presentation.js",
+                    "src/layer/truncation_presentation_module.js", "src/tooltip/use_tooltip.rs",
+                    "src/tooltip/pattern_tooltip.rs", "scripts/bundle_runtime_modules.py"}:
+            implementation = True
+            browser_required = True
+            owners.update({"layer_anchor_names", "tooltip_presentation", "text_tooltip", "text",
+                           "heading", "button", "icon_button", "link"})
         if (parts[:2] == ("src", "layer") or parts[:2] == ("src", "dialog")
                 or parts[:3] == ("src", "hooks", "use_focus_trap")
                 or file in {"src/utils/shared_realm.js", "src/utils/shared_realm_module.js", "src/utils/ime.js"}
