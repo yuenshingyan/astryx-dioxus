@@ -13,7 +13,10 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2235)
+        self.assertEqual(result["requirements"], 2229)
+        item = next(row for row in gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")["local_requirement_closures"]
+                    if row["component"] == "CommandPaletteItem")
+        self.assertEqual(item["requirements"], [f"CommandPaletteItem:{i:02}" for i in range(1, 7)])
         self.assertEqual(result["held"], 254)
         # Reviews move from eligible to recorded without changing this selection.
         self.assertEqual(result["recorded_results"] + result["eligible"], 14)

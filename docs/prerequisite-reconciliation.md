@@ -4,7 +4,37 @@ Assessment base: `98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5` (merged #491).
 This is a **planning-only** update. No queue, implementation, browser, build or
 publication run is authorized by this document.
 
-## Latest verified CommandPaletteGroup detail acceptance
+## Latest verified CommandPaletteItem detail acceptance
+
+Contribution **#527** and separate ledger **#528** passed their independent gates.
+Each PR has first-attempt push and pull_request CI at an unchanged head.
+Checked, proposed and actual trees match. Confirmed merges, fetched-main ancestry
+and source revalidation passed. Inventory is **220/261 integrated, 41 outside**.
+
+All six exact **CommandPaletteItem:01–06** details now have executed proof.
+The approved optional-state API inherits omitted states and preserves explicit false.
+The actual parents, callbacks, press feedback, scroll ownership and named templates
+passed checks. Six exact light/dark raster comparisons passed. These compare an
+offline source-derived replay, not an independently executed React renderer.
+
+The publication worktree passed **18 checks, 1,896 Rust/doc tests and 53 bounded
+browser suites**, with strict native/WASM Clippy. Read-only review found no bounded
+blocker after two nonblocking coverage gaps were addressed.
+
+Current coordinator counts: **2,229 open IDs / 267 tasks / 0 eligible / 254 held /
+14 recorded results**. Main retains four original outcomes and 263 holds.
+Nine hooks, Group and Item total **60 bounded closures**. All eleven full parents
+remain unchecked. Historical reports, results, archives and holds remain intact.
+The coordinator runtime retains its private ancestry. Runtime evidence belongs to
+the publication worktree and fetched main, not this private runtime.
+
+See [public proof](command-palette-item-integration.json) and the
+[complete publication record](prerequisite-implementation/CommandPaletteItem-publication.json).
+Physical devices, speech, hydration, independent React paint and full parent/theme/
+StyleX/ref equivalence remain open. No queue dispatch, retry, suppression or
+comparator/budget change occurred.
+
+## Previous verified CommandPaletteGroup detail acceptance
 
 The four exact **CommandPaletteGroup:01–04** details now have executed proof and
 verified publication through contribution **#518** and separate ledger **#519**.
@@ -12,7 +42,7 @@ Inventory is **219/261 integrated, 42 outside**. All four CI events passed their
 first attempts at unchanged heads; checked/proposed/actual trees, confirmed
 merges/fetched-main ancestry and source revalidation passed.
 
-Current coordinator counts: **2,235 open IDs / 267 tasks / 0 eligible / 254 held /
+Coordinator counts at the Group checkpoint: **2,235 open IDs / 267 tasks / 0 eligible / 254 held /
 14 recorded results**. The closed Group review's new explicit hold overlaps its
 preserved applied result. All fourteen reports/results are unchanged. Main keeps
 its four original outcomes/263 holds and receives no private Group report or

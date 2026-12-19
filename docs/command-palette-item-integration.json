@@ -1,0 +1,104 @@
+{
+  "phase": "verified-merged-on-main",
+  "component": "CommandPaletteItem",
+  "pr": 527,
+  "branch": "feat/command-palette-item-acceptance-publish",
+  "head": "41b26aab762f6eb9d5883b7393e9fc231a03bd38",
+  "ci": {
+    "pull_request": {
+      "run": "50488732777",
+      "attempt": 1,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "41b26aab762f6eb9d5883b7393e9fc231a03bd38"
+    },
+    "push": {
+      "run": "50488728874",
+      "attempt": 1,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "41b26aab762f6eb9d5883b7393e9fc231a03bd38"
+    }
+  },
+  "checked_tree": "e5c1f7470926b492857ed139300034f24f5dc111",
+  "proposed_tree": "e5c1f7470926b492857ed139300034f24f5dc111",
+  "base": "82bc3a11c2944281dc98a367e07fec0130f1f68f",
+  "merge_commit": "7b41bb4797b2c302a7619c564d0c6728d7729937",
+  "actual_tree": "e5c1f7470926b492857ed139300034f24f5dc111",
+  "fetched_main_ancestry": "passed",
+  "status": "implementation-verified-merged; separate ledger candidate requires own exact-head CI/merge",
+  "bounded_requirements": [
+    "CommandPaletteItem:01",
+    "CommandPaletteItem:02",
+    "CommandPaletteItem:03",
+    "CommandPaletteItem:04",
+    "CommandPaletteItem:05",
+    "CommandPaletteItem:06"
+  ],
+  "inventory": {
+    "before": 219,
+    "after": 220,
+    "total": 261,
+    "outside": 41,
+    "full_component_complete": false,
+    "open_requirement_count": 2229,
+    "bounded_detail_count": 60
+  },
+  "source_revalidation": {
+    "status": "passed",
+    "commit": "7b41bb4797b2c302a7619c564d0c6728d7729937",
+    "source_fingerprint": "ea304b6ef19a3337130f2aa1a50d63d6f950be3f263af93cf55872f0718dd5ec",
+    "source_files": {
+      ".pi/agent-queues/agent-07.json": "e402ed63fd2aee6eb135a7478ba3288b41f4c2e90ccccbc80ddfef1da11442a9",
+      ".pi/astryx-batches.json": "d10db21d076948da879032ef13706511babc75e7e09c7924f55423473f61a099",
+      ".pi/prerequisite-plan.json": "4d11f2d822a413bc585f78f2bc5df0ada61ec0dded8f497c603552495d0cd46d",
+      "COMPONENT_CHECKLIST.md": "ca3cbfc9aaf7c20fb485f135ed21336ef1723c672daa567514f6f324de3b60a4",
+      "assets/astryx.css": "b6114ea5401974ab3cda0e72a93b839c57d772e824d8c7f1b3c1b7bc87b28a1f",
+      "assets/styles/components/command-palette.css": "33cbb72a01d145f5dc6d29878ef30dcf65c03fac25d46a715b18ddc4c347eed8",
+      "docs/command-palette-item-port.md": "8c675937d1ca5b9c3f9952ebbd5944ac4a8740e65f0b2ef4c8ca809bab9376fd",
+      "docs/prerequisite-implementation/CommandPaletteItem-acceptance.json": "a600337e4bb3a2a0f6a5a0007e2a9f435949bf631bd6d8e3fc2ac8460bca43c2",
+      "docs/prerequisite-implementation/CommandPaletteItem.json": "aa8e460ba3889b0052335193ebf1b0b5060d90eadf392e9b3a56307f7737cb82",
+      "examples/showcase/command_palette_item.rs": "9da77907586f6506c0f92edd2a421c7fb67fbe1a8f55563d86b917f1b52d4d9b",
+      "scripts/test_check_prerequisite_queue_plan.py": "197cd29a52387cf14266404c3f50d057094931880a5f3e910b6b898533ba50f5",
+      "scripts/test_verify_queue_contribution.py": "6f70cf92847cebf52394eb9c08c12d3728dd25b4b9f1bb9c062c0bf05a3ff23d",
+      "scripts/verify_queue_contribution.py": "0782a0bc0c6a6d395adc47870d094ecfcaa1f3a0a627842719481631389af248",
+      "src/command_palette/command_palette_context.rs": "6f9aef031e82166119eb4ef776ddb947f73e44434c11119fd7114ee488df70d0",
+      "src/command_palette/command_palette_item.js": "a34a4b46d8eaef4d7cd71c8d1ba5ac9030455c39911e21426187e61a8c32e088",
+      "src/command_palette/command_palette_item.rs": "a12c3a05e0e7b31948975930ab641aa92f7f6168482132a26902bcdeca11db73",
+      "src/command_palette/component.rs": "26ac2276d1ac9e0b91c2632ee1903e1e554bb3910a78c02389b8be8588e28b50",
+      "src/command_palette/with_options.rs": "f299b4a050052e4ad49850db2e2e9b6b41ca050ff7194f3ae76c9ebd430c4439",
+      "src/dialog/dialog_context.rs": "7a8ee7df203a6cea298290ed98893852eeeff85b1fc9cfe14315265dbacfee13",
+      "src/dialog/mod.rs": "4c2b39547cef5c86afd23a6708eb8cb9653842555986c7b42574ec4fbf237695",
+      "tests/command_palette_item_acceptance.browser.mjs": "205ddebe3f092b788d4f9c9ef2760bd0494f601ff7da0e29962c40403bb33d00",
+      "tests/command_palette_item_acceptance.rs": "0bf62d6b56be9f27ed1e9b09eebd97f43ab43a343c4e86b75639d2003afd57a4",
+      "tests/command_palette_item_closure.browser.mjs": "c17417996f93730473cb283b026bfb60b65d51bfcb278c838f717cc323868099",
+      "tests/fixtures/command-palette-item/reference.html": "0e9ab6ceb10bff7bacf66fdc0cb6a2a7c14ba84f76ecff653a55ef7d6e75d603"
+    },
+    "runtime_and_fixture_source_fingerprint": "a40ab9613d1be836ab56f9a198d604a82aa43268957e147152053e02b0c23989",
+    "note": "All24 contribution paths and the receipt source fingerprint revalidated against fetched main before ledger-only reporting changes. Hashed acceptance receipt and runtime stay unchanged."
+  },
+  "executed_verification": {
+    "independent_checks": 18,
+    "rust_doc_tests": 1896,
+    "compiled_browser_suites": 53,
+    "runner": 42,
+    "runtime_modules": 7,
+    "recovery": 3,
+    "main_planning": 47,
+    "static_review": "Two nonblocking coverage gaps addressed, read-only follow-up no bounded blocker; not runtime proof."
+  },
+  "preservation": {
+    "main_original_outcomes": 4,
+    "main_held": 263,
+    "coordinator_private_original_outcomes": 14,
+    "coordinator_private_held": 254,
+    "queues_dispatched": false,
+    "reports_results_archives_or_holds_rewritten": false,
+    "private_ancestry_published": false,
+    "canonical_wording_changed": false,
+    "automatic_retry_or_suppression": false,
+    "budget_or_comparator_changed": false,
+    "receipt_main_sha256": "aa8e460ba3889b0052335193ebf1b0b5060d90eadf392e9b3a56307f7737cb82"
+  },
+  "remaining_gates": "Full Item/parent header, composed inheritance/loading/ICU/modal/global Layer, independent executed React/full-page paint, physical devices/speech/hydration/full theme/StyleX/ref equivalence remain open. Separate ledger exact-head first-attempt dual CI/tree/merge/ancestry gates still required."
+}

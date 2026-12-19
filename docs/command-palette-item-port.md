@@ -1,4 +1,26 @@
-# CommandPaletteItem checkpoint
+# CommandPaletteItem coordinator checkpoint
+
+## Verified public acceptance
+
+Contribution [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) and
+separate ledger [#528](https://github.com/yuenshingyan/astryx-dioxus/pull/528)
+passed both independent publication gates. Main contains the approved optional-state
+API, context inheritance, callbacks, scrolling, press feedback and both named recipes.
+All six exact detail IDs are checked. Inventory is 220/261, with 41 outside integration.
+The full Item/parent checkbox remains open.
+
+The [public proof](command-palette-item-integration.json) records 18 executed checks,
+1,896 Rust/doc tests and 53 bounded browser suites. Both exact-head CI events passed
+on their first attempts for each PR. Trees, confirmed merges, fetched-main ancestry
+and source hashes passed validation. No reports, results, archives or holds changed.
+
+This coordinator runtime intentionally retains its private ancestry. The following
+section describes its old runtime and saved evidence, not the current public API.
+See the [publication record](prerequisite-implementation/CommandPaletteItem-publication.json)
+for the distinction. Physical devices, speech, hydration, independent executed React
+paint and full parent/theme/StyleX/ref equivalence remain open.
+
+## Historical runtime checkpoint
 
 Compared the pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e` `CommandPaletteItem.tsx`, its English API documentation, `CommandPaletteContext.ts`, the parent item renderer, and both `CommandPaletteItem` catalog templates and implementations. The checklist remains open.
 

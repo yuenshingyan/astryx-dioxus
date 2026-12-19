@@ -7508,32 +7508,7 @@
         "kind": "component",
         "section": "Additional Components and Subcomponents from the Sidebar",
         "open": true,
-        "tasks": [
-          {
-            "id": "CommandPaletteItem:01",
-            "text": "`isHighlighted=false`, `isSelected=false`, `isDisabled=false` documented defaults; omitted highlighted/selected derived from palette context. Highlight (active result) differs from chosen picker selection."
-          },
-          {
-            "id": "CommandPaletteItem:02",
-            "text": "Unique value identity; non-interactive children label/icon/description/shortcut; disabled suppresses pointer activation."
-          },
-          {
-            "id": "CommandPaletteItem:03",
-            "text": "onSelect reports pointer activation; palette keyboard selection reports parent onValueChange. Standalone item only explicit visual state/pointer, no independent keyboard model."
-          },
-          {
-            "id": "CommandPaletteItem:04",
-            "text": "In palette, listbox option with query focus/aria-activedescendant arrows and Enter selection; descendants presentational, so never nest interactive controls."
-          },
-          {
-            "id": "CommandPaletteItem:05",
-            "text": "**CommandPaletteItem — Basic** (`CommandPaletteItemBasic.doc.mjs`): manually composed highlighted/disabled items."
-          },
-          {
-            "id": "CommandPaletteItem:06",
-            "text": "**CommandPaletteItem** (`CommandPaletteItemShowcase.doc.mjs`): inline palette renderItem labels/shortcuts."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "DropdownMenuItem",

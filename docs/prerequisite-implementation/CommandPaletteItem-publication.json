@@ -1,0 +1,85 @@
+{
+  "status": "both-independent-publications-verified-merged",
+  "implementation": {
+    "phase": "verified-merged-on-main",
+    "component": "CommandPaletteItem",
+    "pr": 527,
+    "branch": "feat/command-palette-item-acceptance-publish",
+    "head": "41b26aab762f6eb9d5883b7393e9fc231a03bd38",
+    "ci": {
+      "pull_request": {
+        "run": "50488732777",
+        "attempt": 1,
+        "event": "pull_request",
+        "conclusion": "success",
+        "headSha": "41b26aab762f6eb9d5883b7393e9fc231a03bd38"
+      },
+      "push": {
+        "run": "50488728874",
+        "attempt": 1,
+        "event": "push",
+        "conclusion": "success",
+        "headSha": "41b26aab762f6eb9d5883b7393e9fc231a03bd38"
+      }
+    },
+    "checked_tree": "e5c1f7470926b492857ed139300034f24f5dc111",
+    "proposed_tree": "e5c1f7470926b492857ed139300034f24f5dc111",
+    "base": "82bc3a11c2944281dc98a367e07fec0130f1f68f",
+    "merge_commit": "7b41bb4797b2c302a7619c564d0c6728d7729937",
+    "actual_tree": "e5c1f7470926b492857ed139300034f24f5dc111",
+    "fetched_main_ancestry": "passed"
+  },
+  "ledger": {
+    "phase": "verified-merged-on-main",
+    "component": "CommandPaletteItem-integration-ledger",
+    "pr": 528,
+    "branch": "feat/record-command-palette-item-integration",
+    "head": "dc4bb53e4f0b53c91e8346eeea043b1308370497",
+    "ci": {
+      "pull_request": {
+        "run": "50489800961",
+        "attempt": 1,
+        "event": "pull_request",
+        "conclusion": "success",
+        "headSha": "dc4bb53e4f0b53c91e8346eeea043b1308370497"
+      },
+      "push": {
+        "run": "50489797034",
+        "attempt": 1,
+        "event": "push",
+        "conclusion": "success",
+        "headSha": "dc4bb53e4f0b53c91e8346eeea043b1308370497"
+      }
+    },
+    "checked_tree": "3c2d75ccafc342bbfd08db718b72fcc3aa1c33a7",
+    "proposed_tree": "3c2d75ccafc342bbfd08db718b72fcc3aa1c33a7",
+    "base": "7b41bb4797b2c302a7619c564d0c6728d7729937",
+    "merge_commit": "9daed2ab4b2db6ee773d0df3f5337195bed38f81",
+    "actual_tree": "3c2d75ccafc342bbfd08db718b72fcc3aa1c33a7",
+    "fetched_main_ancestry": "passed"
+  },
+  "runtime_source_revalidation": "passed at fetched implementation merge; runtime unchanged through ledger reporting-only changes",
+  "receipt_sha256": "aa8e460ba3889b0052335193ebf1b0b5060d90eadf392e9b3a56307f7737cb82",
+  "inventory": {
+    "integrated": 220,
+    "total": 261,
+    "outside": 41,
+    "open_details": 2229,
+    "bounded_details": 60,
+    "parent_complete": false
+  },
+  "checks": {
+    "independent": 18,
+    "rust_doc": 1896,
+    "browsers": 53,
+    "main_planning": 47
+  },
+  "retry_suppression_budget_comparator_or_dispatch_change": false,
+  "coordinator_scope": {
+    "runtime_rebased_to_public_implementation": false,
+    "evidence_owner": "main-based publication worktree and fetched main; coordinator synchronizes documentation/closed requirement metadata only",
+    "outcomes_preserved": 14,
+    "held": 254,
+    "queues_dispatched": false
+  }
+}

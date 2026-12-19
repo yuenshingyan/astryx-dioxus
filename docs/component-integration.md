@@ -18,14 +18,17 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified integration
 
-**219 / 261 integrated; 42 outside integration.** CommandPaletteGroup was
-verified merged in [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518),
-advancing 218 → 219 after source prerequisites #512–517; separate ledger #519
-also passed its own exact-head dual first-attempt CI and tree/ancestry gates.
-Its four exact details are checked; the full-migration parent remains open.
-[Publication proof](command-palette-group-integration.json) records the contribution
-checks and source revalidation. Nine hooks retain 50 details; Group adds four:
-**54 bounded closures**, **2,235 open IDs**, all ten full parents still unchecked.
+**220 / 261 integrated; 41 outside integration.** CommandPaletteItem passed
+contribution [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) and
+separate ledger [#528](https://github.com/yuenshingyan/astryx-dioxus/pull/528).
+Both PRs passed independent first-attempt push/PR CI, equal-tree, confirmed-merge,
+fetched-main ancestry and source validation gates. Six exact Item details are
+checked. The full Item/parent checkbox remains open.
+[Item proof](command-palette-item-integration.json) records the runtime and source
+evidence. Nine hooks retain 50 details. Group adds four and Item adds six:
+**60 bounded closures**, **2,229 open IDs**, all eleven full parents still unchecked.
+The [Group proof](command-palette-group-integration.json) retains #518/#519 and
+its preceding 218 → 219 checkpoint.
 No reports/results/archives/holds or canonical wording changed. All fourteen
 coordinator outcomes and its private receipt anchor remain local; main retains
 its four original outcomes. No queue execution or diagnostic/budget relaxation.
@@ -38,6 +41,7 @@ CI rerun. Unrelated local work was not published.
 
 | Component | PR | Verified merge on fetched main |
 | --- | --- | --- |
+| CommandPaletteItem | [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) | `7b41bb4797b2c302a7619c564d0c6728d7729937` |
 | CommandPaletteGroup | [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518) | `10b3703693d20c18596a5a60d603a5318cde38bd` |
 | useTableFilterState | [#248](https://github.com/yuenshingyan/astryx-dioxus/pull/248) | `8671e3e3fb133d4819eb21252a3b64ee8dbd0cc8` |
 | Divider | [#249](https://github.com/yuenshingyan/astryx-dioxus/pull/249) | `5d094598105706ed54be2bd39955404d20353ffd` |
