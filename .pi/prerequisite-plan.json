@@ -77,6 +77,12 @@
       "requirements": ["CommandPaletteGroup:01", "CommandPaletteGroup:02", "CommandPaletteGroup:03", "CommandPaletteGroup:04"],
       "receipt": "docs/prerequisite-implementation/CommandPaletteGroup.json",
       "sha256": "a4461fd902dc27e94085c7c2702ac55cc8592937d9a25f8e4eb933ab485232b5"
+    },
+    {
+      "component": "CommandPaletteItem",
+      "requirements": ["CommandPaletteItem:01", "CommandPaletteItem:02", "CommandPaletteItem:03", "CommandPaletteItem:04", "CommandPaletteItem:05", "CommandPaletteItem:06"],
+      "receipt": "docs/prerequisite-implementation/CommandPaletteItem.json",
+      "sha256": "aa8e460ba3889b0052335193ebf1b0b5060d90eadf392e9b3a56307f7737cb82"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

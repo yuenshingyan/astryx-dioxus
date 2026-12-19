@@ -13,7 +13,10 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2235)
+        self.assertEqual(result["requirements"], 2229)
+        item = next(row for row in gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")["local_requirement_closures"]
+                    if row["component"] == "CommandPaletteItem")
+        self.assertEqual(item["requirements"], [f"CommandPaletteItem:{i:02}" for i in range(1, 7)])
         self.assertEqual(result["held"], 263)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-useImperativeDialog",

@@ -2785,13 +2785,13 @@ These changes are available for review. The table records focused evidence, not 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/CommandPalette/CommandPaletteItem.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/CommandPaletteItem).
 
   - **Item states and selection**
-    - [ ] `isHighlighted=false`, `isSelected=false`, `isDisabled=false` documented defaults; omitted highlighted/selected derived from palette context. Highlight (active result) differs from chosen picker selection.
-    - [ ] Unique value identity; non-interactive children label/icon/description/shortcut; disabled suppresses pointer activation.
-    - [ ] onSelect reports pointer activation; palette keyboard selection reports parent onValueChange. Standalone item only explicit visual state/pointer, no independent keyboard model.
-    - [ ] In palette, listbox option with query focus/aria-activedescendant arrows and Enter selection; descendants presentational, so never nest interactive controls.
+    - [x] `isHighlighted=false`, `isSelected=false`, `isDisabled=false` documented defaults; omitted highlighted/selected derived from palette context. Highlight (active result) differs from chosen picker selection.
+    - [x] Unique value identity; non-interactive children label/icon/description/shortcut; disabled suppresses pointer activation.
+    - [x] onSelect reports pointer activation; palette keyboard selection reports parent onValueChange. Standalone item only explicit visual state/pointer, no independent keyboard model.
+    - [x] In palette, listbox option with query focus/aria-activedescendant arrows and Enter selection; descendants presentational, so never nest interactive controls.
   - **Templates**
-    - [ ] **CommandPaletteItem — Basic** (`CommandPaletteItemBasic.doc.mjs`): manually composed highlighted/disabled items.
-    - [ ] **CommandPaletteItem** (`CommandPaletteItemShowcase.doc.mjs`): inline palette renderItem labels/shortcuts.
+    - [x] **CommandPaletteItem — Basic** (`CommandPaletteItemBasic.doc.mjs`): manually composed highlighted/disabled items.
+    - [x] **CommandPaletteItem** (`CommandPaletteItemShowcase.doc.mjs`): inline palette renderItem labels/shortcuts.
 
 - [ ] **[Command Palette List](https://astryx.atmeta.com/components/CommandPaletteList)**
 
