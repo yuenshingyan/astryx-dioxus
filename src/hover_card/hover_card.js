@@ -40,16 +40,11 @@ function schedule(open) {
   }, Number(open ? data.hoverDelay : data.hideDelay));
 }
 
-// A card inside phrasing content must not insert its rich HTML there. Move
-// after the outermost invalid ancestor instead of leaving the renderer root
-// (which owns event delegation and inherited theme scopes).
+// Layer owns safe-host selection. Keep the inert marker at the intended
+// render position; the actual surface stays inline or enters its corrective host.
 function mountSurface() {
-  let after;
-  const forbidden = 'p,h1,h2,h3,h4,h5,h6,a,button,label,span,em,strong,small,b,i,u,code';
-  for (let parent = marker.parentElement; parent; parent = parent.parentElement) {
-    if (parent.matches(forbidden)) after = parent;
-  }
-  if (after) after.after(card);
+  const target = resolveLayerPortalTarget(marker.parentElement);
+  if (target) target.append(card);
   else marker.before(card);
 }
 
@@ -78,7 +73,9 @@ function sync() {
   const shouldShow = data.open === 'true' && !!(trigger || position);
   if (shouldShow && !isOpen()) {
     syncDirection();
-    card.showPopover();
+    const source = position;
+    const sourceView = source?.ownerDocument.defaultView;
+    card.showPopover({source: sourceView && source instanceof sourceView.HTMLElement ? source : undefined});
     if (isOpen()) dioxus.send('shown');
   } else if (!shouldShow && isOpen()) {
     closeSurface();

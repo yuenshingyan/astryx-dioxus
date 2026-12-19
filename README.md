@@ -124,8 +124,9 @@ shared Layer prerequisites. The [shared dismissal prerequisite](docs/shared-laye
 adds depth/FocusTrap/Dialog routing and the explicitly approved correction to the
 inherited ordering cycle. The [Layer anchor-name helper](docs/layer-anchor-name-port.md)
 is used by the existing demand-loaded truncation presentation without changing its
-lifecycle. The full context renderer and all eight hook details remain open; this
-is not a completed port.
+lifecycle. The [corrective-host resolver](docs/layer-host-port.md) now supports
+HoverCard's existing mount path with source-owned unsafe/managed/dialog boundaries.
+The full context renderer and all eight hook details remain open; this is not a completed port.
 
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.

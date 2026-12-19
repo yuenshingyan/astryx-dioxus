@@ -1,5 +1,6 @@
 pub(crate) mod input_hold;
 mod layer_depth_context;
+mod layer_host;
 mod layer_provider;
 mod layer_scoped_context;
 #[cfg(target_arch = "wasm32")]
@@ -11,6 +12,7 @@ mod use_layer_dismissal;
 
 pub(crate) use layer_depth_context::use_layer_depth;
 pub use layer_depth_context::{LayerDepthProvider, LayerDepthProviderProps};
+pub(crate) use layer_host::LAYER_HOST_CONTROLLER;
 pub(crate) use layer_provider::layer_inset_style;
 pub use layer_provider::{LayerInset, LayerProvider, LayerProviderProps};
 pub use layer_scoped_context::LayerContentBoundary;
