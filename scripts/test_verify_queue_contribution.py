@@ -62,6 +62,16 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(selection({path}, candidates), (True, True, ["layer_host"], names))
         self.assertEqual(BROWSER_TARGETS["layer_host"], ("layer_hosts", "LAYER_HOST_URL"))
 
+    def test_layer_press_boundary_example_and_inventory_select_actual_consumers(self):
+        names = ["hover_card", "hover_card_closure", "layer_click_boundary", "layer_host",
+                 "selectable_card_layer", "use_hover_card", "use_hover_card_closure"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/layer_host.rs"}
+        for path in ["src/layer/layer_click_boundary.rs", "examples/layer_click_boundary.rs",
+                     "tests/fixtures/layer-click-boundary/source_events.json"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True, ["layer_host"], names))
+        self.assertEqual(BROWSER_TARGETS["layer_click_boundary"], ("layer_click_boundary", "LAYER_CLICK_BOUNDARY_URL"))
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(
