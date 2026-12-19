@@ -1,4 +1,10 @@
-# Shared Layer dismissal: blocked draft
+# Shared Layer dismissal: historical blocked draft
+
+Historical status at `f1485505f3de80f4917572fe9b33b2ecae7e3da5`, not the current
+implementation state. The user subsequently approved the explicit ordering rule.
+See the [current bounded prerequisite](shared-layer-dismissal-port.md) for the
+correction, retained/strengthened regression and remaining publication gates.
+The failed evidence below is preserved rather than reclassified as passing.
 
 **Not accepted or authorized to merge.** The next shared Layer/FocusTrap/Dialog
 scope was approved by continuation after the explicit scope request in #520.

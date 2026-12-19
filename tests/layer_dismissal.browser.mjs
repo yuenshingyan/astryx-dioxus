@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 import {moduleUrl} from './fixtures/layer-dismissal/module_url.mjs';
+import {orderingCases} from './fixtures/layer-dismissal/order_cases.mjs';
 
 assert.ok(process.env.LAYER_DISMISSAL_URL, 'managed compiled layer-dismissal example is required');
 const stackUrl = await moduleUrl(new URL('../src/layer/layer_stack.js', import.meta.url), 'A');
@@ -113,6 +114,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate('counts'), {keydown:0, compositionstart:0, compositionend:0, blur:0});
   await evaluate(`document.addEventListener = add; document.removeEventListener = remove; clear()`);
 
+  const orders = await evaluate(`(${orderingCases})(Controller, Copy)`);
+  assert.equal(orders.length, 102, 'all registration/replacement permutations, fresh cycles and boundary fixtures run');
+  for (const result of orders) {
+    assert.equal(result.claimed, true, JSON.stringify(result));
+    assert.deepEqual(result.calls, [result.expected], JSON.stringify(result));
+  }
+
   await send('Page.navigate', {url:process.env.LAYER_DISMISSAL_URL});
   await waitFor(`document.getElementById('dismissal-open')`);
   const counts = () => evaluate(`document.getElementById('dismissal-counts').textContent`);
@@ -195,8 +203,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${pairParent}.open`), true, 'same-render nesting beats registration/show order');
   await escape();
   await waitFor(`!${pairParent}.open`);
-  // This retained regression blocks acceptance of the pinned cyclic scan.
-  // Which eligible leaf wins is a scope decision; its ancestor must not win.
+  // Retain the original failed case and strengthen it with the approved exact
+  // leaf/sequence winner. Neither the ancestor guard nor earlier cases change.
   const conflict = await evaluate(`(async () => {
     const {LayerDismissalController: Type} = await import(${JSON.stringify(controllerUrl)});
     const host = document.createElement('div');
@@ -215,6 +223,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(conflict.claimed, true);
   assert.equal(conflict.calls.length, 1);
   assert.notEqual(conflict.calls[0], 'ancestor', 'a present child must not lose to its ancestor through an unrelated registration cycle');
+  assert.deepEqual(conflict.calls, ['peer'], 'newest eligible leaf wins the approved mixed nesting/peer case');
   assert.deepEqual(exceptions, []);
   console.log('Layer dismissal: shared-copy/document ordering, composition/cancellation/cleanup; compiled depth, required/controlled Dialog and live FocusTrap routing');
 });

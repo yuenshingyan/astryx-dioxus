@@ -1,9 +1,10 @@
 # useKeyboardHint: prerequisite audit
 
-Follow-up: the shared Layer/FocusTrap/Dialog scope was approved. Its
-[implementation draft](shared-layer-dismissal-draft.md) is blocked by an inherited
-three-layer ordering ambiguity requiring a new explicit decision. The original
-read-only audit below retains its source checkpoint and is not runtime acceptance.
+Follow-up: the shared Layer/FocusTrap/Dialog scope and subsequent explicit
+ordering correction were approved. The [bounded prerequisite](shared-layer-dismissal-port.md)
+implements those pieces; it does not supply the context-layer renderer, anchored
+hint or hook. The [failed draft history](shared-layer-dismissal-draft.md) remains.
+The original read-only audit below retains its source checkpoint and is not runtime acceptance.
 
 **Source-backed read-only audit, not an implementation or closure receipt.**
 All eight detail IDs and the full parent remain open. Inventory stays **219/261**,

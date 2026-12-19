@@ -72,7 +72,9 @@ def selection(changed, candidates):
             browser_required = True
             owners.update({"layer_depth", "layer_dismissal", "use_focus_trap", "dialog",
                            "use_imperative_dialog", "use_imperative_dialog_closure",
-                           "use_imperative_alert_dialog_closure", "command_palette", "command_palette_with_options"})
+                           "use_imperative_alert_dialog_closure", "command_palette", "command_palette_with_options",
+                           "alert_dialog", "lightbox", "power_search", "tokenizer", "input_stream",
+                           "input_hold_interaction", "dialog_entrance_input", "dialog_naming", "dialog_header_closure"})
         if file in {"src/command_palette/source_list.js", "src/command_palette/with_options.rs",
                     "src/typeahead/base_typeahead/search.rs", "src/typeahead/create_static_source.rs"}:
             owners.add("command_palette_with_options")

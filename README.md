@@ -120,9 +120,9 @@ of preserved changes for 219 of 261 inventory entries; 42 remain outside integra
 This is not migration completion. Independent appearance, device, speech and parent
 review gates remain separate, including for integrated entries.
 The [useKeyboardHint audit](docs/use-keyboard-hint-audit.md) records its missing
-shared Layer prerequisites. The approved-scope [shared dismissal draft](docs/shared-layer-dismissal-draft.md)
-adds candidate depth/FocusTrap/Dialog routing but remains blocked by an inherited
-ordering ambiguity. All eight hook details remain open; this is not a completed port.
+shared Layer prerequisites. The [shared dismissal prerequisite](docs/shared-layer-dismissal-port.md)
+adds depth/FocusTrap/Dialog routing and the explicitly approved correction to the
+inherited ordering cycle. All eight hook details remain open; this is not a completed port.
 
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.

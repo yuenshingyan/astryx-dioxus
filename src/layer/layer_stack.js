@@ -190,51 +190,6 @@ function seqFor(token        )         {
   return seq;
 }
 
-/**
- * Order two entries: positive when `a` is above `b`, negative when below.
- * Three keys, each earning its place:
- *
- * 1. **Depth.** The layer nested inside the other is on top. This is what makes
- *    an inner-and-outer pair that mount in the SAME commit come out right;
- *    registration order alone gets it backwards, because React runs child
- *    effects before parent effects.
- * 2. **DOM containment.** Depth only moves when a layer wraps its content in a
- *    `LayerDepthProvider`, which a bare `useFocusTrap` cannot do — it renders
- *    nothing. For those, containment recovers the nesting the tree did not
- *    report.
- * 3. **Registration order.** For unrelated layers, the one whose current active
- *    cycle registered later is on top, matching how the browser's own top layer
- *    stacks. Effect re-registration within that active cycle keeps its place so
- *    depth or behavior changes cannot jump the queue; a close/reopen cycle gets
- *    a fresh identity from `useLayerDismissal` and moves to the top.
- *
- * Modality is deliberately NOT a key. Ranking modals above everything sounds
- * right and is not: a hover tip shown inside a modal renders on top of it, so
- * a modal-first rule would hand the press to the dialog and strand the tip.
- * Nesting already covers the case modality was meant to catch — a layer opened
- * from inside another is deeper, modal or not.
- *
- * Note this is a PARTIAL order: containment relates only nested pairs. Callers
- * must resolve the top with a pairwise max scan, never `Array.sort`, whose
- * result is undefined for a non-transitive comparator.
- */
-function compareEntries(a                 , b                 )         {
-  if (a.depth !== b.depth) {
-    return a.depth - b.depth;
-  }
-  const aEl = a.getContainer?.() ?? null;
-  const bEl = b.getContainer?.() ?? null;
-  if (aEl != null && bEl != null && aEl !== bEl) {
-    if (bEl.contains(aEl)) {
-      return 1;
-    }
-    if (aEl.contains(bEl)) {
-      return -1;
-    }
-  }
-  return a.seq - b.seq;
-}
-
 function isPresentEntry(entry                 )          {
   return entry.isPresent?.() ?? true;
 }
@@ -281,15 +236,28 @@ function handleCompositionEnd(event       )       {
  * The top-most present layer of `doc`, or null when nothing is on screen
  * there.
  */
-function topPresentEntry(doc                 )                       {
-  let top                       = null;
+function topPresentEntry(doc) {
+  let greatestDepth = -Infinity;
+  let candidates = [];
   for (const entry of stack.entries) {
-    if (entry.ownerDocument !== doc || !isPresentEntry(entry)) {
-      continue;
+    if (entry.ownerDocument !== doc || !isPresentEntry(entry)) continue;
+    if (entry.depth > greatestDepth) {
+      greatestDepth = entry.depth;
+      candidates = [];
     }
-    if (top == null || compareEntries(entry, top) > 0) {
-      top = entry;
-    }
+    if (entry.depth === greatestDepth) candidates.push(entry);
+  }
+  // Approved correction to the pinned cyclic pairwise scan: depth first,
+  // exclude same-depth ancestors, then choose the newest remaining active
+  // identity. Snapshot each container once for this decision. Registration
+  // array order and active re-registration must not change the winner.
+  const positioned = candidates.map(entry => ({entry, container: entry.getContainer?.() ?? null}));
+  const leaves = positioned.filter(candidate => !positioned.some(other =>
+    candidate.container != null && other.container != null &&
+    candidate.container !== other.container && candidate.container.contains(other.container)));
+  let top = null;
+  for (const {entry} of leaves) {
+    if (top == null || entry.seq > top.seq) top = entry;
   }
   return top;
 }
