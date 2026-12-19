@@ -67,13 +67,14 @@ def selection(changed, candidates):
                 owner = "use_table_" + parts[3]
                 owners.update((owner, owner + "_lifecycle"))
         if (file in {"src/layer/layer_host.js", "src/layer/layer_host.rs", "src/layer/mod.rs",
-                     "src/private_attributes/layer_portal_boundary.js", "src/private_attributes/layer_root.js"}
+                     "src/private_attributes/layer_portal_boundary.js", "src/private_attributes/layer_root.js",
+                     "src/private_attributes/layer_root.rs", "src/private_attributes/mod.rs", "examples/layer_hosts.rs"}
                 or parts[:2] == ("src", "hover_card")
                 or parts[:3] == ("tests", "fixtures", "layer-host")):
             implementation = True
             browser_required = True
             owners.update({"layer_host", "hover_card", "hover_card_closure",
-                           "use_hover_card", "use_hover_card_closure"})
+                           "use_hover_card", "use_hover_card_closure", "selectable_card_layer"})
         if file in {"src/layer/anchor_name.js", "src/layer/truncation_presentation.js",
                     "src/layer/truncation_presentation_module.js", "src/tooltip/use_tooltip.rs",
                     "src/tooltip/pattern_tooltip.rs", "scripts/bundle_runtime_modules.py"}:

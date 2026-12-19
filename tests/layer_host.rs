@@ -34,6 +34,11 @@ fn rich_hover_content_stays_in_an_inert_template_for_restricted_server_hosts() {
         let (template, suffix) = rest.split_once("</template>").expect("complete template");
         assert!(!prefix.contains("data-host-rich"), "{html}");
         assert!(template.contains("data-host-rich"), "{html}");
+        assert_eq!(
+            template.matches("data-astryx-layer-root").count(),
+            1,
+            "{html}"
+        );
         assert!(template.contains("Rich action"), "{html}");
         assert!(!suffix.contains("data-host-rich"), "{html}");
         assert_eq!(html.matches("<template ").count(), 1, "{html}");

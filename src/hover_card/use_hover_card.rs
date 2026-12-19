@@ -2,6 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::layer::LAYER_HOST_CONTROLLER;
+use crate::private_attributes::layer_root::layer_root_props;
 use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerPlacement, PopoverAlignment};
 
@@ -229,6 +230,7 @@ impl HoverCardHandle {
                 "data-hover-delay": self.options.delay.to_string(),
                 "data-hide-delay": self.options.hide_delay.to_string(),
                 style,
+                ..layer_root_props(),
                 {content}
             }
         };

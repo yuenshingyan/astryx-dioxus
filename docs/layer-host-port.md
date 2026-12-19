@@ -35,8 +35,13 @@ new registry, public signature, dependency or guessed root/fallback policy.
 
 ## Existing HoverCard integration
 
-The inert `<template>` remains at the original render position. The actual
-surface stays immediately before that marker when safe, or is appended to the
+The inert `<template>` remains at the original render position. HoverCard
+surfaces receive the existing layer-root mark through its private-attribute
+owner during Rust rendering, before nested surfaces select their hosts. This
+keeps a nested correction in its outer HoverCard rather than escaping a managed
+root and breaking the outer preview's DOM-containment timers. Other layer
+families are not automatically marked by this change. The actual surface
+stays immediately before that marker when safe, or is appended to the
 source-selected corrective host. The former local walker omitted structural
 and inline tags and walked beyond native dialog boundaries.
 
@@ -65,8 +70,11 @@ late ref binding remain distinct from a full hosting controller.
 - A second document exercises resolver ownership without global document lookup.
 - `examples/layer_hosts.rs` and its managed browser suite exercise actual compiled
   HoverCards: safe placement, phrasing and structural correction, integration
-  and layer-owned boundaries, callback delivery after movement, native Tab entry,
-  retained scope variables, native-modal containment and owner disposal.
+  and layer-owned boundaries, actual nested HoverCard containment across its
+  outer hide-delay, callback delivery after movement, native Tab entry, retained
+  scope variables, native-modal containment and owner disposal. Example-only
+  changes also select this focused verification; SelectableCard layer compatibility
+  remains in the affected consumer set.
 
 Pointer/key interactions use trusted CDP input. Owner removal is an explicit
 programmatic application operation, not a claim that a pointer reaches a toggle

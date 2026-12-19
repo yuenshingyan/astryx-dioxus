@@ -47,9 +47,27 @@ fn HostProbe(name: String, kind: HostKind) -> Element {
 }
 
 #[component]
+fn NestedHostProbe() -> Element {
+    let card = use_hover_card(HoverCardOptions {
+        delay: 0,
+        hide_delay: 60,
+        label: Some("nested-outer preview".to_owned()),
+        ..Default::default()
+    });
+    let show = card.clone();
+    rsx! {
+        div { "data-host-inline": "nested-outer",
+            button { id: card.r#ref().to_owned(), "data-host-trigger": "nested-outer", onclick: move |_| show.show(), "Show outer preview" }
+            {card.render_hover_card(rsx! { HostProbe { name: "nested-inner", kind: HostKind::Phrasing } })}
+        }
+    }
+}
+
+#[component]
 fn App() -> Element {
     let mut has_managed_probe = use_signal(|| false);
     let mut has_owned_probe = use_signal(|| false);
+    let mut has_nested_probe = use_signal(|| false);
     let mut is_modal_open = use_signal(|| false);
     let mut has_modal_probe = use_signal(|| true);
     rsx! {
@@ -74,6 +92,12 @@ fn App() -> Element {
                     div { id: "host-owned-popup",
                         if has_owned_probe() { HostProbe { name: "owned", kind: HostKind::Phrasing } }
                     }
+                }
+            }
+            section { id: "host-nested-safe",
+                button { id: "host-nested-toggle", onclick: move |_| has_nested_probe.toggle(), "Toggle nested probes" }
+                div { id: "host-nested-managed",
+                    if has_nested_probe() { NestedHostProbe {} }
                 }
             }
             button { id: "host-modal-open", onclick: move |_| { has_modal_probe.set(true); is_modal_open.set(true); }, "Open modal" }

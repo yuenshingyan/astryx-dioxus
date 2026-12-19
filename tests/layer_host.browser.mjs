@@ -132,6 +132,19 @@ await withTarget(async ({send,evaluate,waitFor,exceptions}) => {
   await waitFor(`!document.querySelector('[data-host-trigger="owned"]')`);
   await waitFor(`!${card('owned')}`);
 
+  await evaluate(`markManaged(document.getElementById('host-nested-managed'))`);
+  await click(`document.getElementById('host-nested-toggle')`);
+  await waitFor(`${card('nested-outer')} && ${card('nested-inner')}`);
+  assert.equal(await evaluate(`${card('nested-outer')}.parentElement.matches('[data-host-inline="nested-outer"]')`),true,'safe outer preview stays inline in a managed root');
+  assert.equal(await evaluate(`${card('nested-inner')}.parentElement === ${card('nested-outer')}`),true,'nested corrective preview stays in its real HoverCard owner');
+  await click(trigger('nested-outer'));
+  await waitFor(`${card('nested-outer')}.matches(':popover-open')`);
+  await act('nested-inner');
+  await new Promise(resolve=>setTimeout(resolve,100));
+  assert.equal(await evaluate(`${card('nested-outer')}.matches(':popover-open') && ${card('nested-inner')}.matches(':popover-open')`),true,'pointer entry in the nested preview must not close its outer owner');
+  await evaluate(`document.getElementById('host-nested-toggle').click()`);
+  await waitFor(`!${card('nested-outer')} && !${card('nested-inner')}`);
+
   await click(`document.getElementById('host-modal-open')`);
   const modal = `document.querySelector('dialog[aria-label="Host modal"]')`;
   await waitFor(`${modal}.matches(':modal')`);
