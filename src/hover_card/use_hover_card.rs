@@ -15,6 +15,8 @@ const CONTROLLER: &str = concat!(
     "\n",
     include_str!("../layer/use_touch_trigger.js"),
     "\n",
+    include_str!("../layer/popover_operations.js"),
+    "\n",
     include_str!("hover_card.js"),
 );
 

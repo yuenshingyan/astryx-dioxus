@@ -53,7 +53,7 @@ function closeSurface() {
   isTapOpen = isHoveringTrigger = isHoveringCard = false;
   const shouldRestore = card.contains(doc.activeElement);
   isRestoringFocus = true;
-  card.hidePopover();
+  runPopoverOperation(doc, () => card.hidePopover());
   if (shouldRestore) {
     const fallback = trigger?.contains(lastFocused) ? lastFocused : null;
     trigger?.focus?.({ preventScroll: true });
@@ -75,7 +75,9 @@ function sync() {
     syncDirection();
     const source = position;
     const sourceView = source?.ownerDocument.defaultView;
-    card.showPopover({source: sourceView && source instanceof sourceView.HTMLElement ? source : undefined});
+    runPopoverOperation(doc, () => card.showPopover({
+      source: sourceView && source instanceof sourceView.HTMLElement ? source : undefined,
+    }));
     if (isOpen()) dioxus.send('shown');
   } else if (!shouldShow && isOpen()) {
     closeSurface();
@@ -213,6 +215,12 @@ listen(card, 'focusout', event => {
   if (!contains(event.relatedTarget)) schedule(false);
 });
 
+// Match useLayer's logical-open distinction: an unrequested native/external
+// hide is observed until toggle or the next task, not treated as our own hide.
+card.addEventListener('beforetoggle', event => {
+  if (event.newState === 'closed' && data.open === 'true') observeBrowserHide(card);
+}, {signal: lifecycle.signal});
+
 const state = new MutationObserver(sync);
 state.observe(card, { attributes: true, attributeFilter: ['data-open'] });
 const refs = new MutationObserver(bindRefs);
@@ -239,6 +247,6 @@ try {
   direction.disconnect();
   releaseTrigger?.();
   releasePosition?.();
-  if (isOpen()) card.hidePopover();
+  if (isOpen()) runPopoverOperation(doc, () => card.hidePopover());
   card.remove();
 }

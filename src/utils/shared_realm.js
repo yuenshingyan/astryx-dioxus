@@ -19,3 +19,12 @@ function realmValue(key, create, accepts = () => true) {
 function sharedState(name, version, create) {
   return realmValue(sharedKey(name, version), create);
 }
+
+// Keep the pinned shape/version protocol; these are not separate registries.
+function sharedWeakMap(name, version) {
+  return sharedState(name, version, () => new WeakMap());
+}
+
+function sharedWeakSet(name, version) {
+  return sharedState(name, version, () => new WeakSet());
+}

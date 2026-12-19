@@ -130,6 +130,8 @@ The [framework-only press boundary](docs/layer-click-boundary-port.md) stops Hov
 presses in the virtual tree without stopping native document/window delivery.
 The approved [Dialog follow-up](docs/dialog-layer-boundary-port.md) forwards caller
 click callbacks in both modes and adds the modal-only press boundary; inline previews still bubble.
+The [Popover operation ledger](docs/popover-operations-port.md) accounts for HoverCard's
+native calls without changing reveal scheduling; deferred replay remains a helper prerequisite.
 The full context renderer and all eight hook details remain open; this is not a completed port.
 
 Publishing remains disabled until package metadata and licensing are confirmed.
