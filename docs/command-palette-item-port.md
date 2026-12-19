@@ -1,4 +1,4 @@
-# CommandPaletteItem bounded acceptance candidate
+# CommandPaletteItem bounded detail acceptance
 
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`,
 `CommandPaletteItem.tsx`, its API/tests/a11y audit, `CommandPaletteContext.ts`, the
@@ -83,3 +83,16 @@ React/full-page paint, complete theme/context/StyleX/ref equivalence and the
 unrelated parent blockers remain open. Inventory credit is allowed only after
 exact-head first-attempt push/PR CI, unchanged head/equal trees, confirmed merge,
 fetched-main source revalidation and a separately verified integration ledger.
+
+## Verified contribution publication
+
+[#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) merged as
+`7b41bb4797b2c302a7619c564d0c6728d7729937` after first-attempt exact-head push
+and pull_request CI. Checked, proposed and actual trees are identical;
+fetched-main ancestry, all24 changed contribution paths and the runtime/fixture
+source fingerprint were revalidated before these ledger-only reporting updates.
+[Publication proof](command-palette-item-integration.json) retains the exact runs
+and hashes. Executed18 checks include1896 Rust/doc and53 bounded browser suites.
+Six exact detail IDs are now checked, with unchanged wording;2229 remain open.
+This separate ledger proposes219 →220 integrated,42 →41 outside, subject to its
+own CI/merge gates. The full Item/parent checkbox and all listed limits stay open.
