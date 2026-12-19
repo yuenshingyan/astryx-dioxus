@@ -60,7 +60,10 @@ await withTarget(async ({send,evaluate,waitFor,exceptions})=>{
   for(const mode of ['modal','inline']){
     console.log('Dialog boundary phase:',mode);
     if(mode==='inline'){
+      await evaluate(`document.getElementById('dialog-boundary-reopen').click()`);
+      await waitFor(`${root}.matches(':modal')`);
       await evaluate(`window.previousModal=${root}`);
+      assert.equal(await evaluate('previousModal.matches(\':modal\')'),true,'switch begins with an active native modal');
       await select('dialog-boundary-mode','inline');
       await waitFor(`${root}?.tagName==='DIV' && !previousModal.isConnected && !previousModal.open`);
       assert.equal(await evaluate(`${root}.hasAttribute('data-astryx-layer-root')`),false,'inline preview is not automatically a modal boundary');
@@ -135,14 +138,31 @@ await withTarget(async ({send,evaluate,waitFor,exceptions})=>{
       assert.ok(nested.filter(line=>line.startsWith('nested-root:')&&!line.startsWith('nested-root:click-x')).every(line=>line.includes('scope=true')),JSON.stringify(nested));
       for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
       await waitFor(`!document.querySelector('dialog[aria-label="Nested boundary"]').open && ${root}.matches(':modal')`);
+      // Observe the locked web renderer's real JS-to-Rust send boundary. Do
+      // not replace messages or invent a production acknowledgement protocol.
+      await evaluate(`(()=>{
+        if(!Array.isArray(globalThis.__channels))throw new Error('Expected locked Dioxus web eval channels');
+        const audit={messages:[],restore:[]};
+        globalThis.__channels.forEach((channel,id)=>{
+          if(!channel||typeof channel.send!=='function')return;
+          const descriptor=Object.getOwnPropertyDescriptor(channel,'send'),original=channel.send;
+          const wrapped=function(data){audit.messages.push({id,data});return original.call(this,data);};
+          channel.send=wrapped;
+          audit.restore.push(()=>{if(channel.send===wrapped){if(descriptor)Object.defineProperty(channel,'send',descriptor);else delete channel.send;}});
+        });
+        if(!audit.restore.length)throw new Error('Expected live evaluator');
+        window.dialogSendAudit=audit;
+      })()`);
       for(const purpose of ['form','required','info']){
         await select('dialog-boundary-purpose',purpose);
         await waitFor(`${root}.dataset.purpose===${JSON.stringify(purpose)}`);
         const before=await evaluate(`Number(document.getElementById('dialog-boundary-close-requests').textContent)`);
         await clear();
+        await evaluate('dialogSendAudit.messages=[]');
         await backdrop();
         await waitFor(`JSON.parse(document.getElementById('dialog-boundary-log').textContent).some(line=>line.startsWith('root:click:'))`);
-        await new Promise(resolve=>setTimeout(resolve,50));
+        assert.deepEqual(await evaluate('dialogSendAudit.messages.map(message=>message.data)'),purpose==='info'?[true]:[],'actual backdrop decision sends exactly the permitted notification');
+        if(purpose==='info')await waitFor(`Number(document.getElementById('dialog-boundary-close-requests').textContent)===${before+1}`);
         assert.equal(await evaluate(`Number(document.getElementById('dialog-boundary-close-requests').textContent)`),before+(purpose==='info'?1:0),'existing backdrop policy and controlled refusal');
         assert.equal(await evaluate(`${root}.matches(':modal')`),true);
         assert.equal((await logs()).filter(line=>line.startsWith('root:click:')).length,1,'backdrop still forwards caller exactly once');
@@ -150,10 +170,12 @@ await withTarget(async ({send,evaluate,waitFor,exceptions})=>{
       await evaluate(`document.getElementById('dialog-boundary-cancel').click();document.getElementById('dialog-boundary-refuse').click()`);
       const before=await evaluate(`Number(document.getElementById('dialog-boundary-close-requests').textContent)`);
       await clear();
+      await evaluate('dialogSendAudit.messages=[]');
       await backdrop();
       await waitFor(`!${root}.open`);
+      assert.deepEqual(await evaluate('dialogSendAudit.messages.map(message=>message.data)'),[true]);
       assert.equal(await evaluate(`Number(document.getElementById('dialog-boundary-close-requests').textContent)`),before+1,'own cancellation does not erase an already-made native backdrop decision');
-      await evaluate(`document.getElementById('dialog-boundary-cancel').click()`);
+      await evaluate(`document.getElementById('dialog-boundary-cancel').click();dialogSendAudit.restore.forEach(restore=>restore())`);
     } else {
       await clear();
       await click(`document.getElementById('dialog-boundary-outside')`);

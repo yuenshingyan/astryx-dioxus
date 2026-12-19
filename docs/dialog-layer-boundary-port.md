@@ -55,7 +55,15 @@ checks all 21 events in each of modal and inline modes (42 **synthetic** cases):
 - Nested modal handlers run at the inner boundary, not the outer root/ancestor.
 - Existing Info/Form/Required backdrop rules and controlled refusal; a permitted
   native backdrop request remains effective when the caller cancels default.
-- Modal-to-inline cleanup and an outside positive control.
+  The suite observes all messages at the locked Dioxus web evaluator's actual
+  JS-to-Rust `send` boundary, passing each through unchanged. Negative decisions
+  emit no message; positive decisions additionally await the Rust counter. No
+  fixed elapsed-time absence assertion or invented acknowledgement is used.
+  The test restores original method descriptors; this instrumentation is not a
+  public evaluator API or cross-version interoperability claim.
+- Modal-to-inline cleanup begins with a confirmed active `:modal`, then checks
+  that the old node is disconnected and no longer open; an outside positive
+  control still reaches the inline ancestor.
 - Malformed click text is not emitted/executed in the inline DOM.
 
 Three SSR tests keep callbacks inert, mark only modal roots and preserve owned
