@@ -18,16 +18,21 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**219 / 261 integrated; 42 outside integration.** CommandPaletteGroup was
-verified merged in [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518),
-advancing 218 → 219 after the verified source prerequisites #512–517. Its four
-exact details are checked; its full-migration parent remains open. The strict
-historical-assignment extension preserves reports/results/archives and holds.
-[Publication proof](command-palette-group-integration.json) records both
+**220 / 261 integrated; 41 outside integration.** CommandPaletteItem was verified
+merged in [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527), advancing
+219 → 220 with all six exact bounded details proved. Omitted highlight/selection
+now inherit context; explicit false overrides, actual callback/scroll/press behavior
+and both named templates are verified. Its full-migration parent remains open.
+[Item publication proof](command-palette-item-integration.json) records both
 first-attempt exact-head CI events, checked/proposed/actual tree equality,
-fetched-main ancestry and source revalidation. No retry or budget change.
-The nine hooks retain 50 detail closures; Group adds four: **54 bounded details**,
-with **2,235 open IDs** and all ten full-migration parents still open.
+fetched-main ancestry and all24 contribution-path/source fingerprint revalidation.
+This ledger requires its own exact-head CI/merge; no source parent/manual credit,
+retry, suppression, budget or comparator change is implied.
+The nine hooks retain50 details, Group four and Item six: **60 bounded details**,
+with **2,229 open IDs** and all eleven full-migration parents still open.
+The preceding [Group proof](command-palette-group-integration.json) retains
+#518 and the218 →219 checkpoint, verified prerequisites #512–517, and strict
+historical-assignment/report/result/archive/hold preservation.
 TopNavMenu #502/#503 remains an authorized partial recovery with its Basic replay
 failure retained; it contributes no inventory or requirement advancement.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
@@ -37,6 +42,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 
 | Component | PR | Verified merge on fetched main |
 | --- | --- | --- |
+| CommandPaletteItem | [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) | `7b41bb4797b2c302a7619c564d0c6728d7729937` |
 | CommandPaletteGroup | [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518) | `10b3703693d20c18596a5a60d603a5318cde38bd` |
 | useTableFilterState | [#248](https://github.com/yuenshingyan/astryx-dioxus/pull/248) | `8671e3e3fb133d4819eb21252a3b64ee8dbd0cc8` |
 | Divider | [#249](https://github.com/yuenshingyan/astryx-dioxus/pull/249) | `5d094598105706ed54be2bd39955404d20353ffd` |

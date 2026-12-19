@@ -1,6 +1,8 @@
 {
   "component": "CommandPaletteItem",
-  "phase": "local-six-detail-gates-passed; exact-head-CI-and-publication-pending",
+  "phase": "implementation-verified-merged-on-main; separate-ledger-pending-own-gates",
+  "implementation_merge": "7b41bb4797b2c302a7619c564d0c6728d7729937",
+  "publication_proof": "docs/command-palette-item-integration.json",
   "receipt": "docs/prerequisite-implementation/CommandPaletteItem.json",
   "receipt_sha256": "aa8e460ba3889b0052335193ebf1b0b5060d90eadf392e9b3a56307f7737cb82",
   "canonical_ids": ["CommandPaletteItem:01", "CommandPaletteItem:02", "CommandPaletteItem:03", "CommandPaletteItem:04", "CommandPaletteItem:05", "CommandPaletteItem:06"],
@@ -40,7 +42,7 @@
     "integrated": 219,
     "total": 261,
     "outside": 42,
-    "status": "unchanged until implementation exact-head CI/merge/source revalidation and a separately verified integration ledger"
+    "status": "Historical before-ledger inventory; implementation #527 exact-head dual CI/tree/merge/source gates passed. Separate ledger proposes220/261 integrated and41 outside, pending its own exact-head CI/merge."
   },
   "remaining_gates": [
     "First-attempt exact-head push and pull_request CI, unchanged head and checked/proposed/actual tree equality, confirmed merge and fetched-main source fingerprint revalidation.",
