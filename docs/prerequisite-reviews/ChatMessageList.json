@@ -1,0 +1,116 @@
+{
+  "component": "ChatMessageList",
+  "checkpoint": "9daed2ab4b2db6ee773d0df3f5337195bed38f81",
+  "status": "blocked",
+  "requirements": [
+    "ChatMessageList:01",
+    "ChatMessageList:02",
+    "ChatMessageList:03",
+    "ChatMessageList:04",
+    "ChatMessageList:05",
+    "ChatMessageList:06",
+    "ChatMessageList:07",
+    "ChatMessageList:08"
+  ],
+  "findings": [
+    {
+      "requirement": "ChatMessageList:01",
+      "state": "blocked",
+      "evidence": "The canonical density contract includes provision to messages, not just list styling. At the source checkpoint, src/chat/chat_message_list.rs renders compact/balanced/spacious data-density but provides no list-density context. src/chat/chat_message.rs has public ChatMessageProps::density: ChatDensity with a Balanced default and passes that value into ChatMessageContext. Omission and explicit Balanced therefore reach rendering identically. ChatMessageBubble already consumes ChatMessageContext; that existing downstream inheritance does not implement list-to-message inheritance. DensityTranscript in examples/showcase/chat_message_list.rs explicitly passes density to both messages. Saved 34e6d9e41680f18dcfa55a0bd85af8e112c69b19 closure-01 explicitly records this as PARTIAL / BLOCKED. Current docs/chat-message-port.md retains the same blocker and specifies explicit density, including Balanced, then nearest list density, then standalone Balanced. CommandPaletteItem approval does not authorize changing this public Chat prop.",
+      "next_action": "Obtain a concrete ChatMessage density API decision before implementation, including direct public-props construction compatibility. After approval and pinned-source inspection, preserve the upstream ChatContext.tsx ownership for the separate ChatListContext, supply it from the list, and resolve message density into both article attributes and ChatMessageContext. Cover omitted versus explicit Balanced under compact/spacious parents, all explicit overrides, standalone defaults, nested nearest-list precedence and reactive updates. Do not implement this by treating Balanced as an inheritance sentinel."
+    },
+    {
+      "requirement": "ChatMessageList:02",
+      "state": "verification-needed",
+      "evidence": "src/chat/chat_message_list.rs accepts Option<SpacingStep> and only emits --_chat-list-gap when supplied. assets/styles/components/item-list-toolbar-chat.css sets balanced spacing-4, compact spacing-2 and spacious spacing-6 with separate density insets. Current tests/chat_message_list.rs covers all eleven canonical overrides at default Balanced and omitted inline gap. The saved enclosing test at 34e6d9e41680f18dcfa55a0bd85af8e112c69b19 expands this to 33 density/gap combinations and adds list_density_variants_leave_omitted_gap_to_the_stylesheet; these additions are absent from the public snapshot. Current chat_message_list.browser asserts computed density/inset/gap tuples 8/8, 16/16, 24/24 and compact 8/20 pixels, not pinned paint parity.",
+      "next_action": "Recover the saved additive matrix and omitted-gap assertions into tests/chat_message_list.rs without replacing current coverage, then have the coordinator execute chat_message_list Rust/browser suites. Retain the independent-gap-versus-inset comparison and add child-density precedence separately after API approval."
+    },
+    {
+      "requirement": "ChatMessageList:03",
+      "state": "verification-needed",
+      "evidence": "ChatMessageListAlign defaults to Bottom; only Bottom renders the aria-hidden spacer. CSS gives that spacer flex:1, min-height:0 and a negative adjacent-gap margin, so it is intended to affect short content without adding overflow spacing. Current chat_message_list.browser asserts short bottom content is more than 40px lower, deep-compares overflow scrollHeight and first-message offset across the alignment toggle, and waits for appended Reply 13 to auto-follow. Saved bottom_is_default_and_only_top_omits_the_decorative_spacer additionally compares omitted versus explicit Bottom SSR and decorative spacer markup; it is absent from current tests. src/chat/chat_layout.rs still owns use_chat_stream_scroll and the shared scroll target, not the list.",
+      "next_action": "Recover the saved SSR alignment assertion and execute the unchanged overflow/append assertions with the ChatLayout enclosing suites. Extend verification to external and standalone scroll roots without adding a second list-owned resize/autoscroll controller or changing ChatLayout ownership."
+    },
+    {
+      "requirement": "ChatMessageList:04",
+      "state": "verification-needed",
+      "evidence": "Existing has_children handles omitted children, top-level placeholders, empty loops and visible-content precedence; deliberately it does not recursively decide whether a child component renders nothing. ChatHistorySentinel calls caller-supplied Callback<(), Pin<Box<dyn Future<Output=()>>>>, counts pending futures, renders a decorative top Spinner and announces the first pending load through existing use_announce. It does not set streaming aria-busy for history. chat_message_list_history.js observes the layout root, specified ancestor or viewport and disconnects on retarget/removal. Current browser assertions cover internal-root activation, pending spinner before Reply 5, loading live-region text, settlement to Reply 4, and removal of the sentinel. Current SSR asserts optional silent sentinel without loading on SSR. Saved message_and_system_message_children_preserve_order_over_empty_state adds ordered system/question/answer coverage missing from current SSR. The callback owns history data, exhaustion and operation policy; the component does not own fetching or scroll position.",
+      "next_action": "Recover the additive saved child-order assertion and execute existing history assertions before proposing production work. Add bounded verification for initially-visible sentinel, standalone/ancestor/document roots, retargeting and removal while pending. Preserve caller ownership of overlap/exhaustion/error/cancellation policy and ChatLayout scroll ownership; ask for a decision only if new behavior requires one. Compare spinner paint independently and test actual history-loading speech separately from live-region text."
+    },
+    {
+      "requirement": "ChatMessageList:05",
+      "state": "verification-needed",
+      "evidence": "Current list owns role=log, aria-live=polite, tabindex=0 and aria-busy only while is_streaming is true, filtering conflicting forwarded attributes. The default bool is false. Current SSR checks busy=true and default absence; current browser toggles markup/text and finds a polite AX log, but does not establish same-node busy or speech. Saved 67e35cf8bd053e7160b9b27e96facae435c42ef2 adds streaming_defaults_to_false_and_owned_live_attributes_cannot_be_overridden and tests/chat_message_list_closure.browser.mjs, asserting exact default/streaming/completed tuples and polite+busy on the same AX node. Both additions are absent at the source checkpoint. Even those saved assertions toggle complete fixture text rather than proving once-only delivery of a token stream. Current docs/chat-system-message-port.md retains inserted-notice speech as unverified despite DOM ownership and source-derived notice raster evidence.",
+      "next_action": "Recover both saved enclosing assertions, retain chat_message_list and add chat_message_list_closure rather than renaming/substituting suites. Have the coordinator verify actual token updates and final busy release without focus movement, and separately obtain screen-reader speech evidence for completed-message-once, no token chatter, inserted notices and history loading. Do not add another announcement service or infer speech from DOM/AX."
+    },
+    {
+      "requirement": "ChatMessageList:06",
+      "state": "blocked",
+      "evidence": "The named Density example exists in examples/showcase/chat_message_list.rs with compact, balanced, spacious and compact with gap Five. Current browser checks insets and independent row gap, but the fixture manually supplies each message density and cannot prove inheritance. Saved closure-01/05 explicitly retain that limitation and the missing reproducible upstream raster comparator. The pinned upstream commit 476a3153417dbf75c565f7df05b0784e94ddd59e and its ChatMessageList blob referenced by current source documentation are not available as Git objects in this worktree, and no local ChatMessageList.tsx or ChatMessageListDensity.doc.mjs source was located. The snapshot includes port documentation, not an independently inspectable copy of those originals.",
+      "next_action": "Keep the example but label its explicit-child workaround accurately until Chat density approval and implementation. Obtain the pinned ChatMessageListDensity.doc.mjs/template and original component/context/token sources for direct ownership and appearance review. Then compare reproducible independently rendered upstream and port outputs with fixed viewport/theme/fonts/timezone, preserving existing geometry assertions and comparator budgets. No appearance or inheritance acceptance is supported now."
+    },
+    {
+      "requirement": "ChatMessageList:07",
+      "state": "blocked",
+      "evidence": "FullFeatured exists with Today divider, system notice, first/last grouped Markdown bubbles, a ghost middle code bubble, file tokens and timestamp/read/delivered metadata. Current chat_message_list.browser asserts system rows, group order, emphasis, code presence and exact UTC timestamp instants. Saved chat_message_list_closure.browser at 67e35cf8bd053e7160b9b27e96facae435c42ef2 additionally asserts sender order, divider/default variants, both file names, both strong spans, exact code and status labels; it is absent from the public snapshot. Saved closure-05 explicitly blocks pinned appearance. No independently inspectable pinned Full Featured template or executed full-example raster comparison was located; standalone ChatSystemMessage appearance receipts do not establish this composed conversation's parity.",
+      "next_action": "Recover the complete saved closure browser assertions alongside the current suite, not just a fragment of the latest patch. Obtain ChatMessageListFullFeatured.doc.mjs and its pinned template and independently render/compare the full composition with reproducible settings. Keep Markdown/code, grouping, metadata and consumer suites distinct from speech and physical-device evidence."
+    },
+    {
+      "requirement": "ChatMessageList:08",
+      "state": "blocked",
+      "evidence": "The basic chat-list-showcase fixture renders user/assistant/user with the March 15, 2026 divider. Current browser assertions retain exact sender order, date text and all three UTC timestamp instants. Original saved 5df86c456a695136cd81d4021460edd242e21254 fixes Timestamp inputs to Unix seconds and strengthens exact-time assertions; these corrections are present in the snapshot. Saved closure-05 additionally asserts three bubbles and read/delivered labels, but its browser suite is not integrated. No independently inspectable pinned ChatMessageListShowcase.doc.mjs/template or reproducible actual-output comparison was located. Content assertions do not prove the named upstream example's appearance.",
+      "next_action": "Preserve the Unix-seconds correction and exact timestamp assertions, recover the additive bubble/status checks, and execute both browser suites. Obtain the pinned basic template and independent reference rendering before visual acceptance; retain device, accessibility and parent gates."
+    }
+  ],
+  "saved_work": [
+    "All current runtime, test, example, CSS and receipt references in this report mean the immutable source_snapshot_root /Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/parallel-activation-26e0adde/main-snapshot at 9daed2ab4b2db6ee773d0df3f5337195bed38f81, never this private checkout's runtime. Read the activation and verified every listed source_files_sha256 against the snapshot bytes with no mismatches. This is source-integrity inspection, not an executed build/test result.",
+    "Read canonical .pi/astryx-batches.json IDs/texts and both archived agent-07 assignments at .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json and .pi/queue-history/98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5/agent-queues/agent-07.json. Original ChatMessageList result is applied at 5df86c456a695136cd81d4021460edd242e21254, not a runtime acceptance receipt. Inspected its saved production list source, example/timestamp patch and browser assertions, plus history 7071e3c2 and conditional-empty-state 171bbb96 in the saved ancestry.",
+    "Inspected actual enclosing tests/chat_message_list.rs, tests/chat_message_list_closure.browser.mjs and docs/closure-evidence/ChatMessageList-closure-01.json / ChatMessageList-closure-05.json from saved 34e6d9e41680f18dcfa55a0bd85af8e112c69b19 and 67e35cf8bd053e7160b9b27e96facae435c42ef2. 34e6d9e is only a suite-name correction on 0c44f6a6, not a production inheritance repair. 67e35cf8 is additive contract tests/evidence, not a paint or speech result. Saved closure suites were not executed by this review.",
+    "Current docs/component-integration.json records pending-review/required dependency review, both applied saved closure results, earlier exit-143 interruptions from recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and the held parent. Exit 143 is an interruption, not an assertion failure or pass. The archived closure instructions reference f8e2af3084dc5cf820d73b6f300644979d4c2bbb; inspected that tip and found unrelated Stack Toast verification changes, so did not use it as Chat implementation evidence.",
+    "Read current docs/saved-work-after-wiring-review.json including its usePowerSearchConfig coordinator correction; it has no ChatMessageList recovery entry and does not override direct inspection. Read current docs/blocked-work-recovery.json, docs/remaining-work-triage.json and current ChatMessage/List/Bubble/Layout/SystemMessage port receipts. Later Bubble and SystemMessage evidence confirms existing downstream density and enclosing-log ownership, not list inheritance, actual speech or composed-example parity. No current ChatMessageList closure evidence files or closure browser suite are present in the snapshot.",
+    "Pinned upstream owner comparison remains unavailable: commit 476a3153417dbf75c565f7df05b0784e94ddd59e and documented ChatMessageList blob bdfb265682e7d7b5b33aa820b3c29aa5dcc93324 are unavailable in this worktree's Git object store; local source searches found no original ChatMessageList component/templates. Existing port notes identify upstream owners but are not a fresh direct-source review. Do not claim source or appearance fidelity from those notes."
+  ],
+  "prerequisites": [
+    "ChatMessage owner, src/chat/chat_message.rs: obtain Chat-specific approval for an omission-aware density contract. A proposed Option<ChatDensity> changes direct construction of public ChatMessageProps even if ordinary RSX builder syntax can remain convenient. Explicit Balanced must override compact/spacious, omission must inherit nearest list, standalone must remain Balanced; update both article and message context. No API or dependency change is approved by this selection.",
+    "Chat context/list owners: obtain pinned packages/core/src/Chat/ChatContext.tsx, ChatMessageList.tsx and ChatMessage.tsx before implementation. Preserve separate upstream context ownership when adapting ChatListContext in src/chat/chat_context.rs and supplying it in src/chat/chat_message_list.rs; do not merge ChatLayoutContext or ChatMessageContext into a catch-all abstraction. Existing src/chat/chat_message_context.rs and src/chat/chat_message_bubble.rs downstream inheritance should be reused, not reimplemented.",
+    "ChatLayout/use_chat_stream_scroll owners, src/chat/chat_layout.rs, src/chat/use_chat_stream_scroll.rs and src/chat/use_chat_stream_scroll.js: existing scroll-root and auto-follow behavior is a shared-consumer verification dependency, not missing prerequisite implementation. ChatHistorySentinel in src/chat/chat_message_list.rs and chat_message_list_history.js observes the same target; the caller still owns history operations. Do not introduce duplicate scroll ownership.",
+    "ChatMessageList test/example owner, tests/chat_message_list.rs, tests/chat_message_list.browser.mjs, saved tests/chat_message_list_closure.browser.mjs and examples/showcase/chat_message_list.rs: recover the missing additive assertions as a union, preserving exact times, geometry, statuses, code and busy/log precedence. Saved test preparation does not authorize runtime execution here.",
+    "Coordinator/shared wiring owner: src/chat/mod.rs, src/lib.rs, examples/showcase.rs and generated assets/astryx.css remain coordinator-owned. No missing public export is established by this review; any approved context registration or CSS regeneration must be narrowly scoped and separately checked. Edit source CSS only in assets/styles/components/item-list-toolbar-chat.css if approved work actually needs it; no cascade reordering or new dependency is proposed.",
+    "Evidence owner/coordinator: supply original ChatMessageListDensity.doc.mjs, ChatMessageListFullFeatured.doc.mjs, ChatMessageListShowcase.doc.mjs and associated templates/spec/tokens at pin 476a3153417dbf75c565f7df05b0784e94ddd59e. Independent upstream execution/raster evidence, actual speech and physical/cross-engine checks remain distinct prerequisites for their claims, not substitutes for each other."
+  ],
+  "proposed_scopes": [
+    "Prerequisite implementation, held: after explicit density API approval and pinned-owner inspection, implement only omission-aware ChatMessage density plus the separate upstream-owned list context/provider in src/chat/chat_message.rs, src/chat/chat_context.rs and src/chat/chat_message_list.rs. Add precedence/reactivity regressions in tests/chat_message.rs and tests/chat_message_list.rs. Do not change caller history policy, ChatLayout scroll controller, existing Bubble inheritance or introduce a dependency.",
+    "Saved assertion/fixture recovery, separately admitted and held: add the saved 33-case gap matrix, default/list density and spacer/content-order tests and owned-live-attribute test to tests/chat_message_list.rs; recover complete tests/chat_message_list_closure.browser.mjs. Preserve current tests/chat_message_list.browser.mjs and Unix-seconds fixture values. Only replace explicit-child showcase workaround after inheritance is implemented and proven, retaining a separate explicit Balanced override example.",
+    "Shared wiring, coordinator only and held: register any approved owner context privately in src/chat/mod.rs as needed, inspect rather than gratuitously change src/lib.rs and examples/showcase.rs, and regenerate assets/astryx.css only if approved source CSS changes. Shared-consumer wiring is not API approval or runtime acceptance.",
+    "Later verification, coordinator only and held: execute chat_message_list Rust/browser and recovered chat_message_list_closure browser plus ChatMessage, Bubble, Layout and SystemMessage enclosing consumers. Test root switching/removal/pending history, real token streaming and preserved overflow/auto-follow separately. Retain saved suites; do not invent a chat_message_list_closure Rust suite, which was only a reserved path, not an inspected declared executable suite.",
+    "Independent evidence, held: obtain and inspect pinned originals, independently render named upstream examples/spinner and compare actual output without relaxing budgets or assertions; separately record trusted CDP interaction, physical device/cross-engine behavior and screen-reader delivery. Helper probes, DOM/AX state, source replay, React execution, hydration and speech are different claims. Parent review stays coordinator-owned and held until all applicable evidence is resolved."
+  ],
+  "checks": {
+    "rust": [
+      "chat_message_list",
+      "chat_message",
+      "chat_message_bubble",
+      "chat_layout",
+      "chat_system_message"
+    ],
+    "browser": [
+      "chat_message_list",
+      "chat_message_list_closure",
+      "chat_message",
+      "chat_message_bubble",
+      "chat_layout",
+      "chat_system_message"
+    ],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Chat-specific density API approval remains pending; prior CommandPaletteItem approval is not transferable. No implementation/dependency/API hold is released by this report.",
+    "Pinned original component/context/spec/template/token source must become directly inspectable before a fresh ownership/fidelity claim. Missing source evidence blocks appearance acceptance of requirements 06–08, independently of existing fixture content.",
+    "Saved additive assertions and chat_message_list_closure browser suite are not integrated at this source checkpoint; all listed Rust/browser checks are unrun here. Existing suites and exact assertions must survive recovery without retries, fallback activation or comparator weakening. Coordinator must run focused and full shared checks separately.",
+    "Preserve ChatLayout scroll ownership. External/standalone history targets, target switching, initially visible sentinel, pending removal and operation lifetime need bounded verification; existing internal-root assertions and helper/controller probes are not full browser evidence.",
+    "DOM role/live/busy, same-node AX properties and loading announcement writes do not prove once-only spoken streaming completion, history loading or inserted notices. Actual screen-reader delivery and physical-device/cross-engine evidence remain open.",
+    "Named example and spinner parity requires reproducible independent upstream rendering/captures and actual-output comparison. Existing token/geometry checks and isolated SystemMessage source replay do not prove full ChatMessageList appearance or React-source rendering.",
+    "Scope-derived history/message IDs are not deterministic hydration or cross-bundle identity proof. No such runtime evidence was executed or inferred.",
+    "All eight canonical details and the parent remain unchecked. Research status and historical applied results are not implementation completion, runtime success, publication acceptance or permission to dispatch held work."
+  ]
+}
