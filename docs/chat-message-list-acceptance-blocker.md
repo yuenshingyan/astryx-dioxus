@@ -4,7 +4,39 @@ The continuation targeted all eight existing ChatMessageList IDs, not another
 inventory entry or duplicate queue. Production stays at main merge
 `d6918fb6be9d19f8c8823faeb5ef231da5ea4e79` until acceptance passes.
 
-## Saved work
+## Current draft follow-up
+
+Draft #531 now points to `b0d4b8fe11fc2cd7e85e59c767ac9873ec947e2f`.
+Two owner-local source defects were corrected without touching the list spacer:
+metadata now uses original semantic Icon names and honors nearest/empty theme
+artwork; CodeBlock now compacts code only below an unnumbered header.
+Public props, canonical text, reference/comparator, saved assertions and budgets
+remain unchanged. Original cascade order is preserved.
+
+Current evidence: 1,921 Rust/doc tests, three focused Rust suites, six compiled
+browsers, 44 runner regressions, no-default/bundles/format and strict WASM Clippy
+passed. Independent static review found no bounded blocker. Local native Clippy
+was interrupted by the 600-second multi-command tool deadline after full tests
+finished. Its log is retained; it was not retried or claimed passed. New-head
+push/PR CI was in progress when recorded; older green CI does not cover this head.
+
+A fresh strict paint run still fails all 16 comparisons. Full Featured assistant
+height now matches 340px, but total height still differs by the 16px spacer gap.
+Density height differences are now exactly the 8/16/24px density gaps, or 20px for
+the separate gap-5 probe. Basic fixed-height's first light difference is now
+(478,266), red expected 209 / actual 255. Original Neutral installs Lucide icons;
+the port's builtin Neutral is palette-only and uses the default catalog instead.
+That missing original theme integration is distinct from metadata's corrected
+catalog lookup. No fake per-message glyph or reference adjustment was added.
+
+Original Neutral icon/theme sources were fetched into
+`.git/astryx-evidence/chat-list-primitives-260b9063/upstream/` and verified against
+pinned Git blobs `0a1fd9830d30f6ae6e8f3241e3bc84995fdc0b86` and
+`69b053e64622468f34212b9b3b7dc274c8f38947`. No dependency was installed.
+
+All acceptance holds below remain. The draft has not been merged.
+
+## Initial saved work
 
 [Draft #531](https://github.com/yuenshingyan/astryx-dioxus/pull/531) contains the
 main-based test/example work at `58b3f408cb10ae5fa175cc4d9c0fb7056f60b40a`, on
