@@ -2222,8 +2222,13 @@
     "Dialog",
     "ChatComposerTokenElement",
     "DateInput",
-    "RichTextEditor"
+    "RichTextEditor",
+    "TopNavMenu",
+    "ListItem",
+    "ChatMessageList",
+    "ResizeHandle"
   ],
+  "parallel_review_activation": ".pi/parallel-review-activation.json",
   "assessment_checkpoint": "98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5",
   "reconciliation": "docs/prerequisite-reconciliation.json",
   "preserved_review_results": {

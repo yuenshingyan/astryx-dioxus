@@ -18,7 +18,14 @@ class ParallelCompletionPlanTests(unittest.TestCase):
             gate.validate(plan)
 
     def test_committed_proposal_preserves_live_ownership_and_counts(self):
-        result = gate.validate()
+        checked = gate.validate()
+        result = checked.get("proposal_baseline", checked)
+        if "active_live_plan" in checked:
+            self.assertLessEqual(set(checked["active_live_plan"]["eligible_ids"]), {
+                "review-remaining-TopNavMenu", "review-remaining-ListItem",
+                "review-remaining-ChatMessageList", "review-remaining-ResizeHandle",
+            })
+            self.assertFalse(checked["implementation_authorized"])
         self.assertEqual(result["live_tasks"], 267)
         self.assertEqual(result["open_requirements"], 2229)
         self.assertEqual(result["eligible"], 0)

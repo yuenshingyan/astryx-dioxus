@@ -17,31 +17,30 @@ class PlanTests(unittest.TestCase):
         item = next(row for row in gate.read_json(gate.ROOT / "docs/prerequisite-reconciliation.json")["local_requirement_closures"]
                     if row["component"] == "CommandPaletteItem")
         self.assertEqual(item["requirements"], [f"CommandPaletteItem:{i:02}" for i in range(1, 7)])
-        self.assertEqual(result["held"], 254)
-        # Reviews move from eligible to recorded without changing this selection.
-        self.assertEqual(result["recorded_results"] + result["eligible"], 14)
+        self.assertEqual(result["held"], 250)
+        # Four newly selected reviews can complete without rewriting the prior14.
+        self.assertEqual(result["recorded_results"] + result["eligible"], 18)
         self.assertLessEqual(set(result["eligible_ids"]), {
             "review-remaining-Table", "review-remaining-createAnimator",
             "review-remaining-createPanGesture", "review-remaining-useResizable",
             "review-remaining-CommandPaletteGroup", "review-remaining-LayerProvider",
             "review-remaining-Dialog", "review-remaining-ChatComposerTokenElement",
             "review-remaining-DateInput", "review-remaining-RichTextEditor",
+            "review-remaining-TopNavMenu", "review-remaining-ListItem",
+            "review-remaining-ChatMessageList", "review-remaining-ResizeHandle",
         })
 
     def test_selection_counts_survive_unstarted_partial_and_completed_runs(self):
         original = gate.read_json
         plan = original(gate.ROOT / ".pi/prerequisite-plan.json")
-        frozen = set(plan["preserved_review_results"])
-        selected = sorted(
-            task["id"]
-            for agent in range(1, 11)
-            for task in original(gate.ROOT / f".pi/agent-queues/agent-{agent:02}.json")
-            if not task.get("hold") and task["id"] not in frozen
-        )
-        # Group's closed review keeps its applied result and a new explicit hold;
-        # only the other nine selected reviews can still move to recorded state.
-        self.assertEqual(len(selected), 9)
-        for completed in (0, 5, 9):
+        selected = sorted(f"review-remaining-{name}" for name in
+                          ("TopNavMenu", "ListItem", "ChatMessageList", "ResizeHandle"))
+        tasks = {task["id"]: task for agent in range(1, 11)
+                 for task in original(gate.ROOT / f".pi/agent-queues/agent-{agent:02}.json")}
+        report_tasks = {gate.ROOT / task["paths"][0]: task for ident, task in tasks.items() if ident in selected}
+        exists = gate.Path.exists
+        self.assertEqual(len(selected), 4)
+        for completed in (0, 2, 4):
             recorded = set(selected[:completed])
 
             def read(path):
@@ -56,11 +55,60 @@ class PlanTests(unittest.TestCase):
                                 task.pop("result", None)
                 return value
 
-            with self.subTest(completed=completed), patch.object(gate, "read_json", side_effect=read):
+            def fixture_read(path):
+                if path in report_tasks:
+                    task = report_tasks[path]
+                    return {"component": task["component"], "checkpoint": task["checkpoint"],
+                            "status": "reviewed", "requirements": task["requirements"],
+                            "findings": [{"requirement": ident, "state": "verification-needed",
+                                          "evidence": "In-memory count-progression test fixture.",
+                                          "next_action": "No runtime execution is claimed."}
+                                         for ident in task["requirements"]],
+                            "saved_work": ["Unit fixture only"], "prerequisites": ["Unit fixture only"],
+                            "proposed_scopes": ["Unit fixture only"],
+                            "checks": {"rust": [], "browser": [], "execution": "not-run"},
+                            "remaining_gates": ["All actual runtime and parent gates remain open."]}
+                return read(path)
+
+            with self.subTest(completed=completed), \
+                    patch.object(gate, "read_json", side_effect=fixture_read), \
+                    patch.object(gate.Path, "exists", lambda path: path in report_tasks or exists(path)):
                 result = gate.validate()
-                self.assertEqual(result["eligible"], 9 - completed)
-                self.assertEqual(result["recorded_results"], 5 + completed)
-                self.assertEqual(result["held"], 254)
+                self.assertEqual(result["eligible"], 4 - completed)
+                self.assertEqual(result["recorded_results"], 14 + completed)
+                self.assertEqual(result["held"], 250)
+
+    def test_parallel_activation_cannot_authorize_implementation(self):
+        self.validate_mutation("parallel-review-activation.json", lambda record: record.update(implementation_authorized=True))
+
+    def test_parallel_activation_cannot_select_another_component(self):
+        self.validate_mutation("parallel-review-activation.json", lambda record: record["components"].append("useTranslator"))
+
+    def test_parallel_activation_cannot_widen_review_instructions(self):
+        def mutate(tasks):
+            next(task for task in tasks if task["component"] == "ListItem")["instructions"] += " Edit runtime code."
+        self.validate_mutation("agent-01.json", mutate)
+
+    def test_parallel_activation_cannot_change_source_checkpoint(self):
+        def mutate(tasks):
+            next(task for task in tasks if task["component"] == "TopNavMenu")["checkpoint"] = "0" * 40
+        self.validate_mutation("agent-02.json", mutate)
+
+    def test_parallel_activation_cannot_release_an_unselected_hold(self):
+        def mutate(tasks):
+            next(task for task in tasks if task.get("hold") and task["component"] != "ResizeHandle").pop("hold")
+        self.validate_mutation("agent-05.json", mutate)
+
+    def test_parallel_activation_cannot_erase_historical_instructions(self):
+        def mutate(tasks):
+            next(task for task in tasks if task["component"] == "ChatMessageList").pop("historical_instructions")
+        self.validate_mutation("agent-07.json", mutate)
+
+    def test_parallel_activation_cannot_change_pinned_source_hash(self):
+        def mutate(record):
+            key = next(iter(record["source_files_sha256"]))
+            record["source_files_sha256"][key] = "0" * 64
+        self.validate_mutation("parallel-review-activation.json", mutate)
 
     def validate_mutation(self, filename, mutate):
         original = gate.read_json

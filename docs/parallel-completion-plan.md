@@ -1,6 +1,15 @@
 # Parallel completion proposal
 
-## Status
+## Current activation
+
+The user authorized the four read-only reviews. See the
+[activation instructions](parallel-review-activation.md).
+Before execution, the live plan has **4 eligible, 250 held and 14 recorded results**.
+No agents started from this change. Implementation/API holds remain intact.
+The original proposal and its baseline below remain preserved at commit `26e0adde`.
+Its checker reports that historical baseline separately from the live activation.
+
+## Proposal status at 26e0adde
 
 **Proposal only. No agents or queues started. No live hold changed.**
 

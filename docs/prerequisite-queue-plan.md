@@ -4,13 +4,16 @@
 
 After verified CommandPaletteItem contribution #527 and separate ledger #528,
 **2,229 open IDs** remain. Inventory is **220/261 integrated, 41 outside**.
-The live plan has **267 tasks, 0 eligible, 254 held and 14 recorded results**.
-Historical reports, outcomes, archives and holds remain intact.
+The [authorized parallel review activation](parallel-review-activation.md) selects
+four existing read-only tasks: **267 tasks, 4 eligible, 250 held and 14 recorded
+results** before execution. Historical report/result bytes and all other holds
+remain intact. No queue run starts from this activation.
 
 The [parallel completion proposal](parallel-completion-plan.md) references four
-existing unexecuted reviews and eight held future phase drafts. It preserves all
-canonical owners and live queue bytes. It does not authorize dispatch, API changes
-or runtime implementation under the planning-only check profile.
+existing unexecuted reviews and eight held future phase drafts. The original
+proposal preserves the pre-activation snapshot. The separate activation releases
+only those four selection holds. It approves no API changes or runtime implementation
+under the planning-only check profile.
 No agents start from this planning update.
 
 ## Historical local state after Group execution

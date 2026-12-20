@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import check_prerequisite_queue_plan as live_gate
+from parallel_review_activation import original_bytes, original_json, original_reports
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / ".pi/parallel-completion-plan.json"
@@ -39,12 +40,21 @@ def validate(plan=None):
         raise ValueError("Use the existing version-2 settings and ten agent IDs")
     live = [task for agent in settings["agents"]
             for task in read_json(ROOT / f".pi/agent-queues/{agent}.json")]
+    active_counts = live_gate.validate()
+    is_activated = bool(read_json(ROOT / ".pi/prerequisite-plan.json").get("parallel_review_activation"))
+    if is_activated:
+        # Validate the proposal as its immutable historical snapshot. The live
+        # gate independently authenticates the authorized activation delta.
+        live = [task for agent in settings["agents"]
+                for task in original_json(ROOT, f".pi/agent-queues/{agent}.json")]
     by_id = {task["id"]: task for task in live}
     reviews = {task["component"]: task for task in live if task["phase"] == "review"}
     inventory = read_json(ROOT / "docs/component-integration.json")["components"]
     outside = {row["component"]: row for row in inventory if row["integration_status"] != "merged"}
     baseline = plan["baseline"]
-    counts = live_gate.validate()
+    counts = {**active_counts,
+              "eligible": sum(not task.get("hold") and not task.get("result") for task in live),
+              "held": sum(bool(task.get("hold")) for task in live)}
     actual = {"live_tasks": len(live), "open_requirements": counts["requirements"],
               "eligible": counts["eligible"], "held": counts["held"],
               "recorded_results": sum(bool(task.get("result")) for task in live),
@@ -60,10 +70,12 @@ def validate(plan=None):
     if set(baseline["protected_files_sha256"]) != protected:
         raise ValueError("The preservation manifest must cover every live queue and canonical input")
     for path, digest in baseline["protected_files_sha256"].items():
-        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Protected live/canonical input changed: {path}")
+        data = original_bytes(ROOT, path) if is_activated else (ROOT / path).read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Protected proposal input changed: {path}")
     archives = [p.relative_to(ROOT).as_posix() for p in (ROOT / ".pi/queue-history").rglob("*") if p.is_file()]
-    reports = [p.relative_to(ROOT).as_posix() for p in (ROOT / "docs/prerequisite-reviews").glob("*.json")]
+    reports = (original_reports(ROOT) if is_activated else
+               [p.relative_to(ROOT).as_posix() for p in (ROOT / "docs/prerequisite-reviews").glob("*.json")])
     if (fingerprint(ROOT, archives) != baseline["archive_fingerprint"]
             or fingerprint(ROOT, reports) != baseline["reports_fingerprint"]):
         raise ValueError("Historical archives or recorded reports changed")
@@ -173,8 +185,12 @@ def validate(plan=None):
     if (resources["max_active_workers"] != 4 or resources["max_heavy_builds"] != 2
             or resources["max_browser_suites"] != 1 or resources["max_publications"] != 1):
         raise ValueError("Retain the reviewed isolation and serialization limits")
-    return {**actual, "proposal_lanes": len(waves), "proposal_phase_records": len(tasks),
-            "proposal_held": len(tasks), "proposal_eligible": 0, "execution": "not-started"}
+    result = {**actual, "proposal_lanes": len(waves), "proposal_phase_records": len(tasks),
+              "proposal_held": len(tasks), "proposal_eligible": 0, "execution": "not-started"}
+    if is_activated:
+        return {"proposal_baseline": result, "active_live_plan": active_counts,
+                "implementation_authorized": False, "execution": "not-started-by-activation"}
+    return result
 
 
 if __name__ == "__main__":

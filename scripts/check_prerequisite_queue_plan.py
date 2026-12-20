@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 import subprocess
 
+from parallel_review_activation import validate_activation
+
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = {"Tooltip", "useTooltip", "useImperativeDialog"}
 # Only this audited false template-inventory statement may differ from the archive.
@@ -381,6 +383,7 @@ def validate(root=ROOT):
     tasks = {task["id"]: task for _, task in lanes}
     if len(tasks) != len(lanes):
         raise ValueError("Task IDs must be globally unique")
+    checkpoint_overrides = validate_activation(root, plan, tasks, read_json)
     selected = plan.get("selected_reviews", sorted(PILOT))
     if len(set(selected)) != len(selected) or not set(selected) <= {entry["id"] for entry in entries}:
         raise ValueError("Selected reviews must name unique canonical components")
@@ -404,7 +407,7 @@ def validate(root=ROOT):
     for agent, task in lanes:
         component = task["component"]
         checkpoint = (preserved[task["id"]]["checkpoint"] if task["id"] in preserved
-                      else plan.get("assessment_checkpoint", plan["checkpoint"]))
+                      else checkpoint_overrides.get(task["id"], plan.get("assessment_checkpoint", plan["checkpoint"])))
         if task["owner"] != agent or task["checkpoint"] != checkpoint:
             raise ValueError(f"Task owner or checkpoint mismatch: {task['id']}")
         if not task.get("paths") or any(overlaps(path, shared) for path in task["paths"] for shared in SHARED):
