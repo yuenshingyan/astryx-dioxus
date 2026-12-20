@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 
 BROWSER_TARGETS = {
+    "chat_message_list_acceptance": ("chat_message_list_acceptance", "CHAT_LIST_ACCEPTANCE_URL"),
     "aspect_ratio": ("aspect_ratio", "ASPECT_RATIO_URL"),
     "code": ("code_patterns", "CODE_URL"),
     "create_static_source": ("static_source", "STATIC_SOURCE_URL"),
@@ -116,6 +117,7 @@ def selection(changed, candidates):
             browser_required = True
             owners.update({"chat_message", "chat_message_closure", "chat_message_bubble",
                            "chat_message_list", "chat_message_list_closure", "chat_message_list_density",
+                           "chat_message_list_acceptance", "chat_message_list_acceptance_paint",
                            "chat_layout", "chat_system_message"})
         if (file in {"src/command_palette/command_palette_item.rs", "src/command_palette/command_palette_item.js",
                      "src/command_palette/command_palette_context.rs", "src/command_palette/component.rs",

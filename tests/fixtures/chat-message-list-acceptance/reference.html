@@ -1,0 +1,134 @@
+<!--
+Offline manual source replay, NOT executed React output.
+Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e (MIT).
+Owners: core/src/Chat/{ChatContext,ChatMessageList,ChatMessage,ChatMessageBubble,
+ChatMessageMetadata,ChatSystemMessage}.tsx; Avatar, Divider, Token, Markdown,
+CodeBlock, Stack/VStack/HStack, Icon, Timestamp, reset.css; theme tokens and
+Neutral theme/palettes. Named template data is retained verbatim, including the
+long Density reply. See docs/chat-message-list-paint-evidence.md for boundaries.
+No candidate CSS, DOM, computed styles or screenshots define this reference.
+-->
+<style>
+*,:before,:after {box-sizing:border-box;border:0 solid currentColor}
+html {font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;font-size:16px}
+body {margin:0;-webkit-font-smoothing:antialiased}
+svg {display:block;vertical-align:middle}
+button {font:inherit;color:inherit;margin:0;padding:0;background:transparent}
+pre,code {margin:0;font-size:1em}
+strong {font-weight:bolder}
+:root {
+  --ref-primary:light-dark(#000,#fff);
+  --ref-secondary:light-dark(#474747,#9e9e9e);
+  --ref-neutral:light-dark(#0000000f,#ffffff1a);
+  --ref-border:light-dark(#00000014,#ffffff1a);
+  --ref-code-font:ui-monospace,"SF Mono",Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  --ref-syntax-bg:light-dark(#fff,#111);
+  --ref-variable:light-dark(#111,#e2e2e2);
+  --ref-punctuation:light-dark(#525252,#b9b9b9);
+}
+.ref-list,.ref-inner {display:flex;flex-direction:column;flex:1;min-height:0}
+.ref-inner {gap:1rem;padding:1rem}
+/* The pinned spacer has NO negative margin and does not cancel the adjacent gap. */
+.ref-spacer {flex:1;min-height:0}
+.ref-list[data-density=compact] .ref-inner {gap:.5rem;padding:.5rem .75rem}
+.ref-list[data-density=spacious] .ref-inner {gap:1.5rem;padding:1.5rem}
+.ref-list[data-gap="5"] .ref-inner {gap:1.25rem}
+.ref-message {display:flex;align-items:flex-start;max-width:100%;gap:.5rem}
+.ref-message[data-sender=user] {flex-direction:row-reverse;justify-content:flex-start}
+.ref-column {display:flex;flex-direction:column;flex:1;min-width:0;align-items:flex-start}
+.ref-body {display:flex;flex-direction:column;min-width:0;width:100%;align-items:flex-start;gap:.25rem}
+[data-sender=user]>.ref-column,[data-sender=user]>.ref-column>.ref-body {align-items:flex-end}
+.ref-bubble {display:flex;flex-direction:column;max-width:max(80%,280px);border-radius:28px;font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.875rem;line-height:1.4286;overflow-wrap:break-word;word-break:break-word;padding:.75rem 1rem;background:var(--ref-neutral);color:var(--ref-primary)}
+.ref-list[data-density=compact] .ref-message {gap:.375rem}
+.ref-list[data-density=compact] .ref-body {gap:.125rem}
+.ref-list[data-density=compact] .ref-bubble {border-radius:.75rem}
+.ref-list[data-density=spacious] .ref-message {gap:.75rem}
+.ref-list[data-density=spacious] .ref-body {gap:.375rem}
+.ref-list[data-density=spacious] .ref-bubble {padding:1rem 1.25rem}
+.ref-bubble[data-group=first] {border-end-start-radius:.375rem}
+.ref-bubble[data-group=last] {border-start-start-radius:.375rem}
+.ref-bubble[data-group=middle] {border-start-start-radius:.375rem;border-end-start-radius:.375rem}
+.ref-bubble[data-variant=ghost] {background:transparent;padding-block:0}
+.ref-meta-wrap {padding-inline:1rem;margin-block-start:-.375rem}
+[data-sender=user] .ref-meta-wrap {text-align:end}
+.ref-meta {display:flex;align-items:center;gap:.25rem;margin-block-start:.25rem;font-size:.75rem;font-weight:400;line-height:1.6667;color:var(--ref-secondary)}
+[data-sender=user] .ref-meta {flex-direction:row-reverse}
+.ref-status {display:inline-flex;align-items:center;gap:.25rem}
+.ref-icon {display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:.75rem;height:.75rem;font-size:.75rem}
+.ref-avatar-wrap {flex-shrink:0}
+.ref-avatar {position:relative;display:inline-flex;flex-shrink:0;width:36px;height:36px;border-radius:9999px}
+.ref-avatar-content,.ref-avatar-fallback {display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.ref-avatar-content {overflow:hidden;user-select:none;border-radius:9999px}
+.ref-avatar-fallback {background:var(--ref-neutral);color:var(--ref-primary);font-weight:500;font-size:14.4px;text-transform:uppercase}
+.ref-avatar-fallback::before {content:"A" / ""}
+[data-density=compact] .ref-avatar {width:24px;height:24px}
+[data-density=compact] .ref-avatar-fallback {font-size:9.6px}
+.ref-divider-wrap {width:100%}
+.ref-divider {display:flex;align-items:center;width:100%}
+.ref-line {height:1px;flex-grow:1;flex-shrink:1;background:var(--ref-border)}
+.ref-divider-label {flex-shrink:0;padding-inline:.75rem;font-size:.75rem;line-height:1.6667;color:var(--ref-secondary)}
+.ref-system {display:flex;align-items:center;justify-content:center;gap:.5rem;padding-block:.25rem;font-size:.75rem;font-weight:400;color:var(--ref-secondary);text-align:center}
+.ref-system>span {display:inline-flex;align-items:center;gap:.375rem}
+.ref-files {display:flex;flex-direction:row;align-items:stretch;gap:.5rem;flex-wrap:wrap}
+.ref-token {display:inline-flex;align-items:center;gap:.25rem;padding:0 .5rem;border-radius:.375rem;font-family:inherit;font-size:.75rem;line-height:1.6667;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden;height:24px;background:var(--ref-neutral);color:var(--ref-primary)}
+.ref-token>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;unicode-bidi:isolate}
+.ref-markdown {font-family:inherit;color:var(--ref-primary);line-height:1.4286;font-size:.875rem;width:100%;max-width:100%;min-width:0;overflow-wrap:break-word}
+/* Each source Markdown call has one paragraph, both first and last: zero margins. */
+.ref-paragraph {margin-block:0}
+.ref-code {position:relative;isolation:isolate;display:flex;flex-direction:column;margin:0;background:var(--ref-syntax-bg);overflow:hidden;width:fit-content;min-width:min(100%,400px);max-width:100%;border-radius:.625rem;border:1px solid var(--ref-border);font-family:var(--ref-code-font);font-size:1em}
+.ref-code-header {display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem;background:var(--ref-syntax-bg);position:sticky;top:0;z-index:1}
+.ref-code-title {display:flex;align-items:center;flex:1;min-width:0;font-family:var(--ref-code-font);font-size:.75rem;font-weight:500;color:var(--ref-punctuation);line-height:1.6667}
+.ref-copy {display:inline-flex;align-items:center;justify-content:center;gap:.375rem;flex-shrink:0;height:28px;width:28px;aspect-ratio:1 / 1;padding:0;border-radius:.625rem;color:var(--ref-punctuation)}
+.ref-copy svg {width:1rem;height:1rem}
+.ref-code-viewport {min-height:0;overflow:auto;direction:ltr}
+.ref-code-wrapper {display:flex;min-width:fit-content;margin-block-start:-.5rem}
+.ref-code code {display:block;flex:1;min-width:max-content;direction:ltr;padding:.75rem 1rem;margin:0;font-family:var(--ref-code-font);font-size:.875rem;color:var(--ref-variable);tab-size:2;white-space:pre;word-break:normal;overflow-wrap:normal}
+.ref-code-line {line-height:1.4286}
+.ref-code-line>span {display:block;min-width:0}
+.ref-code [data-token=punctuation],.ref-code [data-token=operator] {color:var(--ref-punctuation)}
+.ref-code [data-token=keyword] {color:light-dark(#6b187c,#efa8ff)}
+.ref-code [data-token=string] {color:light-dark(#0b5615,#a4d6a3)}
+.ref-code [data-token=function] {color:light-dark(#00458c,#a1caff)}
+</style>
+<template data-example="basic">
+  <div class="ref-list" role="log" aria-live="polite" tabindex="0" data-density="balanced"><div class="ref-inner">
+    <div class="ref-spacer" aria-hidden="true"></div>
+    <div class="ref-divider-wrap"><div class="ref-divider"><div class="ref-line"></div><div class="ref-divider-label">March 15, 2026</div><div class="ref-line"></div></div></div>
+    <article class="ref-message" data-sender="user"><div class="ref-column"><div class="ref-body"><div class="ref-bubble">How should I structure a monorepo?</div><div class="ref-meta-wrap" data-time="2026-03-15T14:30:00" data-status="Read"></div></div></div></article>
+    <article class="ref-message" data-sender="assistant"><div class="ref-column"><div class="ref-body"><div class="ref-bubble">Use workspaces with a shared packages directory. Keep each package focused on a single concern.</div><div class="ref-meta-wrap" data-time="2026-03-15T14:30:15"></div></div></div></article>
+    <article class="ref-message" data-sender="user"><div class="ref-column"><div class="ref-body"><div class="ref-bubble">Should I use Yarn or pnpm for that?</div><div class="ref-meta-wrap" data-time="2026-03-15T14:31:00" data-status="Delivered"></div></div></div></article>
+  </div></div>
+</template>
+<template data-example="density">
+  <div class="ref-list" role="log" aria-live="polite" tabindex="0"><div class="ref-inner">
+    <div class="ref-spacer" aria-hidden="true"></div>
+    <article class="ref-message" data-sender="user"><div class="ref-column"><div class="ref-body"><div class="ref-bubble">How does density work?</div></div></div></article>
+    <article class="ref-message" data-sender="assistant"><div class="ref-avatar-wrap" data-avatar></div><div class="ref-column"><div class="ref-body"><div class="ref-bubble">Density provides default spacing at every level — message gap, bubble padding, and gap between child elements. Use gap to tune row spacing independently.</div></div></div></article>
+  </div></div>
+</template>
+<template data-example="full">
+  <div class="ref-list" role="log" aria-live="polite" tabindex="0" data-density="balanced"><div class="ref-inner">
+    <div class="ref-spacer" aria-hidden="true"></div>
+    <div class="ref-divider-wrap"><div class="ref-divider"><div class="ref-line"></div><div class="ref-divider-label">Today</div><div class="ref-line"></div></div></div>
+    <article class="ref-message" data-sender="user"><div class="ref-column"><div class="ref-body">
+      <div class="ref-files"><span class="ref-token"><span>useReducer.ts</span></span><span class="ref-token"><span>formState.ts</span></span></div>
+      <div class="ref-bubble">Can you review these files?</div><div class="ref-meta-wrap" data-time="2026-03-15T14:30:00" data-status="Read"></div>
+    </div></div></article>
+    <article class="ref-message" data-sender="assistant"><div class="ref-avatar-wrap" data-avatar></div><div class="ref-column"><div class="ref-body">
+      <div class="ref-bubble" data-group="first"><div class="ref-markdown"><div class="ref-paragraph" role="paragraph">Sure! Here's the key pattern from <strong>useReducer.ts</strong>:</div></div></div>
+      <div class="ref-bubble" data-group="last"><div class="ref-markdown"><div class="ref-paragraph" role="paragraph">The reducer is <strong>pure and easy to test</strong> — pass in state and action, assert on the output.</div></div></div>
+      <div class="ref-bubble" data-variant="ghost" data-group="middle"><pre class="ref-code"><div class="ref-code-header"><div class="ref-code-title">tsx</div><button class="ref-copy" aria-label="Copy code"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></div><div class="ref-code-viewport"><div class="ref-code-wrapper"><code data-source-code>const [state, dispatch] = useReducer(
+  (state, action) => ({
+    ...state,
+    [action.field]: action.value,
+  }),
+  { name: '', email: '' }
+);</code></div></div></pre></div>
+      <div class="ref-meta-wrap" data-time="2026-03-15T14:30:30"></div>
+    </div></div></article>
+    <div class="ref-system"><span>Agent shared a code snippet</span></div>
+    <article class="ref-message" data-sender="user"><div class="ref-column"><div class="ref-body"><div class="ref-bubble">That's clean, thanks!</div><div class="ref-meta-wrap" data-time="2026-03-15T14:31:00" data-status="Delivered"></div></div></div></article>
+  </div></div>
+</template>
+<template data-piece="avatar"><span class="ref-avatar" role="img" aria-label="Agent"><span class="ref-avatar-content"><span class="ref-avatar-fallback"></span></span></span></template>
+<template data-piece="status-icon"><span class="ref-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></svg></span></template>

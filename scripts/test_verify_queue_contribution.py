@@ -138,16 +138,20 @@ class SelectionTests(unittest.TestCase):
                                  (True, True, ["list_item_closure"], names))
 
     def test_chat_density_selects_inheritance_closure_and_enclosing_consumers(self):
+        self.assertEqual(BROWSER_TARGETS["chat_message_list_acceptance"],
+                         ("chat_message_list_acceptance", "CHAT_LIST_ACCEPTANCE_URL"))
         names = ["chat_layout", "chat_message", "chat_message_bubble", "chat_message_list",
+                 "chat_message_list_acceptance", "chat_message_list_acceptance_paint",
                  "chat_message_list_closure", "chat_message_list_density", "chat_system_message"]
         candidates = {f"tests/{name}.browser.mjs" for name in names} | {
-            "tests/chat_message_closure.rs", "tests/chat_message_list.rs"}
+            "tests/chat_message_closure.rs", "tests/chat_message_list.rs",
+            "tests/chat_message_list_acceptance.rs"}
         for path in ["src/chat/chat_context.rs", "src/chat/chat_message.rs",
                      "src/chat/chat_message_list.rs", "src/chat/chat_message_context.rs",
                      "src/chat/chat_message_bubble.rs", "examples/showcase/chat_message_list.rs"]:
             with self.subTest(path=path):
                 self.assertEqual(selection({path}, candidates),
-                                 (True, True, ["chat_message_closure", "chat_message_list"], names))
+                                 (True, True, ["chat_message_closure", "chat_message_list", "chat_message_list_acceptance"], names))
 
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
