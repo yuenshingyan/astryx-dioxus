@@ -104,6 +104,11 @@ def selection(changed, candidates):
             implementation = True
             browser_required = True
             owners.update({"dialog_layer_boundary", "layer_click_boundary", "dialog"})
+        if (parts[:2] == ("src", "list") or file == "examples/showcase/list_item.rs"):
+            implementation = True
+            browser_required = True
+            owners.update({"list", "list_closure", "list_item", "list_item_closure",
+                           "list_item_actions", "item", "item_closure"})
         if (file in {"src/command_palette/command_palette_item.rs", "src/command_palette/command_palette_item.js",
                      "src/command_palette/command_palette_context.rs", "src/command_palette/component.rs",
                      "src/command_palette/with_options.rs", "src/command_palette/source_list.js",

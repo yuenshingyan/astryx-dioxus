@@ -65,7 +65,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         !!row.querySelector('.astryx-item__start svg'), text(row, 'end'),
       ]),
       metadata: rows('metadata').map(row => [row.dataset.density, text(row, 'end')]),
-      addsRowAction: !!document.querySelector('#list-item-examples li[tabindex], #list-item-examples li :is(button, a[href])'),
+      addsRowAction: !!document.querySelector(':is(#list-item-static, #list-item-basic, #list-item-alignment) li[tabindex], :is(#list-item-static, #list-item-basic, #list-item-alignment) li :is(button, a[href])'),
     };
   })()`);
   assert.deepEqual(patterns, {
@@ -79,6 +79,73 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     metadata: [['compact', '3'], ['compact', 'Yesterday'], ['compact', 'Apr 12']],
     addsRowAction: false,
   });
+
+  // Recovered enclosing assertion union from 9b057c6; the native action class is
+  // now expected on interactive recipes, without normalizing away their anatomy.
+  const recipeDetails = await evaluate(`(() => {
+    const rows = name => [...document.querySelectorAll('#list-item-' + name + ' > li')];
+    const text = (row, part) => row.querySelector('.astryx-item__' + part)?.textContent.trim() ?? null;
+    const details = row => ({
+      label: text(row, 'label'), description: text(row, 'description'),
+      hasIcon: !!row.querySelector('.astryx-item__start svg'), end: text(row, 'end'),
+      badgeVariant: row.querySelector('.astryx-item__end .astryx-badge')?.dataset.variant ?? null,
+      slotOrder: [...row.children].map(node => node.className),
+    });
+    return {
+      headers: ['showcase', 'media', 'metadata'].map(name =>
+        document.querySelector('#list-item-' + name)?.previousElementSibling?.textContent.trim()),
+      showcase: rows('showcase').map(details),
+      media: rows('media').map(row => ({...details(row),
+        avatarSize: row.querySelector('.astryx-item__start .astryx-avatar')?.dataset.size ?? null,
+        iconSize: row.querySelector('.astryx-item__start .astryx-icon')?.dataset.size ?? null,
+      })),
+      metadata: rows('metadata').map(row => ({...details(row), density: row.dataset.density,
+        iconSize: row.querySelector('.astryx-item__start .astryx-icon')?.dataset.size ?? null,
+      })),
+    };
+  })()`);
+  const actionSlots = ['astryx-item__start', 'astryx-item__content astryx-item__action', 'astryx-item__end'];
+  assert.deepEqual(recipeDetails, {
+    headers: ['Settings', 'Team', 'Inbox'],
+    showcase: [
+      {label: 'Notifications', description: 'Push, email, and SMS alerts', hasIcon: true,
+        end: '3 new', badgeVariant: 'blue', slotOrder: actionSlots},
+      {label: 'Privacy', description: 'Manage data sharing preferences', hasIcon: true,
+        end: null, badgeVariant: null, slotOrder: actionSlots.slice(0, 2)},
+      {label: 'Appearance', description: 'Theme, font size, and display', hasIcon: true,
+        end: null, badgeVariant: null, slotOrder: actionSlots.slice(0, 2)},
+      {label: 'Billing', description: 'Plans and payment methods', hasIcon: true,
+        end: 'Pro', badgeVariant: 'purple', slotOrder: actionSlots},
+    ],
+    media: [
+      {label: 'Ada Lovelace', description: 'Design systems engineer', avatarSize: 'sm',
+        hasIcon: false, iconSize: null, end: 'Owner', badgeVariant: 'purple', slotOrder: actionSlots},
+      {label: 'Grace Hopper', description: 'Platform infrastructure', avatarSize: 'sm',
+        hasIcon: false, iconSize: null, end: 'On call', badgeVariant: 'blue', slotOrder: actionSlots},
+      {label: 'Invite teammate', description: 'Send an invitation to collaborate', avatarSize: null,
+        hasIcon: true, iconSize: 'sm', end: null, badgeVariant: null, slotOrder: actionSlots.slice(0, 2)},
+    ],
+    metadata: [
+      {label: 'Launch checklist', description: '3 tasks still need an owner', density: 'compact',
+        hasIcon: true, iconSize: 'sm', end: '3', badgeVariant: 'blue', slotOrder: actionSlots},
+      {label: 'Security review', description: 'Waiting on approval', density: 'compact',
+        hasIcon: true, iconSize: 'sm', end: 'Yesterday', badgeVariant: null, slotOrder: actionSlots},
+      {label: 'Old incident report', description: 'Archived and read-only', density: 'compact',
+        hasIcon: true, iconSize: 'sm', end: 'Apr 12', badgeVariant: null,
+        slotOrder: ['astryx-item__start', 'astryx-item__content', 'astryx-item__end']},
+    ],
+  });
+  assert.deepEqual(await evaluate(`(() => {
+    const rows = [...document.querySelectorAll('#list-item-metadata > li')];
+    return rows.map(row => [row.getAttribute('aria-current'), row.getAttribute('aria-selected'),
+      row.getAttribute('aria-disabled'), row.querySelector('.astryx-item__content').tagName]);
+  })()`), [['true', null, null, 'BUTTON'], [null, null, null, 'BUTTON'], [null, null, 'true', 'SPAN']]);
+  assert.deepEqual(await evaluate(`(() => {
+    const rows = [...document.querySelectorAll('#list-item-static > li')];
+    return rows.map(row => [row.tagName, row.querySelector('.astryx-item__content').tagName,
+      row.hasAttribute('tabindex'), row.hasAttribute('aria-current'), row.hasAttribute('aria-selected'),
+      row.hasAttribute('aria-disabled'), !!row.querySelector('button, a[href]')]);
+  })()`), [['LI', 'SPAN', false, false, false, false, false], ['LI', 'SPAN', false, false, false, false, false]]);
 
   const {alignment, overflow} = await evaluate(`(() => {
     const [center, start, firstLine, plain] = document.querySelectorAll('#list-item-alignment > li');
