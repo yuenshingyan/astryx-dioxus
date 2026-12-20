@@ -74,8 +74,8 @@ must run the existing `chat_message`, `chat_message_closure`, `chat_message_bubb
 `chat_message_list`, `chat_layout` and `chat_system_message` suites, plus the
 existing browser consumers and additive `chat_message_list_closure` and
 `chat_message_list_density` browser suites against compiled showcase output.
-No runner wiring was changed; suite selection/serialized execution stays with the
-coordinator. Ran `cargo fmt`, `cargo fmt --check` and `git diff --check`
+The worker did not change runner wiring. The coordinator added narrow density/
+context selectors covering the closure, inheritance and enclosing consumer suites. Ran `cargo fmt`, `cargo fmt --check` and `git diff --check`
 successfully. A worker-phase comparison confirmed the recovered closure browser matched its
 saved Git version. The coordinator subsequently retained those assertions and
 added scoped backend-ID AX assertions for the exact streaming log.
@@ -89,5 +89,9 @@ speech, physical-device/cross-engine checks and hydration remain unverified.
 Standalone/external history targets and lifecycle cases retain the prior
 verification needs; no async policy or scroll-controller changes were made.
 The coordinator updated the README's inherited-density status after verification.
-Runner selection and final candidate verification remain coordinator-owned. No
-canonical inventory/checklist/receipt or parent closure is claimed.
+After ListItem #529 merged, the coordinator rebased this candidate onto that
+fetched-main merge and reran the complete 1,915 Rust/doc tests, strict native/WASM
+Clippy and 13 compiled browser suites spanning both independent implementations.
+The runner has 44 passing regressions. Final source hashes/check commands are in
+`docs/prerequisite-implementation/ChatMessageList-density-verification.json`.
+No canonical inventory/checklist/closure receipt or parent closure is claimed.

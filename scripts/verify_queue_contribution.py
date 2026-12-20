@@ -109,6 +109,14 @@ def selection(changed, candidates):
             browser_required = True
             owners.update({"list", "list_closure", "list_item", "list_item_closure",
                            "list_item_actions", "item", "item_closure"})
+        if file in {"src/chat/chat_context.rs", "src/chat/chat_message.rs",
+                    "src/chat/chat_message_context.rs", "src/chat/chat_message_list.rs",
+                    "src/chat/chat_message_bubble.rs", "examples/showcase/chat_message_list.rs"}:
+            implementation = True
+            browser_required = True
+            owners.update({"chat_message", "chat_message_closure", "chat_message_bubble",
+                           "chat_message_list", "chat_message_list_closure", "chat_message_list_density",
+                           "chat_layout", "chat_system_message"})
         if (file in {"src/command_palette/command_palette_item.rs", "src/command_palette/command_palette_item.js",
                      "src/command_palette/command_palette_context.rs", "src/command_palette/component.rs",
                      "src/command_palette/with_options.rs", "src/command_palette/source_list.js",
