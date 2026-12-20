@@ -1,0 +1,164 @@
+{
+  "component": "ListItem",
+  "checkpoint": "9daed2ab4b2db6ee773d0df3f5337195bed38f81",
+  "status": "reviewed",
+  "requirements": [
+    "ListItem:01",
+    "ListItem:02",
+    "ListItem:03",
+    "ListItem:04",
+    "ListItem:05",
+    "ListItem:06",
+    "ListItem:07",
+    "ListItem:08",
+    "ListItem:09",
+    "ListItem:10",
+    "ListItem:12",
+    "ListItem:13",
+    "ListItem:14"
+  ],
+  "findings": [
+    {
+      "requirement": "ListItem:01",
+      "state": "existing",
+      "evidence": "Snapshot src/list/list_item.rs forwards ItemAlign (Center default, Start, FirstLine), maps all three List densities and all four edge treatments, and introduces no independent size/color enum. tests/list_item.rs asserts default center, inherited compact settings, start/first-line forwarding; tests/list_item.browser.mjs checks inherited spacious/flush geometry and both slots against each alignment within 1px. Saved tests/list_item_closure.rs at f86f9ff4e02515d00f7cc72477dbe4db76215360 adds the full 36 density/edge/alignment combinations and standalone defaults but is absent from the snapshot.",
+      "next_action": "Retain existing implementation and geometry assertions; propose recovery of the saved enclosing closure suite, not a replacement component. Coordinator must execute it and independently compare pinned appearance before closure."
+    },
+    {
+      "requirement": "ListItem:02",
+      "state": "blocked",
+      "evidence": "ListItem exposes no is_disabled prop and forwards none to Item. Shared src/item/component.rs already implements false-default is_disabled, aria-disabled native actions that remain keyboard-reachable, disabled activation guards, and delegation gating; Item extraction receipt #470 records focused execution. The ListItem static-default assertions do not test a disabled action. Raw global aria-disabled attributes are not state forwarding or activation cancellation.",
+      "next_action": "Resolve coordinator gate:list-item-action-approval, then add ListItem forwarding to existing Item rather than reimplement disabled behavior. Verify enabled/disabled transitions, Tab reachability and native pointer/Enter/Space cancellation at the ListItem boundary, preserving caller-owned nested controls."
+    },
+    {
+      "requirement": "ListItem:03",
+      "state": "blocked",
+      "evidence": "ListItem has no is_selected prop. Item already implements selected paint and role-sensitive semantics: ordinary li uses aria-current=true, whereas eligible explicit selection roles use aria-selected. Existing ListItem tests assert only absence of both attributes in the default static state. Pinned ListItem.tsx forwards isSelected to Item.",
+      "next_action": "After the forwarding/API gate is resolved, forward is_selected with false default and test ordinary listitem selected/unselected transitions, aria-current=true and absence of aria-selected. Retain Item's caller-current/parent-role behavior without inventing a ListItem-only selection implementation."
+    },
+    {
+      "requirement": "ListItem:04",
+      "state": "existing",
+      "evidence": "Snapshot ListItem requires ItemLabel and forwards optional description/start_content/end_content to Item. Item render_label defaults text to single-line clamp while rich nodes retain caller wrapping. tests/list_item.rs asserts plain/rich clamp differences; browser list_item checks actual string overflow and rich wrapping. Saved closure suite additionally asserts omitted anatomy, caller rich clamp/style retention and avatar/label/description/badge/chevron/count/time slot order.",
+      "next_action": "Preserve current composition and recover the saved richer anatomy assertions without dropping existing overflow or alignment checks. Verify independent appearance separately; markup/clamp checks are not pixel parity."
+    },
+    {
+      "requirement": "ListItem:05",
+      "state": "blocked",
+      "evidence": "ListItem forwards only static composition and GlobalAttributes. An onclick supplied through those attributes remains a bubbling li listener; it does not select Item's typed onclick native-button branch. Shared Item already implements native button/anchor label surfaces, href precedence, safe URL gating, _self/_blank validation and Link-owned compute_target_and_rel. docs/extraction-recovery-evidence/Item.json records the exact pinned case-sensitive rel-token correction, not case-insensitive normalization. ListItem does not expose/forward typed onclick/href/target/rel.",
+      "next_action": "Obtain explicit approval for changing ListItem onclick from bubbling li listener to shared Item native action control, including the compatibility expectations for root listeners. Then forward existing Item contracts and test static/button/anchor branches, href precedence, unsafe destinations, disabled anchors and exact _blank tokens. Do not assume Item integration approves this ListItem contract change."
+    },
+    {
+      "requirement": "ListItem:06",
+      "state": "blocked",
+      "evidence": "ListItem lacks interactive_ref forwarding. Item already exposes Option<Signal<ClickableContainerRef>>, ignores its own onclick/href in delegate mode, renders a content span without a duplicate tab stop and chains root listeners while reusing src/hooks/use_clickable_container.rs. Existing ListItem slot-button markup assertions do not prove delegation. Item's enclosing item_closure suites cover surface delegation, independent controls and ignored conflicting actions, but do not establish the missing ListItem adapter.",
+      "next_action": "After approval, forward the existing stable Item reference type without a second delegation runtime. Add ListItem fixture checks for one nested Tab stop, once-only padding activation, independent slot controls, disabled surface inertness and ignored conflicting onclick/href, retaining caller listener composition."
+    },
+    {
+      "requirement": "ListItem:07",
+      "state": "blocked",
+      "evidence": "Snapshot ListItem has no item_key; ListContext carries settings only, and shared src/motion/animated_layout.rs, src/hooks/use_animated_layout.rs and src/reorderable/ are absent. Pinned ListItem.tsx distinguishes itemKey from React key, attaches swipeWithItemKey, participates in List layout snapshots and obtains eligible handles from List-owned reorder context. Saved unkeyed_list_items_insert_reorder_and_remove_on_the_next_render_without_handles asserts ordered VirtualDom updates and absence of handles/identity/animation markup, not compositor timing or keyed motion.",
+      "next_action": "Keep gate:list-swipe-motion held. Recover the saved unkeyed regression as partial coverage only. Require shared animated-layout/reorder prerequisites and List-owned layout/session/handle adapters before item_key wiring, keyed identity, removal presentation, reduced-motion and reorder eligibility verification. A Dioxus key is not a substitute."
+    },
+    {
+      "requirement": "ListItem:08",
+      "state": "blocked",
+      "evidence": "Neither ListItem nor Item exposes modern swipe; snapshot src/swipe/ is absent. Pinned ListItem.tsx memoizes swipeWithItemKey by swipe value and itemKey and forwards that attachment to Item. Saved ListItem-closure-05 and current Item port notes identify the original Swipe createSwipe/swipeHost ownership, leading/trailing/reveal/commit/variants/removal-hold prerequisites; the saved ListItem tests contain no executable swipe behavior. Direct pinned Swipe source files are not available in the inspected local cache, so their detailed implementation cannot be independently reviewed here.",
+      "next_action": "Coordinator must assign the original Swipe owner and obtain/review its pinned sources before authorizing src/swipe/{mod,create_swipe,swipe_host,swipe_actions_layer}.rs. Integrate Item attachment first, then stable ListItem item-key attachment and callback payload checks for both edges, both behaviors, all variants, disabled actions and removal holds. No local fake gesture or inert props."
+    },
+    {
+      "requirement": "ListItem:09",
+      "state": "blocked",
+      "evidence": "Current List CSS supplies overflow-inline: clip, but no Swipe host or row attachment exists. Existing browser list_item asserts layout, counters, static recipe content and an AX listitem; it has no gesture, open-row dismissal or alternate-action fixture. Saved ListItem-closure-09 explicitly retains touch/pen/trackpad, mouse exclusion, vertical-scroll, translated clipping, content-tap cancellation, outside press, scroll/focus and Escape checks.",
+      "next_action": "After original Swipe/gesture owners and Item integration are verified, add real ListItem interaction coverage for the retained matrix, disabled/delegated eligibility and keyboard/mouse alternate verbs. Separate trusted CDP input from helper probes and physical pen/touch/trackpad execution; CSS inspection alone proves no interaction behavior."
+    },
+    {
+      "requirement": "ListItem:10",
+      "state": "blocked",
+      "evidence": "ListItem and Item expose neither deprecated swipe_actions/swipe_behavior nor modern swipe. Saved closure-09 and current docs/item-port.md describe upstream Item's reveal default, modern-over-legacy precedence and legacy lazy layer. A suite-name correction supplies no legacy implementation or coexistence proof; the original Swipe layer itself is unavailable for direct local source inspection.",
+      "next_action": "Review original SwipeActionsLayer and implement modern/deprecated attachment under Swipe/Item ownership before ListItem forwarding. Verify omitted reveal default, explicit behavior, modern precedence and applicable loading/lifetime behavior without inert compatibility fields or dependency changes."
+    },
+    {
+      "requirement": "ListItem:12",
+      "state": "blocked",
+      "evidence": "Snapshot examples/showcase/list_item.rs has Settings, four ordered label/description/icon rows and 3 new/Pro badges. Pinned ListItemShowcase.tsx blob fa0100b5ff84e3171fa0a82262405c2c1f7b7d77 gives every row onClick; snapshot recipes remain static. Saved browser suite at a8b490b31549da3c42f57fd7cbc1ea8e0ab6189d adds exact header/text/badge-variant/slot-order assertions beyond the snapshot's smaller matrix. Shared Item actions now exist; the missing delta is ListItem forwarding and recipe wiring, not Item reimplementation.",
+      "next_action": "After click-contract approval, wire the original action states into the existing recipe and supplement content tests with native keyboard/pointer/press assertions. Retain static no-action coverage in a separate static fixture rather than deleting it when interactive examples change. Recover the saved assertion union; independent pinned paint comparison remains required."
+    },
+    {
+      "requirement": "ListItem:13",
+      "state": "blocked",
+      "evidence": "Snapshot Media recipe has Team, Ada/Grace small avatars, invite icon and Owner/On call badges. Pinned ListItemWithMedia.tsx blob e23a77c8cf7f9324d13dbfde7c078d39c7c9c489 gives all three rows onClick, which the current ListItem adapter does not implement. Saved browser suite at 9b057c658b09515a82b6fcc1d3abdf0888cd3b0c adds exact header, ordered labels/descriptions, avatar/icon sizes, badge variants and slot order.",
+      "next_action": "Preserve the existing media composition and saved exact matrix, then add approved action forwarding/recipe wiring and native interaction tests. Obtain reproducible pinned captures and an executable comparison; DOM sizes and slot order do not establish appearance."
+    },
+    {
+      "requirement": "ListItem:14",
+      "state": "blocked",
+      "evidence": "Snapshot Metadata recipe contains compact Inbox, status icons, count 3 and Yesterday/Apr 12, but no selected/disabled/action props. Pinned ListItemWithMetadata.tsx blob 372cd63402785d0e0070153bc299e275439fe9a5 selects and activates Launch checklist, activates Security review, and disables the static Old incident report. Saved closure-13 adds exact header/text/compact/icon/badge/slot-order comparisons; it does not implement the missing state forwarding.",
+      "next_action": "Following approval, forward existing Item state/actions and restore these exact recipe states, without inventing an action for the disabled static third row. Test state isolation, first-row aria-current, no listitem aria-selected, action counts and disabled nonactivation where an action exists. Keep appearance, actual speech and parent review independent."
+    }
+  ],
+  "saved_work": [
+    "Source read exclusively from source_snapshot_root /Users/yuenshingyanhindy/vscode/rust/astryx-dioxus/.git/astryx-evidence/parallel-activation-26e0adde/main-snapshot. All activation-listed source files matched both their recorded SHA-256 and Git objects at 9daed2ab4b2db6ee773d0df3f5337195bed38f81. This is source authentication, not runtime verification.",
+    "Read exact canonical IDs/texts in .pi/astryx-batches.json, current agent-01 assignment, archived .pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-01.json task ListItem and the archived 98610ba1c1a17fb7b4acbe19e7dfefbdf6b8abe5 review instructions as history only. Original ListItem result e0454060621466ba65eef68634403b3900a5868d recovered static recipes and tests; inspected its changed-file scope and current enclosing source/tests. ListItem:11 is not assigned and is not reopened.",
+    "Read snapshot docs/component-integration.json: ListItem remains pending-review; closure-01/05/09/13 are recorded applied at 4e0b0f708e494b9e60cf9b3212a8403bd4ba3eab, f86f9ff4e02515d00f7cc72477dbe4db76215360, a8b490b31549da3c42f57fd7cbc1ea8e0ab6189d and 9b057c658b09515a82b6fcc1d3abdf0888cd3b0c. Each retains an earlier worker exit 143 from recovery source 9126c77835f98ff8d38d367e00d346348a0a4882. These interruptions are neither assertion failures nor passes. Parent remains held.",
+    "Inspected actual saved closure reports and tests/list_item_closure.rs at closure-01 and closure-05, including all 36 inheritance cases, default anatomy, rich slot ordering and live unkeyed updates. closure-05 includes the consume_context_from_scope import repair; use the repaired enclosing suite, not just its one-line diff. The suite is absent from the snapshot; its recovery and execution remain proposed work.",
+    "Inspected saved tests/list_item.browser.mjs through closure-13, including expanded exact recipe matrices and existing counter/alignment/overflow/AX assertions. closure-09 and closure-13 tip commits only correct the browser suite name to list_item. No executable list_item_closure browser suite is established by those corrections. Preserve the enclosing list_item browser assertion union instead of importing evidence-only tips or inventing suite names.",
+    "Read snapshot docs/item-port.md and docs/extraction-recovery-evidence/Item.json: PR #470 merged shared Item actions/state/delegation at 9ef0596b238e42477c65c8f373478a8b5619359f with focused item/item_closure, Link/List/ListItem and other consumer checks recorded passed. The receipt supersedes historical static-Item diagnoses but does not prove new ListItem forwarding. Preserve native CDP keyboard payload repairs, Dioxus runtime-backed callback SSR fixtures and the exact pinned shared Link rel expectations. Earlier integration failures remain historical, not this review's results.",
+    "Read docs/saved-work-after-wiring-review.json including its usePowerSearchConfig coordinator correction; no ListItem extraction authority follows from that cross-component history. Read snapshot docs/list-port.md for original List motion/reorder and touch-hit-area ownership, distinguishing its historical static-Item statements from current Item code.",
+    "Inspected cached pinned List/ListItem.tsx and all three assigned recipe templates under .git/astryx-evidence/list-item-d993c56d; git hash-object matches the documented upstream blobs at pin 476a3153417dbf75c565f7df05b0784e94ddd59e. Direct original Swipe source is not present in this inspected cache or available as the documented blob IDs in the local Git object store; do not infer a complete Swipe source audit from saved reports."
+  ],
+  "prerequisites": [
+    "Coordinator owns pending gate:list-item-action-approval: explicitly resolve the observable onclick change from GlobalAttributes bubbling li handler to typed Item native action control, and approve exact state/link/delegation forwarding scope in src/list/list_item.rs. Existing Item implementation or prior CommandPaletteItem approval grants no ListItem approval.",
+    "Item owner (review-remaining-Item, agent-07) owns src/item/component.rs. Existing action/state/delegation code is reusable, not missing. Preserve src/link/compute_target_and_rel.rs, src/utils/safe_url.rs and src/hooks/use_clickable_container.rs ownership and existing behavior. Modern/legacy Swipe attachment and eligibility remain Item-owned prerequisites, not a ListItem-local substitute.",
+    "Coordinator must assign a dedicated original Swipe implementation owner and first obtain/review pinned packages/core/src/Swipe/{createSwipe.ts,swipeHost.ts,SwipeActionsLayer.tsx}. Proposed exact Rust paths remain src/swipe/mod.rs, src/swipe/create_swipe.rs, src/swipe/swipe_host.rs and src/swipe/swipe_actions_layer.rs. These files are absent; no relocation under src/list/ or src/item/, new dependency, or source-equivalence claim is approved.",
+    "Shared motion owner useAnimatedLayout (agent-03) owns src/motion/animated_layout.rs and src/hooks/use_animated_layout.rs; createAnimator (agent-07) owns src/animator/ and shared motion support. createPanGesture (agent-01) owns src/gestures/; createReorderable (agent-02) owns src/reorderable/create_reorderable.rs and src/reorderable/mod.rs. gate:list-swipe-motion remains pending until their actual approved prerequisites pass; this review does not dispatch any of those tasks.",
+    "List owner owns src/list/component.rs, src/list/list_context.rs and the original List-owned layout/reorder adapters corresponding to upstream List/listLayoutUpdates.ts, listReorderContext.ts, listReorderEngine.tsx, ListReorderHandle.tsx and ListReorderTouch.ts. Proposed exact adapter paths are src/list/list_layout_updates.rs, src/list/list_reorder_context.rs, src/list/list_reorder_engine.rs, src/list/list_reorder_handle.rs and src/list/list_reorder_touch.rs; confirm them during scope admission, preserving separate upstream owners. src/list/list_item.rs can then attach item identity/swipe and consume handles. Independent shared motion/reorder factories must not move under ListItem.",
+    "ListItem owns enabled-row touch target attachment in src/list/list_item.rs using original shared src/utils/touch_hit_area.rs ownership; pinned ListItem.tsx invokes useTouchHitArea for enabled onclick/href/delegated rows and preserves divider/stacking interaction. Basic Item action forwarding alone does not prove List's coarse-target, neighbor-clamp or unchanged visible geometry contract.",
+    "Coordinator owns src/lib.rs, src/hooks/mod.rs, src/list/mod.rs and other owner-module registration, examples/showcase.rs, assets/styles/order.txt and generated assets/astryx.css. Any necessary CSS edits remain in assets/styles/components/item-list-toolbar-chat.css with existing token/cascade ownership; generated output must not be hand edited. Exact shared hunks require separate admission.",
+    "Independent verification owner/coordinator must supply reproducible pinned upstream captures and actual comparisons for matching states (pin, viewport, DPR, fonts, theme and capture recipe), plus separately assigned physical-device and spoken-output checks. These are evidence prerequisites, not missing Rust props."
+  ],
+  "proposed_scopes": [
+    "Prerequisite implementation, held: first approve the ListItem onclick compatibility contract. Then narrowly add state/link/delegation forwarding in src/list/list_item.rs to existing Item, adapt examples/showcase/list_item.rs and tests/list_item.rs, and recover repaired tests/list_item_closure.rs plus the saved tests/list_item.browser.mjs assertion union. Preserve static and caller-owned-control probes separately when restoring interactive recipes. No shared Item action rewrite is indicated.",
+    "Separate prerequisite implementation, held: assign original Swipe sources/files, shared animator/pan/animated-layout/reorder owners and List-owned layout/session adapters; require verified runtime contracts before ListItem item_key/swipe/legacy forwarding. Treat ListItem:07-10 as a complete original-owner dependency chain, not as optional omissions in an otherwise accepted forwarder. Do not add placeholders or dummy keys.",
+    "Shared wiring, coordinator-only and held: approve exact owner module/export/showcase hunks, shared consumer fixture updates and any token CSS changes; regenerate assets/astryx.css without cascade reorganization. Do not replay whole saved trees, queue files, stale port diagnoses or historical evidence bytes. Original report/result/hold preservation remains mandatory.",
+    "Later verification, held: execute recovered and existing enclosing Rust/browser suites and shared-consumer regressions at the exact candidate head. Test ListItem forwarding itself, not just Item; add native action/state/delegation, keyed motion/reorder and Swipe matrix coverage after real fixtures exist. Keep static geometry/AX checks, controller probes, compiled WASM runtime and trusted CDP input claims distinct. Coordinator owns the full existing CI suite; independent verification follows approved implementation and shared wiring.",
+    "Independent acceptance, held: compare original source behavior and actual pinned React-rendered appearance separately from source-derived replay or Rust DOM geometry. Preserve physical input, speech, cross-engine and hydration evidence as separate gates. No runtime acceptance, checklist closure, integration credit or publication is proposed by this report."
+  ],
+  "checks": {
+    "rust": [
+      "item",
+      "item_closure",
+      "list",
+      "list_closure",
+      "list_item",
+      "list_item_closure",
+      "link",
+      "selector_option",
+      "context_menu_item",
+      "dropdown_menu_item",
+      "metadata_list_item"
+    ],
+    "browser": [
+      "item",
+      "item_closure",
+      "list",
+      "list_closure",
+      "list_item",
+      "link",
+      "selector_option",
+      "context_menu_item",
+      "dropdown_menu_item",
+      "metadata_list_item"
+    ],
+    "execution": "not-run"
+  },
+  "remaining_gates": [
+    "Explicit ListItem onclick/state/link/delegation approval and exact implementation admission remain pending. This read-only selection approves no API, dependency, ownership or dispatch change.",
+    "Original Swipe source availability/review and dedicated owner assignment, verified Item modern/legacy attachment, shared gesture/animation/reorder contracts and List-owned keyed integration remain unresolved. A partial forwarder cannot satisfy ListItem:07-10 or gate:list-swipe-motion.",
+    "Saved closure suite recovery, exact enclosing assertion union and focused/shared-consumer execution are unrun here. checks lists retained/proposed coordinator suites, not successful results; list_item_closure Rust is currently absent. No builds, tests, browsers, services or queues were run.",
+    "Native disabled reachability/cancellation, selected semantics, action precedence, safe links, nested delegation, coarse hit routing, stable item identity, gesture clipping/dismissal/alternate actions, legacy precedence and complete named recipe states require ListItem-level proof after implementation.",
+    "Reproducible independent pinned appearance, actual upstream React rendering and executable raster comparison remain open. Source replay, markup, computed geometry and AX attributes are not equivalent evidence; preserve all existing assertions/tolerances without retries or comparator weakening.",
+    "Physical touch/pen/trackpad and cross-engine checks, actual assistive-technology speech and applicable hydration/cross-bundle identity checks remain separate; process-local IDs or DOM/AX state alone establish none of them.",
+    "Original ListItem parent-review hold, historical failures/results and unchecked canonical requirements remain unchanged. A reviewed research report is neither implementation acceptance nor publication/inventory credit."
+  ]
+}
