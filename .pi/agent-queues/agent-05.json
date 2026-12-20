@@ -345,7 +345,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-05.json",
       "task_id": "ResizeHandle"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "c1e867c3a90000d23eb2b86adf9a0d40061bb6c3"
+    }
   },
   {
     "id": "review-remaining-Selector",
