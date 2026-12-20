@@ -86,7 +86,11 @@
       "path": ".pi/queue-history/6e208050cd4a619a897a4452a75babb4196e0554/agent-queues/agent-07.json",
       "task_id": "ChatMessageList"
     },
-    "integration_status": "pending-review"
+    "integration_status": "pending-review",
+    "result": {
+      "state": "applied",
+      "commit": "8fb19d79df05c8fdab794678177fc2453bef4fd6"
+    }
   },
   {
     "id": "review-remaining-Code",
