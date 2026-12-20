@@ -129,6 +129,14 @@ class SelectionTests(unittest.TestCase):
         run.assert_called_once_with(["cargo", "test", "--locked", "--offline", "--lib",
                                      "command_palette::command_palette_item::tests"], check=True, env={})
 
+    def test_list_item_forwarding_selects_native_adapter_and_shared_consumers(self):
+        names = ["item", "item_closure", "list", "list_closure", "list_item", "list_item_actions"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/list_item_closure.rs"}
+        for path in ["src/list/list_item.rs", "src/list/list_context.rs", "examples/showcase/list_item.rs"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates),
+                                 (True, True, ["list_item_closure"], names))
+
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"
         self.assertEqual(

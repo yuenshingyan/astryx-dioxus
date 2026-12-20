@@ -1,15 +1,40 @@
 use dioxus::prelude::*;
 
 use super::list_context::{ListContext, ListDensity, ListEdge, ListMarkerStyle, ListSettings};
-use crate::{Item, ItemAlign, ItemDensity, ItemLabel, ItemTag};
+use crate::{ClickableContainerRef, Item, ItemAlign, ItemDensity, ItemLabel, ItemTag};
 
-/// Static list row, with density, markers, dividers, and edge treatment inherited from List.
+/// List row inheriting density, markers, dividers, and edge treatment from List.
+/// Actions, links, selection, disabled state, and nested delegation are forwarded to Item.
 #[component]
 pub fn ListItem(
     #[props(into)] label: ItemLabel,
     #[props(default)] description: Option<ItemLabel>,
     #[props(default)] start_content: Option<Element>,
     #[props(default)] end_content: Option<Element>,
+    /// Makes the label surface a native button unless `href` or `interactive_ref` is supplied.
+    /// Unlike a bubbling root listener, this callback belongs to Item's native action.
+    #[props(default)]
+    onclick: Option<EventHandler<MouseEvent>>,
+    /// Native link destination; takes precedence over `onclick`. Unsafe URLs are inert.
+    #[props(default)]
+    href: Option<String>,
+    /// Link target: `_self` or `_blank`; other values are ignored by Item.
+    #[props(default)]
+    target: Option<String>,
+    /// Link relationship; `_blank` merges the shared `noopener noreferrer` tokens.
+    #[props(default)]
+    rel: Option<String>,
+    /// Enlarges a nested control's target without another action or tab stop.
+    /// Bind the control with `interactive_ref.read().mount(event)` in `onmounted`.
+    /// When present, Item ignores `onclick` and `href`; slot controls remain caller-owned.
+    #[props(default)]
+    interactive_ref: Option<Signal<ClickableContainerRef>>,
+    /// Prevents Item's action or delegated surface activation, retaining keyboard reachability.
+    #[props(default)]
+    is_disabled: bool,
+    /// Applies Item selection styling; an ordinary listitem uses `aria-current="true"`.
+    #[props(default)]
+    is_selected: bool,
     #[props(default)] align: ItemAlign,
     #[props(default)] class: String,
     #[props(default)] style: String,
@@ -56,6 +81,7 @@ pub fn ListItem(
     };
     rsx! {
         Item { tag: ItemTag::Li, label, description, start_content, end_content, align, density, marker,
+            onclick, href, target, rel, interactive_ref, is_disabled, is_selected,
             class: format!("astryx-list-item {edge_class} {divider_class} {class}"), style, attributes,
         }
     }
