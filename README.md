@@ -124,6 +124,9 @@ The [approved ListItem/Chat implementation](docs/approved-item-chat-implementati
 records parallel development and verified main merges #529/#530. Those API blockers
 are resolved on main. Complete component acceptance remains open, with no inventory
 credit or private-runtime rebase implied.
+The next [ChatMessageList acceptance draft](docs/chat-message-list-acceptance-blocker.md)
+is pushed as #531 but not merged: literal pinned spacing conflicts with the saved
+overflow contract. Its paint failures are retained; inventory has not advanced.
 This is not migration completion. Independent appearance, device, speech and parent
 review gates remain separate, including for integrated entries.
 The [useKeyboardHint audit](docs/use-keyboard-hint-audit.md) records its still-missing
