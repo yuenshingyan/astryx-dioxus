@@ -28,12 +28,70 @@ fn DensityTranscript(density: ChatDensity, gap: Option<SpacingStep>) -> Element 
     };
     rsx! {
         ChatMessageList { density, gap,
-            ChatMessage { density, sender: ChatMessageSender::User,
+            ChatMessage { sender: ChatMessageSender::User,
                 ChatMessageBubble { "How does density work?" }
             }
-            ChatMessage { density, sender: ChatMessageSender::Assistant,
+            ChatMessage { sender: ChatMessageSender::Assistant,
                 avatar: rsx! { Avatar { name: "Agent", size: avatar_size } },
                 ChatMessageBubble { "Density sets bubble padding and default spacing. Use gap to tune row spacing independently." }
+            }
+        }
+    }
+}
+
+// Stable, unchanged probe props ensure list updates reach memoized descendants
+// through context, rather than through an explicit child-density workaround.
+#[component]
+fn DensityProbe(id: String, density: Option<ChatDensity>) -> Element {
+    rsx! {
+        ChatMessage { id: id.clone(), sender: ChatMessageSender::Assistant, density,
+            ChatMessageBubble { id: "{id}-bubble",
+                name: rsx! { "Agent" }, metadata: rsx! { "Density diagnostic" }, "Inherited or overridden density"
+            }
+        }
+    }
+}
+
+fn next_density(density: ChatDensity) -> ChatDensity {
+    match density {
+        ChatDensity::Compact => ChatDensity::Balanced,
+        ChatDensity::Balanced => ChatDensity::Spacious,
+        ChatDensity::Spacious => ChatDensity::Compact,
+    }
+}
+
+#[component]
+fn DensityDiagnostics() -> Element {
+    let mut outer = use_signal(|| ChatDensity::Compact);
+    let mut inner = use_signal(|| ChatDensity::Spacious);
+    let mut density_override = use_signal(|| None::<ChatDensity>);
+    rsx! {
+        div { id: "chat-list-density-diagnostics",
+            h3 { "Density inheritance diagnostics (separate from the named example)" }
+            button { id: "chat-density-cycle-outer", onclick: move |_| outer.set(next_density(outer())), "Cycle outer density" }
+            button { id: "chat-density-cycle-inner", onclick: move |_| inner.set(next_density(inner())), "Cycle nearest density" }
+            for (name, density) in [
+                ("omitted", None),
+                ("balanced", Some(ChatDensity::Balanced)),
+                ("compact", Some(ChatDensity::Compact)),
+                ("spacious", Some(ChatDensity::Spacious)),
+            ] {
+                button { id: "chat-density-override-{name}", onclick: move |_| density_override.set(density), "Override: {name}" }
+            }
+            DensityProbe { id: "chat-density-standalone" }
+            ChatMessageList { id: "chat-density-outer", density: outer(),
+                DensityProbe { id: "chat-density-inherited" }
+                DensityProbe { id: "chat-density-explicit-balanced", density: ChatDensity::Balanced }
+                DensityProbe { id: "chat-density-explicit-compact", density: ChatDensity::Compact }
+                DensityProbe { id: "chat-density-explicit-spacious", density: ChatDensity::Spacious }
+                DensityProbe { id: "chat-density-dynamic-override", density: density_override() }
+                ChatMessageList { id: "chat-density-inner", density: inner(),
+                    DensityProbe { id: "chat-density-nearest" }
+                }
+                ChatMessageList { id: "chat-density-inner-default",
+                    DensityProbe { id: "chat-density-nearest-default" }
+                }
+                DensityProbe { id: "chat-density-after-nested" }
             }
         }
     }
@@ -164,6 +222,7 @@ pub(super) fn ChatMessageListExamples() -> Element {
                 ChatMessageList { id: "chat-list-empty", empty_state: rsx! { "No messages yet" } }
                 h3 { "Older messages" }
                 HistoryTranscript {}
+                DensityDiagnostics {}
             }
         }
     }

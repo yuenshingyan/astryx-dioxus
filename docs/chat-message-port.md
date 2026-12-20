@@ -10,7 +10,7 @@ Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Chat/C
 
 ### Verification only
 
-- `ChatMessage:01` and the explicit/default portion of `:02`: the existing layout and sender/density context are unchanged. The focused checks cover RTL user alignment, centered system content, reactive sender changes, and standalone or explicit density.
+- `ChatMessage:01` and the explicit/default portion of `:02`: the existing layout and sender semantics are unchanged; the approved density-resolution extension is described below. The focused checks cover RTL user alignment, centered system content, reactive sender changes, and standalone or explicit density.
 - `ChatMessage:03–05`: the existing wrapper and bubble slots are unchanged. The added checks cover mixed raw/image and bubble slots, omitted and empty values (a false RSX branch renders no node), and the localized fallback. The browser fixture checks computed collapse and accessible naming when caller components return no content.
 - `ChatMessage:06–09`: all four examples were present in the saved work. The Ghost example now demonstrates an explicit custom child, and browser assertions check raw versus padded alignment, slot ownership, first/middle/last grouping, and the showcase's delivery and assistant details.
 - Formatting, JavaScript syntax, and diff whitespace checks ran locally. Rust builds, SSR tests, browser checks, generated CSS, manual assistive technology, and rendered comparison with the published examples were not run for this update.
@@ -125,4 +125,53 @@ below; parent closure stays with the coordinator.
   reference assets and raster-comparison test; then run the comparison against
   Rust output. DOM assertions above must not be used to close visual parity.
 
-- `ChatMessage:02`, list inheritance only: `src/chat/chat_message.rs` exposes `ChatMessageProps::density: ChatDensity`, and the generated builder applies `Balanced` before rendering. An omitted density and explicit `Balanced` are indistinguishable. Changing the field to `Option<ChatDensity>` would break callers constructing the public props directly. An API-compatible representation of omission or approval to change the prop is needed. The required precedence is explicit density (including `Balanced`) → nearest list density → `Balanced`, on both the article and the descendant message context.
+### Approved omission-aware density implementation
+
+The separately approved API change makes `ChatMessageProps::density` an
+`Option<ChatDensity>`. `None` resolves to the nearest `ChatListContext`, then
+`Balanced` outside a list. Every `Some` value, including `Some(Balanced)`, wins
+independently of the parent. The resolved value supplies both the article and
+existing `ChatMessageContext`; Bubble continues consuming that context, including
+its name/metadata siblings. No separate bubble density engine was added.
+
+Ordinary RSX keeps `density: ChatDensity::Compact` (and the other typed variants)
+through the Option adapter; omission and `density: None` inherit. **Direct public
+props construction is changed:** replace `density: ChatDensity::Balanced` with
+`density: Some(ChatDensity::Balanced)` to retain an explicit override, or use
+`density: None` to inherit. The props field no longer accepts a bare enum.
+
+Source inspection executed for this task: the supplied pinned copies of
+`ChatContext.tsx`, `ChatMessage.tsx` and `ChatMessageList.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, plus all three list template/doc
+pairs. The original context owner defines list and message contexts separately;
+the list context was added to the already registered `chat_context.rs`, without
+moving the existing message context. The original resolution is explicit prop →
+nearest list → balanced. This is source inspection, not independent React
+rendering or an appearance comparison.
+
+Worker-phase additions, before coordinator execution: `tests/chat_message.rs` covers standalone omission/all explicit
+values, article/bubble/name/metadata agreement, public Option-field assignment and
+typed RSX convenience. `tests/chat_message_list.rs` adds the parent/override/sender
+matrix and nested nearest/default list cases. The compiled-showcase probe suite
+`tests/chat_message_list_density.browser.mjs` checks retained-node live list and
+override updates, resuming inheritance after clearing an override, nested
+precedence, and downstream bubble/slot density and computed spacing. See the
+[list notes](chat-message-list-port.md) for recovered assertions and verification
+limits. The worker ran no Cargo build/test or browser suite. Coordinator verification
+below now covers compiled runtime; speech, physical devices, hydration and full
+parent acceptance remain unclaimed.
+For this implementation, `cargo fmt`, `cargo fmt --check` and `git diff --check`
+ran successfully. The recovered closure browser file was also compared byte-for-byte
+with its saved Git version before coordinator additions. The coordinator retained
+those assertions and added an exact backend-ID AX check for the streaming log.
+
+### Coordinator execution
+
+The approved implementation passed 29 focused Rust tests, the complete 1,904
+Rust/doc-test suite, strict native/WASM Clippy, no-default-feature library checking
+and WASM showcase checking on its initial main-based candidate. Seven compiled
+browser suites passed, including retained-node inherited/explicit/nested updates
+and all existing Chat message, bubble, list, layout and notice consumers.
+An independent read-only review found no bounded blocker. Source hashes and
+final candidate verification are recorded in the contribution receipt. These
+checks do not close canonical details, inventory or the full parent.

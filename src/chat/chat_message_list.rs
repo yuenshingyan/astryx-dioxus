@@ -4,7 +4,7 @@ use std::pin::Pin;
 use dioxus::core::{DynamicNode, current_scope_id};
 use dioxus::prelude::*;
 
-use super::chat_context::ChatLayoutContext;
+use super::chat_context::{ChatLayoutContext, ChatListContext};
 use super::chat_layout::ChatLayoutScrollRef;
 use super::chat_message::ChatDensity;
 use crate::hooks::use_announce::use_announce;
@@ -38,7 +38,9 @@ pub fn ChatMessageList(
     /// Overrides the localized announcement for loading older messages.
     #[props(default)]
     history_loading_label: Option<String>,
-    #[props(default)] density: ChatDensity,
+    /// Supplies density to descendant messages that omit their own override.
+    #[props(default)]
+    density: ChatDensity,
     /// Overrides row spacing without affecting insets.
     #[props(default)]
     gap: Option<SpacingStep>,
@@ -50,6 +52,10 @@ pub fn ChatMessageList(
     #[props(default)] style: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    let mut context = use_context_provider(|| ChatListContext(Signal::new(density)));
+    if *context.0.peek() != density {
+        context.0.set(density);
+    }
     let density = match density {
         ChatDensity::Compact => "compact",
         ChatDensity::Balanced => "balanced",
