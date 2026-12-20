@@ -1,4 +1,17 @@
-# Static ListItem checkpoint
+# ListItem coordinator checkpoint
+
+## Verified public forwarding
+
+User-approved native action/state/link/delegation forwarding merged on public main
+in [#529](https://github.com/yuenshingyan/astryx-dioxus/pull/529).
+[Publication evidence](prerequisite-implementation/Approved-ListItem-Chat-density-publication.json)
+records full Rust/doc, compiled browser, strict Clippy and exact-head CI/tree/source gates.
+The [implementation notes](approved-item-chat-implementation.md) retain the remaining
+Swipe/motion/reorder and full acceptance boundaries. No inventory credit is claimed.
+This private coordinator runtime was not rebased. The following static checkpoint
+is historical runtime evidence, not the current public API.
+
+## Historical static checkpoint
 
 `src/list/list_item.rs` composes Item on a native `li` and inherits density, edge treatment, marker style, and dividers from List. Circle, disc, and decimal markers are decorative. Dividers appear between rows, not after the last row. The row adds no tab stop; controls in its slots remain caller-owned.
 

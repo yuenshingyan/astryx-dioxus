@@ -1,4 +1,17 @@
-# ChatMessageList checkpoint (agent-07)
+# ChatMessageList coordinator checkpoint
+
+## Verified public density inheritance
+
+The user approved omission-aware ChatMessage density. Public main
+[#530](https://github.com/yuenshingyan/astryx-dioxus/pull/530) now inherits omitted
+density from the nearest list and preserves every explicit override, including Balanced.
+[Publication evidence](prerequisite-implementation/Approved-ListItem-Chat-density-publication.json)
+records the final 1,915 Rust/doc tests, 13 compiled browsers and exact-head CI/tree/source gates.
+Full component appearance/history/parent/device/speech/hydration gates remain open.
+No inventory credit is claimed. This private runtime was not rebased; the historical
+checkpoint below does not describe the current public API.
+
+## Historical checkpoint (agent-07)
 
 Compared the existing port with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/Chat/ChatMessageList.tsx`, its English docs and component spec, `ChatContext.tsx`, `ChatMessage.tsx`, `ChatLayout.tsx`, and all three named catalog templates. The checklist remains open.
 

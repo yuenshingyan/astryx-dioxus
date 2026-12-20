@@ -1,4 +1,12 @@
-# Four read-only reviews: activated selection
+# Four read-only reviews: activation history
+
+## Completed run
+
+All four reviews applied. Current live state is **0 eligible, 250 held and
+18 recorded results**. The 42 assigned IDs were researched, not closed.
+Later user-approved ListItem/Chat implementation is recorded [separately](approved-item-chat-implementation.md).
+The original source/report checkpoint and the activation instructions below remain
+historical evidence. No completed review is rerun or overwritten.
 
 The user authorized activation after the coordinator explained that the proposal
 was not runnable. This change selects reviews only. It does not start a queue run.

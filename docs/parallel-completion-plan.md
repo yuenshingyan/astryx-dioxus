@@ -2,10 +2,12 @@
 
 ## Current activation
 
-The user authorized the four read-only reviews. See the
-[activation instructions](parallel-review-activation.md).
-Before execution, the live plan has **4 eligible, 250 held and 14 recorded results**.
-No agents started from this change. Implementation/API holds remain intact.
+The four read-only reviews completed and applied. The live plan now has
+**0 eligible, 250 held and 18 recorded results**. See the
+[activation history](parallel-review-activation.md).
+The user subsequently approved the ListItem action and Chat density contracts.
+Separate coordinator-owned implementation passed [main publication #529/#530](approved-item-chat-implementation.md).
+Historical queue drafts and full component/parent gates remain held.
 The original proposal and its baseline below remain preserved at commit `26e0adde`.
 Its checker reports that historical baseline separately from the live activation.
 

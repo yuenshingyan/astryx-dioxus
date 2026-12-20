@@ -1,0 +1,119 @@
+{
+  "component": "ListItem-approved-action-forwarding",
+  "status": "bounded-implementation-verified;pending-exact-head-CI-and-merge",
+  "base": "9daed2ab4b2db6ee773d0df3f5337195bed38f81",
+  "checked_implementation_head": "ad1ad50379f7b2bcdd368a06d0033a7b526279b1",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "approved_contract": "User explicitly approved ListItem typed onclick using shared Item native action rather than bubbling li listener, plus state/link/delegation forwarding. Existing raw root listeners remain forwarded through attributes.",
+  "source_fingerprint": "f9249ef99f3499c791617256855a03c13dc3bd50303f01c95286d31df96dbc12",
+  "fingerprint_algorithm": "SHA256(sorted path + NUL + bytes + NUL)",
+  "source_files": {
+    "README.md": "01657d1bfdbdbe5d3df9b71b8d3be11ca526cc9fbc54a3b377f253b7b239aa4c",
+    "docs/list-item-port.md": "bd52f68a8cc368300059bab94b62d1ce5f58ca82ce8e69481b914dea9a720b4e",
+    "examples/showcase/list_item.rs": "7fa9678b19ab4deb61890ff060d5f03b70de8dc1851afd0edab5c3237a68ae4f",
+    "scripts/test_verify_queue_contribution.py": "42cc0e0214eeabeb5dcbadbf1f6b2edd6d0c06e389b7550163f748f9ca5201b0",
+    "scripts/verify_queue_contribution.py": "eea5245540ceb2bf0c3883c353b61f4bae353e94b02faba2f500048f6b3f98c1",
+    "src/hooks/use_clickable_container.rs": "ae3f7edf9a1eac1007543e28de0a2f6c85c1557a07df92b20fa370f9aa1d717d",
+    "src/item/component.rs": "60130de43d2103a2c15ebc6715d4cbac44a122b99a6517d3668b6679a93599fb",
+    "src/link/compute_target_and_rel.rs": "57c46bd2d5de662a8a52d2da8165dcfcf5d82244b82d406a40ef4d677140d798",
+    "src/list/list_item.rs": "0d56ae5a2ff3adb1840cb774b3996550f767566946097482c73da1205be302fb",
+    "src/utils/safe_url.rs": "26d7de6c7e3587f42ca683a000cfdf5185e7737bd393154a39eac0d569cc5bd0",
+    "tests/list_item.browser.mjs": "f4cbed308746aae23df41c3b423daf07c560f748eb0f38014b61e90de0cc5989",
+    "tests/list_item.rs": "a0fa05a3da813c37ab649726356c60ceeceef8da4f3768ae1d90fc9c61ea972b",
+    "tests/list_item_actions.browser.mjs": "fbab77995748e3341b2dfb48a9291698795e79a0368f61e6ac9205c45474f376",
+    "tests/list_item_closure.rs": "680032c0459eecbbac5dbd5b5174d66217544bde2174e4e47c94f2f3d016c3c5"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "rust",
+        "command": "cargo check --locked --lib --no-default-features",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo test --locked --test item --test item_closure --test list --test list_closure --test list_item --test list_item_closure",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo test --locked",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo clippy --locked --all-targets -- -D warnings",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo check --locked --example showcase --target wasm32-unknown-unknown",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo clippy --locked --example showcase --target wasm32-unknown-unknown -- -D warnings",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo fmt --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "generated",
+        "command": "python3 -B scripts/bundle_styles.py --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "generated",
+        "command": "python3 -B scripts/bundle_runtime_modules.py --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "python",
+        "command": "python3 -B scripts/test_verify_queue_contribution.py",
+        "exit_code": 0
+      },
+      {
+        "kind": "javascript",
+        "command": "node --check tests/list_item_actions.browser.mjs; node --check tests/list_item.browser.mjs",
+        "exit_code": 0
+      },
+      {
+        "kind": "browser",
+        "command": "scripts.verify_queue_contribution.run_browser: list_item_actions,list_item,item,item_closure,list,list_closure;75-second individual budgets",
+        "exit_code": 0
+      },
+      {
+        "kind": "git",
+        "command": "git diff --check",
+        "exit_code": 0
+      }
+    ],
+    "rust_doc_tests": 1907,
+    "focused_rust_tests": 44,
+    "browser_suites": [
+      "list_item_actions",
+      "list_item",
+      "item",
+      "item_closure",
+      "list",
+      "list_closure"
+    ],
+    "runner_tests": 43,
+    "static_review": "Independent read-only review found no bounded blocker; not runtime proof"
+  },
+  "retained_failures": [
+    "list-native.log: fixture used missing onmounted builder; list-native-mounted-fixed.log: missing onpointerdown builder. Fixed with existing typed Attribute Vec, not new props.",
+    "list-native-attrs-fixed.log: overbroad new SSR tabindex assertion counted caller-owned Avatar. Scoped root li assertions plus positive Avatar focus assertion match contract; original failure retained."
+  ],
+  "limits": [
+    "No Swipe/item_key/keyed-motion/reorder/neighbor-touch-band implementation or placeholder props. ListItem:07-10 remain open.",
+    "No canonical checkbox, full parent, inventory credit or closure receipt is changed by this contribution. Inventory remains220/261,41 outside,2229 open details.",
+    "No independent React/pinned-raster/physical-device/speech/hydration acceptance; native CDP and synthetic cancellation probes remain distinct.",
+    "No dependency, suppression, automatic retry, comparator/budget or cascade change. Historical queues/results/reports/holds and private coordinator ancestry excluded."
+  ],
+  "publication_gate": "Require unchanged clean head; first-attempt push+pull_request CI, checked/proposed/actual tree equality, confirmed merge and fetched-main source revalidation. No historical waiver transfers."
+}

@@ -1,0 +1,174 @@
+{
+  "component": "ChatMessageList-approved-density-inheritance",
+  "status": "bounded-implementation-verified;pending-exact-head-CI-and-merge",
+  "base": "a90837a40b78ce01d3021da134a9019970bc3e33",
+  "checked_implementation_head": "df48f088b1e59e750953f2cfeb77560fdde3be47",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "upstream": [
+    {
+      "path": "packages/cli/assets/templates/blocks/components/ChatMessageList/ChatMessageListDensity.doc.mjs",
+      "git_blob": "dcabff1b9407cd03d124c6d03b6e3007530aebed",
+      "sha256": "3786022f6ab2d1cff72e526d1a6e89ad44b226c4eb23f5e9bbfac28de3ef87cd"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/ChatMessageList/ChatMessageListDensity.tsx",
+      "git_blob": "42e87bc95343d01c4532a104fd85465c853f4deb",
+      "sha256": "d808e0cee2fd89063e02c6ddc84922bb16d206a022321ab1440f7c22a819ea12"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/ChatMessageList/ChatMessageListFullFeatured.doc.mjs",
+      "git_blob": "6781d42dfee75d3686187f9ee88261356e5deeed",
+      "sha256": "9a3d9ec4647aa66302819ca0bb0221084bbd2b92174fa796d5838d3e8ed0f964"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/ChatMessageList/ChatMessageListFullFeatured.tsx",
+      "git_blob": "504f758717e981dc8ad385c634105bfeca06f791",
+      "sha256": "35a6399874879ecd43007807c5e8b14bad081f12c93254996110deb2bb456189"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/ChatMessageList/ChatMessageListShowcase.doc.mjs",
+      "git_blob": "663839f2fdeafdc5fdfdc5102508a16034e9f614",
+      "sha256": "ed44688d6bbbb94cc58276205009d39b44cfd2c2112a9042a44f14632b9f4254"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/ChatMessageList/ChatMessageListShowcase.tsx",
+      "git_blob": "ea77eb92478116cba5ffa323c66ffe6d3ba875e2",
+      "sha256": "c48fdef7452ef6b88f04aa895ae222542171e6274e6f3f3e18382209f8c9b6bc"
+    },
+    {
+      "path": "packages/core/src/Chat/ChatContext.tsx",
+      "git_blob": "c457cc476f5a86bd388269a5261bd75d9d6e87cb",
+      "sha256": "2c3aa94b65b7dbc246f8f6accd65fc27c155cdd2ee193f887b9813faad08f601"
+    },
+    {
+      "path": "packages/core/src/Chat/ChatMessage.tsx",
+      "git_blob": "27f90727c6b1ab9fe1221c0ac3efeca7ec75ccb6",
+      "sha256": "20d13cfe8d70e762dd902ca8100839679015b4f994477221d7866b6aa7b2c559"
+    },
+    {
+      "path": "packages/core/src/Chat/ChatMessageList.doc.mjs",
+      "git_blob": "ccafa852a407d39a43dfae65f08a2ea59a2395db",
+      "sha256": "05f997f06d4c9ded9a789563f1a6c09ce2428795cf10e97727f82d03836b9245"
+    },
+    {
+      "path": "packages/core/src/Chat/ChatMessageList.tsx",
+      "git_blob": "bdfb265682e7d7b5b33aa820b3c29aa5dcc93324",
+      "sha256": "dd3c9effc5b496aef8efccb6446dedf76b57d291a0cac9b45ed9347e1cead072"
+    }
+  ],
+  "approved_contract": "User explicitly approved ChatMessageProps.density Option<ChatDensity>; omission inherits nearest list then Balanced standalone, every explicit Some overrides. Direct public-props construction changes. No other policy/dependency change approved.",
+  "source_fingerprint": "d3b0580c3b751fe7242e67b97e5e943897bb5485fd45d4ce4f48ed124397eab4",
+  "fingerprint_algorithm": "SHA256(sorted path + NUL + bytes + NUL)",
+  "source_files": {
+    "README.md": "3a81e25069e09c743fbbd80a4516616e1444e945c42418b6ed47122a986e076d",
+    "docs/chat-message-list-port.md": "6aadb4f014c97c4e89984416bba1cdc6657a9308360735d6dc59150640598094",
+    "docs/chat-message-port.md": "96ece1ed0426ed734d935a3147130995d4434771ed848c1f9ce71bdc6e913ced",
+    "examples/showcase/chat_message_list.rs": "c9dca7b1993eeac4d5505f853312a3e3a050e3802cf7aa6fe04254dbc0284727",
+    "scripts/test_verify_queue_contribution.py": "07029565401ea3d85e75154d7c03f7b5740ebbc01f7acba3a31a8a0035eaee79",
+    "scripts/verify_queue_contribution.py": "3562395ee4c64f87fdd59be3dcd1b805e1bee0ef9bc4f751e125bbf4392bf67a",
+    "src/chat/chat_context.rs": "d8efb78d8962edaa3adebf62805b0c6df74d53b10a7bd6bb3390a136d7481003",
+    "src/chat/chat_message.rs": "588019fa494c98b431bfecaaba19d483b00ca092a2759504d444612cb496f40e",
+    "src/chat/chat_message_bubble.rs": "ab4c9aa12351ad58a63e7926b6cfa25c95a85ecb4c561cfb55012e83968c249a",
+    "src/chat/chat_message_context.rs": "131081da85602f9f40a86c5e2a43b91695f578660798b9d9adb2e5848903386d",
+    "src/chat/chat_message_list.rs": "73bd62d29a5b2b45727bc1fc7be1027375f257768d959c5789010ba3ce84221a",
+    "tests/chat_message.rs": "65ae14eb3ed8f55edb9177879a00f2bab45b3babcce2607267f9aceff72763e3",
+    "tests/chat_message_list.rs": "2f9fff1b1f8e0355fc47e5c4de3f4d1fbcecefe4d311c6b40b9ca629b2083a31",
+    "tests/chat_message_list_closure.browser.mjs": "2c129794c5ed1219d5f2f0d39aa3533be928e93365dfa956df1db7a2d9841da5",
+    "tests/chat_message_list_density.browser.mjs": "47b754658fa0b7830218561e8f39316e51db0a0ef9b8ec7f5f980176e47fa357"
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "rust",
+        "command": "cargo check --locked --lib --no-default-features",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo test --locked",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo clippy --locked --all-targets -- -D warnings",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo clippy --locked --example showcase --target wasm32-unknown-unknown -- -D warnings",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo fmt --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "generated",
+        "command": "python3 -B scripts/bundle_styles.py --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "generated",
+        "command": "python3 -B scripts/bundle_runtime_modules.py --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "python",
+        "command": "python3 -B scripts/test_verify_queue_contribution.py",
+        "exit_code": 0
+      },
+      {
+        "kind": "javascript",
+        "command": "node --check tests/chat_message_list_density.browser.mjs; node --check tests/chat_message_list_closure.browser.mjs",
+        "exit_code": 0
+      },
+      {
+        "kind": "browser",
+        "command": "scripts.verify_queue_contribution.run_browser: chat_message_list_density,chat_message_list_closure,chat_message_list,chat_message,chat_message_bubble,chat_layout,chat_system_message,list_item_actions,list_item,item,item_closure,list,list_closure;75-second individual budgets",
+        "exit_code": 0
+      },
+      {
+        "kind": "git",
+        "command": "git diff --check",
+        "exit_code": 0
+      }
+    ],
+    "rust_doc_tests": 1915,
+    "initial_focused_rust": 29,
+    "initial_browser_suites": 7,
+    "rebased_browser_suites": [
+      "chat_message_list_density",
+      "chat_message_list_closure",
+      "chat_message_list",
+      "chat_message",
+      "chat_message_bubble",
+      "chat_layout",
+      "chat_system_message",
+      "list_item_actions",
+      "list_item",
+      "item",
+      "item_closure",
+      "list",
+      "list_closure"
+    ],
+    "runner_tests": 44,
+    "static_review": "Independent read-only review found no bounded correctness/acceptance blocker; not runtime proof"
+  },
+  "parallel_execution": "Implemented concurrently with ListItem in independent fetched-main worktrees; no shared targets or worker builds/browsers. Coordinator serialized trusted browser suites and publication. After #529 merged, rebased and rechecked native/WASM/full Rust and13 browsers at the new candidate.",
+  "proof": [
+    "All parent/override/sender SSR cases, nearest nested/default list precedence and standalone defaults cover article and downstream bubbles.",
+    "Compiled live None/Some and parent/nearest-provider changes preserve DOM nodes and propagate bubble/name/metadata density and geometry.",
+    "Original named Density removes explicit-child workaround while diagnostics retain explicit Balanced and all overrides.",
+    "Saved SSR and closure browser assertions are unioned with existing exact gap/alignment/overflow/history/group/timestamp/status coverage; scoped backend-ID assertion strengthens the exact streaming log AX check.",
+    "Existing ChatLayout scroll, caller history policy, announcements/streaming semantics and original distinct context ownership remain unchanged."
+  ],
+  "limits": [
+    "No canonical detail, inventory or full parent credit. Inventory remains220/261,41 outside,2229 open.",
+    "No independent composed React/raster, physical-device, actual speech or hydration acceptance; helper/DOM/AX/synthetic-control/CDP evidence remain distinct.",
+    "No dependency, suppression, automatic retry, comparator/budget/cascade or historical queue/result/report/hold changes.",
+    "TopNavMenu strict20-pixel failure, ListItem Swipe/motion/reorder and ResizeHandle/Resizable remaining gates are unaffected."
+  ],
+  "publication_gate": "Unchanged clean head, first-attempt push+pull_request CI, checked/proposed/actual tree equality, confirmed merge and fetched-main source revalidation required; no earlier-head CI transfer."
+}

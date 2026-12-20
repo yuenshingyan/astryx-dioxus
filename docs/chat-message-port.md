@@ -1,4 +1,12 @@
-# ChatMessage checkpoint
+# ChatMessage coordinator checkpoint
+
+Public main [#530](https://github.com/yuenshingyan/astryx-dioxus/pull/530) contains
+the user-approved `Option<ChatDensity>` contract and nearest-list inheritance.
+See the [verified implementation record](approved-item-chat-implementation.md).
+The private coordinator runtime is not rebased. Density blockers in the historical
+checkpoint below are not unresolved public-API approvals.
+
+## Historical runtime checkpoint
 
 ChatMessage owns the named article, logical sender alignment, and optional avatar, name, and metadata slots. System messages suppress those slots. As upstream does, the wrapper leaves child content alone: put the name on the wrapper for a raw first child and on the bubble otherwise; put metadata on the wrapper for a raw last child and on the bubble otherwise. Raw content starts at the message edge. A ghost [ChatMessageBubble](chat-message-bubble-port.md) preserves the bubble's inline padding without painting a background. A wrapper name labels the article; a bubble name is visible text and does not set the article's name.
 

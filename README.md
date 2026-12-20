@@ -120,6 +120,10 @@ of preserved changes for 220 of 261 inventory entries; 41 remain outside integra
 CommandPaletteItem's six bounded details passed contribution #527 and separate
 ledger #528. Its implementation proof belongs to fetched main, not this private
 coordinator runtime. The full Item/parent checkbox remains open.
+The [approved ListItem/Chat implementation](docs/approved-item-chat-implementation.md)
+records parallel development and verified main merges #529/#530. Those API blockers
+are resolved on main. Complete component acceptance remains open, with no inventory
+credit or private-runtime rebase implied.
 This is not migration completion. Independent appearance, device, speech and parent
 review gates remain separate, including for integrated entries.
 The [useKeyboardHint audit](docs/use-keyboard-hint-audit.md) records its still-missing

@@ -5,9 +5,10 @@
 After verified CommandPaletteItem contribution #527 and separate ledger #528,
 **2,229 open IDs** remain. Inventory is **220/261 integrated, 41 outside**.
 The [authorized parallel review activation](parallel-review-activation.md) selects
-four existing read-only tasks: **267 tasks, 4 eligible, 250 held and 14 recorded
-results** before execution. Historical report/result bytes and all other holds
-remain intact. No queue run starts from this activation.
+four existing read-only tasks. All four completed: **267 tasks, 0 eligible,
+250 held and 18 recorded results**. Historical report/result bytes and all other
+holds remain intact. Separately approved [ListItem/Chat implementation](approved-item-chat-implementation.md)
+merged through #529/#530 without repurposing or dispatching the historical drafts.
 
 The [parallel completion proposal](parallel-completion-plan.md) references four
 existing unexecuted reviews and eight held future phase drafts. The original

@@ -1,0 +1,110 @@
+{
+  "status": "both-approved-implementations-verified-merged",
+  "source_main": "d6918fb6be9d19f8c8823faeb5ef231da5ea4e79",
+  "records": {
+    "list": {
+      "publication": {
+        "phase": "verified-merged-on-main",
+        "component": "ListItem-approved-action-forwarding",
+        "pr": 529,
+        "branch": "feat/list-item-action-forwarding",
+        "head": "16643d9f7426a3d236d8048ecac91a0a801edede",
+        "ci": {
+          "pull_request": {
+            "run": "50623297089",
+            "attempt": 1,
+            "event": "pull_request",
+            "conclusion": "success",
+            "headSha": "16643d9f7426a3d236d8048ecac91a0a801edede"
+          },
+          "push": {
+            "run": "50623290514",
+            "attempt": 1,
+            "event": "push",
+            "conclusion": "success",
+            "headSha": "16643d9f7426a3d236d8048ecac91a0a801edede"
+          }
+        },
+        "checked_tree": "4401a52372e94b2785483494899e3b358798d308",
+        "proposed_tree": "4401a52372e94b2785483494899e3b358798d308",
+        "base": "9daed2ab4b2db6ee773d0df3f5337195bed38f81",
+        "merge_commit": "a90837a40b78ce01d3021da134a9019970bc3e33",
+        "actual_tree": "4401a52372e94b2785483494899e3b358798d308",
+        "fetched_main_ancestry": "passed"
+      },
+      "source_revalidation": {
+        "status": "passed",
+        "commit": "a90837a40b78ce01d3021da134a9019970bc3e33",
+        "fingerprint": "f9249ef99f3499c791617256855a03c13dc3bd50303f01c95286d31df96dbc12"
+      }
+    },
+    "chat": {
+      "publication": {
+        "phase": "verified-merged-on-main",
+        "component": "ChatMessageList-approved-density-inheritance",
+        "pr": 530,
+        "branch": "feat/chat-list-density-inheritance",
+        "head": "35b876cdf4577966fa6b3739b86333cf7e30530f",
+        "ci": {
+          "pull_request": {
+            "run": "50626216549",
+            "attempt": 1,
+            "event": "pull_request",
+            "conclusion": "success",
+            "headSha": "35b876cdf4577966fa6b3739b86333cf7e30530f"
+          },
+          "push": {
+            "run": "50626209672",
+            "attempt": 1,
+            "event": "push",
+            "conclusion": "success",
+            "headSha": "35b876cdf4577966fa6b3739b86333cf7e30530f"
+          }
+        },
+        "checked_tree": "07d226fc53009f85c768916f1c2c55de023ef1db",
+        "proposed_tree": "07d226fc53009f85c768916f1c2c55de023ef1db",
+        "base": "a90837a40b78ce01d3021da134a9019970bc3e33",
+        "merge_commit": "d6918fb6be9d19f8c8823faeb5ef231da5ea4e79",
+        "actual_tree": "07d226fc53009f85c768916f1c2c55de023ef1db",
+        "fetched_main_ancestry": "passed"
+      },
+      "source_revalidation": {
+        "status": "passed",
+        "commit": "d6918fb6be9d19f8c8823faeb5ef231da5ea4e79",
+        "fingerprint": "d3b0580c3b751fe7242e67b97e5e943897bb5485fd45d4ce4f48ed124397eab4"
+      }
+    }
+  },
+  "parallelism": "Two isolated main-based code worktrees and independent read-only reviews; unique targets, max2 heavy builds, serialized browser input and sequential publication. Chat rebased and reverified after List merge.",
+  "approved_changes": [
+    "ListItem typed native onclick plus existing Item state/link/delegation forwarding",
+    "ChatMessage density Option<ChatDensity>, nearest list context then standalone Balanced; explicit Some overrides"
+  ],
+  "verification": {
+    "list_rust_doc": 1907,
+    "list_focused_rust": 44,
+    "list_browsers": 6,
+    "chat_initial_focused_rust": 29,
+    "final_combined_rust_doc": 1915,
+    "final_combined_browsers": 13,
+    "runner_tests": 44,
+    "native_wasm_strict_clippy": "passed",
+    "independent_code_reviews": "no bounded blocker; not separate runtime proof"
+  },
+  "inventory": {
+    "integrated": 220,
+    "total": 261,
+    "outside": 41,
+    "open_details": 2229,
+    "credit_changed": false
+  },
+  "remaining": [
+    "Full ListItem Swipe/keyed motion/reorder/coarse neighbor bands",
+    "Full ChatMessageList composed appearance/independent React and history-root lifecycle acceptance",
+    "Physical devices/speech/hydration and full parent gates",
+    "TopNav strict20-pixel failure unchanged; static investigation found no new supported hypothesis",
+    "ResizeHandle/Resizable dependent runtime remains held"
+  ],
+  "coordinator_runtime_rebased": false,
+  "historical_live_queue_dispatched_by_this_implementation": false
+}
