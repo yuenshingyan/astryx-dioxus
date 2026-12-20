@@ -1,6 +1,11 @@
 use dioxus::prelude::*;
 
 use super::chat_layout::ChatLayoutScrollRef;
+use super::chat_message::ChatDensity;
+
+/// The nearest list supplies density independently of message sender context.
+#[derive(Clone, Copy)]
+pub(super) struct ChatListContext(pub(super) Signal<ChatDensity>);
 
 /// The layout owns the scroll target; the history sentinel only observes it.
 #[derive(Clone)]

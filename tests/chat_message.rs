@@ -2,9 +2,51 @@ use dioxus::prelude::*;
 use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
-    ChatDensity, ChatMessage, ChatMessageBubble, ChatMessageMetadata, ChatMessageSender,
-    InternationalizationProvider, MessagesByLocale,
+    ChatDensity, ChatMessage, ChatMessageBubble, ChatMessageMetadata, ChatMessageProps,
+    ChatMessageSender, InternationalizationProvider, MessagesByLocale,
 };
+
+#[test]
+fn omission_and_explicit_variants_resolve_identically_on_standalone_article_and_bubble() {
+    for (density, name) in [
+        (None, "balanced"),
+        (Some(ChatDensity::Compact), "compact"),
+        (Some(ChatDensity::Balanced), "balanced"),
+        (Some(ChatDensity::Spacious), "spacious"),
+    ] {
+        let html = render_element(rsx! {
+            ChatMessage { sender: ChatMessageSender::Assistant, density,
+                ChatMessageBubble { name: rsx! { "Agent" }, metadata: rsx! { "Sent" }, "Body" }
+            }
+        });
+        // Article, bubble, and the bubble's two sibling slots share one resolution.
+        assert_eq!(
+            html.matches(&format!("data-density=\"{name}\"")).count(),
+            4,
+            "{html}"
+        );
+        assert_eq!(html.matches("data-density=").count(), 4, "{html}");
+    }
+}
+
+#[test]
+fn public_props_retain_omission_and_typed_rsx_adapter_distinguishes_balanced() {
+    let mut props = ChatMessageProps::builder()
+        .sender(ChatMessageSender::Assistant)
+        .children(rsx! { "Body" })
+        .build();
+    assert!(props.density.is_none());
+    // Direct public-props construction/assignment now explicitly represents omission.
+    props.density = Some(ChatDensity::Balanced);
+    assert!(props.density == Some(ChatDensity::Balanced));
+    props.density = None;
+    assert!(props.density.is_none());
+
+    let html = render_element(rsx! {
+        ChatMessage { sender: ChatMessageSender::Assistant, density: ChatDensity::Balanced, "Body" }
+    });
+    assert!(html.contains("data-density=\"balanced\""), "{html}");
+}
 
 #[test]
 fn user_article_owns_name_density_and_metadata_direction() {

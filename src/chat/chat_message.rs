@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use super::chat_context::ChatListContext;
 use super::chat_message_context::ChatMessageContext;
 use crate::i18n::use_message;
 use crate::utils::is_renderable::is_renderable;
@@ -35,7 +36,12 @@ pub fn ChatMessage(
     /// Use for a raw last child. If the last child is a bubble, put metadata on that bubble.
     #[props(default)]
     metadata: Option<Element>,
-    #[props(default)] density: ChatDensity,
+    /// Omit to inherit the nearest list density, or Balanced outside a list.
+    /// Every explicit value, including Balanced, overrides the list. Direct
+    /// `ChatMessageProps` construction uses `None` or `Some(ChatDensity::…)`;
+    /// ordinary RSX also accepts `density: ChatDensity::…`.
+    #[props(default)]
+    density: Option<ChatDensity>,
     /// Localized accessible fallback when no visible sender name is available.
     #[props(default)]
     label: Option<String>,
@@ -43,6 +49,9 @@ pub fn ChatMessage(
     #[props(default)] style: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    let list_context = try_consume_context::<ChatListContext>();
+    let density = density
+        .unwrap_or_else(|| list_context.map_or(ChatDensity::Balanced, |context| (context.0)()));
     let mut context = use_context_provider(|| ChatMessageContext(Signal::new((sender, density))));
     if *context.0.peek() != (sender, density) {
         context.0.set((sender, density));
