@@ -1,6 +1,19 @@
 # Prerequisite-first recovery plan
 
-## Latest local state after execution
+## Current planning status
+
+After verified CommandPaletteItem contribution #527 and separate ledger #528,
+**2,229 open IDs** remain. Inventory is **220/261 integrated, 41 outside**.
+The live plan has **267 tasks, 0 eligible, 254 held and 14 recorded results**.
+Historical reports, outcomes, archives and holds remain intact.
+
+The [parallel completion proposal](parallel-completion-plan.md) references four
+existing unexecuted reviews and eight held future phase drafts. It preserves all
+canonical owners and live queue bytes. It does not authorize dispatch, API changes
+or runtime implementation under the planning-only check profile.
+No agents start from this planning update.
+
+## Historical local state after Group execution
 
 Four bounded CommandPaletteGroup details now have executed closure receipts:
 **2,235 open IDs** remain. The full parent stays unchecked. The applied report

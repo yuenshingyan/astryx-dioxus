@@ -1,0 +1,2695 @@
+{
+  "version": 1,
+  "kind": "non-dispatchable-parallel-completion-proposal",
+  "dispatch_authorized": false,
+  "source_main": "9daed2ab4b2db6ee773d0df3f5337195bed38f81",
+  "coordinator_checkpoint": "d993c56dfa1bd5eb1ab7f84b0a1376cb4d40f352",
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "baseline": {
+    "inventory_integrated": 220,
+    "inventory_total": 261,
+    "inventory_outside": 41,
+    "open_requirements": 2229,
+    "live_tasks": 267,
+    "eligible": 0,
+    "held": 254,
+    "recorded_results": 14,
+    "held_result_overlap": 1,
+    "protected_files_sha256": {
+      ".pi/agent-queues.json": "b086d641ace26ff1aee0cb5def0f893d400006247bf1603f16df88abfa1b7bed",
+      ".pi/astryx-batches.json": "d10db21d076948da879032ef13706511babc75e7e09c7924f55423473f61a099",
+      ".pi/prerequisite-plan.json": "919842f1b36aac8d8761ff3539285c7e427cef93bfc4cffd8c1c3fd512ac03d3",
+      ".pi/agent-queues/agent-01.json": "0e2b3a74edcbc00bc41c4d37a2c62c570d16f12b237e9750227fe4d762dba2bf",
+      ".pi/agent-queues/agent-02.json": "cf427379b96a40cfc8773c13c888c514e2b02b14a6cb882fe947bbe25ee4eaee",
+      ".pi/agent-queues/agent-03.json": "af7da7e564eed96775445b73fd405f49c070c2e1d8a815be6a79a666faa5e6be",
+      ".pi/agent-queues/agent-04.json": "ade4200446eec104ad2ec58455b45d7f34c26b25c02fa33b0a264193330830bd",
+      ".pi/agent-queues/agent-05.json": "f88ce71641ac882890e3981b878bd932511c67d09bc84784963973b3a822a164",
+      ".pi/agent-queues/agent-06.json": "ab3fff741d07d2d2eec15322d5cd433f53b8af2f514919a2ba4567e531e68cb6",
+      ".pi/agent-queues/agent-07.json": "efb752c28b7b73e47af01c3beab48379353ee11f01b2323a565f7a44cb04ecce",
+      ".pi/agent-queues/agent-08.json": "118a6512d3b4a102aab7aeddc12f113558876b613c4f1a3c8524b55bfcbd782b",
+      ".pi/agent-queues/agent-09.json": "61930159e4139fec24c55ff3357fbb119c3b1ba357bdb2c05dd642862118bb1f",
+      ".pi/agent-queues/agent-10.json": "ea6a72400e211eacb11caa7c1212f727f48cb8ddc7e39569f6b6c27989f4d1e0",
+      "COMPONENT_CHECKLIST.md": "ca3cbfc9aaf7c20fb485f135ed21336ef1723c672daa567514f6f324de3b60a4",
+      "docs/component-integration.json": "97c4895ac2abc48a3045bfd698cbb6aa5fb18b9bef893c6275dfdd3e54aea9f4",
+      "docs/prerequisite-reconciliation.json": "f78808ecd0db9c9c22f7daf85795ca016b19af9490bf2871e6092cc72810a0ad"
+    },
+    "archive_fingerprint": "ebc69aad8483a3c0aee5c1ce7780b3d8b53625aad6127f4caad3358883432c2e",
+    "reports_fingerprint": "af82a19196425f237f0d20665323a3f046476103d0834cfb39d1388c8af0aee5"
+  },
+  "scheduling": {
+    "max_active_workers": 4,
+    "max_heavy_builds": 2,
+    "max_browser_suites": 1,
+    "max_publications": 1,
+    "build_jobs_per_build": 2,
+    "worktree_base": "fresh fetched main only; revalidate against source_main before activation",
+    "target_directory": "unique per worktree; never share Cargo or dx output",
+    "rule": "No same agent or overlapping write paths may execute concurrently. requires describes prerequisites; explicit holds enforce scheduling. No automatic release.",
+    "admission": "Plan approval does not approve APIs or dependencies. Materialize reviewed future tasks and phase-specific checks in a separate validated live-plan change before runtime dispatch."
+  },
+  "coordinator_paths": [
+    "src/lib.rs",
+    "src/hooks/mod.rs",
+    "src/list/mod.rs",
+    "src/chat/mod.rs",
+    "src/resizable/mod.rs",
+    "src/top_nav/mod.rs",
+    "examples/showcase.rs",
+    "assets/styles/",
+    "assets/astryx.css",
+    "scripts/verify_queue_contribution.py",
+    ".pi/",
+    "COMPONENT_CHECKLIST.md",
+    "docs/component-integration.json",
+    "docs/component-integration.md"
+  ],
+  "intentional_overlaps": [
+    {
+      "paths": [
+        "assets/styles/",
+        "assets/astryx.css"
+      ],
+      "owner": "coordinator",
+      "rule": "Workers propose CSS hunks only. Coordinator applies them serially and preserves order.txt."
+    },
+    {
+      "paths": [
+        "src/lib.rs",
+        "src/hooks/mod.rs",
+        "examples/showcase.rs"
+      ],
+      "owner": "coordinator",
+      "rule": "Shared exports and registration require serial reviewed wiring."
+    },
+    {
+      "paths": [
+        "src/resizable/"
+      ],
+      "owner": "useResizable prerequisite owner before ResizeHandle implementation",
+      "rule": "Do not run hook recovery and handle implementation concurrently. Applied source review is not prerequisite completion."
+    }
+  ],
+  "gates": [
+    {
+      "id": "gate:dispatch-readiness",
+      "requires": [],
+      "state": "pending",
+      "owner": "user/coordinator",
+      "reason": "User requested a plan, not a queue run. Confirm no active run, approve the exact selection, then authorize dispatch."
+    },
+    {
+      "id": "gate:strict-topnav-paint",
+      "requires": [],
+      "state": "pending",
+      "owner": "coordinator",
+      "kind": "evidence",
+      "reason": "The retained Basic raster failure must be diagnosed under original exact acceptance rules. Partial merge is not acceptance."
+    },
+    {
+      "id": "gate:list-item-action-approval",
+      "requires": [],
+      "state": "pending",
+      "owner": "coordinator",
+      "kind": "api-approval",
+      "reason": "Approval pending: ListItem onclick changes from bubbling li handler to shared Item native action control; forwarding state/link/delegation is not approved by this plan."
+    },
+    {
+      "id": "gate:list-swipe-motion",
+      "requires": [],
+      "state": "pending",
+      "owner": "coordinator",
+      "kind": "verified-prerequisite",
+      "reason": "ListItem:07-10 require original Item/Swipe/motion/reorder owners. No ListItem-local stand-in, dummy key or fake gesture. A partial forwarder does not clear this gate.",
+      "prerequisite_owners": [
+        {"component": "Item", "canonical_task": "review-remaining-Item", "agent": "agent-07", "paths": ["src/item/component.rs"]},
+        {"component": "createAnimator", "canonical_task": "review-remaining-createAnimator", "agent": "agent-07", "paths": ["src/animator/", "src/motion/"]},
+        {"component": "createPanGesture", "canonical_task": "review-remaining-createPanGesture", "agent": "agent-01", "paths": ["src/gestures/"]},
+        {"component": "createReorderable", "canonical_task": "review-remaining-createReorderable", "agent": "agent-02", "paths": ["src/reorderable/"]},
+        {"component": "useAnimatedLayout", "canonical_task": "review-remaining-useAnimatedLayout", "agent": "agent-03", "paths": ["src/motion/", "src/hooks/use_animated_layout.rs"]}
+      ],
+      "unresolved_source_assignment": {
+        "source_owner": "Swipe",
+        "scope_assignment_owner": "coordinator",
+        "state": "scope-assignment-required",
+        "paths": ["src/swipe/"],
+        "rule": "Inspect the pinned Swipe owner before assigning a dedicated implementation agent and exact files. Until then the dependent ListItem implementation remains held. Do not assign Swipe code to ListItem."
+      }
+    },
+    {
+      "id": "gate:chat-density-approval",
+      "requires": [],
+      "state": "pending",
+      "owner": "coordinator",
+      "kind": "api-approval",
+      "reason": "Approval pending for ChatMessage density ChatDensity -> Option<ChatDensity> or a separately approved alternative. Omission and explicit Balanced must differ."
+    },
+    {
+      "id": "gate:resizable-runtime",
+      "requires": [],
+      "state": "pending",
+      "owner": "coordinator",
+      "kind": "verified-prerequisite",
+      "reason": "useResizable applied review is not runtime proof. Verify strict helper access compatibly, full sizing/config/storage/callback suite union, and required gesture/pane owners. Any actual breaking API/ownership change needs approval.",
+      "prerequisite_owners": [
+        {"component": "useResizable", "canonical_task": "review-remaining-useResizable", "agent": "agent-09", "paths": ["src/resizable/"], "evidence": "docs/prerequisite-reviews/useResizable.json", "rule": "Use the recorded review as input. Admit a separately scoped runtime task only after reconciliation; do not rerun the applied review or overlap ResizeHandle writes."}
+      ]
+    },
+    {
+      "id": "gate:scope-TopNavMenu",
+      "requires": [
+        "review-remaining-TopNavMenu"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Review readiness report, pinned owners, exact changes and complete acceptance matrix. Approve the scope and runtime-check profile before implementation."
+    },
+    {
+      "id": "gate:wiring-TopNavMenu",
+      "requires": [
+        "parallel-implement-TopNavMenu"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Apply reviewed shared wiring/CSS hunks serially. Regenerate existing bundles. Establish the complete candidate tree before independent verification."
+    },
+    {
+      "id": "gate:scope-ListItem",
+      "requires": [
+        "review-remaining-ListItem"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Review readiness report, pinned owners, exact changes and complete acceptance matrix. Approve the scope and runtime-check profile before implementation."
+    },
+    {
+      "id": "gate:wiring-ListItem",
+      "requires": [
+        "parallel-implement-ListItem"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Apply reviewed shared wiring/CSS hunks serially. Regenerate existing bundles. Establish the complete candidate tree before independent verification."
+    },
+    {
+      "id": "gate:scope-ChatMessageList",
+      "requires": [
+        "review-remaining-ChatMessageList"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Review readiness report, pinned owners, exact changes and complete acceptance matrix. Approve the scope and runtime-check profile before implementation."
+    },
+    {
+      "id": "gate:wiring-ChatMessageList",
+      "requires": [
+        "parallel-implement-ChatMessageList"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Apply reviewed shared wiring/CSS hunks serially. Regenerate existing bundles. Establish the complete candidate tree before independent verification."
+    },
+    {
+      "id": "gate:scope-ResizeHandle",
+      "requires": [
+        "review-remaining-ResizeHandle"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Review readiness report, pinned owners, exact changes and complete acceptance matrix. Approve the scope and runtime-check profile before implementation."
+    },
+    {
+      "id": "gate:wiring-ResizeHandle",
+      "requires": [
+        "parallel-implement-ResizeHandle"
+      ],
+      "state": "pending",
+      "owner": "coordinator",
+      "reason": "Apply reviewed shared wiring/CSS hunks serially. Regenerate existing bundles. Establish the complete candidate tree before independent verification."
+    }
+  ],
+  "first_wave": [
+    {
+      "component": "TopNavMenu",
+      "review_task": "review-remaining-TopNavMenu",
+      "implementation_task": "parallel-implement-TopNavMenu",
+      "verification_task": "parallel-verify-TopNavMenu",
+      "scope_gate": "gate:scope-TopNavMenu",
+      "wiring_gate": "gate:wiring-TopNavMenu",
+      "acceptance_requirements": [
+        "TopNavMenu:01",
+        "TopNavMenu:02",
+        "TopNavMenu:03",
+        "TopNavMenu:04",
+        "TopNavMenu:05"
+      ],
+      "known_blockers": [
+        "strict-topnav-paint"
+      ],
+      "inventory_credit": "none until complete admitted acceptance, exact-head contribution publication and separate ledger publication pass"
+    },
+    {
+      "component": "ListItem",
+      "review_task": "review-remaining-ListItem",
+      "implementation_task": "parallel-implement-ListItem",
+      "verification_task": "parallel-verify-ListItem",
+      "scope_gate": "gate:scope-ListItem",
+      "wiring_gate": "gate:wiring-ListItem",
+      "acceptance_requirements": [
+        "ListItem:01",
+        "ListItem:02",
+        "ListItem:03",
+        "ListItem:04",
+        "ListItem:05",
+        "ListItem:06",
+        "ListItem:07",
+        "ListItem:08",
+        "ListItem:09",
+        "ListItem:10",
+        "ListItem:12",
+        "ListItem:13",
+        "ListItem:14"
+      ],
+      "known_blockers": [
+        "list-item-action-approval",
+        "list-swipe-motion"
+      ],
+      "inventory_credit": "none until complete admitted acceptance, exact-head contribution publication and separate ledger publication pass"
+    },
+    {
+      "component": "ChatMessageList",
+      "review_task": "review-remaining-ChatMessageList",
+      "implementation_task": "parallel-implement-ChatMessageList",
+      "verification_task": "parallel-verify-ChatMessageList",
+      "scope_gate": "gate:scope-ChatMessageList",
+      "wiring_gate": "gate:wiring-ChatMessageList",
+      "acceptance_requirements": [
+        "ChatMessageList:01",
+        "ChatMessageList:02",
+        "ChatMessageList:03",
+        "ChatMessageList:04",
+        "ChatMessageList:05",
+        "ChatMessageList:06",
+        "ChatMessageList:07",
+        "ChatMessageList:08"
+      ],
+      "known_blockers": [
+        "chat-density-approval"
+      ],
+      "inventory_credit": "none until complete admitted acceptance, exact-head contribution publication and separate ledger publication pass"
+    },
+    {
+      "component": "ResizeHandle",
+      "review_task": "review-remaining-ResizeHandle",
+      "implementation_task": "parallel-implement-ResizeHandle",
+      "verification_task": "parallel-verify-ResizeHandle",
+      "scope_gate": "gate:scope-ResizeHandle",
+      "wiring_gate": "gate:wiring-ResizeHandle",
+      "acceptance_requirements": [
+        "ResizeHandle:01",
+        "ResizeHandle:02",
+        "ResizeHandle:03",
+        "ResizeHandle:04",
+        "ResizeHandle:05",
+        "ResizeHandle:06",
+        "ResizeHandle:07",
+        "ResizeHandle:08",
+        "ResizeHandle:09",
+        "ResizeHandle:10",
+        "ResizeHandle:11",
+        "ResizeHandle:12",
+        "ResizeHandle:13",
+        "ResizeHandle:14",
+        "ResizeHandle:15",
+        "ResizeHandle:16"
+      ],
+      "known_blockers": [
+        "resizable-runtime"
+      ],
+      "inventory_credit": "none until complete admitted acceptance, exact-head contribution publication and separate ledger publication pass"
+    }
+  ],
+  "proposed_tasks": [
+    {
+      "id": "review-remaining-TopNavMenu",
+      "kind": "existing-review-reference",
+      "phase": "review",
+      "component": "TopNavMenu",
+      "agent": "agent-02",
+      "requirements": [
+        "TopNavMenu:01",
+        "TopNavMenu:02",
+        "TopNavMenu:03",
+        "TopNavMenu:04",
+        "TopNavMenu:05"
+      ],
+      "requirement_refs": [
+        "TopNavMenu:01",
+        "TopNavMenu:02",
+        "TopNavMenu:03",
+        "TopNavMenu:04",
+        "TopNavMenu:05"
+      ],
+      "paths": [
+        "docs/prerequisite-reviews/TopNavMenu.json"
+      ],
+      "requires": [
+        "gate:dispatch-readiness"
+      ],
+      "hold": "Requires coordinator:select:TopNavMenu. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent.",
+      "goal": "Reproduce retained20 Core-dark/open Home-corner pixels without changing comparator, reference provenance, masks, geometry or budget. Keep #502 partial-merge waiver local to that historical merge.",
+      "evidence_inputs": [
+        "docs/top-nav-menu-port.md",
+        "docs/top-nav-menu-partial-merge.json"
+      ],
+      "checks": {
+        "execution": "not-run",
+        "mode": "read-only source/history review; no builds, browser, code changes or publication"
+      }
+    },
+    {
+      "id": "parallel-implement-TopNavMenu",
+      "kind": "future-draft",
+      "phase": "implementation",
+      "component": "TopNavMenu",
+      "agent": "agent-02",
+      "requirements": [],
+      "requirement_refs": [
+        "TopNavMenu:01",
+        "TopNavMenu:02",
+        "TopNavMenu:03",
+        "TopNavMenu:04",
+        "TopNavMenu:05"
+      ],
+      "paths": [
+        "src/top_nav/top_nav_menu.rs",
+        "src/top_nav/top_nav_menu_focus.js",
+        "examples/showcase/top_nav_menu.rs",
+        "tests/top_nav_menu.rs",
+        "tests/top_nav_menu.browser.mjs",
+        "tests/top_nav_menu_closure.browser.mjs",
+        "tests/top_nav_menu_showcase.browser.mjs"
+      ],
+      "requires": [
+        "gate:scope-TopNavMenu"
+      ],
+      "hold": "Proposal only. Readiness, exact scope and all applicable API/prerequisite approvals must pass. Existing planning-only checks do not admit implementation.",
+      "goal": "Implement only the approved owner-local delta and retained assertion union. Report shared-file hunks to coordinator. Do not claim closure or publish.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "top_nav_menu"
+        ],
+        "browser": [
+          "top_nav_menu",
+          "top_nav_menu_closure",
+          "top_nav_menu_showcase"
+        ],
+        "profile": "Coordinator must verify suites exist, union historical assertions, and approve consumer coverage before admission."
+      }
+    },
+    {
+      "id": "parallel-verify-TopNavMenu",
+      "kind": "future-draft",
+      "phase": "verification",
+      "component": "TopNavMenu",
+      "agent": "agent-10",
+      "requirements": [],
+      "requirement_refs": [
+        "TopNavMenu:01",
+        "TopNavMenu:02",
+        "TopNavMenu:03",
+        "TopNavMenu:04",
+        "TopNavMenu:05"
+      ],
+      "paths": [
+        "docs/parallel-verification/TopNavMenu.json"
+      ],
+      "requires": [
+        "gate:wiring-TopNavMenu",
+        "gate:strict-topnav-paint"
+      ],
+      "hold": "Proposal only. Complete candidate, approved verification profile and independent evidence are required. No source/test/assertion changes or publication.",
+      "goal": "Read the candidate in a separate worktree. Execute the approved native/WASM/browser and source comparison gates without edits or retries. Return failures to the implementation owner.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "top_nav_menu"
+        ],
+        "browser": [
+          "top_nav_menu",
+          "top_nav_menu_closure",
+          "top_nav_menu_showcase"
+        ],
+        "profile": "Full existing CI checks plus complete component/consumer acceptance matrix; source replay, actual React paint, physical devices, speech and hydration remain distinct."
+      }
+    },
+    {
+      "id": "review-remaining-ListItem",
+      "kind": "existing-review-reference",
+      "phase": "review",
+      "component": "ListItem",
+      "agent": "agent-01",
+      "requirements": [
+        "ListItem:01",
+        "ListItem:02",
+        "ListItem:03",
+        "ListItem:04",
+        "ListItem:05",
+        "ListItem:06",
+        "ListItem:07",
+        "ListItem:08",
+        "ListItem:09",
+        "ListItem:10",
+        "ListItem:12",
+        "ListItem:13",
+        "ListItem:14"
+      ],
+      "requirement_refs": [
+        "ListItem:01",
+        "ListItem:02",
+        "ListItem:03",
+        "ListItem:04",
+        "ListItem:05",
+        "ListItem:06",
+        "ListItem:07",
+        "ListItem:08",
+        "ListItem:09",
+        "ListItem:10",
+        "ListItem:12",
+        "ListItem:13",
+        "ListItem:14"
+      ],
+      "paths": [
+        "docs/prerequisite-reviews/ListItem.json"
+      ],
+      "requires": [
+        "gate:dispatch-readiness"
+      ],
+      "hold": "Requires coordinator:select:ListItem. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent.",
+      "goal": "Current fetched main Item already has action/state/delegation contracts. Audit forwarding rather than repeat the obsolete static-Item diagnosis. ListItem:07-10 still require original motion/reorder/Swipe owners.",
+      "evidence_inputs": [
+        "docs/list-item-port.md"
+      ],
+      "checks": {
+        "execution": "not-run",
+        "mode": "read-only source/history review; no builds, browser, code changes or publication"
+      }
+    },
+    {
+      "id": "parallel-implement-ListItem",
+      "kind": "future-draft",
+      "phase": "implementation",
+      "component": "ListItem",
+      "agent": "agent-01",
+      "requirements": [],
+      "requirement_refs": [
+        "ListItem:01",
+        "ListItem:02",
+        "ListItem:03",
+        "ListItem:04",
+        "ListItem:05",
+        "ListItem:06",
+        "ListItem:07",
+        "ListItem:08",
+        "ListItem:09",
+        "ListItem:10",
+        "ListItem:12",
+        "ListItem:13",
+        "ListItem:14"
+      ],
+      "paths": [
+        "src/list/list_item.rs",
+        "examples/showcase/list_item.rs",
+        "tests/list_item.rs",
+        "tests/list_item_closure.rs",
+        "tests/list_item.browser.mjs"
+      ],
+      "requires": [
+        "gate:scope-ListItem",
+        "gate:list-item-action-approval",
+        "gate:list-swipe-motion"
+      ],
+      "hold": "Proposal only. Readiness, exact scope and all applicable API/prerequisite approvals must pass. Existing planning-only checks do not admit implementation.",
+      "goal": "Implement only the approved owner-local delta and retained assertion union. Report shared-file hunks to coordinator. Do not claim closure or publish.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "item",
+          "list",
+          "list_item",
+          "list_item_closure"
+        ],
+        "browser": [
+          "item",
+          "list",
+          "list_item"
+        ],
+        "profile": "Coordinator must verify suites exist, union historical assertions, and approve consumer coverage before admission."
+      }
+    },
+    {
+      "id": "parallel-verify-ListItem",
+      "kind": "future-draft",
+      "phase": "verification",
+      "component": "ListItem",
+      "agent": "agent-04",
+      "requirements": [],
+      "requirement_refs": [
+        "ListItem:01",
+        "ListItem:02",
+        "ListItem:03",
+        "ListItem:04",
+        "ListItem:05",
+        "ListItem:06",
+        "ListItem:07",
+        "ListItem:08",
+        "ListItem:09",
+        "ListItem:10",
+        "ListItem:12",
+        "ListItem:13",
+        "ListItem:14"
+      ],
+      "paths": [
+        "docs/parallel-verification/ListItem.json"
+      ],
+      "requires": [
+        "gate:wiring-ListItem"
+      ],
+      "hold": "Proposal only. Complete candidate, approved verification profile and independent evidence are required. No source/test/assertion changes or publication.",
+      "goal": "Read the candidate in a separate worktree. Execute the approved native/WASM/browser and source comparison gates without edits or retries. Return failures to the implementation owner.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "item",
+          "list",
+          "list_item",
+          "list_item_closure"
+        ],
+        "browser": [
+          "item",
+          "list",
+          "list_item"
+        ],
+        "profile": "Full existing CI checks plus complete component/consumer acceptance matrix; source replay, actual React paint, physical devices, speech and hydration remain distinct."
+      }
+    },
+    {
+      "id": "review-remaining-ChatMessageList",
+      "kind": "existing-review-reference",
+      "phase": "review",
+      "component": "ChatMessageList",
+      "agent": "agent-07",
+      "requirements": [
+        "ChatMessageList:01",
+        "ChatMessageList:02",
+        "ChatMessageList:03",
+        "ChatMessageList:04",
+        "ChatMessageList:05",
+        "ChatMessageList:06",
+        "ChatMessageList:07",
+        "ChatMessageList:08"
+      ],
+      "requirement_refs": [
+        "ChatMessageList:01",
+        "ChatMessageList:02",
+        "ChatMessageList:03",
+        "ChatMessageList:04",
+        "ChatMessageList:05",
+        "ChatMessageList:06",
+        "ChatMessageList:07",
+        "ChatMessageList:08"
+      ],
+      "paths": [
+        "docs/prerequisite-reviews/ChatMessageList.json"
+      ],
+      "requires": [
+        "gate:dispatch-readiness"
+      ],
+      "hold": "Requires coordinator:select:ChatMessageList. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent.",
+      "goal": "Audit omitted density versus explicit Balanced. Do not infer approval from CommandPaletteItem optional booleans. Preserve ChatLayout scroll ownership and distinguish streaming/history DOM announcements from speech.",
+      "evidence_inputs": [
+        "docs/chat-message-list-port.md"
+      ],
+      "checks": {
+        "execution": "not-run",
+        "mode": "read-only source/history review; no builds, browser, code changes or publication"
+      }
+    },
+    {
+      "id": "parallel-implement-ChatMessageList",
+      "kind": "future-draft",
+      "phase": "implementation",
+      "component": "ChatMessageList",
+      "agent": "agent-07",
+      "requirements": [],
+      "requirement_refs": [
+        "ChatMessageList:01",
+        "ChatMessageList:02",
+        "ChatMessageList:03",
+        "ChatMessageList:04",
+        "ChatMessageList:05",
+        "ChatMessageList:06",
+        "ChatMessageList:07",
+        "ChatMessageList:08"
+      ],
+      "paths": [
+        "src/chat/chat_message_list.rs",
+        "src/chat/chat_message.rs",
+        "src/chat/chat_context.rs",
+        "examples/showcase/chat_message_list.rs",
+        "tests/chat_message_list.rs",
+        "tests/chat_message_list.browser.mjs",
+        "tests/chat_message_list_closure.browser.mjs"
+      ],
+      "requires": [
+        "gate:scope-ChatMessageList",
+        "gate:chat-density-approval"
+      ],
+      "hold": "Proposal only. Readiness, exact scope and all applicable API/prerequisite approvals must pass. Existing planning-only checks do not admit implementation.",
+      "goal": "Implement only the approved owner-local delta and retained assertion union. Report shared-file hunks to coordinator. Do not claim closure or publish.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "chat_message_list",
+          "chat_message"
+        ],
+        "browser": [
+          "chat_message_list"
+        ],
+        "profile": "Coordinator must verify suites exist, union historical assertions, and approve consumer coverage before admission."
+      }
+    },
+    {
+      "id": "parallel-verify-ChatMessageList",
+      "kind": "future-draft",
+      "phase": "verification",
+      "component": "ChatMessageList",
+      "agent": "agent-08",
+      "requirements": [],
+      "requirement_refs": [
+        "ChatMessageList:01",
+        "ChatMessageList:02",
+        "ChatMessageList:03",
+        "ChatMessageList:04",
+        "ChatMessageList:05",
+        "ChatMessageList:06",
+        "ChatMessageList:07",
+        "ChatMessageList:08"
+      ],
+      "paths": [
+        "docs/parallel-verification/ChatMessageList.json"
+      ],
+      "requires": [
+        "gate:wiring-ChatMessageList"
+      ],
+      "hold": "Proposal only. Complete candidate, approved verification profile and independent evidence are required. No source/test/assertion changes or publication.",
+      "goal": "Read the candidate in a separate worktree. Execute the approved native/WASM/browser and source comparison gates without edits or retries. Return failures to the implementation owner.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "chat_message_list",
+          "chat_message"
+        ],
+        "browser": [
+          "chat_message_list"
+        ],
+        "profile": "Full existing CI checks plus complete component/consumer acceptance matrix; source replay, actual React paint, physical devices, speech and hydration remain distinct."
+      }
+    },
+    {
+      "id": "review-remaining-ResizeHandle",
+      "kind": "existing-review-reference",
+      "phase": "review",
+      "component": "ResizeHandle",
+      "agent": "agent-05",
+      "requirements": [
+        "ResizeHandle:01",
+        "ResizeHandle:02",
+        "ResizeHandle:03",
+        "ResizeHandle:04",
+        "ResizeHandle:05",
+        "ResizeHandle:06",
+        "ResizeHandle:07",
+        "ResizeHandle:08",
+        "ResizeHandle:09",
+        "ResizeHandle:10",
+        "ResizeHandle:11",
+        "ResizeHandle:12",
+        "ResizeHandle:13",
+        "ResizeHandle:14",
+        "ResizeHandle:15",
+        "ResizeHandle:16"
+      ],
+      "requirement_refs": [
+        "ResizeHandle:01",
+        "ResizeHandle:02",
+        "ResizeHandle:03",
+        "ResizeHandle:04",
+        "ResizeHandle:05",
+        "ResizeHandle:06",
+        "ResizeHandle:07",
+        "ResizeHandle:08",
+        "ResizeHandle:09",
+        "ResizeHandle:10",
+        "ResizeHandle:11",
+        "ResizeHandle:12",
+        "ResizeHandle:13",
+        "ResizeHandle:14",
+        "ResizeHandle:15",
+        "ResizeHandle:16"
+      ],
+      "paths": [
+        "docs/prerequisite-reviews/ResizeHandle.json"
+      ],
+      "requires": [
+        "gate:dispatch-readiness"
+      ],
+      "hold": "Requires coordinator:select:ResizeHandle. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent.",
+      "goal": "Reuse applied useResizable research instead of rerunning it. Reconcile actual saved config/storage/measurement/callback assertions and unresolved gesture/pane fidelity before admission. Handle cannot supply a missing hook suite as evidence.",
+      "evidence_inputs": [
+        "docs/resize-handle-port.md",
+        "docs/prerequisite-reviews/useResizable.json"
+      ],
+      "checks": {
+        "execution": "not-run",
+        "mode": "read-only source/history review; no builds, browser, code changes or publication"
+      }
+    },
+    {
+      "id": "parallel-implement-ResizeHandle",
+      "kind": "future-draft",
+      "phase": "implementation",
+      "component": "ResizeHandle",
+      "agent": "agent-05",
+      "requirements": [],
+      "requirement_refs": [
+        "ResizeHandle:01",
+        "ResizeHandle:02",
+        "ResizeHandle:03",
+        "ResizeHandle:04",
+        "ResizeHandle:05",
+        "ResizeHandle:06",
+        "ResizeHandle:07",
+        "ResizeHandle:08",
+        "ResizeHandle:09",
+        "ResizeHandle:10",
+        "ResizeHandle:11",
+        "ResizeHandle:12",
+        "ResizeHandle:13",
+        "ResizeHandle:14",
+        "ResizeHandle:15",
+        "ResizeHandle:16"
+      ],
+      "paths": [
+        "src/resizable/resize_handle.rs",
+        "src/resizable/resize_gesture.rs",
+        "examples/showcase/resize_handle.rs",
+        "tests/resize_handle.rs",
+        "tests/resize_handle_closure.rs",
+        "tests/resize_handle.browser.mjs",
+        "tests/resize_handle_closure.browser.mjs"
+      ],
+      "requires": [
+        "gate:scope-ResizeHandle",
+        "gate:resizable-runtime"
+      ],
+      "hold": "Proposal only. Readiness, exact scope and all applicable API/prerequisite approvals must pass. Existing planning-only checks do not admit implementation.",
+      "goal": "Implement only the approved owner-local delta and retained assertion union. Report shared-file hunks to coordinator. Do not claim closure or publish.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "resize_handle",
+          "resize_handle_closure",
+          "use_resizable",
+          "use_resizable_closure"
+        ],
+        "browser": [
+          "resize_handle",
+          "resize_handle_closure",
+          "use_resizable",
+          "use_resizable_closure"
+        ],
+        "profile": "Coordinator must verify suites exist, union historical assertions, and approve consumer coverage before admission."
+      }
+    },
+    {
+      "id": "parallel-verify-ResizeHandle",
+      "kind": "future-draft",
+      "phase": "verification",
+      "component": "ResizeHandle",
+      "agent": "agent-03",
+      "requirements": [],
+      "requirement_refs": [
+        "ResizeHandle:01",
+        "ResizeHandle:02",
+        "ResizeHandle:03",
+        "ResizeHandle:04",
+        "ResizeHandle:05",
+        "ResizeHandle:06",
+        "ResizeHandle:07",
+        "ResizeHandle:08",
+        "ResizeHandle:09",
+        "ResizeHandle:10",
+        "ResizeHandle:11",
+        "ResizeHandle:12",
+        "ResizeHandle:13",
+        "ResizeHandle:14",
+        "ResizeHandle:15",
+        "ResizeHandle:16"
+      ],
+      "paths": [
+        "docs/parallel-verification/ResizeHandle.json"
+      ],
+      "requires": [
+        "gate:wiring-ResizeHandle"
+      ],
+      "hold": "Proposal only. Complete candidate, approved verification profile and independent evidence are required. No source/test/assertion changes or publication.",
+      "goal": "Read the candidate in a separate worktree. Execute the approved native/WASM/browser and source comparison gates without edits or retries. Return failures to the implementation owner.",
+      "checks": {
+        "execution": "not-run",
+        "rust": [
+          "resize_handle",
+          "resize_handle_closure",
+          "use_resizable",
+          "use_resizable_closure"
+        ],
+        "browser": [
+          "resize_handle",
+          "resize_handle_closure",
+          "use_resizable",
+          "use_resizable_closure"
+        ],
+        "profile": "Full existing CI checks plus complete component/consumer acceptance matrix; source replay, actual React paint, physical devices, speech and hydration remain distinct."
+      }
+    }
+  ],
+  "backlog": [
+    {
+      "component": "BottomSheetSwitcher",
+      "canonical_task": "review-remaining-BottomSheetSwitcher",
+      "agent": "agent-08",
+      "requirement_refs": [
+        "BottomSheetSwitcher:01",
+        "BottomSheetSwitcher:02",
+        "BottomSheetSwitcher:03",
+        "BottomSheetSwitcher:04",
+        "BottomSheetSwitcher:05",
+        "BottomSheetSwitcher:06",
+        "BottomSheetSwitcher:07",
+        "BottomSheetSwitcher:08",
+        "BottomSheetSwitcher:09"
+      ],
+      "workstreams": [
+        "policy"
+      ],
+      "saved_assignments": [
+        {
+          "id": "BottomSheetSwitcher-closure-01",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "BottomSheetSwitcher-closure-05",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "BottomSheetSwitcher-closure-09",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "BottomSheetSwitcher-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:BottomSheetSwitcher. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "ChatComposerTokenElement",
+      "canonical_task": "review-remaining-ChatComposerTokenElement",
+      "agent": "agent-01",
+      "requirement_refs": [
+        "ChatComposerTokenElement:01",
+        "ChatComposerTokenElement:02",
+        "ChatComposerTokenElement:03"
+      ],
+      "workstreams": [
+        "chat"
+      ],
+      "saved_assignments": [
+        {
+          "id": "ChatComposerTokenElement-closure-01",
+          "state": "applied",
+          "commit": "1a42248bdd1b641928d0e39c0db89752da325b77"
+        },
+        {
+          "id": "ChatComposerTokenElement-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "ChatMessageList",
+      "canonical_task": "review-remaining-ChatMessageList",
+      "agent": "agent-07",
+      "requirement_refs": [
+        "ChatMessageList:01",
+        "ChatMessageList:02",
+        "ChatMessageList:03",
+        "ChatMessageList:04",
+        "ChatMessageList:05",
+        "ChatMessageList:06",
+        "ChatMessageList:07",
+        "ChatMessageList:08"
+      ],
+      "workstreams": [
+        "chat"
+      ],
+      "saved_assignments": [
+        {
+          "id": "ChatMessageList-closure-01",
+          "state": "applied",
+          "commit": "34e6d9e41680f18dcfa55a0bd85af8e112c69b19"
+        },
+        {
+          "id": "ChatMessageList-closure-05",
+          "state": "applied",
+          "commit": "67e35cf8bd053e7160b9b27e96facae435c42ef2"
+        },
+        {
+          "id": "ChatMessageList-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:ChatMessageList. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "DateInput",
+      "canonical_task": "review-remaining-DateInput",
+      "agent": "agent-02",
+      "requirement_refs": [
+        "DateInput:01",
+        "DateInput:02",
+        "DateInput:03",
+        "DateInput:04",
+        "DateInput:05",
+        "DateInput:06",
+        "DateInput:07",
+        "DateInput:08",
+        "DateInput:09",
+        "DateInput:10",
+        "DateInput:11",
+        "DateInput:12",
+        "DateInput:13",
+        "DateInput:14",
+        "DateInput:15",
+        "DateInput:16",
+        "DateInput:17",
+        "DateInput:18",
+        "DateInput:19",
+        "DateInput:20",
+        "DateInput:21",
+        "DateInput:22"
+      ],
+      "workstreams": [
+        "date"
+      ],
+      "saved_assignments": [
+        {
+          "id": "DateInput-closure-01",
+          "state": "applied",
+          "commit": "9489eb89d9db123944e91296a9e0b0bcfb49c8d3"
+        },
+        {
+          "id": "DateInput-closure-05",
+          "state": "applied",
+          "commit": "da0fe94ce4de30483915136cb02b64d9fa190bb1"
+        },
+        {
+          "id": "DateInput-closure-09",
+          "state": "applied",
+          "commit": "82430e4cffabb7fc4efe46839e8d903ea486991c"
+        },
+        {
+          "id": "DateInput-closure-13",
+          "state": "applied",
+          "commit": "9c5b483f522e90f75070bad2eafd4adeb18dea18"
+        },
+        {
+          "id": "DateInput-closure-17",
+          "state": "applied",
+          "commit": "fac5c8d27541b29c3e1ad3880a53a2d23f41a53c"
+        },
+        {
+          "id": "DateInput-closure-21",
+          "state": "applied",
+          "commit": "4a8a09d0d8015b4da7e7dcd9936ad92ec0ffdbe3"
+        },
+        {
+          "id": "DateInput-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "LayoutPanel",
+      "canonical_task": "review-remaining-LayoutPanel",
+      "agent": "agent-03",
+      "requirement_refs": [
+        "LayoutPanel:01",
+        "LayoutPanel:02",
+        "LayoutPanel:03",
+        "LayoutPanel:04",
+        "LayoutPanel:05",
+        "LayoutPanel:06",
+        "LayoutPanel:08",
+        "LayoutPanel:09"
+      ],
+      "workstreams": [
+        "resize"
+      ],
+      "saved_assignments": [
+        {
+          "id": "LayoutPanel-closure-01",
+          "state": "applied",
+          "commit": "8d101717db66a2d287144ab8c0693e7ea72df68f"
+        },
+        {
+          "id": "LayoutPanel-closure-05",
+          "state": "applied",
+          "commit": "71fd50844a17e979ee77725a890501e6ac47e31d"
+        },
+        {
+          "id": "LayoutPanel-closure-09",
+          "state": "applied",
+          "commit": "b361e1f337c834e08fdb04260600b5b29e9616ba"
+        },
+        {
+          "id": "LayoutPanel-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:LayoutPanel. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "LinkProvider",
+      "canonical_task": "review-remaining-LinkProvider",
+      "agent": "agent-08",
+      "requirement_refs": [
+        "LinkProvider:01",
+        "LinkProvider:02",
+        "LinkProvider:03",
+        "LinkProvider:04"
+      ],
+      "workstreams": [
+        "policy"
+      ],
+      "saved_assignments": [
+        {
+          "id": "LinkProvider-closure-01",
+          "state": "applied",
+          "commit": "3fb322bd2081404c48c483aad73302e29f053d9c"
+        },
+        {
+          "id": "LinkProvider-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:LinkProvider. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "ListItem",
+      "canonical_task": "review-remaining-ListItem",
+      "agent": "agent-01",
+      "requirement_refs": [
+        "ListItem:01",
+        "ListItem:02",
+        "ListItem:03",
+        "ListItem:04",
+        "ListItem:05",
+        "ListItem:06",
+        "ListItem:07",
+        "ListItem:08",
+        "ListItem:09",
+        "ListItem:10",
+        "ListItem:12",
+        "ListItem:13",
+        "ListItem:14"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "ListItem-closure-01",
+          "state": "applied",
+          "commit": "4e0b0f708e494b9e60cf9b3212a8403bd4ba3eab"
+        },
+        {
+          "id": "ListItem-closure-05",
+          "state": "applied",
+          "commit": "f86f9ff4e02515d00f7cc72477dbe4db76215360"
+        },
+        {
+          "id": "ListItem-closure-09",
+          "state": "applied",
+          "commit": "a8b490b31549da3c42f57fd7cbc1ea8e0ab6189d"
+        },
+        {
+          "id": "ListItem-closure-13",
+          "state": "applied",
+          "commit": "9b057c658b09515a82b6fcc1d3abdf0888cd3b0c"
+        },
+        {
+          "id": "ListItem-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:ListItem. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "NavHeadingMenu",
+      "canonical_task": "review-remaining-NavHeadingMenu",
+      "agent": "agent-02",
+      "requirement_refs": [
+        "NavHeadingMenu:01",
+        "NavHeadingMenu:02",
+        "NavHeadingMenu:03",
+        "NavHeadingMenu:04",
+        "NavHeadingMenu:05",
+        "NavHeadingMenu:06",
+        "NavHeadingMenu:07",
+        "NavHeadingMenu:08"
+      ],
+      "workstreams": [
+        "navigation"
+      ],
+      "saved_assignments": [
+        {
+          "id": "NavHeadingMenu-closure-01",
+          "state": "applied",
+          "commit": "50249b6f3623bf918e4df8cbe344cba05cc1bf75"
+        },
+        {
+          "id": "NavHeadingMenu-closure-05",
+          "state": "applied",
+          "commit": "5fcd5a7f937654197af44699b22f6a162225804f"
+        },
+        {
+          "id": "NavHeadingMenu-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:NavHeadingMenu. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "Outline",
+      "canonical_task": "review-remaining-Outline",
+      "agent": "agent-07",
+      "requirement_refs": [
+        "Outline:01",
+        "Outline:02",
+        "Outline:03",
+        "Outline:04",
+        "Outline:05",
+        "Outline:06",
+        "Outline:07",
+        "Outline:08",
+        "Outline:09",
+        "Outline:10",
+        "Outline:11",
+        "Outline:12",
+        "Outline:13",
+        "Outline:14",
+        "Outline:17",
+        "Outline:18",
+        "Outline:19"
+      ],
+      "workstreams": [
+        "outline"
+      ],
+      "saved_assignments": [
+        {
+          "id": "Outline-closure-01",
+          "state": "applied",
+          "commit": "8a7d8baf95450d6b0e7df47559925f1e470cc7d5"
+        },
+        {
+          "id": "Outline-closure-05",
+          "state": "applied",
+          "commit": "f535b21d440e6b249eba621ba37b30e67f604820"
+        },
+        {
+          "id": "Outline-closure-09",
+          "state": "applied",
+          "commit": "5be4477cfac1377fd2eb94bc6f256f55b59b3004"
+        },
+        {
+          "id": "Outline-closure-13",
+          "state": "applied",
+          "commit": "68e8ec6f06f1db78c505e77a829874938c79fd4d"
+        },
+        {
+          "id": "Outline-closure-17",
+          "state": "applied",
+          "commit": "81f7faf170dfaa04ae85634b5a5676f665d2263b"
+        },
+        {
+          "id": "Outline-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:Outline. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "Popover",
+      "canonical_task": "review-remaining-Popover",
+      "agent": "agent-09",
+      "requirement_refs": [
+        "Popover:01",
+        "Popover:02",
+        "Popover:03",
+        "Popover:04",
+        "Popover:05",
+        "Popover:06",
+        "Popover:07",
+        "Popover:08",
+        "Popover:09",
+        "Popover:10",
+        "Popover:11",
+        "Popover:12",
+        "Popover:13",
+        "Popover:14",
+        "Popover:15",
+        "Popover:16",
+        "Popover:17",
+        "Popover:18",
+        "Popover:19",
+        "Popover:20"
+      ],
+      "workstreams": [
+        "popover"
+      ],
+      "saved_assignments": [
+        {
+          "id": "Popover-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Popover-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Popover-closure-09",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Popover-closure-13",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Popover-closure-17",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Popover-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:Popover. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "ResizeHandle",
+      "canonical_task": "review-remaining-ResizeHandle",
+      "agent": "agent-05",
+      "requirement_refs": [
+        "ResizeHandle:01",
+        "ResizeHandle:02",
+        "ResizeHandle:03",
+        "ResizeHandle:04",
+        "ResizeHandle:05",
+        "ResizeHandle:06",
+        "ResizeHandle:07",
+        "ResizeHandle:08",
+        "ResizeHandle:09",
+        "ResizeHandle:10",
+        "ResizeHandle:11",
+        "ResizeHandle:12",
+        "ResizeHandle:13",
+        "ResizeHandle:14",
+        "ResizeHandle:15",
+        "ResizeHandle:16"
+      ],
+      "workstreams": [
+        "resize"
+      ],
+      "saved_assignments": [
+        {
+          "id": "ResizeHandle-closure-01",
+          "state": "applied",
+          "commit": "50b1fd40b7e8ef36bc29b0a7237b6270a39d9d59"
+        },
+        {
+          "id": "ResizeHandle-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "ResizeHandle-closure-09",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "ResizeHandle-closure-13",
+          "state": "applied",
+          "commit": "6443d067458e709231c5268e38aa252ed9870dce"
+        },
+        {
+          "id": "ResizeHandle-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:ResizeHandle. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "RichTextEditor",
+      "canonical_task": "review-remaining-RichTextEditor",
+      "agent": "agent-09",
+      "requirement_refs": [
+        "RichTextEditor:01",
+        "RichTextEditor:02",
+        "RichTextEditor:03",
+        "RichTextEditor:04",
+        "RichTextEditor:05",
+        "RichTextEditor:06",
+        "RichTextEditor:07",
+        "RichTextEditor:08",
+        "RichTextEditor:09",
+        "RichTextEditor:10",
+        "RichTextEditor:11",
+        "RichTextEditor:12",
+        "RichTextEditor:13",
+        "RichTextEditor:14",
+        "RichTextEditor:15",
+        "RichTextEditor:16",
+        "RichTextEditor:17",
+        "RichTextEditor:18",
+        "RichTextEditor:19",
+        "RichTextEditor:20",
+        "RichTextEditor:21",
+        "RichTextEditor:22"
+      ],
+      "workstreams": [
+        "rich-editor"
+      ],
+      "saved_assignments": [
+        {
+          "id": "RichTextEditor-closure-01",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditor-closure-05",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditor-closure-09",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditor-closure-13",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditor-closure-17",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditor-closure-21",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditor-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "RichTextEditorAutoLinkPlugin",
+      "canonical_task": "review-remaining-RichTextEditorAutoLinkPlugin",
+      "agent": "agent-02",
+      "requirement_refs": [
+        "RichTextEditorAutoLinkPlugin:01",
+        "RichTextEditorAutoLinkPlugin:02",
+        "RichTextEditorAutoLinkPlugin:03",
+        "RichTextEditorAutoLinkPlugin:04"
+      ],
+      "workstreams": [
+        "rich-editor"
+      ],
+      "saved_assignments": [
+        {
+          "id": "RichTextEditorAutoLinkPlugin-closure-01",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditorAutoLinkPlugin-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:RichTextEditorAutoLinkPlugin. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "RichTextEditorToolbar",
+      "canonical_task": "review-remaining-RichTextEditorToolbar",
+      "agent": "agent-07",
+      "requirement_refs": [
+        "RichTextEditorToolbar:01",
+        "RichTextEditorToolbar:02",
+        "RichTextEditorToolbar:03",
+        "RichTextEditorToolbar:04",
+        "RichTextEditorToolbar:05",
+        "RichTextEditorToolbar:06",
+        "RichTextEditorToolbar:07"
+      ],
+      "workstreams": [
+        "rich-editor"
+      ],
+      "saved_assignments": [
+        {
+          "id": "RichTextEditorToolbar-closure-01",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditorToolbar-closure-05",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "RichTextEditorToolbar-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:RichTextEditorToolbar. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "SideNavItem",
+      "canonical_task": "review-remaining-SideNavItem",
+      "agent": "agent-03",
+      "requirement_refs": [
+        "SideNavItem:01",
+        "SideNavItem:02",
+        "SideNavItem:03",
+        "SideNavItem:04",
+        "SideNavItem:05",
+        "SideNavItem:06",
+        "SideNavItem:07",
+        "SideNavItem:08"
+      ],
+      "workstreams": [
+        "navigation"
+      ],
+      "saved_assignments": [
+        {
+          "id": "SideNavItem-closure-01",
+          "state": "applied",
+          "commit": "5f8a26a5b5b9380884bb1688f160086498395478"
+        },
+        {
+          "id": "SideNavItem-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "SideNavItem-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:SideNavItem. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "Table",
+      "canonical_task": "review-remaining-Table",
+      "agent": "agent-04",
+      "requirement_refs": [
+        "Table:01",
+        "Table:02",
+        "Table:03",
+        "Table:04",
+        "Table:05",
+        "Table:06",
+        "Table:07",
+        "Table:08",
+        "Table:09",
+        "Table:10",
+        "Table:11",
+        "Table:12",
+        "Table:13",
+        "Table:14",
+        "Table:15",
+        "Table:16",
+        "Table:17",
+        "Table:18",
+        "Table:19",
+        "Table:20",
+        "Table:21",
+        "Table:22",
+        "Table:23",
+        "Table:24",
+        "Table:25",
+        "Table:26",
+        "Table:27",
+        "Table:28",
+        "Table:29",
+        "Table:30",
+        "Table:31",
+        "Table:32",
+        "Table:33",
+        "Table:34",
+        "Table:35",
+        "Table:36",
+        "Table:37",
+        "Table:38",
+        "Table:39",
+        "Table:40"
+      ],
+      "workstreams": [
+        "table"
+      ],
+      "saved_assignments": [
+        {
+          "id": "Table-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Table-closure-05",
+          "state": "applied",
+          "commit": "41363a7ae375f73b12e9ce0aadcc4b841df4ef6c"
+        },
+        {
+          "id": "Table-closure-09",
+          "state": "applied",
+          "commit": "557e4ee9c628e21398d074cf05b0c7c355631ff8"
+        },
+        {
+          "id": "Table-closure-13",
+          "state": "applied",
+          "commit": "68c518787d53979ce26afca6d553bda8b08a10f2"
+        },
+        {
+          "id": "Table-closure-17",
+          "state": "applied",
+          "commit": "e5d6a2482c2039ab2549be4a8d92e3086ad27747"
+        },
+        {
+          "id": "Table-closure-21",
+          "state": "applied",
+          "commit": "61bddb88db6f645cdc08718e31ac7cefc42dd542"
+        },
+        {
+          "id": "Table-closure-25",
+          "state": "applied",
+          "commit": "dedbc10d4cce62fb0d9fdd76ff9facf92fefe025"
+        },
+        {
+          "id": "Table-closure-29",
+          "state": "applied",
+          "commit": "ae80b64d532358838355d5eeb994c1b66ed27610"
+        },
+        {
+          "id": "Table-closure-33",
+          "state": "applied",
+          "commit": "191304fcea6c4f115e36db10ff04f0461cb8ca60"
+        },
+        {
+          "id": "Table-closure-37",
+          "state": "applied",
+          "commit": "45001741f4b70d7e40f85c972a859ee017073f36"
+        },
+        {
+          "id": "Table-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "Toast",
+      "canonical_task": "review-remaining-Toast",
+      "agent": "agent-03",
+      "requirement_refs": [
+        "Toast:01",
+        "Toast:02",
+        "Toast:03",
+        "Toast:04",
+        "Toast:05",
+        "Toast:06",
+        "Toast:07",
+        "Toast:08",
+        "Toast:09",
+        "Toast:10",
+        "Toast:11",
+        "Toast:12",
+        "Toast:13",
+        "Toast:14"
+      ],
+      "workstreams": [
+        "layer-and-hints"
+      ],
+      "saved_assignments": [
+        {
+          "id": "Toast-closure-01",
+          "state": "applied",
+          "commit": "48d488ab950bf839ea25562559a1564c96382cca"
+        },
+        {
+          "id": "Toast-closure-05",
+          "state": "applied",
+          "commit": "8d5fe316bcf820ca4fda3c8b4d92371a1af60b2f"
+        },
+        {
+          "id": "Toast-closure-09",
+          "state": "applied",
+          "commit": "00dc1876c2986839c7513f940fbd0e3f3c059ee1"
+        },
+        {
+          "id": "Toast-closure-13",
+          "state": "applied",
+          "commit": "d72256cb81e621f0c03cc9a93c0c9227a12d93d8"
+        },
+        {
+          "id": "Toast-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:Toast. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "Tooltip",
+      "canonical_task": "review-remaining-Tooltip",
+      "agent": "agent-10",
+      "requirement_refs": [
+        "Tooltip:01",
+        "Tooltip:02",
+        "Tooltip:03",
+        "Tooltip:04",
+        "Tooltip:05",
+        "Tooltip:06",
+        "Tooltip:07",
+        "Tooltip:08",
+        "Tooltip:09",
+        "Tooltip:10"
+      ],
+      "workstreams": [
+        "layer-and-hints"
+      ],
+      "saved_assignments": [
+        {
+          "id": "Tooltip-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Tooltip-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Tooltip-closure-09",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "Tooltip-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "TopNavMenu",
+      "canonical_task": "review-remaining-TopNavMenu",
+      "agent": "agent-02",
+      "requirement_refs": [
+        "TopNavMenu:01",
+        "TopNavMenu:02",
+        "TopNavMenu:03",
+        "TopNavMenu:04",
+        "TopNavMenu:05"
+      ],
+      "workstreams": [
+        "navigation"
+      ],
+      "saved_assignments": [
+        {
+          "id": "TopNavMenu-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "TopNavMenu-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "TopNavMenu-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:TopNavMenu. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "createAnimator",
+      "canonical_task": "review-remaining-createAnimator",
+      "agent": "agent-07",
+      "requirement_refs": [
+        "createAnimator:01",
+        "createAnimator:02",
+        "createAnimator:03",
+        "createAnimator:04",
+        "createAnimator:05",
+        "createAnimator:06",
+        "createAnimator:07",
+        "createAnimator:08"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "createAnimator-closure-01",
+          "state": "applied",
+          "commit": "ce569aa2955e1a73fa00ef1a0a0edff3d9968243"
+        },
+        {
+          "id": "createAnimator-closure-05",
+          "state": "applied",
+          "commit": "81a55128004ccec741e8bca7ae590a2d230e8817"
+        },
+        {
+          "id": "createAnimator-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "createDragToSnapPoints",
+      "canonical_task": "review-remaining-createDragToSnapPoints",
+      "agent": "agent-10",
+      "requirement_refs": [
+        "createDragToSnapPoints:01",
+        "createDragToSnapPoints:02",
+        "createDragToSnapPoints:03",
+        "createDragToSnapPoints:04",
+        "createDragToSnapPoints:05",
+        "createDragToSnapPoints:06",
+        "createDragToSnapPoints:07"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "createDragToSnapPoints-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "createDragToSnapPoints-closure-05",
+          "state": "blocked",
+          "commit": null
+        },
+        {
+          "id": "createDragToSnapPoints-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:createDragToSnapPoints. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "createPanGesture",
+      "canonical_task": "review-remaining-createPanGesture",
+      "agent": "agent-01",
+      "requirement_refs": [
+        "createPanGesture:01",
+        "createPanGesture:02",
+        "createPanGesture:03",
+        "createPanGesture:04",
+        "createPanGesture:05",
+        "createPanGesture:06",
+        "createPanGesture:07",
+        "createPanGesture:08"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "createPanGesture-closure-01",
+          "state": "applied",
+          "commit": "f740d4706fd894da5330a4046617b5817079073d"
+        },
+        {
+          "id": "createPanGesture-closure-05",
+          "state": "applied",
+          "commit": "22e8d018d2cc8e1966b77ab84573d1c8765c0548"
+        },
+        {
+          "id": "createPanGesture-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "createReorderable",
+      "canonical_task": "review-remaining-createReorderable",
+      "agent": "agent-02",
+      "requirement_refs": [
+        "createReorderable:01",
+        "createReorderable:02",
+        "createReorderable:03",
+        "createReorderable:04",
+        "createReorderable:05",
+        "createReorderable:06",
+        "createReorderable:07"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "createReorderable-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "createReorderable-closure-05",
+          "state": "applied",
+          "commit": "9761fa6a0dfbf313d4ce3ab45dab1784960595d3"
+        },
+        {
+          "id": "createReorderable-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:createReorderable. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useAnimatedLayout",
+      "canonical_task": "review-remaining-useAnimatedLayout",
+      "agent": "agent-03",
+      "requirement_refs": [
+        "useAnimatedLayout:01",
+        "useAnimatedLayout:02",
+        "useAnimatedLayout:03",
+        "useAnimatedLayout:04"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useAnimatedLayout-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useAnimatedLayout-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useAnimatedLayout. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useAnimator",
+      "canonical_task": "review-remaining-useAnimator",
+      "agent": "agent-04",
+      "requirement_refs": [
+        "useAnimator:01",
+        "useAnimator:02",
+        "useAnimator:03",
+        "useAnimator:04",
+        "useAnimator:05",
+        "useAnimator:06"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useAnimator-closure-01",
+          "state": "applied",
+          "commit": "ff126d2b71b195ff3478a723f43d6014cf08e07a"
+        },
+        {
+          "id": "useAnimator-closure-05",
+          "state": "applied",
+          "commit": "bbdb5c1628c77d680b04921fb10e022faebcc519"
+        },
+        {
+          "id": "useAnimator-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useAnimator. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useCombobox",
+      "canonical_task": "review-remaining-useCombobox",
+      "agent": "agent-04",
+      "requirement_refs": [
+        "useCombobox:01",
+        "useCombobox:02",
+        "useCombobox:03",
+        "useCombobox:04",
+        "useCombobox:05",
+        "useCombobox:06",
+        "useCombobox:07",
+        "useCombobox:08",
+        "useCombobox:09",
+        "useCombobox:10",
+        "useCombobox:11"
+      ],
+      "workstreams": [
+        "commands"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useCombobox-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useCombobox-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useCombobox-closure-09",
+          "state": "applied",
+          "commit": "62269f5797f4bdc2704223c49d6e73105fb6a048"
+        },
+        {
+          "id": "useCombobox-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useCombobox. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useDragToSnapPoints",
+      "canonical_task": "review-remaining-useDragToSnapPoints",
+      "agent": "agent-01",
+      "requirement_refs": [
+        "useDragToSnapPoints:01",
+        "useDragToSnapPoints:02",
+        "useDragToSnapPoints:03",
+        "useDragToSnapPoints:04",
+        "useDragToSnapPoints:05",
+        "useDragToSnapPoints:06",
+        "useDragToSnapPoints:07"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useDragToSnapPoints-closure-01",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "useDragToSnapPoints-closure-05",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "useDragToSnapPoints-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useDragToSnapPoints. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useImperativeDialog",
+      "canonical_task": "review-remaining-useImperativeDialog",
+      "agent": "agent-06",
+      "requirement_refs": [
+        "useImperativeDialog:01",
+        "useImperativeDialog:02",
+        "useImperativeDialog:03",
+        "useImperativeDialog:04",
+        "useImperativeDialog:05",
+        "useImperativeDialog:06",
+        "useImperativeDialog:07",
+        "useImperativeDialog:08",
+        "useImperativeDialog:09",
+        "useImperativeDialog:10",
+        "useImperativeDialog:11"
+      ],
+      "workstreams": [
+        "layer-and-hints"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useImperativeDialog-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useImperativeDialog-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useImperativeDialog-closure-09",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useImperativeDialog-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "useKeyboardHint",
+      "canonical_task": "review-remaining-useKeyboardHint",
+      "agent": "agent-10",
+      "requirement_refs": [
+        "useKeyboardHint:01",
+        "useKeyboardHint:02",
+        "useKeyboardHint:03",
+        "useKeyboardHint:04",
+        "useKeyboardHint:05",
+        "useKeyboardHint:06",
+        "useKeyboardHint:07",
+        "useKeyboardHint:08"
+      ],
+      "workstreams": [
+        "layer-and-hints"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useKeyboardHint-closure-01",
+          "state": "applied",
+          "commit": "7cfca8943e59734547e262c142965dffaae36cd2"
+        },
+        {
+          "id": "useKeyboardHint-closure-05",
+          "state": "applied",
+          "commit": "92e444f77e54a6a30f8e3f02ae1ea168516a8558"
+        },
+        {
+          "id": "useKeyboardHint-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useKeyboardHint. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useLayer",
+      "canonical_task": "review-remaining-useLayer",
+      "agent": "agent-06",
+      "requirement_refs": [
+        "useLayer:01",
+        "useLayer:02",
+        "useLayer:03",
+        "useLayer:04",
+        "useLayer:05",
+        "useLayer:06",
+        "useLayer:07",
+        "useLayer:08",
+        "useLayer:09",
+        "useLayer:10",
+        "useLayer:11",
+        "useLayer:12"
+      ],
+      "workstreams": [
+        "layer-and-hints"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useLayer-closure-01",
+          "state": "applied",
+          "commit": "10b38b45dcb62a72acd00211730bc9ff2aa8a678"
+        },
+        {
+          "id": "useLayer-closure-05",
+          "state": "applied",
+          "commit": "2052f8bc13f0abdeb709329fdb781d28a77fbc00"
+        },
+        {
+          "id": "useLayer-closure-09",
+          "state": "applied",
+          "commit": "da00cf8d1962fa25985aa4b130544fced7070b33"
+        },
+        {
+          "id": "useLayer-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "useOutlineFromMarkdown",
+      "canonical_task": "review-remaining-useOutlineFromMarkdown",
+      "agent": "agent-07",
+      "requirement_refs": [
+        "useOutlineFromMarkdown:01",
+        "useOutlineFromMarkdown:02",
+        "useOutlineFromMarkdown:03",
+        "useOutlineFromMarkdown:04",
+        "useOutlineFromMarkdown:05",
+        "useOutlineFromMarkdown:06"
+      ],
+      "workstreams": [
+        "outline"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useOutlineFromMarkdown-closure-01",
+          "state": "blocked",
+          "commit": null
+        },
+        {
+          "id": "useOutlineFromMarkdown-closure-05",
+          "state": "applied",
+          "commit": "06bad6fc0d98f0ff0133c67a0a1b0236b2bcfd49"
+        },
+        {
+          "id": "useOutlineFromMarkdown-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useOutlineFromMarkdown. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "usePanGesture",
+      "canonical_task": "review-remaining-usePanGesture",
+      "agent": "agent-04",
+      "requirement_refs": [
+        "usePanGesture:01",
+        "usePanGesture:02",
+        "usePanGesture:03",
+        "usePanGesture:04",
+        "usePanGesture:05",
+        "usePanGesture:06",
+        "usePanGesture:07",
+        "usePanGesture:08",
+        "usePanGesture:09",
+        "usePanGesture:10"
+      ],
+      "workstreams": [
+        "motion-gestures"
+      ],
+      "saved_assignments": [
+        {
+          "id": "usePanGesture-closure-01",
+          "state": "applied",
+          "commit": "dd2878428b82af7b55b060eeb8a0017cf524e45d"
+        },
+        {
+          "id": "usePanGesture-closure-05",
+          "state": "applied",
+          "commit": "9417585514567ffef5a919aeb7ba8ff9053e136b"
+        },
+        {
+          "id": "usePanGesture-closure-09",
+          "state": "applied",
+          "commit": "ca9d7ce8ebe6526112e7b2a79abbd6f08e956f04"
+        },
+        {
+          "id": "usePanGesture-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:usePanGesture. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "usePopover",
+      "canonical_task": "review-remaining-usePopover",
+      "agent": "agent-03",
+      "requirement_refs": [
+        "usePopover:01",
+        "usePopover:02",
+        "usePopover:03",
+        "usePopover:04",
+        "usePopover:05",
+        "usePopover:06",
+        "usePopover:07",
+        "usePopover:08",
+        "usePopover:09",
+        "usePopover:10",
+        "usePopover:11",
+        "usePopover:12",
+        "usePopover:13"
+      ],
+      "workstreams": [
+        "popover"
+      ],
+      "saved_assignments": [
+        {
+          "id": "usePopover-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "usePopover-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "usePopover-closure-09",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "usePopover-closure-13",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "usePopover-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:usePopover. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useResizable",
+      "canonical_task": "review-remaining-useResizable",
+      "agent": "agent-09",
+      "requirement_refs": [
+        "useResizable:01",
+        "useResizable:02",
+        "useResizable:03",
+        "useResizable:04",
+        "useResizable:05",
+        "useResizable:06",
+        "useResizable:07",
+        "useResizable:08",
+        "useResizable:09",
+        "useResizable:10",
+        "useResizable:11"
+      ],
+      "workstreams": [
+        "resize"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useResizable-closure-01",
+          "state": "applied",
+          "commit": "65973c0a3bfbf896fbe78365cdc2757fc6cdec0c"
+        },
+        {
+          "id": "useResizable-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useResizable-closure-09",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useResizable-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "useTableColumnsVirtualization",
+      "canonical_task": "review-remaining-useTableColumnsVirtualization",
+      "agent": "agent-04",
+      "requirement_refs": [
+        "useTableColumnsVirtualization:01",
+        "useTableColumnsVirtualization:02",
+        "useTableColumnsVirtualization:03",
+        "useTableColumnsVirtualization:04",
+        "useTableColumnsVirtualization:05",
+        "useTableColumnsVirtualization:06",
+        "useTableColumnsVirtualization:07",
+        "useTableColumnsVirtualization:08"
+      ],
+      "workstreams": [
+        "table"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useTableColumnsVirtualization-closure-01",
+          "state": "applied",
+          "commit": "98bf05741c4b8f52eff38340a1a64486399aa86e"
+        },
+        {
+          "id": "useTableColumnsVirtualization-closure-05",
+          "state": "applied",
+          "commit": "7f0d68251f7b7952baec0fd0de8dde3b8768bfd4"
+        },
+        {
+          "id": "useTableColumnsVirtualization-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useTableColumnsVirtualization. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useTableInfiniteScroll",
+      "canonical_task": "review-remaining-useTableInfiniteScroll",
+      "agent": "agent-01",
+      "requirement_refs": [
+        "useTableInfiniteScroll:01",
+        "useTableInfiniteScroll:02",
+        "useTableInfiniteScroll:03",
+        "useTableInfiniteScroll:04",
+        "useTableInfiniteScroll:05",
+        "useTableInfiniteScroll:06",
+        "useTableInfiniteScroll:07",
+        "useTableInfiniteScroll:08",
+        "useTableInfiniteScroll:09"
+      ],
+      "workstreams": [
+        "table"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useTableInfiniteScroll-closure-01",
+          "state": "applied",
+          "commit": "8f86f389536a58d77da6e8cb6f4744a48d9c0a30"
+        },
+        {
+          "id": "useTableInfiniteScroll-closure-05",
+          "state": "applied",
+          "commit": "c0aec6646a94a58a5efa22c1737c1867cc519953"
+        },
+        {
+          "id": "useTableInfiniteScroll-closure-09",
+          "state": "applied",
+          "commit": "ea3c72ae934a2be735291de106e39894517161b8"
+        },
+        {
+          "id": "useTableInfiniteScroll-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useTableInfiniteScroll. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useTableRowExpansion",
+      "canonical_task": "review-remaining-useTableRowExpansion",
+      "agent": "agent-03",
+      "requirement_refs": [
+        "useTableRowExpansion:01",
+        "useTableRowExpansion:02",
+        "useTableRowExpansion:03",
+        "useTableRowExpansion:04",
+        "useTableRowExpansion:05",
+        "useTableRowExpansion:06",
+        "useTableRowExpansion:07",
+        "useTableRowExpansion:08",
+        "useTableRowExpansion:09"
+      ],
+      "workstreams": [
+        "table"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useTableRowExpansion-closure-01",
+          "state": "held",
+          "commit": null
+        },
+        {
+          "id": "useTableRowExpansion-closure-05",
+          "state": "applied",
+          "commit": "33ba2b604375a4a8eb43e331d34ada40de66efdb"
+        },
+        {
+          "id": "useTableRowExpansion-closure-09",
+          "state": "applied",
+          "commit": "93594d28201171473824d94f50e3887ca87432a4"
+        },
+        {
+          "id": "useTableRowExpansion-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useTableRowExpansion. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useTableRowsVirtualization",
+      "canonical_task": "review-remaining-useTableRowsVirtualization",
+      "agent": "agent-10",
+      "requirement_refs": [
+        "useTableRowsVirtualization:01",
+        "useTableRowsVirtualization:02",
+        "useTableRowsVirtualization:03",
+        "useTableRowsVirtualization:04",
+        "useTableRowsVirtualization:05",
+        "useTableRowsVirtualization:06"
+      ],
+      "workstreams": [
+        "table"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useTableRowsVirtualization-closure-01",
+          "state": "applied",
+          "commit": "f4f9e132d19ed2bbcfa8816373df9fef1ba98162"
+        },
+        {
+          "id": "useTableRowsVirtualization-closure-05",
+          "state": "applied",
+          "commit": "68f0e54bb8da1d6e473a543ecd179cf2f62ae6fe"
+        },
+        {
+          "id": "useTableRowsVirtualization-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useTableRowsVirtualization. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useToast",
+      "canonical_task": "review-remaining-useToast",
+      "agent": "agent-05",
+      "requirement_refs": [
+        "useToast:01",
+        "useToast:02",
+        "useToast:03",
+        "useToast:04",
+        "useToast:05",
+        "useToast:06",
+        "useToast:07",
+        "useToast:08",
+        "useToast:09",
+        "useToast:10",
+        "useToast:11"
+      ],
+      "workstreams": [
+        "layer-and-hints"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useToast-closure-01",
+          "state": "applied",
+          "commit": "b2f6b11a2262b98940fbb33a6d3bc138eca4abf3"
+        },
+        {
+          "id": "useToast-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useToast-closure-09",
+          "state": "applied",
+          "commit": "85ab174237ba5ae40071477fcd28347fc0710b60"
+        },
+        {
+          "id": "useToast-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useToast. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    },
+    {
+      "component": "useTooltip",
+      "canonical_task": "review-remaining-useTooltip",
+      "agent": "agent-01",
+      "requirement_refs": [
+        "useTooltip:01",
+        "useTooltip:02",
+        "useTooltip:03",
+        "useTooltip:04",
+        "useTooltip:05",
+        "useTooltip:06",
+        "useTooltip:07",
+        "useTooltip:08",
+        "useTooltip:09",
+        "useTooltip:10",
+        "useTooltip:11",
+        "useTooltip:12"
+      ],
+      "workstreams": [
+        "layer-and-hints"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useTooltip-closure-01",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useTooltip-closure-05",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useTooltip-closure-09",
+          "state": "failed",
+          "commit": null
+        },
+        {
+          "id": "useTooltip-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Existing result retained; further work needs a new approved scope. Do not rerun applied research."
+    },
+    {
+      "component": "useTranslator",
+      "canonical_task": "review-remaining-useTranslator",
+      "agent": "agent-01",
+      "requirement_refs": [
+        "useTranslator:01",
+        "useTranslator:02",
+        "useTranslator:03"
+      ],
+      "workstreams": [
+        "policy"
+      ],
+      "saved_assignments": [
+        {
+          "id": "useTranslator-closure-01",
+          "state": "applied",
+          "commit": "3fe55a266b2dd99ec8c27c1e245a1917161e8a39"
+        },
+        {
+          "id": "useTranslator-parent-review",
+          "state": "held",
+          "commit": null
+        }
+      ],
+      "readiness": "not-established-by-this-plan",
+      "hold": "Requires coordinator:select:useTranslator. Not in the ten-review selection. Inspect the current reconciliation and immutable saved results before selecting; this is a dispatch-selection hold, not a claim that current implementation is absent."
+    }
+  ],
+  "limits": [
+    "No live settings, queues, results, reports, holds, runtime code, canonical boxes or inventory counts are changed. No run is started.",
+    "All2229 open IDs retain their existing canonical owners. The41-entry backlog is a filtered reference view, not a second assignment queue.",
+    "The four first-wave reviews are unexecuted existing tasks. Future implementation/verification tasks have empty requirements and only canonical requirement_refs.",
+    "Historical saved tips can be evidence-only or suite-name repairs. Inspect enclosing code and failed results before extraction. Missing/prunable worktrees are not permission to discard Git objects or failures.",
+    "Known TopNavMenu20-pixel failure, ListItem onclick approval, missing Swipe/motion, Chat density approval and Resizable runtime gaps are not cleared by parallel scheduling.",
+    "261/261 would measure integrated inventory, not full migration. Preserve manual/full-parent/independent-rendering gates and never inflate counts for prerequisite-only work."
+  ]
+}
