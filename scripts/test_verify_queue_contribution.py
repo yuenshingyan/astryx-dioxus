@@ -145,13 +145,15 @@ class SelectionTests(unittest.TestCase):
                  "chat_message_list_closure", "chat_message_list_density", "chat_system_message"]
         candidates = {f"tests/{name}.browser.mjs" for name in names} | {
             "tests/chat_message_closure.rs", "tests/chat_message_list.rs",
-            "tests/chat_message_list_acceptance.rs"}
+            "tests/chat_message_list_acceptance.rs", "tests/chat_message_metadata.rs"}
         for path in ["src/chat/chat_context.rs", "src/chat/chat_message.rs",
                      "src/chat/chat_message_list.rs", "src/chat/chat_message_context.rs",
-                     "src/chat/chat_message_bubble.rs", "examples/showcase/chat_message_list.rs"]:
+                     "src/chat/chat_message_bubble.rs", "src/chat/chat_message_metadata.rs",
+                     "examples/showcase/chat_message_list.rs"]:
             with self.subTest(path=path):
                 self.assertEqual(selection({path}, candidates),
-                                 (True, True, ["chat_message_closure", "chat_message_list", "chat_message_list_acceptance"], names))
+                                 (True, True, ["chat_message_closure", "chat_message_list", "chat_message_list_acceptance",
+                                               "chat_message_metadata"], names))
 
     def test_staged_suite_can_cover_shared_styles(self):
         suite = "tests/metadata_list.browser.mjs"

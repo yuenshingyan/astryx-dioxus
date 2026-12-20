@@ -16,7 +16,9 @@ It supplies no requirement, inventory, parent-review or migration-completion cre
 The paint worker changed only its three assigned files. The coordinator later
 restored the source Density text/supporting labels/VStack wrappers and Basic's
 percentage-height VStack, and added a separate executable history/streaming probe.
-No production source, CSS, canonical requirement, inventory, archived outcome or
+Initial acceptance work changed no production source or CSS. The subsequent
+owner-local fixes below change metadata icon lookup and CodeBlock compact spacing,
+not the list spacer. No canonical requirement, inventory, archived outcome or
 hold changed. The acceptance branch is `test/chat-message-list-acceptance` (created from the
 same fetched-main base after the coordinator prepared `feat/accept-chat-message-list`).
 
@@ -167,8 +169,9 @@ boundary, not evidence that React's native-highlight pipeline was executed.
    Exact comparison is expected to fail; neither side is rewritten to agree.
    The fourth local transcript inherits this blocker. Resolution belongs to the
    example owner/coordinator, outside this worker's scope. The coordinator has
-   now restored the exact source text and source recipe wrappers. This correction
-   is functionally checked, but the current paint candidate has not been rerun.
+   now restored the exact source text and source recipe wrappers. The subsequent
+   paint run confirms Density row-height differences are now exactly the uncancelled
+   source gap: 8/16/24px, and 20px for the separate gap-5 diagnostic.
 2. **Confirmed spacer mismatch; contract decision required.** Pinned `ChatMessageList.tsx::styles.spacer`
    contains only flex 1 / min-height 0. The port's
    `assets/styles/components/item-list-toolbar-chat.css:422` adds
@@ -196,7 +199,14 @@ boundary, not evidence that React's native-highlight pipeline was executed.
    Basic fixed-height row geometry matched exactly, but the first pixel mismatch
    was (477,266), red channel expected 255 / actual 209 in light, around metadata.
    Full Featured additionally measured an 8px difference in its assistant row.
-   These are unresolved replay/primitive investigations, not assumed library defects.
+   Subsequent source inspection confirmed that metadata bypassed the semantic
+   icon catalog and CodeBlock omitted the source's unnumbered-header compaction.
+   Those owner-local defects are now fixed. The new Full Featured assistant row
+   matches the reference's 340px height; the remaining total-height offset is 16px.
+   Basic fixed-height glyph paint still differs. Pinned Neutral installs its Lucide
+   catalog, while this port's builtin Neutral name supplies only palette data and
+   therefore falls through to the default icon catalog. This missing theme
+   integration is separate from the metadata lookup fix and remains unimplemented.
    A source replay bug must be corrected against pinned source evidence, never
    fitted to candidate pixels. Even a future pass proves only this replay/capture
    matrix, not original React output, whole-page fidelity, actual speech,
@@ -207,16 +217,22 @@ boundary, not evidence that React's native-highlight pipeline was executed.
 Coordinator verification after the worker phase:
 
 - Source/pinned Git-blob/UTC checks and both JavaScript syntax checks passed.
-- Three new SSR cases and the full 1,918 Rust/doc tests passed.
+- Three new acceptance SSR cases initially passed with 1,918 full Rust/doc tests.
+  After adding three metadata catalog/provider/empty-artwork regressions, the full
+  1,921 Rust/doc tests passed.
 - No-default library, format, style/runtime bundle checks and 44 runner tests passed.
-- Strict native Clippy and WASM Clippy for both showcase and the dedicated
-  `chat_message_list_acceptance` example passed.
-- Eight compiled functional browser suites passed: the seven existing Chat
+- Initial acceptance candidate: strict native/WASM Clippy for both showcase and
+  the dedicated `chat_message_list_acceptance` example passed. Current owner-fix
+  native Clippy was interrupted; current WASM Clippy passed, as recorded below.
+- Initial acceptance candidate: eight compiled functional browser suites passed: the seven existing Chat
   consumers/closure/density suites and the new deterministic history/streaming suite.
 - The initial paint suite executed and failed all 16 comparisons. Failures remain
   recorded; the unchanged reference, comparator, geometry matrix and old assertions
-  remain intact. Current-candidate paint after the recipe text/wrapper correction
-  has not been rerun. No appearance success or canonical credit is claimed.
+  remain intact. A fresh paint run after the recipe and owner-local corrections
+  executed all 16 comparisons and still failed all 16. Full Featured height is now
+  641.140625px versus reference 657.140625px; Basic fixed-height's first mismatch
+  is now (478,266), light red channel expected 209 / actual 255. No appearance
+  success or canonical credit is claimed.
 
 Draft fixture errors were retained and corrected: unsupported bare numeric RSX
 now uses Rust's numeric text formatting; nested ChatLayout SSR constructs callbacks
@@ -225,6 +241,30 @@ DOM/Window graphs; AX checks require the boolean type and Chromium's true/1 enco
 The source Density loop uses the original keyed Fragment, not a deprecated key
 on the second node. No diagnostic suppression, production workaround or retry
 policy was added.
+
+## Subsequent owner-local corrections
+
+`src/chat/chat_message_metadata.rs` now requests the original `clock`, `check`,
+`checkDouble` and `error` names through Icon at xsm/inherited color, instead of
+hardcoded SVG artwork. Provider overrides, nearest-provider precedence and explicit
+empty artwork are covered without global registry mutation. Status text and
+public props remain unchanged.
+
+`assets/styles/components/code-and-native-controls.css` applies the pinned
+`showHeader && !hasLineNumbers` compact offset only to code under an unnumbered
+header. Numbered/headerless code keeps zero margin and all viewport padding stays
+12px. The original code browser assertions remain; strict three-state spacing
+assertions were added. Styles were regenerated without changing cascade order.
+
+Three focused Rust suites and six compiled browsers passed after these fixes:
+`code_block`, `code_block_closure`, `chat_message_list`, `chat_message_list_closure`,
+`chat_message_list_density`, and `chat_message_list_acceptance`. Independent static
+review found no bounded blocker; this is not independent runtime verification.
+Full native tests, runner checks, no-default, bundles, formatting and strict WASM
+Clippy passed. The local native Clippy phase was interrupted by the overall
+600-second multi-command tool limit after full tests finished. Its log is retained;
+it was not retried and is not claimed passed for these new edits. New-head CI is
+separate evidence and cannot override failed local paint acceptance.
 
 No new dependency was installed. No source/contract decision, canonical closure,
 independent React/device/speech/hydration acceptance or merge is implied.

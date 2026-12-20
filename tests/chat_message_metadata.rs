@@ -3,7 +3,8 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
     ChatMessage, ChatMessageBubble, ChatMessageBubbleGroup, ChatMessageMetadata, ChatMessageSender,
-    ChatMessageStatus, InternationalizationProvider, MessagesByLocale,
+    ChatMessageStatus, IconFactory, IconRequest, InternationalizationProvider, MessagesByLocale,
+    Theme, ThemeName,
 };
 
 #[test]
@@ -146,6 +147,125 @@ fn separates_present_slots_and_preserves_dom_order() {
     assert!(html.find("Retry").unwrap() < html.find("Not sent").unwrap());
     assert!(
         !html.contains("aria-live") && !html.contains("aria-label"),
+        "{html}"
+    );
+}
+
+fn status_glyph(name: &'static str, request: IconRequest) -> Element {
+    rsx! {
+        svg { "data-semantic-icon": name, "data-semantic-size": request.size.as_str(),
+            path { d: "M1 1L2 2" }
+        }
+    }
+}
+
+fn clock(request: IconRequest) -> Element {
+    status_glyph("clock", request)
+}
+
+fn check(request: IconRequest) -> Element {
+    status_glyph("check", request)
+}
+
+fn check_double(request: IconRequest) -> Element {
+    status_glyph("checkDouble", request)
+}
+
+fn status_error(request: IconRequest) -> Element {
+    status_glyph("error", request)
+}
+
+fn nearest(request: IconRequest) -> Element {
+    status_glyph("nearest", request)
+}
+
+fn empty_status_icon(_: IconRequest) -> Element {
+    VNode::empty()
+}
+
+#[test]
+fn every_status_uses_the_source_semantic_name_and_extra_small_theme_artwork() {
+    let theme = ThemeName::CORE
+        .with_icon_factories([
+            ("clock".into(), clock as IconFactory),
+            ("check".into(), check as IconFactory),
+            ("checkDouble".into(), check_double as IconFactory),
+            ("error".into(), status_error as IconFactory),
+        ])
+        .unwrap();
+    let html = render_element(rsx! {
+        Theme { theme,
+            for status in [ChatMessageStatus::Sending, ChatMessageStatus::Sent,
+                ChatMessageStatus::Delivered, ChatMessageStatus::Read, ChatMessageStatus::Error] {
+                ChatMessageMetadata { status }
+            }
+        }
+    });
+    for (name, count) in [("clock", 1), ("check", 1), ("checkDouble", 2), ("error", 1)] {
+        assert_eq!(
+            html.matches(&format!("data-semantic-icon=\"{name}\""))
+                .count(),
+            count,
+            "{html}"
+        );
+    }
+    assert_eq!(
+        html.matches("data-semantic-size=\"xsm\"").count(),
+        5,
+        "{html}"
+    );
+    for caption in ["Sending", "Sent", "Delivered", "Read", "Failed"] {
+        assert!(html.contains(&format!("title=\"{caption}\"")), "{html}");
+        assert!(html.contains(&format!(">{caption}</span>")), "{html}");
+    }
+    assert!(
+        !html.contains("aria-label") && !html.contains("aria-live"),
+        "{html}"
+    );
+}
+
+#[test]
+fn nearest_theme_owns_delivery_glyphs_without_changing_status_captions() {
+    let outer = ThemeName::CORE
+        .with_icon_factories([("checkDouble".into(), check_double as IconFactory)])
+        .unwrap();
+    let inner = ThemeName::CORE
+        .with_icon_factories([("checkDouble".into(), nearest as IconFactory)])
+        .unwrap();
+    let html = render_element(rsx! {
+        Theme { theme: outer,
+            ChatMessageMetadata { status: ChatMessageStatus::Read }
+            Theme { theme: inner,
+                ChatMessageMetadata { status: ChatMessageStatus::Delivered }
+            }
+            ChatMessageMetadata { status: ChatMessageStatus::Read }
+        }
+    });
+    assert_eq!(
+        html.matches("data-semantic-icon=\"checkDouble\"").count(),
+        2,
+        "{html}"
+    );
+    assert_eq!(
+        html.matches("data-semantic-icon=\"nearest\"").count(),
+        1,
+        "{html}"
+    );
+    assert_eq!(html.matches("title=\"Read\"").count(), 2, "{html}");
+    assert!(html.contains("title=\"Delivered\""), "{html}");
+}
+
+#[test]
+fn explicit_empty_theme_glyph_does_not_fall_back_or_remove_the_caption() {
+    let theme = ThemeName::CORE
+        .with_icon_factories([("checkDouble".into(), empty_status_icon as IconFactory)])
+        .unwrap();
+    let html = render_element(rsx! {
+        Theme { theme, ChatMessageMetadata { status: ChatMessageStatus::Read } }
+    });
+    assert!(!html.contains("<svg"), "{html}");
+    assert!(
+        html.contains("data-status=\"read\"") && html.contains(">Read</span>"),
         "{html}"
     );
 }

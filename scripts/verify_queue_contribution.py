@@ -112,10 +112,11 @@ def selection(changed, candidates):
                            "list_item_actions", "item", "item_closure"})
         if file in {"src/chat/chat_context.rs", "src/chat/chat_message.rs",
                     "src/chat/chat_message_context.rs", "src/chat/chat_message_list.rs",
-                    "src/chat/chat_message_bubble.rs", "examples/showcase/chat_message_list.rs"}:
+                    "src/chat/chat_message_bubble.rs", "src/chat/chat_message_metadata.rs",
+                    "examples/showcase/chat_message_list.rs"}:
             implementation = True
             browser_required = True
-            owners.update({"chat_message", "chat_message_closure", "chat_message_bubble",
+            owners.update({"chat_message", "chat_message_closure", "chat_message_bubble", "chat_message_metadata",
                            "chat_message_list", "chat_message_list_closure", "chat_message_list_density",
                            "chat_message_list_acceptance", "chat_message_list_acceptance_paint",
                            "chat_layout", "chat_system_message"})

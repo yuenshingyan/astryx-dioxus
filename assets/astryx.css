@@ -2446,6 +2446,10 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     text-align: start;
   }
   .astryx-code-block__pre code { display: block; font: inherit; inline-size: max-content; min-inline-size: 100%; }
+  /* The source compacts code below an unnumbered header, not headerless or numbered code. */
+  .astryx-code-block > .astryx-code-block__header:not([data-numbered]) ~ .astryx-code-block__pre > code {
+    margin-block-start: calc(-1 * var(--spacing-2));
+  }
   .astryx-code-block__pre [data-syntax-base="variable"] { color: var(--color-syntax-variable, var(--color-text-primary)); }
   .astryx-code-block__pre [data-syntax-base="punctuation"] { color: var(--color-syntax-punctuation, var(--color-text-secondary)); }
   .astryx-code-block__pre [data-diff="header"] { color: var(--color-text-primary); }
