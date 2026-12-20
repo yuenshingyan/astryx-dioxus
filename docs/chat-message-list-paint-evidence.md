@@ -17,7 +17,8 @@ The paint worker changed only its three assigned files. The coordinator later
 restored the source Density text/supporting labels/VStack wrappers and Basic's
 percentage-height VStack, and added a separate executable history/streaming probe.
 No production source, CSS, canonical requirement, inventory, archived outcome or
-hold changed. The acceptance branch is `feat/accept-chat-message-list`.
+hold changed. The acceptance branch is `test/chat-message-list-acceptance` (created from the
+same fetched-main base after the coordinator prepared `feat/accept-chat-message-list`).
 
 Coordinator invocation, with an already compiled local showcase and existing
 Chromium CDP endpoint (Node with global WebSocket, as in the existing harness):
