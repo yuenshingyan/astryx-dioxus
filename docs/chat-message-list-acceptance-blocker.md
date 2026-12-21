@@ -1,4 +1,10 @@
-# ChatMessageList acceptance: source/overflow contract conflict
+# Historical ChatMessageList acceptance conflict
+
+**Resolved and published:** the user explicitly directed pinned executable source
+behavior and authorized the audited correction. #531 and independent ledger #532
+merged after exact source acceptance and fresh exact-head CI. Main is now221/261,
+with2221 open IDs. See [verified publication](chat-message-list-published.md).
+The investigation and failed-head records below are historical, not current blockers.
 
 The continuation targeted all eight existing ChatMessageList IDs, not another
 inventory entry or duplicate queue. Production stays at main merge

@@ -115,8 +115,10 @@ are documented in [Heading verification](docs/heading-port.md).
 listed under Layout with a Gregorian calendar popover, controlled range selection,
 and caller-supplied presets. Calendar-system selection and source parity verification
 remain open.
-The [integration ledger](docs/component-integration.md) records verified recovery
-of preserved changes for 220 of 261 inventory entries; 41 remain outside integration.
+[Verified public main](docs/chat-message-list-published.md) now records 221 of 261
+integrated entries; 40 remain outside integration. The local
+[retained coordinator ledger](docs/component-integration.md) is the historical
+220-entry snapshot, not a rebased public-main runtime.
 CommandPaletteItem's six bounded details passed contribution #527 and separate
 ledger #528. Its implementation proof belongs to fetched main, not this private
 coordinator runtime. The full Item/parent checkbox remains open.
@@ -124,9 +126,11 @@ The [approved ListItem/Chat implementation](docs/approved-item-chat-implementati
 records parallel development and verified main merges #529/#530. Those API blockers
 are resolved on main. Complete component acceptance remains open, with no inventory
 credit or private-runtime rebase implied.
-The next [ChatMessageList acceptance draft](docs/chat-message-list-acceptance-blocker.md)
-is pushed as #531 but not merged: literal pinned spacing conflicts with the saved
-overflow contract. Its paint failures are retained; inventory has not advanced.
+ChatMessageList implementation #531 and independent ledger #532 are now verified
+merged: [publication](docs/chat-message-list-published.md). Eight bounded details
+advance main from 220 to 221. The source-spacing decision and appearance failures
+in the [historical blocker record](docs/chat-message-list-acceptance-blocker.md)
+are resolved; their records remain preserved.
 This is not migration completion. Independent appearance, device, speech and parent
 review gates remain separate, including for integrated entries.
 The [useKeyboardHint audit](docs/use-keyboard-hint-audit.md) records its still-missing
