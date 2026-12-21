@@ -3,12 +3,14 @@
 All eight assigned detail contracts are locally verified by 1,927 Rust/doc tests,
 20 compiled-browser suites and 16 exact light/dark source-replay captures.
 See [current evidence and retained failures](chat-message-list-paint-evidence.md).
-Implementation publication and the independent closure ledger are still pending;
-no full parent, actual React/device/speech/hydration completion is claimed.
+Implementation was independently verified merged in #531 at
+`3700071fdc0aceb1712d65c394de24cd38f663bc`; this separate ledger records its eight
+bounded detail IDs and 220→221 inventory advance. No full parent, actual
+React/device/speech/hydration completion is claimed.
 The user authorized the [audited overflow correction](chat-message-list-source-correction.md)
 to follow the pinned executable source rather than its contradictory prose.
 
-Compared the existing port with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/Chat/ChatMessageList.tsx`, its English docs and component spec, `ChatContext.tsx`, `ChatMessage.tsx`, `ChatLayout.tsx`, and all three named catalog templates. The checklist remains open.
+Compared the existing port with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/Chat/ChatMessageList.tsx`, its English docs and component spec, `ChatContext.tsx`, `ChatMessage.tsx`, `ChatLayout.tsx`, and all three named catalog templates. The eight bounded details are checked; the full parent remains open.
 
 ## Implemented
 

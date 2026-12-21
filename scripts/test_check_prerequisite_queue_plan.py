@@ -13,7 +13,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2229)
+        self.assertEqual(result["requirements"], 2221)
         item = next(row for row in gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")["local_requirement_closures"]
                     if row["component"] == "CommandPaletteItem")
         self.assertEqual(item["requirements"], [f"CommandPaletteItem:{i:02}" for i in range(1, 7)])
@@ -38,6 +38,20 @@ class PlanTests(unittest.TestCase):
         with patch.object(gate, "read_json", side_effect=read):
             with self.assertRaises(ValueError):
                 gate.validate()
+
+    def test_chat_list_closure_is_exact_and_keeps_original_hold_and_correction(self):
+        plan = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")
+        closure = next(row for row in plan["local_requirement_closures"] if row["component"] == "ChatMessageList")
+        self.assertEqual(closure["requirements"], [f"ChatMessageList:{n:02}" for n in range(1, 9)])
+        task = next(row for row in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-07.json") if row["component"] == "ChatMessageList")
+        self.assertEqual(task["requirements"], [])
+        self.assertTrue(task["hold"])
+        self.assertNotIn("result", task)
+        self.assertEqual(plan["local_source_behavior_corrections"][0]["requirement"], "ChatMessageList:03")
+        receipt = gate.read_json(gate.ROOT / closure["receipt"])
+        self.assertFalse(receipt["full_component_complete"])
+        self.assertEqual(set(receipt["requirements"]), set(closure["requirements"]))
+        self.assertEqual(receipt["source_behavior_correction"]["unchecked_commit"], "97433a67a9bcda61f0c95499d9e797eb4d6c1ca2")
 
     def test_canonical_coverage_needs_original_ancestor_not_a_postclosure_snapshot(self):
         for commit in ["0" * 40, "HEAD", "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac"]:

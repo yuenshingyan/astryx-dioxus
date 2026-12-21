@@ -7467,40 +7467,7 @@
         "kind": "component",
         "section": "Additional Components and Subcomponents from the Sidebar",
         "open": true,
-        "tasks": [
-          {
-            "id": "ChatMessageList:01",
-            "text": "`density`: `compact`, `balanced` (default), `spacious`, provided to messages."
-          },
-          {
-            "id": "ChatMessageList:02",
-            "text": "Optional gap override: `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`; omitted follows density."
-          },
-          {
-            "id": "ChatMessageList:03",
-            "text": "`align`: `top`, `bottom` (default); bottom adds a flex spacer and retains its adjacent row gap even in auto-height/overflow; top omits the spacer. Scrolling and auto-scroll remain owned by ChatLayout, not the list."
-          },
-          {
-            "id": "ChatMessageList:04",
-            "text": "Message/system-message children or emptyState; `scrollToTopAction():Promise<void>` loads history, transition spinner at top while pending."
-          },
-          {
-            "id": "ChatMessageList:05",
-            "text": "`role=\"log\"`, aria-live polite; `isStreaming=false` default, true sets aria-busy to announce completed message once rather than every token."
-          },
-          {
-            "id": "ChatMessageList:06",
-            "text": "**ChatMessageList — Density** (`ChatMessageListDensity.doc.mjs`): three densities and independent row gap."
-          },
-          {
-            "id": "ChatMessageList:07",
-            "text": "**ChatMessageList — Full Featured** (`ChatMessageListFullFeatured.doc.mjs`): system/date dividers, grouped/ghost bubbles, Markdown/code, metadata."
-          },
-          {
-            "id": "ChatMessageList:08",
-            "text": "**ChatMessageList** (`ChatMessageListShowcase.doc.mjs`): basic alternating conversation/date divider."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "CommandPaletteItem",
