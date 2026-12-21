@@ -93,6 +93,46 @@ class PlanTests(unittest.TestCase):
                                             {row["requirement"]: row["original_text"]},
                                             {row["requirement"]: row["corrected_text"]}, index)
 
+    def test_behavior_correction_is_required_for_the_exact_open_source_contract(self):
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan.update(local_source_behavior_corrections=[]))
+
+    def test_behavior_correction_rejects_other_ids_text_kinds_and_sources(self):
+        for field, value in [
+            ("requirement", "ChatMessageList:02"), ("original_text", "invented original"),
+            ("corrected_text", "invented correction"), ("kind", "associated-template-inventory"),
+            ("source_path", "packages/core/src/Chat/Other.tsx"), ("source_pin", "0" * 40),
+            ("source_git_blob", "0" * 40), ("source_sha256", "0" * 64),
+            ("source_fixture", "../outside.tsx"), ("approval_doc", "README.md"), ("reason", ""),
+        ]:
+            with self.subTest(field=field):
+                self.validate_mutation("prerequisite-plan.json", lambda plan: plan["local_source_behavior_corrections"][0].update({field: value}))
+
+    def test_behavior_correction_rejects_duplicate_ids(self):
+        self.validate_mutation("prerequisite-plan.json", lambda plan: plan["local_source_behavior_corrections"].append(deepcopy(plan["local_source_behavior_corrections"][0])))
+
+    def test_behavior_correction_requires_an_ancestor_unchecked_commit(self):
+        row = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")["local_source_behavior_corrections"][0]
+        index = SimpleNamespace(PIN=row["source_pin"], inventory=lambda _: [{"tasks": [{"id": row["requirement"], "text": row["corrected_text"]}]}])
+        with patch.object(gate.subprocess, "run", return_value=SimpleNamespace(returncode=1)):
+            with self.assertRaisesRegex(ValueError, "ancestor unchecked"):
+                gate.corrected_requirement_texts(gate.ROOT, {"local_source_behavior_corrections": [row]},
+                    {row["requirement"]: row["original_text"]}, {row["requirement"]: row["corrected_text"]}, index)
+
+    def test_behavior_correction_cannot_use_an_already_checked_snapshot(self):
+        row = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")["local_source_behavior_corrections"][0]
+        index = SimpleNamespace(PIN=row["source_pin"], inventory=lambda _: [])
+        with self.assertRaisesRegex(ValueError, "precede closure as an unchecked"):
+            gate.corrected_requirement_texts(gate.ROOT, {"local_source_behavior_corrections": [row]},
+                {row["requirement"]: row["original_text"]}, {row["requirement"]: row["corrected_text"]}, index)
+
+    def test_behavior_correction_requires_unchanged_fixture_bytes(self):
+        row = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")["local_source_behavior_corrections"][0]
+        index = SimpleNamespace(PIN=row["source_pin"])
+        with patch.object(gate.Path, "read_bytes", return_value=b"changed source"):
+            with self.assertRaisesRegex(ValueError, "source hashes changed"):
+                gate.corrected_requirement_texts(gate.ROOT, {"local_source_behavior_corrections": [row]},
+                    {row["requirement"]: row["original_text"]}, {row["requirement"]: row["corrected_text"]}, index)
+
     def test_ci_fetches_history_for_unchecked_ancestor_proof(self):
         self.assertIn("fetch-depth: 0", (gate.ROOT / ".github/workflows/ci.yml").read_text())
 

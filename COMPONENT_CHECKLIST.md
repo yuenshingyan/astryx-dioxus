@@ -2646,7 +2646,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Layout and async behavior**
     - [ ] `density`: `compact`, `balanced` (default), `spacious`, provided to messages.
     - [ ] Optional gap override: `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`; omitted follows density.
-    - [ ] `align`: `top`, `bottom` (default); spacer bottom-aligns short conversations only, overflow/auto-scroll remains same.
+    - [ ] `align`: `top`, `bottom` (default); bottom adds a flex spacer and retains its adjacent row gap even in auto-height/overflow; top omits the spacer. Scrolling and auto-scroll remain owned by ChatLayout, not the list.
     - [ ] Message/system-message children or emptyState; `scrollToTopAction():Promise<void>` loads history, transition spinner at top while pending.
     - [ ] `role="log"`, aria-live polite; `isStreaming=false` default, true sets aria-busy to announce completed message once rather than every token.
   - **Templates**

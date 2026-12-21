@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 
 BROWSER_TARGETS = {
+    "chat_message_list_acceptance": ("chat_message_list_acceptance", "CHAT_LIST_ACCEPTANCE_URL"),
     "aspect_ratio": ("aspect_ratio", "ASPECT_RATIO_URL"),
     "code": ("code_patterns", "CODE_URL"),
     "create_static_source": ("static_source", "STATIC_SOURCE_URL"),
@@ -109,13 +110,21 @@ def selection(changed, candidates):
             browser_required = True
             owners.update({"list", "list_closure", "list_item", "list_item_closure",
                            "list_item_actions", "item", "item_closure"})
-        if file in {"src/chat/chat_context.rs", "src/chat/chat_message.rs",
-                    "src/chat/chat_message_context.rs", "src/chat/chat_message_list.rs",
-                    "src/chat/chat_message_bubble.rs", "examples/showcase/chat_message_list.rs"}:
+        if file.startswith("src/themes/neutral/") or file == "src/theme/component.rs":
             implementation = True
             browser_required = True
-            owners.update({"chat_message", "chat_message_closure", "chat_message_bubble",
+            owners.update({"neutral_icons", "theme", "theme_icon_factories", "use_icon",
+                           "use_icon_closure", "use_icon_lifecycle", "icon", "icon_button",
+                           "code_block", "code_block_closure", "chat_message_list_acceptance_paint"})
+        if file in {"src/chat/chat_context.rs", "src/chat/chat_message.rs",
+                    "src/chat/chat_message_context.rs", "src/chat/chat_message_list.rs",
+                    "src/chat/chat_message_bubble.rs", "src/chat/chat_message_metadata.rs",
+                    "examples/showcase/chat_message_list.rs"}:
+            implementation = True
+            browser_required = True
+            owners.update({"chat_message", "chat_message_closure", "chat_message_bubble", "chat_message_metadata",
                            "chat_message_list", "chat_message_list_closure", "chat_message_list_density",
+                           "chat_message_list_acceptance", "chat_message_list_acceptance_paint",
                            "chat_layout", "chat_system_message"})
         if (file in {"src/command_palette/command_palette_item.rs", "src/command_palette/command_palette_item.js",
                      "src/command_palette/command_palette_context.rs", "src/command_palette/component.rs",

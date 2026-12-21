@@ -1,0 +1,447 @@
+{
+  "upstream_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "registry_path": "packages/themes/neutral/src/icons.tsx",
+  "registry_git_blob": "0a1fd9830d30f6ae6e8f3241e3bc84995fdc0b86",
+  "registry_sha256": "8f9f1470dcb323e88332bd5c6f26a2ae46132b0b60d116339e7c0ba198c647bd",
+  "theme_path": "packages/themes/neutral/src/neutralTheme.ts",
+  "theme_git_blob": "69b053e64622468f34212b9b3b7dc274c8f38947",
+  "package": "lucide-react",
+  "package_version": "1.67.0",
+  "tarball_url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.67.0.tgz",
+  "tarball_sha256": "9c1382c665b7dd6d45f822acef2a0fac31c504a43a43a41773e0bc70ae5fe85a",
+  "export_index_path": "dist/esm/lucide-react.mjs",
+  "export_index_sha256": "27561b0213a7b27eb7c8468658ef2e07ad5c279aad73634a79c2ecc316a7384c",
+  "default_attributes_path": "dist/esm/shared/src/build/defaultAttributes.mjs",
+  "default_attributes_sha256": "799298571ade402f78d3ce6015df1c488fe9f411d4b236f3e7333301c85149a3",
+  "license_sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+  "svg_builder_path": "dist/esm/shared/src/build/buildLucideIconNode.mjs",
+  "svg_builder_sha256": "cc66d700ba8ebf6be9c23840cca577a8cfdd4164eced857037ba7838586efffd",
+  "node_note": "Exact package node arrays, including React keys. Keys are reconciliation metadata, not SVG attributes.",
+  "svg_attributes": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "1em",
+    "height": "1em",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true"
+  },
+  "icons": [
+    {
+      "semantic": "close",
+      "export": "X",
+      "canonical_name": "x",
+      "aliases": [],
+      "svg_class": "lucide lucide-x",
+      "source_path": "dist/esm/icons/x.mjs",
+      "source_sha256": "ef958afd1ee62069b733673f2dc436daddbbe1070d79ea63ddfd0df021a51051",
+      "export_statement": "export { default as LucideX, default as X, default as XIcon } from './icons/x.mjs';",
+      "nodes": [
+        ["path", {"d": "M18 6 6 18", "key": "1bl5f8"}],
+        ["path", {"d": "m6 6 12 12", "key": "d8bk6v"}]
+      ]
+    },
+    {
+      "semantic": "chevronDown",
+      "export": "ChevronDown",
+      "canonical_name": "chevron-down",
+      "aliases": [],
+      "svg_class": "lucide lucide-chevron-down",
+      "source_path": "dist/esm/icons/chevron-down.mjs",
+      "source_sha256": "caac09ea2da9a3acf1790176698bc90a0c0af2e8e27e848a4639abe89b15843b",
+      "export_statement": "export { default as ChevronDown, default as ChevronDownIcon, default as LucideChevronDown } from './icons/chevron-down.mjs';",
+      "nodes": [
+        ["path", {"d": "m6 9 6 6 6-6", "key": "qrunsl"}]
+      ]
+    },
+    {
+      "semantic": "chevronLeft",
+      "export": "ChevronLeft",
+      "canonical_name": "chevron-left",
+      "aliases": [],
+      "svg_class": "lucide lucide-chevron-left",
+      "source_path": "dist/esm/icons/chevron-left.mjs",
+      "source_sha256": "1f19a56880a92e8056ffaa463573155da122479f4cfcca32f860c19cdb187538",
+      "export_statement": "export { default as ChevronLeft, default as ChevronLeftIcon, default as LucideChevronLeft } from './icons/chevron-left.mjs';",
+      "nodes": [
+        ["path", {"d": "m15 18-6-6 6-6", "key": "1wnfg3"}]
+      ]
+    },
+    {
+      "semantic": "chevronRight",
+      "export": "ChevronRight",
+      "canonical_name": "chevron-right",
+      "aliases": [],
+      "svg_class": "lucide lucide-chevron-right",
+      "source_path": "dist/esm/icons/chevron-right.mjs",
+      "source_sha256": "da055c151140037889fc09bf0cfb9ed6dac79377b1797abddf8484f7b7dabb01",
+      "export_statement": "export { default as ChevronRight, default as ChevronRightIcon, default as LucideChevronRight } from './icons/chevron-right.mjs';",
+      "nodes": [
+        ["path", {"d": "m9 18 6-6-6-6", "key": "mthhwq"}]
+      ]
+    },
+    {
+      "semantic": "chevronsLeft",
+      "export": "ChevronsLeft",
+      "canonical_name": "chevrons-left",
+      "aliases": [],
+      "svg_class": "lucide lucide-chevrons-left",
+      "source_path": "dist/esm/icons/chevrons-left.mjs",
+      "source_sha256": "7bf9efd89301e1397bf19162d6a4d099a227cc5a0a21aa7b075f7ba46584528b",
+      "export_statement": "export { default as ChevronsLeft, default as ChevronsLeftIcon, default as LucideChevronsLeft } from './icons/chevrons-left.mjs';",
+      "nodes": [
+        ["path", {"d": "m11 17-5-5 5-5", "key": "13zhaf"}],
+        ["path", {"d": "m18 17-5-5 5-5", "key": "h8a8et"}]
+      ]
+    },
+    {
+      "semantic": "chevronsRight",
+      "export": "ChevronsRight",
+      "canonical_name": "chevrons-right",
+      "aliases": [],
+      "svg_class": "lucide lucide-chevrons-right",
+      "source_path": "dist/esm/icons/chevrons-right.mjs",
+      "source_sha256": "ccf0be746f6c9e0344b3868e0aaab7c485cef9e78c195ec225336e2056bb558d",
+      "export_statement": "export { default as ChevronsRight, default as ChevronsRightIcon, default as LucideChevronsRight } from './icons/chevrons-right.mjs';",
+      "nodes": [
+        ["path", {"d": "m6 17 5-5-5-5", "key": "xnjwq"}],
+        ["path", {"d": "m13 17 5-5-5-5", "key": "17xmmf"}]
+      ]
+    },
+    {
+      "semantic": "check",
+      "export": "Check",
+      "canonical_name": "check",
+      "aliases": [],
+      "svg_class": "lucide lucide-check",
+      "source_path": "dist/esm/icons/check.mjs",
+      "source_sha256": "b3b392605f8a0e4b307ecfe87f1b4a7cffc467bdcb13969356a1922447721b48",
+      "export_statement": "export { default as Check, default as CheckIcon, default as LucideCheck } from './icons/check.mjs';",
+      "nodes": [
+        ["path", {"d": "M20 6 9 17l-5-5", "key": "1gmf2c"}]
+      ]
+    },
+    {
+      "semantic": "success",
+      "export": "CheckCircle",
+      "canonical_name": "circle-check-big",
+      "aliases": ["check-circle"],
+      "svg_class": "lucide lucide-circle-check-big lucide-check-circle",
+      "source_path": "dist/esm/icons/circle-check-big.mjs",
+      "source_sha256": "cbd64203889fad2e38bb9e236367217833fd5be21bdefda1b60cfe7ebffe4514",
+      "export_statement": "export { default as CheckCircle, default as CheckCircleIcon, default as CircleCheckBig, default as CircleCheckBigIcon, default as LucideCheckCircle, default as LucideCircleCheckBig } from './icons/circle-check-big.mjs';",
+      "nodes": [
+        ["path", {"d": "M21.801 10A10 10 0 1 1 17 3.335", "key": "yps3ct"}],
+        ["path", {"d": "m9 11 3 3L22 4", "key": "1pflzl"}]
+      ]
+    },
+    {
+      "semantic": "error",
+      "export": "XCircle",
+      "canonical_name": "circle-x",
+      "aliases": ["x-circle"],
+      "svg_class": "lucide lucide-circle-x lucide-x-circle",
+      "source_path": "dist/esm/icons/circle-x.mjs",
+      "source_sha256": "a3d4784b6cbece245200b16eb7f763804f37b256767e89599b4e7bae2b6c93c5",
+      "export_statement": "export { default as CircleX, default as CircleXIcon, default as LucideCircleX, default as LucideXCircle, default as XCircle, default as XCircleIcon } from './icons/circle-x.mjs';",
+      "nodes": [
+        ["circle", {"cx": "12", "cy": "12", "r": "10", "key": "1mglay"}],
+        ["path", {"d": "m15 9-6 6", "key": "1uzhvr"}],
+        ["path", {"d": "m9 9 6 6", "key": "z0biqf"}]
+      ]
+    },
+    {
+      "semantic": "warning",
+      "export": "AlertTriangle",
+      "canonical_name": "triangle-alert",
+      "aliases": ["alert-triangle"],
+      "svg_class": "lucide lucide-triangle-alert lucide-alert-triangle",
+      "source_path": "dist/esm/icons/triangle-alert.mjs",
+      "source_sha256": "7c05705aa920ab0308c818e36d1ab6bca217f96ddf91fed00e1f12a3ece9ea38",
+      "export_statement": "export { default as AlertTriangle, default as AlertTriangleIcon, default as LucideAlertTriangle, default as LucideTriangleAlert, default as TriangleAlert, default as TriangleAlertIcon } from './icons/triangle-alert.mjs';",
+      "nodes": [
+        ["path", {"d": "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3", "key": "wmoenq"}],
+        ["path", {"d": "M12 9v4", "key": "juzpu7"}],
+        ["path", {"d": "M12 17h.01", "key": "p32p05"}]
+      ]
+    },
+    {
+      "semantic": "info",
+      "export": "Info",
+      "canonical_name": "info",
+      "aliases": [],
+      "svg_class": "lucide lucide-info",
+      "source_path": "dist/esm/icons/info.mjs",
+      "source_sha256": "60898150e93fc62a8b3785e3ab63a9f9fe3c240f8dee4804801d7f8525a0ffee",
+      "export_statement": "export { default as Info, default as InfoIcon, default as LucideInfo } from './icons/info.mjs';",
+      "nodes": [
+        ["circle", {"cx": "12", "cy": "12", "r": "10", "key": "1mglay"}],
+        ["path", {"d": "M12 16v-4", "key": "1dtifu"}],
+        ["path", {"d": "M12 8h.01", "key": "e9boi3"}]
+      ]
+    },
+    {
+      "semantic": "calendar",
+      "export": "Calendar",
+      "canonical_name": "calendar",
+      "aliases": [],
+      "svg_class": "lucide lucide-calendar",
+      "source_path": "dist/esm/icons/calendar.mjs",
+      "source_sha256": "191c77f415d3ee57dd23bae3734cf01246666e6c5054c383c294eeebf80bf357",
+      "export_statement": "export { default as Calendar, default as CalendarIcon, default as LucideCalendar } from './icons/calendar.mjs';",
+      "nodes": [
+        ["path", {"d": "M8 2v3", "key": "1ioesn"}],
+        ["path", {"d": "M16 2v3", "key": "otl347"}],
+        ["rect", {"x": "3", "y": "3", "width": "18", "height": "18", "rx": "2", "key": "h1oib"}],
+        ["path", {"d": "M3 9h18", "key": "1pudct"}]
+      ]
+    },
+    {
+      "semantic": "clock",
+      "export": "Clock",
+      "canonical_name": "clock",
+      "aliases": [],
+      "svg_class": "lucide lucide-clock",
+      "source_path": "dist/esm/icons/clock.mjs",
+      "source_sha256": "19c2a8a79aed6baaf2b064f11fc86879a69d0e69bec663af1b18cb508a9ee057",
+      "export_statement": "export { default as Clock, default as ClockIcon, default as LucideClock } from './icons/clock.mjs';",
+      "nodes": [
+        ["circle", {"cx": "12", "cy": "12", "r": "10", "key": "1mglay"}],
+        ["path", {"d": "M12 6v6l4 2", "key": "mmk7yg"}]
+      ]
+    },
+    {
+      "semantic": "externalLink",
+      "export": "ExternalLink",
+      "canonical_name": "external-link",
+      "aliases": [],
+      "svg_class": "lucide lucide-external-link",
+      "source_path": "dist/esm/icons/external-link.mjs",
+      "source_sha256": "8c7e99631fd20e2e2f2ab44e351b2603e3e344c94a3da872027cd29bd0b4f97d",
+      "export_statement": "export { default as ExternalLink, default as ExternalLinkIcon, default as LucideExternalLink } from './icons/external-link.mjs';",
+      "nodes": [
+        ["path", {"d": "M15 3h6v6", "key": "1q9fwt"}],
+        ["path", {"d": "M10 14 21 3", "key": "gplh6r"}],
+        ["path", {"d": "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", "key": "a6xqqp"}]
+      ]
+    },
+    {
+      "semantic": "menu",
+      "export": "Menu",
+      "canonical_name": "menu",
+      "aliases": [],
+      "svg_class": "lucide lucide-menu",
+      "source_path": "dist/esm/icons/menu.mjs",
+      "source_sha256": "0e49ea9139982fbf9f120e77af273ee4d3e820faf32ef24528e8e88f55194b5b",
+      "export_statement": "export { default as LucideMenu, default as Menu, default as MenuIcon } from './icons/menu.mjs';",
+      "nodes": [
+        ["path", {"d": "M4 5h16", "key": "1tepv9"}],
+        ["path", {"d": "M4 12h16", "key": "1lakjw"}],
+        ["path", {"d": "M4 19h16", "key": "1djgab"}]
+      ]
+    },
+    {
+      "semantic": "moreHorizontal",
+      "export": "MoreHorizontal",
+      "canonical_name": "ellipsis",
+      "aliases": ["more-horizontal"],
+      "svg_class": "lucide lucide-ellipsis lucide-more-horizontal",
+      "source_path": "dist/esm/icons/ellipsis.mjs",
+      "source_sha256": "34c62e880a38db20f9d21cbbd410821cd301add1b14debd23f6ab2abcf405c0e",
+      "export_statement": "export { default as Ellipsis, default as EllipsisIcon, default as LucideEllipsis, default as LucideMoreHorizontal, default as MoreHorizontal, default as MoreHorizontalIcon } from './icons/ellipsis.mjs';",
+      "nodes": [
+        ["circle", {"cx": "12", "cy": "12", "r": "1", "key": "41hilf"}],
+        ["circle", {"cx": "19", "cy": "12", "r": "1", "key": "1wjl8i"}],
+        ["circle", {"cx": "5", "cy": "12", "r": "1", "key": "1pcz8c"}]
+      ]
+    },
+    {
+      "semantic": "search",
+      "export": "Search",
+      "canonical_name": "search",
+      "aliases": [],
+      "svg_class": "lucide lucide-search",
+      "source_path": "dist/esm/icons/search.mjs",
+      "source_sha256": "d24f23528c47517ccaae924e19eeed4d4ff6f3900e35bb4b59fcd327168149ac",
+      "export_statement": "export { default as LucideSearch, default as Search, default as SearchIcon } from './icons/search.mjs';",
+      "nodes": [
+        ["path", {"d": "m21 21-4.34-4.34", "key": "14j7rj"}],
+        ["circle", {"cx": "11", "cy": "11", "r": "8", "key": "4ej97u"}]
+      ]
+    },
+    {
+      "semantic": "upload",
+      "export": "Upload",
+      "canonical_name": "upload",
+      "aliases": [],
+      "svg_class": "lucide lucide-upload",
+      "source_path": "dist/esm/icons/upload.mjs",
+      "source_sha256": "60f1c1f7b51dd74967e3698b0e1736ae188c3e7d1a5a73145564fec9263ff84e",
+      "export_statement": "export { default as LucideUpload, default as Upload, default as UploadIcon } from './icons/upload.mjs';",
+      "nodes": [
+        ["path", {"d": "M12 3v12", "key": "1x0j5s"}],
+        ["path", {"d": "m17 8-5-5-5 5", "key": "7q97r8"}],
+        ["path", {"d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "key": "ih7n3h"}]
+      ]
+    },
+    {
+      "semantic": "arrowUp",
+      "export": "ArrowUp",
+      "canonical_name": "arrow-up",
+      "aliases": [],
+      "svg_class": "lucide lucide-arrow-up",
+      "source_path": "dist/esm/icons/arrow-up.mjs",
+      "source_sha256": "8f299a8910ead9884bcf59e28fb81e7513e8b092db226bed56a364347da7b9f1",
+      "export_statement": "export { default as ArrowUp, default as ArrowUpIcon, default as LucideArrowUp } from './icons/arrow-up.mjs';",
+      "nodes": [
+        ["path", {"d": "m5 12 7-7 7 7", "key": "hav0vg"}],
+        ["path", {"d": "M12 19V5", "key": "x0mq9r"}]
+      ]
+    },
+    {
+      "semantic": "arrowDown",
+      "export": "ArrowDown",
+      "canonical_name": "arrow-down",
+      "aliases": [],
+      "svg_class": "lucide lucide-arrow-down",
+      "source_path": "dist/esm/icons/arrow-down.mjs",
+      "source_sha256": "1aed6467056a14eb4581b1b5f81bc4f2c5cd89dd51dff88b1cf32a1ff4a3a1a6",
+      "export_statement": "export { default as ArrowDown, default as ArrowDownIcon, default as LucideArrowDown } from './icons/arrow-down.mjs';",
+      "nodes": [
+        ["path", {"d": "M12 5v14", "key": "s699le"}],
+        ["path", {"d": "m19 12-7 7-7-7", "key": "1idqje"}]
+      ]
+    },
+    {
+      "semantic": "arrowsUpDown",
+      "export": "ArrowUpDown",
+      "canonical_name": "arrow-up-down",
+      "aliases": [],
+      "svg_class": "lucide lucide-arrow-up-down",
+      "source_path": "dist/esm/icons/arrow-up-down.mjs",
+      "source_sha256": "04b6169247291dc2bdd5ba91f0b7550ad22b98db4bc27dd767392c62ba6f4a72",
+      "export_statement": "export { default as ArrowUpDown, default as ArrowUpDownIcon, default as LucideArrowUpDown } from './icons/arrow-up-down.mjs';",
+      "nodes": [
+        ["path", {"d": "m21 16-4 4-4-4", "key": "f6ql7i"}],
+        ["path", {"d": "M17 20V4", "key": "1ejh1v"}],
+        ["path", {"d": "m3 8 4-4 4 4", "key": "11wl7u"}],
+        ["path", {"d": "M7 4v16", "key": "1glfcx"}]
+      ]
+    },
+    {
+      "semantic": "funnel",
+      "export": "Filter",
+      "canonical_name": "funnel",
+      "aliases": ["filter"],
+      "svg_class": "lucide lucide-funnel lucide-filter",
+      "source_path": "dist/esm/icons/funnel.mjs",
+      "source_sha256": "48050a13fe429764bc3d3ea7f64585aefc5ce5d2474999bfedb78ac2b19558ca",
+      "export_statement": "export { default as Filter, default as FilterIcon, default as Funnel, default as FunnelIcon, default as LucideFilter, default as LucideFunnel } from './icons/funnel.mjs';",
+      "nodes": [
+        ["path", {"d": "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z", "key": "sc7q7i"}]
+      ]
+    },
+    {
+      "semantic": "eyeSlash",
+      "export": "EyeOff",
+      "canonical_name": "eye-off",
+      "aliases": [],
+      "svg_class": "lucide lucide-eye-off",
+      "source_path": "dist/esm/icons/eye-off.mjs",
+      "source_sha256": "b7a4c8753830f51b856e1671613b40fe5e9d4c5a3adc19b79574687a66453827",
+      "export_statement": "export { default as EyeOff, default as EyeOffIcon, default as LucideEyeOff } from './icons/eye-off.mjs';",
+      "nodes": [
+        ["path", {"d": "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49", "key": "ct8e1f"}],
+        ["path", {"d": "M14.084 14.158a3 3 0 0 1-4.242-4.242", "key": "151rxh"}],
+        ["path", {"d": "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143", "key": "13bj9a"}],
+        ["path", {"d": "m2 2 20 20", "key": "1ooewy"}]
+      ]
+    },
+    {
+      "semantic": "viewColumns",
+      "export": "Columns",
+      "canonical_name": "columns-2",
+      "aliases": ["columns"],
+      "svg_class": "lucide lucide-columns-2 lucide-columns",
+      "source_path": "dist/esm/icons/columns-2.mjs",
+      "source_sha256": "360aecdc4fdb4e31036c7b408745f4b782b8d064ae61c6fb1f9eba99170526e6",
+      "export_statement": "export { default as Columns, default as Columns2, default as Columns2Icon, default as ColumnsIcon, default as LucideColumns, default as LucideColumns2 } from './icons/columns-2.mjs';",
+      "nodes": [
+        ["rect", {"width": "18", "height": "18", "x": "3", "y": "3", "rx": "2", "key": "afitv7"}],
+        ["path", {"d": "M12 3v18", "key": "108xh3"}]
+      ]
+    },
+    {
+      "semantic": "copy",
+      "export": "Copy",
+      "canonical_name": "copy",
+      "aliases": [],
+      "svg_class": "lucide lucide-copy",
+      "source_path": "dist/esm/icons/copy.mjs",
+      "source_sha256": "1ed0614a18228ecbec5083e26521716087d12b3867ca5f1c2e0e495b7eb064a5",
+      "export_statement": "export { default as Copy, default as CopyIcon, default as LucideCopy } from './icons/copy.mjs';",
+      "nodes": [
+        ["rect", {"width": "14", "height": "14", "x": "8", "y": "8", "rx": "2", "ry": "2", "key": "17jyea"}],
+        ["path", {"d": "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", "key": "zix9uf"}]
+      ]
+    },
+    {
+      "semantic": "checkDouble",
+      "export": "CheckCheck",
+      "canonical_name": "check-check",
+      "aliases": [],
+      "svg_class": "lucide lucide-check-check",
+      "source_path": "dist/esm/icons/check-check.mjs",
+      "source_sha256": "06ddbbbeb0a2728e58ab209c97280318bc5eb149730b36462153f889965580c2",
+      "export_statement": "export { default as CheckCheck, default as CheckCheckIcon, default as LucideCheckCheck } from './icons/check-check.mjs';",
+      "nodes": [
+        ["path", {"d": "M18 6 7 17l-5-5", "key": "116fxf"}],
+        ["path", {"d": "m22 10-7.5 7.5L13 16", "key": "ke71qq"}]
+      ]
+    },
+    {
+      "semantic": "wrench",
+      "export": "Wrench",
+      "canonical_name": "wrench",
+      "aliases": [],
+      "svg_class": "lucide lucide-wrench",
+      "source_path": "dist/esm/icons/wrench.mjs",
+      "source_sha256": "4cb6abee0eec02bb8ca7a6661420b1a5f819c3f4ef8e75ac7d00bc4b51ba04af",
+      "export_statement": "export { default as LucideWrench, default as Wrench, default as WrenchIcon } from './icons/wrench.mjs';",
+      "nodes": [
+        ["path", {"d": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z", "key": "1ngwbx"}]
+      ]
+    },
+    {
+      "semantic": "stop",
+      "export": "Square",
+      "canonical_name": "square",
+      "aliases": [],
+      "svg_class": "lucide lucide-square",
+      "source_path": "dist/esm/icons/square.mjs",
+      "source_sha256": "21aee3861439250061aef5b5706782e034bfd6d89630bd58ccd9b0c25371c7f9",
+      "export_statement": "export { default as LucideSquare, default as Square, default as SquareIcon } from './icons/square.mjs';",
+      "nodes": [
+        ["rect", {"width": "18", "height": "18", "x": "3", "y": "3", "rx": "2", "key": "afitv7"}]
+      ]
+    },
+    {
+      "semantic": "microphone",
+      "export": "Mic",
+      "canonical_name": "mic",
+      "aliases": [],
+      "svg_class": "lucide lucide-mic",
+      "source_path": "dist/esm/icons/mic.mjs",
+      "source_sha256": "995942c7733997fa5268f925e726f49009affcc952007d0482db684232b21b0b",
+      "export_statement": "export { default as LucideMic, default as Mic, default as MicIcon } from './icons/mic.mjs';",
+      "nodes": [
+        ["path", {"d": "M12 19v3", "key": "npa21l"}],
+        ["path", {"d": "M19 10v2a7 7 0 0 1-14 0v-2", "key": "1vc78b"}],
+        ["rect", {"x": "9", "y": "2", "width": "6", "height": "13", "rx": "3", "key": "s6n7sd"}]
+      ]
+    }
+  ]
+}

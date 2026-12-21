@@ -19,6 +19,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const status = `${block}.querySelector('[data-code-block-status][role=status]')`;
   const error = `${block}.querySelector('[data-code-block-error][role=alert]')`;
   await waitFor(`${block} && ${button}`);
+  await waitFor(`!!document.querySelector('#chat-list-full-featured .astryx-code-block code')`);
+  const compactSpacing = await evaluate(`(() => {
+    const compact = document.querySelector('#chat-list-full-featured .astryx-code-block');
+    const numbered = ${block}.querySelector('.astryx-code-block:has(> .astryx-code-block__header[data-numbered])');
+    const headerless = document.querySelector('#code-block-corner-example .astryx-code-block');
+    return [compact, numbered, headerless].map(root => {
+      const pre = root.querySelector('.astryx-code-block__pre');
+      return [getComputedStyle(pre.querySelector('code')).marginBlockStart,
+        getComputedStyle(pre).paddingBlockStart, getComputedStyle(pre).paddingBlockEnd];
+    });
+  })()`);
+  // Source CodeBlock styles.codeWrapperCompact applies only below an unnumbered header.
+  assert.deepEqual(compactSpacing, [['-8px', '12px', '12px'], ['0px', '12px', '12px'], ['0px', '12px', '12px']]);
   assert.deepEqual(await evaluate(`[${status}.textContent, ${error}.textContent]`), ['', '']);
   assert.ok(await evaluate(`${button}.getAttribute('aria-label') === 'Copy code' && ${button}.querySelector('[data-copy-glyph=copy]')`));
   await evaluate(`window.codeCopyRegions = [${status}, ${error}]`);

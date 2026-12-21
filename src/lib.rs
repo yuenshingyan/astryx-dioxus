@@ -100,6 +100,7 @@ mod text;
 mod text_area;
 mod text_input;
 mod theme;
+mod themes;
 mod thumbnail;
 mod time_input;
 mod timer;

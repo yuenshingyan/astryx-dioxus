@@ -1,10 +1,18 @@
-# ChatMessageList checkpoint (agent-07)
+# ChatMessageList bounded acceptance candidate
+
+All eight assigned detail contracts are locally verified by 1,927 Rust/doc tests,
+20 compiled-browser suites and 16 exact light/dark source-replay captures.
+See [current evidence and retained failures](chat-message-list-paint-evidence.md).
+Implementation publication and the independent closure ledger are still pending;
+no full parent, actual React/device/speech/hydration completion is claimed.
+The user authorized the [audited overflow correction](chat-message-list-source-correction.md)
+to follow the pinned executable source rather than its contradictory prose.
 
 Compared the existing port with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/Chat/ChatMessageList.tsx`, its English docs and component spec, `ChatContext.tsx`, `ChatMessage.tsx`, `ChatLayout.tsx`, and all three named catalog templates. The checklist remains open.
 
 ## Implemented
 
-- **03 — Alignment:** kept the existing bottom spacer, but canceled its adjacent row gap so a collapsed spacer no longer changes overflow geometry. ChatLayout still owns auto-scroll and already observes its message area; the list does not register a second resize observer.
+- **03 — Alignment:** use the pinned bottom spacer without negative-margin compensation; retain its adjacent gap even in auto-height/overflow and keep the history sentinel in normal flow. Top omits the spacer. ChatLayout still owns scrolling/auto-scroll; the list does not register a second resize observer. The prior overflow-equivalence claim and saved assertion are corrected through the narrowly authenticated source audit.
 - **04 — Empty state and history:** omitted children, top-level placeholders, and empty loops can show the empty state. `scroll_to_top_action` observes a sentinel only when supplied. The first visible intersection can request history, including on mount when the top is already visible. The sentinel uses ChatLayout's scroll target or the viewport when standalone. The decorative top spinner remains visible while a request is pending; a separate polite channel announces loading without changing the log's streaming `aria-busy`. Removing the action or list disconnects the observer. The list does not specify overlap or exhaustion policy, or own data fetching or scroll position.
 - **06–08 — Named examples:** Density compares all three densities and shows a compact list with a larger independent row gap; Full Featured uses date/system rows, grouped and ghost bubbles, rendered Markdown/code, tokens and timestamp/status metadata; the basic example renders alternating messages with a date divider. The Density example now omits child density so messages derive it from the list. Separate diagnostics retain explicit Balanced (and Compact/Spacious) overrides without changing the named example's source data.
 

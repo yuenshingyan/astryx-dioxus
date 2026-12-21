@@ -17,6 +17,22 @@
       "unchecked_commit": "1323d8c7c524f080d8bf2299058114c9fc4da3cd"
     }
   ],
+  "local_source_behavior_corrections": [
+    {
+      "kind": "pinned-implementation-behavior",
+      "requirement": "ChatMessageList:03",
+      "original_text": "`align`: `top`, `bottom` (default); spacer bottom-aligns short conversations only, overflow/auto-scroll remains same.",
+      "corrected_text": "`align`: `top`, `bottom` (default); bottom adds a flex spacer and retains its adjacent row gap even in auto-height/overflow; top omits the spacer. Scrolling and auto-scroll remain owned by ChatLayout, not the list.",
+      "reason": "User explicitly authorized following the pinned implementation after its spacer CSS contradicted the derived overflow-equivalence claim. Preserve exact source gaps and scroll ownership; do not relax visual acceptance.",
+      "approval_doc": "docs/chat-message-list-source-correction.md",
+      "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+      "source_path": "packages/core/src/Chat/ChatMessageList.tsx",
+      "source_fixture": "tests/fixtures/chat-message-list-acceptance/ChatMessageList.source.tsx",
+      "source_git_blob": "bdfb265682e7d7b5b33aa820b3c29aa5dcc93324",
+      "source_sha256": "dd3c9effc5b496aef8efccb6446dedf76b57d291a0cac9b45ed9347e1cead072",
+      "unchecked_commit": "97433a67a9bcda61f0c95499d9e797eb4d6c1ca2"
+    }
+  ],
   "local_requirement_closures": [
     {
       "component": "useMediaQuery",

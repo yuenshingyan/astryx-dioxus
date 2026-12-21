@@ -1,0 +1,213 @@
+{
+  "component": "ChatMessageList",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "ChatMessageList:01",
+    "ChatMessageList:02",
+    "ChatMessageList:03",
+    "ChatMessageList:04",
+    "ChatMessageList:05",
+    "ChatMessageList:06",
+    "ChatMessageList:07",
+    "ChatMessageList:08"
+  ],
+  "full_component_complete": false,
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "base": "d6918fb6be9d19f8c8823faeb5ef231da5ea4e79",
+  "checked_implementation_head": "4de4410d4ea3614cba6cb2aaf19a71a53c099270",
+  "source_fingerprint": "418f65d642abac7c4db9db066087bed056a4c8db4eb97349d3d961e7003abab6",
+  "fingerprint_algorithm": "SHA256(sorted path + NUL + bytes + NUL)",
+  "source_files": {
+    ".pi/astryx-batches.json": "9ba1d2cb25f7913081a478ff9da8ba087d28b8b5932ae279935a9050c350a34b",
+    ".pi/prerequisite-plan.json": "2cf56d7af582368f91dbcb347f8dcac1ab767fbd211bf90a970288a9bccc8b9a",
+    "COMPONENT_CHECKLIST.md": "4b5a1894222bf926cfdfbe959f17233fc03ba65d5a2ed8d8527d91d623bd63bf",
+    "THIRD_PARTY_NOTICES.md": "6191f5eb88c9c9db3ccd45a66a3b8c9b6154e95374206da26c7bb60a655be173",
+    "assets/astryx.css": "d81158c529ac6c8b6ffa308f797a4531671728faf73b72cd477922221dd8d41b",
+    "assets/styles/components/code-and-native-controls.css": "3beab9662e567125d8c808af1d0d6ff45d2a263ba6d1c4e7ad4ba3cc56ebacd5",
+    "assets/styles/components/item-list-toolbar-chat.css": "8f77907cdd0fa903ffd6de8e70004f3da68ef42bd3dd1d5344a12386ea6ed245",
+    "assets/styles/theme/tokens.css": "b59e3e74beced81bb3a2b8ffb5906c1bf3d853b151014458ea900479fa267252",
+    "docs/chat-message-list-paint-evidence.md": "fa5633d4921110a4ac5dc2948f2a8577e2cf1d44eecfec3f6125b9301f7b5244",
+    "docs/chat-message-list-port.md": "3e6fdf48d06cbfb14ae82a15134615d48c5af1ae9e285ae17c3c7a29d00407ee",
+    "docs/chat-message-list-source-correction.md": "1a598b23da0b7209af5c074036a17c62233fa2cd68e66bfcf0c571dc8ca8e6be",
+    "docs/prerequisite-implementation/ChatMessageList.json": "8b589345b93431b7da9863afb728486676709c970f578fc4e43878ba2f02dd09",
+    "examples/chat_message_list_acceptance.rs": "3b094cf2e272550b81ee9cba84ef7f10532ed3defa7b4d06a9d3db0dec698c78",
+    "examples/showcase/chat_message_list.rs": "ed904af76efc389fac1f171de87b3e57a4d9f2e4081a31d70c4828b4290cd2d9",
+    "scripts/check_prerequisite_queue_plan.py": "b88e68fd0ad5afe93dc17430a427417922de837e155ce69c3632690d997eac34",
+    "scripts/test_check_prerequisite_queue_plan.py": "be2cf34010983ed795750838859ac2b370693538ceb9051f0c7276ee5970933d",
+    "scripts/test_verify_queue_contribution.py": "f0b6527706a2f98946f617f7d0e8ecf2f056a093fa08b5dc48103c73010733ea",
+    "scripts/verify_queue_contribution.py": "c0b79112dcfb5988c480cd6ce81b490a1e777df9ed75a2721d5ba64b2f4b725f",
+    "src/chat/chat_message_metadata.rs": "c762d900bc1022a42e20aab8856dace6014e361c4567864d203f7eb48b89291f",
+    "src/code_block/component.rs": "54bc65b74dd51ee155209dac6c00f4bee064975e6bdaff3e0a302bb1265640ac",
+    "src/lib.rs": "34e135176ada0ecb0cda3b2442f1e858ab67cef63644316f0b8fd9eeae9ae0b7",
+    "src/theme/component.rs": "18b7a739ae9add9ed3bf2042db802ee56fea756a923b5829a5ba9780be8e9fa6",
+    "src/themes/mod.rs": "d7b50eb29306e591eb7ae5ad58278dcf7847e4d79f1fb6fd342b26dfe9dfa051",
+    "src/themes/neutral/icons.rs": "3d6b3fe37a04e8c79a4762a44478b2a9663efdc52d6feb60e1f0074a15d59a35",
+    "src/themes/neutral/mod.rs": "059c48e60b4f24ae096e1b3729f76cbc9efe3c980429046d540eb4e90dd47e95",
+    "tests/chat_message_list.browser.mjs": "9198852ec659fe0b008adb70b86958e8c23460afd0942754ddd853b788854e3b",
+    "tests/chat_message_list_acceptance.browser.mjs": "51817ad0c8ab36c5c43250829c0d355be5927a05359a2787816679af957ed74f",
+    "tests/chat_message_list_acceptance.rs": "0db2d973c2517ac8912b4dbe8df8b1b4dba1a25233f612d99917ead94929ba3b",
+    "tests/chat_message_list_acceptance_paint.browser.mjs": "cc494ec65859605b78da2dcc8044ac927358842143f4c8173e366e3bddf7be5c",
+    "tests/chat_message_metadata.rs": "291bdb2b71325eb9a84edecac1a3229b6c6122d5facb65988469ca00200b6839",
+    "tests/code_block.browser.mjs": "5ab4e07f11a8038abe5afab5e81ffccdfec56ded435899a401c16b956d357aca",
+    "tests/fixtures/chat-message-list-acceptance/ChatMessageList.source.tsx": "dd3c9effc5b496aef8efccb6446dedf76b57d291a0cac9b45ed9347e1cead072",
+    "tests/fixtures/chat-message-list-acceptance/reference.html": "1b434194838a2bdc4600fd20a9faa9425d9b0cd9097b6a8bbda494921703e1d3",
+    "tests/fixtures/neutral-icons/LICENSE": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "tests/fixtures/neutral-icons/source.json": "cb1f07aa59ded0c9bda075a3dd4217e5e4140fbc7055c59a79b0db714083e51d",
+    "tests/neutral_icons.rs": "2fcb84712314f8c19e77f49c4eac5565c52f8893f5092517b0ec6535391765b4"
+  },
+  "requirements": {
+    "ChatMessageList:01": {
+      "status": "verified-local",
+      "assertions": [
+        "All3 parent densities, every explicit child override including Balanced, standalone defaults and nearest nested reactive providers propagate to message and bubble; stable DOM nodes preserved."
+      ]
+    },
+    "ChatMessageList:02": {
+      "status": "verified-local",
+      "assertions": [
+        "All11 allowed spacing steps retain exact token-based gaps; omission follows density. Independent gap5 diagnostic is separate from pinned3-density recipe."
+      ]
+    },
+    "ChatMessageList:03": {
+      "status": "verified-local",
+      "assertions": [
+        "User-authorized audited source correction authenticates old/new canonical text, exact pinned source blob/SHA and97433a67 unchecked ancestor. Spacer and sentinel stay in original normal flex flow; exact16px Balanced Top/Bottom overflow difference, short rests and ChatLayout append/auto-scroll pass."
+      ]
+    },
+    "ChatMessageList:04": {
+      "status": "verified-local",
+      "assertions": [
+        "Message/system/empty-state and scalar precedence SSR cases pass. Native viewport/layout/ancestor/document observer roots, same-node retargeting, initially visible delivery, callback removal, unmount/disconnect, silent top pending spinner, explicit parent-owned operation completion and observer/native dispatch barriers pass without fixed delay absence."
+      ]
+    },
+    "ChatMessageList:05": {
+      "status": "verified-local",
+      "assertions": [
+        "Exact DOM-backed AX log is polite and retains identity/focus across3 partial tokens and final message; busy set throughout partial states and cleared on final. This proves DOM/AX contract, NOT actual once-only speech."
+      ]
+    },
+    "ChatMessageList:06": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual original3-density transcript text, avatars, supporting labels, keyed Fragment/VStacks and theme context restored. Six exact named-density light/dark rasters plus2 separate gap5 extension rasters pass."
+      ]
+    },
+    "ChatMessageList:07": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual Full Featured file tokens, system/date dividers, first/last/middle and ghost bubbles, source semibold Markdown, seven-line TSX, source Neutral syntax/font/catalog, language/copy controls, timestamps and delivery metadata pass observable composition and2 exact500x1000 light/dark rasters."
+      ]
+    },
+    "ChatMessageList:08": {
+      "status": "verified-local",
+      "assertions": [
+        "Original Basic alternating senders/date-divider/timestamps/statuses and percentage-height VStack pass6 exact600x480 light/dark captures across fixed/auto/overflow contexts."
+      ]
+    }
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "rust",
+        "command": "cargo test --locked",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo check --locked --lib --no-default-features",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo clippy --locked --all-targets -- -D warnings",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo clippy --locked --example showcase --example chat_message_list_acceptance --target wasm32-unknown-unknown -- -D warnings",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo check --locked --example showcase --target wasm32-unknown-unknown",
+        "exit_code": 0
+      },
+      {
+        "kind": "format",
+        "command": "cargo fmt --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "generated",
+        "command": "python3 -B scripts/bundle_styles.py --check;python3 -B scripts/bundle_runtime_modules.py --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "python",
+        "command": "python3 -B scripts/test_verify_queue_contribution.py",
+        "exit_code": 0
+      },
+      {
+        "kind": "python",
+        "command": "python3 -B scripts/test_check_prerequisite_queue_plan.py",
+        "exit_code": 0
+      },
+      {
+        "kind": "python",
+        "command": "python3 -B scripts/check_prerequisite_queue_plan.py --check;python3 -B scripts/index_astryx_tasks.py --check",
+        "exit_code": 0
+      },
+      {
+        "kind": "browser",
+        "command": "run_browser: chat_message_list_acceptance_paint,chat_message_list,chat_message_list_acceptance,code_block,code_block_closure,chat_message_list_closure,chat_message_list_density,chat_message,chat_message_bubble,chat_layout,chat_system_message",
+        "exit_code": 0
+      },
+      {
+        "kind": "browser",
+        "command": "run_browser: icon,icon_button,use_icon,use_icon_lifecycle,use_table_row_status,use_table_row_status_lifecycle,command_palette_item_acceptance,command_palette_item_closure,command_palette_group_closure",
+        "exit_code": 0
+      },
+      {
+        "kind": "rust",
+        "command": "cargo test --locked --test neutral_icons (after parser correction)",
+        "exit_code": 0
+      }
+    ],
+    "rust_doc_tests": 1927,
+    "runner_tests": 45,
+    "planning_tests": 53,
+    "compiled_browser_suites": 20,
+    "exact_rgba_captures": 16,
+    "browser_budget_seconds": 75,
+    "independent_review": "Read-only acceptance review found no bounded blocker and inspected passing runtime logs. It ran no independent browser/build; no such runtime proof is claimed.",
+    "local_full_suite_head": "b57eb41600364d3e83124fe9099e00f66dfde134",
+    "parser_only_followup_head": "4de4410d4ea3614cba6cb2aaf19a71a53c099270",
+    "followup_scope": "Only new test parser changed; six focused catalog tests and strict native all-target Clippy reran. Library/runtime/browser code unchanged; final new-head CI must execute full native suite."
+  },
+  "source_behavior_correction": {
+    "requirement": "ChatMessageList:03",
+    "approved": "User directed following actual pinned library then explicitly said go; documented in audited correction record.",
+    "unchecked_commit": "97433a67a9bcda61f0c95499d9e797eb4d6c1ca2",
+    "approval_doc": "docs/chat-message-list-source-correction.md",
+    "source_blob": "bdfb265682e7d7b5b33aa820b3c29aa5dcc93324",
+    "source_sha256": "dd3c9effc5b496aef8efccb6446dedf76b57d291a0cac9b45ed9347e1cead072"
+  },
+  "appearance_evidence": "Independent manually derived pinned-source HTML/CSS, original tokens/package SVG nodes and source-native Highlight mode; NOT independently executed React/StyleX. Same comparator, fixed clip/matrix/geometry and budget. Range adapter preserves ONLY already-installed candidate Range objects/endpoints across capture-only movement, never supplies expected syntax to candidate. Source-backed oracle fixes: semibold600 Markdown and native-mode source reference.",
+  "remaining_gates": [
+    "Full ChatMessageList and supporting parent migration, full theme adaptations/inheritance/root registration, all stylex/xstyle/ref and component-slot options remain independently open.",
+    "Independent original React/StyleX execution, all viewports/engines/themes/RTL and full dynamic layout/hydration acceptance are not established by this recorded matrix.",
+    "Physical device/assistive speech/once-only actual spoken delivery and hydration remain unclaimed; current evidence is SSR, compiled Dioxus, DOM/AX, native observers, synthetic fixture controls and trusted CDP where explicitly used.",
+    "ListItem Swipe/motion/reorder, TopNavMenu retained20-pixel failure and ResizeHandle/Resizable prerequisites are unchanged."
+  ],
+  "publication_gate": "Still requires clean unchanged exact-head first-attempt push+PR CI, equal checked/proposed/actual trees, confirmed merge/fetched-main ancestry and source revalidation. Canonical closure/inventory credit needs its own separately gated ledger. Prior heads and old failures cannot authorize this head.",
+  "historical_evidence": "All initial failures, interrupted native Clippy run on an older head, old fixtures in Git history, research outcomes and archives are retained. New native/WASM checks passed after actual source changes. No retry policy, diagnostic suppression, new dependency, mask/tolerance/budget/cascade-order relaxation or historical queue dispatch was introduced.",
+  "supersedes_draft_receipt": {
+    "path": "docs/prerequisite-implementation/ChatMessageList.json",
+    "failed_publication_head": "237ef915507d43030bd49e4b9ec34e45f832f467",
+    "push_run": 50709494428,
+    "pr_run": 50709498215,
+    "attempts": 1,
+    "cause": "CI newer Clippy chunks_exact_to_as_chunks rule in new test parser. No job retry or suppression. New code uses as_chunks::<2>() and positively checks remainder. Old receipt bytes and failure logs retained."
+  }
+}

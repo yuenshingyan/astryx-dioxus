@@ -29,19 +29,11 @@ impl ChatMessageStatus {
 
     fn presentation(self) -> (&'static str, &'static str, &'static str) {
         match self {
-            Self::Sending => (
-                "sending",
-                "Sending",
-                "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2",
-            ),
-            Self::Sent => ("sent", "Sent", "m5 12 4 4L19 6"),
-            Self::Delivered => ("delivered", "Delivered", "m2 12 4 4L16 6m-5 8 2 2L23 6"),
-            Self::Read => ("read", "Read", "m2 12 4 4L16 6m-5 8 2 2L23 6"),
-            Self::Error => (
-                "error",
-                "Failed",
-                "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6m0 3h.01",
-            ),
+            Self::Sending => ("sending", "Sending", "clock"),
+            Self::Sent => ("sent", "Sent", "check"),
+            Self::Delivered => ("delivered", "Delivered", "checkDouble"),
+            Self::Read => ("read", "Read", "checkDouble"),
+            Self::Error => ("error", "Failed", "error"),
         }
     }
 }
@@ -86,16 +78,12 @@ pub fn ChatMessageMetadata(
             }
             if let Some(status) = status {
                 {
-                    let (name, fallback, path_data) = status.presentation();
+                    let (name, fallback, icon_name) = status.presentation();
                     let label = status_label.filter(|label| !label.trim().is_empty())
                         .unwrap_or_else(|| use_message(status.message_key(), fallback));
                     rsx! {
                         span { class: "astryx-chat-message-metadata__status", "data-status": name, title: label,
-                            Icon { size: IconSize::ExtraSmall, icon: rsx! {
-                                svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2", stroke_linejoin: "round", stroke_linecap: "round",
-                                    path { d: path_data }
-                                }
-                            } }
+                            Icon { size: IconSize::ExtraSmall, icon: icon_name, color: "inherit" }
                             span { "{label}" }
                         }
                     }

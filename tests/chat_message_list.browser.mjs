@@ -81,7 +81,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const bottomAligned = await overflowGeometry();
   await click('chat-list-align-history');
   await waitFor(`!${log}.querySelector('.astryx-chat-message-list__spacer')`);
-  assert.deepEqual(await overflowGeometry(), bottomAligned);
+  // Pinned ChatMessageList retains the spacer's adjacent 16px flex gap even
+  // when overflowing. Source-backed correction: chat-message-list-source-correction.md.
+  assert.deepEqual(await overflowGeometry(), [bottomAligned[0] - 16, bottomAligned[1] - 16]);
   await click('chat-list-append-history');
   await waitFor(`${log}.querySelector('article:last-child').textContent.trim() === 'Reply 13' && ${atEnd}`);
 

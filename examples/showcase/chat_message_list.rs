@@ -8,7 +8,8 @@ use astryx_dioxus::{
     ChatMessageBubbleGroup, ChatMessageBubbleVariant, ChatMessageList, ChatMessageListAlign,
     ChatMessageMetadata, ChatMessageSender, ChatMessageStatus, ChatSystemMessage,
     ChatSystemMessageVariant, CodeBlockProps, CodeBlockWithLanguage, Divider, HStack, Markdown,
-    MarkdownDensity, SpacingStep, StackWrap, Timestamp, TimestampFormat, Token,
+    MarkdownDensity, SpacingStep, StackWrap, Text, TextColor, TextType, Theme, ThemeName,
+    Timestamp, TimestampFormat, Token, VStack,
 };
 
 const REPORT_CODE: &str = "const [state, dispatch] = useReducer(\n  (state, action) => ({\n    ...state,\n    [action.field]: action.value,\n  }),\n  { name: '', email: '' }\n);";
@@ -33,7 +34,7 @@ fn DensityTranscript(density: ChatDensity, gap: Option<SpacingStep>) -> Element 
             }
             ChatMessage { sender: ChatMessageSender::Assistant,
                 avatar: rsx! { Avatar { name: "Agent", size: avatar_size } },
-                ChatMessageBubble { "Density sets bubble padding and default spacing. Use gap to tune row spacing independently." }
+                ChatMessageBubble { "Density provides default spacing at every level — message gap, bubble padding, and gap between child elements. Use gap to tune row spacing independently." }
             }
         }
     }
@@ -176,9 +177,10 @@ fn HistoryTranscript() -> Element {
 pub(super) fn ChatMessageListExamples() -> Element {
     let mut is_streaming = use_signal(|| false);
     rsx! {
+        Theme { theme: ThemeName::NEUTRAL,
         section { id: "chat-message-list-examples",
             h2 { "ChatMessageList" }
-            div { style: "max-width:600px",
+            VStack { id: "chat-list-basic-recipe", style: "max-width:600px;height:100%",
                 ChatMessageList { id: "chat-list-showcase",
                     ChatSystemMessage { variant: ChatSystemMessageVariant::Divider, "March 15, 2026" }
                     ChatMessage { sender: ChatMessageSender::User,
@@ -195,17 +197,27 @@ pub(super) fn ChatMessageListExamples() -> Element {
             div { style: "max-width:500px",
                 h3 { "ChatMessageList — Density" }
                 div { id: "chat-list-density",
-                    h4 { "Compact" }
-                    DensityTranscript { density: ChatDensity::Compact }
-                    Divider {}
-                    h4 { "Balanced" }
-                    DensityTranscript { density: ChatDensity::Balanced }
-                    Divider {}
-                    h4 { "Spacious" }
-                    DensityTranscript { density: ChatDensity::Spacious }
-                    Divider {}
-                    h4 { "Compact with a larger row gap" }
-                    DensityTranscript { density: ChatDensity::Compact, gap: SpacingStep::Five }
+                    VStack { id: "chat-list-density-recipe", gap: SpacingStep::Four, style: "max-width:500px",
+                        for (index, (label, density)) in [
+                            ("Compact", ChatDensity::Compact),
+                            ("Balanced", ChatDensity::Balanced),
+                            ("Spacious", ChatDensity::Spacious),
+                        ].into_iter().enumerate() {
+                            Fragment { key: "{label}",
+                                if index > 0 { Divider {} }
+                                VStack { gap: SpacingStep::Two,
+                                    Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{label}" }
+                                    VStack { style: "flex:1;min-height:0",
+                                        DensityTranscript { density }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    div { "data-local-extension": "independent-gap",
+                        h4 { "Compact with a larger row gap (separate diagnostic)" }
+                        DensityTranscript { density: ChatDensity::Compact, gap: SpacingStep::Five }
+                    }
                 }
                 h3 { "ChatMessageList — Full Featured" }
                 FullFeatured {}
@@ -224,6 +236,7 @@ pub(super) fn ChatMessageListExamples() -> Element {
                 HistoryTranscript {}
                 DensityDiagnostics {}
             }
+        }
         }
     }
 }
