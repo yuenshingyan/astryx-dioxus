@@ -3,8 +3,8 @@ use dioxus::prelude::*;
 
 use crate::utils::is_renderable::is_renderable;
 use crate::{
-    ButtonSize, ButtonVariant, IconButton, SizeValue, SyntaxTheme, SyntaxThemeDefinition,
-    VisuallyHidden,
+    ButtonSize, ButtonVariant, Icon, IconButton, IconSize, SizeValue, SyntaxTheme,
+    SyntaxThemeDefinition, VisuallyHidden,
 };
 
 use super::grammar::{CodeLanguage, CodeTokenizer, Grammar};
@@ -314,25 +314,20 @@ fn render_block(
     let end_content = end_content.filter(is_renderable);
     let has_actions = has_copy_button || end_content.is_some();
     let feedback = copy_feedback.read();
-    let (copy_name, copy_hint, glyph, path) = match &*feedback {
-        CopyFeedback::Failed(message) => (message, message, "failure", "m4 4 8 8m0-8-8 8"),
-        CopyFeedback::Succeeded(message) => (message, &copy_label, "success", "m3 8 3 3 7-7"),
-        _ => (
-            &copy_label,
-            &copy_label,
-            "copy",
-            "M6 2h7v10H6z M10 12v2H3V5h3",
-        ),
+    let (copy_name, copy_hint, glyph, icon_name) = match &*feedback {
+        CopyFeedback::Failed(message) => (message, message, "failure", "close"),
+        CopyFeedback::Succeeded(message) => (message, &copy_label, "success", "check"),
+        _ => (&copy_label, &copy_label, "copy", "copy"),
     };
     let actions = has_actions.then(|| rsx! {
         div { class: "astryx-code-block__actions", {end_content}
             if has_copy_button {
                 IconButton { label: copy_name.clone(), tooltip: copy_hint.clone(),
                     variant: ButtonVariant::Ghost, size: ButtonSize::Small, class: "astryx-code-block__copy",
+                    style: "color:var(--color-syntax-comment,var(--color-text-secondary))",
                     icon: rsx! {
-                        svg { view_box: "0 0 16 16", width: "1em", height: "1em",
-                            "aria-hidden": "true", "data-copy-glyph": glyph,
-                            path { d: path, stroke: "currentColor", stroke_width: "1.5", fill: "none" }
+                        span { style: "display:inline-flex", "data-copy-glyph": glyph,
+                            Icon { icon: icon_name, size: IconSize::Small, color: "inherit" }
                         }
                     },
                     onclick: move |_| {
@@ -434,7 +429,7 @@ fn render_block(
                                     }
                                     span { class: "astryx-code-block__source", dir: "auto", "data-syntax-ranges": syntax_ranges,
                                         if uses_ranges {
-                                            "{line}{newline}"
+                                            "{line}"
                                         } else if let Some(tokens) = tokens {
                                             for (kind, text) in tokens {
                                                 if let Some(kind) = kind {
@@ -443,11 +438,13 @@ fn render_block(
                                                     "{text}"
                                                 }
                                             }
-                                            "{newline}"
                                         } else {
-                                            "{line}{newline}"
+                                            "{line}"
                                         }
                                     }
+                                    // Keep source text exact without putting a line separator in
+                                    // the source's dir=auto shaping span.
+                                    "{newline}"
                                 }
                             }
                         }

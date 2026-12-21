@@ -73,6 +73,8 @@ strong {font-weight:bolder}
 .ref-token {display:inline-flex;align-items:center;gap:.25rem;padding:0 .5rem;border-radius:.375rem;font-family:inherit;font-size:.75rem;line-height:1.6667;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden;height:24px;background:var(--ref-neutral);color:var(--ref-primary)}
 .ref-token>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;unicode-bidi:isolate}
 .ref-markdown {font-family:inherit;color:var(--ref-primary);line-height:1.4286;font-size:.875rem;width:100%;max-width:100%;min-width:0;overflow-wrap:break-word}
+/* Pinned Markdown.tsx styles.bold uses --font-weight-semibold (600), not UA bold 700. */
+.ref-markdown strong {font-weight:600}
 /* Each source Markdown call has one paragraph, both first and last: zero margins. */
 .ref-paragraph {margin-block:0}
 .ref-code {position:relative;isolation:isolate;display:flex;flex-direction:column;margin:0;background:var(--ref-syntax-bg);overflow:hidden;width:fit-content;min-width:min(100%,400px);max-width:100%;border-radius:.625rem;border:1px solid var(--ref-border);font-family:var(--ref-code-font);font-size:1em}
@@ -89,6 +91,11 @@ strong {font-weight:bolder}
 .ref-code [data-token=keyword] {color:light-dark(#6b187c,#efa8ff)}
 .ref-code [data-token=string] {color:light-dark(#0b5615,#a4d6a3)}
 .ref-code [data-token=function] {color:light-dark(#00458c,#a1caff)}
+/* Pinned auto mode uses native Highlight ranges in Chromium, not split token spans. */
+.ref-code ::highlight(ref-code-punctuation),.ref-code ::highlight(ref-code-operator) {color:var(--ref-punctuation)}
+.ref-code ::highlight(ref-code-keyword) {color:light-dark(#6b187c,#efa8ff)}
+.ref-code ::highlight(ref-code-string) {color:light-dark(#0b5615,#a4d6a3)}
+.ref-code ::highlight(ref-code-function) {color:light-dark(#00458c,#a1caff)}
 </style>
 <template data-example="basic">
   <div class="ref-list" role="log" aria-live="polite" tabindex="0" data-density="balanced"><div class="ref-inner">

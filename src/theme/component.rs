@@ -9,6 +9,7 @@ use super::define_theme::{
 };
 use super::syntax::SyntaxThemeDefinition;
 use super::theme_motion::{MotionCharacter, motion_tokens};
+use crate::themes::neutral::icon_factory as neutral_icon_factory;
 use crate::{IconFactory, InvalidIconName};
 
 /// A named stylesheet-backed or runtime theme.
@@ -33,7 +34,7 @@ impl ThemeName {
     pub const CORE: Self = Self::builtin("core");
     /// Astryx brand overrides.
     pub const ASTRYX: Self = Self::builtin("astryx");
-    /// Neutral palette overrides.
+    /// Neutral palette and its original Lucide semantic icon catalog.
     pub const NEUTRAL: Self = Self::builtin("neutral");
 
     const fn builtin(name: &'static str) -> Self {
@@ -93,7 +94,17 @@ impl ThemeName {
     }
 
     pub(super) fn icon_factory(&self, name: &str) -> Option<IconFactory> {
-        self.runtime.as_ref()?.icons.as_ref()?.get(name)
+        if let Some(icons) = self
+            .runtime
+            .as_ref()
+            .and_then(|runtime| runtime.icons.as_ref())
+        {
+            return icons.get(name);
+        }
+        if self.name == "neutral" {
+            return neutral_icon_factory(name);
+        }
+        None
     }
 
     /// Sets motion character and tempo. Finite tempos clamp to 0.75–1.5;

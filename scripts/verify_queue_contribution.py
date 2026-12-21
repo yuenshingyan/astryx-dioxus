@@ -110,6 +110,12 @@ def selection(changed, candidates):
             browser_required = True
             owners.update({"list", "list_closure", "list_item", "list_item_closure",
                            "list_item_actions", "item", "item_closure"})
+        if file.startswith("src/themes/neutral/") or file == "src/theme/component.rs":
+            implementation = True
+            browser_required = True
+            owners.update({"neutral_icons", "theme", "theme_icon_factories", "use_icon",
+                           "use_icon_closure", "use_icon_lifecycle", "icon", "icon_button",
+                           "code_block", "code_block_closure", "chat_message_list_acceptance_paint"})
         if file in {"src/chat/chat_context.rs", "src/chat/chat_message.rs",
                     "src/chat/chat_message_context.rs", "src/chat/chat_message_list.rs",
                     "src/chat/chat_message_bubble.rs", "src/chat/chat_message_metadata.rs",

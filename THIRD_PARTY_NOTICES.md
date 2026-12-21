@@ -1,5 +1,15 @@
 # Third-party notices
 
+## Neutral Lucide icon catalog
+
+`src/themes/neutral/icons.rs` ports the 29 mappings from Meta Astryx's
+`packages/themes/neutral/src/icons.tsx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Artwork is from the pinned `lucide-react` 1.67.0 package, without a runtime dependency.
+Copyright (c) 2026 Lucide Icons and Contributors; Feather-derived artwork is
+Copyright (c) 2013-present Cole Bemis. The complete unchanged ISC and Feather MIT
+notices are in [`tests/fixtures/neutral-icons/LICENSE`](tests/fixtures/neutral-icons/LICENSE).
+Exact package/node hashes and aliases are recorded in the adjacent `source.json`.
+
 ## Meta Astryx
 
 The implementations under `src/toast/`, `src/avatar/`, `src/token/`, `src/stack_item/`, `src/aspect_ratio/`, `src/blockquote/`, `src/badge/`, `src/button/`, `src/button_group/`, `src/card/`, `src/clickable_card/`, `src/selectable_card/`, `src/private_attributes/`, `src/layout/`, `src/divider/`, `src/icon/`, `src/icon_button/`, `src/progress_bar/`, `src/motion/`, `src/visually_hidden/`, `src/skeleton/`, `src/spinner/`, `src/status_dot/`, `src/size_context/`, `src/input_group/`, `src/kbd/`, `src/layer/`, `src/link/`, `src/text/`, `src/theme/`, `src/hooks/`, `src/tooltip/`, `src/interactive_role_context/`, `src/i18n/`, and `src/utils/`, together with `assets/button-group-controller.js` and `assets/astryx.css` adapt Meta Astryx's Button, Link/Text typography and navigation, Spinner, icon sizing/lookup, grouping/context contracts, tooltip/press behavior, design tokens, and implemented theme values:

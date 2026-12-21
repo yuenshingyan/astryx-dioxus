@@ -137,6 +137,16 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(selection({path}, candidates),
                                  (True, True, ["list_item_closure"], names))
 
+    def test_neutral_catalog_selects_provider_lookup_and_composed_paint(self):
+        candidates = {"tests/neutral_icons.rs", "tests/theme_icon_factories.rs", "tests/use_icon_closure.rs",
+                      "tests/code_block.browser.mjs", "tests/icon.browser.mjs",
+                      "tests/use_icon_lifecycle.browser.mjs", "tests/chat_message_list_acceptance_paint.browser.mjs"}
+        for path in ["src/themes/neutral/icons.rs", "src/themes/neutral/mod.rs", "src/theme/component.rs"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True,
+                    ["neutral_icons", "theme_icon_factories", "use_icon_closure"],
+                    ["chat_message_list_acceptance_paint", "code_block", "icon", "use_icon_lifecycle"]))
+
     def test_chat_density_selects_inheritance_closure_and_enclosing_consumers(self):
         self.assertEqual(BROWSER_TARGETS["chat_message_list_acceptance"],
                          ("chat_message_list_acceptance", "CHAT_LIST_ACCEPTANCE_URL"))
@@ -204,7 +214,7 @@ class SelectionTests(unittest.TestCase):
         for owner in ["src/theme/component.rs", "src/icon/global_icon_registry.rs", "assets/styles/theme/tokens.css"]:
             self.assertEqual(
                 selection({owner}, suites),
-                (True, owner.endswith(".css"), ["theme_icon_factories", "use_table_row_status_closure"],
+                (True, owner.endswith(".css") or owner == "src/theme/component.rs", ["theme_icon_factories", "use_table_row_status_closure"],
                  ["use_table_row_status", "use_table_row_status_lifecycle"]),
             )
 

@@ -25,8 +25,8 @@ const cases = [
 ];
 
 async function present({settings, scheme, reference}) {
-  // Keep live nodes (including CodeBlock's native highlight ranges) in their
-  // original document. Cloning the candidate would discard those ranges.
+  // Capture the real live subtree. Preserve preexisting native Range endpoints
+  // across capture-only reparenting; never construct syntax data from expectations.
   window.__chatPaintRestore?.();
   document.getElementById('chat-list-paint-capture')?.remove();
   const {width, height, contextHeight, example} = settings;
@@ -118,16 +118,23 @@ async function present({settings, scheme, reference}) {
         line.className = 'ref-code-line';
         const content = doc.createElement('span');
         content.dir = 'auto';
-        let end = 0;
+        // Original auto mode selects native ranges in this Chromium context.
+        // Keep one text node per line; token-span fragmentation changes glyph positions.
+        const textNode = doc.createTextNode(text);
+        content.append(textNode);
+        const registry = doc.defaultView.CSS?.highlights;
+        const NativeHighlight = doc.defaultView.Highlight;
+        if (!registry || !NativeHighlight) throw new Error('Pinned native highlight mode is unavailable');
         for (const match of text.matchAll(pattern)) {
-          content.append(text.slice(end, match.index));
-          const token = doc.createElement('span');
-          token.dataset.token = match[1] ? 'string' : match[2] ? 'keyword' : match[3] ? 'function' : match[4] ? 'operator' : 'punctuation';
-          token.textContent = match[0];
-          content.append(token);
-          end = match.index + match[0].length;
+          const kind = match[1] ? 'string' : match[2] ? 'keyword' : match[3] ? 'function' : match[4] ? 'operator' : 'punctuation';
+          const name = `ref-code-${kind}`;
+          const highlight = registry.get(name) ?? new NativeHighlight();
+          const range = doc.createRange();
+          range.setStart(textNode, match.index);
+          range.setEnd(textNode, match.index + match[0].length);
+          highlight.add(range);
+          registry.set(name, highlight);
         }
-        content.append(text.slice(end));
         line.append(content);
         code.append(line);
       }
@@ -135,6 +142,23 @@ async function present({settings, scheme, reference}) {
   } else {
     stage.dataset.astryxTheme = 'neutral';
     doc = document;
+    list = document.querySelectorAll(settings.selector)[settings.index ?? 0];
+    if (!list) throw new Error(`Missing actual named list: ${settings.selector} / ${settings.index ?? 0}`);
+    const ranges = [];
+    for (const highlight of document.defaultView.CSS?.highlights?.values() ?? []) {
+      for (const range of highlight) {
+        if (list.contains(range.startContainer) && list.contains(range.endContainer)) {
+          ranges.push({range, start: range.startContainer, from: range.startOffset,
+            end: range.endContainer, to: range.endOffset});
+        }
+      }
+    }
+    const restoreRanges = () => {
+      for (const {range, start, from, end, to} of ranges) {
+        range.setStart(start, from);
+        range.setEnd(end, to);
+      }
+    };
     container = document.createElement('div');
     container.style.cssText = contextCss;
     const wrapper = document.createElement('div');
@@ -143,17 +167,17 @@ async function present({settings, scheme, reference}) {
       : example === 'density'
         ? 'display:flex;flex-direction:column;flex:1;min-height:0;'
         : 'display:flex;flex-direction:column;max-width:500px;justify-content:center;';
-    list = document.querySelectorAll(settings.selector)[settings.index ?? 0];
-    if (!list) throw new Error(`Missing actual named list: ${settings.selector} / ${settings.index ?? 0}`);
     const placeholder = document.createComment('restore live named ChatMessageList');
     list.before(placeholder);
     window.__chatPaintRestore = () => {
       placeholder.replaceWith(list);
+      restoreRanges();
       delete window.__chatPaintRestore;
     };
     wrapper.append(list);
     container.append(wrapper);
     stage.append(container);
+    restoreRanges();
   }
   await Promise.all([400, 500, 700].map(weight => doc.fonts.load(`${weight} 14px Figtree`)));
   await doc.fonts.ready;
@@ -173,7 +197,36 @@ async function present({settings, scheme, reference}) {
       const rect = node.getBoundingClientRect();
       return rect.left < 0 || rect.top < 0 || rect.right > width || rect.bottom > height;
     }).map(node => ({text: node.textContent, box: box(node)}));
-  return {list: box(list), rows: [...list.querySelectorAll('article')].map(box), escaped,
+  const bubbles = [...list.querySelectorAll('.ref-bubble,.astryx-chat-message-bubble')].map(node => {
+    const style = doc.defaultView.getComputedStyle(node);
+    return {box: box(node), background: style.backgroundColor, radius: style.borderRadius,
+      width: style.width, maxWidth: style.maxWidth, boxSizing: style.boxSizing};
+  });
+  const codeBlocks = [...list.querySelectorAll('.ref-code,.astryx-code-block')].map(node => {
+    const button = node.querySelector('button');
+    const svg = button?.querySelector('svg');
+    const line = node.querySelector('.astryx-code-block__source,.ref-code-line>span');
+    const lineStyle = line && doc.defaultView.getComputedStyle(line);
+    const charRects = [];
+    if (line?.firstChild?.nodeType === Node.TEXT_NODE) {
+      for (let index = 0; index < Math.min(14, line.firstChild.length); index += 1) {
+        const range = doc.createRange();
+        range.setStart(line.firstChild, index);
+        range.setEnd(line.firstChild, index + 1);
+        const rect = range.getBoundingClientRect();
+        charRects.push([rect.x, rect.y, rect.width, rect.height]);
+      }
+    }
+    return {box: box(node), button: button && box(button), svg: svg && box(svg),
+      color: button && doc.defaultView.getComputedStyle(button).color,
+      artwork: svg?.outerHTML, firstLine: line?.outerHTML, charRects,
+      lineStyle: lineStyle && {font: lineStyle.font, color: lineStyle.color,
+        kerning: lineStyle.fontKerning, spacing: lineStyle.letterSpacing,
+        smoothing: lineStyle.webkitFontSmoothing, ligatures: lineStyle.fontVariantLigatures,
+        punctuation: doc.defaultView.getComputedStyle(line, '::highlight(astryx-code-punctuation)').color,
+        refPunctuation: doc.defaultView.getComputedStyle(line, '::highlight(ref-code-punctuation)').color}};
+  });
+  return {list: box(list), rows: [...list.querySelectorAll('article')].map(box), bubbles, codeBlocks, escaped,
     origin: [visualViewport.pageLeft, visualViewport.pageTop]};
 }
 

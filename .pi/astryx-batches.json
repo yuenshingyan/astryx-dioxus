@@ -7478,7 +7478,7 @@
           },
           {
             "id": "ChatMessageList:03",
-            "text": "`align`: `top`, `bottom` (default); spacer bottom-aligns short conversations only, overflow/auto-scroll remains same."
+            "text": "`align`: `top`, `bottom` (default); bottom adds a flex spacer and retains its adjacent row gap even in auto-height/overflow; top omits the spacer. Scrolling and auto-scroll remain owned by ChatLayout, not the list."
           },
           {
             "id": "ChatMessageList:04",

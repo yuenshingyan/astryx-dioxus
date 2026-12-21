@@ -1,4 +1,47 @@
-# ChatMessageList appearance acceptance — blocked source replay
+# ChatMessageList bounded acceptance verification
+
+## Current verified candidate
+
+The user explicitly directed matching the pinned library and authorized the
+[source-backed correction](chat-message-list-source-correction.md). The original
+spacer/sentinel flow, Neutral catalog/syntax/font data and actual recipe theme
+context are now used. All 16 recorded light/dark comparisons pass exact decoded
+RGBA plus unchanged geometry/escape checks, within the same 75-second budget.
+This is independent source-derived HTML/CSS replay, **not executed React**.
+
+The final candidate passed 1,927 Rust/doc tests, 45 runner regressions, 53 public
+planning regressions, no-default library, format/bundle checks, strict native/WASM
+Clippy and the showcase WASM check. Twenty compiled-browser suites passed:
+11 Chat/CodeBlock/source-paint suites and nine icon/hook/palette regression suites.
+Independent read-only review found no bounded acceptance blocker. Its inspection
+is not additional runtime evidence. New-head CI/publication remains mandatory.
+
+The two oracle corrections are independently supported by pinned source, not
+fitted to candidate pixels: Markdown `styles.bold` is semibold600, not UA bold700;
+and Chromium auto-mode CodeBlock uses native Highlight ranges, not token spans.
+Original failed fixtures/logs remain in history. No comparator, tolerance, mask,
+capture dimensions, row assertions or budget was relaxed.
+
+Capture-only DOM moves also required preserving preexisting registered Highlight
+Range objects and their original node/offset endpoints. Otherwise the browser
+collapses endpoints when an ancestor is detached. The adapter snapshots only
+already-installed ranges inside the real candidate and restores them after both
+capture movement and return. It invents no ranges or syntax expectations and
+changes no component data. A fixed-on-list diagnostic produced different
+compositor results and was discarded with its failure retained; the original
+recorded capture matrix remains unchanged.
+
+The source behavior correction authenticates exactly `ChatMessageList:03`, the
+old/new text, byte-identical pinned source and an ancestor commit with the new
+wording still unchecked. Historical instructions/report/result bytes remain
+unchanged. The original ContainerReveal audit is not broadened. Inventory/parent
+credit must wait for a separately gated closure ledger after implementation merge.
+
+Full React/StyleX execution, devices, speech, hydration and complete parent
+migration remain open. The historical investigation below is retained evidence,
+not the status of the current verified candidate.
+
+## Historical investigation checkpoint
 
 ## Status and scope
 

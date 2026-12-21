@@ -8,8 +8,8 @@ use astryx_dioxus::{
     ChatMessageBubbleGroup, ChatMessageBubbleVariant, ChatMessageList, ChatMessageListAlign,
     ChatMessageMetadata, ChatMessageSender, ChatMessageStatus, ChatSystemMessage,
     ChatSystemMessageVariant, CodeBlockProps, CodeBlockWithLanguage, Divider, HStack, Markdown,
-    MarkdownDensity, SpacingStep, StackWrap, Text, TextColor, TextType, Timestamp, TimestampFormat,
-    Token, VStack,
+    MarkdownDensity, SpacingStep, StackWrap, Text, TextColor, TextType, Theme, ThemeName,
+    Timestamp, TimestampFormat, Token, VStack,
 };
 
 const REPORT_CODE: &str = "const [state, dispatch] = useReducer(\n  (state, action) => ({\n    ...state,\n    [action.field]: action.value,\n  }),\n  { name: '', email: '' }\n);";
@@ -177,6 +177,7 @@ fn HistoryTranscript() -> Element {
 pub(super) fn ChatMessageListExamples() -> Element {
     let mut is_streaming = use_signal(|| false);
     rsx! {
+        Theme { theme: ThemeName::NEUTRAL,
         section { id: "chat-message-list-examples",
             h2 { "ChatMessageList" }
             VStack { id: "chat-list-basic-recipe", style: "max-width:600px;height:100%",
@@ -235,6 +236,7 @@ pub(super) fn ChatMessageListExamples() -> Element {
                 HistoryTranscript {}
                 DensityDiagnostics {}
             }
+        }
         }
     }
 }

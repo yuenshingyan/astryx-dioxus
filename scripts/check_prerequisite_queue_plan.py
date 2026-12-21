@@ -22,6 +22,16 @@ AUDITED_TEMPLATE_CORRECTIONS = {
         "5fcb4b37034473e29480ce8bd9b29a4b176d11ceffb788523c941e043b35e615",
     ),
 }
+# Separately authorized implementation/prose conflict; never a generic correction gate.
+AUDITED_SOURCE_BEHAVIOR_CORRECTIONS = {
+    "ChatMessageList:03": (
+        "`align`: `top`, `bottom` (default); spacer bottom-aligns short conversations only, overflow/auto-scroll remains same.",
+        "`align`: `top`, `bottom` (default); bottom adds a flex spacer and retains its adjacent row gap even in auto-height/overflow; top omits the spacer. Scrolling and auto-scroll remain owned by ChatLayout, not the list.",
+        "packages/core/src/Chat/ChatMessageList.tsx",
+        "bdfb265682e7d7b5b33aa820b3c29aa5dcc93324",
+        "dd3c9effc5b496aef8efccb6446dedf76b57d291a0cac9b45ed9347e1cead072",
+    ),
+}
 SHARED = {
     "src/lib.rs", "src/dialog/mod.rs", "src/tooltip/mod.rs",
     "examples/showcase.rs", "assets/astryx.css", "assets/styles/order.txt",
@@ -169,7 +179,7 @@ def check_closure_coverage(originals, current, claimed):
 
 
 def corrected_requirement_texts(root, registry, originals, current_texts, index):
-    """Audit template-inventory corrections committed before checkbox closure."""
+    """Authenticate separately approved corrections before checkbox closure."""
     expected = dict(originals)
     seen = set()
     for row in registry.get("local_requirement_corrections", []):
@@ -217,6 +227,47 @@ def corrected_requirement_texts(root, registry, originals, current_texts, index)
             raise ValueError("Inventory correction must precede closure as an unchecked requirement")
         expected[ident] = row["corrected_text"]
         seen.add(ident)
+    for row in registry.get("local_source_behavior_corrections", []):
+        ident = row["requirement"]
+        path = Path(row["source_fixture"])
+        commit = row["unchecked_commit"]
+        audit = tuple(row.get(key) for key in (
+            "original_text", "corrected_text", "source_path", "source_git_blob", "source_sha256",
+        ))
+        if (ident in seen or ident not in originals
+                or AUDITED_SOURCE_BEHAVIOR_CORRECTIONS.get(ident) != audit
+                or row.get("kind") != "pinned-implementation-behavior"
+                or row.get("original_text") != originals[ident]
+                or current_texts.get(ident) != row.get("corrected_text")
+                or row.get("source_pin") != index.PIN or not row.get("reason")
+                or path.as_posix() != "tests/fixtures/chat-message-list-acceptance/ChatMessageList.source.tsx"
+                or row.get("approval_doc") != "docs/chat-message-list-source-correction.md"
+                or len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
+            raise ValueError("Invalid source-backed behavior correction")
+        data = (root / path).read_bytes()
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        if blob != row["source_git_blob"] or hashlib.sha256(data).hexdigest() != row["source_sha256"]:
+            raise ValueError("Behavior correction source hashes changed")
+        ancestor = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=root,
+            capture_output=True, check=False,
+        )
+        if ancestor.returncode != 0:
+            raise ValueError("Behavior correction needs an ancestor unchecked commit")
+        prior = subprocess.check_output(
+            ["git", "show", f"{commit}:COMPONENT_CHECKLIST.md"], cwd=root, text=True,
+        )
+        unchecked = {task["id"]: task["text"]
+                     for entry in index.inventory(prior) for task in entry["tasks"]}
+        if unchecked.get(ident) != row["corrected_text"]:
+            raise ValueError("Behavior correction must precede closure as an unchecked requirement")
+        approval = subprocess.check_output(
+            ["git", "show", f"{commit}:{row['approval_doc']}"], cwd=root,
+        )
+        if approval != (root / row["approval_doc"]).read_bytes():
+            raise ValueError("Behavior correction approval record changed")
+        expected[ident] = row["corrected_text"]
+        seen.add(ident)
     return expected
 
 
@@ -258,6 +309,9 @@ def check_local_closures(root, plan, index, expected, tasks):
                          for line in checklist.splitlines())
     texts = {task["id"]: task["text"] for entry in index.inventory(unmarked) for task in entry["tasks"]}
     expected_texts = corrected_requirement_texts(root, plan, originals, texts, index)
+    if any(texts.get(ident) != expected_texts[ident]
+           for ident in AUDITED_SOURCE_BEHAVIOR_CORRECTIONS if ident in texts):
+        raise ValueError("Approved behavior text requires its exact audited correction")
     claimed = Counter()
     closures = {}
     for row in plan.get("local_requirement_closures", []):
