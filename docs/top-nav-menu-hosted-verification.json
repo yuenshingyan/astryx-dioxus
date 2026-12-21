@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "kind": "research-verification-not-component-acceptance",
+  "base": "e389bc763e93217eb4245e162ea0aec64959f16d",
+  "original_source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "deployment": {
+    "id": 7855413233,
+    "status_id": 22424609486,
+    "state": "success",
+    "url": "https://astryx-4184giywf-fbopensource.vercel.app"
+  },
+  "browser": "Chrome/159.0.8154.110",
+  "new_dependency_installations": [],
+  "core_scope": {
+    "public_default_maps": 13,
+    "tokens": 211,
+    "domain_and_full_theme_acceptance": false
+  },
+  "trusted_pointer_events": 88,
+  "captures": [
+    {
+      "scheme": "light",
+      "state": "closed",
+      "size": [
+        600,
+        224
+      ],
+      "rgba_at_113_8": [
+        250,
+        252,
+        252,
+        255
+      ],
+      "sha256": "8265a5398bf5d63496b9d5f1e12fe2a98814ddc3c345e78a8bd4b33df71f20bc"
+    },
+    {
+      "scheme": "light",
+      "state": "open",
+      "size": [
+        600,
+        224
+      ],
+      "rgba_at_113_8": [
+        249,
+        251,
+        251,
+        255
+      ],
+      "sha256": "1a52743516bfb6719adefe0420b40956d2c3eed91acb7ede97d92555f61bc90d"
+    },
+    {
+      "scheme": "light",
+      "state": "first row hovered",
+      "size": [
+        600,
+        224
+      ],
+      "rgba_at_113_8": [
+        249,
+        251,
+        251,
+        255
+      ],
+      "sha256": "ad9cc3c536fd414b05eea1f2605d971f1dce2a2dd63fc5dcc921373272658fe2"
+    },
+    {
+      "scheme": "dark",
+      "state": "closed",
+      "size": [
+        600,
+        224
+      ],
+      "rgba_at_113_8": [
+        38,
+        38,
+        41,
+        255
+      ],
+      "sha256": "3bd72ab977d54ef2073758553b674025ee40c615b6453167abd611bf3236c383"
+    },
+    {
+      "scheme": "dark",
+      "state": "open",
+      "size": [
+        600,
+        224
+      ],
+      "rgba_at_113_8": [
+        38,
+        38,
+        41,
+        255
+      ],
+      "sha256": "921c81ea1cdc71ce4d10aae1d0c4e75edc1ceb9eb500ec387a5206a356621570"
+    },
+    {
+      "scheme": "dark",
+      "state": "first row hovered",
+      "size": [
+        600,
+        224
+      ],
+      "rgba_at_113_8": [
+        38,
+        38,
+        41,
+        255
+      ],
+      "sha256": "fe6b5e0b864981b342ee557aec0601bd59a40567d38a2f558eca4e32e79175c5"
+    }
+  ],
+  "full_frame_diagnostic": {
+    "corner_exception_tiles": [],
+    "changed_pixels": [
+      0,
+      1020,
+      1020,
+      23,
+      1062,
+      1061
+    ],
+    "source_context": "deployed preview iframe",
+    "candidate_context": "existing top-level clone adapter",
+    "acceptance": false
+  },
+  "canonical_gate": {
+    "result": "failed",
+    "retained_dark_open_home_pixels": 20,
+    "first_point": [
+      113,
+      8
+    ],
+    "reference_rgba": [
+      38,
+      38,
+      41,
+      255
+    ],
+    "candidate_rgba": [
+      40,
+      40,
+      43,
+      255
+    ],
+    "relaxed": false
+  },
+  "inventory_credit": 0,
+  "production_changes": [],
+  "limits": [
+    "No complete migration credit",
+    "No new source-candidate context-equivalence claim",
+    "No device, speech or hydration parity acceptance"
+  ],
+  "local_artifact_root": ".git/astryx-evidence/top-nav-menu-source-e389bc76/hosted-original",
+  "artifact_hashes": {
+    "captures.json": "ee9822c0a85ce6f4ad06f5449b09dd1eab7f7c79732184e16eb1ef246b142474",
+    "trusted-pointer-events.json": "8e30d0d5918561fd326a085866912d8600a9f7bf523e183f8bc04143aa461bdc",
+    "original-runtime.json": "fa1191391d75a9f12138390bb58bf95fd503db47308a893e2567edb5b31c2b95",
+    "original-playground-source.tsx": "93448f3910c3c0d5a104a01fda051dddcf3691e4dca2834e6b432e66ffc71beb",
+    "all-observer-events.json": "f1d47191f65b41378fd1106e71c09a6166ab2586f59ef9937d00c3d0ecfc03f3"
+  }
+}
