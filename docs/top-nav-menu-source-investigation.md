@@ -53,7 +53,13 @@ Its result explicitly means diagnostics completed, not zero raster differences.
 All source/reproduction work used the main-based worktree, not private runtime.
 No old queue outcome, report, worktree registration or hold was rewritten.
 
-## Recommended next evidence
+## Historical recommendation (superseded)
+
+The installed browser subsequently executed Meta's hosted build of the exact pin.
+No dependency installation was needed. See
+[top-nav-menu-hosted-verification.md](top-nav-menu-hosted-verification.md) for the
+actual source-runtime results and preserved verification limits. The earlier
+recommendation below is retained as historical reasoning, not a pending request.
 
 The hand-written HTML reference and port still differ in paint without an
 identified implementation defect. Direct execution of the actual pinned React /
