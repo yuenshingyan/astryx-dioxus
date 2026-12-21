@@ -35,6 +35,12 @@
   ],
   "local_requirement_closures": [
     {
+      "component": "ChatMessageList",
+      "requirements": ["ChatMessageList:01", "ChatMessageList:02", "ChatMessageList:03", "ChatMessageList:04", "ChatMessageList:05", "ChatMessageList:06", "ChatMessageList:07", "ChatMessageList:08"],
+      "receipt": "docs/prerequisite-implementation/ChatMessageList-acceptance.json",
+      "sha256": "615cd5b35816a3c3f2118810a6b0105f6cf74c85af292c4ad635b1244ad15723"
+    },
+    {
       "component": "useMediaQuery",
       "requirements": ["useMediaQuery:01", "useMediaQuery:02", "useMediaQuery:03"],
       "receipt": "docs/prerequisite-implementation/useMediaQuery.json",

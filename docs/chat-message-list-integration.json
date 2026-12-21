@@ -1,0 +1,70 @@
+{
+  "component": "ChatMessageList",
+  "implementation_publication": {
+    "phase": "verified-merged-on-main",
+    "component": "ChatMessageList",
+    "pr": 531,
+    "branch": "test/chat-message-list-acceptance",
+    "head": "e4c6cae75a78ebb7a72675ecf7aed215eea28f97",
+    "ci": {
+      "pull_request": {
+        "run": "50710325034",
+        "attempt": 1,
+        "event": "pull_request",
+        "conclusion": "success",
+        "headSha": "e4c6cae75a78ebb7a72675ecf7aed215eea28f97"
+      },
+      "push": {
+        "run": "50710320880",
+        "attempt": 1,
+        "event": "push",
+        "conclusion": "success",
+        "headSha": "e4c6cae75a78ebb7a72675ecf7aed215eea28f97"
+      }
+    },
+    "checked_tree": "43444f8bc8bc7b73dcd5a6f0c1477ede52b69366",
+    "proposed_tree": "43444f8bc8bc7b73dcd5a6f0c1477ede52b69366",
+    "base": "d6918fb6be9d19f8c8823faeb5ef231da5ea4e79",
+    "merge_commit": "3700071fdc0aceb1712d65c394de24cd38f663bc",
+    "actual_tree": "43444f8bc8bc7b73dcd5a6f0c1477ede52b69366",
+    "fetched_main_ancestry": "passed"
+  },
+  "source_revalidation": {
+    "status": "passed",
+    "merge": "3700071fdc0aceb1712d65c394de24cd38f663bc",
+    "fingerprint": "418f65d642abac7c4db9db066087bed056a4c8db4eb97349d3d961e7003abab6"
+  },
+  "acceptance_receipt": {
+    "path": "docs/prerequisite-implementation/ChatMessageList-acceptance.json",
+    "sha256": "615cd5b35816a3c3f2118810a6b0105f6cf74c85af292c4ad635b1244ad15723"
+  },
+  "bounded_requirements": [
+    "ChatMessageList:01",
+    "ChatMessageList:02",
+    "ChatMessageList:03",
+    "ChatMessageList:04",
+    "ChatMessageList:05",
+    "ChatMessageList:06",
+    "ChatMessageList:07",
+    "ChatMessageList:08"
+  ],
+  "inventory": {
+    "before": 220,
+    "after": 221,
+    "total": 261,
+    "outside_after": 40,
+    "open_before": 2229,
+    "open_after": 2221,
+    "bounded_details_after": 68
+  },
+  "ledger_gate": "Separate clean exact-head first-attempt push/PR CI and checked/proposed/actual tree/merge/ancestry gates required for this bookkeeping candidate. Implementation acceptance does not authorize a stale ledger head.",
+  "preservation": "Only ChatMessageList inventory row changes; historical assignments/candidate paths/recoveries/source correction receipt and all old results/reports/holds preserved. Full parent remains unchecked.",
+  "limits": "Exact source replay is not actual React, speech/device or hydration; complete parent and all broad support migrations remain open.",
+  "failed_draft": {
+    "head": "237ef915507d43030bd49e4b9ec34e45f832f467",
+    "push": 50709494428,
+    "pull_request": 50709498215,
+    "attempt": 1,
+    "resolution": "Code changed to as_chunks parser with remainder assertion; failures retained, no job retry/suppression."
+  }
+}

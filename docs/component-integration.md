@@ -18,7 +18,17 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**220 / 261 integrated; 41 outside integration.** CommandPaletteItem was verified
+**221 / 261 integrated; 40 outside integration.** ChatMessageList was verified
+merged in [#531](https://github.com/yuenshingyan/astryx-dioxus/pull/531), advancing
+220 → 221 after all eight bounded detail contracts passed. Its 1,927 Rust/doc
+tests, 20 compiled browsers and 16 exact light/dark source replays retain full
+parent/actual React/device/speech/hydration limits. The user-authorized source
+correction is separately hash/ancestor authenticated; historical assignments and
+failed CI237ef915 remain preserved, not retried. [Publication proof](chat-message-list-integration.json)
+records corrected-head first-attempt push/PR CI, matching checked/proposed/actual
+trees, merge ancestry and source revalidation. This ledger has its own gates.
+
+CommandPaletteItem was verified
 merged in [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527), advancing
 219 → 220 with all six exact bounded details proved. Omitted highlight/selection
 now inherit context; explicit false overrides, actual callback/scroll/press behavior
@@ -28,8 +38,9 @@ first-attempt exact-head CI events, checked/proposed/actual tree equality,
 fetched-main ancestry and all24 contribution-path/source fingerprint revalidation.
 This ledger requires its own exact-head CI/merge; no source parent/manual credit,
 retry, suppression, budget or comparator change is implied.
-The nine hooks retain50 details, Group four and Item six: **60 bounded details**,
-with **2,229 open IDs** and all eleven full-migration parents still open.
+The nine hooks retain50 details, Group four, Item six and ChatMessageList eight:
+**68 bounded details**, with **2,221 open IDs** and all twelve bounded-slice
+full-migration parents still open.
 The preceding [Group proof](command-palette-group-integration.json) retains
 #518 and the218 →219 checkpoint, verified prerequisites #512–517, and strict
 historical-assignment/report/result/archive/hold preservation.
@@ -42,6 +53,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 
 | Component | PR | Verified merge on fetched main |
 | --- | --- | --- |
+| ChatMessageList | [#531](https://github.com/yuenshingyan/astryx-dioxus/pull/531) | `3700071fdc0aceb1712d65c394de24cd38f663bc` |
 | CommandPaletteItem | [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) | `7b41bb4797b2c302a7619c564d0c6728d7729937` |
 | CommandPaletteGroup | [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518) | `10b3703693d20c18596a5a60d603a5318cde38bd` |
 | useTableFilterState | [#248](https://github.com/yuenshingyan/astryx-dioxus/pull/248) | `8671e3e3fb133d4819eb21252a3b64ee8dbd0cc8` |
