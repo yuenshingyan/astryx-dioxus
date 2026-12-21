@@ -83,8 +83,13 @@ fn source() -> (Attributes<'static>, Vec<SourceIcon<'static>>) {
             icons.last_mut().unwrap().svg_class = quoted_fields(line)[1];
         } else if line.starts_with("[\"") {
             let fields = quoted_fields(line);
-            let mut attributes = fields[1..]
-                .chunks_exact(2)
+            let (pairs, remainder) = fields[1..].as_chunks::<2>();
+            assert!(
+                remainder.is_empty(),
+                "source attributes must be key/value pairs"
+            );
+            let mut attributes = pairs
+                .iter()
                 .filter(|pair| pair[0] != "key")
                 .map(|pair| (pair[0], pair[1]))
                 .collect::<Vec<_>>();
