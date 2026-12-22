@@ -1,0 +1,54 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "kind": "original-files-read-partially-adapted-not-whole-upstream-suite-execution",
+  "files": [
+    {
+      "path": "packages/cli/assets/templates/blocks/components/createAnimator/AnimatorPlayingCardsVanilla.doc.mjs",
+      "git_blob": "2573e34d272c7f203e3a170e4a8101bed1049984",
+      "sha256": "780a0bd0dbcee9ae2e1ffe566a6dc09fac66960999be530c8205a29f53621942",
+      "bytes": 685
+    },
+    {
+      "path": "packages/core/src/animator/__tests__/animatorBundle.ts",
+      "git_blob": "586ac9add91e992365ab8b1ec88b3d42ec88c765",
+      "sha256": "dde74a62e68fa6457892d9809e45f4a347cbf859a7ff0e3e9ba7936a8f0c5edc",
+      "bytes": 559
+    },
+    {
+      "path": "packages/core/src/animator/__tests__/createAnimator.interaction.browser.spec.ts",
+      "git_blob": "6d67120051bab6cbe5b6009cb12133282c330ba7",
+      "sha256": "6f41e40d9d933a2f1033a318aad57e79195535e2a0e8297c39c020bc3b294791",
+      "bytes": 9412
+    },
+    {
+      "path": "packages/core/src/animator/createAnimator.doc.mjs",
+      "git_blob": "e3cdf379b3e59003bf2f6a29740318e427179d3b",
+      "sha256": "82a3a2cff4d4c2332af1d0326ce02fa449513002b71a4134679bf98e79d5cf6d",
+      "bytes": 7032
+    },
+    {
+      "path": "packages/core/src/animator/createAnimator.server.test.ts",
+      "git_blob": "be450785ef19aac649e157b4ffd7a668205ea941",
+      "sha256": "e4d77ef4f9b540c6dc320d219f9f176ee2d7fa7bdcd1d777c28f897dd6491e43",
+      "bytes": 2019
+    },
+    {
+      "path": "packages/core/src/animator/createAnimator.test.ts",
+      "git_blob": "b3d79f0f99f298234928cc188eddac7ac1bbd2f8",
+      "sha256": "90bc4541b9ac024b32005cf78c895a6e0480871d421fa6657b0bfca313452925",
+      "bytes": 17291
+    },
+    {
+      "path": "packages/core/src/animator/playingCardsTemplates.test.tsx",
+      "git_blob": "56868b06628ac608c21480ca7c99f426cf084cf2",
+      "sha256": "7c97baad755633f145ec0bb59ae2f1f059cc760f1e3385af30aae1401a74cd9a",
+      "bytes": 12134
+    },
+    {
+      "path": "packages/core/src/animator/publicSurface.test.ts",
+      "git_blob": "e2196d246e2f0cf673b84b9cd9efa49b5f1878f0",
+      "sha256": "f48dbd9fba85bd320dbc76951d38be664b55150648bf22666c73f5a718055e9a",
+      "bytes": 2699
+    }
+  ]
+}

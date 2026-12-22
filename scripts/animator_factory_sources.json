@@ -1,0 +1,23 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "upstream": "packages/cli/assets/templates/blocks/components/createAnimator/AnimatorPlayingCardsVanilla.tsx",
+      "source": "tests/fixtures/animator-factory/upstream/AnimatorPlayingCardsVanilla.tsx",
+      "output": "examples/showcase/create_animator.js",
+      "git_blob": "66fa59ecd5ea7d26ef442bc076dbd64bd92df3d6",
+      "sha256": "0852fcec1c0111462f0a0921cb91da34bc8526a55b0977c8714fc150de62845c",
+      "generated_sha256": "89dd431139c95c95f1d9bfc418e3b207101a76cdd62e326d97254e3a18b35b39"
+    },
+    {
+      "upstream": "packages/core/src/animator/createAnimator.ts",
+      "source": "tests/fixtures/animator-factory/upstream/createAnimator.ts",
+      "output": "src/animator/create_animator.js",
+      "git_blob": "efd6d6ffa1f5b0e7c2631fa61567d1ba91053cf1",
+      "sha256": "91ed388c2ab81b85ed42baf58ee7d67c422aa3f209ae33fa3db1bec528e5177c",
+      "generated_sha256": "29a54b8f9321fbc2984ac560d0a28a7a1f3fbc5746fcbcb02eda32d40348f1c1"
+    }
+  ],
+  "rust_public_bridge_deferred": true,
+  "full_component_acceptance": false
+}
