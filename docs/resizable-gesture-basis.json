@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-gesture-basis-correction-not-component-acceptance",
+  "base": "7e5b29097718aa48bd9f74b6d8024b647479284f",
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "scope": [
+    "Pin percentage/default resolution to a gesture basis",
+    "Do not commit active intermediate bounds",
+    "Resolve latest raw options/current measurement after termination",
+    "Force one final persistence write, defer while missing real basis",
+    "Legacy and configured paths; duplicate termination no-op"
+  ],
+  "public_api_changes": [],
+  "dependency_changes": [],
+  "existing_wire_or_persisted_format_changes": [],
+  "closed_requirements": [],
+  "inventory_credit": 0,
+  "checks": {
+    "rust_rustdoc": {
+      "passed": 1967,
+      "failed": 0,
+      "ignored": 0
+    },
+    "compiled_browser": {
+      "passed": true,
+      "suites": [
+        "resizable_gesture_basis",
+        "use_resizable_single",
+        "resizable_selection_lifecycle",
+        "resizable_sizing",
+        "resize_basis_measurement",
+        "resize_handle",
+        "layout_panel"
+      ],
+      "budget_seconds_per_suite": 75
+    },
+    "original_compute_comparison": {
+      "kind": "manual-source-compute-readLiveBasis-replay-not-full-factory-runtime",
+      "flows": 5,
+      "transitions": 23
+    },
+    "runner_tests": 50,
+    "planning_tests": 54,
+    "strict_native_and_wasm_clippy": "passed",
+    "no_default_and_wasm_examples": "passed",
+    "bundles_format_index_queue": "passed",
+    "independent_review": "static-only-no-scoped-blockers",
+    "fresh_exact_head_push_and_pr_ci": "required-before-merge"
+  },
+  "retained_failure": "Initial native Clippy collapsible-if failure, corrected with let-chain without suppression",
+  "source_edge_preserved": "First positive measurement during a held temporary default finalizes using the held basis; no canonical rewrite or closure",
+  "remaining": [
+    "Full gesture/pointer-axis/velocity/snap carry/rubber-band/global-cursor parity",
+    "Caller refs/multi-region/pane/motion/observation optimization",
+    "Source warning/ARIA/snap-order/full parent/visual/device/speech/hydration"
+  ],
+  "source_fingerprint": {
+    "docs/resizable-gesture-basis.md": "1a20600452efddf42707df94bab231ac794ab47efc0ff7427f7d000887537aa8",
+    "docs/resize-handle-port.md": "c9620980be153ed360c8fd0ff43420c37df9d402d4895c7fda74810f332b2b5c",
+    "examples/resizable_gesture_basis.rs": "64154d3eec0e6cf1b71c31475bf40202a5d033acd89269e4cff1dae8c55153a0",
+    "scripts/test_verify_queue_contribution.py": "cd0bb7cf25ac263e2f00e5277f4b803b36f367dd99ca9d1dd4d031bef8db6479",
+    "scripts/verify_queue_contribution.py": "b502f0e5c50fd4d96dc0bdb30904b4836c7400a8df4bf92af3c1aaee313016ae",
+    "src/resizable/create_resizable.rs": "3852e81a11894ecdd886ce224da357a068e81212deb2957201ffc5dc2077917e",
+    "src/resizable/use_resizable.rs": "7be3822158dafbba1decef9d6d2fac673d9393771fc786e81308f6ac1b322f22",
+    "tests/fixtures/resizable-gesture/source.json": "9bda94fd7980a9a1b59833e798e81b8b88c838655d41192431326cf7c4a70655",
+    "tests/resizable_gesture_basis.browser.mjs": "b2e980392b6f50ec2a894502310bf5eb3ffd4d734f419e161a470c8a84ce26c5"
+  },
+  "local_evidence": ".git/astryx-evidence/resize-gesture-source-7e5b2909/"
+}
