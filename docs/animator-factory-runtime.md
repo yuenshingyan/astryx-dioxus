@@ -3,11 +3,12 @@
 Pin: `476a3153417dbf75c565f7df05b0784e94ddd59e`.
 Base: `7c240a82afae585e42ceb3a254c22c540ec493c8` (#540).
 
-**Merge blocked:** native reduction landing measured opacity `0.067796` against
-this contribution's `0.05` assertion. The pinned unit test applies `<0.05` to
-model samples; its native browser test applies `<0.1` to the style-write landing.
-No comparator is changed and no failed gate is waived. Aligning those observables
-requires approval before this contribution can be merged.
+The initial draft is preserved in the immutable blocked receipt: native landing
+opacity `0.067796` failed a model-only `0.05` assertion. After the explicit
+proposal, the user's continuation approved matching the original observables:
+controlled **model samples <0.05**, native **style-write landing <0.1**. The failed
+head and receipt remain unchanged; they are not relabeled successful. No other
+comparator, timer budget or production algorithm is changed.
 
 This implements the source-owned JavaScript factory and native recipe, **not** a
 Rust crate API or complete `createAnimator` migration. No new Rust public types,
@@ -55,17 +56,22 @@ supported crate API.
 
 ## Verification scope
 
-Executed commands and evidence are recorded in the immutable
-[blocked verification receipt](animator-factory-runtime-blocked.json). The latest
-full-union run failed; it is not reported as passing or accepted.
+The original failed run remains in the immutable
+[blocked verification receipt](animator-factory-runtime-blocked.json). The
+[new verification receipt](animator-factory-runtime.json) records the corrected
+head's actual results separately.
 The selected browser union retains all nine #540 suites and adds:
 
 - `create_animator`: actual native WAAPI seeking on the state-change curve at
   40/120/250/400/650ms with the original **0.5px** bound, handed release velocity,
   five-channel filtering/styles, independent nodes, real arrival/takeover,
   natural decay and both opacity endpoints, stop/destroy and promotion restore.
+- `create_animator_model`: the actual factory/shared engine with the original
+  recording WAAPI stand-in and a controlled external clock/frame boundary. Model
+  samples retain **<0.05** minimum and first-jump opacity assertions. This is a
+  controlled model test, **not native compositor proof** or execution of Vitest.
 - `create_animator_reduction`: native fine/coarse media policy, endpoint-only
-  x/scale landing while opacity is at most **0.05**, original **200ms** clock,
+  x/scale landing while native opacity is **<0.1**, original **200ms** clock,
   tempo independence, actual translate momentum versus planned other channels,
   attachment/replacement/detachment/fresh remount, permanent destroy and cleanup.
 - `create_animator_deck`: trusted CDP keyboard/pointer input, actual source
@@ -114,6 +120,7 @@ also retained; no broader cancellation contract is invented.
   complete foreign-document, visibility/custom-property/hit-testing gates.
 - Theme forced-reduction API/wiring and all dependent parent migrations.
 
-All thresholds and Browser75s/CI25min budgets are retained. Original #540
+Original thresholds remain attached to their original observables as explicitly
+approved. All other thresholds and Browser75s/CI25min budgets are retained. Original #540
 full-showcase/Timer failures and all historical failed heads/receipts remain
 preserved and unwaived. This enabling slice earns **zero closure credit**.

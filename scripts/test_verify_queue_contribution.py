@@ -14,7 +14,7 @@ from verify_queue_contribution import (
 
 class SelectionTests(unittest.TestCase):
     def test_motion_foundation_keeps_native_and_browser_consumer_union(self):
-        names = sorted(["create_animator", "create_animator_reduction", "create_animator_deck",
+        names = sorted(["create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
                         "motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
                         "progress_bar", "progress_bar_motion", "typography_animation", "theme",
                         "use_entry_animation", "use_entry_animation_closure"])
@@ -35,7 +35,7 @@ class SelectionTests(unittest.TestCase):
                      "tests/fixtures/motion-foundation/upstream/motion/spring.ts"]:
             with self.subTest(path=path):
                 self.assertEqual(selection({path}, candidates), (True, True, native, names))
-        for name in ["create_animator", "create_animator_reduction", "create_animator_deck"]:
+        for name in ["create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck"]:
             self.assertEqual(BROWSER_TARGETS[name], ("create_animator", "CREATE_ANIMATOR_URL"))
         self.assertEqual(BROWSER_TARGETS["progress_bar"], ("progress_bar_patterns", "SHOWCASE_URL"))
         self.assertEqual(BROWSER_TARGETS["progress_bar_motion"], ("progress_bar_patterns", "SHOWCASE_URL"))

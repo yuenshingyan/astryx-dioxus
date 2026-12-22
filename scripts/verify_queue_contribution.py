@@ -18,6 +18,7 @@ from urllib.request import urlopen
 
 BROWSER_TARGETS = {
     "create_animator": ("create_animator", "CREATE_ANIMATOR_URL"),
+    "create_animator_model": ("create_animator", "CREATE_ANIMATOR_URL"),
     "create_animator_reduction": ("create_animator", "CREATE_ANIMATOR_URL"),
     "create_animator_deck": ("create_animator", "CREATE_ANIMATOR_URL"),
     "progress_bar": ("progress_bar_patterns", "SHOWCASE_URL"),
@@ -126,7 +127,7 @@ def selection(changed, candidates):
                 or parts[:3] == ("tests", "fixtures", "animator-factory")):
             implementation = True
             browser_required = True
-            owners.update({"create_animator", "create_animator_reduction", "create_animator_deck",
+            owners.update({"create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
                            "motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
                            "progress_bar", "progress_bar_motion", "typography_animation", "theme",
                            "use_entry_animation", "use_entry_animation_closure"})
@@ -140,7 +141,7 @@ def selection(changed, candidates):
                 or parts[:3] == ("tests", "fixtures", "motion-foundation")):
             implementation = True
             browser_required = True
-            owners.update({"create_animator", "create_animator_reduction", "create_animator_deck",
+            owners.update({"create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
                            "motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
                            "progress_bar", "progress_bar_motion", "typography_animation", "theme",
                            "use_entry_animation", "use_entry_animation_closure"})
