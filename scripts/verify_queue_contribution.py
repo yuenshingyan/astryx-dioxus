@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 
 BROWSER_TARGETS = {
+    "resizable_selection_lifecycle": ("resizable_selection_lifecycle", "RESIZABLE_SELECTION_URL"),
     "resizable_sizing": ("resizable_sizing", "RESIZABLE_SIZING_URL"),
     "resize_basis_measurement": ("resize_basis_measurement", "RESIZE_BASIS_URL"),
     "chat_message_list_acceptance": ("chat_message_list_acceptance", "CHAT_LIST_ACCEPTANCE_URL"),
@@ -109,11 +110,13 @@ def selection(changed, candidates):
             owners.update({"dialog_layer_boundary", "layer_click_boundary", "dialog"})
         if (parts[:2] == ("src", "resizable")
                 or parts[:3] in {("tests", "fixtures", "resizable-basis"),
-                                 ("tests", "fixtures", "resizable-sizing")}
-                or file in {"examples/resize_basis_measurement.rs", "examples/resizable_sizing.rs"}):
+                                 ("tests", "fixtures", "resizable-sizing"),
+                                 ("tests", "fixtures", "resizable-selection")}
+                or file in {"examples/resize_basis_measurement.rs", "examples/resizable_sizing.rs",
+                            "examples/resizable_selection_lifecycle.rs"}):
             implementation = True
             browser_required = True
-            owners.update({"resizable_sizing", "resize_basis_measurement", "resize_handle", "layout_panel"})
+            owners.update({"resizable_selection_lifecycle", "resizable_sizing", "resize_basis_measurement", "resize_handle", "layout_panel"})
         if (parts[:2] == ("src", "list") or file == "examples/showcase/list_item.rs"):
             implementation = True
             browser_required = True

@@ -4,6 +4,10 @@ use std::str::FromStr;
 
 use super::{ResizePercentLimit, ResizeSize};
 
+pub(super) const SERVER_BASIS: f64 = 1200.0;
+pub(super) const DEFAULT_SIZE_FALLBACK: f64 = 250.0;
+pub(super) const DEFAULT_MIN: f64 = 50.0;
+
 /// Why an atomic Resizable measurement could not be parsed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ParseResizeSizeError {
@@ -36,6 +40,10 @@ fn normalize_zero(value: f64) -> f64 {
 }
 
 impl ResizeSize {
+    pub(super) fn depends_on_basis(self) -> bool {
+        matches!(self, Self::Percent(..)) && self.resolve(0.0).is_some()
+    }
+
     pub(super) fn resolve(self, basis: f64) -> Option<f64> {
         match self {
             Self::Pixels(value) => is_valid_pixel(value).then_some(normalize_zero(value)),

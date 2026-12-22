@@ -1,0 +1,89 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "source": [
+    {
+      "path": "packages/core/src/Resizable/createResizable.ts",
+      "git_blob": "3b1c75eaddea627041c84e0053cdc844813d8121",
+      "sha256": "747a01b8b7912e95cbcd4fa0d679720a99ed6934ccdf4ddb17ef7c87050d8ce3"
+    },
+    {
+      "path": "packages/core/src/Resizable/resizableModel.ts",
+      "git_blob": "a096ec11e1a41ae4ec420e7621dd7ab07f853985",
+      "sha256": "db0a2ff0ffa201e524d2a58350c8e40510afa9d1cd50e54c5fcec4f496b93a64"
+    },
+    {
+      "path": "packages/core/src/utils/windowExtent.ts",
+      "git_blob": "8eb6f747bfb57011684951b53228d4c0f4707e2a",
+      "sha256": "117fb4c5720503132e9a4d79463d7e88f8211ae8ee179485d333525f955ea87d"
+    }
+  ],
+  "verification_kind": "manual-original-compute-body-replay-NOT-full-factory-runtime",
+  "limits": [
+    "Manual scaffold supplies options/basis/selection/collapse records",
+    "No original DOM/factory observers/React/gestures/storage/callback/pane/motion execution"
+  ],
+  "node": "v22.23.2",
+  "expected_flows": [
+    {
+      "name": "temporary minimum",
+      "sizes": [
+        250,
+        300,
+        250
+      ]
+    },
+    {
+      "name": "temporary maximum",
+      "sizes": [
+        1000,
+        600,
+        1000
+      ]
+    },
+    {
+      "name": "real bound clamp",
+      "sizes": [
+        250,
+        200,
+        300,
+        200
+      ]
+    },
+    {
+      "name": "pending collapse",
+      "sizes": [
+        600,
+        0,
+        0,
+        167
+      ]
+    },
+    {
+      "name": "pending/default final",
+      "sizes": [
+        600,
+        480,
+        133,
+        133
+      ]
+    },
+    {
+      "name": "explicit pending selection",
+      "sizes": [
+        600,
+        93,
+        93
+      ]
+    },
+    {
+      "name": "snap-only projection",
+      "sizes": [
+        300,
+        200,
+        300
+      ]
+    }
+  ],
+  "closed_requirements": [],
+  "full_factory_or_component_credit": false
+}
