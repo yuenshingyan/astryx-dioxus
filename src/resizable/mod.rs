@@ -11,6 +11,6 @@ pub use resize_handle::{
     ResizeHandleWithOptions, ResizeHandleWithOptionsProps, ResizePillPlacement,
 };
 pub use use_resizable::{
-    ResizableOptions, ResizableRegion, ResizePercentLimit, ResizeSize, percent, pixel,
-    use_resizable,
+    ResizableOptions, ResizableRegion, ResizeCollapseControl, ResizePercentLimit, ResizeSize,
+    UseResizableSingleConfig, percent, pixel, use_resizable, use_resizable_single,
 };

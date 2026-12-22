@@ -1,0 +1,99 @@
+{
+  "kind": "actual-pinned-model-with-mocked-external-localStorage-boundary",
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "node": "v22.23.2",
+  "cases": [
+    {
+      "raw": null,
+      "expected": null
+    },
+    {
+      "raw": "320",
+      "expected": {
+        "size": 320,
+        "isCollapsed": null
+      }
+    },
+    {
+      "raw": "0",
+      "expected": {
+        "size": null,
+        "isCollapsed": true
+      }
+    },
+    {
+      "raw": "-1",
+      "expected": {
+        "size": -1,
+        "isCollapsed": null
+      }
+    },
+    {
+      "raw": "null",
+      "expected": null
+    },
+    {
+      "raw": "[]",
+      "expected": null
+    },
+    {
+      "raw": "true",
+      "expected": null
+    },
+    {
+      "raw": "\"text\"",
+      "expected": null
+    },
+    {
+      "raw": "{\"size\":320}",
+      "expected": {
+        "size": 320,
+        "isCollapsed": false
+      }
+    },
+    {
+      "raw": "{\"size\":320,\"isCollapsed\":true}",
+      "expected": {
+        "size": 320,
+        "isCollapsed": true
+      }
+    },
+    {
+      "raw": "{\"size\":0,\"isCollapsed\":true}",
+      "expected": {
+        "size": null,
+        "isCollapsed": true
+      }
+    },
+    {
+      "raw": "{\"size\":-1,\"isCollapsed\":false}",
+      "expected": null
+    },
+    {
+      "raw": "{\"size\":\"320\",\"isCollapsed\":true}",
+      "expected": {
+        "size": null,
+        "isCollapsed": true
+      }
+    },
+    {
+      "raw": "{\"isCollapsed\":true}",
+      "expected": {
+        "size": null,
+        "isCollapsed": true
+      }
+    },
+    {
+      "raw": "bad-json",
+      "expected": null
+    },
+    {
+      "raw": "1e400",
+      "expected": null
+    },
+    {
+      "raw": "{\"size\":1e400,\"isCollapsed\":false}",
+      "expected": null
+    }
+  ]
+}

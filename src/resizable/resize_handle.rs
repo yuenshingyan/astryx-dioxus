@@ -378,7 +378,7 @@ fn ResizeSeparator(
             onpointerdown: move |event| {
                 if !can_resize || drag.peek().is_some() { return; }
                 let start = DragStart { direction: appearance.direction, should_reverse: should_reverse(), size, was_collapsed: is_collapsed };
-                if let Some(active) = Drag::begin(&event, node.peek().as_ref(), start) {
+                if let Some(active) = Drag::begin(&event, node.peek().as_ref(), start, region) {
                     drag.set(Some(active));
                 }
             },

@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 
 BROWSER_TARGETS = {
+    "use_resizable_single": ("use_resizable_single", "RESIZABLE_SINGLE_URL"),
     "resizable_selection_lifecycle": ("resizable_selection_lifecycle", "RESIZABLE_SELECTION_URL"),
     "resizable_sizing": ("resizable_sizing", "RESIZABLE_SIZING_URL"),
     "resize_basis_measurement": ("resize_basis_measurement", "RESIZE_BASIS_URL"),
@@ -111,12 +112,13 @@ def selection(changed, candidates):
         if (parts[:2] == ("src", "resizable")
                 or parts[:3] in {("tests", "fixtures", "resizable-basis"),
                                  ("tests", "fixtures", "resizable-sizing"),
-                                 ("tests", "fixtures", "resizable-selection")}
+                                 ("tests", "fixtures", "resizable-selection"),
+                                 ("tests", "fixtures", "resizable-single")}
                 or file in {"examples/resize_basis_measurement.rs", "examples/resizable_sizing.rs",
-                            "examples/resizable_selection_lifecycle.rs"}):
+                            "examples/resizable_selection_lifecycle.rs", "examples/use_resizable_single.rs"}):
             implementation = True
             browser_required = True
-            owners.update({"resizable_selection_lifecycle", "resizable_sizing", "resize_basis_measurement", "resize_handle", "layout_panel"})
+            owners.update({"use_resizable_single", "resizable_selection_lifecycle", "resizable_sizing", "resize_basis_measurement", "resize_handle", "layout_panel"})
         if (parts[:2] == ("src", "list") or file == "examples/showcase/list_item.rs"):
             implementation = True
             browser_required = True

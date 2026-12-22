@@ -2,7 +2,9 @@ use dioxus::prelude::*;
 
 use super::ResizeDirection;
 use super::create_resizable::RegionState;
-use super::resizable_model::{DEFAULT_MIN, DEFAULT_SIZE_FALLBACK};
+use super::resizable_model::{
+    DEFAULT_MIN, DEFAULT_SIZE_FALLBACK, load_persisted_state, persist_state,
+};
 
 /// A pixel bound applied to a percentage measurement.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -74,10 +76,111 @@ impl Default for ResizableOptions {
     }
 }
 
+/// Who owns the single region's collapse state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResizeCollapseControl {
+    /// The region owns collapse; persistence wins over this initial value.
+    Uncontrolled { default_is_collapsed: bool },
+    /// The caller owns collapse. Requests report without changing this value.
+    Controlled {
+        is_collapsed: bool,
+        /// Initial uncontrolled fallback, retained if control is later released.
+        default_is_collapsed: bool,
+    },
+}
+
+impl ResizeCollapseControl {
+    /// Caller-controlled collapse with the source's initially expanded fallback.
+    pub const fn controlled(is_collapsed: bool) -> Self {
+        Self::Controlled {
+            is_collapsed,
+            default_is_collapsed: false,
+        }
+    }
+}
+
+impl Default for ResizeCollapseControl {
+    fn default() -> Self {
+        Self::Uncontrolled {
+            default_is_collapsed: false,
+        }
+    }
+}
+
+/// Additive single-region configuration with persistence and caller callbacks.
+///
+/// Construct with [`Self::new`]. The existing [`ResizableOptions`] literal and
+/// [`use_resizable`] entry point remain unchanged.
+#[derive(Clone, PartialEq)]
+pub struct UseResizableSingleConfig {
+    options: ResizableOptions,
+    auto_save_id: Option<String>,
+    collapse_control: ResizeCollapseControl,
+    on_size_change: Option<EventHandler<f64>>,
+    on_collapse_change: Option<EventHandler<bool>>,
+}
+
+impl Default for UseResizableSingleConfig {
+    fn default() -> Self {
+        Self::new(ResizableOptions::default())
+    }
+}
+
+impl UseResizableSingleConfig {
+    /// Configure sizing using the existing options and default uncontrolled collapse.
+    pub fn new(options: ResizableOptions) -> Self {
+        Self {
+            options,
+            auto_save_id: None,
+            collapse_control: ResizeCollapseControl::default(),
+            on_size_change: None,
+            on_collapse_change: None,
+        }
+    }
+
+    /// Persist expanded size and collapse under the source localStorage key prefix.
+    /// An empty key disables persistence. Storage failures are best-effort.
+    pub fn with_auto_save_id(mut self, id: impl Into<String>) -> Self {
+        self.auto_save_id = Some(id.into());
+        self
+    }
+
+    /// Select caller-controlled or initially uncontrolled collapse.
+    pub fn with_collapse_control(mut self, control: ResizeCollapseControl) -> Self {
+        self.collapse_control = control;
+        self
+    }
+
+    /// Report interaction sizes; measurement/configuration corrections do not report.
+    pub fn with_on_size_change(mut self, callback: EventHandler<f64>) -> Self {
+        self.on_size_change = Some(callback);
+        self
+    }
+
+    /// Report collapse/expand requests before the corresponding size callback.
+    pub fn with_on_collapse_change(mut self, callback: EventHandler<bool>) -> Self {
+        self.on_collapse_change = Some(callback);
+        self
+    }
+}
+
+#[derive(Clone)]
+struct SingleBehavior {
+    config: UseResizableSingleConfig,
+    written: Option<(String, f64, bool)>,
+}
+
+#[derive(Clone, Copy)]
+enum Notification {
+    None,
+    Size(f64),
+    Collapse { is_collapsed: bool, size: f64 },
+}
+
 /// Reactive region owned by [`use_resizable`]. Pass the same region to the handle
 /// and read its size to lay out the controlled element.
 #[derive(Clone, Copy, PartialEq)]
-pub struct ResizableRegion(Signal<RegionState>);
+pub struct ResizableRegion(Signal<RegionState>, Option<Signal<SingleBehavior>>);
 
 impl ResizableRegion {
     /// Current size in pixels (zero when collapsed).
@@ -92,20 +195,138 @@ impl ResizableRegion {
 
     /// Collapse a collapsible region, preserving its expanded size.
     pub fn collapse(mut self) {
-        self.0.write().collapse();
+        let notification = {
+            let mut state = self.0.write();
+            if state.collapsible && !state.is_collapsed {
+                state.collapse();
+                Notification::Collapse {
+                    is_collapsed: true,
+                    size: 0.0,
+                }
+            } else {
+                Notification::None
+            }
+        };
+        self.finish(notification);
     }
 
     /// Restore the size saved before collapse within the current bounds.
     pub fn expand(mut self) {
-        self.0.write().expand();
+        let notification = {
+            let mut state = self.0.write();
+            let was_collapsed = state.is_collapsed;
+            state.expand();
+            if was_collapsed {
+                Notification::Collapse {
+                    is_collapsed: false,
+                    size: state.previous_size,
+                }
+            } else {
+                Notification::Size(state.previous_size)
+            }
+        };
+        self.finish(notification);
     }
 
     /// Resize to a bounded, snapped size in pixels.
     pub fn resize(mut self, size: f64) {
-        if size.is_finite() {
+        if !size.is_finite() || (self.1.is_some() && size < 0.0) {
+            return;
+        }
+        let notification = {
             let mut state = self.0.write();
+            let was_collapsed = state.is_collapsed;
             let snapped = state.snap(size);
             state.set_size(snapped);
+            if was_collapsed {
+                Notification::Collapse {
+                    is_collapsed: false,
+                    size: snapped,
+                }
+            } else {
+                Notification::Size(snapped)
+            }
+        };
+        self.finish(notification);
+    }
+
+    fn finish(mut self, notification: Notification) {
+        self.persist();
+        let Some(behavior) = self.1 else {
+            return;
+        };
+        let (on_collapse, on_size) = {
+            let behavior = behavior.peek();
+            (
+                behavior.config.on_collapse_change,
+                behavior.config.on_size_change,
+            )
+        };
+        match notification {
+            Notification::None => {}
+            Notification::Size(size) => {
+                if let Some(callback) = on_size {
+                    callback.call(size);
+                }
+            }
+            Notification::Collapse { is_collapsed, size } => {
+                if let Some(callback) = on_collapse {
+                    callback.call(is_collapsed);
+                }
+                if let Some(callback) = on_size {
+                    callback.call(size);
+                }
+            }
+        }
+    }
+
+    fn persist(&mut self) {
+        let Some(mut behavior) = self.1 else {
+            return;
+        };
+        let Ok(state) = self.0.try_peek() else {
+            return;
+        };
+        let Some((size, is_collapsed)) = state.persistence_value() else {
+            return;
+        };
+        drop(state);
+        let write = {
+            let Ok(mut behavior) = behavior.try_write() else {
+                return;
+            };
+            let Some(key) = behavior
+                .config
+                .auto_save_id
+                .as_ref()
+                .filter(|key| !key.is_empty())
+            else {
+                return;
+            };
+            let next = (key.clone(), size, is_collapsed);
+            if behavior.written.as_ref() == Some(&next) {
+                return;
+            }
+            behavior.written = Some(next.clone());
+            next
+        };
+        persist_state(&write.0, write.1, write.2);
+    }
+
+    pub(super) fn begin_gesture(mut self) {
+        if self.1.is_some() {
+            self.0.write().begin_gesture();
+        }
+    }
+
+    pub(super) fn end_gesture(mut self) {
+        if self.1.is_some() {
+            if let Ok(mut state) = self.0.try_write() {
+                state.end_gesture();
+            } else {
+                return;
+            }
+            self.persist();
         }
     }
 
@@ -114,64 +335,77 @@ impl ResizableRegion {
     }
 
     pub(super) fn arrow(mut self, grows: bool, shifted: bool) {
-        let mut state = self.0.write();
-        let step = if shifted { 50.0 } else { 10.0 };
-        if state.is_collapsed {
-            if grows {
-                let size = state.bound((state.min + step).max(state.threshold));
-                let next = state
-                    .closest_snap(size, state.bound(state.threshold))
-                    .unwrap_or(size);
-                state.set_size(next);
-            }
-        } else if state.snaps.is_empty() {
-            let next = if grows {
-                state.size + step
-            } else {
-                state.size - step
-            };
-            if !grows && state.collapsible && next < state.threshold {
-                let previous = state.size;
-                state.collapse_from(previous);
-            } else {
-                state.set_size(next);
-            }
-        } else {
-            let count = if shifted { 2 } else { 1 };
-            let next = if grows {
-                state
-                    .snaps
-                    .iter()
-                    .copied()
-                    .filter(|&p| p > state.size)
-                    .take(count)
-                    .last()
-            } else {
-                state
-                    .snaps
-                    .iter()
-                    .rev()
-                    .copied()
-                    .filter(|&p| p < state.size)
-                    .take(count)
-                    .last()
-            };
-            if let Some(next) = next {
-                if !grows && state.collapsible && next < state.threshold {
-                    let previous = state.size;
-                    state.collapse_from(previous);
-                } else {
+        let notification = {
+            let mut state = self.0.write();
+            let step = if shifted { 50.0 } else { 10.0 };
+            if state.is_collapsed {
+                if grows {
+                    let size = state.bound((state.min + step).max(state.threshold));
+                    let next = state
+                        .closest_snap(size, state.bound(state.threshold))
+                        .unwrap_or(size);
                     state.set_size(next);
+                    Notification::Collapse {
+                        is_collapsed: false,
+                        size: next,
+                    }
+                } else {
+                    Notification::None
+                }
+            } else {
+                let next = if state.snaps.is_empty() {
+                    Some(state.size + if grows { step } else { -step })
+                } else {
+                    let count = if shifted { 2 } else { 1 };
+                    if grows {
+                        state
+                            .snaps
+                            .iter()
+                            .copied()
+                            .filter(|&p| p > state.size)
+                            .take(count)
+                            .last()
+                    } else {
+                        state
+                            .snaps
+                            .iter()
+                            .rev()
+                            .copied()
+                            .filter(|&p| p < state.size)
+                            .take(count)
+                            .last()
+                    }
+                };
+                if let Some(next) = next {
+                    if !grows && state.collapsible && next < state.threshold {
+                        let previous = state.size;
+                        state.collapse_from(previous);
+                        Notification::Collapse {
+                            is_collapsed: true,
+                            size: 0.0,
+                        }
+                    } else {
+                        state.set_size(next);
+                        Notification::Size(state.previous_size)
+                    }
+                } else {
+                    Notification::None
                 }
             }
-        }
+        };
+        self.finish(notification);
     }
 
     pub(super) fn jump(mut self, is_end: bool) {
-        let mut state = self.0.write();
+        let state = self.0.peek();
         let next = if is_end { state.max } else { Some(state.min) };
+        drop(state);
         if let Some(next) = next {
-            state.set_size(next);
+            if self.1.is_some() {
+                self.resize(next);
+            } else {
+                self.0.write().set_size(next);
+            }
         }
     }
 
@@ -179,29 +413,61 @@ impl ResizableRegion {
         if !target.is_finite() {
             return;
         }
-        let mut state = self.0.write();
-        if state.collapsible && target < state.threshold {
-            if is_release || was_collapsed {
-                let previous = if was_collapsed {
-                    state.previous_size
+        let notification = {
+            let mut state = self.0.write();
+            if state.collapsible && target < state.threshold {
+                if is_release || was_collapsed {
+                    let previous = if was_collapsed {
+                        state.previous_size
+                    } else {
+                        start
+                    };
+                    let can_close = !state.is_collapsed;
+                    state.collapse_from(previous);
+                    if can_close {
+                        Notification::Collapse {
+                            is_collapsed: true,
+                            size: 0.0,
+                        }
+                    } else {
+                        Notification::None
+                    }
                 } else {
-                    start
+                    let min = state.min;
+                    let reopens = state.is_collapsed;
+                    state.set_size(min);
+                    if reopens {
+                        Notification::Collapse {
+                            is_collapsed: false,
+                            size: min,
+                        }
+                    } else {
+                        Notification::Size(min)
+                    }
+                }
+            } else if is_release && self.1.is_some() {
+                Notification::None
+            } else {
+                let size = state.bound(target);
+                let snap_min = if was_collapsed {
+                    state.bound(state.threshold)
+                } else {
+                    state.min
                 };
-                state.collapse_from(previous);
-            } else {
-                let min = state.min;
-                state.set_size(min);
+                let next = state.closest_snap(size, snap_min).unwrap_or(size);
+                let reopens = state.is_collapsed;
+                state.set_size(next);
+                if reopens {
+                    Notification::Collapse {
+                        is_collapsed: false,
+                        size: next,
+                    }
+                } else {
+                    Notification::Size(next)
+                }
             }
-        } else {
-            let size = state.bound(target);
-            let snap_min = if was_collapsed {
-                state.bound(state.threshold)
-            } else {
-                state.min
-            };
-            let next = state.closest_snap(size, snap_min).unwrap_or(size);
-            state.set_size(next);
-        }
+        };
+        self.finish(notification);
     }
 }
 
@@ -220,7 +486,54 @@ pub fn use_resizable(options: ResizableOptions) -> ResizableRegion {
             state.set(next);
         }
     }));
-    ResizableRegion(state)
+    ResizableRegion(state, None)
+}
+
+/// A source single region with opt-in persistence, collapse control and callbacks.
+///
+/// Persistence is synchronous in the browser and absent during server rendering.
+/// The caller continues to own the sized element and application operations.
+pub fn use_resizable_single(config: UseResizableSingleConfig) -> ResizableRegion {
+    let initial_config = config.clone();
+    let mut state = use_signal(|| {
+        let persisted = initial_config
+            .auto_save_id
+            .as_deref()
+            .filter(|key| !key.is_empty())
+            .and_then(load_persisted_state);
+        RegionState::new_single(
+            &initial_config.options,
+            initial_config.collapse_control,
+            persisted,
+        )
+    });
+    let mut behavior = use_signal(|| SingleBehavior {
+        config: config.clone(),
+        written: None,
+    });
+    let measurement = use_basis(config.options.basis_id.clone(), config.options.direction);
+    use_effect(use_reactive(&config, move |config| {
+        let measurement = measurement();
+        let changed_key = behavior.peek().config.auto_save_id != config.auto_save_id;
+        let mut next = state.peek().clone();
+        if changed_key {
+            let persisted = config
+                .auto_save_id
+                .as_deref()
+                .filter(|key| !key.is_empty())
+                .and_then(load_persisted_state);
+            next.update_persisted_observation(persisted);
+        }
+        next.set_collapse_control(config.collapse_control);
+        next.sync(&config.options, measurement);
+        behavior.write().config = config;
+        if *state.peek() != next {
+            state.set(next);
+        }
+        ResizableRegion(state, Some(behavior)).persist();
+    }));
+    use_drop(move || ResizableRegion(state, Some(behavior)).end_gesture());
+    ResizableRegion(state, Some(behavior))
 }
 
 fn use_basis(id: Option<String>, direction: ResizeDirection) -> Signal<Option<f64>> {
