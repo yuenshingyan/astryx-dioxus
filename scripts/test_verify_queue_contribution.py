@@ -13,6 +13,19 @@ from verify_queue_contribution import (
 
 
 class SelectionTests(unittest.TestCase):
+    def test_resizable_basis_requires_compiled_measurement_and_existing_consumers(self):
+        browsers = ["layout_panel", "resize_basis_measurement", "resize_handle"]
+        candidates = {f"tests/{name}.browser.mjs" for name in browsers} | {
+            "tests/resize_basis_measurement.rs"}
+        for path in ["src/resizable/use_resizable.rs", "src/resizable/resizable_model.js",
+                     "src/resizable/measure_resize_basis.js", "examples/resize_basis_measurement.rs",
+                     "tests/fixtures/resizable-basis/reference.mjs"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates),
+                                 (True, True, ["resize_basis_measurement"], browsers))
+        self.assertEqual(BROWSER_TARGETS["resize_basis_measurement"],
+                         ("resize_basis_measurement", "RESIZE_BASIS_URL"))
+
     def test_component_changes_select_existing_suites(self):
         self.assertEqual(
             selection({"src/popover/component.rs", "src/popover/popover.js"},

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-source-implementation-correction-not-component-acceptance",
+  "base": "cc0960e778b819a5bd286d4690463984879364c5",
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "scope": [
+    "Content-box logical native measurement",
+    "Source physical registration fallback excluding padding",
+    "Source width-based viewport basis for both axes",
+    "Shared observer ownership, retarget and cleanup"
+  ],
+  "public_api_changes": [],
+  "dependency_changes": [],
+  "css_changes": [],
+  "closed_requirements": [],
+  "inventory_credit": 0,
+  "checks": {
+    "focused_rust": {
+      "passed": true,
+      "tests": 8,
+      "suites": [
+        "resize_basis_measurement",
+        "layout_panel"
+      ]
+    },
+    "production_js_boundary_contract": {
+      "passed": true
+    },
+    "compiled_browser": {
+      "passed": true,
+      "suites": [
+        "resize_basis_measurement",
+        "resize_handle",
+        "layout_panel"
+      ],
+      "budget_seconds_per_suite": 75
+    },
+    "runner_tests": {
+      "passed": true,
+      "tests": 46
+    },
+    "planning_tests": {
+      "passed": true,
+      "tests": 54
+    },
+    "native_clippy_all_targets": {
+      "passed": true,
+      "warnings_denied": true
+    },
+    "wasm_clippy": {
+      "passed": true,
+      "examples": [
+        "resize_basis_measurement",
+        "showcase"
+      ],
+      "warnings_denied": true
+    },
+    "no_default_library_check": {
+      "passed": true
+    },
+    "wasm_example_checks": {
+      "passed": true,
+      "examples": [
+        "resize_basis_measurement",
+        "showcase"
+      ]
+    },
+    "styles_runtime_bundles_fmt_and_canonical_checks": {
+      "passed": true
+    },
+    "full_local_rust_suite": {
+      "execution": "not-run"
+    },
+    "full_exact_head_ci": {
+      "execution": "required-before-merge"
+    }
+  },
+  "review": {
+    "kind": "independent-static-read-only",
+    "blocking_findings": 0,
+    "not_independent_runtime_execution": true
+  },
+  "source_fingerprint": {
+    "docs/resizable-basis-measurement.md": "44d927ec0be293bc9a71a87f7bbd44b5e042e24790b9f1cd72b84df05fdcd832",
+    "docs/resize-handle-port.md": "c137611febb166289af005dad940d520a4412d2ed3c3fee267db21e5c6288e34",
+    "examples/resize_basis_measurement.rs": "b60456c5c01152129ae21c287d711ca30d61d1d7ea592fcdf8ca2aaec338962d",
+    "scripts/test_verify_queue_contribution.py": "1f7a00162c3d78a7c3b83b224e9facc2c355909a55888a72b327c49d2b7b68a1",
+    "scripts/verify_queue_contribution.py": "2b0483b093f9feb6dc8abf9b9878e704582f9c1206ad609d2af97d3544c3b13d",
+    "src/resizable/measure_resize_basis.js": "e920fc127a888de7bf00caf341830d323a1ad3c334335beb341aaaecfe029dca",
+    "src/resizable/resizable_model.js": "92b9b2ac97138009225df9fac57d044b226926be742b2ab96d6b4c1d59a11d51",
+    "src/resizable/use_resizable.rs": "bfeb08993aa8aa3b99b8d214c3c8b471ed19de7e171613a83da29df5121916b0",
+    "tests/fixtures/resizable-basis/measurement-contract.mjs": "7b2ac426c16740d7b179178b698fb0a349c9dbb0a4757e2e3fa5ea4b49141014",
+    "tests/fixtures/resizable-basis/reference.mjs": "661701b6f156065e6a728a559b7642ba9b883bedeaebad0fdb2581a6a3f0e53d",
+    "tests/fixtures/resizable-basis/source.json": "f8e7a917b91c1902c28c745bd8ab9378a3793b9c6c43c8b9077ed5152be79043",
+    "tests/resize_basis_measurement.browser.mjs": "52d96618ee672c35989ee7ef5c031b70fcf7649e06a989743e9e1645cd3089e7",
+    "tests/resize_basis_measurement.rs": "97f40e69661e79838fa03e732a550e40da485ef4a1ac77a4799267a298a424f6"
+  },
+  "unchanged_limits": [
+    "No full sizing/config/storage/callback/pane/motion parity",
+    "No hidden-basis selection-policy change",
+    "No full physical-device/speech/hydration/visual acceptance",
+    "Existing axis-only handle keyboard adaptation preserved",
+    "Pinned physical synthetic fallback preserved"
+  ],
+  "local_evidence": ".git/astryx-evidence/resize-basis-source-cc0960e7/"
+}

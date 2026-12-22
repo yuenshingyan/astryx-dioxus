@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/meta/astryx",
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "path": "packages/core/src/Resizable/resizableModel.ts",
+      "git_blob": "a096ec11e1a41ae4ec420e7621dd7ab07f853985",
+      "sha256": "db0a2ff0ffa201e524d2a58350c8e40510afa9d1cd50e54c5fcec4f496b93a64"
+    },
+    {
+      "path": "packages/core/src/Resizable/createResizable.ts",
+      "git_blob": "3b1c75eaddea627041c84e0053cdc844813d8121",
+      "sha256": "747a01b8b7912e95cbcd4fa0d679720a99ed6934ccdf4ddb17ef7c87050d8ce3"
+    },
+    {
+      "path": "packages/core/src/utils/sharedResizeObserver.ts",
+      "git_blob": "a86684be9898fff43b30832f7302aad1e10f26d5",
+      "sha256": "e2a4010b544a7aaef773089edc43aa38f983ceb12b6e47d3632de0af7d2a2e42"
+    }
+  ],
+  "reference_fixture_sha256": "661701b6f156065e6a728a559b7642ba9b883bedeaebad0fdb2581a6a3f0e53d",
+  "scope": [
+    "Native contentBoxSize[0] inline/block projection",
+    "Physical client-minus-padding synchronous registration fallback",
+    "Viewport width on either direction",
+    "Shared observeResize ownership and unsubscribe"
+  ],
+  "not_claimed": [
+    "Complete Resizable model/config/storage/pane/motion parity",
+    "Any requirement or parent closure",
+    "Whole-component visual or device/speech/hydration acceptance"
+  ]
+}

@@ -67,7 +67,7 @@ pub struct ResizableOptions {
     pub min_size: ResizeSize,
     /// Maximum size, recomputed when the basis changes; `None` is unbounded.
     pub max_size: Option<ResizeSize>,
-    /// ID of the sizing container; omit to use the viewport.
+    /// ID of the sizing container; omit for the source's viewport-width basis on either axis.
     pub basis_id: Option<String>,
     /// Whether the region may collapse to zero.
     pub collapsible: bool,
@@ -351,7 +351,13 @@ fn use_basis(id: Option<String>, direction: ResizeDirection) -> Signal<Option<f6
             let _ = eval.send(());
         }
         measurement.set(None);
-        let mut eval = document::eval(include_str!("measure_resize_basis.js"));
+        let mut eval = document::eval(concat!(
+            include_str!("../utils/shared_resize_observer.js"),
+            "\n",
+            include_str!("resizable_model.js"),
+            "\n",
+            include_str!("measure_resize_basis.js"),
+        ));
         let _ = eval.send((id, direction == ResizeDirection::Vertical));
         controller.set(Some(eval));
         spawn(async move {

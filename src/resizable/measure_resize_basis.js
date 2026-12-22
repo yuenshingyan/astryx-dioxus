@@ -1,38 +1,52 @@
-const [id, vertical] = await dioxus.recv();
+const [id, isVertical] = await dioxus.recv();
 let basis = null;
+let unsubscribe = null;
 let previous;
-const measure = () => {
-  const extent = id == null
-    ? (vertical ? window.innerHeight : window.innerWidth)
-    : (vertical ? basis?.clientHeight : basis?.clientWidth);
-  const result = extent > 0 ? extent : null;
+let isActive = true;
+const publish = extent => {
+  if (!isActive) return;
+  const result = Number.isFinite(extent) && extent > 0 ? extent : null;
   if (result !== previous) {
     previous = result;
     dioxus.send(result);
   }
 };
-const resize = id == null ? null : new ResizeObserver(measure);
+// The pinned factory keeps viewport percentages width-based on both axes.
+const measureViewport = () => publish(window.innerWidth);
 const retarget = () => {
   const next = document.getElementById(id);
-  if (next !== basis) {
-    resize.disconnect();
-    basis = next;
-    if (basis) resize.observe(basis);
+  if (next === basis) {
+    if (!basis) publish(null);
+    return;
   }
-  measure();
+  unsubscribe?.();
+  unsubscribe = null;
+  basis = next;
+  if (!basis) {
+    publish(null);
+    return;
+  }
+  unsubscribe = observeResize(basis, entry => {
+    if (entry?.target !== basis) return;
+    publish(measureContentBox(basis, isVertical, entry));
+  });
 };
-const mutation = resize && new MutationObserver(retarget);
-if (mutation) {
-  mutation.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['id'] });
+let mutation = null;
+if (id != null) {
+  mutation = new MutationObserver(retarget);
+  mutation.observe(document.documentElement, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ['id'],
+  });
   retarget();
 } else {
-  window.addEventListener('resize', measure);
-  measure();
+  window.addEventListener('resize', measureViewport);
+  measureViewport();
 }
 try {
   await dioxus.recv();
 } finally {
+  isActive = false;
   mutation?.disconnect();
-  resize?.disconnect();
-  window.removeEventListener('resize', measure);
+  unsubscribe?.();
+  window.removeEventListener('resize', measureViewport);
 }
