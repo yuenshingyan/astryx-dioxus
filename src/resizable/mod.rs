@@ -1,6 +1,9 @@
+mod resizable_model;
 mod resize_gesture;
 mod resize_handle;
 mod use_resizable;
+
+pub mod utils;
 
 pub use resize_handle::{
     ResizeDirection, ResizeHandle, ResizeHandlePosition, ResizeHandleProps,

@@ -3,6 +3,8 @@ use dioxus::prelude::*;
 use super::ResizeDirection;
 
 const FALLBACK_BASIS: f64 = 1200.0;
+const DEFAULT_SIZE_FALLBACK: f64 = 250.0;
+const DEFAULT_MIN: f64 = 50.0;
 
 /// A pixel bound applied to a percentage measurement.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -13,7 +15,11 @@ pub enum ResizePercentLimit {
     Ceiling(f64),
 }
 
-/// A structured measurement for a resizable region.
+/// A measurement for a resizable region.
+///
+/// Exact `Npx` and `N%` strings implement `FromStr`. Pixels retain fractions;
+/// percentages must be in `0..=100` and round before their optional pixel limit.
+/// Regions validate numeric constructors when resolving each configured role.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ResizeSize {
     /// An absolute pixel size.
@@ -32,22 +38,6 @@ pub const fn percent(value: f64, limit: Option<ResizePercentLimit>) -> ResizeSiz
     ResizeSize::Percent(value, limit)
 }
 
-impl ResizeSize {
-    fn resolve(self, basis: f64) -> f64 {
-        match self {
-            Self::Pixels(value) => nonnegative(value),
-            Self::Percent(value, limit) => {
-                let value = nonnegative(nonnegative(value) / 100.0 * basis);
-                match limit {
-                    Some(ResizePercentLimit::Floor(floor)) => value.max(nonnegative(floor)),
-                    Some(ResizePercentLimit::Ceiling(ceiling)) => value.min(nonnegative(ceiling)),
-                    None => value,
-                }
-            }
-        }
-    }
-}
-
 fn nonnegative(value: f64) -> f64 {
     if value.is_finite() {
         value.max(0.0)
@@ -62,10 +52,12 @@ pub struct ResizableOptions {
     /// Must match the handle's direction.
     pub direction: ResizeDirection,
     /// Initial size; a percentage is resolved once against the initial measurement.
+    /// Invalid input uses the source's 250px default before applying bounds.
     pub default_size: ResizeSize,
-    /// Minimum size, recomputed when the basis changes.
+    /// Minimum size, recomputed when the basis changes; invalid input uses 50px.
     pub min_size: ResizeSize,
-    /// Maximum size, recomputed when the basis changes; `None` is unbounded.
+    /// Maximum size, recomputed when the basis changes.
+    /// `None`, positive infinity and invalid maximum input are unbounded.
     pub max_size: Option<ResizeSize>,
     /// ID of the sizing container; omit for the source's viewport-width basis on either axis.
     pub basis_id: Option<String>,
@@ -81,8 +73,8 @@ impl Default for ResizableOptions {
     fn default() -> Self {
         Self {
             direction: ResizeDirection::Horizontal,
-            default_size: pixel(250.0),
-            min_size: pixel(50.0),
+            default_size: pixel(DEFAULT_SIZE_FALLBACK),
+            min_size: pixel(DEFAULT_MIN),
             max_size: None,
             basis_id: None,
             collapsible: false,
@@ -229,6 +221,7 @@ impl ResizableRegion {
     }
 }
 
+#[derive(Clone, PartialEq)]
 pub(super) struct RegionState {
     pub(super) direction: ResizeDirection,
     pub(super) size: f64,
@@ -268,10 +261,13 @@ impl RegionState {
         self.threshold = nonnegative(options.collapse_threshold);
         // Keep the last real sizing basis while its element is temporarily unavailable.
         self.basis = measured_basis.unwrap_or(self.basis);
-        self.max = options.max_size.map(|max| max.resolve(self.basis));
+        // Invalid bounds use the same role-specific fallback as the pinned
+        // model. In particular, an infinite maximum stays unbounded, not zero.
+        self.max = options.max_size.and_then(|max| max.resolve(self.basis));
         self.min = options
             .min_size
             .resolve(self.basis)
+            .unwrap_or(DEFAULT_MIN)
             .min(self.max.unwrap_or(f64::INFINITY));
         self.snaps = options
             .snaps
@@ -283,7 +279,12 @@ impl RegionState {
         self.snaps.sort_by(f64::total_cmp);
         self.snaps.dedup();
         if !self.has_initial_size {
-            self.size = self.snap(options.default_size.resolve(self.basis));
+            self.size = self.snap(
+                options
+                    .default_size
+                    .resolve(self.basis)
+                    .unwrap_or(DEFAULT_SIZE_FALLBACK),
+            );
             self.has_initial_size = measured_basis.is_some()
                 || matches!(options.default_size, ResizeSize::Pixels(_)
                 if !matches!(options.min_size, ResizeSize::Percent(..)) &&
@@ -335,7 +336,13 @@ pub fn use_resizable(options: ResizableOptions) -> ResizableRegion {
     let measurement = use_basis(options.basis_id.clone(), options.direction);
     use_effect(use_reactive(&options, move |options| {
         let measurement = measurement();
-        state.write().sync(&options, measurement);
+        let mut next = state.peek().clone();
+        next.sync(&options, measurement);
+        // Invalid external floats can compare unequal to themselves. Do not
+        // turn an unchanged resolved fallback into a render/effect loop.
+        if *state.peek() != next {
+            state.set(next);
+        }
     }));
     ResizableRegion(state)
 }

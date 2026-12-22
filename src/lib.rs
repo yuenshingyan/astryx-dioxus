@@ -78,7 +78,8 @@ mod power_search;
 mod private_attributes;
 mod progress_bar;
 mod radio_list;
-mod resizable;
+/// Resizable components, reactive regions and server-safe sizing utilities.
+pub mod resizable;
 mod rich_text;
 mod scrollable_area;
 mod section;

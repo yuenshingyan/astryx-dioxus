@@ -1,0 +1,93 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "path": "packages/core/src/Resizable/utils.ts",
+      "git_blob": "44ffd81df66ab6e92379f70343d1bfcde624ebed",
+      "sha256": "26991727e287dc3e635f88e07123884af49b70f98bbeaa3104089f145702c9c2"
+    },
+    {
+      "path": "packages/core/src/Resizable/resizableModel.ts",
+      "git_blob": "a096ec11e1a41ae4ec420e7621dd7ab07f853985",
+      "sha256": "db0a2ff0ffa201e524d2a58350c8e40510afa9d1cd50e54c5fcec4f496b93a64"
+    }
+  ],
+  "original_execution": {
+    "method": "existing Node built-in type stripping, raw pinned resizableModel.ts, no package installation",
+    "node": "v22.23.2",
+    "parse_cases": 25,
+    "resolution": [
+      {
+        "input": {
+          "type": "percent",
+          "value": 1.04,
+          "min": {
+            "type": "pixel",
+            "value": 0
+          }
+        },
+        "pixels": 12
+      },
+      {
+        "input": {
+          "type": "percent",
+          "value": 1.05,
+          "min": {
+            "type": "pixel",
+            "value": 0
+          }
+        },
+        "pixels": 13
+      },
+      {
+        "input": {
+          "type": "percent",
+          "value": 1.05,
+          "min": {
+            "type": "pixel",
+            "value": 13.25
+          }
+        },
+        "pixels": 13.25
+      },
+      {
+        "input": {
+          "type": "percent",
+          "value": 1.05,
+          "max": {
+            "type": "pixel",
+            "value": 12.75
+          }
+        },
+        "pixels": 12.75
+      },
+      {
+        "input": {
+          "type": "pixel",
+          "value": 172.5
+        },
+        "pixels": 172.5
+      }
+    ],
+    "maximums": [
+      {
+        "label": "Infinity",
+        "value": "Infinity"
+      },
+      {
+        "label": "-Infinity",
+        "value": "Infinity"
+      },
+      {
+        "label": "NaN",
+        "value": "Infinity"
+      },
+      {
+        "label": "-1",
+        "value": "Infinity"
+      }
+    ],
+    "warnings_recorded": 3
+  },
+  "scope": "Sizing validation only; no full hook/pane/motion/diagnostic parity or requirement closure"
+}
