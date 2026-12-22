@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-source-sizing-recovery-not-component-acceptance",
+  "base": "e98c731563d91e4690401497822e6a0f8a370484",
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "scope": [
+    "Exact atomic measurement parsing",
+    "Numeric validation and role fallbacks",
+    "Percent rounding before single bound",
+    "Infinity maximum remains unbounded",
+    "NaN option fallback avoids render/effect loops"
+  ],
+  "public_api_additions": [
+    "resizable::utils strict percent subpath",
+    "ResizeSize FromStr with category-based ParseResizeSizeError",
+    "ResizeSize From<f64/i32/u32>"
+  ],
+  "breaking_public_api_changes": [],
+  "serialized_wire_changes": [],
+  "dependency_changes": [],
+  "closed_requirements": [],
+  "inventory_credit": 0,
+  "checks": {
+    "rust_rustdoc": {
+      "passed": 1943,
+      "failed": 0,
+      "ignored": 0
+    },
+    "compiled_browser": {
+      "passed": true,
+      "suites": [
+        "resizable_sizing",
+        "resize_basis_measurement",
+        "resize_handle",
+        "layout_panel"
+      ],
+      "budget_seconds_per_suite": 75
+    },
+    "actual_pinned_model": {
+      "execution": "raw TypeScript via existing Node built-in type stripping",
+      "new_packages": 0,
+      "parse_cases": 25,
+      "resolution_cases": 5,
+      "maximum_cases": 4
+    },
+    "runner_tests": 47,
+    "planning_tests": 54,
+    "strict_native_all_target_clippy": "passed",
+    "strict_wasm_example_clippy": "passed",
+    "no_default_library": "passed",
+    "wasm_examples": "passed",
+    "bundles_fmt_index_queue": "passed",
+    "independent_review": "static-only-no-bounded-blockers",
+    "exact_head_push_and_pr_ci": "required-before-merge"
+  },
+  "saved_work_reconciliation": {
+    "commit": "65973c0a3bfbf896fbe78365cdc2757fc6cdec0c",
+    "retained": [
+      "numeric conversions and exact syntax cases",
+      "single-bound helper unit assertions",
+      "matching directions and 1400px infinite maximum SSR",
+      "floor/ceiling SSR"
+    ],
+    "not_claimed": [
+      "mixed config/showcase full suite",
+      "source-conflicting disabled no-tabstop assertion"
+    ]
+  },
+  "remaining": [
+    "Full config/ref/selection/storage/collapse/callback/pane/motion parity",
+    "Original development-warning parity",
+    "Full component visual/device/speech/hydration/parent acceptance"
+  ],
+  "source_fingerprint": {
+    "docs/resizable-sizing-validation.md": "cda145b94fa978aa21fe8ceedb330f35bfa2d5bcd8d9f2753c813a9255ec9d3d",
+    "docs/resize-handle-port.md": "23fe33840987baa6c49de914c0d9ebb1cfc5ec1f17b6c85bb756913b7e7b7042",
+    "examples/resizable_sizing.rs": "52782fb5194242cd5433fb67b3a1222dca58ec52d21b492ac2f7ed4a342b13e2",
+    "scripts/test_verify_queue_contribution.py": "48f6d359a0dbd8c8d47fe3913f651fa4232a594d5be6d5433893da869831d98b",
+    "scripts/verify_queue_contribution.py": "35b4b09853e5ec4291fbcddf879091c3843064a2fca3df665f5b98eef1ad6da2",
+    "src/lib.rs": "7bf8613cb714b60d3b4289c3e828d295deb5163c6d349115703f91595975a241",
+    "src/resizable/mod.rs": "6004178c0b9717e4a8f5f924a4ad757eeecb906be84b78be8843013909212808",
+    "src/resizable/resizable_model.rs": "04646e0209cdf76f5aa663f5e672d0cf03dc88b373ccd1f0568cce3ccd715af8",
+    "src/resizable/use_resizable.rs": "8d2439f268e7c8ebdcf4440bd92f1624bfbed96b60e0384b2ef5b8796a092795",
+    "src/resizable/utils.rs": "d484059cd0bf1dae2338f3872f2b4efcf12b031445af860be3db42a653fd3af2",
+    "tests/fixtures/resizable-sizing/source.json": "12d7a4b872e262c59c19e03b708606a6a3255a0d5d7662f7336d875325a1df08",
+    "tests/resizable_sizing.browser.mjs": "d69d8dc026215bf3f9a0fc2bfe09b8a96c09dd8d8c02b3b261b2f062b0aa5876",
+    "tests/resizable_sizing.rs": "c87fa0f3d3d733a2b853de7266521c17bf6a58f6eef9346a53933d521b824fa7"
+  },
+  "local_evidence": ".git/astryx-evidence/resize-sizing-source-e98c7315/"
+}
