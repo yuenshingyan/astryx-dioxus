@@ -1,0 +1,60 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "kind": "read-original-tests-partially-adapted-not-whole-upstream-suite-execution",
+  "files": [
+    {
+      "upstream": "packages/core/src/motion/animator.test.ts",
+      "git_blob": "628f6af0ee206033bebebab23a854ab59da50028",
+      "sha256": "5ec6f866ffe2b8d4ccf087f595a2e7b49bbdbcfdf8c93e1ba20b386810f54e86",
+      "bytes": 218538
+    },
+    {
+      "upstream": "packages/core/src/motion/bezier.test.ts",
+      "git_blob": "db93170d0963d435431d65f811123eaa2a366d94",
+      "sha256": "f6ff69c1cdd595a624a77bffe27856ccc1ebaf0e7f141abb9a92013ab3b9d32f",
+      "bytes": 1619
+    },
+    {
+      "upstream": "packages/core/src/motion/coast.test.ts",
+      "git_blob": "58b17186ce6a8663d68cc429832f5b108581a999",
+      "sha256": "26cc4524c15b1a590e7c120ee387e602bd38b7102090ff0a702c63264d7a2323",
+      "bytes": 3713
+    },
+    {
+      "upstream": "packages/core/src/motion/decay.test.ts",
+      "git_blob": "41d5bee1b6eb398a7d87f7db1694fc082d3c0529",
+      "sha256": "6693410187a1b3e8d5b1fd56d073ec0ddf0542b90534f46c7abd3fe1939b03f5",
+      "bytes": 4356
+    },
+    {
+      "upstream": "packages/core/src/motion/reducedMotionPlan.test.ts",
+      "git_blob": "d2d8be795bcbb38102203e4786afd60516547813",
+      "sha256": "a4a82d32ce1e5482a349fe4f2e0357cbc98c224c87a3b4327a546ba638177b48",
+      "bytes": 5868
+    },
+    {
+      "upstream": "packages/core/src/motion/resolveMotion.test.ts",
+      "git_blob": "0fd8c371a3d20e0c15d192c1dd0f90b303021d37",
+      "sha256": "4d9c49a33610c5112dd61f1c285f613f88d74a1529802e55b703b78bfbf94e75",
+      "bytes": 4470
+    },
+    {
+      "upstream": "packages/core/src/motion/roles.test.ts",
+      "git_blob": "b38d97e4f1f2dd6ebc88e13c6580adfce5991cd4",
+      "sha256": "8b7b0d78cb28a284c2c8aec3cd122258198475026f8308b16a5dc8fd1a19bc27",
+      "bytes": 12322
+    },
+    {
+      "upstream": "packages/core/src/motion/spring.test.ts",
+      "git_blob": "e770107b77dda303be7f2b37527fe83feda62e53",
+      "sha256": "9815b0d5d8dfd69cdd35f38a7fa596e777608152e81b924c99117b945b6d847e",
+      "bytes": 24056
+    },
+    {
+      "upstream": "packages/core/src/motion/__tests__/animator.interaction.browser.spec.ts",
+      "git_blob": "5f648221bab9bb8bb80f949ea1ee5d5e9d327460",
+      "sha256": "6a9123d2526ca9325161da75e56d7c17016d7068326b6dc253933c409f545989",
+      "bytes": 58453
+    }
+  ]
+}
