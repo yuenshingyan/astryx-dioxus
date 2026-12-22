@@ -29,7 +29,7 @@ jobs:
           python3 -B -m unittest discover -s scripts -p test_verify_queue_contribution.py
           python3 -B -m unittest discover -s scripts -p test_bundle_runtime_modules.py
           python3 -B -m unittest discover -s scripts -p test_recover_terminated_queue_tasks.py
-      - name: Check pinned private motion modules (existing Node only)
+      - name: Check pinned motion and animator modules (existing Node only)
         run: |
           node_bin=$(command -v node)
           if [ -d "$RUNNER_TOOL_CACHE/node" ]; then
@@ -40,6 +40,8 @@ jobs:
           "$node_bin" scripts/generate_motion_foundation.mjs --check
           "$node_bin" tests/fixtures/motion-foundation/math-contract.mjs
           "$node_bin" tests/fixtures/motion-foundation/roles-contract.mjs
+          "$node_bin" scripts/generate_animator_factory.mjs --check
+          "$node_bin" tests/fixtures/animator-factory/server-contract.mjs
       - name: Check prerequisite planning queues
         run: |
           source_commit=$(python3 -c 'import json; print(json.load(open(".pi/prerequisite-plan.json"))["checkpoint"])')
@@ -52,4 +54,4 @@ jobs:
       - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo check --locked --example showcase --target wasm32-unknown-unknown
-      - run: cargo clippy --locked --example motion_foundation --example progress_bar_patterns --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo clippy --locked --example motion_foundation --example progress_bar_patterns --example create_animator --target wasm32-unknown-unknown -- -D warnings
