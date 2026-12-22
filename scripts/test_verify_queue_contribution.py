@@ -13,6 +13,19 @@ from verify_queue_contribution import (
 
 
 class SelectionTests(unittest.TestCase):
+    def test_resizable_keyboard_runs_keyboard_and_existing_consumers(self):
+        names = ["layout_panel", "resizable_gesture_basis", "resizable_keyboard_lifecycle",
+                 "resizable_selection_lifecycle", "resizable_sizing", "resize_basis_measurement",
+                 "resize_handle", "use_resizable_single"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/use_resizable_single.rs"}
+        for path in ["src/resizable/resize_gesture.rs", "src/resizable/use_resizable.rs",
+                     "examples/resizable_keyboard_lifecycle.rs", "tests/fixtures/resizable-keyboard/source.json"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates),
+                                 (True, True, ["use_resizable_single"], names))
+        self.assertEqual(BROWSER_TARGETS["resizable_keyboard_lifecycle"],
+                         ("resizable_keyboard_lifecycle", "RESIZABLE_KEYBOARD_URL"))
+
     def test_resizable_gesture_runs_both_entry_points_and_existing_consumers(self):
         names = ["layout_panel", "resizable_gesture_basis", "resizable_selection_lifecycle",
                  "resizable_sizing", "resize_basis_measurement", "resize_handle", "use_resizable_single"]

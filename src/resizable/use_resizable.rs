@@ -5,6 +5,7 @@ use super::create_resizable::RegionState;
 use super::resizable_model::{
     DEFAULT_MIN, DEFAULT_SIZE_FALLBACK, load_persisted_state, persist_state,
 };
+use super::resize_gesture::adjacent_snap_point;
 
 /// A pixel bound applied to a percentage measurement.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -364,78 +365,78 @@ impl ResizableRegion {
         read(&self.0.read())
     }
 
-    pub(super) fn arrow(mut self, grows: bool, shifted: bool) {
-        let notification = {
+    fn keyboard_step(mut self, delta: f64) {
+        self.begin_gesture();
+        let (start, target, notification) = {
             let mut state = self.0.write();
-            let step = if shifted { 50.0 } else { 10.0 };
-            if state.is_collapsed {
-                if grows {
-                    let size = state.bound((state.min + step).max(state.threshold));
-                    let next = state
-                        .closest_snap(size, state.bound(state.threshold))
-                        .unwrap_or(size);
-                    state.set_size(next);
+            let start = state.size;
+            let target = start + delta;
+            let notification = if state.is_collapsed && target < state.threshold {
+                Notification::None
+            } else {
+                let reopens = state.is_collapsed;
+                let next = state.snap(target);
+                state.set_size(next);
+                if reopens {
                     Notification::Collapse {
                         is_collapsed: false,
                         size: next,
                     }
                 } else {
-                    Notification::None
+                    Notification::Size(next)
+                }
+            };
+            (start, target, notification)
+        };
+        // The source move reports its bounded size before the ending key
+        // step decides collapse. Neither phase persists an in-flight gesture.
+        self.finish(notification);
+        let closing = if let Ok(mut state) = self.0.try_write() {
+            if state.collapsible && !state.is_collapsed && target < state.threshold {
+                state.collapse_from(start);
+                Notification::Collapse {
+                    is_collapsed: true,
+                    size: 0.0,
                 }
             } else {
-                let next = if state.snaps.is_empty() {
-                    Some(state.size + if grows { step } else { -step })
-                } else {
-                    let count = if shifted { 2 } else { 1 };
-                    if grows {
-                        state
-                            .snaps
-                            .iter()
-                            .copied()
-                            .filter(|&p| p > state.size)
-                            .take(count)
-                            .last()
-                    } else {
-                        state
-                            .snaps
-                            .iter()
-                            .rev()
-                            .copied()
-                            .filter(|&p| p < state.size)
-                            .take(count)
-                            .last()
-                    }
-                };
-                if let Some(next) = next {
-                    if !grows && state.collapsible && next < state.threshold {
-                        let previous = state.size;
-                        state.collapse_from(previous);
-                        Notification::Collapse {
-                            is_collapsed: true,
-                            size: 0.0,
-                        }
-                    } else {
-                        state.set_size(next);
-                        Notification::Size(state.previous_size)
-                    }
-                } else {
-                    Notification::None
-                }
+                Notification::None
             }
+        } else {
+            Notification::None
         };
-        self.finish(notification);
+        if !matches!(closing, Notification::None) {
+            self.finish(closing);
+        }
+        self.end_gesture();
     }
 
-    pub(super) fn jump(mut self, is_end: bool) {
-        let state = self.0.peek();
-        let next = if is_end { state.max } else { Some(state.min) };
-        drop(state);
-        if let Some(next) = next {
-            if self.1.is_some() {
-                self.resize(next);
+    pub(super) fn arrow(self, grows: bool, shifted: bool) {
+        let delta = {
+            let state = self.0.peek();
+            let step = if shifted { 50.0 } else { 10.0 };
+            if state.is_collapsed {
+                if !grows {
+                    return;
+                }
+                (state.min + step).max(state.threshold)
+            } else if state.snaps.is_empty() {
+                if grows { step } else { -step }
             } else {
-                self.0.write().set_size(next);
+                adjacent_snap_point(state.size, &state.snaps, grows, if shifted { 2 } else { 1 })
+                    - state.size
             }
+        };
+        self.keyboard_step(delta);
+    }
+
+    pub(super) fn jump(self, is_end: bool) {
+        let delta = {
+            let state = self.0.peek();
+            let target = if is_end { state.max } else { Some(state.min) };
+            target.map(|target| target - state.size)
+        };
+        if let Some(delta) = delta {
+            self.keyboard_step(delta);
         }
     }
 

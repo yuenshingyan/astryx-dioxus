@@ -1,0 +1,137 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "path": "packages/core/src/Resizable/resizeGesture.ts",
+      "git_blob": "f5343896026e932533a25fe2ed90d7234a8b19c7",
+      "sha256": "2600508e641ae99354264d0b98ec6d5a5489414e0781b9b2e1c3762af9f60a8b"
+    },
+    {
+      "path": "packages/core/src/Resizable/createResizable.ts",
+      "git_blob": "3b1c75eaddea627041c84e0053cdc844813d8121",
+      "sha256": "747a01b8b7912e95cbcd4fa0d679720a99ed6934ccdf4ddb17ef7c87050d8ce3"
+    }
+  ],
+  "comparison_kind": "manual-original-keyDown-helper-replay-with-spy-model-boundary",
+  "limits": [
+    "Actual pinned dispatch bodies; model boundary records operations only",
+    "Not original factory/React/DOM/velocity/motion/callback/storage execution",
+    "No cross-axis key adaptation change or parity credit"
+  ],
+  "dispatcher_cases": [
+    {
+      "name": "snap endpoint",
+      "key": "ArrowRight",
+      "trace": [
+        "start",
+        [
+          "move",
+          0
+        ],
+        "end"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "shift two snaps",
+      "key": "ArrowLeft",
+      "trace": [
+        "start",
+        [
+          "move",
+          -200
+        ],
+        "end"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "Home is a gesture",
+      "key": "Home",
+      "trace": [
+        "start",
+        [
+          "move",
+          -250
+        ],
+        "end"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "configured End",
+      "key": "End",
+      "trace": [
+        "start",
+        [
+          "move",
+          200
+        ],
+        "end"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "unbounded End",
+      "key": "End",
+      "trace": [],
+      "prevented": 1
+    },
+    {
+      "name": "collapsed shrink",
+      "key": "ArrowLeft",
+      "trace": [],
+      "prevented": 1
+    },
+    {
+      "name": "collapsed grow threshold",
+      "key": "ArrowRight",
+      "trace": [
+        "start",
+        [
+          "move",
+          80
+        ],
+        "end"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "Home while collapsed",
+      "key": "Home",
+      "trace": [
+        "start",
+        [
+          "move",
+          50
+        ],
+        "end"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "Enter direct expand",
+      "key": "Enter",
+      "trace": [
+        "expand"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "Enter direct collapse",
+      "key": "Enter",
+      "trace": [
+        "collapse"
+      ],
+      "prevented": 1
+    },
+    {
+      "name": "disabled",
+      "key": "Home",
+      "trace": [],
+      "prevented": 0
+    }
+  ],
+  "callback_contract": "Source createResizable model.move/end/closeOnStep; callback reports before final persist",
+  "closed_requirements": []
+}
