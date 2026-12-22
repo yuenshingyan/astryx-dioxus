@@ -3,6 +3,11 @@
 Pin: `476a3153417dbf75c565f7df05b0784e94ddd59e`.
 Base: `7c240a82afae585e42ceb3a254c22c540ec493c8` (#540).
 
+Follow-up: the additive [public Rust factory/handle](rust-animator-api.md) now
+supplies caller-owned DOM attachment over this unchanged executable factory.
+The original #541 receipt remains a historical immutable record; the newer Rust
+API does not turn its earlier unrun or deferred checks into past successes.
+
 The initial draft is preserved in the immutable blocked receipt: native landing
 opacity `0.067796` failed a model-only `0.05` assertion. After the explicit
 proposal, the user's continuation approved matching the original observables:
@@ -10,9 +15,9 @@ controlled **model samples <0.05**, native **style-write landing <0.1**. The fai
 head and receipt remain unchanged; they are not relabeled successful. No other
 comparator, timer budget or production algorithm is changed.
 
-This implements the source-owned JavaScript factory and native recipe, **not** a
-Rust crate API or complete `createAnimator` migration. No new Rust public types,
-DOM binding policy, dependency or serialized format is introduced. Inventory stays
+The original #541 slice implemented the source-owned JavaScript factory and native
+recipe, **not** a Rust crate API or complete `createAnimator` migration. It added no
+Rust public types, DOM binding policy, dependency or serialized format. Inventory stays
 **221/261**, 40 outside, 2,221 open details and 68 bounded accepted details.
 No requirement, held queue or ledger is closed. The applied prerequisite review
 is reused; historical applied research is not counted as runtime acceptance.
@@ -108,9 +113,9 @@ also retained; no broader cancellation contract is invented.
 
 ## Remaining gates
 
-- Supported Rust root factory/handle types and DOM binding; the `useAnimator`
-  hook and other consumers. No consequential bridge/dependency decision is
-  inferred from this internal JavaScript implementation.
+- The separate approved [Rust API follow-up](rust-animator-api.md) supplies root
+  factory/handle types and caller-owned DOM binding. The `useAnimator` hook and
+  other consumers remain separate; no new dependency or Theme decision is inferred.
 - Full original test union, inherited-velocity precision and exact controlled
   499/500ms promotion-boundary testing; observed native restoration alone does
   not establish that boundary.

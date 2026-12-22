@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "kind": "additive-public-rust-animator-api-not-hook-or-full-component-acceptance",
+  "base": "65a6c536ec0f327845193c31f3db201d96b1eb3d",
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "approval": "User continuation immediately after the concrete public factory/handle DOM/SSR/futures/explicit-destroy proposal",
+  "new_root_exports": [
+    "create_animator",
+    "AnimatorHandle",
+    "AnimatorValues",
+    "AnimatorOptions",
+    "AnimatorSnapshot",
+    "AnimatorChannel",
+    "AnimatorFuture",
+    "AnimatorError"
+  ],
+  "existing_api_breaks": [],
+  "dependency_changes": [],
+  "existing_serialized_format_changes": [],
+  "source_motion_algorithm_changes": [],
+  "supported_contract": {
+    "constructor": "standalone-detached-Result-no-Dioxus-runtime",
+    "native_ssr": "no-DOM-identity-rest-zero-velocity-inert-operations",
+    "wasm_attachment": "caller-supplied-Option<&HtmlElement>-no-renderer-or-selector-policy",
+    "clones": "same-actual-source-object",
+    "future": "std-Future<Result<(),AnimatorError>>-eager-before-poll-arrival-or-takeover",
+    "future_drop": "clear-waiter-not-cancel-motion",
+    "handle_drop": "not-implicit-destroy-caller-must-destroy",
+    "snapshot": "one-synchronous-JS-snapshot-then-five-fixed-f64-reads",
+    "validation": "typed-known-channels-ignore-nonfinite-at-boundary-not-extra-clamping",
+    "errors": "sanitized-category-Result-including-source-rejections",
+    "lifecycle": "source-detach-reused-node-style-quirk-and-permanent-destroy-retained"
+  },
+  "packaging": {
+    "owner": "src/motion/runtime_modules.rs",
+    "canonical_modules": 21,
+    "fixture_retainer": "unchanged",
+    "rust_static_descriptors": "distinct-LIBRARY-prefix-to-avoid-linker-global-collisions",
+    "javascript_exports_paths_roles_registry_namespace": "unchanged-single-canonical-graph",
+    "source_bodies_sha256": {
+      "src/animator/create_animator.js": "335f151ea06b8b6172fbaed22fe2325b190f13e9693e5179b3ad7d02334ec0c3",
+      "examples/showcase/create_animator.js": "180c5ed8bab94b82de3b74433535a725db3d9799fc2636ded93b1f8e7ffde86f"
+    }
+  },
+  "checks": {
+    "rust_rustdoc": {
+      "passed": 1983,
+      "failed": 0,
+      "ignored": 0
+    },
+    "new_native_ssr_public_tests": 10,
+    "new_private_future_tests": 4,
+    "compiled_script_union": {
+      "passed": true,
+      "suites": [
+        "create_animator",
+        "create_animator_deck",
+        "create_animator_model",
+        "create_animator_reduction",
+        "motion_foundation",
+        "motion_foundation_compositor",
+        "motion_foundation_reduction",
+        "progress_bar",
+        "progress_bar_motion",
+        "rust_animator",
+        "theme",
+        "typography_animation",
+        "use_entry_animation",
+        "use_entry_animation_closure"
+      ],
+      "native_browser_suites": 13,
+      "controlled_model_harnesses": 1,
+      "seconds_per_process": 75
+    },
+    "public_rust_browser": "trusted-Rust-handler-clicks-only-no-direct-JS-factory-bridge-commands; native0.5px-spring-and-supplied-velocity-seek/clones/finite/peer/takeover/stop/drop-before-poll/decay/attach/destroy/unmount-remount/fine-coarse-mandatory-reduction",
+    "source_model_vs_native_thresholds": "prior-approved0.05controlled-model-vs0.1native-landing-unchanged",
+    "node_boundary": "actual-detached-source-plus8-structural-promise-routing-cases-not-native-motion",
+    "native_all_targets_clippy": "passed",
+    "production_no_default_native_and_wasm": "passed",
+    "production_wasm_lib_clippy": "passed",
+    "four_fixture_wasm_clippy": "passed",
+    "explicit_three_entry_point_wasm_link": "passed-library-and-legacy-descriptor-coexistence",
+    "showcase_wasm": "passed",
+    "generation_bundles_fmt_index": "passed",
+    "math_contract_assertions": 371786,
+    "roles_contract_cases": 22,
+    "runner_tests": 52,
+    "planning_tests": 54,
+    "planning_validation": "passed",
+    "planning_cli": "required-after-clean-commit",
+    "independent_review": "static-only-no-scoped-blocker-no-independent-execution",
+    "exact_head_push_and_pr_ci": "required-before-merge"
+  },
+  "preserved_failures": [
+    "InitialE0716temporaryJsValueNULLborrow;fixednamedbinding-no-suppression",
+    "Initialwasm-linkduplicatewasm-bindgenstaticdescriptorsexports;preservedfailedsource-tree/rawlinkerlog;Rust-onlyprefixfix",
+    "InitialRustbrowserexpectedcomputedtranslate30px0px;actual30px;fixedstrictnativecomputed-propertyreference-not-custom-normalizer-or-numeric-tolerance-change",
+    "Localprivatewakerprobeclippy-manual_noop_waker;fixedmeaningfulwake-count-and-assertion-no-suppression",
+    "All#540/#541failedheads/logs/receipts-and-original-full-showcase-Timer-idle-failure-preserved-unwaived"
+  ],
+  "unchanged_prior_receipts_sha256": {
+    "docs/shared-motion-foundation.json": "b14c326fc4375e9bad3a5a3fd7336d067ab046e285cf581845bc5456e11abe1c",
+    "docs/animator-factory-runtime-blocked.json": "11d10eea5a115275cc9664780a945b4fead91dd3b45d22b3ea2ec2a018c00d88",
+    "docs/animator-factory-runtime.json": "d477da3f46b125e398ec7d78fea3575e08335910125d30e072b8cd7ba77a3b40"
+  },
+  "preservation": {
+    "public_paths": 852,
+    "original_executable_factory_recipe_bodies": 2,
+    "historical_results_reports": 18,
+    "queue_files": 10,
+    "archives": 30
+  },
+  "inventory_credit": 0,
+  "closed_requirements": [],
+  "inventory": {
+    "integrated": 221,
+    "total": 261,
+    "outside": 40,
+    "open_details": 2221,
+    "bounded_accepted_details": 68
+  },
+  "remaining": [
+    "useAnimator hook and dependent consumers",
+    "Full original unit/browser/React/template appearance and independent original-runtime union",
+    "Inherited-velocity precision and controlled499/500ms promotion-boundary proof",
+    "WebKit/Safari/iOS/physical-device/speech/hydration/foreign-document/visibility/custom-property/hit-testing",
+    "Theme forced-reduction API/wiring and parent acceptance"
+  ],
+  "source_fingerprint": {
+    ".github/workflows/ci.yml": "a50c3a923db7f4f8fc3cffe926e09596c7b91c11bb1f8bb7b8e9ed5128603e25",
+    "README.md": "7afb92d53a4cb8b4b456b07f5083f55e06d4f3a5605c3ea413a7f0f9ffdaabc7",
+    "docs/animator-factory-runtime.md": "34a41e1956e227c750abd577238b75fb0381c4ca07f4841d53e2ba6ff29aa7a9",
+    "docs/rust-animator-api.md": "c825b660112c40f25115e55373490acbff7152b8e5dd21153b5aec25580747e5",
+    "examples/rust_animator.rs": "c5b56559208786679b13c1724e4b55cf74414bcb1717a672b6d0cf2841a90e8b",
+    "examples/showcase/create_animator.js": "703a18d872a4fefa2ab7d82615fb3f8ad67f4c2b69c514f62d2e9ae7fc3cb01d",
+    "scripts/animator_factory_sources.json": "c5d5a713ec1ecf57f4c07ae6a00081c82dd9f635e718de7ff5656167e539fd8d",
+    "scripts/generate_animator_factory.mjs": "7f1ca350316998fa80397cd09dba98174fef9d4a169167f3b97879ad4b30560c",
+    "scripts/generate_motion_foundation.mjs": "9e4385361b31a25a46c4eeaf34a0a357149ad8fe79211576fd135cb12ef7aa4d",
+    "scripts/test_verify_queue_contribution.py": "08e4d4a1415ec225c48fdbce47a2e0b997ffaf0d6bc0ca303774f79051dffa6c",
+    "scripts/verify_queue_contribution.py": "a5d7396fcc52bdcb23af5ae0e0b81cd5885b8ca62a390607f0ff18faee0da63d",
+    "src/animator/create_animator.js": "288f8ed7b3c0125d0e97c93d4b0045c4aac2e4da5c424580328afd4a36db22aa",
+    "src/animator/create_animator.rs": "6aff8ac2f66263fbb9c68fa1ef9119feb02fb6e99e2ee7472de5f57fb07dd39e",
+    "src/animator/create_animator_dom.js": "9785324e2269c330054e13adaf52f33673901de7013b7338af98cf0e6c65747c",
+    "src/animator/create_animator_dom.rs": "91319a6dfcc9b62677abc04b3e11921aa82476a97a254e618370ffcd718289ba",
+    "src/animator/mod.rs": "511b85d5e2d00a972b440726fa9eaf6e4fe7fa0956cc14794a73e390ba6d7973",
+    "src/lib.rs": "5bd12bc18fb2971c31eaf28f16cb583b6db9f4ce615bc08dfae7bf58e8d144ba",
+    "src/motion/mod.rs": "ffaef6e9f3f9c9ae76f563ead2cbdede9cbbea26fc705a120c74d4c1dd395127",
+    "src/motion/runtime_modules.rs": "28109f8c31f670d80df7e13fa94020b78a7e85940fb67644a3cfb243a72d8a3f",
+    "tests/create_animator.rs": "9929d220dc3cd87594a150be6e9a45f5fbbc6bb2a71551630372493afd4c9b5e",
+    "tests/fixtures/animator-factory/rust-boundary-contract.mjs": "fa6d9a35b312204b4990458a9c3181ecf1878bb44e622f8054343d31778d08ed",
+    "tests/rust_animator.browser.mjs": "268991066ef7a653ac4598089016fbc274fdc1de49804cd58dc842b00e4415e2"
+  },
+  "local_evidence": ".git/astryx-evidence/rust-animator-api-65a6c536/"
+}
