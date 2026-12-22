@@ -3,6 +3,7 @@
 //! Include [`STYLES`] once using `document::Style` in your application root.
 
 mod alert_dialog;
+mod animator;
 mod app_shell;
 mod aspect_ratio;
 mod avatar;
@@ -65,6 +66,8 @@ mod markdown;
 mod metadata_list;
 mod mobile_nav;
 mod more_menu;
+#[cfg(target_arch = "wasm32")]
+mod motion;
 mod multi_selector;
 mod nav_icon;
 mod nav_menu;
@@ -124,6 +127,11 @@ mod use_typeahead_hook;
 mod utils;
 mod v_stack;
 mod visually_hidden;
+
+pub use animator::{
+    AnimatorChannel, AnimatorError, AnimatorFuture, AnimatorHandle, AnimatorOptions,
+    AnimatorSnapshot, AnimatorValues, create_animator,
+};
 
 pub use alert_dialog::{
     AlertDialog, AlertDialogOptions, AlertDialogProps, ImperativeAlertDialog,

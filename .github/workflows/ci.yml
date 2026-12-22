@@ -42,6 +42,7 @@ jobs:
           "$node_bin" tests/fixtures/motion-foundation/roles-contract.mjs
           "$node_bin" scripts/generate_animator_factory.mjs --check
           "$node_bin" tests/fixtures/animator-factory/server-contract.mjs
+          "$node_bin" tests/fixtures/animator-factory/rust-boundary-contract.mjs
       - name: Check prerequisite planning queues
         run: |
           source_commit=$(python3 -c 'import json; print(json.load(open(".pi/prerequisite-plan.json"))["checkpoint"])')
@@ -51,7 +52,11 @@ jobs:
           python3 -B -m unittest discover -s scripts -p test_check_prerequisite_queue_plan.py
       - run: cargo fmt --check
       - run: cargo check --locked --lib --no-default-features
+      - run: cargo check --locked --lib --no-default-features --target wasm32-unknown-unknown
+      - run: cargo clippy --locked --lib --no-default-features --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo check --locked --example showcase --target wasm32-unknown-unknown
-      - run: cargo clippy --locked --example motion_foundation --example progress_bar_patterns --example create_animator --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo clippy --locked --example motion_foundation --example progress_bar_patterns --example create_animator --example rust_animator --target wasm32-unknown-unknown -- -D warnings
+      # Type-checking cannot detect linker-global wasm-bindgen descriptor collisions.
+      - run: cargo build --locked --example motion_foundation --example create_animator --example rust_animator --target wasm32-unknown-unknown

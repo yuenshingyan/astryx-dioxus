@@ -14,14 +14,14 @@ from verify_queue_contribution import (
 
 class SelectionTests(unittest.TestCase):
     def test_motion_foundation_keeps_native_and_browser_consumer_union(self):
-        names = sorted(["create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
+        names = sorted(["rust_animator", "create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
                         "motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
                         "progress_bar", "progress_bar_motion", "typography_animation", "theme",
                         "use_entry_animation", "use_entry_animation_closure"])
-        native = ["progress_bar", "theme", "typography_animation", "use_entry_animation"]
+        native = ["create_animator", "progress_bar", "theme", "typography_animation", "use_entry_animation"]
         candidates = {f"tests/{name}.browser.mjs" for name in names} | {
             f"tests/{name}.rs" for name in native}
-        for path in ["src/animator/create_animator.js", "scripts/generate_animator_factory.mjs",
+        for path in ["src/animator/create_animator.js", "src/animator/create_animator.rs", "src/motion/runtime_modules.rs", "examples/rust_animator.rs", "scripts/generate_animator_factory.mjs",
                      "scripts/animator_factory_sources.json", "examples/create_animator.rs",
                      "examples/create_animator.js", "examples/showcase/create_animator.js",
                      "tests/fixtures/animator-factory/server-contract.mjs",
@@ -37,6 +37,7 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(selection({path}, candidates), (True, True, native, names))
         for name in ["create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck"]:
             self.assertEqual(BROWSER_TARGETS[name], ("create_animator", "CREATE_ANIMATOR_URL"))
+        self.assertEqual(BROWSER_TARGETS["rust_animator"], ("rust_animator", "RUST_ANIMATOR_URL"))
         self.assertEqual(BROWSER_TARGETS["progress_bar"], ("progress_bar_patterns", "SHOWCASE_URL"))
         self.assertEqual(BROWSER_TARGETS["progress_bar_motion"], ("progress_bar_patterns", "SHOWCASE_URL"))
         for name in ["motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor"]:
