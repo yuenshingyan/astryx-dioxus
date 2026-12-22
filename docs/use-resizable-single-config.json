@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "kind": "approved-additive-single-config-implementation-not-parent-acceptance",
+  "base": "ae452f227f69999d1e9df16209f899cca13e26b7",
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "approval": "User continued after concrete UseResizableSingleConfig/use_resizable_single persistence/control/callback API proposal",
+  "api_additions": [
+    "UseResizableSingleConfig private-field builder",
+    "ResizeCollapseControl with controlled/uncontrolled initial fallback",
+    "use_resizable_single"
+  ],
+  "breaking_public_api_changes": [],
+  "dependency_changes": [],
+  "existing_wire_or_persisted_format_changes": [],
+  "closed_requirements": [],
+  "inventory_credit": 0,
+  "checks": {
+    "rust_rustdoc": {
+      "passed": 1961,
+      "failed": 0,
+      "ignored": 0
+    },
+    "compiled_browsers": {
+      "passed": true,
+      "suites": [
+        "use_resizable_single",
+        "resizable_selection_lifecycle",
+        "resizable_sizing",
+        "resize_basis_measurement",
+        "resize_handle",
+        "layout_panel"
+      ],
+      "budget_seconds_per_suite": 75
+    },
+    "original_storage_model": {
+      "kind": "actual raw model with mocked external storage boundary",
+      "cases": 17,
+      "no_new_packages": true
+    },
+    "runner_tests": 49,
+    "planning_tests": 54,
+    "strict_native_all_targets_clippy": "passed",
+    "strict_wasm_examples_clippy": "passed",
+    "no_default_library_and_wasm_checks": "passed",
+    "bundles_format_index_queue": "passed",
+    "independent_review": "static-only-no-scoped-blockers",
+    "fresh_exact_head_push_and_pr_ci": "required-before-merge"
+  },
+  "retained_failures": [
+    "initial oracle lacked browser global localStorage alias; corrected external mock",
+    "initial pointer assumed nonzero separator root width; corrected to actual grab band",
+    "initial model compile unused-mut warning; fixed without suppression",
+    "combined local outer600-second command interrupted native suite; incomplete run not passed; standalone completed"
+  ],
+  "remaining": [
+    "Caller refs/multi-region/gesture-held basis/full gesture parity",
+    "Pane/motion/observation optimization/source warning and ARIA/snap-order parity",
+    "Complete parent/visual/physical device/speech/hydration"
+  ],
+  "source_fingerprint": {
+    "docs/resize-handle-port.md": "13babd2a93fe458c466824616470cc7f802051eaa80e7d4e216b525efe6cbb0c",
+    "docs/use-resizable-single-config.md": "c2efd799180c94d901ccd82378ce5c30c2a803576f07ace40eba6708b40e2a9a",
+    "examples/use_resizable_single.rs": "1c45ea3f0a7acf4fef79b9f236cdb85844795334003fa12fa5325a8b63c54bdf",
+    "scripts/test_verify_queue_contribution.py": "cc9e2612983f0acd1459e8b598ef86049350254d0ed7d38bcc3b18c9c6ca8a64",
+    "scripts/verify_queue_contribution.py": "fdf75f3bc43b08c69deb0009c2c549120858834914deffb50e8f249a6868dae0",
+    "src/lib.rs": "a7c10eafb07a46286d67bb40d6b8b4d8f46331dbc1266b80604ea04ddc4107c1",
+    "src/resizable/create_resizable.rs": "7632d0c0ad798451cee61c4792f6f7f6c400b0c484d5c27c4249607d7157008c",
+    "src/resizable/mod.rs": "76f80addc2992fbd07947624e29d267cd81e6c08a643458b7a911f8293c59ba0",
+    "src/resizable/resizable_model.rs": "d54f6310fa48d2185b01ac936c89678c689008f152941686e6dfd87b44c233a4",
+    "src/resizable/resizable_model_storage.js": "19520f31ff162c6729d9f3585497323c94876799e11d7bbf882d21208add0513",
+    "src/resizable/resize_gesture.rs": "eca43660fb87be50adf25cc5a8dd80cb363cbb509d58e298777ffec4cd88624d",
+    "src/resizable/resize_handle.rs": "489f20aa7c8cf1c7aefefa7af84fb2cd2467cd137628b3c35e937e90a099be93",
+    "src/resizable/use_resizable.rs": "ff56eff4660cae1ce08b3353f6937c7fe5aa188750e5a65100511f4b5a288692",
+    "tests/fixtures/resizable-single/source.json": "0a082c2a13239564453f3ffdcef5a90f13b8ad1de61d126bf8e8f55a3ad61183",
+    "tests/fixtures/resizable-single/storage-contract.mjs": "81a1ce5a2da4e6e12b4fe8b60d435476efbbb38754ab3dc4205d85259dbff15a",
+    "tests/fixtures/resizable-single/storage-corpus.json": "7e3979ffecf5f0837b42e2064ae94af6487121cdaa439493b7111b15c709071b",
+    "tests/use_resizable_single.browser.mjs": "b8ac849ec61e5ec6ae1b5d5997ae9b4b034afd7510a6c0a66fc17a87290ffd80",
+    "tests/use_resizable_single.rs": "ef1c8eb941b0ca5f390eca9833ecd93ec0cc7574d489305f787887e1db868d78"
+  },
+  "local_evidence": ".git/astryx-evidence/resize-single-source-ae452f22/"
+}

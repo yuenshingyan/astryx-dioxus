@@ -2,11 +2,65 @@ use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
 
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::prelude::wasm_bindgen;
+
 use super::{ResizePercentLimit, ResizeSize};
 
 pub(super) const SERVER_BASIS: f64 = 1200.0;
 pub(super) const DEFAULT_SIZE_FALLBACK: f64 = 250.0;
 pub(super) const DEFAULT_MIN: f64 = 50.0;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct PersistedState {
+    pub(super) size: Option<f64>,
+    pub(super) is_collapsed: Option<bool>,
+}
+
+impl PersistedState {
+    #[cfg(any(target_arch = "wasm32", test))]
+    fn decode(value: &str) -> Option<Self> {
+        let (size, collapse) = value.split_once('|')?;
+        let size = if size.is_empty() {
+            None
+        } else {
+            Some(size.parse::<f64>().ok().filter(|value| value.is_finite())?)
+        };
+        let is_collapsed = match collapse {
+            "u" => None,
+            "1" => Some(true),
+            "0" => Some(false),
+            _ => return None,
+        };
+        Some(Self { size, is_collapsed })
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen(module = "/src/resizable/resizable_model_storage.js")]
+extern "C" {
+    #[wasm_bindgen(js_name = loadResizableState)]
+    fn load_storage(key: &str) -> Option<String>;
+    #[wasm_bindgen(js_name = persistResizableState)]
+    fn persist_storage(key: &str, size: f64, is_collapsed: bool);
+}
+
+pub(super) fn load_persisted_state(key: &str) -> Option<PersistedState> {
+    #[cfg(target_arch = "wasm32")]
+    return load_storage(key).and_then(|value| PersistedState::decode(&value));
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = key;
+        None
+    }
+}
+
+pub(super) fn persist_state(key: &str, size: f64, is_collapsed: bool) {
+    #[cfg(target_arch = "wasm32")]
+    persist_storage(key, size, is_collapsed);
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (key, size, is_collapsed);
+}
 
 /// Why an atomic Resizable measurement could not be parsed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -126,7 +180,36 @@ impl FromStr for ResizeSize {
 
 #[cfg(test)]
 mod tests {
+    use super::PersistedState;
     use crate::resizable::utils::{ResizePercentLimit, ResizeSize, percent, pixel};
+
+    #[test]
+    fn storage_bridge_decodes_legacy_and_current_state() {
+        assert_eq!(
+            PersistedState::decode("320|u"),
+            Some(PersistedState {
+                size: Some(320.0),
+                is_collapsed: None
+            })
+        );
+        assert_eq!(
+            PersistedState::decode("|1"),
+            Some(PersistedState {
+                size: None,
+                is_collapsed: Some(true)
+            })
+        );
+        assert_eq!(
+            PersistedState::decode("280|0"),
+            Some(PersistedState {
+                size: Some(280.0),
+                is_collapsed: Some(false)
+            })
+        );
+        for invalid in ["bad", "NaN|1", "Infinity|0", "1|bad", "1|0|1"] {
+            assert_eq!(PersistedState::decode(invalid), None);
+        }
+    }
 
     #[test]
     fn required_single_percentage_limit_resolves_floor_or_ceiling() {

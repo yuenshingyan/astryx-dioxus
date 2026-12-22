@@ -13,6 +13,18 @@ from verify_queue_contribution import (
 
 
 class SelectionTests(unittest.TestCase):
+    def test_resizable_single_runs_configuration_and_existing_consumers(self):
+        names = ["layout_panel", "resizable_selection_lifecycle", "resizable_sizing",
+                 "resize_basis_measurement", "resize_handle", "use_resizable_single"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {"tests/use_resizable_single.rs"}
+        for path in ["src/resizable/use_resizable.rs", "src/resizable/resizable_model_storage.js",
+                     "examples/use_resizable_single.rs", "tests/fixtures/resizable-single/storage-corpus.json"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates),
+                                 (True, True, ["use_resizable_single"], names))
+        self.assertEqual(BROWSER_TARGETS["use_resizable_single"],
+                         ("use_resizable_single", "RESIZABLE_SINGLE_URL"))
+
     def test_resizable_selection_runs_lifecycle_and_existing_consumers(self):
         names = ["layout_panel", "resizable_selection_lifecycle", "resizable_sizing",
                  "resize_basis_measurement", "resize_handle"]

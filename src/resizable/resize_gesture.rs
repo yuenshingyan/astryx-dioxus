@@ -7,7 +7,7 @@ use wasm_bindgen::{JsCast, prelude::wasm_bindgen};
 #[cfg(target_arch = "wasm32")]
 use web_sys::{Element as DomElement, HtmlElement};
 
-use super::ResizeDirection;
+use super::{ResizableRegion, ResizeDirection};
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen(
@@ -42,6 +42,7 @@ pub(super) struct DragStart {
 }
 
 pub(super) struct Drag {
+    region: Option<ResizableRegion>,
     id: i32,
     origin: f64,
     has_moved: Cell<bool>,
@@ -55,6 +56,7 @@ impl Drag {
         event: &PointerEvent,
         node: Option<&MountedEvent>,
         start: DragStart,
+        region: Option<ResizableRegion>,
     ) -> Option<Self> {
         if event
             .trigger_button()
@@ -76,7 +78,11 @@ impl Drag {
         let _ = node;
         event.prevent_default();
         event.stop_propagation();
+        if let Some(region) = region {
+            region.begin_gesture();
+        }
         Some(Self {
+            region,
             id,
             origin: coordinate(event, start.direction),
             has_moved: Cell::new(false),
@@ -105,9 +111,12 @@ impl Drag {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
 impl Drop for Drag {
     fn drop(&mut self) {
+        if let Some(region) = self.region {
+            region.end_gesture();
+        }
+        #[cfg(target_arch = "wasm32")]
         if self.target.has_pointer_capture(self.id) {
             let _ = self.target.release_pointer_capture(self.id);
         }

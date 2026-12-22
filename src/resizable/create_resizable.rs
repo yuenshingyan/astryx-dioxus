@@ -1,6 +1,6 @@
 use super::ResizeDirection;
-use super::resizable_model::{DEFAULT_MIN, DEFAULT_SIZE_FALLBACK, SERVER_BASIS};
-use super::use_resizable::ResizableOptions;
+use super::resizable_model::{DEFAULT_MIN, DEFAULT_SIZE_FALLBACK, PersistedState, SERVER_BASIS};
+use super::use_resizable::{ResizableOptions, ResizeCollapseControl};
 
 #[derive(Clone, Copy, PartialEq)]
 enum InitialDefault {
@@ -35,6 +35,11 @@ pub(super) struct RegionState {
     initial_default: InitialDefault,
     selection: Selection,
     committed_bounds: Option<Bounds>,
+    controlled_is_collapsed: Option<bool>,
+    uncontrolled_is_collapsed: bool,
+    has_saved_size: bool,
+    is_basis_measured: bool,
+    is_gesture_active: bool,
 }
 
 fn nonnegative(value: f64) -> f64 {
@@ -46,8 +51,8 @@ fn nonnegative(value: f64) -> f64 {
 }
 
 impl RegionState {
-    pub(super) fn new(options: &ResizableOptions) -> Self {
-        let mut state = Self {
+    fn empty(options: &ResizableOptions) -> Self {
+        Self {
             direction: options.direction,
             size: 0.0,
             min: 0.0,
@@ -61,9 +66,87 @@ impl RegionState {
             initial_default: InitialDefault::Pending,
             selection: Selection::Pending,
             committed_bounds: None,
-        };
+            controlled_is_collapsed: None,
+            uncontrolled_is_collapsed: false,
+            has_saved_size: false,
+            is_basis_measured: false,
+            is_gesture_active: false,
+        }
+    }
+
+    pub(super) fn new(options: &ResizableOptions) -> Self {
+        let mut state = Self::empty(options);
         state.sync(options, None);
         state
+    }
+
+    pub(super) fn new_single(
+        options: &ResizableOptions,
+        control: ResizeCollapseControl,
+        persisted: Option<PersistedState>,
+    ) -> Self {
+        let mut state = Self::empty(options);
+        let initial = match control {
+            ResizeCollapseControl::Uncontrolled {
+                default_is_collapsed,
+            } => default_is_collapsed,
+            ResizeCollapseControl::Controlled {
+                default_is_collapsed,
+                ..
+            } => default_is_collapsed,
+        };
+        state.uncontrolled_is_collapsed = persisted
+            .and_then(|saved| saved.is_collapsed)
+            .unwrap_or(initial);
+        if let Some(size) = persisted.and_then(|saved| saved.size) {
+            state.selection = Selection::Committed(size);
+        }
+        state.update_persisted_observation(persisted);
+        state.set_collapse_control(control);
+        state.sync(options, None);
+        state
+    }
+
+    pub(super) fn update_persisted_observation(&mut self, persisted: Option<PersistedState>) {
+        self.has_saved_size = persisted.is_some_and(|saved| saved.size.is_some());
+    }
+
+    pub(super) fn set_collapse_control(&mut self, control: ResizeCollapseControl) {
+        self.controlled_is_collapsed = match control {
+            ResizeCollapseControl::Controlled { is_collapsed, .. } => Some(is_collapsed),
+            ResizeCollapseControl::Uncontrolled { .. } => None,
+        };
+    }
+
+    pub(super) fn begin_gesture(&mut self) {
+        self.is_gesture_active = true;
+    }
+    pub(super) fn end_gesture(&mut self) {
+        self.is_gesture_active = false;
+    }
+
+    pub(super) fn persistence_value(&self) -> Option<(f64, bool)> {
+        (self.is_basis_measured && !self.is_gesture_active)
+            .then_some((self.previous_size, self.is_collapsed))
+    }
+
+    fn refresh_collapse(&mut self) {
+        self.is_collapsed = self.collapsible
+            && self
+                .controlled_is_collapsed
+                .unwrap_or(self.uncontrolled_is_collapsed);
+        self.size = if self.is_collapsed {
+            0.0
+        } else {
+            self.previous_size
+        };
+    }
+
+    fn request_collapse(&mut self, value: bool) {
+        if self.controlled_is_collapsed.is_none() {
+            self.uncontrolled_is_collapsed = value;
+        }
+        self.refresh_collapse();
     }
 
     pub(super) fn sync(&mut self, options: &ResizableOptions, measured_basis: Option<f64>) {
@@ -72,10 +155,12 @@ impl RegionState {
         self.threshold = nonnegative(options.collapse_threshold);
         let needs_basis = options.min_size.depends_on_basis()
             || options.max_size.is_some_and(|size| size.depends_on_basis())
-            || (self.initial_default == InitialDefault::Pending
+            || (!self.has_saved_size
+                && self.initial_default == InitialDefault::Pending
                 && options.default_size.depends_on_basis());
         let measured_basis = measured_basis.filter(|basis| basis.is_finite() && *basis > 0.0);
         let is_basis_measured = measured_basis.is_some() || !needs_basis;
+        self.is_basis_measured = is_basis_measured;
         self.basis = measured_basis.unwrap_or(SERVER_BASIS);
         self.max = options.max_size.and_then(|max| max.resolve(self.basis));
         self.min = options
@@ -126,14 +211,7 @@ impl RegionState {
             Selection::Committed(value) => value,
         };
         self.previous_size = self.snap(selected);
-        if !self.collapsible {
-            self.is_collapsed = false;
-        }
-        self.size = if self.is_collapsed {
-            0.0
-        } else {
-            self.previous_size
-        };
+        self.refresh_collapse();
     }
 
     pub(super) fn bound(&self, size: f64) -> f64 {
@@ -154,33 +232,27 @@ impl RegionState {
     }
 
     pub(super) fn set_size(&mut self, size: f64) {
-        self.is_collapsed = false;
-        self.size = self.bound(size);
-        self.previous_size = self.size;
-        self.selection = Selection::Committed(self.size);
+        self.previous_size = self.bound(size);
+        self.selection = Selection::Committed(self.previous_size);
+        self.request_collapse(false);
     }
 
     pub(super) fn collapse(&mut self) {
         if self.collapsible && !self.is_collapsed {
             self.previous_size = self.size;
-            self.is_collapsed = true;
-            self.size = 0.0;
+            self.request_collapse(true);
         }
     }
 
     pub(super) fn expand(&mut self) {
-        if self.is_collapsed {
-            self.is_collapsed = false;
-            self.size = self.previous_size;
-        }
+        self.request_collapse(false);
     }
 
     pub(super) fn collapse_from(&mut self, previous: f64) {
         if self.collapsible && !self.is_collapsed {
             self.selection = Selection::Committed(self.bound(previous));
             self.previous_size = self.bound(previous);
-            self.is_collapsed = true;
-            self.size = 0.0;
+            self.request_collapse(true);
         }
     }
 }
@@ -188,7 +260,8 @@ impl RegionState {
 #[cfg(test)]
 mod tests {
     use super::RegionState;
-    use crate::{ResizableOptions, percent, pixel};
+    use crate::resizable::resizable_model::PersistedState;
+    use crate::{ResizableOptions, ResizeCollapseControl, percent, pixel};
 
     fn percentage_bounds(default_size: f64) -> ResizableOptions {
         ResizableOptions {
@@ -198,6 +271,130 @@ mod tests {
             basis_id: Some("basis".into()),
             ..ResizableOptions::default()
         }
+    }
+
+    #[test]
+    fn persisted_size_and_collapse_win_over_uncontrolled_initial_state() {
+        let options = ResizableOptions {
+            collapsible: true,
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new_single(
+            &options,
+            ResizeCollapseControl::default(),
+            Some(PersistedState {
+                size: Some(320.0),
+                is_collapsed: Some(true),
+            }),
+        );
+        assert_eq!(state.size, 0.0);
+        assert_eq!(state.persistence_value(), Some((320.0, true)));
+        state.expand();
+        assert_eq!(state.size, 320.0);
+    }
+
+    #[test]
+    fn controlled_requests_do_not_change_the_callers_collapse_value() {
+        let options = ResizableOptions {
+            collapsible: true,
+            ..ResizableOptions::default()
+        };
+        let mut state =
+            RegionState::new_single(&options, ResizeCollapseControl::controlled(false), None);
+        state.collapse();
+        assert!(!state.is_collapsed);
+        state.set_collapse_control(ResizeCollapseControl::controlled(true));
+        state.sync(&options, None);
+        state.set_size(360.0);
+        state.expand();
+        assert_eq!(state.size, 0.0);
+        assert_eq!(state.persistence_value(), Some((360.0, true)));
+        state.set_collapse_control(ResizeCollapseControl::controlled(false));
+        state.sync(&options, None);
+        assert_eq!(state.size, 360.0);
+    }
+
+    #[test]
+    fn releasing_control_retains_the_initial_uncontrolled_seed_and_persistence_priority() {
+        let options = ResizableOptions {
+            collapsible: true,
+            ..ResizableOptions::default()
+        };
+        let control = ResizeCollapseControl::Controlled {
+            is_collapsed: false,
+            default_is_collapsed: true,
+        };
+        let mut state = RegionState::new_single(&options, control, None);
+        assert!(!state.is_collapsed);
+        state.set_collapse_control(ResizeCollapseControl::default());
+        state.sync(&options, None);
+        assert!(state.is_collapsed);
+        let mut restored = RegionState::new_single(
+            &options,
+            control,
+            Some(PersistedState {
+                size: Some(320.0),
+                is_collapsed: Some(false),
+            }),
+        );
+        restored.set_collapse_control(ResizeCollapseControl::default());
+        restored.sync(&options, None);
+        assert!(!restored.is_collapsed);
+        assert_eq!(restored.size, 320.0);
+    }
+
+    #[test]
+    fn persistence_waits_for_a_real_basis_and_gesture_completion() {
+        let options = percentage_bounds(250.0);
+        let mut state = RegionState::new_single(&options, ResizeCollapseControl::default(), None);
+        assert_eq!(state.persistence_value(), None);
+        state.sync(&options, Some(600.0));
+        state.begin_gesture();
+        state.set_size(280.0);
+        assert_eq!(state.persistence_value(), None);
+        state.end_gesture();
+        assert_eq!(state.persistence_value(), Some((280.0, false)));
+    }
+
+    #[test]
+    fn legacy_zero_waits_for_default_basis_without_saving_a_zero_width() {
+        let options = ResizableOptions {
+            default_size: percent(50.0, None),
+            min_size: pixel(0.0),
+            collapsible: true,
+            basis_id: Some("late".into()),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new_single(
+            &options,
+            ResizeCollapseControl::default(),
+            Some(PersistedState {
+                size: None,
+                is_collapsed: Some(true),
+            }),
+        );
+        assert_eq!(state.persistence_value(), None);
+        state.sync(&options, Some(600.0));
+        assert_eq!(state.persistence_value(), Some((300.0, true)));
+    }
+
+    #[test]
+    fn changing_storage_key_observation_does_not_reload_the_selection() {
+        let options = ResizableOptions::default();
+        let mut state = RegionState::new_single(
+            &options,
+            ResizeCollapseControl::default(),
+            Some(PersistedState {
+                size: Some(320.0),
+                is_collapsed: None,
+            }),
+        );
+        state.update_persisted_observation(Some(PersistedState {
+            size: Some(120.0),
+            is_collapsed: Some(true),
+        }));
+        state.sync(&options, None);
+        assert_eq!(state.size, 320.0);
     }
 
     #[test]

@@ -448,9 +448,10 @@ pub use radio_list::{
     RadioList, RadioListItem, RadioListItemProps, RadioListOrientation, RadioListProps,
 };
 pub use resizable::{
-    ResizableOptions, ResizableRegion, ResizeDirection, ResizeHandle, ResizeHandlePosition,
-    ResizeHandleProps, ResizeHandleWithOptions, ResizeHandleWithOptionsProps, ResizePercentLimit,
-    ResizePillPlacement, ResizeSize, percent, pixel, use_resizable,
+    ResizableOptions, ResizableRegion, ResizeCollapseControl, ResizeDirection, ResizeHandle,
+    ResizeHandlePosition, ResizeHandleProps, ResizeHandleWithOptions, ResizeHandleWithOptionsProps,
+    ResizePercentLimit, ResizePillPlacement, ResizeSize, UseResizableSingleConfig, percent, pixel,
+    use_resizable, use_resizable_single,
 };
 pub use rich_text::{
     RichTextMarkdownExtension, RichTextMarkdownSource, RichTextNode, RichTextNodeValue,

@@ -16,7 +16,10 @@ LayoutPanel browser regressions. The subsequent
 role-specific fallbacks and the original percentage rounding, without completing
 the full recovery below. The [selection lifecycle correction](resizable-selection-lifecycle.md)
 separates temporary sizing paint from committed pixels, without closing the hook
-or factory parent. Keep the checklist open for:
+or factory parent. The approved [additive single configuration](use-resizable-single-config.md)
+adds persistence, caller-controlled collapse and callbacks while preserving the
+legacy entry point. It still does not close the complete recovery below.
+Keep the checklist open for:
 
 - **01–05:** both axes, inline and clipped overlay placement, RTL/reversal, disabled behavior, divider suppression, auto-hide, all pill sides including the collapse flip, custom grips, and translated naming with and without a region.
 - **06–10:** resolved and collapsed ARIA, iframe-crossing capture from the visible grip and centered hit area, short and collapsed pane hit sizes, keyboard steps and snaps, bounds/Home/End, Enter/double-click restoration, collapse focus/inert, and capture release on cancellation, lost region, and unmount.

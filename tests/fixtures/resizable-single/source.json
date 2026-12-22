@@ -1,0 +1,28 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "path": "packages/core/src/Resizable/useResizable.ts",
+      "git_blob": "53fd89de9e1dfb28f64b7b7d75057e967bc1937e",
+      "sha256": "204b140b45f0693946d7eac1c9f3afa1204e0e44f4ddfb442e0918c109565db5"
+    },
+    {
+      "path": "packages/core/src/Resizable/createResizable.ts",
+      "git_blob": "3b1c75eaddea627041c84e0053cdc844813d8121",
+      "sha256": "747a01b8b7912e95cbcd4fa0d679720a99ed6934ccdf4ddb17ef7c87050d8ce3"
+    },
+    {
+      "path": "packages/core/src/Resizable/resizableModel.ts",
+      "git_blob": "a096ec11e1a41ae4ec420e7621dd7ab07f853985",
+      "sha256": "db0a2ff0ffa201e524d2a58350c8e40510afa9d1cd50e54c5fcec4f496b93a64"
+    }
+  ],
+  "storage_corpus_sha256": "7e3979ffecf5f0837b42e2064ae94af6487121cdaa439493b7111b15c709071b",
+  "original_execution": "actual raw model with mocked external window/global localStorage alias, existing Node builtin type stripping",
+  "api_approval": "User continued after concrete additive UseResizableSingleConfig/use_resizable_single request",
+  "limits": [
+    "Not whole original factory/React/DOM/motion execution",
+    "No multi-region/caller-ref/hydration/full parent credit"
+  ],
+  "closed_requirements": []
+}
