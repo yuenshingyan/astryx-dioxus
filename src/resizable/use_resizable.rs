@@ -177,10 +177,20 @@ enum Notification {
     Collapse { is_collapsed: bool, size: f64 },
 }
 
+#[derive(Clone, Copy, PartialEq)]
+struct RegionInputs {
+    options: Signal<ResizableOptions>,
+    measurement: Signal<Option<f64>>,
+}
+
 /// Reactive region owned by [`use_resizable`]. Pass the same region to the handle
 /// and read its size to lay out the controlled element.
 #[derive(Clone, Copy, PartialEq)]
-pub struct ResizableRegion(Signal<RegionState>, Option<Signal<SingleBehavior>>);
+pub struct ResizableRegion(
+    Signal<RegionState>,
+    Option<Signal<SingleBehavior>>,
+    RegionInputs,
+);
 
 impl ResizableRegion {
     /// Current size in pixels (zero when collapsed).
@@ -313,21 +323,41 @@ impl ResizableRegion {
         persist_state(&write.0, write.1, write.2);
     }
 
+    fn current_inputs(self) -> Option<(ResizableOptions, Option<f64>)> {
+        let options = self.2.options.try_peek().ok()?.clone();
+        let measurement = *self.2.measurement.try_peek().ok()?;
+        Some((options, measurement))
+    }
+
     pub(super) fn begin_gesture(mut self) {
-        if self.1.is_some() {
-            self.0.write().begin_gesture();
+        let inputs = self.current_inputs();
+        let mut state = self.0.write();
+        if let Some((options, measurement)) = inputs {
+            state.sync(&options, measurement);
         }
+        state.begin_gesture();
     }
 
     pub(super) fn end_gesture(mut self) {
-        if self.1.is_some() {
-            if let Ok(mut state) = self.0.try_write() {
-                state.end_gesture();
-            } else {
+        let inputs = self.current_inputs();
+        if let Ok(mut state) = self.0.try_write() {
+            if !state.end_gesture() {
                 return;
             }
-            self.persist();
+            if let Some((options, measurement)) = inputs {
+                state.sync(&options, measurement);
+            }
+        } else {
+            return;
         }
+        // The source forces one final write even for a no-movement gesture.
+        // A still-missing real basis leaves this write pending, not fabricated.
+        if let Some(mut behavior) = self.1
+            && let Ok(mut behavior) = behavior.try_write()
+        {
+            behavior.written = None;
+        }
+        self.persist();
     }
 
     pub(super) fn with_state<T>(self, read: impl FnOnce(&RegionState) -> T) -> T {
@@ -475,9 +505,15 @@ impl ResizableRegion {
 /// The caller owns the sized element and sets its dimensions from the region.
 pub fn use_resizable(options: ResizableOptions) -> ResizableRegion {
     let mut state = use_signal(|| RegionState::new(&options));
+    let mut current_options = use_signal(|| options.clone());
     let measurement = use_basis(options.basis_id.clone(), options.direction);
+    let inputs = RegionInputs {
+        options: current_options,
+        measurement,
+    };
     use_effect(use_reactive(&options, move |options| {
         let measurement = measurement();
+        current_options.set(options.clone());
         let mut next = state.peek().clone();
         next.sync(&options, measurement);
         // Invalid external floats can compare unequal to themselves. Do not
@@ -486,7 +522,8 @@ pub fn use_resizable(options: ResizableOptions) -> ResizableRegion {
             state.set(next);
         }
     }));
-    ResizableRegion(state, None)
+    use_drop(move || ResizableRegion(state, None, inputs).end_gesture());
+    ResizableRegion(state, None, inputs)
 }
 
 /// A source single region with opt-in persistence, collapse control and callbacks.
@@ -511,7 +548,12 @@ pub fn use_resizable_single(config: UseResizableSingleConfig) -> ResizableRegion
         config: config.clone(),
         written: None,
     });
+    let mut current_options = use_signal(|| config.options.clone());
     let measurement = use_basis(config.options.basis_id.clone(), config.options.direction);
+    let inputs = RegionInputs {
+        options: current_options,
+        measurement,
+    };
     use_effect(use_reactive(&config, move |config| {
         let measurement = measurement();
         let changed_key = behavior.peek().config.auto_save_id != config.auto_save_id;
@@ -525,15 +567,16 @@ pub fn use_resizable_single(config: UseResizableSingleConfig) -> ResizableRegion
             next.update_persisted_observation(persisted);
         }
         next.set_collapse_control(config.collapse_control);
+        current_options.set(config.options.clone());
         next.sync(&config.options, measurement);
         behavior.write().config = config;
         if *state.peek() != next {
             state.set(next);
         }
-        ResizableRegion(state, Some(behavior)).persist();
+        ResizableRegion(state, Some(behavior), inputs).persist();
     }));
-    use_drop(move || ResizableRegion(state, Some(behavior)).end_gesture());
-    ResizableRegion(state, Some(behavior))
+    use_drop(move || ResizableRegion(state, Some(behavior), inputs).end_gesture());
+    ResizableRegion(state, Some(behavior), inputs)
 }
 
 fn use_basis(id: Option<String>, direction: ResizeDirection) -> Signal<Option<f64>> {

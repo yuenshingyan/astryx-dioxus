@@ -20,6 +20,12 @@ struct Bounds {
     max: Option<f64>,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum GestureBasis {
+    Idle,
+    Held(f64),
+}
+
 #[derive(Clone, PartialEq)]
 pub(super) struct RegionState {
     pub(super) direction: ResizeDirection,
@@ -39,7 +45,7 @@ pub(super) struct RegionState {
     uncontrolled_is_collapsed: bool,
     has_saved_size: bool,
     is_basis_measured: bool,
-    is_gesture_active: bool,
+    gesture_basis: GestureBasis,
 }
 
 fn nonnegative(value: f64) -> f64 {
@@ -70,7 +76,7 @@ impl RegionState {
             uncontrolled_is_collapsed: false,
             has_saved_size: false,
             is_basis_measured: false,
-            is_gesture_active: false,
+            gesture_basis: GestureBasis::Idle,
         }
     }
 
@@ -119,14 +125,19 @@ impl RegionState {
     }
 
     pub(super) fn begin_gesture(&mut self) {
-        self.is_gesture_active = true;
+        if self.gesture_basis == GestureBasis::Idle {
+            self.gesture_basis = GestureBasis::Held(self.basis);
+        }
     }
-    pub(super) fn end_gesture(&mut self) {
-        self.is_gesture_active = false;
+
+    pub(super) fn end_gesture(&mut self) -> bool {
+        let was_active = self.gesture_basis != GestureBasis::Idle;
+        self.gesture_basis = GestureBasis::Idle;
+        was_active
     }
 
     pub(super) fn persistence_value(&self) -> Option<(f64, bool)> {
-        (self.is_basis_measured && !self.is_gesture_active)
+        (self.is_basis_measured && self.gesture_basis == GestureBasis::Idle)
             .then_some((self.previous_size, self.is_collapsed))
     }
 
@@ -162,10 +173,16 @@ impl RegionState {
         let is_basis_measured = measured_basis.is_some() || !needs_basis;
         self.is_basis_measured = is_basis_measured;
         self.basis = measured_basis.unwrap_or(SERVER_BASIS);
-        self.max = options.max_size.and_then(|max| max.resolve(self.basis));
+        // The live extent still serves announcements; only percentage
+        // resolution is pinned until the drag has released or cancelled.
+        let basis = match self.gesture_basis {
+            GestureBasis::Idle => self.basis,
+            GestureBasis::Held(basis) => basis,
+        };
+        self.max = options.max_size.and_then(|max| max.resolve(basis));
         self.min = options
             .min_size
-            .resolve(self.basis)
+            .resolve(basis)
             .unwrap_or(DEFAULT_MIN)
             .min(self.max.unwrap_or(f64::INFINITY));
         self.snaps = options
@@ -183,7 +200,7 @@ impl RegionState {
             InitialDefault::Pending => {
                 let value = options
                     .default_size
-                    .resolve(self.basis)
+                    .resolve(basis)
                     .unwrap_or(DEFAULT_SIZE_FALLBACK);
                 if is_basis_measured {
                     self.initial_default = InitialDefault::Final(value);
@@ -200,7 +217,10 @@ impl RegionState {
         };
         // Temporary bounds affect the paint, not the recorded selection or
         // the last real bounds against which that selection was committed.
-        if is_basis_measured && self.committed_bounds != Some(bounds) {
+        if is_basis_measured
+            && self.gesture_basis == GestureBasis::Idle
+            && self.committed_bounds != Some(bounds)
+        {
             self.committed_bounds = Some(bounds);
             if let Selection::Committed(value) = self.selection {
                 self.selection = Selection::Committed(self.snap(value));
@@ -271,6 +291,118 @@ mod tests {
             basis_id: Some("basis".into()),
             ..ResizableOptions::default()
         }
+    }
+
+    #[test]
+    fn drag_holds_percentage_bounds_then_commits_the_current_real_clamp() {
+        let options = ResizableOptions {
+            default_size: pixel(400.0),
+            min_size: percent(10.0, None),
+            max_size: Some(percent(80.0, None)),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(1000.0));
+        state.begin_gesture();
+        state.sync(&options, Some(500.0));
+        assert_eq!((state.min, state.max), (100.0, Some(800.0)));
+        state.set_size(600.0);
+        assert_eq!(state.size, 600.0);
+        assert_eq!(state.persistence_value(), None);
+        assert!(state.end_gesture());
+        state.sync(&options, Some(500.0));
+        assert_eq!(
+            (state.size, state.min, state.max),
+            (400.0, 50.0, Some(400.0))
+        );
+        assert_eq!(state.persistence_value(), Some((400.0, false)));
+        assert!(!state.end_gesture());
+    }
+
+    #[test]
+    fn a_growing_basis_does_not_move_the_active_limit() {
+        let options = percentage_bounds(250.0);
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(1000.0));
+        state.begin_gesture();
+        state.sync(&options, Some(2000.0));
+        assert_eq!((state.min, state.max), (250.0, Some(500.0)));
+        state.end_gesture();
+        state.sync(&options, Some(2000.0));
+        assert_eq!(
+            (state.size, state.min, state.max),
+            (500.0, 500.0, Some(1000.0))
+        );
+    }
+
+    #[test]
+    fn active_option_projection_does_not_commit_an_intermediate_bound() {
+        let mut options = ResizableOptions {
+            default_size: pixel(750.0),
+            min_size: pixel(0.0),
+            max_size: Some(percent(80.0, None)),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(1000.0));
+        state.begin_gesture();
+        options.max_size = Some(percent(50.0, None));
+        state.sync(&options, Some(1000.0));
+        assert_eq!(state.size, 500.0);
+        options.max_size = Some(percent(80.0, None));
+        state.sync(&options, Some(1000.0));
+        assert_eq!(state.size, 750.0);
+        state.end_gesture();
+        state.sync(&options, Some(1000.0));
+        assert_eq!(state.size, 750.0);
+    }
+
+    #[test]
+    fn missing_basis_on_cancel_defers_the_final_save_until_real_measurement() {
+        let options = percentage_bounds(250.0);
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(1000.0));
+        state.begin_gesture();
+        state.sync(&options, None);
+        assert_eq!((state.min, state.max), (250.0, Some(500.0)));
+        state.set_size(400.0);
+        state.end_gesture();
+        state.sync(&options, None);
+        assert_eq!(state.size, 400.0);
+        assert_eq!(state.persistence_value(), None);
+        state.sync(&options, Some(600.0));
+        assert_eq!(state.persistence_value(), Some((300.0, false)));
+    }
+
+    #[test]
+    fn a_first_real_measurement_uses_the_held_default_basis_as_released() {
+        let options = ResizableOptions {
+            default_size: percent(50.0, None),
+            min_size: pixel(0.0),
+            basis_id: Some("late".into()),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.begin_gesture();
+        state.sync(&options, Some(333.0));
+        state.begin_gesture();
+        assert_eq!(state.size, 600.0);
+        state.end_gesture();
+        state.sync(&options, Some(333.0));
+        assert_eq!(state.size, 600.0);
+    }
+
+    #[test]
+    fn live_extent_remains_available_while_resolution_is_held() {
+        let options = ResizableOptions {
+            min_size: percent(10.0, None),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(1000.0));
+        state.begin_gesture();
+        state.sync(&options, Some(2000.0));
+        assert_eq!((state.min, state.basis), (100.0, 2000.0));
     }
 
     #[test]
