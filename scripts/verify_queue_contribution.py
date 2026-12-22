@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 
 BROWSER_TARGETS = {
+    "resizable_keyboard_lifecycle": ("resizable_keyboard_lifecycle", "RESIZABLE_KEYBOARD_URL"),
     "resizable_gesture_basis": ("resizable_gesture_basis", "RESIZABLE_GESTURE_BASIS_URL"),
     "use_resizable_single": ("use_resizable_single", "RESIZABLE_SINGLE_URL"),
     "resizable_selection_lifecycle": ("resizable_selection_lifecycle", "RESIZABLE_SELECTION_URL"),
@@ -115,13 +116,14 @@ def selection(changed, candidates):
                                  ("tests", "fixtures", "resizable-sizing"),
                                  ("tests", "fixtures", "resizable-selection"),
                                  ("tests", "fixtures", "resizable-single"),
-                                 ("tests", "fixtures", "resizable-gesture")}
+                                 ("tests", "fixtures", "resizable-gesture"),
+                                 ("tests", "fixtures", "resizable-keyboard")}
                 or file in {"examples/resize_basis_measurement.rs", "examples/resizable_sizing.rs",
                             "examples/resizable_selection_lifecycle.rs", "examples/use_resizable_single.rs",
-                            "examples/resizable_gesture_basis.rs"}):
+                            "examples/resizable_gesture_basis.rs", "examples/resizable_keyboard_lifecycle.rs"}):
             implementation = True
             browser_required = True
-            owners.update({"resizable_gesture_basis", "use_resizable_single", "resizable_selection_lifecycle", "resizable_sizing", "resize_basis_measurement", "resize_handle", "layout_panel"})
+            owners.update({"resizable_keyboard_lifecycle", "resizable_gesture_basis", "use_resizable_single", "resizable_selection_lifecycle", "resizable_sizing", "resize_basis_measurement", "resize_handle", "layout_panel"})
         if (parts[:2] == ("src", "list") or file == "examples/showcase/list_item.rs"):
             implementation = True
             browser_required = True

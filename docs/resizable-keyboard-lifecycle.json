@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-keyboard-lifecycle-correction-not-component-acceptance",
+  "base": "10056e11a04ecfe0bb1f23e9590711ccd953e10d",
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "scope": [
+    "Handled keyboard step start/move/end lifecycle",
+    "Zero-distance snap steps and final save",
+    "Bounded move callback before ending collapse",
+    "Home/configured End step semantics and expanded restoration",
+    "Collapsed shrink/unbounded End no step; Enter direct request unchanged"
+  ],
+  "public_api_changes": [],
+  "dependency_changes": [],
+  "existing_serialized_format_changes": [],
+  "closed_requirements": [],
+  "inventory_credit": 0,
+  "checks": {
+    "rust_rustdoc": {
+      "passed": 1969,
+      "failed": 0,
+      "ignored": 0
+    },
+    "compiled_browsers": {
+      "passed": true,
+      "suites": [
+        "resizable_keyboard_lifecycle",
+        "resizable_gesture_basis",
+        "use_resizable_single",
+        "resizable_selection_lifecycle",
+        "resizable_sizing",
+        "resize_basis_measurement",
+        "resize_handle",
+        "layout_panel"
+      ],
+      "budget_seconds_per_suite": 75,
+      "new_trusted_key_inputs": 15
+    },
+    "original_dispatcher_comparison": {
+      "kind": "manual-original-keyDown-helper-replay-with-spy-model-boundary",
+      "cases": 11,
+      "not_full_factory_or_resize_engine": true
+    },
+    "runner_tests": 51,
+    "planning_tests": 54,
+    "strict_native_wasm_clippy": "passed",
+    "no_default_wasm_checks": "passed",
+    "bundles_format_index_queue": "passed",
+    "independent_review": "static-only-no-scoped-blockers",
+    "fresh_exact_head_push_pr_ci": "required-before-merge"
+  },
+  "preserved_adaptations": [
+    "Axis-only key handling",
+    "Modifier filtering",
+    "Disabled focusability/tabstop policy"
+  ],
+  "remaining": [
+    "Full cross-axis/default-prevention keyboard parity",
+    "Pointer/velocity/snap carry/rubber band/global cursor",
+    "Caller refs/multi-region/pane/motion/observation/warnings/ARIA/snap-order",
+    "Full parent/visual/physical-device/speech/hydration"
+  ],
+  "source_fingerprint": {
+    "docs/resizable-keyboard-lifecycle.md": "a747460ab4d1add6b32d7e05be596995ffe940efad28a11f7bc6023ce4d4885d",
+    "docs/resize-handle-port.md": "3e542fe15fa9e9e089a8a7752b58f814394b98e7feb9a7cc5fbb919df28a9267",
+    "examples/resizable_keyboard_lifecycle.rs": "bf6536859dd01ed42f40db1dc92793985492bce8b24bdcecc4370e169a44fcac",
+    "scripts/test_verify_queue_contribution.py": "bface239db845c32af7e57d902e442f137ef3b91630c70fbae3ea3e99aa1b37c",
+    "scripts/verify_queue_contribution.py": "c69883b49aaca1d759a10e9655bd2f76907c7370531990f8494417b32918f37f",
+    "src/resizable/resize_gesture.rs": "f635fc5b768e06146336765b1ec0da253ee279d492125ddcd1da4d39e45bcbc8",
+    "src/resizable/use_resizable.rs": "e486e2aaf0c06fbb508ea13702a18c25ea0052442fc8859c680ae7b65fd47f7c",
+    "tests/fixtures/resizable-keyboard/source.json": "f93b78d41de0448a3789e8044c1fd6888dc9a0395dc8682e61033d81a579e69f",
+    "tests/resizable_keyboard_lifecycle.browser.mjs": "32dc741fee0480708b287ff9b7061e415de75d04f7fa4065cedb1aca0d9e6caf"
+  },
+  "local_evidence": ".git/astryx-evidence/resize-gesture-semantics-10056e11/"
+}

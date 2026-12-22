@@ -18,6 +18,29 @@ extern "C" {
     fn resize_handle_is_rtl(node: &DomElement) -> bool;
 }
 
+pub(super) fn adjacent_snap_point(size: f64, points: &[f64], grows: bool, count: usize) -> f64 {
+    // Factory points are already bounded, deduplicated and sorted. At an
+    // endpoint the source still performs a zero-distance keyboard step.
+    if grows {
+        points
+            .iter()
+            .copied()
+            .filter(|&point| point > size)
+            .take(count)
+            .last()
+            .unwrap_or(size)
+    } else {
+        points
+            .iter()
+            .rev()
+            .copied()
+            .filter(|&point| point < size)
+            .take(count)
+            .last()
+            .unwrap_or(size)
+    }
+}
+
 pub(super) fn is_rtl(node: Option<&MountedEvent>) -> bool {
     #[cfg(target_arch = "wasm32")]
     return node.is_some_and(|event| {
@@ -180,5 +203,34 @@ impl InertPanel {
 impl Drop for InertPanel {
     fn drop(&mut self) {
         let _ = self.0.remove_attribute("inert");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::adjacent_snap_point;
+
+    #[test]
+    fn endpoint_arrows_still_target_the_current_size() {
+        assert_eq!(
+            adjacent_snap_point(300.0, &[100.0, 200.0, 300.0], true, 1),
+            300.0
+        );
+        assert_eq!(
+            adjacent_snap_point(100.0, &[100.0, 200.0, 300.0], false, 2),
+            100.0
+        );
+    }
+
+    #[test]
+    fn shift_skips_two_points_or_uses_the_nearest_remaining_endpoint() {
+        assert_eq!(
+            adjacent_snap_point(300.0, &[100.0, 200.0, 300.0], false, 2),
+            100.0
+        );
+        assert_eq!(
+            adjacent_snap_point(200.0, &[100.0, 200.0, 300.0], true, 2),
+            300.0
+        );
     }
 }
