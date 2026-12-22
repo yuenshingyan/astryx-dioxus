@@ -17,6 +17,11 @@ from urllib.request import urlopen
 
 
 BROWSER_TARGETS = {
+    "progress_bar": ("progress_bar_patterns", "SHOWCASE_URL"),
+    "progress_bar_motion": ("progress_bar_patterns", "SHOWCASE_URL"),
+    "motion_foundation": ("motion_foundation", "MOTION_FOUNDATION_URL"),
+    "motion_foundation_reduction": ("motion_foundation", "MOTION_FOUNDATION_URL"),
+    "motion_foundation_compositor": ("motion_foundation", "MOTION_FOUNDATION_URL"),
     "resizable_keyboard_lifecycle": ("resizable_keyboard_lifecycle", "RESIZABLE_KEYBOARD_URL"),
     "resizable_gesture_basis": ("resizable_gesture_basis", "RESIZABLE_GESTURE_BASIS_URL"),
     "use_resizable_single": ("use_resizable_single", "RESIZABLE_SINGLE_URL"),
@@ -111,6 +116,19 @@ def selection(changed, candidates):
             implementation = True
             browser_required = True
             owners.update({"dialog_layer_boundary", "layer_click_boundary", "dialog"})
+        if (parts[:2] == ("src", "motion")
+                or file in {"src/utils/dev_warning.js", "src/utils/node_type_module.js",
+                            "src/utils/flat_tree_module.js", "src/private_attributes/reduced_motion.js",
+                            "examples/motion_foundation.rs", "examples/motion_foundation.js",
+                            "examples/progress_bar_patterns.rs",
+                            "scripts/generate_motion_foundation.mjs", "scripts/motion_foundation_sources.json"}
+                or parts[:2] == ("examples", "motion_foundation")
+                or parts[:3] == ("tests", "fixtures", "motion-foundation")):
+            implementation = True
+            browser_required = True
+            owners.update({"motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
+                           "progress_bar", "progress_bar_motion", "typography_animation", "theme",
+                           "use_entry_animation", "use_entry_animation_closure"})
         if (parts[:2] == ("src", "resizable")
                 or parts[:3] in {("tests", "fixtures", "resizable-basis"),
                                  ("tests", "fixtures", "resizable-sizing"),

@@ -13,6 +13,28 @@ from verify_queue_contribution import (
 
 
 class SelectionTests(unittest.TestCase):
+    def test_motion_foundation_keeps_native_and_browser_consumer_union(self):
+        names = sorted(["motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
+                        "progress_bar", "progress_bar_motion", "typography_animation", "theme",
+                        "use_entry_animation", "use_entry_animation_closure"])
+        native = ["progress_bar", "theme", "typography_animation", "use_entry_animation"]
+        candidates = {f"tests/{name}.browser.mjs" for name in names} | {
+            f"tests/{name}.rs" for name in native}
+        for path in ["src/motion/animator.js", "src/motion/uikit/timing.js",
+                     "src/motion/uikit/timing_module.js", "src/utils/dev_warning.js",
+                     "src/utils/flat_tree_module.js", "src/utils/node_type_module.js",
+                     "src/private_attributes/reduced_motion.js", "examples/motion_foundation.rs",
+                     "examples/motion_foundation.js", "examples/progress_bar_patterns.rs",
+                     "scripts/motion_foundation_sources.json",
+                     "scripts/generate_motion_foundation.mjs", "examples/motion_foundation/runtime_modules.rs",
+                     "tests/fixtures/motion-foundation/upstream/motion/spring.ts"]:
+            with self.subTest(path=path):
+                self.assertEqual(selection({path}, candidates), (True, True, native, names))
+        self.assertEqual(BROWSER_TARGETS["progress_bar"], ("progress_bar_patterns", "SHOWCASE_URL"))
+        self.assertEqual(BROWSER_TARGETS["progress_bar_motion"], ("progress_bar_patterns", "SHOWCASE_URL"))
+        for name in ["motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor"]:
+            self.assertEqual(BROWSER_TARGETS[name], ("motion_foundation", "MOTION_FOUNDATION_URL"))
+
     def test_resizable_keyboard_runs_keyboard_and_existing_consumers(self):
         names = ["layout_panel", "resizable_gesture_basis", "resizable_keyboard_lifecycle",
                  "resizable_selection_lifecycle", "resizable_sizing", "resize_basis_measurement",

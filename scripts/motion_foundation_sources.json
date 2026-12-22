@@ -1,0 +1,196 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "upstream": "packages/core/src/motion/animator.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/animator.ts",
+      "output": "src/motion/animator.js",
+      "kind": "generated",
+      "git_blob": "243e397a6e0e09979c09cea3b2851056ca9770f5",
+      "sha256": "57919b223f0f366b629e5ff0ffdf72474176649b826e72beb17e51a76baaf3b1",
+      "generated_sha256": "9556014b57336441e7235285606553a6b2b747dc4c96b2d6b91a1a0c25c5c6d3"
+    },
+    {
+      "upstream": "packages/core/src/motion/bezier.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/bezier.ts",
+      "output": "src/motion/bezier.js",
+      "kind": "generated",
+      "git_blob": "8f1613635d1fd0f81f0d1d680f27f7a6ea143bd8",
+      "sha256": "ea98fae02a0abb094f21b816386acd4edebac80cb68bf220482a03f7d6f7fa6a",
+      "generated_sha256": "961224e74f6d5b57411a73f207b4df053dc75ab785e6fe4adf322d02500ca741"
+    },
+    {
+      "upstream": "packages/core/src/motion/frameBlock.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/frameBlock.ts",
+      "output": "src/motion/frame_block.js",
+      "kind": "generated",
+      "git_blob": "4a2d984109e3ebd669e807dea51b1392e61b2fdb",
+      "sha256": "5ff9491242db761fc7d8d013ed4a697b342762c4d2581de556fb08b407843d6f",
+      "generated_sha256": "3c6f8f0b669e0122f64ee45f69169dbbd295cd104924f34b20cacfe3e7c07f14"
+    },
+    {
+      "upstream": "packages/core/src/motion/spring.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/spring.ts",
+      "output": "src/motion/spring.js",
+      "kind": "generated",
+      "git_blob": "bfd5fa91c9bf806ca87d500402df2abdd715726d",
+      "sha256": "edaa232a30a1f59abc2e30cc8d311bec5fec26c214ae4f7532aa50f5d5bb3fcb",
+      "generated_sha256": "f4a72fda58119018486d5e478b08b7b3299442cef95f47c281a07385bdf5d8d4"
+    },
+    {
+      "upstream": "packages/core/src/motion/presentation.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/presentation.ts",
+      "output": "src/motion/presentation.js",
+      "kind": "generated",
+      "git_blob": "de40e9a44685c10b5c6b25513d7f7f8da3767511",
+      "sha256": "c00ad8aa4147365020687b627bb5376e4f5456f64da996ccce0c823fcf40dd84",
+      "generated_sha256": "7e5c061b696a8866e7fc381f30602f77405abafac7440f906f5ef8db2b693ecc"
+    },
+    {
+      "upstream": "packages/core/src/motion/resolveMotion.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/resolveMotion.ts",
+      "output": "src/motion/resolve_motion.js",
+      "kind": "generated",
+      "git_blob": "ce440ace7479e2649685394b5c02c420a4223430",
+      "sha256": "a6662ff6f01a0dda582f42ce3a6fcd8cd01898f3a4e94b0b0ab720c13ed93dd4",
+      "generated_sha256": "35ce7ff217325cad90e1ef21ea320997ad9a8fd9bfa344ee1bb23289b331be30"
+    },
+    {
+      "upstream": "packages/core/src/motion/uikit/timing.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/uikit/timing.ts",
+      "output": "src/motion/uikit/timing_module.js",
+      "kind": "generated",
+      "git_blob": "1cdb1d9fce2b93387a60f062ee453f95d7eaa478",
+      "sha256": "b3e21e17fc72cf2d782fc1917485009669ac8e8db6b6289d2e10fe43115d4b13",
+      "generated_sha256": "c16b94cba365350e4511b2fa4deb2fab5c77a257fe66ae010fb8c88e796e4d5a"
+    },
+    {
+      "upstream": "packages/core/src/motion/reducedMotionPlan.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/reducedMotionPlan.ts",
+      "output": "src/motion/reduced_motion_plan.js",
+      "kind": "generated",
+      "git_blob": "35bfa3bb4442c1397327d87218f0a78f9ed79362",
+      "sha256": "fecf7912b33e1a18eec07dbb70820b431517c7c2f1a15c771fb4124543cc991d",
+      "generated_sha256": "b1228c51bde204f36dc811340f86dd2a623f4cc39389f23e26292aa973e04501"
+    },
+    {
+      "upstream": "packages/core/src/privateAttributes/reducedMotion.stylex.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/privateAttributes/reducedMotion.stylex.ts",
+      "output": "src/private_attributes/reduced_motion.js",
+      "kind": "generated",
+      "git_blob": "8bf3421db182f9551a4411b1d9d5c973b069fd05",
+      "sha256": "5e263470488ddcb74d8de455911c6c7f5c618dd42f89767e868e5767d1dbf982",
+      "generated_sha256": "b84841a8480e0970744235389bc29acad17073550dd17626ee59fb51867363a0"
+    },
+    {
+      "upstream": "packages/core/src/utils/devWarning.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/utils/devWarning.ts",
+      "output": "src/utils/dev_warning.js",
+      "kind": "generated",
+      "git_blob": "9519296d34c27ed8cb440065a0c363cf1880e920",
+      "sha256": "51c97cc6e0b78347811ff7f849ca70c6ca5185e59b5f492812cfeab70b9d40c5",
+      "generated_sha256": "26b3e32362a1a9e9c641f682bc88a179ff3c51a8a674e638a20eba2f798347f4"
+    },
+    {
+      "upstream": "packages/core/src/motion/coast.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/coast.ts",
+      "output": "src/motion/coast.js",
+      "kind": "generated",
+      "git_blob": "3e33d2f07de73cb39f112a58119193c7bce88178",
+      "sha256": "30c7b54ae7f564cdb761f7797a0c334de27e0b822842410f73a2b81d14f262c7",
+      "generated_sha256": "c7e98a915e267018916d619faf06e601a4b5f6ec21897dad62aa713955de736f"
+    },
+    {
+      "upstream": "packages/core/src/motion/decay.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/decay.ts",
+      "output": "src/motion/decay.js",
+      "kind": "generated",
+      "git_blob": "be005048d06da015005683483cb7de48e7664a4a",
+      "sha256": "47459b978adf7e0cd8f83bd410417ee2a1de2d561695c7d9119f90a22f4d86be",
+      "generated_sha256": "00815362f49e2aa559f3caa7d003b5561a981ff0aaa0f4c969728c2fd535601d"
+    },
+    {
+      "upstream": "packages/core/src/motion/uikit/springs.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/uikit/springs.ts",
+      "output": "src/motion/uikit/springs.js",
+      "kind": "generated",
+      "git_blob": "5fbb5653c4b1e33f8296454752257371ad92f6bf",
+      "sha256": "34dfc59e7838bdcc230c643cfc2fb43b9f933874ca3ac014abe23327c1cdc548",
+      "generated_sha256": "22e281ca628f60302421f6690a6056609b3747fb87c164d6e90514d36beae358"
+    },
+    {
+      "upstream": "packages/core/src/utils/flatTree.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/utils/flatTree.ts",
+      "output": "src/utils/flat_tree_module.js",
+      "kind": "generated",
+      "git_blob": "2c1cd26e1aaf3ddba2400dcbf9fa5b0a8416ec64",
+      "sha256": "53c59a9595b6af471dd66892287ef8b9939c8634f60c4f044b9933010a614e2e",
+      "generated_sha256": "4c7211362c8b9ee2efa61232bfd7cb4cf1e5da18a155f044a13f20b555f886da"
+    },
+    {
+      "upstream": "packages/core/src/utils/nodeType.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/utils/nodeType.ts",
+      "output": "src/utils/node_type_module.js",
+      "kind": "generated",
+      "git_blob": "846d02e165f4ceb0f8ca05d33b6b7b57b2035c04",
+      "sha256": "35eb6377fa8a8fd5f9ce9ee9ce9ccde92b529e5a400b1cbba5bf61feec0e1796",
+      "generated_sha256": "1b060230339f84593182bf9c355613dc20b13cfa0e5becc105168faf0207e93b"
+    },
+    {
+      "upstream": "packages/core/src/utils/sharedRealm.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/utils/sharedRealm.ts",
+      "output": "src/utils/shared_realm_module.js",
+      "kind": "existing-adapter",
+      "git_blob": "742046774dbef2c0756224214870d4bca1c1b753",
+      "sha256": "8fc16b9e502fd7a39cf84ce06c5e7ae70a42f257ef55132eced5683f5e8d6542"
+    },
+    {
+      "upstream": "packages/core/src/motion/roles.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/roles.ts",
+      "output": "src/motion/roles.js",
+      "kind": "generated",
+      "git_blob": "9d0ba5f9d033313e511cd56c0ee0ac33b9b3aedb",
+      "sha256": "c8dbf1d86f336eaccff5be220cce47121c78aa18e7166e2fbeb68f176e9a42e4",
+      "generated_sha256": "88e86a3e9068d44c725869996573a363681f0553811bbeec5e85ba9b56a8f80d"
+    },
+    {
+      "upstream": "packages/core/src/motion/roleValue.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/roleValue.ts",
+      "output": "src/motion/role_value.js",
+      "kind": "generated",
+      "git_blob": "40b12aaece59d5459255084dd0a6b8e5d013953c",
+      "sha256": "3657b068d3d3bfb10b203ddf1af68359fa73fa574c9fef08662e79d1463fbd90",
+      "generated_sha256": "0c63073c0cd2a59cde7e7be450f29a727d6709402b8aec418f594396627a404c"
+    },
+    {
+      "upstream": "packages/core/src/motion/linearEasing.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/linearEasing.ts",
+      "output": "src/motion/linear_easing.js",
+      "kind": "generated",
+      "git_blob": "fd1dfd8c9d9768b8299bfd50f371b4c8cb95825d",
+      "sha256": "d5c7c3024a3f951ed075dee628b2b9f56bdcb5b7cd301b64ba0f4c204682d8d3",
+      "generated_sha256": "e9fd2c0d44fc1e84859211b92dc2e98fac05c80ddc409702c2a84c0b00052150"
+    },
+    {
+      "upstream": "packages/core/src/motion/themeTempo.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/themeTempo.ts",
+      "output": "src/motion/theme_tempo.js",
+      "kind": "generated",
+      "git_blob": "37d05eb2e30406558c89b0db9c18e362fbadae95",
+      "sha256": "4b9ac547a724812c23c3de6d06c8086ade971b131c3c7d9d0a54723eb235cca2",
+      "generated_sha256": "ce98d676941730ab5532e45894346a4ce4997d4422d40c35b1eb134c9c92c9a9"
+    },
+    {
+      "upstream": "packages/core/src/motion/uikit/scroll.ts",
+      "source": "tests/fixtures/motion-foundation/upstream/motion/uikit/scroll.ts",
+      "output": "src/motion/uikit/scroll.js",
+      "kind": "generated",
+      "git_blob": "c2fc26ff260edef377d3a5697c833a2d100bd033",
+      "sha256": "41cb35efb109b43da9e1d8f1dffe7ef9866265649b1c018313d6fe0f8afe5854",
+      "generated_sha256": "4477d6b182202dd0df81b9b9567101b8406d3dabd17e89dbbb57760cc67efd19"
+    }
+  ],
+  "namespace": "astryx.dioxus.shared",
+  "environment_adapter": "globalThis.process?.env?.NODE_ENV; missing environment stays development",
+  "public_factory_deferred": true
+}

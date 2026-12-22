@@ -75,7 +75,16 @@ try{
  const markPoint=await evaluate('(()=>{pgMark.scrollIntoView({block:"center"});const r=pgMark.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
  await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1});await wait(200);await send('Input.dispatchMouseEvent',{type:'mouseMoved',...markPoint});await waitFor('!!document.querySelector(".astryx-tooltip:popover-open")');
  await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1});await waitFor('!document.querySelector(".astryx-tooltip:popover-open")');
- await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...markPoint,id:1,radiusX:2,radiusY:2}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitFor('!!document.querySelector(".astryx-tooltip:popover-open")');await key('Escape','Escape',27);await send('Emulation.setTouchEmulationEnabled',{enabled:false,maxTouchPoints:1});
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ await waitFor('matchMedia("(pointer: coarse)").matches');
+ // Coarse styles reflow the showcase. Never tap the previous mouse-mode point:
+ // on the unchanged baseline it hit "Reverse target order", not this mark.
+ await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+ const touchPoint=await evaluate('(()=>{const r=pgMark.getBoundingClientRect();document.addEventListener("pointerdown",event=>window.pgTrustedTouch={trusted:event.isTrusted,type:event.pointerType,targetIsMark:event.target===pgMark},{once:true,capture:true});return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
+ assert.equal(await evaluate(`document.elementFromPoint(${touchPoint.x},${touchPoint.y})===pgMark`),true);
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...touchPoint,id:1,radiusX:2,radiusY:2}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.deepEqual(await evaluate('window.pgTrustedTouch'),{trusted:true,type:'touch',targetIsMark:true});
+ await waitFor('!!document.querySelector(".astryx-tooltip:popover-open")');await key('Escape','Escape',27);await send('Emulation.setTouchEmulationEnabled',{enabled:false,maxTouchPoints:1});
  await evaluate('window.modeMark=document.querySelector("#pg-mode-changing .astryx-progress-bar-mark");modeMark.scrollIntoView({block:"center"});modeMark.focus()');await waitFor('document.querySelector(".astryx-tooltip:popover-open")?.textContent==="Goal"');const removedTip=await evaluate('document.querySelector(".astryx-tooltip:popover-open").id');await click('pg-mode');await waitFor('!document[Symbol.for("astryx.dioxus.button.runtime")].records.has(modeMark)');assert.equal(await evaluate(`document.getElementById(${JSON.stringify(removedTip)})`),null,'mark removal destroys its tooltip');await click('pg-mode');
  await media({'prefers-reduced-motion':'reduce'});await wait(80);
  assert.deepEqual(await evaluate('["pg-ind-ltr-in-rtl","pg-ind-rtl","pg-tempo"].map(id=>{const e=document.querySelector("#"+id+" .astryx-progress-bar-fill"),a=e.getAnimations()[0],s=getComputedStyle(e);return[s.width,s.transform,a.effect.getTiming().duration,a.effect.getTiming().direction,a.effect.getKeyframes().map(k=>k.opacity)]})'),[['300px','none',2000,'alternate',['1','0.84']],['300px','none',2000,'alternate',['1','0.84']],['300px','none',2000,'alternate',['1','0.84']]]);
