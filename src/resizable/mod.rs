@@ -1,3 +1,4 @@
+mod create_resizable;
 mod resizable_model;
 mod resize_gesture;
 mod resize_handle;

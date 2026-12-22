@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-source-selection-lifecycle-not-component-acceptance",
+  "base": "9b1aba5081627f8a745198ef60b6b8bb0b341be2",
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "scope": [
+    "Separate pending/final default from pending/committed selection",
+    "Temporary basis projects without committing its bounds",
+    "Real bound changes commit clamps",
+    "Public collapse/expand preserves pending selection",
+    "Snap-only reprojection preserves selection"
+  ],
+  "owner_restoration": "Private factory state extracted from use_resizable to original create_resizable owner; constants restored to resizable_model",
+  "breaking_public_api_changes": [],
+  "serialized_wire_changes": [],
+  "dependency_changes": [],
+  "closed_requirements": [],
+  "inventory_credit": 0,
+  "checks": {
+    "rust_rustdoc": {
+      "passed": 1951,
+      "failed": 0,
+      "ignored": 0
+    },
+    "compiled_browser": {
+      "passed": true,
+      "suites": [
+        "resizable_selection_lifecycle",
+        "resizable_sizing",
+        "resize_basis_measurement",
+        "resize_handle",
+        "layout_panel"
+      ],
+      "budget_seconds_per_suite": 75
+    },
+    "source_comparison": {
+      "kind": "manual-original-compute-body-replay-not-full-factory-runtime",
+      "flows": 7,
+      "transitions": 24,
+      "no_new_packages": true
+    },
+    "runner_tests": 48,
+    "planning_tests": 54,
+    "native_and_wasm_strict_clippy": "passed",
+    "no_default_and_wasm_examples": "passed",
+    "bundle_format_index_queue": "passed",
+    "independent_review": "static-only-no-bounded-blockers",
+    "exact_head_push_and_pr_ci": "required-before-merge"
+  },
+  "retained_fixture_failures": [
+    "startup lookup before DOM ready",
+    "quoted selector evaluation syntax"
+  ],
+  "remaining": [
+    "Gesture-held basis and observation optimization",
+    "Caller refs/config/storage/controlled collapse/callbacks/pane/motion",
+    "Original development-warning/ARIA stand-in/inverted-range/snap-order parity",
+    "Whole factory/parent/visual/device/speech/hydration acceptance"
+  ],
+  "source_fingerprint": {
+    "docs/resizable-selection-lifecycle.md": "09e3d0e955c82fc576a4ee4c0f6af92a660eb7a209847c8cd88654e2ee859ba0",
+    "docs/resize-handle-port.md": "7426190d452b09f8aa12aa47a0bcf16eff3c01ffc26c76a24ae085327255ca71",
+    "examples/resizable_selection_lifecycle.rs": "abb0e2f03762139f3c9d87feb3f36260c3f303b864dc8e3df3305ae97a712bfd",
+    "scripts/test_verify_queue_contribution.py": "8ab2ea507440fe66f7f125cfd0fde0d0aae05ddc9fa1001d1fdd6eac29dd5047",
+    "scripts/verify_queue_contribution.py": "bf32d206aef824e732266a628b66bc49034d76809551dbbbfe0d32b50ed9fc74",
+    "src/resizable/create_resizable.rs": "a7c8ba4edf3f76081944581068624f31051d4c2f42cbe492a55db76d7d1e0998",
+    "src/resizable/mod.rs": "a71468cf47d5b5a273e580eb1b91c13bb4102f1deb43d15653d6487c93369a23",
+    "src/resizable/resizable_model.rs": "89ab6129d0d79caf334479e10e65d272cb20d4411641de285e665b53dff38b34",
+    "src/resizable/use_resizable.rs": "fd5bdae6a4815ef1ddcd0e995d36a01bd535e2f36dd14748f992b089c732b3c8",
+    "tests/fixtures/resizable-selection/source.json": "7176a242f5fce7be66c35ec5fa5b30028ef6de6c8ad427b74a36bc09f993940a",
+    "tests/resizable_selection_lifecycle.browser.mjs": "bdc67d451203c85dda335b1b22830356f05f4d69fb8ba3c3faf34a1c9c080663"
+  },
+  "local_evidence": ".git/astryx-evidence/resize-selection-source-9b1aba50/"
+}

@@ -1,10 +1,8 @@
 use dioxus::prelude::*;
 
 use super::ResizeDirection;
-
-const FALLBACK_BASIS: f64 = 1200.0;
-const DEFAULT_SIZE_FALLBACK: f64 = 250.0;
-const DEFAULT_MIN: f64 = 50.0;
+use super::create_resizable::RegionState;
+use super::resizable_model::{DEFAULT_MIN, DEFAULT_SIZE_FALLBACK};
 
 /// A pixel bound applied to a percentage measurement.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -36,14 +34,6 @@ pub const fn pixel(value: f64) -> ResizeSize {
 /// Construct a relative size (for example, `40.0` means 40 percent).
 pub const fn percent(value: f64, limit: Option<ResizePercentLimit>) -> ResizeSize {
     ResizeSize::Percent(value, limit)
-}
-
-fn nonnegative(value: f64) -> f64 {
-    if value.is_finite() {
-        value.max(0.0)
-    } else {
-        0.0
-    }
 }
 
 /// Sizing and collapse configuration for a ResizeHandle region.
@@ -102,18 +92,12 @@ impl ResizableRegion {
 
     /// Collapse a collapsible region, preserving its expanded size.
     pub fn collapse(mut self) {
-        let mut state = self.0.write();
-        let previous = state.size;
-        state.collapse_from(previous);
+        self.0.write().collapse();
     }
 
     /// Restore the size saved before collapse within the current bounds.
     pub fn expand(mut self) {
-        let mut state = self.0.write();
-        if state.is_collapsed {
-            let previous = state.previous_size;
-            state.set_size(previous);
-        }
+        self.0.write().expand();
     }
 
     /// Resize to a bounded, snapped size in pixels.
@@ -217,114 +201,6 @@ impl ResizableRegion {
             };
             let next = state.closest_snap(size, snap_min).unwrap_or(size);
             state.set_size(next);
-        }
-    }
-}
-
-#[derive(Clone, PartialEq)]
-pub(super) struct RegionState {
-    pub(super) direction: ResizeDirection,
-    pub(super) size: f64,
-    pub(super) min: f64,
-    pub(super) max: Option<f64>,
-    pub(super) basis: f64,
-    pub(super) is_collapsed: bool,
-    pub(super) collapsible: bool,
-    threshold: f64,
-    previous_size: f64,
-    snaps: Vec<f64>,
-    has_initial_size: bool,
-}
-
-impl RegionState {
-    fn new(options: &ResizableOptions) -> Self {
-        let mut state = Self {
-            direction: options.direction,
-            size: 0.0,
-            min: 0.0,
-            max: None,
-            basis: FALLBACK_BASIS,
-            is_collapsed: false,
-            collapsible: false,
-            threshold: 0.0,
-            previous_size: 0.0,
-            snaps: Vec::new(),
-            has_initial_size: false,
-        };
-        state.sync(options, None);
-        state
-    }
-
-    fn sync(&mut self, options: &ResizableOptions, measured_basis: Option<f64>) {
-        self.direction = options.direction;
-        self.collapsible = options.collapsible;
-        self.threshold = nonnegative(options.collapse_threshold);
-        // Keep the last real sizing basis while its element is temporarily unavailable.
-        self.basis = measured_basis.unwrap_or(self.basis);
-        // Invalid bounds use the same role-specific fallback as the pinned
-        // model. In particular, an infinite maximum stays unbounded, not zero.
-        self.max = options.max_size.and_then(|max| max.resolve(self.basis));
-        self.min = options
-            .min_size
-            .resolve(self.basis)
-            .unwrap_or(DEFAULT_MIN)
-            .min(self.max.unwrap_or(f64::INFINITY));
-        self.snaps = options
-            .snaps
-            .iter()
-            .copied()
-            .filter(|point| point.is_finite())
-            .map(|point| self.bound(point))
-            .collect();
-        self.snaps.sort_by(f64::total_cmp);
-        self.snaps.dedup();
-        if !self.has_initial_size {
-            self.size = self.snap(
-                options
-                    .default_size
-                    .resolve(self.basis)
-                    .unwrap_or(DEFAULT_SIZE_FALLBACK),
-            );
-            self.has_initial_size = measured_basis.is_some()
-                || matches!(options.default_size, ResizeSize::Pixels(_)
-                if !matches!(options.min_size, ResizeSize::Percent(..)) &&
-                    !matches!(options.max_size, Some(ResizeSize::Percent(..))));
-        } else if !self.is_collapsed {
-            self.size = self.bound(self.size);
-        } else if !self.collapsible {
-            self.set_size(self.previous_size);
-        }
-    }
-
-    fn bound(&self, size: f64) -> f64 {
-        size.clamp(self.min, self.max.unwrap_or(f64::INFINITY))
-    }
-
-    fn snap(&self, size: f64) -> f64 {
-        let size = self.bound(size);
-        self.closest_snap(size, self.min).unwrap_or(size)
-    }
-
-    fn closest_snap(&self, size: f64, min: f64) -> Option<f64> {
-        self.snaps
-            .iter()
-            .copied()
-            .filter(|&point| point >= min)
-            .min_by(|a, b| (a - size).abs().total_cmp(&(b - size).abs()))
-    }
-
-    fn set_size(&mut self, size: f64) {
-        self.has_initial_size = true;
-        self.is_collapsed = false;
-        self.size = self.bound(size);
-    }
-
-    fn collapse_from(&mut self, previous: f64) {
-        if self.collapsible && !self.is_collapsed {
-            self.has_initial_size = true;
-            self.previous_size = previous;
-            self.is_collapsed = true;
-            self.size = 0.0;
         }
     }
 }
