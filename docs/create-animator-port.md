@@ -1,5 +1,27 @@
 # createAnimator port status
 
+## Current implementation
+
+The source-owned factory and shared motion engine are implemented; the supported
+[Rust API](rust-animator-api.md) is available. The normal showcase now includes
+**createAnimator — Playing cards in plain JavaScript**, with Dioxus-owned
+mount/unmount and the unchanged source recipe owning interaction and motion.
+
+Local checks cover independent spring/decay precision, inherited velocity,
+arrival/takeover promises, stop/destroy and exact 499/500 ms promotion boundaries.
+All eight complete-wrapper captures match the deployed original exactly across
+both schemes and all four faces. Comparison uses the approved identical caller
+position, no masks and zero tolerance. The caller's missing `0 solid` border reset
+was corrected; the factory and motion physics were not changed.
+
+Final CI/publication remains pending. No canonical requirements or inventory
+counts are closed here. Cross-engine/device, AT speech, hydration and original
+Vitest execution remain unverified.
+
+## Historical source audit
+
+The following audit predates the implementation and is retained as history.
+
 Reviewed Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/animator/createAnimator.{ts,doc.mjs}`, the public animator tests, its motion engine and curve sources, and `packages/cli/assets/templates/blocks/components/createAnimator/AnimatorPlayingCardsVanilla.{tsx,doc.mjs}`. No implementation, example, or focused tests were found in the worktree, saved branches, or stashes. No runtime or checklist changes were made.
 
 ## Verification only (source audit)

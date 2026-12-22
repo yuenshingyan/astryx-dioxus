@@ -1,0 +1,90 @@
+{
+  "source_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "deployment": 7855413233,
+  "deployment_status": 22424609486,
+  "browser": {"product": "Google Chrome", "version": "160.0.8195.44", "platform": "macOS arm64", "device_scale_factor": 1},
+  "url": "https://astryx-4184giywf-fbopensource.vercel.app/components/createAnimator",
+  "execution": "actual-deployed-original-runtime-unmodified-native-recipe-no-package-install",
+  "comparison_context": "caller-supplied surface background on original wrapper parent; component DOM/styles/logic unchanged; complete wrapper pixels retained",
+  "capture_coordinates": "page CSS coordinates include scroll offsets; all captures pass nonempty pixel-content check",
+  "comparison_alignment": {
+    "viewport_css_x": 761.1875,
+    "viewport_css_y": 314,
+    "document_scroll_css": {"x": 0, "y": 0},
+    "method": "user-approved test-only fixed caller position with computed width preserved; source wrapper and recipe unchanged",
+    "original_revalidation": "all eight newly aligned original captures have exactly the same decoded RGBA pixels as the unchanged references"
+  },
+  "interaction": "original native keyboard Discard through trusted CDP Enter; all four faces in each inherited scheme",
+  "not_claimed": [
+    "whole docsite paint equality",
+    "physical-device or screen-reader speech",
+    "WebKit/hydration",
+    "original Vitest test-runner execution"
+  ],
+  "captures": [
+    {
+      "mode": "light",
+      "index": 0,
+      "name": "Ace of spades",
+      "png": "light-0.png",
+      "metadata": "light-0.json",
+      "sha256": "a5094114016b37de92a7e2b5e4f996679b5e17b1d0f21b9bb71d07f239bf1b14"
+    },
+    {
+      "mode": "light",
+      "index": 1,
+      "name": "King of hearts",
+      "png": "light-1.png",
+      "metadata": "light-1.json",
+      "sha256": "fd782f960090c3a807479c6120c2d781f9cb4d814f2b6c341195e55b592342a6"
+    },
+    {
+      "mode": "light",
+      "index": 2,
+      "name": "Queen of clubs",
+      "png": "light-2.png",
+      "metadata": "light-2.json",
+      "sha256": "f708a6af4bb0ae372f3b71ca4862991db6ffa9e05a92231440d55b5eba40114a"
+    },
+    {
+      "mode": "light",
+      "index": 3,
+      "name": "Jack of diamonds",
+      "png": "light-3.png",
+      "metadata": "light-3.json",
+      "sha256": "f19dcda1cd8599669b1542ecff8da75f1bab9c580b2236f40006b5e6b18d3ddd"
+    },
+    {
+      "mode": "dark",
+      "index": 0,
+      "name": "Ace of spades",
+      "png": "dark-0.png",
+      "metadata": "dark-0.json",
+      "sha256": "86cc95e857d0f89ae3fcd237b557e2190c33aeee1a2051c36814bea878702063"
+    },
+    {
+      "mode": "dark",
+      "index": 1,
+      "name": "King of hearts",
+      "png": "dark-1.png",
+      "metadata": "dark-1.json",
+      "sha256": "55e35389ce264322160549ffc21a1da12812bb6a5ba9925416d33b67bf6c8008"
+    },
+    {
+      "mode": "dark",
+      "index": 2,
+      "name": "Queen of clubs",
+      "png": "dark-2.png",
+      "metadata": "dark-2.json",
+      "sha256": "4c52f748b38b224d6cc67ce5bff2c2e39bc0e949a7eac937331129daced74bae"
+    },
+    {
+      "mode": "dark",
+      "index": 3,
+      "name": "Jack of diamonds",
+      "png": "dark-3.png",
+      "metadata": "dark-3.json",
+      "sha256": "b1985988941c9111414b5ce203f9c73d13ca2825abf97bf154c2a45495555f21"
+    }
+  ]
+}

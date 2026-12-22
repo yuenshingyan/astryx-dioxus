@@ -126,6 +126,8 @@ mod context_menu;
 mod context_menu_group;
 #[path = "showcase/context_menu_item.rs"]
 mod context_menu_item;
+#[path = "showcase/create_animator.rs"]
+mod create_animator;
 #[path = "showcase/date_input.rs"]
 mod date_input;
 #[path = "showcase/date_range_input.rs"]
@@ -981,6 +983,7 @@ fn App() -> Element {
                 a { href: "#scrollable-area-examples", "ScrollableArea examples" }
             }
             DocumentedButtonPatterns {}
+            create_animator::CreateAnimatorExamples {}
             section { "aria-labelledby": "variants-heading",
                 h2 { id: "variants-heading", "Variants" }
                 div { class: "showcase-row",
