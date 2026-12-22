@@ -146,6 +146,23 @@ cargo check --locked --example showcase --target wasm32-unknown-unknown
 - Do not put secrets in source code, examples, or browser-delivered assets.
 - Do not log sensitive prop values or user content.
 
+## Delivery & Scope Control
+
+- Before implementation, identify one user-requested deliverable and its acceptance criteria. Keep this statement brief. Do not substitute a planning exercise for implementation.
+- Keep the agreed deliverable fixed until it passes acceptance or the user changes the scope.
+- Do not expand prerequisite work without explicit approval for the specific additional work. This includes shared infrastructure, new abstractions, public APIs, tooling, audits, and dependency recovery.
+- If a missing prerequisite blocks the deliverable, stop. Explain the exact blocker and the smallest necessary change. Ask for approval before implementing that change. Do not start another prerequisite phase automatically.
+- Generic instructions such as "continue" or "commit, push and merge" authorize continuation of the agreed scope only. They do not approve additional prerequisites, APIs, dependencies, or changed acceptance criteria. Ask the user to name or explicitly confirm the proposed expansion.
+- Do not replace the requested deliverable with a smaller infrastructure slice, fixture, mock, or test-only change. Obtain explicit approval before changing the deliverable.
+- Green tests, CI success, commits, merged PRs, code volume, and agent activity do not establish task completion. Completion requires the agreed deliverable and its acceptance criteria.
+- Report partial implementation as incomplete. State what remains before the requested deliverable can pass acceptance. Do not describe prerequisite completion as component completion.
+- Do not weaken assertions, remove failing cases, narrow the tested system, or change acceptance criteria to obtain a passing result. Stop and request specific approval if a criterion is incorrect. Preserve the failed evidence.
+- Reuse existing source findings and verification results when they remain applicable. Do not repeat audits, run unchanged successful checks again, or dispatch extra agents merely to produce activity. Run checks needed for changed behavior and the existing verification workflow.
+- Do not create additional plans, ledgers, receipts, reports, or documentation-only PRs unless the user requests them or an existing acceptance process requires them. Do not turn record keeping into a separate delivery phase.
+- Keep status messages and completion reports brief. State the delivered behavior, acceptance result, and remaining blocker. Separate checks passed from requirements completed. Do not imply progress through test counts or PR counts alone.
+- Update migration counts only for accepted inventory entries. If no entry closes, say so plainly. Do not claim migration completion or invent a completion date.
+- If work is blocked or cannot meet acceptance within the agreed scope, report that result. Do not consume further work on alternative tasks without approval.
+
 ## AI Collaboration
 
 - Change only what was requested. Ask before unrelated refactors.
