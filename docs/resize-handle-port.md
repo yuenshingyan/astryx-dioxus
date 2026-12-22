@@ -9,7 +9,10 @@ Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packag
 
 ## Remaining verification
 
-No new browser or build checks were run. Keep the checklist open for:
+The separate [Resizable basis correction](resizable-basis-measurement.md) now has
+compiled native-observer and mounted sizing checks, plus the existing handle and
+LayoutPanel browser regressions. It does not supply the full recovery below.
+Keep the checklist open for:
 
 - **01–05:** both axes, inline and clipped overlay placement, RTL/reversal, disabled behavior, divider suppression, auto-hide, all pill sides including the collapse flip, custom grips, and translated naming with and without a region.
 - **06–10:** resolved and collapsed ARIA, iframe-crossing capture from the visible grip and centered hit area, short and collapsed pane hit sizes, keyboard steps and snaps, bounds/Home/End, Enter/double-click restoration, collapse focus/inert, and capture release on cancellation, lost region, and unmount.

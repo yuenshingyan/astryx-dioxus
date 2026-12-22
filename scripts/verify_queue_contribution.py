@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 
 BROWSER_TARGETS = {
+    "resize_basis_measurement": ("resize_basis_measurement", "RESIZE_BASIS_URL"),
     "chat_message_list_acceptance": ("chat_message_list_acceptance", "CHAT_LIST_ACCEPTANCE_URL"),
     "aspect_ratio": ("aspect_ratio", "ASPECT_RATIO_URL"),
     "code": ("code_patterns", "CODE_URL"),
@@ -105,6 +106,12 @@ def selection(changed, candidates):
             implementation = True
             browser_required = True
             owners.update({"dialog_layer_boundary", "layer_click_boundary", "dialog"})
+        if (parts[:2] == ("src", "resizable")
+                or parts[:3] == ("tests", "fixtures", "resizable-basis")
+                or file == "examples/resize_basis_measurement.rs"):
+            implementation = True
+            browser_required = True
+            owners.update({"resize_basis_measurement", "resize_handle", "layout_panel"})
         if (parts[:2] == ("src", "list") or file == "examples/showcase/list_item.rs"):
             implementation = True
             browser_required = True
