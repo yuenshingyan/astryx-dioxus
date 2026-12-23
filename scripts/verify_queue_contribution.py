@@ -19,6 +19,7 @@ from urllib.request import urlopen
 BROWSER_TARGETS = {
     "create_animator": ("create_animator", "CREATE_ANIMATOR_URL"),
     "create_animator_model": ("create_animator", "CREATE_ANIMATOR_URL"),
+    "create_animator_appearance": ("showcase", "SHOWCASE_URL"),
     "rust_animator": ("rust_animator", "RUST_ANIMATOR_URL"),
     "create_animator_reduction": ("create_animator", "CREATE_ANIMATOR_URL"),
     "create_animator_deck": ("create_animator", "CREATE_ANIMATOR_URL"),
@@ -123,12 +124,13 @@ def selection(changed, candidates):
             owners.update({"dialog_layer_boundary", "layer_click_boundary", "dialog"})
         if (parts[:2] == ("src", "animator")
                 or file in {"examples/create_animator.rs", "examples/rust_animator.rs", "examples/create_animator.js",
-                            "examples/showcase/create_animator.js", "scripts/generate_animator_factory.mjs",
+                            "examples/showcase/create_animator.js", "examples/showcase/create_animator.rs",
+                            "examples/showcase/create_animator_mount.js", "scripts/generate_animator_factory.mjs",
                             "scripts/animator_factory_sources.json"}
                 or parts[:3] == ("tests", "fixtures", "animator-factory")):
             implementation = True
             browser_required = True
-            owners.update({"rust_animator", "create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
+            owners.update({"create_animator_appearance", "rust_animator", "create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
                            "motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
                            "progress_bar", "progress_bar_motion", "typography_animation", "theme",
                            "use_entry_animation", "use_entry_animation_closure"})
@@ -142,7 +144,7 @@ def selection(changed, candidates):
                 or parts[:3] == ("tests", "fixtures", "motion-foundation")):
             implementation = True
             browser_required = True
-            owners.update({"rust_animator", "create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
+            owners.update({"create_animator_appearance", "rust_animator", "create_animator", "create_animator_model", "create_animator_reduction", "create_animator_deck",
                            "motion_foundation", "motion_foundation_reduction", "motion_foundation_compositor",
                            "progress_bar", "progress_bar_motion", "typography_animation", "theme",
                            "use_entry_animation", "use_entry_animation_closure"})
