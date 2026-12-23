@@ -14998,8 +14998,15 @@
     },
     {
       "component": "createAnimator",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/544",
+      "verified_main_merge": "81b48bbc34ec6f6abdd458f095e37ee114afcaac",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["createAnimator:01", "createAnimator:02", "createAnimator:03", "createAnimator:04", "createAnimator:05", "createAnimator:06", "createAnimator:07", "createAnimator:08"],
+        "receipt": "docs/prerequisite-implementation/createAnimator.json"
+      },
       "candidate_paths": [
         "docs/closure-evidence/createAnimator-closure-01.json",
         "docs/closure-evidence/createAnimator-closure-05.json",

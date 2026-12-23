@@ -1,0 +1,458 @@
+{
+  "component": "createAnimator",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "createAnimator:01",
+    "createAnimator:02",
+    "createAnimator:03",
+    "createAnimator:04",
+    "createAnimator:05",
+    "createAnimator:06",
+    "createAnimator:07",
+    "createAnimator:08"
+  ],
+  "full_component_complete": false,
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "base": "b154d5208290754ba530a016fcfcd94eb4ae698e",
+  "checked_implementation_head": "edacc537961623cd7d06a1286b40e3d89065d0be",
+  "verified_implementation_merge": "81b48bbc34ec6f6abdd458f095e37ee114afcaac",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/544",
+  "source_files_revision": "edacc537961623cd7d06a1286b40e3d89065d0be",
+  "source_fingerprint": "fa9373d6aa3964dd8d72653f636ad40c0b08c6c558eaaca18d1ec83e4d51997a",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, checked-head file bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "assets/astryx.css": "d81158c529ac6c8b6ffa308f797a4531671728faf73b72cd477922221dd8d41b",
+    "assets/fonts/Figtree-latin.woff2": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928",
+    "docs/animator-factory-runtime.json": "d477da3f46b125e398ec7d78fea3575e08335910125d30e072b8cd7ba77a3b40",
+    "docs/rust-animator-api.json": "e4928c42d62064e66f66d5b2144e5a354fbd02cd803ca3b973f131032224d8ff",
+    "docs/shared-motion-foundation.json": "b14c326fc4375e9bad3a5a3fd7336d067ab046e285cf581845bc5456e11abe1c",
+    "examples/create_animator.rs": "7d9ef1bbb403f21116fe0768ff20aa569ce63656e604869364914dae63b6b062",
+    "examples/motion_foundation/runtime_modules.rs": "a7596effcba22a9648cc6cf1e17704da1692bd729e8643f12959982faf86cf86",
+    "examples/showcase.rs": "60d00e4241d93e22ad039ce4c78cc64d50d442a9c46cc7a1dc45210ddbac7197",
+    "examples/showcase/create_animator.js": "703a18d872a4fefa2ab7d82615fb3f8ad67f4c2b69c514f62d2e9ae7fc3cb01d",
+    "examples/showcase/create_animator.rs": "3ec1efacf4393cee2059247fc76e7403554791da82e55370858424439945e066",
+    "examples/showcase/create_animator_mount.js": "a44cc4bc5e068650f3442f1283bfd823805d6fdddefe3e8f0ea3b86a8598f028",
+    "scripts/animator_factory_sources.json": "c5d5a713ec1ecf57f4c07ae6a00081c82dd9f635e718de7ff5656167e539fd8d",
+    "scripts/motion_foundation_sources.json": "a9432a41536ad0c6417a053d756949900ceadae39d771bef050f35c193d23e7b",
+    "scripts/test_verify_queue_contribution.py": "7081b45302ccf4e450f5c9611aff479776f1c403f515766f5b6a81347e8e05f6",
+    "scripts/verify_queue_contribution.py": "83f2eec164fc24edfb55701ef5e131ffeb3b116699153e998799b94fe26ffbc1",
+    "src/animator/create_animator.js": "288f8ed7b3c0125d0e97c93d4b0045c4aac2e4da5c424580328afd4a36db22aa",
+    "src/animator/create_animator.rs": "6aff8ac2f66263fbb9c68fa1ef9119feb02fb6e99e2ee7472de5f57fb07dd39e",
+    "src/animator/create_animator_dom.js": "9785324e2269c330054e13adaf52f33673901de7013b7338af98cf0e6c65747c",
+    "src/animator/create_animator_dom.rs": "91319a6dfcc9b62677abc04b3e11921aa82476a97a254e618370ffcd718289ba",
+    "src/animator/mod.rs": "511b85d5e2d00a972b440726fa9eaf6e4fe7fa0956cc14794a73e390ba6d7973",
+    "src/lib.rs": "5bd12bc18fb2971c31eaf28f16cb583b6db9f4ce615bc08dfae7bf58e8d144ba",
+    "src/motion/animator.js": "9556014b57336441e7235285606553a6b2b747dc4c96b2d6b91a1a0c25c5c6d3",
+    "src/motion/bezier.js": "961224e74f6d5b57411a73f207b4df053dc75ab785e6fe4adf322d02500ca741",
+    "src/motion/coast.js": "c7e98a915e267018916d619faf06e601a4b5f6ec21897dad62aa713955de736f",
+    "src/motion/decay.js": "00815362f49e2aa559f3caa7d003b5561a981ff0aaa0f4c969728c2fd535601d",
+    "src/motion/frame_block.js": "3c6f8f0b669e0122f64ee45f69169dbbd295cd104924f34b20cacfe3e7c07f14",
+    "src/motion/linear_easing.js": "e9fd2c0d44fc1e84859211b92dc2e98fac05c80ddc409702c2a84c0b00052150",
+    "src/motion/mod.rs": "ffaef6e9f3f9c9ae76f563ead2cbdede9cbbea26fc705a120c74d4c1dd395127",
+    "src/motion/presentation.js": "7e5c061b696a8866e7fc381f30602f77405abafac7440f906f5ef8db2b693ecc",
+    "src/motion/reduced_motion_plan.js": "b1228c51bde204f36dc811340f86dd2a623f4cc39389f23e26292aa973e04501",
+    "src/motion/resolve_motion.js": "35ce7ff217325cad90e1ef21ea320997ad9a8fd9bfa344ee1bb23289b331be30",
+    "src/motion/role_value.js": "0c63073c0cd2a59cde7e7be450f29a727d6709402b8aec418f594396627a404c",
+    "src/motion/roles.js": "88e86a3e9068d44c725869996573a363681f0553811bbeec5e85ba9b56a8f80d",
+    "src/motion/runtime_modules.rs": "28109f8c31f670d80df7e13fa94020b78a7e85940fb67644a3cfb243a72d8a3f",
+    "src/motion/spring.js": "f4a72fda58119018486d5e478b08b7b3299442cef95f47c281a07385bdf5d8d4",
+    "src/motion/theme_tempo.js": "ce98d676941730ab5532e45894346a4ce4997d4422d40c35b1eb134c9c92c9a9",
+    "src/motion/theme_timing.js": "2e72bd829bf6f8507421c0a670517066d5196996a7945770b6e317f10b779b84",
+    "src/motion/uikit/progress_bar.js": "33e8b390d30401022cc775d59c10d31935f02d5b5ebd91133325b1dba067a4be",
+    "src/motion/uikit/scroll.js": "4477d6b182202dd0df81b9b9567101b8406d3dabd17e89dbbb57760cc67efd19",
+    "src/motion/uikit/springs.js": "22e281ca628f60302421f6690a6056609b3747fb87c164d6e90514d36beae358",
+    "src/motion/uikit/timing.js": "6385e040249719f54aee1f7121dcd278e11a2c73f84d364d8d735e17ef2caf86",
+    "src/motion/uikit/timing_module.js": "c16b94cba365350e4511b2fa4deb2fab5c77a257fe66ae010fb8c88e796e4d5a",
+    "src/private_attributes/reduced_motion.js": "b84841a8480e0970744235389bc29acad17073550dd17626ee59fb51867363a0",
+    "src/utils/dev_warning.js": "26b3e32362a1a9e9c641f682bc88a179ff3c51a8a674e638a20eba2f798347f4",
+    "src/utils/flat_tree_module.js": "4c7211362c8b9ee2efa61232bfd7cb4cf1e5da18a155f044a13f20b555f886da",
+    "src/utils/node_type_module.js": "1b060230339f84593182bf9c355613dc20b13cfa0e5becc105168faf0207e93b",
+    "src/utils/shared_realm_module.js": "e00c7f30a679ad7b7197d52032df368ab08c4744143fc5ccd9c361626294ea2c",
+    "tests/create_animator.browser.mjs": "eaf7a7036cb4781add8d055c11c7c46ad2d0382f780d4a08535a5ed64eefa63b",
+    "tests/create_animator.rs": "9929d220dc3cd87594a150be6e9a45f5fbbc6bb2a71551630372493afd4c9b5e",
+    "tests/create_animator_appearance.browser.mjs": "369e9279eb7794f4a941f7c8211684b6cb81e1cd63752cd88f259fc84c0a443a",
+    "tests/create_animator_deck.browser.mjs": "9c4cfa54eed094d35156007f792b2dbe2a2dcc7bb4afa7346862e4287fe8e38c",
+    "tests/create_animator_model.browser.mjs": "220d45102dc27f3f6c589440ea759e9e1c4ae51192e62761d02c515b41b9a4c3",
+    "tests/create_animator_reduction.browser.mjs": "bccd39a771772d627a18ae75bb00a6b66f80bac36cd6dcbf6b4201722ec06a71",
+    "tests/fixtures/animator-factory/original-tests.json": "e68fdf2b9dc1db2f4c19121358e39bc95067b32ac237e87c57ad67a49dcea30f",
+    "tests/fixtures/animator-factory/original/dark-0.json": "def8dcd2904f43df7611abff3446a1bbbd62b8c7dc24759dac611f6f462ba70e",
+    "tests/fixtures/animator-factory/original/dark-0.png": "86cc95e857d0f89ae3fcd237b557e2190c33aeee1a2051c36814bea878702063",
+    "tests/fixtures/animator-factory/original/dark-1.json": "c9fa58d74981ea2adfcc8c39ca3a88692dc986a4eca8b365db1367197c8f165a",
+    "tests/fixtures/animator-factory/original/dark-1.png": "55e35389ce264322160549ffc21a1da12812bb6a5ba9925416d33b67bf6c8008",
+    "tests/fixtures/animator-factory/original/dark-2.json": "6a1301d0d0bf60e097516a7aaad1b274d7541d31de7d5836c68944d839c32ab2",
+    "tests/fixtures/animator-factory/original/dark-2.png": "4c52f748b38b224d6cc67ce5bff2c2e39bc0e949a7eac937331129daced74bae",
+    "tests/fixtures/animator-factory/original/dark-3.json": "140763fd1effb3dc4171aba66996648a23dbc1f0e8a5a8491d3b75430f63863d",
+    "tests/fixtures/animator-factory/original/dark-3.png": "b1985988941c9111414b5ce203f9c73d13ca2825abf97bf154c2a45495555f21",
+    "tests/fixtures/animator-factory/original/light-0.json": "2d90b963f21aa191d17b40493c4fbdf543a7ef3e93515ac4e807118cd46a1fc1",
+    "tests/fixtures/animator-factory/original/light-0.png": "a5094114016b37de92a7e2b5e4f996679b5e17b1d0f21b9bb71d07f239bf1b14",
+    "tests/fixtures/animator-factory/original/light-1.json": "e51ff2a5d59ebf9450a0f04b292975e18cb8f8f74c4e22cb6b164ec7cbfbbacf",
+    "tests/fixtures/animator-factory/original/light-1.png": "fd782f960090c3a807479c6120c2d781f9cb4d814f2b6c341195e55b592342a6",
+    "tests/fixtures/animator-factory/original/light-2.json": "ac20f55d4891b7f323b1779965606a0c0c032d559576ae1743251d8e300c6b7c",
+    "tests/fixtures/animator-factory/original/light-2.png": "f708a6af4bb0ae372f3b71ca4862991db6ffa9e05a92231440d55b5eba40114a",
+    "tests/fixtures/animator-factory/original/light-3.json": "180239bbdf1fa9b3abc475768151a313bb41ac4b0cbdbe5c8ed2ad0b0cab1d99",
+    "tests/fixtures/animator-factory/original/light-3.png": "f19dcda1cd8599669b1542ecff8da75f1bab9c580b2236f40006b5e6b18d3ddd",
+    "tests/fixtures/animator-factory/original/provenance.json": "5c689baa98dd5df60884e44dff055863ed7d18567997f3572a573419537eb152",
+    "tests/fixtures/animator-factory/rust-boundary-contract.mjs": "fa6d9a35b312204b4990458a9c3181ecf1878bb44e622f8054343d31778d08ed",
+    "tests/fixtures/animator-factory/server-contract.mjs": "2203fa4ace8bb47d3129e15b84c7ce2b58287eb2dd4ff823525ef7cae478d46b",
+    "tests/fixtures/animator-factory/upstream/AnimatorPlayingCardsVanilla.tsx": "0852fcec1c0111462f0a0921cb91da34bc8526a55b0977c8714fc150de62845c",
+    "tests/fixtures/animator-factory/upstream/createAnimator.ts": "91ed388c2ab81b85ed42baf58ee7d67c422aa3f209ae33fa3db1bec528e5177c",
+    "tests/fixtures/motion-foundation/upstream/motion/animator.ts": "57919b223f0f366b629e5ff0ffdf72474176649b826e72beb17e51a76baaf3b1",
+    "tests/fixtures/motion-foundation/upstream/motion/bezier.ts": "ea98fae02a0abb094f21b816386acd4edebac80cb68bf220482a03f7d6f7fa6a",
+    "tests/fixtures/motion-foundation/upstream/motion/coast.ts": "30c7b54ae7f564cdb761f7797a0c334de27e0b822842410f73a2b81d14f262c7",
+    "tests/fixtures/motion-foundation/upstream/motion/decay.ts": "47459b978adf7e0cd8f83bd410417ee2a1de2d561695c7d9119f90a22f4d86be",
+    "tests/fixtures/motion-foundation/upstream/motion/frameBlock.ts": "5ff9491242db761fc7d8d013ed4a697b342762c4d2581de556fb08b407843d6f",
+    "tests/fixtures/motion-foundation/upstream/motion/linearEasing.ts": "d5c7c3024a3f951ed075dee628b2b9f56bdcb5b7cd301b64ba0f4c204682d8d3",
+    "tests/fixtures/motion-foundation/upstream/motion/presentation.ts": "c00ad8aa4147365020687b627bb5376e4f5456f64da996ccce0c823fcf40dd84",
+    "tests/fixtures/motion-foundation/upstream/motion/reducedMotionPlan.ts": "fecf7912b33e1a18eec07dbb70820b431517c7c2f1a15c771fb4124543cc991d",
+    "tests/fixtures/motion-foundation/upstream/motion/resolveMotion.ts": "a6662ff6f01a0dda582f42ce3a6fcd8cd01898f3a4e94b0b0ab720c13ed93dd4",
+    "tests/fixtures/motion-foundation/upstream/motion/roleValue.ts": "3657b068d3d3bfb10b203ddf1af68359fa73fa574c9fef08662e79d1463fbd90",
+    "tests/fixtures/motion-foundation/upstream/motion/roles.ts": "c8dbf1d86f336eaccff5be220cce47121c78aa18e7166e2fbeb68f176e9a42e4",
+    "tests/fixtures/motion-foundation/upstream/motion/spring.ts": "edaa232a30a1f59abc2e30cc8d311bec5fec26c214ae4f7532aa50f5d5bb3fcb",
+    "tests/fixtures/motion-foundation/upstream/motion/themeTempo.ts": "4b9ac547a724812c23c3de6d06c8086ade971b131c3c7d9d0a54723eb235cca2",
+    "tests/fixtures/motion-foundation/upstream/motion/uikit/scroll.ts": "41cb35efb109b43da9e1d8f1dffe7ef9866265649b1c018313d6fe0f8afe5854",
+    "tests/fixtures/motion-foundation/upstream/motion/uikit/springs.ts": "34dfc59e7838bdcc230c643cfc2fb43b9f933874ca3ac014abe23327c1cdc548",
+    "tests/fixtures/motion-foundation/upstream/motion/uikit/timing.ts": "b3e21e17fc72cf2d782fc1917485009669ac8e8db6b6289d2e10fe43115d4b13",
+    "tests/fixtures/motion-foundation/upstream/privateAttributes/reducedMotion.stylex.ts": "5e263470488ddcb74d8de455911c6c7f5c618dd42f89767e868e5767d1dbf982",
+    "tests/fixtures/motion-foundation/upstream/utils/devWarning.ts": "51c97cc6e0b78347811ff7f849ca70c6ca5185e59b5f492812cfeab70b9d40c5",
+    "tests/fixtures/motion-foundation/upstream/utils/flatTree.ts": "53c59a9595b6af471dd66892287ef8b9939c8634f60c4f044b9933010a614e2e",
+    "tests/fixtures/motion-foundation/upstream/utils/nodeType.ts": "35eb6377fa8a8fd5f9ce9ee9ce9ccde92b529e5a400b1cbba5bf61feec0e1796",
+    "tests/fixtures/motion-foundation/upstream/utils/sharedRealm.ts": "8fc16b9e502fd7a39cf84ce06c5e7ae70a42f257ef55132eced5683f5e8d6542",
+    "tests/rust_animator.browser.mjs": "268991066ef7a653ac4598089016fbc274fdc1de49804cd58dc842b00e4415e2"
+  },
+  "requirements": {
+    "createAnimator:01": {
+      "status": "verified-local",
+      "assertions": [
+        "Framework-independent one-element factory, five documented channels/units and rest defaults; finite-known-channel filtering and independent elements. One animator per element remains the caller convention, not an enforced singleton. Existing Rust detached/SSR and actual native attachment contracts are retained; no factory-owned size, paint, focus or pointer policy."
+      ]
+    },
+    "createAnimator:02": {
+      "status": "verified-local",
+      "assertions": [
+        "Independent critical-spring closed form checks original value/velocity precision, supplied units/second velocity and inherited velocity across retarget. Native analytic spring/supplied-velocity seek retains the original <0.5px bound. Arrival, per-channel interruption and animate/decay takeover promises settle without jumping; eager Rust futures preserve the supported API contract."
+      ]
+    },
+    "createAnimator:03": {
+      "status": "verified-local",
+      "assertions": [
+        "Independent normal-decay closed form verifies momentum and sampled velocities, both opacity endpoints, stopping and takeover settlement. Immediate set ends channel motion; actual source drag, held/cancelled spring return and fast throw use the unchanged source algorithm."
+      ]
+    },
+    "createAnimator:04": {
+      "status": "verified-local",
+      "assertions": [
+        "get/getVelocity sample presentation; stop freezes and destroy permanently stops/releases while preserving displayed values. Controlled owned callbacks are cleared. Native detach/replacement, reused-node source quirk, fresh remount and explicit caller destruction remain verified. Actual showcase Dioxus unmount removes the native action listener and leaves the retained old card with no animations; remount creates a distinct first card."
+      ]
+    },
+    "createAnimator:05": {
+      "status": "verified-local",
+      "assertions": [
+        "Native translate/scale/rotate/opacity writes and temporary merged will-change preserve caller contents. Controlled original-engine tests assert exact 499/500ms and repeated-set 500/749/750ms promotion restoration, including inline/stylesheet contents and immediate destroy. Source exits finish before replacement/removal; caller cleanup explicitly destroys the animator."
+      ]
+    },
+    "createAnimator:06": {
+      "status": "verified-local",
+      "assertions": [
+        "Native Discard is keyboard accessible; named card image and polite live text retain source announcement ordering. Trusted Enter invokes animate, interrupts a drag and delivers one discard. Separate caller example focuses its stable control before awaiting exit/removal of a focused descendant; real pointer throws use decay, not the keyboard action. Physical AT speech is not claimed."
+      ]
+    },
+    "createAnimator:07": {
+      "status": "verified-local",
+      "assertions": [
+        "Mandatory native fine/coarse media reduction: fine pointer lands immediately; coarse move/scale uses the original opacity-only 200ms cross-fade and lands transparently, unaffected by tempo4. Mixed decay preserves x/y coast while other channels follow the reduced plan. Original controlled-model opacity <0.05 assertions remain distinct from approved native style-write landing <0.1 observations."
+      ]
+    },
+    "createAnimator:08": {
+      "status": "verified-local",
+      "assertions": [
+        "The normal showcase mounts the complete unchanged source plain-JavaScript four-card recipe; Dioxus only owns mount/unmount. Native pointer, held/cancel/flick, keyboard interruption, focus, live order, single-discard guard and remount pass (53 trusted controlled-timestamp inputs). Eight complete unmasked wrappers match the actual deployed pinned original with exact geometry/styles and zero RGBA differences, both schemes/all faces. Approved caller-position alignment preserves all original reference pixels; missing caller 0-solid border reset was fixed without changing factory physics."
+      ]
+    }
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "changed-examples-wasm-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--example",
+          "showcase",
+          "--example",
+          "create_animator",
+          "--target",
+          "wasm32-unknown-unknown",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 41.32,
+        "log": "changed-examples-wasm-clippy.log",
+        "kind": "rust",
+        "log_sha256": "cb45b6d0befdc8ede7a59f6c8f610f19dd5a8f75476fdc9219017ea342cb4ae7"
+      },
+      {
+        "name": "changed-examples-native-clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--example",
+          "showcase",
+          "--example",
+          "create_animator",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "seconds": 43.623,
+        "log": "changed-examples-native-clippy.log",
+        "kind": "rust",
+        "log_sha256": "954587d00c894ec0a1e5c15f437344773ffac873cbf770ebffa666d912739ef7"
+      },
+      {
+        "name": "final-fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.647,
+        "log": "final-fmt.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "final-runner-tests",
+        "command": [
+          "python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_verify_queue_contribution.py"
+        ],
+        "exit_code": 0,
+        "seconds": 4.955,
+        "log": "final-runner-tests.log",
+        "kind": "tooling",
+        "log_sha256": "ad7a883c5c7b524e443b95391dbaa6bfd7d58ade4a841ed818b38f989d2d306b"
+      },
+      {
+        "name": "final-diff",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.032,
+        "log": "final-diff.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "create_animator_appearance",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/create_animator_appearance.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "a4148b2666f4944002a863966940005da57c5519414a6149ec0b3c006b3af895",
+        "evidence_log": "showcase-border-reset.log",
+        "reused_unchanged_behavior": false,
+        "model_only": false
+      },
+      {
+        "name": "theme",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/theme.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "a4148b2666f4944002a863966940005da57c5519414a6149ec0b3c006b3af895",
+        "evidence_log": "showcase-border-reset.log",
+        "reused_unchanged_behavior": false,
+        "model_only": false
+      },
+      {
+        "name": "use_entry_animation",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/use_entry_animation.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "a4148b2666f4944002a863966940005da57c5519414a6149ec0b3c006b3af895",
+        "evidence_log": "showcase-border-reset.log",
+        "reused_unchanged_behavior": false,
+        "model_only": false
+      },
+      {
+        "name": "use_entry_animation_closure",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/use_entry_animation_closure.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "a4148b2666f4944002a863966940005da57c5519414a6149ec0b3c006b3af895",
+        "evidence_log": "showcase-border-reset.log",
+        "reused_unchanged_behavior": false,
+        "model_only": false
+      },
+      {
+        "name": "create_animator_deck",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/create_animator_deck.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "b9edfbe37c38d499fa2680fe17f2ab7db01f60a3c7ceaeb2bcdfa8f6bb284031",
+        "evidence_log": "affected-fixture-border-reset.log",
+        "reused_unchanged_behavior": false,
+        "model_only": false
+      },
+      {
+        "name": "create_animator_reduction",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/create_animator_reduction.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "b9edfbe37c38d499fa2680fe17f2ab7db01f60a3c7ceaeb2bcdfa8f6bb284031",
+        "evidence_log": "affected-fixture-border-reset.log",
+        "reused_unchanged_behavior": false,
+        "model_only": false
+      },
+      {
+        "name": "create_animator_model",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/create_animator_model.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "17efe4c08a0a51e9c8e1653942ee7ec52db230571bfac62ed5c89925e95b6596",
+        "evidence_log": "browsers-full.log",
+        "reused_unchanged_behavior": true,
+        "model_only": true
+      },
+      {
+        "name": "create_animator",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/create_animator.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "17efe4c08a0a51e9c8e1653942ee7ec52db230571bfac62ed5c89925e95b6596",
+        "evidence_log": "browsers-full.log",
+        "reused_unchanged_behavior": true,
+        "model_only": false
+      },
+      {
+        "name": "rust_animator",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/rust_animator.browser.mjs"
+        ],
+        "exit_code": 0,
+        "log_sha256": "17efe4c08a0a51e9c8e1653942ee7ec52db230571bfac62ed5c89925e95b6596",
+        "evidence_log": "browsers-full.log",
+        "reused_unchanged_behavior": true,
+        "model_only": false
+      },
+      {
+        "name": "exact-head-full-ci",
+        "kind": "rust",
+        "command": [
+          "cargo",
+          "test",
+          "--locked"
+        ],
+        "exit_code": 0,
+        "ci": {
+          "pull_request": {
+            "run": "51105220788",
+            "attempt": 1,
+            "event": "pull_request",
+            "conclusion": "success",
+            "headSha": "edacc537961623cd7d06a1286b40e3d89065d0be"
+          },
+          "push": {
+            "run": "51105081760",
+            "attempt": 1,
+            "event": "push",
+            "conclusion": "success",
+            "headSha": "edacc537961623cd7d06a1286b40e3d89065d0be"
+          }
+        },
+        "scope": "Full existing CI on both exact-head first attempts; includes the required Rust/native/WASM/generation/planning checks, not browser execution."
+      }
+    ],
+    "publication": {
+      "phase": "verified-merged-on-main",
+      "component": "createAnimator",
+      "pr": 544,
+      "branch": "feat/create-animator-acceptance",
+      "head": "edacc537961623cd7d06a1286b40e3d89065d0be",
+      "ci": {
+        "pull_request": {
+          "run": "51105220788",
+          "attempt": 1,
+          "event": "pull_request",
+          "conclusion": "success",
+          "headSha": "edacc537961623cd7d06a1286b40e3d89065d0be"
+        },
+        "push": {
+          "run": "51105081760",
+          "attempt": 1,
+          "event": "push",
+          "conclusion": "success",
+          "headSha": "edacc537961623cd7d06a1286b40e3d89065d0be"
+        }
+      },
+      "checked_tree": "b98b396d1909441f4d467d7c07e43fd369f4d207",
+      "proposed_tree": "b98b396d1909441f4d467d7c07e43fd369f4d207",
+      "base": "b154d5208290754ba530a016fcfcd94eb4ae698e",
+      "merge_commit": "81b48bbc34ec6f6abdd458f095e37ee114afcaac",
+      "actual_tree": "b98b396d1909441f4d467d7c07e43fd369f4d207",
+      "fetched_main_ancestry": "passed"
+    }
+  },
+  "prior_receipts_sha256": {
+    "docs/shared-motion-foundation.json": "b14c326fc4375e9bad3a5a3fd7336d067ab046e285cf581845bc5456e11abe1c",
+    "docs/animator-factory-runtime.json": "d477da3f46b125e398ec7d78fea3575e08335910125d30e072b8cd7ba77a3b40",
+    "docs/rust-animator-api.json": "e4928c42d62064e66f66d5b2144e5a354fbd02cd803ca3b973f131032224d8ff"
+  },
+  "preservation": {
+    "unchanged_public_blobs_revalidated": 3442,
+    "changed_paths_revalidated_at_head_merge_main": 26,
+    "historical_failures_retained": true,
+    "public_held_queue_and_checkpoint_unchanged_except_closed_requirement_ids": true,
+    "private_coordinator_ancestry_not_published": true
+  },
+  "remaining_gates": [
+    "Full-migration parent remains open; integration/local detail acceptance is not whole migration completion.",
+    "Cross-engine Safari/WebKit and real touch/mouse device continuity remain unverified.",
+    "Physical AT speech/focus and hydration remain unverified.",
+    "Original Vitest runner/full original-runtime unit suite was not executed; controlled external-platform model evidence is labeled separately from native compositor evidence.",
+    "Whole documentation-site paint and dependent useAnimator/Theme APIs are not claimed or added."
+  ]
+}

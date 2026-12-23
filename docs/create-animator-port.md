@@ -14,9 +14,12 @@ both schemes and all four faces. Comparison uses the approved identical caller
 position, no masks and zero tolerance. The caller's missing `0 solid` border reset
 was corrected; the factory and motion physics were not changed.
 
-Final CI/publication remains pending. No canonical requirements or inventory
-counts are closed here. Cross-engine/device, AT speech, hydration and original
-Vitest execution remain unverified.
+Implementation merged in [#544](https://github.com/yuenshingyan/astryx-dioxus/pull/544)
+after both exact-head CI events passed on their first attempt. The required
+[acceptance receipt](prerequisite-implementation/createAnimator.json) closes the
+eight canonical details locally and advances the integrated inventory to 222/261.
+The full-migration parent remains open. Cross-engine/device, AT speech, hydration
+and original Vitest execution remain unverified.
 
 ## Historical source audit
 

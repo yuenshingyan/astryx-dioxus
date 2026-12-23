@@ -559,16 +559,7 @@
     "owner": "agent-07",
     "phase": "review",
     "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
-    "requirements": [
-      "createAnimator:01",
-      "createAnimator:02",
-      "createAnimator:03",
-      "createAnimator:04",
-      "createAnimator:05",
-      "createAnimator:06",
-      "createAnimator:07",
-      "createAnimator:08"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:createAnimator"
     ],
