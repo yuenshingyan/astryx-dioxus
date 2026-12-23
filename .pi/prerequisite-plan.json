@@ -105,6 +105,12 @@
       "requirements": ["CommandPaletteItem:01", "CommandPaletteItem:02", "CommandPaletteItem:03", "CommandPaletteItem:04", "CommandPaletteItem:05", "CommandPaletteItem:06"],
       "receipt": "docs/prerequisite-implementation/CommandPaletteItem.json",
       "sha256": "aa8e460ba3889b0052335193ebf1b0b5060d90eadf392e9b3a56307f7737cb82"
+    },
+    {
+      "component": "createAnimator",
+      "requirements": ["createAnimator:01", "createAnimator:02", "createAnimator:03", "createAnimator:04", "createAnimator:05", "createAnimator:06", "createAnimator:07", "createAnimator:08"],
+      "receipt": "docs/prerequisite-implementation/createAnimator.json",
+      "sha256": "2c06d80a875315b379600c74f98bba61cf9260b68e5aa36427ca270ea3af3c25"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

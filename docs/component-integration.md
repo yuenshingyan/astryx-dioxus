@@ -18,7 +18,17 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**221 / 261 integrated; 40 outside integration.** ChatMessageList was verified
+**222 / 261 integrated; 39 outside integration.** createAnimator was verified
+merged in [#544](https://github.com/yuenshingyan/astryx-dioxus/pull/544), advancing
+221 → 222 after all eight bounded detail contracts passed. The actual named
+showcase, independent precision/lifecycle checks and eight complete unmasked
+original-runtime comparisons retain zero pixel tolerance. Both exact-head CI
+events passed on their first attempt; checked/proposed/actual trees and all 26
+changed paths plus 3,442 unchanged tracked blobs were revalidated.
+[Required acceptance receipt](prerequisite-implementation/createAnimator.json)
+records the source fingerprint, bounded proofs and remaining parent/manual gates.
+
+ChatMessageList was verified
 merged in [#531](https://github.com/yuenshingyan/astryx-dioxus/pull/531), advancing
 220 → 221 after all eight bounded detail contracts passed. Its 1,927 Rust/doc
 tests, 20 compiled browsers and 16 exact light/dark source replays retain full
@@ -38,9 +48,9 @@ first-attempt exact-head CI events, checked/proposed/actual tree equality,
 fetched-main ancestry and all24 contribution-path/source fingerprint revalidation.
 This ledger requires its own exact-head CI/merge; no source parent/manual credit,
 retry, suppression, budget or comparator change is implied.
-The nine hooks retain50 details, Group four, Item six and ChatMessageList eight:
-**68 bounded details**, with **2,221 open IDs** and all twelve bounded-slice
-full-migration parents still open.
+The nine hooks retain50 details, Group four, Item six, ChatMessageList eight
+and createAnimator eight: **76 bounded details**, with **2,213 open IDs** and
+all thirteen bounded-slice full-migration parents still open.
 The preceding [Group proof](command-palette-group-integration.json) retains
 #518 and the218 →219 checkpoint, verified prerequisites #512–517, and strict
 historical-assignment/report/result/archive/hold preservation.
@@ -53,6 +63,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 
 | Component | PR | Verified merge on fetched main |
 | --- | --- | --- |
+| createAnimator | [#544](https://github.com/yuenshingyan/astryx-dioxus/pull/544) | `81b48bbc34ec6f6abdd458f095e37ee114afcaac` |
 | ChatMessageList | [#531](https://github.com/yuenshingyan/astryx-dioxus/pull/531) | `3700071fdc0aceb1712d65c394de24cd38f663bc` |
 | CommandPaletteItem | [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) | `7b41bb4797b2c302a7619c564d0c6728d7729937` |
 | CommandPaletteGroup | [#518](https://github.com/yuenshingyan/astryx-dioxus/pull/518) | `10b3703693d20c18596a5a60d603a5318cde38bd` |

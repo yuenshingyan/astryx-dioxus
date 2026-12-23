@@ -116,7 +116,9 @@ listed under Layout with a Gregorian calendar popover, controlled range selectio
 and caller-supplied presets. Calendar-system selection and source parity verification
 remain open.
 The [integration ledger](docs/component-integration.md) records verified recovery
-of preserved changes for 221 of 261 inventory entries; 40 remain outside integration.
+of preserved changes for 222 of 261 inventory entries; 39 remain outside integration.
+The eight [createAnimator detail contracts](docs/prerequisite-implementation/createAnimator.json)
+are locally accepted, including its actual named showcase and eight exact original-runtime captures.
 This is not migration completion. Independent appearance, device, speech and parent
 review gates remain separate, including for integrated entries.
 The [useKeyboardHint audit](docs/use-keyboard-hint-audit.md) records its missing

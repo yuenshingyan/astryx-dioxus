@@ -7790,40 +7790,7 @@
         "kind": "support",
         "section": "Supporting Hooks and Utilities",
         "open": true,
-        "tasks": [
-          {
-            "id": "createAnimator:01",
-            "text": "Non-React single-element animator, no UI styles/sizes; channels `x`, `y` (px), `scale` (1 normal), `rotate` (degrees), `opacity` (0–1); one animator per element."
-          },
-          {
-            "id": "createAnimator:02",
-            "text": "`animate(target,{velocity?})` spring to specified channels, supplied units/second velocity or current on-screen velocity; Promise resolves at arrival or takeover, interruption does not jump."
-          },
-          {
-            "id": "createAnimator:03",
-            "text": "`decay(velocity)` coasts with momentum; resolves at stop or takeover, opacity clamps endpoints. `set(values)` immediately ends channel motion to follow drag."
-          },
-          {
-            "id": "createAnimator:04",
-            "text": "`get()` on-screen values, `getVelocity()` velocities; `stop()` freezes all channels; `destroy()` stops/releases, preserves displayed values, required when no longer used."
-          },
-          {
-            "id": "createAnimator:05",
-            "text": "Writes translate/scale/rotate/opacity and temporary merged will-change, restored 500ms after last motion; await exit before removal then destroy."
-          },
-          {
-            "id": "createAnimator:06",
-            "text": "Provide keyboard/AT action controls and move focus before removing/flinging focused element; use animate for equivalent button actions, decay for actual user throw."
-          },
-          {
-            "id": "createAnimator:07",
-            "text": "Reduced motion cannot be disabled: touch move/scale cross-fades in place then lands; mouse lands immediately; x/y decay retains throw momentum, scale/rotate/opacity decay planned as move."
-          },
-          {
-            "id": "createAnimator:08",
-            "text": "**createAnimator — Playing cards in plain JavaScript** (`AnimatorPlayingCardsVanilla.doc.mjs`): native pointers follow drag, gentle spring return/fast fling, keyboard Discard; React only mounts."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "useDirection",

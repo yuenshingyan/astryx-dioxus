@@ -4385,16 +4385,16 @@ These changes are available for review. The table records focused evidence, not 
   - Sources: [English utility doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/animator/createAnimator.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/createAnimator).
 
   - **Channels, operations, and lifecycle**
-    - [ ] Non-React single-element animator, no UI styles/sizes; channels `x`, `y` (px), `scale` (1 normal), `rotate` (degrees), `opacity` (0–1); one animator per element.
-    - [ ] `animate(target,{velocity?})` spring to specified channels, supplied units/second velocity or current on-screen velocity; Promise resolves at arrival or takeover, interruption does not jump.
-    - [ ] `decay(velocity)` coasts with momentum; resolves at stop or takeover, opacity clamps endpoints. `set(values)` immediately ends channel motion to follow drag.
-    - [ ] `get()` on-screen values, `getVelocity()` velocities; `stop()` freezes all channels; `destroy()` stops/releases, preserves displayed values, required when no longer used.
-    - [ ] Writes translate/scale/rotate/opacity and temporary merged will-change, restored 500ms after last motion; await exit before removal then destroy.
+    - [x] Non-React single-element animator, no UI styles/sizes; channels `x`, `y` (px), `scale` (1 normal), `rotate` (degrees), `opacity` (0–1); one animator per element.
+    - [x] `animate(target,{velocity?})` spring to specified channels, supplied units/second velocity or current on-screen velocity; Promise resolves at arrival or takeover, interruption does not jump.
+    - [x] `decay(velocity)` coasts with momentum; resolves at stop or takeover, opacity clamps endpoints. `set(values)` immediately ends channel motion to follow drag.
+    - [x] `get()` on-screen values, `getVelocity()` velocities; `stop()` freezes all channels; `destroy()` stops/releases, preserves displayed values, required when no longer used.
+    - [x] Writes translate/scale/rotate/opacity and temporary merged will-change, restored 500ms after last motion; await exit before removal then destroy.
   - **Accessibility and reduced motion**
-    - [ ] Provide keyboard/AT action controls and move focus before removing/flinging focused element; use animate for equivalent button actions, decay for actual user throw.
-    - [ ] Reduced motion cannot be disabled: touch move/scale cross-fades in place then lands; mouse lands immediately; x/y decay retains throw momentum, scale/rotate/opacity decay planned as move.
+    - [x] Provide keyboard/AT action controls and move focus before removing/flinging focused element; use animate for equivalent button actions, decay for actual user throw.
+    - [x] Reduced motion cannot be disabled: touch move/scale cross-fades in place then lands; mouse lands immediately; x/y decay retains throw momentum, scale/rotate/opacity decay planned as move.
   - **Templates**
-    - [ ] **createAnimator — Playing cards in plain JavaScript** (`AnimatorPlayingCardsVanilla.doc.mjs`): native pointers follow drag, gentle spring return/fast fling, keyboard Discard; React only mounts.
+    - [x] **createAnimator — Playing cards in plain JavaScript** (`AnimatorPlayingCardsVanilla.doc.mjs`): native pointers follow drag, gentle spring return/fast fling, keyboard Discard; React only mounts.
 
 - [ ] **[createDragToSnapPoints](https://astryx.atmeta.com/components/createDragToSnapPoints)**
 

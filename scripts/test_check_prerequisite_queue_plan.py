@@ -13,7 +13,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2221)
+        self.assertEqual(result["requirements"], 2213)
         item = next(row for row in gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")["local_requirement_closures"]
                     if row["component"] == "CommandPaletteItem")
         self.assertEqual(item["requirements"], [f"CommandPaletteItem:{i:02}" for i in range(1, 7)])
@@ -52,6 +52,22 @@ class PlanTests(unittest.TestCase):
         self.assertFalse(receipt["full_component_complete"])
         self.assertEqual(set(receipt["requirements"]), set(closure["requirements"]))
         self.assertEqual(receipt["source_behavior_correction"]["unchecked_commit"], "97433a67a9bcda61f0c95499d9e797eb4d6c1ca2")
+
+    def test_create_animator_closure_is_exact_and_keeps_its_parent_and_hold_open(self):
+        plan = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")
+        closure = next(row for row in plan["local_requirement_closures"] if row["component"] == "createAnimator")
+        self.assertEqual(closure["requirements"], [f"createAnimator:{number:02}" for number in range(1, 9)])
+        task = next(row for row in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-07.json")
+                    if row["id"] == "review-remaining-createAnimator")
+        self.assertEqual(task["requirements"], [])
+        self.assertTrue(task["hold"])
+        self.assertNotIn("result", task)
+        receipt = gate.read_json(gate.ROOT / closure["receipt"])
+        self.assertFalse(receipt["full_component_complete"])
+        self.assertEqual(set(receipt["requirements"]), set(closure["requirements"]))
+        self.assertEqual(receipt["source_pin"], "476a3153417dbf75c565f7df05b0784e94ddd59e")
+        self.assertEqual(receipt["verified_implementation_merge"], "81b48bbc34ec6f6abdd458f095e37ee114afcaac")
+        self.assertTrue(receipt["remaining_gates"])
 
     def test_canonical_coverage_needs_original_ancestor_not_a_postclosure_snapshot(self):
         for commit in ["0" * 40, "HEAD", "4013e9c03e36b8a069cdbbb9be4bf21eb73a3dac"]:
