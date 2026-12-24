@@ -164,6 +164,86 @@ async function compareBasicAppearance({send, evaluate, exceptions}) {
   console.log('TopNavMenu Basic: Core light/dark closed, open, and row-hover screenshots match pinned-source replay');
 }
 
+async function checkChevronRendering({send, evaluate, waitFor}) {
+  await send('Emulation.setEmulatedMedia', {features: [
+    {name: 'prefers-reduced-motion', value: 'no-preference'},
+  ]});
+  const transition = await evaluate(`(() => {
+    const fixture = document.createElement('button');
+    fixture.id = 'top-nav-chevron-contract';
+    fixture.type = 'button';
+    fixture.className = 'astryx-top-nav-menu__trigger';
+    fixture.setAttribute('aria-expanded', 'false');
+    fixture.inert = true;
+    fixture.append(document.querySelector('#top-nav-menu-basic .astryx-top-nav-menu__chevron').cloneNode(true));
+    document.body.append(fixture);
+    const svg = fixture.querySelector('svg'), style = getComputedStyle(svg);
+    return {property: style.transitionProperty, duration: style.transitionDuration};
+  })()`);
+  try {
+    assert.equal(transition.property, 'rotate', 'plain SVG keeps the source rotation transition');
+    assert.notEqual(transition.duration, '0s');
+    const animatedProperties = await evaluate(`(() => {
+      const fixture = document.getElementById('top-nav-chevron-contract');
+      fixture.setAttribute('aria-expanded', 'true');
+      const svg = fixture.querySelector('svg');
+      getComputedStyle(svg).rotate;
+      return svg.getAnimations().map(animation => animation.transitionProperty);
+    })()`);
+    assert.ok(animatedProperties.includes('rotate'), 'opening starts a native SVG rotation transition');
+    await send('Emulation.setEmulatedMedia', {features: [
+      {name: 'prefers-reduced-motion', value: 'reduce'},
+    ]});
+    const result = await evaluate(`(() => {
+      const fixture = document.getElementById('top-nav-chevron-contract');
+      const wrapper = fixture.firstElementChild, glyph = wrapper.querySelector('.astryx-icon__glyph');
+      const original = glyph.firstElementChild.cloneNode(true);
+      const read = () => ({wrapper: getComputedStyle(wrapper).transform,
+        svg: glyph.querySelector('svg') ? getComputedStyle(glyph.querySelector('svg')).rotate : null,
+        duration: glyph.querySelector('svg') ? getComputedStyle(glyph.querySelector('svg')).transitionDuration : null});
+      const plain = read();
+      fixture.setAttribute('aria-expanded', 'false');
+      const closed = read();
+      fixture.setAttribute('aria-expanded', 'true');
+      glyph.firstElementChild.style.transform = 'translateX(2px)';
+      const styled = {...read(), ownTransform: getComputedStyle(glyph.firstElementChild).transform};
+      glyph.replaceChildren(original.cloneNode(true));
+      glyph.firstElementChild.classList.add('caller-artwork');
+      const classed = read();
+      const text = document.createElement('span');text.textContent = '↓';
+      glyph.replaceChildren(text);
+      const nonSvg = read();
+      glyph.replaceChildren(original.cloneNode(true), document.createElement('span'));
+      const compound = read();
+      return {plain, closed, styled, classed, nonSvg, compound};
+    })()`);
+    assert.deepEqual(result.plain, {wrapper: 'none', svg: '180deg', duration: '0s'});
+    assert.equal(result.closed.wrapper, 'none');
+    assert.equal(result.closed.svg, 'none');
+    for (const kind of ['styled', 'classed', 'nonSvg', 'compound']) {
+      assert.equal(result[kind].wrapper, 'matrix(-1, 0, 0, -1, 0, 0)', `${kind} retains whole-artwork rotation`);
+    }
+    assert.equal(result.styled.ownTransform, 'matrix(1, 0, 0, 1, 2, 0)', 'caller transform is untouched');
+    for (const kind of ['styled', 'classed', 'compound']) assert.equal(result[kind].svg, 'none');
+    assert.equal(await evaluate(`document.querySelector('#top-nav-menu-basic .astryx-top-nav-menu__chevron').hasAttribute('data-plain-svg')`), true);
+    await evaluate(`(() => {
+      const glyph = document.querySelector('#top-nav-menu-basic .astryx-top-nav-menu__chevron .astryx-icon__glyph');
+      window.__topNavChevronTextProbe = document.createTextNode('caller text');
+      glyph.append(window.__topNavChevronTextProbe);
+      return true;
+    })()`);
+    await waitFor(`!document.querySelector('#top-nav-menu-basic .astryx-top-nav-menu__chevron').hasAttribute('data-plain-svg')`);
+    await evaluate('window.__topNavChevronTextProbe.data = " "; true');
+    await waitFor(`document.querySelector('#top-nav-menu-basic .astryx-top-nav-menu__chevron').hasAttribute('data-plain-svg')`);
+    await evaluate('window.__topNavChevronTextProbe.data = "caller text"; true');
+    await waitFor(`!document.querySelector('#top-nav-menu-basic .astryx-top-nav-menu__chevron').hasAttribute('data-plain-svg')`);
+    await evaluate('window.__topNavChevronTextProbe.remove(); delete window.__topNavChevronTextProbe; true');
+    await waitFor(`document.querySelector('#top-nav-menu-basic .astryx-top-nav-menu__chevron').hasAttribute('data-plain-svg')`);
+  } finally {
+    await evaluate('window.__topNavChevronTextProbe?.remove(); delete window.__topNavChevronTextProbe; document.getElementById("top-nav-chevron-contract")?.remove(); true');
+  }
+}
+
 await checkTopNavMenuController();
 await withTarget(async target => {
   await checkTopNavMenu(target);
@@ -171,4 +251,5 @@ await withTarget(async target => {
   // not the Basic capture. Clear it before composing the isolated frames.
   await target.evaluate(`document.querySelector('#top-nav-menu-actions [popover]').hidePopover(); window.scrollTo(0, 0)`);
   await compareBasicAppearance(target);
+  await checkChevronRendering(target);
 });

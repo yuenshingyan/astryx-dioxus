@@ -1,4 +1,32 @@
-# Top Nav Menu bounded recovery — partial merge, acceptance held
+# Top Nav Menu port status
+
+## Current acceptance recovery
+
+The preserved 20-pixel Home-corner failure now passes its unchanged Basic
+comparator. The Showcase comparator also passes all six original cases. No
+reference input, allowance, mask, capture geometry or timeout was changed.
+The actual named-example interaction checks still pass.
+
+Causal controls isolated the trigger chevron's SVG paint. Applying rotation to
+plain SVG geometry instead of the Dioxus icon wrapper resolved all six complete
+Basic frames with the original artwork visible. The scoped component fix keeps
+shared timing/easing tokens and reduced motion. Styled/classed, non-SVG and
+compound artwork retain whole-wrapper rotation and their own transforms.
+
+CSS `:only-child` does not detect text siblings, so the existing component
+controller marks only a sole plain SVG and tracks live glyph changes. Its
+observer is disconnected on teardown; owner checks protect newer controllers
+from stale callbacks or cleanup. Deterministic lifecycle checks and actual
+mounted text/whitespace changes cover this boundary, alongside native rotation
+animation and reduced-motion checks.
+
+Exact-head CI/publication and the required canonical acceptance receipt remain
+pending. No inventory entry or checklist detail closes in this implementation
+change. Full migration, device, cross-engine, speech and hydration gates remain
+open. The earlier failures and partial-publication records below are history,
+not overwritten or relabeled as successful.
+
+## Historical partial recovery
 
 Compared with Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`:
 `TopNav/TopNavMenu.tsx`, its English API, TopNav context/navigation policy,

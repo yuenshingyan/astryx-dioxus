@@ -272,6 +272,13 @@
   }
   .astryx-top-nav-menu__chevron { transition: transform var(--duration-fast) var(--ease-standard); }
   [aria-expanded="true"] > .astryx-top-nav-menu__chevron { transform: rotate(180deg); }
+  /* Rotate plain SVG geometry rather than its Dioxus wrapper. Keep the wrapper
+     fallback for custom artwork with its own classes, styles, or composition. */
+  .astryx-top-nav-menu__chevron[data-plain-svg]:has(> .astryx-icon__glyph > svg:only-child:not([style]):not([class])) { transform: none; }
+  .astryx-top-nav-menu__chevron[data-plain-svg] > .astryx-icon__glyph > svg:only-child:not([style]):not([class]) {
+    transition: rotate var(--duration-fast) var(--ease-standard);
+  }
+  [aria-expanded="true"] > .astryx-top-nav-menu__chevron[data-plain-svg] > .astryx-icon__glyph > svg:only-child:not([style]):not([class]) { rotate: 180deg; }
   .astryx-nav-heading-menu.astryx-top-nav-menu {
     justify-self: start;
     align-self: start;
@@ -314,6 +321,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .astryx-top-nav-menu__trigger, .astryx-top-nav-menu__chevron,
+    .astryx-top-nav-menu__chevron[data-plain-svg] > .astryx-icon__glyph > svg:only-child:not([style]):not([class]),
     .astryx-top-nav-menu .astryx-nav-heading-menu-item { transition: none; }
   }
   @media (forced-colors: active) {
