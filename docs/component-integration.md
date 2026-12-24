@@ -18,7 +18,18 @@ counts from the last queue run. Saved `applied` means local integration only.
 
 ## Current verified inventory
 
-**222 / 261 integrated; 39 outside integration.** createAnimator was verified
+**223 / 261 integrated; 38 outside integration.** TopNavMenu was verified
+merged in [#546](https://github.com/yuenshingyan/astryx-dioxus/pull/546), advancing
+222 → 223 after all five bounded details passed. Both unchanged Basic/Showcase
+rendering gates and native interactions pass, including the preserved Home
+failure without a new allowance. Glyph fallback, native rotation/reduction and
+live observer teardown/ownership checks pass. Both exact-head CI events passed
+on attempt one; checked/proposed/actual trees and six changed paths plus 3,463
+unchanged tracked blobs were revalidated.
+[Required acceptance receipt](prerequisite-implementation/TopNavMenu-acceptance.json)
+preserves the original blocked receipt and all full-parent/manual limits.
+
+createAnimator was verified
 merged in [#544](https://github.com/yuenshingyan/astryx-dioxus/pull/544), advancing
 221 → 222 after all eight bounded detail contracts passed. The actual named
 showcase, independent precision/lifecycle checks and eight complete unmasked
@@ -48,14 +59,15 @@ first-attempt exact-head CI events, checked/proposed/actual tree equality,
 fetched-main ancestry and all24 contribution-path/source fingerprint revalidation.
 This ledger requires its own exact-head CI/merge; no source parent/manual credit,
 retry, suppression, budget or comparator change is implied.
-The nine hooks retain50 details, Group four, Item six, ChatMessageList eight
-and createAnimator eight: **76 bounded details**, with **2,213 open IDs** and
-all thirteen bounded-slice full-migration parents still open.
+The nine hooks retain50 details, Group four, Item six, ChatMessageList eight,
+createAnimator eight and TopNavMenu five: **81 bounded details**, with
+**2,208 open IDs** and all fourteen bounded-slice full-migration parents still open.
 The preceding [Group proof](command-palette-group-integration.json) retains
 #518 and the218 →219 checkpoint, verified prerequisites #512–517, and strict
 historical-assignment/report/result/archive/hold preservation.
-TopNavMenu #502/#503 remains an authorized partial recovery with its Basic replay
-failure retained; it contributes no inventory or requirement advancement.
+TopNavMenu #502/#503 remains a historical partial recovery with its original
+failure retained and no credit at that checkpoint. The later #546 source fix
+and its separate bounded acceptance above supply the new advancement.
 Earlier proofs retain their exact history, including useMediaQuery's authorized
 CI rerun. Historical counts below retain their original checkpoints.
 
@@ -63,6 +75,7 @@ CI rerun. Historical counts below retain their original checkpoints.
 
 | Component | PR | Verified merge on fetched main |
 | --- | --- | --- |
+| TopNavMenu | [#546](https://github.com/yuenshingyan/astryx-dioxus/pull/546) | `1878d6c29664c9189e26fc77dd4a592bdf152e49` |
 | createAnimator | [#544](https://github.com/yuenshingyan/astryx-dioxus/pull/544) | `81b48bbc34ec6f6abdd458f095e37ee114afcaac` |
 | ChatMessageList | [#531](https://github.com/yuenshingyan/astryx-dioxus/pull/531) | `3700071fdc0aceb1712d65c394de24cd38f663bc` |
 | CommandPaletteItem | [#527](https://github.com/yuenshingyan/astryx-dioxus/pull/527) | `7b41bb4797b2c302a7619c564d0c6728d7729937` |

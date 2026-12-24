@@ -2035,16 +2035,16 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Top Nav Menu](https://astryx.atmeta.com/components/TopNavMenu)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TopNav/TopNavMenu.doc.mjs).
-  - Desktop behavior and both named examples are in place. [Remaining verification](docs/top-nav-menu-port.md#remaining-verification): rich row rendering, hover timing and rejected destinations, input-specific dismissal and focus return (including keep-open actions), and visual comparison of both templates.
+  - All five bounded details are locally accepted. [Acceptance receipt](docs/prerequisite-implementation/TopNavMenu-acceptance.json) retains both unchanged rendering gates, native behavior and remaining full-migration/manual gates; the parent stays open.
 
   - **Behavior and content**
-    - [ ] No finite visual variants documented. Label trigger and rich item-array icon/title/optional description hover popover.
-    - [ ] Hover show delay default 150ms, hide delay 200ms; items follow shared Link destination rule, rejected href remains visible without navigation.
-    - [ ] Keyboard/finger/pen pick closes and restores trigger focus; mouse pick leaves open. Per-item hasCloseOnSelect false keeps result-reporting action open.
+    - [x] No finite visual variants documented. Label trigger and rich item-array icon/title/optional description hover popover.
+    - [x] Hover show delay default 150ms, hide delay 200ms; items follow shared Link destination rule, rejected href remains visible without navigation.
+    - [x] Keyboard/finger/pen pick closes and restores trigger focus; mouse pick leaves open. Per-item hasCloseOnSelect false keeps result-reporting action open.
 
   - **Named templates**
-    - [ ] [`TopNavMenuBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuBasic.doc.mjs) — “TopNavMenu — Basic”: grouped related destinations.
-    - [ ] [`TopNavMenuShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuShowcase.doc.mjs) — “TopNavMenu” / “Top Nav Menu”: rich hover dropdown.
+    - [x] [`TopNavMenuBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuBasic.doc.mjs) — “TopNavMenu — Basic”: grouped related destinations.
+    - [x] [`TopNavMenuShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuShowcase.doc.mjs) — “TopNavMenu” / “Top Nav Menu”: rich hover dropdown.
 
 ## Overlay
 

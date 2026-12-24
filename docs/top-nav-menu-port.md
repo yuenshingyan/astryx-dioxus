@@ -20,11 +20,13 @@ from stale callbacks or cleanup. Deterministic lifecycle checks and actual
 mounted text/whitespace changes cover this boundary, alongside native rotation
 animation and reduced-motion checks.
 
-Exact-head CI/publication and the required canonical acceptance receipt remain
-pending. No inventory entry or checklist detail closes in this implementation
-change. Full migration, device, cross-engine, speech and hydration gates remain
-open. The earlier failures and partial-publication records below are history,
-not overwritten or relabeled as successful.
+Implementation merged in [#546](https://github.com/yuenshingyan/astryx-dioxus/pull/546)
+after both exact-head CI events passed on their first attempt. The required
+[acceptance receipt](prerequisite-implementation/TopNavMenu-acceptance.json) closes
+five canonical details locally and advances the integrated inventory to 223/261.
+Full migration, device, cross-engine, speech and hydration gates remain open.
+The earlier failures and partial-publication records below are history, not
+overwritten or relabeled as successful.
 
 ## Historical partial recovery
 
