@@ -14550,8 +14550,15 @@
     },
     {
       "component": "TopNavMenu",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/546",
+      "verified_main_merge": "1878d6c29664c9189e26fc77dd4a592bdf152e49",
+      "local_acceptance": {
+        "status": "accepted",
+        "requirements": ["TopNavMenu:01", "TopNavMenu:02", "TopNavMenu:03", "TopNavMenu:04", "TopNavMenu:05"],
+        "receipt": "docs/prerequisite-implementation/TopNavMenu-acceptance.json"
+      },
       "candidate_paths": [],
       "shared_candidate_paths": [
         "assets/styles/components/navigation.css",

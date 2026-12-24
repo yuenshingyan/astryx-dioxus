@@ -596,13 +596,7 @@
     "owner": "agent-02",
     "phase": "review",
     "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",
-    "requirements": [
-      "TopNavMenu:01",
-      "TopNavMenu:02",
-      "TopNavMenu:03",
-      "TopNavMenu:04",
-      "TopNavMenu:05"
-    ],
+    "requirements": [],
     "requires": [
       "coordinator:select:TopNavMenu"
     ],

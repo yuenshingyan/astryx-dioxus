@@ -1574,28 +1574,7 @@
         "kind": "component",
         "section": "Navigation",
         "open": true,
-        "tasks": [
-          {
-            "id": "TopNavMenu:01",
-            "text": "No finite visual variants documented. Label trigger and rich item-array icon/title/optional description hover popover."
-          },
-          {
-            "id": "TopNavMenu:02",
-            "text": "Hover show delay default 150ms, hide delay 200ms; items follow shared Link destination rule, rejected href remains visible without navigation."
-          },
-          {
-            "id": "TopNavMenu:03",
-            "text": "Keyboard/finger/pen pick closes and restores trigger focus; mouse pick leaves open. Per-item hasCloseOnSelect false keeps result-reporting action open."
-          },
-          {
-            "id": "TopNavMenu:04",
-            "text": "[`TopNavMenuBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuBasic.doc.mjs) — “TopNavMenu — Basic”: grouped related destinations."
-          },
-          {
-            "id": "TopNavMenu:05",
-            "text": "[`TopNavMenuShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuShowcase.doc.mjs) — “TopNavMenu” / “Top Nav Menu”: rich hover dropdown."
-          }
-        ]
+        "tasks": []
       },
       {
         "id": "Lightbox",

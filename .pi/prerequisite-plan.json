@@ -111,6 +111,12 @@
       "requirements": ["createAnimator:01", "createAnimator:02", "createAnimator:03", "createAnimator:04", "createAnimator:05", "createAnimator:06", "createAnimator:07", "createAnimator:08"],
       "receipt": "docs/prerequisite-implementation/createAnimator.json",
       "sha256": "2c06d80a875315b379600c74f98bba61cf9260b68e5aa36427ca270ea3af3c25"
+    },
+    {
+      "component": "TopNavMenu",
+      "requirements": ["TopNavMenu:01", "TopNavMenu:02", "TopNavMenu:03", "TopNavMenu:04", "TopNavMenu:05"],
+      "receipt": "docs/prerequisite-implementation/TopNavMenu-acceptance.json",
+      "sha256": "1cf37775274b8e5284bbdbdd338421d1301d10d9c3b590ca4fc7932b9477df71"
     }
   ],
   "checkpoint": "6e208050cd4a619a897a4452a75babb4196e0554",

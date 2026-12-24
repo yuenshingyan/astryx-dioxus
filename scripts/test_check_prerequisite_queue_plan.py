@@ -13,7 +13,7 @@ class PlanTests(unittest.TestCase):
     def test_committed_plan_has_exact_coverage_and_only_selected_reviews(self):
         result = gate.validate()
         self.assertEqual(result["tasks"], 267)
-        self.assertEqual(result["requirements"], 2213)
+        self.assertEqual(result["requirements"], 2208)
         item = next(row for row in gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")["local_requirement_closures"]
                     if row["component"] == "CommandPaletteItem")
         self.assertEqual(item["requirements"], [f"CommandPaletteItem:{i:02}" for i in range(1, 7)])
@@ -67,6 +67,24 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(set(receipt["requirements"]), set(closure["requirements"]))
         self.assertEqual(receipt["source_pin"], "476a3153417dbf75c565f7df05b0784e94ddd59e")
         self.assertEqual(receipt["verified_implementation_merge"], "81b48bbc34ec6f6abdd458f095e37ee114afcaac")
+        self.assertTrue(receipt["remaining_gates"])
+
+    def test_top_nav_menu_closure_is_exact_and_preserves_its_blocked_history(self):
+        plan = gate.read_json(gate.ROOT / ".pi/prerequisite-plan.json")
+        closure = next(row for row in plan["local_requirement_closures"] if row["component"] == "TopNavMenu")
+        self.assertEqual(closure["requirements"], [f"TopNavMenu:{number:02}" for number in range(1, 6)])
+        task = next(row for row in gate.read_json(gate.ROOT / ".pi/agent-queues/agent-02.json")
+                    if row["id"] == "review-remaining-TopNavMenu")
+        self.assertEqual(task["requirements"], [])
+        self.assertTrue(task["hold"])
+        self.assertNotIn("result", task)
+        receipt = gate.read_json(gate.ROOT / closure["receipt"])
+        self.assertFalse(receipt["full_component_complete"])
+        self.assertEqual(set(receipt["requirements"]), set(closure["requirements"]))
+        self.assertEqual(receipt["verified_implementation_merge"], "1878d6c29664c9189e26fc77dd4a592bdf152e49")
+        prior = gate.read_json(gate.ROOT / receipt["prior_blocked_receipt"]["path"])
+        self.assertEqual(prior["status"], "blocked-native-basic-raster")
+        self.assertEqual(prior["closed_requirements"], [])
         self.assertTrue(receipt["remaining_gates"])
 
     def test_canonical_coverage_needs_original_ancestor_not_a_postclosure_snapshot(self):

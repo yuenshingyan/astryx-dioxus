@@ -1,0 +1,311 @@
+{
+  "component": "TopNavMenu",
+  "status": "locally-accepted",
+  "closed_requirements": [
+    "TopNavMenu:01",
+    "TopNavMenu:02",
+    "TopNavMenu:03",
+    "TopNavMenu:04",
+    "TopNavMenu:05"
+  ],
+  "full_component_complete": false,
+  "source_pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "base": "5b48f90d2692b223d689680e4d0ef75d02f4f63d",
+  "checked_implementation_head": "959f7c55e33fccc3ccf108069f36efbbcaca321a",
+  "verified_implementation_merge": "1878d6c29664c9189e26fc77dd4a592bdf152e49",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/546",
+  "source_files_revision": "959f7c55e33fccc3ccf108069f36efbbcaca321a",
+  "source_fingerprint": "2d19b4949b7c975c7a312310d03957d03a24ea0b9193e80876f21e617c672adc",
+  "fingerprint_algorithm": "SHA-256 over sorted UTF-8 path, NUL, checked-head bytes, NUL",
+  "source_files": {
+    "Cargo.lock": "13c334ef4842d486306d8143dd7fb1feafba9a71188624b76cd05f3fd00c81c5",
+    "Cargo.toml": "64be5ffca9c01a6df33f39dcb76ec092e1baae7292203efacaccd43cd639a2c0",
+    "THIRD_PARTY_NOTICES.md": "b1ec670c382dea4e3ebcb269e0d1f2048aa50ed91746700e265c1cce8d3de4ce",
+    "assets/astryx.css": "c7ab7264fe75ac1cdfd388ae21589df9470b77c8d85363bcaff2d3e663f0544a",
+    "assets/styles/components/modal-and-popover.css": "6efbd9fec9340f188882af9db8097d34cfffcefd2d26b737c82119af84b22835",
+    "assets/styles/components/navigation.css": "6d5363035df80a4c6822e745c4f024d0b3e7846be78f9ac2b4eab313d325cbd4",
+    "assets/styles/order.txt": "d4d18e454b7458304df233428e8622ae42f85ff4ddb990bf39783f332d5b21e0",
+    "assets/styles/theme/tokens.css": "b59e3e74beced81bb3a2b8ffb5906c1bf3d853b151014458ea900479fa267252",
+    "docs/prerequisite-implementation/TopNavMenu.json": "685fabc0e9921e54ddf6e4e999a3f275f4410d78844509cb52849b37f9414668",
+    "docs/top-nav-menu-hosted-verification.md": "fa5e27e970df0bd59b3a9f39edc55c0f8383ddb4db05ffc7a881db9ac8063d0d",
+    "docs/top-nav-menu-partial-merge.json": "d8ea50b7a8aa1b14e87ab76fcd805e301d74ea1026675bb6cbc44844378c8d7f",
+    "examples/showcase.rs": "60d00e4241d93e22ad039ce4c78cc64d50d442a9c46cc7a1dc45210ddbac7197",
+    "examples/showcase/top_nav_menu.rs": "af5bb90e0f26ccbb3e4de26f7b8b875bde2f00fe13d82ddd201f5f44a9898ab8",
+    "src/icon/default_icons.rs": "6d596cac231c76cf01857388165a5b718957be0db50a352e3937b625c33aebac",
+    "src/icon/icon.rs": "0e614ca39522fa7de88d027f5950047c50f18dc63de1da52204444c7722ee359",
+    "src/icon/use_icon.rs": "9a6845f5b83be79ff60c586f926f6d79b55c9195b83356b90f8a520c06f7cd64",
+    "src/nav_menu/nav_heading_menu.js": "21edaf9926a03a7fdb67f2078ba59438eaae091c8bd70c8824577260aa74795d",
+    "src/nav_menu/nav_heading_menu.rs": "dc4ae8355c0d1698ef4d9bb3000afe70ecd3a57ebc3501219da3d2380d980fb2",
+    "src/nav_menu/nav_heading_menu_item.rs": "12677da9805cfade4d374705a6f573c0dc5a292c2b145217d16154d2a5ddb332",
+    "src/popover/use_popover.js": "e0c8613f26aace4f7600eb4dffb7503448666b1b6289473a4b48856ddc9a3d28",
+    "src/popover/use_popover.rs": "e9aa76e6658531f5104a06f88bfbef0577f71a145fb95ac52b8c45dac743969d",
+    "src/top_nav/top_nav_menu.rs": "05dcc2ef8ae24bbad7ae93a4737305f76510e55d5adae6c180bac6b0e3d1ebdf",
+    "src/top_nav/top_nav_menu_focus.js": "04eb7695bf7b7d4ac5039069e39a8c4ce6968cf67f9024df15fd315917581b41",
+    "tests/fixtures/top-nav-menu-closure/basic-reference.html": "fec6f4f1fd404450db3b4c44658bf97d75d60f4e768874ce3ff0ceb7e746bfe3",
+    "tests/fixtures/top-nav-menu-closure/controller-check.mjs": "09d6a2b4498175632189f0151dc81af8c1ec7c77f4abb84b28a13d2996e1f85e",
+    "tests/fixtures/top-nav-menu-closure/showcase-check.mjs": "0a22c5a9f40f77cbb1907e0ad8ef53906579d538b08cd1a1b04426e193b83cc3",
+    "tests/fixtures/top-nav-menu-closure/showcase-reference.html": "c4f203190ab934e96f550acddee3e2932ce485dd9c6a93029166e84969788825",
+    "tests/top_nav.rs": "29c4755392aca2fab050f48d9b9a9e29e2a5c4a454949fbb84998fa42efbb3c4",
+    "tests/top_nav_item.rs": "efd48876e9ce822e7b1d01d392947fc8d659fc4c4e33890cfa6a0e1371b888d1",
+    "tests/top_nav_menu.browser.mjs": "d2b8417a50503503062c19bcb177ee2afcc72b949ae489aa297c58f48f07da3c",
+    "tests/top_nav_menu.rs": "1bd87f49c4b5ef0b3af1b5e5ca39db6bc44a5282c25cd4d20c7535f9d08f90e0",
+    "tests/top_nav_menu_closure.browser.mjs": "2fa9da7f7ac81c069d9a42dbb5cfd5e53850f45de3819fa0bbd737d57922a26c",
+    "tests/top_nav_menu_showcase.browser.mjs": "ffeb8ad2fbd92627b599a9346268a1ba3eeb9d6f08885e5d96da68732e9ed099"
+  },
+  "requirements": {
+    "TopNavMenu:01": {
+      "status": "verified-local",
+      "assertions": [
+        "The actual named desktop examples render label trigger and rich item arrays with icon/title/optional description, with no invented appearance variants. Focused Rust and compiled native interaction assertions pass. Default plain SVG chevron rotation now matches source appearance; styled/classed/non-SVG/compound artwork retain whole-wrapper rotation and their own transforms. Live visible-text, whitespace and glyph updates use component-owned classification/cleanup."
+      ]
+    },
+    "TopNavMenu:02": {
+      "status": "verified-local",
+      "assertions": [
+        "The production controller retains exact150ms hover show and200ms hide in deterministic tests, plus native hover/handoff assertions. Shared Link destinations remain subject to existing rejection rules; rejected href stays visible, disabled and without navigation. No custom-delay API or new policy introduced."
+      ]
+    },
+    "TopNavMenu:03": {
+      "status": "verified-local",
+      "assertions": [
+        "Actual native keyboard/finger/pen selection closes and restores trigger focus; mouse selection leaves open. The source result-reporting keep-open action retains its result and remains open; native Tab exits without reopening. Original synthetic-click ordering and pointer tracking assertions are retained, along with new observer/stale-owner lifecycle checks."
+      ]
+    },
+    "TopNavMenu:04": {
+      "status": "verified-local",
+      "assertions": [
+        "TopNavMenuBasic full six Core light/dark closed/open/row-hover frames pass the ORIGINAL comparator: exact alpha, one RGB step and the original eight limited icon-corner exceptions. The preserved20 Home pixels now pass with all original artwork visible. No Home exception, reference change, filtered failure, mask or budget increase. Independent deployed pinned Core source execution/point evidence from #533 is retained, with its context limits; offline replay is not relabeled full original React paint equality."
+      ]
+    },
+    "TopNavMenu:05": {
+      "status": "verified-local",
+      "assertions": [
+        "TopNavMenuShowcase rich hover dropdown and native navigation pass, including all six existing Core light/dark closed/open/Team-Members-hover comparisons. Its pre-existing selected-Home allowance remains separate and was not copied into Basic. All named-example functional assertions and source-template/icon provenance survive unchanged."
+      ]
+    }
+  },
+  "verification": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "focused-rust",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--test",
+          "top_nav_menu",
+          "--test",
+          "top_nav_item",
+          "--test",
+          "top_nav"
+        ],
+        "exit_code": 0,
+        "seconds": 39.932,
+        "log": "focused-rust.log",
+        "kind": "rust",
+        "log_sha256": "3ea245a6a9b38f654b2e680c2db06dcd0f53d4d5a15a3765f4daa37f7ec55f45"
+      },
+      {
+        "name": "styles",
+        "command": [
+          "python3",
+          "scripts/bundle_styles.py",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.088,
+        "log": "styles.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 1.479,
+        "log": "fmt.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "controller",
+        "command": [
+          "node",
+          "tests/fixtures/top-nav-menu-closure/controller-check.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.148,
+        "log": "controller.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "diff",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.04,
+        "log": "diff.log",
+        "kind": "tooling",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "top_nav_menu_closure",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/top_nav_menu_closure.browser.mjs"
+        ],
+        "exit_code": 0,
+        "evidence_log": "fixed-glyph-lifecycle.log",
+        "log_sha256": "d850a9e5ef3a1ea8b039296819b675c0a5a6b4a4c471e3a264a5a07de8b7ad56",
+        "scope": "Actual compiled showcase interaction and unchanged complete-frame acceptance comparator, plus live glyph/motion/fallback checks for closure suite."
+      },
+      {
+        "name": "top_nav_menu_showcase",
+        "kind": "browser",
+        "command": [
+          "node",
+          "tests/top_nav_menu_showcase.browser.mjs"
+        ],
+        "exit_code": 0,
+        "evidence_log": "fixed-glyph-lifecycle.log",
+        "log_sha256": "d850a9e5ef3a1ea8b039296819b675c0a5a6b4a4c471e3a264a5a07de8b7ad56",
+        "scope": "Actual compiled showcase interaction and unchanged complete-frame acceptance comparator, plus live glyph/motion/fallback checks for closure suite."
+      }
+    ],
+    "publication": {
+      "phase": "verified-merged-on-main",
+      "component": "TopNavMenu",
+      "pr": 546,
+      "branch": "fix/top-nav-menu-acceptance",
+      "head": "959f7c55e33fccc3ccf108069f36efbbcaca321a",
+      "ci": {
+        "pull_request": {
+          "run": "51585533470",
+          "attempt": 1,
+          "event": "pull_request",
+          "conclusion": "success",
+          "headSha": "959f7c55e33fccc3ccf108069f36efbbcaca321a"
+        },
+        "push": {
+          "run": "51585445191",
+          "attempt": 1,
+          "event": "push",
+          "conclusion": "success",
+          "headSha": "959f7c55e33fccc3ccf108069f36efbbcaca321a"
+        }
+      },
+      "checked_tree": "5d13fbb62616332dd389a4d2e962e890cb374940",
+      "proposed_tree": "5d13fbb62616332dd389a4d2e962e890cb374940",
+      "base": "5b48f90d2692b223d689680e4d0ef75d02f4f63d",
+      "merge_commit": "1878d6c29664c9189e26fc77dd4a592bdf152e49",
+      "actual_tree": "5d13fbb62616332dd389a4d2e962e890cb374940",
+      "fetched_main_ancestry": "passed"
+    },
+    "scoped_static_review": "Initial text-sibling blocker corrected; follow-up has no scoped blocker. Static review is not test execution."
+  },
+  "upstream": {
+    "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+    "templates_tokens_glyphs": {
+      "templates_tokens": [
+        {
+          "path": "packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuBasic.tsx",
+          "git_blob": "d94c02166c6dd2df1584bc5d3b0393d4455c0559",
+          "sha256": "a2e66ab608d1b33e701a44fb5a619e4f8b8a41359b1e34854dcfd87b5c20786e"
+        },
+        {
+          "path": "packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuBasic.doc.mjs",
+          "git_blob": "7df337968e417a30ef23d9f4622fd9303bea68a1",
+          "sha256": "e9509c7f97742c6d5c8a0dfacc75a4d609f357a9e36fe2677e24eb856e397e0d"
+        },
+        {
+          "path": "packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuShowcase.tsx",
+          "git_blob": "093205d7ab62c86da07c0efd0ad82dbe52b505f4",
+          "sha256": "69108cd8dac42102dae69f62edd5553f92a985295a3e03a559d505473278dca2"
+        },
+        {
+          "path": "packages/cli/assets/templates/blocks/components/TopNavMenu/TopNavMenuShowcase.doc.mjs",
+          "git_blob": "9408195a5c45afc518d7ed15875474916a604a67",
+          "sha256": "fe8b0aa93a9de5189b78b168382c5dbf8267e829c8aad53faf0f67f5a4ea2887"
+        },
+        {
+          "path": "packages/cli/assets/templates/themes/neutral/neutralTheme.ts",
+          "git_blob": "69b053e64622468f34212b9b3b7dc274c8f38947",
+          "sha256": "e18a6fc9e16d2050e5007b8a19617df3b1958b5170f261ea5edeefce92aab64f"
+        },
+        {
+          "path": "packages/cli/assets/templates/themes/neutral/neutralPalettes.generated.ts",
+          "git_blob": "da461a800635107c911c27676ad293e991158778",
+          "sha256": "ec0bb6a557ebb7a988ea7ec47f8f69f19dc500c98ce1643310fbb74b3333652d"
+        }
+      ],
+      "heroicons": [
+        {
+          "path": "optimized/24/outline/chart-bar.svg",
+          "tag": "v2.2.0",
+          "git_blob": "31ff30c4eb8e6357b0692ef4c14d772864070fb8",
+          "sha256": "544fcc117350dcd26a3c8cc7388e791aa4b8f5b810b8f028229dcc9698ef6325"
+        },
+        {
+          "path": "optimized/24/outline/cog-6-tooth.svg",
+          "tag": "v2.2.0",
+          "git_blob": "91ba7db9fbfd86f91465e6ef4614584b3827fc89",
+          "sha256": "aee6f966b9491c2a8aed12bdc20193affe259964930ae6e2e264f0dc26e163fb"
+        },
+        {
+          "path": "optimized/24/outline/users.svg",
+          "tag": "v2.2.0",
+          "git_blob": "1de4a7299205912a72e16eb68d4057ab82dd679c",
+          "sha256": "67b51394e0e7a70848ca8d8967d11fc90444c585c218d729c89c86cc175107ac"
+        },
+        {
+          "path": "optimized/24/outline/magnifying-glass.svg",
+          "tag": "v2.2.0",
+          "git_blob": "947336ca82509c0ce1d3c0b2b8fdff6c273d5afa",
+          "sha256": "3566eaf416d279baea18ebc5ccb5a9500f646a1afd42d1dc04f48581e24797eb"
+        }
+      ]
+    },
+    "actual_react_icon_package": {
+      "url": "https://registry.npmjs.org/@heroicons/react/-/react-2.2.0.tgz",
+      "archive_sha256": "d00fc573f383a5a17f1c5223e05781f93fa32c9419dcf4f592676b5a03534222",
+      "files": {
+        "package/24/outline/ChartBarIcon.js": "37160377810f80cf65b225488eda3bcad21ac8d660d6581b6660bdb5ae0526a9",
+        "package/24/outline/Cog6ToothIcon.js": "7f79af32189f46142807aa5af4f83fd474ae0b6bb8faf29532a5ee2433965e31",
+        "package/24/outline/UsersIcon.js": "ed9027a2dbdde9a8e7827471a6c211457be39d0a277ae41319b80581684dde03",
+        "package/24/outline/MagnifyingGlassIcon.js": "4aec3e69ecfe675de96a1896abf0ab5f4a5398d14272e8ce3c1e3e7b6bf34a3c"
+      },
+      "dist_integrity": "sha512-LMcepvRaS9LYHJGsF0zzmgKCUim/X3N/DQKc4jepAXJ7l8QxJ1PmxJzqplF2Z3FE4PqBAIGyJAQ/w4B5dsqbtQ=="
+    },
+    "reset_blob": "45a6eacc096652deca44ca53b7c3a894e78302d9",
+    "reset_sha256": "108d36b2332d5eb20b11904793b425b084790bee4ac56d5bc32d6a1c3435470f"
+  },
+  "prior_blocked_receipt": {
+    "path": "docs/prerequisite-implementation/TopNavMenu.json",
+    "sha256": "685fabc0e9921e54ddf6e4e999a3f275f4410d78844509cb52849b37f9414668",
+    "status_retained": "blocked-native-basic-raster",
+    "closed_requirements_retained": []
+  },
+  "preservation": {
+    "changed_paths_revalidated_at_head_merge_main": 6,
+    "unchanged_public_blobs_revalidated": 3463,
+    "reference_inputs_capture_comparators_assertions_and_limits_unchanged": true,
+    "historical_failures_private_research_and_held_queue_outcomes_retained": true,
+    "diagnostic_svg_hiding_never_used_as_acceptance": true
+  },
+  "remaining_gates": [
+    "Full migration parent remains unchecked; local detail closure and integrated inventory are not complete migration.",
+    "Physical touch/pen/devices, cross-engine behavior, actual AT speech and hydration/cross-bundle identity remain unverified.",
+    "Complete mobile drawer, safe-triangle/shared-Layer focus fidelity and delay customization are not added or claimed by this bounded desktop contract.",
+    "Independent whole-frame original React equality across all template/theme/context combinations is not claimed; existing offline gates and independently executed deployed Core evidence keep their distinct limits."
+  ]
+}
