@@ -2,6 +2,34 @@ const id = await dioxus.recv();
 const menu = document.getElementById(id);
 const trigger = document.getElementById(`${id}-trigger`);
 if (!menu || !trigger) return;
+// :only-child ignores text nodes. Separate SVG rotation is safe only when no
+// other painted content shares its glyph, including after live icon updates.
+const glyphOwner = {};
+trigger.__astryxTopNavGlyphOwner = glyphOwner;
+let markedChevron;
+const updateGlyphKind = () => {
+  if (trigger.__astryxTopNavGlyphOwner !== glyphOwner) return;
+  const chevron = trigger.querySelector?.('.astryx-top-nav-menu__chevron');
+  if (markedChevron && markedChevron !== chevron) markedChevron.removeAttribute('data-plain-svg');
+  markedChevron = chevron;
+  const glyph = chevron?.querySelector('.astryx-icon__glyph');
+  if (!glyph) {
+    chevron?.removeAttribute('data-plain-svg');
+    return;
+  }
+  const content = [...glyph.childNodes].filter(node =>
+    node.nodeType !== Node.COMMENT_NODE &&
+    !(node.nodeType === Node.TEXT_NODE && !node.textContent.trim()));
+  const svg = content.length === 1 ? content[0] : null;
+  const isPlainSvg = svg?.nodeType === Node.ELEMENT_NODE &&
+    svg.namespaceURI === 'http://www.w3.org/2000/svg' && svg.localName === 'svg' &&
+    !svg.hasAttribute('style') && !svg.hasAttribute('class');
+  chevron.toggleAttribute('data-plain-svg', isPlainSvg);
+};
+updateGlyphKind();
+const glyphObserver = new MutationObserver(updateGlyphKind);
+glyphObserver.observe(trigger, {childList: true, subtree: true, characterData: true,
+  attributes: true, attributeFilter: ['class', 'style']});
 const nav = trigger.closest('.astryx-top-nav');
 const peerEvent = 'astryx-top-nav-menu-open';
 const focusFirst = () => {
@@ -114,6 +142,11 @@ for (const node of [trigger, menu]) {
 }
 try { await dioxus.recv(); }
 finally {
+  glyphObserver.disconnect();
+  if (trigger.__astryxTopNavGlyphOwner === glyphOwner) {
+    markedChevron?.removeAttribute('data-plain-svg');
+    delete trigger.__astryxTopNavGlyphOwner;
+  }
   clearHoverTimer();
   clearTimeout(pickTimer);
   nav?.removeEventListener(peerEvent, onPeerOpen);

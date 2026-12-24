@@ -16,6 +16,24 @@ export async function checkTopNavMenuController() {
   const trigger = new EventTarget();
   trigger.closest = () => null;
   trigger.isConnected = true;
+  const Node = {ELEMENT_NODE: 1, TEXT_NODE: 3, COMMENT_NODE: 8};
+  const svgAttributes = new Set();
+  const svg = {nodeType: Node.ELEMENT_NODE, namespaceURI: 'http://www.w3.org/2000/svg',
+    localName: 'svg', hasAttribute: name => svgAttributes.has(name)};
+  const glyph = {childNodes: [svg, {nodeType: Node.COMMENT_NODE}, {nodeType: Node.TEXT_NODE, textContent: ' '}]};
+  const chevronAttributes = new Set();
+  const chevron = {
+    querySelector: () => glyph,
+    toggleAttribute(name, isSet) { if (isSet) chevronAttributes.add(name); else chevronAttributes.delete(name); },
+    removeAttribute: name => chevronAttributes.delete(name),
+  };
+  trigger.querySelector = () => chevron;
+  const observers = [];
+  class MutationObserver {
+    constructor(callback) { this.callback = callback; this.isDisconnected = false; observers.push(this); }
+    observe(target, options) { assert.equal(target, trigger); assert.equal(options.characterData, true); }
+    disconnect() { this.isDisconnected = true; }
+  }
   let focusRestores = 0;
   trigger.focus = () => focusRestores++;
   class MouseEvent extends Event {
@@ -49,11 +67,24 @@ export async function checkTopNavMenuController() {
   };
   const pointer = (target, type) => target.dispatchEvent(Object.assign(new Event(type), {pointerType: 'mouse'}));
   const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
-  const run = new AsyncFunction('dioxus', 'document', 'window', 'performance', 'MouseEvent', 'setTimeout', 'clearTimeout', controller);
-  const running = run(dioxus, doc, view, {now: () => now}, MouseEvent, schedule, id => timeouts.delete(id));
+  const run = new AsyncFunction('dioxus', 'document', 'window', 'performance', 'MouseEvent', 'setTimeout', 'clearTimeout', 'Node', 'MutationObserver', controller);
+  const running = run(dioxus, doc, view, {now: () => now}, MouseEvent, schedule, id => timeouts.delete(id), Node, MutationObserver);
   // The controller's first await resolves before this continuation.
   await Promise.resolve();
   try {
+    assert.equal(chevronAttributes.has('data-plain-svg'), true, 'comments and whitespace are not compound artwork');
+    const text = {nodeType: Node.TEXT_NODE, textContent: 'visible artwork'};
+    glyph.childNodes.push(text); observers[0].callback();
+    assert.equal(chevronAttributes.has('data-plain-svg'), false, 'visible text uses whole-artwork rotation');
+    text.textContent = ' '; observers[0].callback();
+    assert.equal(chevronAttributes.has('data-plain-svg'), true);
+    glyph.childNodes.pop();
+    for (const attribute of ['style', 'class']) {
+      svgAttributes.add(attribute); observers[0].callback();
+      assert.equal(chevronAttributes.has('data-plain-svg'), false);
+      svgAttributes.delete(attribute); observers[0].callback();
+      assert.equal(chevronAttributes.has('data-plain-svg'), true);
+    }
     pointer(trigger, 'pointerenter');
     advanceTo(159);
     assert.deepEqual(requests, []);
@@ -96,6 +127,28 @@ export async function checkTopNavMenuController() {
     stop();
     await running;
   }
+  assert.equal(observers[0].isDisconnected, true);
+  assert.equal(chevronAttributes.has('data-plain-svg'), false);
+  assert.equal(trigger.__astryxTopNavGlyphOwner, undefined);
+
+  let stopReplacement, replacementRecv = 0;
+  const replacementDioxus = {
+    recv: () => replacementRecv++ === 0 ? Promise.resolve('menu') : new Promise(resolve => { stopReplacement = resolve; }),
+    send() {},
+  };
+  const replacementRun = run(replacementDioxus, doc, view, {now: () => now}, MouseEvent, schedule,
+    id => timeouts.delete(id), Node, MutationObserver);
+  await Promise.resolve();
+  const newerOwner = {};
+  trigger.__astryxTopNavGlyphOwner = newerOwner;
+  glyph.childNodes.push({nodeType: Node.TEXT_NODE, textContent: 'new owner content'});
+  observers[1].callback();
+  assert.equal(chevronAttributes.has('data-plain-svg'), true, 'stale observer cannot change the replacement owner');
+  stopReplacement();
+  await replacementRun;
+  assert.equal(observers[1].isDisconnected, true);
+  assert.equal(trigger.__astryxTopNavGlyphOwner, newerOwner, 'stale cleanup cannot erase the replacement owner');
+  assert.equal(chevronAttributes.has('data-plain-svg'), true);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await checkTopNavMenuController();
