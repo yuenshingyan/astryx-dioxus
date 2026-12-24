@@ -1,4 +1,59 @@
-# SideNavItem checkpoint
+# SideNavItem port status
+
+## Current recovery — acceptance incomplete
+
+The source-owned collapsed-rail flyout is now implemented inline with
+`SideNavItem`, matching the pinned file's ownership rather than introducing a
+separate submenu module. It reuses the existing Popover and hover controller,
+resets rail collapse and nesting depth for its children, dismisses on selection,
+and disconnects owned listeners when the rail expands. The approved shared
+change opts this consumer into `clickGuardMs: 0`; all other consumers retain the
+existing 500ms/keyboard confirmation behavior.
+
+The existing disclosure enum is now re-exported for configured callers. Inline
+children use the pinned grid-track/overflow transition and reduced-motion rules,
+remain mounted and become inert while closed. The tests retain focus-order and
+hidden-descendant guarantees, asserting `aria-hidden` and settled zero geometry
+instead of the previous immediate HTML `hidden` implementation. Default item
+size is medium independently of the row-control size context. Both named nav
+fragments now follow the original JSX; the metadata's additional nested state
+remains visible as a separate nested gallery instead of altering the original
+Showcase fragment.
+
+Focused SSR and compiled native interaction checks pass, including configured
+uncontrolled notifications, controlled requests, action sizes/order, LTR/RTL
+nesting, actual hover-click dismissal, keyboard focus return and old-node
+listener cleanup. Deterministic hover checks retain150/200ms and default500ms
+boundaries while covering the opt-in0 path and disposal. The existing
+TopNavMegaMenu native regression also passes.
+
+The initial zero-RGBA appearance assertion failed on two selected-row corner
+pixels, including when comparing the independent source with itself, without
+any Rust markup. Complete selected-row computed styles match. Failed frames,
+caller-isolation/compositor controls and the strict source-self failure remain
+preserved and are not relabeled as successful. The complete pinned reset was
+added to the lowering when its omission was found; both raw template inputs
+remain unchanged.
+
+The user explicitly approved a bounded raster allowance: at most two pixels on
+the selected row's rounded edge, at most seven levels per RGB channel, and
+identical alpha. Every other pixel remains exact. Negative controls reject a
+third corner pixel, an eighth RGB level, any alpha change and differences away
+from the rounded edge. No mask, artwork hiding or capture-budget increase is
+used. All twelve complete Basic/Showcase light/dark rest/hover/focus frames now
+pass this amended gate. Retaining the complete frame DOM across states removes
+remount-driven raster changes; actual input captures use stable, hit-testable
+controls after native animations settle. No assertions or cases were removed.
+
+All eight canonical details stay open until exact-head publication and its
+required hashed acceptance receipt; the integrated inventory remains223/261.
+Focused native/Rust checks pass, including the existing navigation regressions.
+Full CI/publication is pending. This is bounded offline-source appearance proof,
+not independent original React execution. Cross-engine, physical device/AT
+speech, hydration and full SideNav/Layer family gates remain unverified. No
+inventory credit is claimed before acceptance.
+
+## Historical checkpoint
 
 Sources: [`SideNavItem.tsx`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SideNav/SideNavItem.tsx), `SideNavItem.doc.mjs`, `SideNav.test.tsx`, `NavItem/navItemStyles.stylex.ts`, and the `SideNavItemBasic` and `SideNavItemShowcase` templates and metadata at the same revision. Saved navigation work in `d66b5ada` supplied the depth context, inline disclosure, and row-action pattern. The earlier `4647898d` submenu was reviewed but not imported.
 

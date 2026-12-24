@@ -1,0 +1,38 @@
+{
+  "pin": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "sources": [
+    {
+      "path": "packages/core/src/SideNav/SideNavItem.tsx",
+      "sha256": "ad680b5985581c4cc1804f5d6e2dea1574c0585e953687cef68bfbceb837f75a"
+    },
+    {
+      "path": "packages/core/src/SideNav/SideNav.tsx",
+      "sha256": "cccf8cfc8ff87da25cf8e79b8a3647f5c3dbe032bf0132fdb149c7019b7bc2bb"
+    },
+    {
+      "path": "packages/core/src/NavItem/navItemStyles.stylex.ts",
+      "sha256": "6fef4e181949b20b406f48b4652c98c92c7031f51030a4e1bd55195a9161f5c6"
+    },
+    {
+      "path": "packages/core/src/Badge/Badge.tsx",
+      "sha256": "a94f21e0a504d6748ff0b5c1a9a7c0ed03fe21b65f9c9e0cfdd021a280276108"
+    },
+    {
+      "path": "packages/core/src/theme/tokens.stylex.ts",
+      "sha256": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/SideNavItem/SideNavItemBasic.tsx",
+      "sha256": "a523f5ce5bfa2fb86a7edc563f26f7e3d549a6272cbe0135789ccf2888155299"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/SideNavItem/SideNavItemShowcase.tsx",
+      "sha256": "cdeb2045ab73bbdd3c053b3cae48c7e09cd9924fc47396c6ee9db181969a59a4"
+    },
+    {
+      "path": "packages/core/src/reset.css",
+      "sha256": "108d36b2332d5eb20b11904793b425b084790bee4ac56d5bc32d6a1c3435470f"
+    }
+  ],
+  "scope": "Independent lowered pinned-source HTML/Core token comparison of both complete desktop named nav fragments; native controls use the actual compiled showcase. Not execution of the original React runtime or whole docsite paint."
+}

@@ -13,5 +13,5 @@ pub use side_nav_collapse_context::{
     SideNavCollapseHandle, SideNavCollapsible, SideNavCollapsibleConfig,
 };
 pub use side_nav_heading::{SideNavHeading, SideNavHeadingProps};
-pub use side_nav_item::{SideNavItem, SideNavItemProps};
+pub use side_nav_item::{SideNavItem, SideNavItemCollapsible, SideNavItemProps};
 pub use side_nav_section::{SideNavSection, SideNavSectionProps};
