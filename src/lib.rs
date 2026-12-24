@@ -482,8 +482,8 @@ pub use selector::{
 };
 pub use side_nav::{
     SideNav, SideNavCollapseButton, SideNavCollapseButtonProps, SideNavControlledCollapsible,
-    SideNavHeading, SideNavHeadingProps, SideNavItem, SideNavItemProps, SideNavProps,
-    SideNavSection, SideNavSectionProps,
+    SideNavHeading, SideNavHeadingProps, SideNavItem, SideNavItemCollapsible, SideNavItemProps,
+    SideNavProps, SideNavSection, SideNavSectionProps,
 };
 pub use size_context::{ElementSize, SizeContext, SizeProvider, use_size};
 pub use skeleton::{Skeleton, SkeletonError, SkeletonLength, SkeletonRadius};

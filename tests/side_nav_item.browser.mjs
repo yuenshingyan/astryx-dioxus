@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
+import {checkSideNavHover} from './fixtures/side-nav-item-closure/hover-check.mjs';
 
+await checkSideNavHover();
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8220'});
+  await send('Page.bringToFront');
+  await send('Emulation.setFocusEmulationEnabled', {enabled:true});
   const query = selector => `document.querySelector(${JSON.stringify(selector)})`;
   const basic = query('#side-nav-item-basic nav');
   const showcase = query('#side-nav-item-showcase nav');
@@ -22,6 +26,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const railToggle = `${nav}.querySelector('.astryx-side-nav-collapse-button')`;
   const expanded = control => `${control}.getAttribute('aria-expanded')`;
   const group = control => `document.getElementById(${control}.getAttribute('aria-controls'))`;
+  const isClosed = control => `${group(control)}.getAttribute('aria-hidden') === 'true' && ${group(control)}.inert && ${group(control)}.getBoundingClientRect().height === 0`;
+  const isExpanded = control => `${group(control)}.getAttribute('aria-hidden') === 'false' && !${group(control)}.inert && ${group(control)}.getBoundingClientRect().height > 0`;
   const count = selector => `${query(selector)}.textContent`;
   const press = async (key, code, windowsVirtualKeyCode, text) => {
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode, text});
@@ -91,14 +97,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.ok(await evaluate(`document.activeElement === ${control}`), control);
   }
   await press(' ', 'Space', 32, ' ');
-  await waitFor(`${group(roadmap)}.hidden && ${group(roadmap)}.inert`);
+  await waitFor(isClosed(roadmap));
   await press(' ', 'Space', 32, ' ');
-  await waitFor(`!${group(roadmap)}.hidden && !${group(roadmap)}.inert`);
+  await waitFor(isExpanded(roadmap));
 
   await evaluate(`${rename}.click(); ${toggle}.focus()`);
   await waitFor(`${actionCount} === '1'`);
   await press('Enter', 'Enter', 13, '\r');
-  await waitFor(`${expanded(toggle)} === 'false' && ${group(toggle)}.hidden && ${group(toggle)}.inert`);
+  await waitFor(`${expanded(toggle)} === 'false' && ${isClosed(toggle)}`);
   assert.equal(await evaluate(activations), '2', 'toggle and secondary action do not activate the primary');
   assert.ok(await evaluate(`document.activeElement === ${toggle}`));
   for (const control of [rename, archive, teams]) {
@@ -108,17 +114,79 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(expanded(teams)), 'false');
   await press('Enter', 'Enter', 13, '\r');
   await waitFor(`${count('#side-nav-item-requested')} === 'Some(false)'`);
-  assert.ok(await evaluate(`${group(teams)}.hidden && ${expanded(teams)} === 'false'`));
+  assert.ok(await evaluate(`${isClosed(teams)} && ${expanded(teams)} === 'false'`));
   await evaluate(`${query('#apply-item-disclosure')}.click()`);
-  await waitFor(`${expanded(teams)} === 'true' && !${group(teams)}.hidden`);
+  await waitFor(`${expanded(teams)} === 'true' && ${isExpanded(teams)}`);
+
+  const configured = `${nav}.querySelector('.configured')`;
+  assert.ok(await evaluate(isClosed(configured)));
+  await evaluate(`${configured}.focus()`);
+  await press('Enter', 'Enter', 13, '\r');
+  await waitFor(`${isExpanded(configured)} && ${count('#side-nav-item-configured-requested')} === 'Some(false)'`);
+  assert.equal(await evaluate(`${group(configured)}.hasAttribute('hidden')`), false, 'source grid track, not unmount/display:none');
+  assert.equal(await evaluate(`getComputedStyle(${group(configured)}).transitionProperty`), 'grid-template-rows, overflow');
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  assert.equal(await evaluate(`getComputedStyle(${group(configured)}).transitionDuration`), '0s, 0s');
+  await send('Emulation.setEmulatedMedia', {features: []});
 
   await evaluate(`${railToggle}.click()`);
   await waitFor(`${nav}.hasAttribute('data-collapsed')`);
   assert.equal(await evaluate(`${nav}.querySelector('.astryx-side-nav-item__actions')`), null);
   assert.equal(await evaluate(`${refresh}.getAttribute('aria-label')`), 'Refresh');
+  const panel = group(projects);
+  const point = async control => evaluate(`(async () => {
+    const el = ${control}; el.scrollIntoView({block:'center'});
+    const surface = el.closest('[popover]') ?? el;
+    await Promise.all(surface.getAnimations({subtree:true}).map(animation => animation.finished));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const r = el.getBoundingClientRect();
+    const p = {x:r.x+r.width/2, y:r.y+r.height/2};
+    const hit = document.elementFromPoint(p.x,p.y);
+    if (!el.contains(hit)) throw new Error('Control is not hit-testable: ' + el.outerHTML);
+    return p;
+  })()`);
+  const click = async control => {
+    const p = await point(control);
+    await send('Input.dispatchMouseEvent', {type:'mousePressed', button:'left', clickCount:1, ...p});
+    await send('Input.dispatchMouseEvent', {type:'mouseReleased', button:'left', clickCount:1, ...p});
+  };
+  const hover = async control => {
+    await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:0, y:0});
+    await send('Input.dispatchMouseEvent', {type:'mouseMoved', ...await point(control)});
+  };
+  await hover(projects);
+  await waitFor(`${panel}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${panel}.dataset.clickGuardMs`), '0');
+  assert.equal(await evaluate(`${panel}.getAttribute('aria-label')`), 'Projects submenu');
+  assert.ok(await evaluate(`${panel}.querySelector('.roadmap') && ${panel}.contains(document.activeElement)`));
+  assert.equal(await evaluate(`getComputedStyle(${panel}.querySelector('.roadmap')).paddingInlineStart`), '8px', 'flyout resets depth');
+  assert.equal(await evaluate(`${panel}.querySelector('[data-rail-item]')`), null, 'flyout overrides collapsed rail context');
+  await click(projects);
+  await waitFor(`!${panel}.matches(':popover-open')`);
+  assert.equal(await evaluate(expanded(projects)), 'false', 'fresh hover preview must dismiss rather than pin');
+  await evaluate(`${projects}.focus()`);
+  await press('Enter', 'Enter', 13, '\r');
+  await waitFor(`${panel}.matches(':popover-open') && ${panel}.contains(document.activeElement)`);
+  await press('Escape', 'Escape', 27);
+  await waitFor(`!${panel}.matches(':popover-open') && document.activeElement === ${projects}`);
+  await click(projects);
+  await waitFor(`${panel}.matches(':popover-open')`);
+  await click(`${panel}.querySelector('a')`);
+  await waitFor(`!${panel}.matches(':popover-open')`);
+  await click(projects);
+  await waitFor(`${panel}.matches(':popover-open')`);
+  await click(query('#apply-item-disclosure'));
+  await waitFor(`!${panel}.matches(':popover-open')`);
+  await evaluate(`globalThis.__oldSideNavTrigger = ${projects}; globalThis.__oldSideNavPanel = ${panel}`);
   await evaluate(`${railToggle}.click()`);
   await waitFor(`!${nav}.hasAttribute('data-collapsed') && ${rename}`);
   assert.equal(await evaluate(expanded(toggle)), 'false');
+  const oldTrigger = await send('Runtime.evaluate', {expression:'globalThis.__oldSideNavTrigger'});
+  const oldPanel = await send('Runtime.evaluate', {expression:'globalThis.__oldSideNavPanel'});
+  for (const objectId of [oldTrigger.result.objectId, oldPanel.result.objectId]) {
+    const {listeners} = await send('DOMDebugger.getEventListeners', {objectId});
+    assert.deepEqual(listeners, [], 'unmounted flyout removes its owned listeners');
+  }
   assert.deepEqual(exceptions, []);
   console.log('SideNavItem: named examples, keyboard disclosure, focus order, action sizing/visibility, and nested geometry');
 });

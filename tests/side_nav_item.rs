@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    Button, ElementSize, LinkProvider, LinkRenderProps, SideNavControlledCollapsible, SideNavItem,
+    Button, ElementSize, LinkProvider, LinkRenderProps, SideNav, SideNavControlledCollapsible,
+    SideNavItem, SideNavItemCollapsible, SizeProvider,
 };
 
 #[test]
@@ -116,8 +117,100 @@ fn linked_parent_places_toggle_and_actions_outside_primary_before_children() {
     assert!(group.contains(&format!("id=\"{group_id}\"")), "{group}");
     assert!(group.contains("aria-label=\"Projects\""), "{group}");
     assert!(
-        group.contains(" hidden") && group.contains(" inert"),
+        group.contains("aria-hidden=\"true\"")
+            && group.contains("data-collapsed=\"true\"")
+            && group.contains(" inert"),
         "{group}"
     );
     assert!(rest.contains("/projects/roadmap"), "{rest}");
+    assert!(
+        rest.contains("astryx-side-nav-item__children-inner"),
+        "{rest}"
+    );
+}
+
+#[test]
+fn configured_uncontrolled_item_starts_closed_without_unmounting_its_children() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SideNavItem { label: "Configured", collapsible: SideNavItemCollapsible::Uncontrolled {
+                default_is_collapsed: true,
+                on_collapsed_change: Some(EventHandler::new(|_| {})),
+            },
+                SideNavItem { label: "Retained", href: "/retained" }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-expanded=\"false\""), "{html}");
+    assert!(html.contains("data-collapsed=\"true\""), "{html}");
+    assert!(
+        html.contains("aria-hidden=\"true\"") && html.contains(" inert"),
+        "{html}"
+    );
+    assert!(html.contains("/retained"), "{html}");
+}
+
+#[test]
+fn omitted_item_size_is_medium_even_inside_a_small_control_context() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SizeProvider { size: ElementSize::Small,
+                SideNavItem { label: "Default", href: "/default" }
+                SideNavItem { label: "Small", href: "/small", size: ElementSize::Small }
+                SideNavItem { label: "Large", href: "/large", size: ElementSize::Large }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for size in ["sm", "md", "lg"] {
+        assert_eq!(
+            html.matches(&format!("data-size=\"{size}\"")).count(),
+            1,
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn rail_flyout_has_a_named_dialog_and_resets_collapse_and_depth_for_children() {
+    let mut dom = VirtualDom::new(|| {
+        let rail = SideNavControlledCollapsible {
+            is_collapsed: true,
+            on_collapsed_change: EventHandler::new(|_| {}),
+        };
+        rsx! {
+            SideNav { collapsible: rail,
+                SideNavItem { label: "Projects", icon: rsx! { svg {} },
+                    actions: rsx! { Button { label: "Hidden action" } },
+                    SideNavItem { label: "Roadmap", href: "/roadmap",
+                        SideNavItem { label: "Milestone", href: "/milestone" }
+                    }
+                }
+                SideNavItem { label: "No rail icon", selected_icon: rsx! { svg {} }, is_selected: true }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("role=\"dialog\""), "{html}");
+    assert!(html.contains("aria-label=\"Projects submenu\""), "{html}");
+    assert!(html.contains("data-placement=\"end\""), "{html}");
+    assert!(html.contains("data-popover-autofocus=\"true\""), "{html}");
+    assert!(
+        html.contains("data-popover-light-dismiss=\"true\""),
+        "{html}"
+    );
+    assert!(
+        !html.contains("Hidden action") && !html.contains("No rail icon"),
+        "{html}"
+    );
+    assert_eq!(html.matches("data-rail-item").count(), 1, "{html}");
+    assert!(
+        html.contains("/roadmap") && html.contains("/milestone"),
+        "{html}"
+    );
+    assert_eq!(html.matches("--_side-nav-depth:1").count(), 1, "{html}");
 }

@@ -2,12 +2,15 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::SideNavControlledCollapsible;
-use super::side_nav_collapse_context::use_side_nav_collapse;
+use super::side_nav_collapse_context::{SideNavCollapseContext, use_side_nav_collapse};
 use crate::i18n::use_message;
 use crate::link::{LinkComponentType, render_navigation_anchor_with_click, use_link_component};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
-use crate::{ElementSize, SizeProvider, use_size};
+use crate::{
+    ElementSize, Icon, IconSize, LayerPlacement, Popover, PopoverAlignment,
+    PopoverTriggerRenderProps, SizeProvider,
+};
 
 /// Disclosure behavior for an item with nested destinations.
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -86,7 +89,8 @@ pub fn SideNavItem(
     #[props(default)] style: String,
 ) -> Element {
     let renderer = use_link_component(render_link);
-    let size = use_size(size).as_str();
+    let size = size.unwrap_or(ElementSize::Medium).as_str();
+    let has_rail_icon = icon.as_ref().is_some_and(is_renderable);
     let icon = selected_icon
         .filter(|icon| is_selected && is_renderable(icon))
         .or_else(|| icon.filter(is_renderable));
@@ -102,9 +106,7 @@ pub fn SideNavItem(
             }
         )
     });
-    // Inline children belong to the expanded rail. The collapsed-rail flyout
-    // will need to supply its own expanded rail context and reset the depth.
-    let has_children = !is_rail_collapsed && is_renderable(&children);
+    let has_children = is_renderable(&children);
     let has_toggle = has_children && !matches!(collapsible, SideNavItemCollapsible::Disabled);
     let is_closed = has_toggle
         && match collapsible {
@@ -131,8 +133,15 @@ pub fn SideNavItem(
             } => on_collapsed_change.call(next),
         }
     };
-    if is_rail_collapsed && icon.is_none() {
+    if is_rail_collapsed && !has_rail_icon {
         return VNode::empty();
+    }
+    if is_rail_collapsed && has_children {
+        return rsx! {
+            SideNavItemRail {
+                label, icon, size, class, style, is_selected, is_disabled, children,
+            }
+        };
     }
     let href = href.filter(|href| !href.is_empty());
     let has_separate_toggle = has_toggle && (href.is_some() || onclick.is_some());
@@ -147,7 +156,7 @@ pub fn SideNavItem(
             if let Some(end_content) = end_content.filter(is_renderable) {
                 span { class: "astryx-side-nav-item__end", {end_content} }
             }
-            if uses_row_toggle { SideNavItemChevron { is_closed } }
+            if uses_row_toggle { SideNavItemChevron { is_closed, is_in_row: true } }
         }
     };
     let mut attributes = vec![
@@ -209,6 +218,8 @@ pub fn SideNavItem(
             if has_separate_toggle || has_actions {
                 div { class: "astryx-side-nav-item__row", "data-size": size,
                     "data-selected": is_selected.then_some("true"),
+                    "data-disabled": is_disabled.then_some("true"),
+                    "data-has-actions": has_actions.then_some("true"),
                     {primary}
                     if let Some(toggle_label) = toggle_label {
                         button { class: "astryx-side-nav-item__toggle", r#type: "button",
@@ -227,12 +238,115 @@ pub fn SideNavItem(
             } else { {primary} }
             if has_children {
                 div { id: group_id, class: "astryx-side-nav-item__children", role: "group",
-                    "aria-label": label, hidden: is_closed.then_some(true), inert: is_closed.then_some(true),
-                    SideNavItemChildren { depth: depth + 1, {children} }
+                    "aria-label": label, "aria-hidden": is_closed.to_string(),
+                    "data-collapsed": is_closed.then_some("true"), inert: is_closed.then_some(true),
+                    div { class: "astryx-side-nav-item__children-inner",
+                        SideNavItemChildren { depth: depth + 1, {children} }
+                    }
                 }
             }
         }
     }
+}
+
+// The pinned SideNavItem owns its rail flyout inline; keep it with that owner.
+#[component]
+fn SideNavItemRail(
+    label: String,
+    icon: Option<Element>,
+    size: String,
+    class: String,
+    style: String,
+    is_selected: bool,
+    is_disabled: bool,
+    children: Element,
+) -> Element {
+    let mut is_open = use_signal(|| false);
+    let request = use_callback(move |next: bool| {
+        if !next || !is_disabled {
+            is_open.set(next);
+        }
+    });
+    let mut controller = use_signal(|| None::<document::Eval>);
+    use_drop(move || {
+        if let Some(eval) = *controller.peek() {
+            let _ = eval.send(());
+        }
+    });
+    let submenu_label = use_message("@astryx.sideNavItem.submenuLabel", "{label} submenu")
+        .replace("{label}", &label);
+    let title = label.clone();
+    rsx! {
+        div { class: "astryx-side-nav-item-root",
+            Popover {
+                label: submenu_label,
+                is_open: is_open(),
+                on_open_change: move |next| request.call(next),
+                is_enabled: !is_disabled,
+                placement: LayerPlacement::End,
+                alignment: PopoverAlignment::Start,
+                has_close_button: false,
+                class: "astryx-side-nav-item__flyout-layer",
+                style: "--_popover-padding:0px;",
+                trigger: move |binding: PopoverTriggerRenderProps| {
+                    let panel_id = binding.controls.clone();
+                    let icon = icon.clone();
+                    let label = label.clone();
+                    let size = size.clone();
+                    let style = style.clone();
+                    rsx! {
+                        button {
+                            id: binding.anchor_id,
+                            class: "astryx-side-nav-item {class}", style,
+                            r#type: "button", "data-size": size, "data-rail-item": "true",
+                            "aria-label": label,
+                            "aria-current": is_selected.then_some("page"),
+                            "aria-disabled": is_disabled.then_some("true"),
+                            "aria-expanded": binding.is_expanded.to_string(),
+                            "aria-controls": binding.controls,
+                            onclick: move |event| {
+                                if is_disabled { cancel_disabled_click(&event); }
+                                else { binding.onclick.call(event); }
+                            },
+                            onkeydown: move |event| {
+                                if is_disabled { cancel_disabled_key(&event); }
+                            },
+                            onmounted: move |_| {
+                                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
+                                // Configure only this consumer. The shared bridge still receives
+                                // its original string ID; other consumers retain their defaults.
+                                let mut eval = document::eval(&format!(
+                                    "{{ const id = await dioxus.recv(); const panel = document.getElementById(id); if (panel) {{ panel.dataset.showDelay = '150'; panel.dataset.hideDelay = '200'; panel.dataset.clickGuardMs = '0'; }} }}\n{}",
+                                    include_str!("../hooks/use_menu_hover.js"),
+                                ));
+                                let _ = eval.send(panel_id.clone());
+                                let _ = eval.send(panel_id.clone());
+                                controller.set(Some(eval));
+                                spawn(async move {
+                                    while let Ok(next) = eval.recv::<bool>().await { request.call(next); }
+                                });
+                            },
+                            span { class: "astryx-side-nav-item__icon", "aria-hidden": "true", {icon} }
+                        }
+                    }
+                },
+                content: rsx! {
+                    div { class: "astryx-side-nav-item__flyout", onclick: move |_| request.call(false),
+                        div { class: "astryx-side-nav-item__flyout-header", "{title}" }
+                        SideNavItemFlyoutChildren { {children} }
+                    }
+                },
+            }
+        }
+    }
+}
+
+#[component]
+fn SideNavItemFlyoutChildren(children: Element) -> Element {
+    // A flyout is a fresh list, not another collapsed rail or indent level.
+    use_context_provider(|| Signal::new(SideNavCollapseContext(None)));
+    use_context_provider(|| SideNavItemDepth(0));
+    children
 }
 
 fn disclosure_label(label: &str, is_closed: bool) -> String {
@@ -251,11 +365,13 @@ fn SideNavItemChildren(depth: usize, children: Element) -> Element {
 }
 
 #[component]
-fn SideNavItemChevron(is_closed: bool) -> Element {
+fn SideNavItemChevron(is_closed: bool, #[props(default)] is_in_row: bool) -> Element {
     rsx! {
-        svg { class: "astryx-side-nav-item__chevron", "aria-hidden": "true", "data-expanded": (!is_closed).then_some("true"),
-            view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
-            path { d: "m6 9 6 6 6-6", stroke_linecap: "round", stroke_linejoin: "round" }
+        span { class: "astryx-side-nav-item__chevron", "aria-hidden": "true",
+            "data-expanded": (!is_closed).then_some("true"),
+            "data-in-row": is_in_row.then_some("true"),
+            Icon { icon: "chevronDown", size: IconSize::Small, color: "inherit",
+                style: "font-size:inherit;width:1em;height:1em" }
         }
     }
 }

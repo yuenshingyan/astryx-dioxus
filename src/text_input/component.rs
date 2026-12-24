@@ -181,7 +181,7 @@ pub fn TextInput(
         .read()
         .as_ref()
         .filter(|_| can_edit)
-        .map_or_else(|| value, |change| change.latest.clone());
+        .map_or(value, |change| change.latest.clone());
     let should_show_clear = has_clear && !displayed.is_empty() && can_edit;
     let clear_label = should_show_clear.then(|| {
         use_message("@astryx.textInput.clearLabel", "Clear {label}").replace("{label}", &label)

@@ -43,7 +43,7 @@ const onToggle = () => {
 const onActivate = event => {
   cancelTimer();
   // Confirm a fresh hover preview without a second open notification.
-  const shouldPin = hoverOpenedAt !== null &&
+  const shouldPin = panel.dataset.clickGuardMs !== '0' && hoverOpenedAt !== null &&
     (event.detail === 0 || performance.now() - hoverOpenedAt < 500);
   hoverOpenedAt = null;
   if (shouldPin) event.stopPropagation();
