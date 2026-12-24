@@ -6,6 +6,16 @@
 - Use `dioxus-ssr` for server-rendered component tests.
 - Follow the setup, layout, and migration workflow in [README.md](README.md).
 
+## No JavaScript
+
+- Do not create, modify, import, embed, load, execute, or depend on any `.js` file.
+- This prohibition applies to implementations, browser controllers, runtimes, examples, tests, and project tooling.
+- Implement behavior in Rust, including Rust/WASM browser bindings, and CSS. Do not substitute JavaScript bridges or preserved JavaScript engines.
+- Do not bypass this rule with `.mjs`, `.cjs`, TypeScript, inline scripts, `document::eval`, or generated or copied JavaScript.
+- Existing JavaScript files are not exceptions. Previous approvals for individual JavaScript changes do not override this rule.
+- If a task requires JavaScript, stop and report the blocker. Do not use JavaScript unless the user explicitly changes this rule.
+- Do not delete or rewrite existing JavaScript as an unrequested cleanup task.
+
 ## Naming Conventions
 
 - Use `snake_case` for Rust variables, ordinary functions, modules, and files.
