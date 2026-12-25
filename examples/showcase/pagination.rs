@@ -1,7 +1,6 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -9,6 +8,8 @@ use astryx_dioxus::{
     PaginationWithOptions, SpacingStep, Table, TableBody, TableCell, TableHeader, TableHeaderCell,
     TableRow,
 };
+
+use super::demo_async::{Settlement, wait_for};
 
 #[component]
 pub(super) fn PaginationExamples() -> Element {
@@ -229,15 +230,8 @@ fn PaginationClosureContracts() -> Element {
 #[component]
 fn PaginationTransitionContract() -> Element {
     let mut page = use_signal(|| 1u32);
-    let mut requests = use_signal(Vec::<Eval>::new);
+    let mut requests = use_signal(Vec::<Settlement<()>>::new);
     let mut events = use_signal(String::new);
-    use_drop(move || {
-        if let Ok(requests) = requests.try_peek() {
-            for request in requests.iter() {
-                let _ = request.send(false);
-            }
-        }
-    });
     rsx! {
         section { id: "pagination-transition-contract",
             h3 { "Pagination — Transition contract" }
@@ -251,9 +245,9 @@ fn PaginationTransitionContract() -> Element {
                 change_action: move |next| -> Pin<Box<dyn Future<Output = ()>>> {
                     events.write().push_str(&format!("action:{next};"));
                     Box::pin(async move {
-                        let request = document::eval("await dioxus.recv();");
-                        requests.write().push(request);
-                        let _ = request.await;
+                        let (settle, result) = wait_for(None);
+                        requests.write().push(settle);
+                        let _ = result.await;
                         events.write().push_str(&format!("settled:{next};"));
                     })
                 },
@@ -262,7 +256,7 @@ fn PaginationTransitionContract() -> Element {
                 onclick: move |_| {
                     let mut requests = requests.write();
                     if !requests.is_empty() {
-                        let _ = requests.remove(0).send(true);
+                        requests.remove(0)(());
                     }
                 },
                 "Finish oldest page action"

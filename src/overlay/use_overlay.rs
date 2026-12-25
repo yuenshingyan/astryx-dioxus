@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
+use wasm_bindgen::throw_val;
 #[cfg(target_arch = "wasm32")]
 use web_sys::{Element as DomElement, MouseEvent as DomMouseEvent};
 
@@ -13,12 +13,14 @@ use super::overlay_scrim::{
 };
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(
-    inline_js = "export function overlayHasNoHover(root) { return root.ownerDocument.defaultView?.matchMedia('(hover: none)').matches ?? false; }"
-)]
-extern "C" {
-    #[wasm_bindgen(js_name = overlayHasNoHover)]
-    fn overlay_has_no_hover(root: &DomElement) -> bool;
+fn overlay_has_no_hover(root: &DomElement) -> bool {
+    root.owner_document()
+        .and_then(|doc| doc.default_view())
+        .and_then(|view| {
+            view.match_media("(hover: none)")
+                .unwrap_or_else(|error| throw_val(error))
+        })
+        .is_some_and(|query| query.matches())
 }
 
 /// Reveal and presentation options for a caller-owned overlay container.

@@ -1,10 +1,11 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{Icon, ToggleButton, ToggleButtonGroup, ToggleButtonGroupSelection};
+
+use crate::demo_async::{Settlement, wait_for};
 
 const SECONDARY: &str = "var(--color-icon-secondary)";
 const ACCENT: &str = "var(--color-accent)";
@@ -101,31 +102,24 @@ fn ToggleButtonGroupExample() -> Element {
 
 fn pending_request(
     next: bool,
-    mut requests: Signal<Vec<Eval>>,
+    mut requests: Signal<Vec<Settlement<()>>>,
     mut events: Signal<String>,
 ) -> Pin<Box<dyn Future<Output = ()>>> {
     Box::pin(async move {
         events.write().push_str(&format!("action:{next};"));
-        let response = document::eval("await dioxus.recv(); return true;");
-        requests.write().push(response);
-        let _ = response.await;
+        let (settle, result) = wait_for(None);
+        requests.write().push(settle);
+        let _ = result.await;
         events.write().push_str(&format!("settled:{next};"));
     })
 }
 
 #[component]
 fn ToggleButtonActionExample() -> Element {
-    let mut requests = use_signal(Vec::<Eval>::new);
+    let mut requests = use_signal(Vec::<Settlement<()>>::new);
     let mut events = use_signal(String::new);
     let mut is_local = use_signal(|| false);
     let mut selection = use_signal(|| Some("grid".to_owned()));
-    use_drop(move || {
-        if let Ok(requests) = requests.try_peek() {
-            for response in requests.iter() {
-                let _ = response.send(false);
-            }
-        }
-    });
     rsx! {
         details { id: "toggle-action-example",
             summary { "ToggleButton — Actions" }
@@ -140,8 +134,8 @@ fn ToggleButtonActionExample() -> Element {
             }
             button { id: "toggle-finish-action", r#type: "button", disabled: requests.read().is_empty(),
                 onclick: move |_| {
-                    if let Some(request) = requests.write().pop() {
-                        let _ = request.send(true);
+                    if let Some(settle) = requests.write().pop() {
+                        settle(());
                     }
                 },
                 "Finish latest request"

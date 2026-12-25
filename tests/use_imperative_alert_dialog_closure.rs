@@ -8,6 +8,8 @@ use astryx_dioxus::{AlertDialogOptions, ButtonVariant, use_imperative_alert_dial
 
 #[path = "../examples/showcase/use_imperative_alert_dialog.rs"]
 mod delete_example;
+#[path = "../examples/showcase/demo_async.rs"]
+mod demo_async;
 
 use delete_example::UseImperativeAlertDialogExample;
 

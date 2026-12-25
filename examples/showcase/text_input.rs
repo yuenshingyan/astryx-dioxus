@@ -1,13 +1,14 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
     ElementSize, FieldStatusInput, FieldStatusPlacement, HStack, Icon, IconSize, InputStatusType,
     SpacingStep, Stack, StackDirection, StackWrap, Text, TextInput, TextInputType, TextType,
 };
+
+use super::demo_async::{Settlement, wait_for};
 
 #[component]
 pub(super) fn TextInputExamples() -> Element {
@@ -102,19 +103,12 @@ fn FilterBarPattern() -> Element {
 
 #[component]
 fn ChangeActionPattern() -> Element {
-    let mut requests = use_signal(Vec::<Eval>::new);
+    let mut requests = use_signal(Vec::<Settlement<()>>::new);
     let mut events = use_signal(String::new);
     let mut is_mounted = use_signal(|| false);
     let mut should_cancel = use_signal(|| false);
     let mut enters = use_signal(|| 0);
     let mut keydowns = use_signal(|| 0);
-    use_drop(move || {
-        if let Ok(requests) = requests.try_peek() {
-            for request in requests.iter() {
-                let _ = request.send(false);
-            }
-        }
-    });
     rsx! {
         h3 { "Optimistic edit" }
         p { "Edit the value, then finish the simulated requests to return to the saved text." }
@@ -127,10 +121,10 @@ fn ChangeActionPattern() -> Element {
                 },
                 change_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
                     Box::pin(async move {
-                        let request = document::eval("await dioxus.recv();");
-                        requests.write().push(request);
+                        let (settle, result) = wait_for(None);
+                        requests.write().push(settle);
                         events.write().push_str("action;");
-                        let _ = request.await;
+                        let _ = result.await;
                         events.write().push_str("settled;");
                     })
                 },
@@ -142,7 +136,7 @@ fn ChangeActionPattern() -> Element {
             button { id: "text-input-finish-action", r#type: "button", disabled: requests.read().is_empty(),
                 onclick: move |_| {
                     let mut requests = requests.write();
-                    if !requests.is_empty() { let _ = requests.remove(0).send(true); }
+                    if !requests.is_empty() { requests.remove(0)(()); }
                 },
                 "Finish oldest request"
             }

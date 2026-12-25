@@ -1,6 +1,8 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_slider_mount;
 use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
 use crate::{
@@ -287,19 +289,14 @@ fn SliderControl(
     status: Option<FieldStatusInput>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-slider-{}", current_scope_id().0));
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let slider_mounted = use_slider_mount();
     let style = width
         .map(|size| size.as_css().map(|width| format!("inline-size:{width}")))
         .transpose()?
         .unwrap_or_default();
     let label_id = format!("{id}-label");
     let track_id = format!("{id}-track");
-    let mount_id = track_id.clone();
     let description = description.filter(|text| !text.is_empty());
     let description_id = description.as_ref().map(|_| format!("{id}-description"));
     let disabled_reason = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
@@ -376,11 +373,9 @@ fn SliderControl(
                     "data-vertical": is_vertical.then_some("true"), "data-disabled": is_disabled.then_some("true"),
                     "data-status": status_type.map(InputStatusType::as_str), "data-mark-labels": has_mark_labels.then_some("true"),
                     "data-min": scale.min.to_string(), "data-max": scale.max.to_string(), "data-step": scale.step.to_string(),
-                    onmounted: move |_| {
-                        if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                        let eval = document::eval(include_str!("sync_slider.js"));
-                        let _ = eval.send(mount_id.clone());
-                        controller.set(Some(eval));
+                    onmounted: move |_event| {
+                        #[cfg(target_arch = "wasm32")]
+                        slider_mounted.call(_event);
                     },
                     if is_range {
                         // A reversal from coincident thumbs updates both values in one event.

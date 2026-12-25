@@ -4,6 +4,9 @@ use dioxus::prelude::*;
 
 use super::tokenizer::CodeTokenKind;
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
 /// How Code Block paints highlighted tokens.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CodeBlockHighlightMode {
@@ -20,47 +23,36 @@ pub enum CodeBlockHighlightMode {
 pub(super) enum HighlightSupport {
     #[default]
     Unavailable,
+    #[cfg(target_arch = "wasm32")]
     RangesOnly,
+    #[cfg(target_arch = "wasm32")]
     Auto,
 }
 
 impl HighlightSupport {
     pub(super) fn use_ranges(self, mode: CodeBlockHighlightMode) -> bool {
-        matches!(
-            (self, mode),
-            (
-                Self::Auto,
-                CodeBlockHighlightMode::Auto | CodeBlockHighlightMode::Ranges
-            ) | (Self::RangesOnly, CodeBlockHighlightMode::Ranges)
-        )
+        if mode == CodeBlockHighlightMode::Spans {
+            return false;
+        }
+        match self {
+            Self::Unavailable => false,
+            #[cfg(target_arch = "wasm32")]
+            Self::RangesOnly => mode == CodeBlockHighlightMode::Ranges,
+            #[cfg(target_arch = "wasm32")]
+            Self::Auto => true,
+        }
     }
 }
 
 #[component]
-pub(super) fn CodeHighlightObserver(id: String, support: Signal<HighlightSupport>) -> Element {
-    let mut support = support;
-    let mut observer = use_signal(|| None::<document::Eval>);
-    use_effect(move || {
-        let mut eval = document::eval(include_str!("highlight_ranges.js"));
-        if eval.send(&id).is_err() {
-            return;
-        }
-        observer.set(Some(eval));
-        spawn(async move {
-            if let Ok(mode) = eval.recv::<String>().await {
-                support.set(match mode.as_str() {
-                    "auto" => HighlightSupport::Auto,
-                    "ranges" => HighlightSupport::RangesOnly,
-                    _ => HighlightSupport::Unavailable,
-                });
-            }
-        });
-    });
-    use_drop(move || {
-        if let Some(eval) = *observer.peek() {
-            let _ = eval.send(());
-        }
-    });
+pub(super) fn CodeHighlightObserver(
+    code_node: Signal<Option<MountedEvent>>,
+    support: Signal<HighlightSupport>,
+) -> Element {
+    #[cfg(target_arch = "wasm32")]
+    browser::use_ranges(code_node, support);
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (code_node, support);
     rsx! {}
 }
 
@@ -76,4 +68,24 @@ pub(super) fn range_spec(tokens: &[(Option<CodeTokenKind>, &str)]) -> Option<Str
         offset = end;
     }
     (!spec.is_empty()).then_some(spec)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CodeTokenKind, range_spec};
+
+    #[test]
+    fn range_coordinates_count_surrogate_pairs_and_unstyled_text() {
+        let tokens = [
+            (None, "😀 "),
+            (Some(CodeTokenKind::Keyword), "let"),
+            (None, " π = "),
+            (Some(CodeTokenKind::String), "\"𐐷\""),
+        ];
+        assert_eq!(
+            range_spec(&tokens).as_deref(),
+            Some("keyword:3:6;string:11:15;")
+        );
+        assert_eq!(range_spec(&[(None, "😀")]), None);
+    }
 }

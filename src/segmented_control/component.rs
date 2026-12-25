@@ -1,6 +1,8 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_segmented_mount;
 use super::segmented_control_context::{SegmentedControlContext, Settings};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
 use crate::tooltip::use_tooltip::tooltip_element;
@@ -31,7 +33,6 @@ pub fn SegmentedControl(
     disabled_message: Option<String>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-segmented-control-{}", current_scope_id().0));
-    let mount_id = id.clone();
     let size = use_size(size);
     let message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
     let reason_id = message.as_ref().map(|_| format!("{id}-tooltip"));
@@ -59,29 +60,16 @@ pub fn SegmentedControl(
     if *context.peek() != settings {
         context.set(settings);
     }
-    let mut controllers = use_signal(Vec::<document::Eval>::new);
-    use_drop(move || {
-        for eval in controllers.peek().iter() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let segmented_mounted = use_segmented_mount();
     rsx! {
         div { id: id.clone(), class: "astryx-segmented-control", role: "radiogroup", "aria-label": label,
             "aria-disabled": is_disabled.then_some("true"), "aria-describedby": reason_id,
             "data-astryx-feedback-id": id, "data-size": size.as_str(),
             "data-fill": (layout == SegmentedControlLayout::Fill).then_some("true"),
             onmounted: move |event| {
-                for eval in controllers.peek().iter() {
-                    let _ = eval.send(());
-                }
-                controllers.set([include_str!("segmented_control.js"), include_str!("use_segmented_selection_motion.js")]
-                    .into_iter()
-                    .map(|source| {
-                        let eval = document::eval(source);
-                        let _ = eval.send(mount_id.clone());
-                        eval
-                    })
-                    .collect());
+                #[cfg(target_arch = "wasm32")]
+                segmented_mounted.call(event.clone());
                 tooltip_mounted.call(event);
             },
             {children}

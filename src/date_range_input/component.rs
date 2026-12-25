@@ -11,17 +11,21 @@ use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormLayoutDirection};
 use crate::hooks::use_announce::use_announce;
-use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
 use crate::input_group::input_group_internal_context::InputGroupInternalContext;
-use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{
     ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType,
     Popover, PopoverTriggerRenderProps, SizeValue, SpacingStep, Spinner, SpinnerSize,
     VisuallyHidden, use_size,
 };
+
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::{TooltipTarget, use_range_tooltip};
 
 /// An inclusive Gregorian date range. Both endpoints use `YYYY-MM-DD`.
 #[derive(Clone, PartialEq, Eq)]
@@ -206,12 +210,6 @@ pub fn DateRangeInput(
     let mut optimistic = use_signal(|| None::<Option<DateRange>>);
     let mut open = use_signal(|| false);
     let mut trigger_node = use_signal(|| None::<MountedEvent>);
-    let tooltip_eval = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *tooltip_eval.peek() {
-            let _ = eval.send(());
-        }
-    });
     use_effect(use_reactive((&value,), move |_| draft_start.set(None)));
     let is_busy = is_loading || optimistic().is_some();
     let announce = use_announce(&id);
@@ -233,22 +231,24 @@ pub fn DateRangeInput(
         }
     }));
 
-    if [&min, &max]
+    let is_valid = [&min, &max]
         .into_iter()
         .flatten()
-        .any(|day| !is_valid_date(day))
-        || min
+        .all(|day| is_valid_date(day))
+        && min
             .as_ref()
             .zip(max.as_ref())
-            .is_some_and(|(min, max)| min > max)
-        || min_range_span == Some(0)
-        || max_range_span == Some(0)
-        || min_range_span
+            .is_none_or(|(min, max)| min <= max)
+        && min_range_span != Some(0)
+        && max_range_span != Some(0)
+        && min_range_span
             .zip(max_range_span)
-            .is_some_and(|(min, max)| min > max)
-        || value.as_ref().is_some_and(|range| !is_ordered_range(range))
-        || !matches!(number_of_months, 1 | 2)
-    {
+            .is_none_or(|(min, max)| min <= max)
+        && value.as_ref().is_none_or(is_ordered_range)
+        && matches!(number_of_months, 1 | 2);
+    #[cfg(target_arch = "wasm32")]
+    let mount_tooltip = use_range_tooltip(owner.clone(), TooltipTarget::Control, is_valid);
+    if !is_valid {
         return VNode::empty();
     }
     let size = use_size(size).as_str();
@@ -431,7 +431,8 @@ pub fn DateRangeInput(
     let mount = AttributeValue::listener(move |event: Event<PlatformEventData>| {
         let mounted = event.clone().map(|data| MountedData::from(data));
         trigger_node.set(Some(mounted.clone()));
-        replace_tooltip_controller(tooltip_eval, &owner, false);
+        #[cfg(target_arch = "wasm32")]
+        mount_tooltip.call(mounted.clone());
         if let Some(handler) = onmounted {
             handler.call(mounted);
         }
@@ -553,30 +554,12 @@ fn listeners(attributes: &[Attribute], name: &str) -> Vec<ListenerCallback> {
         .collect()
 }
 
-fn replace_tooltip_controller(
-    mut controller: Signal<Option<document::Eval>>,
-    owner: &str,
-    is_status: bool,
-) {
-    if let Some(eval) = *controller.peek() {
-        let _ = eval.send(());
-    }
-    let eval = document::eval(&format!(
-        "{INPUT_STREAM_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
-        include_str!("tooltip.js")
-    ));
-    let _ = eval.send((owner, is_status));
-    controller.set(Some(eval));
-}
-
 #[component]
 fn RangeStatusTooltip(owner: String, severity: InputStatusType, message: String) -> Element {
-    let controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount_tooltip = use_range_tooltip(owner.clone(), TooltipTarget::Status, true);
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount_tooltip = EventHandler::new(|_: MountedEvent| {});
     let (key, label) = match severity {
         InputStatusType::Error => ("@astryx.input.statusButton.error", "Error"),
         InputStatusType::Warning => ("@astryx.input.statusButton.warning", "Warning"),
@@ -589,7 +572,7 @@ fn RangeStatusTooltip(owner: String, severity: InputStatusType, message: String)
             "aria-label": label, "aria-describedby": format!("{owner}-tooltip"),
             "data-range-owner": owner.clone(), "data-range-tooltip": message,
             "data-astryx-rendered-tooltip": "",
-            onmounted: move |_| replace_tooltip_controller(controller, &owner, true),
+            onmounted: mount_tooltip,
             Icon { icon: status_icon(severity), size: IconSize::Small, color: "var(--_date-range-border)" }
         }
         {tip}

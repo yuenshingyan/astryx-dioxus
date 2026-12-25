@@ -1,19 +1,23 @@
 use dioxus::prelude::FormEvent;
 
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
+use wasm_bindgen::{JsValue, throw_val};
 #[cfg(target_arch = "wasm32")]
 use web_sys::Event;
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::Reflect;
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(inline_js = r#"
-export function hasPartialDate(event) {
-  return event.target?.validity?.badInput === true;
-}
-"#)]
-extern "C" {
-    #[wasm_bindgen(js_name = hasPartialDate)]
-    fn has_partial_date(event: &Event) -> bool;
+fn has_partial_date(event: &Event) -> bool {
+    let Some(target) = event.target() else {
+        return false;
+    };
+    let validity = Reflect::get(&target, &JsValue::from_str("validity"))
+        .unwrap_or_else(|error| throw_val(error));
+    !validity.is_null_or_undefined()
+        && Reflect::get(&validity, &JsValue::from_str("badInput"))
+            .unwrap_or_else(|error| throw_val(error))
+            == JsValue::TRUE
 }
 
 // Native segmented controls use an empty value both for clear and for drafts

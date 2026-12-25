@@ -1,6 +1,8 @@
 // Private published-demo slice of the pinned Toast owner. Not a public Toast API.
 // See docs/stack-toast-port.md and THIRD_PARTY_NOTICES.md.
-use astryx_dioxus::{Button, ButtonSize, ButtonVariant, Icon, IconSize};
+use astryx_dioxus::{
+    Button, ButtonSize, ButtonVariant, Icon, IconSize, use_demo_toast_row, use_demo_toast_viewport,
+};
 use dioxus::prelude::*;
 
 #[derive(Clone, PartialEq)]
@@ -40,13 +42,7 @@ pub(crate) fn DemoToastViewport(
     dismiss_label: String,
 ) -> Element {
     let id = use_hook(|| format!("stack-toast-{}", dioxus::core::current_scope_id().0));
-    let mounted_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send("dispose");
-        }
-    });
+    let mount_viewport = use_demo_toast_viewport();
     let entries = toasts.entries.read();
     // Upstream's default cap hides oldest entries, rather than dropping them.
     let visible = entries.iter().skip(entries.len().saturating_sub(5));
@@ -55,14 +51,7 @@ pub(crate) fn DemoToastViewport(
             id: id.clone(), class: "astryx-demo-toast-viewport", popover: "manual",
             role: if entries.is_empty() { None } else { Some("region") },
             "aria-label": label, tabindex: "-1",
-            onmounted: move |_| {
-                let eval = document::eval(concat!(
-                    include_str!("../hooks/use_announce/use_announce.js"),
-                    "\n", include_str!("pattern_viewport.js")
-                ));
-                let _ = eval.send(mounted_id.clone());
-                controller.set(Some(eval));
-            },
+            onmounted: mount_viewport,
             for entry in visible {
                 DemoToastRow { key: "{entry.id}", id: format!("{id}-row-{}", entry.id), entry: entry.clone(), toasts, dismiss_label: dismiss_label.clone() }
             }
@@ -77,29 +66,17 @@ fn DemoToastRow(
     toasts: DemoToasts,
     dismiss_label: String,
 ) -> Element {
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send("dispose");
-        }
+    let id_to_remove = entry.id;
+    let on_remove = use_callback(move |()| {
+        toasts
+            .entries
+            .write()
+            .retain(|toast| toast.id != id_to_remove);
     });
+    let (mount_row, dismiss) = use_demo_toast_row(on_remove);
     rsx! {
-        div { id: id.clone(), class: "astryx-demo-toast-row", "data-toast-id": "{entry.id}",
-            onmounted: move |_| {
-                let mut eval = document::eval(concat!(
-                    include_str!("../theme/pattern_media.js"),
-                    "\n", include_str!("pattern_toast.js")
-                ));
-                let _ = eval.send(id.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    if let Ok(message) = eval.recv::<String>().await
-                        && message == "remove"
-                    {
-                        toasts.entries.write().retain(|toast| toast.id != entry.id);
-                    }
-                });
-            },
+        div { id, class: "astryx-demo-toast-row", "data-toast-id": "{entry.id}",
+            onmounted: mount_row,
             div { class: "astryx-demo-toast-clip",
                 div { class: "astryx-toast", "data-type": "info",
                     div { class: "astryx-demo-toast-media",
@@ -115,11 +92,7 @@ fn DemoToastRow(
                                             path { d: "M18 6 6 18" } path { d: "m6 6 12 12" }
                                         }
                                     } } },
-                                    onclick: move |_| {
-                                        if let Some(eval) = *controller.peek() {
-                                            let _ = eval.send("dismiss");
-                                        }
-                                    }
+                                    onclick: move |_| dismiss(),
                                 }
                             }
                         }

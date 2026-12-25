@@ -1,3 +1,7 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
+#[cfg(target_arch = "wasm32")]
 use dioxus::prelude::*;
 
 /// Optional keys delimiting contiguous runs of pinned Table columns.
@@ -23,33 +27,10 @@ pub fn use_table_sticky_columns(config: UseTableStickyColumnsConfig) -> TableSti
     TableStickyColumns(config)
 }
 
+#[cfg(target_arch = "wasm32")]
 pub(in crate::table) fn use_sticky_columns_controller(
     viewport_id: String,
     plugin: Option<TableStickyColumns>,
 ) -> EventHandler<MountedEvent> {
-    let mut is_mounted = use_signal(|| false);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let keys = plugin
-        .map(|TableStickyColumns(config)| (config.start_keys, config.end_keys))
-        .unwrap_or_default();
-    use_effect(use_reactive(&keys, move |keys| {
-        if !is_mounted() {
-            return;
-        }
-        let current = *controller.peek();
-        if let Some(eval) = current {
-            let _ = eval.send(keys);
-        } else if !keys.0.is_empty() || !keys.1.is_empty() {
-            let eval = document::eval(include_str!("sticky_columns.js"));
-            if eval.send((&viewport_id, keys)).is_ok() {
-                controller.set(Some(eval));
-            }
-        }
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
-    EventHandler::new(move |_| is_mounted.set(true))
+    browser::use_mount(viewport_id, plugin)
 }

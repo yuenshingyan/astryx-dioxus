@@ -1,7 +1,9 @@
 use std::fmt;
 
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
+use wasm_bindgen::{JsCast, prelude::wasm_bindgen};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::Date;
 
 use super::use_calendar_days::PlainDate;
 use crate::calendar::component::{gregorian_day_index, month_length, parse_date};
@@ -28,13 +30,6 @@ extern "C" {
     /// Local weekday, Sunday (0) through Saturday (6) (`Date.getDay()`).
     #[wasm_bindgen(method, js_name = getDay)]
     pub fn get_day(this: &CalendarConstraintDate) -> f64;
-}
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/utils/use_calendar_constraints.js")]
-extern "C" {
-    #[wasm_bindgen(js_name = calendarConstraintDate)]
-    fn calendar_constraint_date(year: i32, month: u8, day: u8) -> CalendarConstraintDate;
 }
 
 /// A civil-date equivalent of the browser predicate argument for native Rust.
@@ -210,7 +205,14 @@ fn day_index(date: PlainDate) -> u64 {
 
 #[cfg(target_arch = "wasm32")]
 fn predicate_date(date: PlainDate) -> CalendarConstraintDate {
-    calendar_constraint_date(date.year, date.month, date.day)
+    // The multi-argument Date constructor treats years 0–99 as 1900–1999.
+    let local_date = Date::new_with_year_month_day(0, 0, 1);
+    local_date.set_full_year_with_month_date(
+        date.year as u32,
+        i32::from(date.month) - 1,
+        i32::from(date.day),
+    );
+    local_date.unchecked_into()
 }
 
 #[cfg(not(target_arch = "wasm32"))]

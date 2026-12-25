@@ -7,6 +7,7 @@ use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 
+use super::next_frame::next_frame;
 use crate::button_group::button_group_context::use_button_group;
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_press_feedback};
 use crate::icon::{IconDefaultSizeProvider, IconSize};
@@ -361,13 +362,12 @@ pub fn Button(
     let handle_mounted = move |event: MountedEvent| {
         feedback_mounted.call(event.clone());
         is_mounted.set(true);
-        onmounted.call(event);
+        onmounted.call(event.clone());
         if !*is_live_region_ready.peek() {
             // First-render loading needs an empty live region before its text
             // changes. No frame is requested for an initially idle button.
             spawn(async move {
-                let _ =
-                    document::eval("await new Promise(requestAnimationFrame); return true;").await;
+                next_frame(event).await;
                 is_live_region_ready.set(true);
             });
         }

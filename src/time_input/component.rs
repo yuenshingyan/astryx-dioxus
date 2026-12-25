@@ -6,12 +6,15 @@ use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsCast;
 #[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::Date;
+#[cfg(target_arch = "wasm32")]
 use web_sys::{Element as DomElement, HtmlInputElement};
 
 use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
 use crate::form_layout::form_layout_context::FormLayoutContext;
 use crate::hooks::use_announce::use_announce;
+use crate::hooks::use_media_query::use_media_query;
 use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::{use_locale, use_message};
 use crate::input_group::input_group_internal_context::InputGroupInternalContext;
@@ -141,9 +144,8 @@ pub fn TimeInput(
         .unwrap_or(EntryErrorBehavior::Complete);
     let size = use_size(size).as_str();
 
-    let mut coarse = use_signal(|| false);
-    let mut media = use_signal(|| None::<document::Eval>);
-    let mut now = use_signal(|| Time(0));
+    let is_coarse = use_media_query("(pointer: coarse)");
+    let now = use_signal(|| Time(0));
     let mut mounted = use_signal(|| None::<MountedEvent>);
     let mut is_focused = use_signal(|| false);
     let locale = use_locale();
@@ -156,7 +158,7 @@ pub fn TimeInput(
     });
     let is_native = presentation == TimeInputPresentation::Native
         || (presentation == TimeInputPresentation::AdaptiveNative
-            && coarse()
+            && is_coarse
             && !has_seconds
             && increment == 1.0);
     let mut optimistic = use_signal(|| None::<Option<String>>);
@@ -184,12 +186,7 @@ pub fn TimeInput(
             handler.call(None);
         }
     });
-    use_drop(move || {
-        if let Some(eval) = *media.peek() {
-            let _ = eval.send(());
-        }
-        clear_report.call(());
-    });
+    use_drop(move || clear_report.call(()));
 
     let min_time = min.as_deref().and_then(Time::iso);
     let max_time = max.as_deref().and_then(Time::iso);
@@ -547,13 +544,6 @@ pub fn TimeInput(
                     "data-status": severity.map(InputStatusType::as_str),
                     onmounted: move |event: MountedEvent| {
                         mounted.set(Some(event.clone()));
-                        if media.peek().is_none() {
-                            let mut eval = document::eval(include_str!("pointer.js"));
-                            media.set(Some(eval));
-                            spawn(async move {
-                                while let Ok(matches) = eval.recv::<bool>().await { coarse.set(matches); }
-                            });
-                        }
                         if let Some(handler) = onmounted { handler.call(event); }
                     },
                     oninput: move |event: FormEvent| {
@@ -567,12 +557,7 @@ pub fn TimeInput(
                     onfocus: move |event: FocusEvent| {
                         if !is_disabled {
                             is_focused.set(true);
-                            if !is_native {
-                                let eval = document::eval(include_str!("../date_time_input/local_time.js"));
-                                spawn(async move {
-                                    if let Ok(time) = eval.join::<String>().await && let Some(time) = Time::iso(&time) { now.set(time); }
-                                });
-                            }
+                            if !is_native { capture_local_time(now); }
                         }
                         if let Some(handler) = onfocus { handler.call(event); }
                     },
@@ -684,6 +669,19 @@ fn focus_input(mounted: Signal<Option<MountedEvent>>) {
             let _ = event.data().set_focus(true).await;
         });
     }
+}
+
+fn capture_local_time(now: Signal<Time>) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut now = now;
+        let date = Date::new_0();
+        now.set(Time(
+            date.get_hours() * 3600 + date.get_minutes() * 60 + date.get_seconds(),
+        ));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = now;
 }
 
 fn open_native(mounted: Signal<Option<MountedEvent>>) {

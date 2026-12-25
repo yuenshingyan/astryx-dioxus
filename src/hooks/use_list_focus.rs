@@ -4,6 +4,8 @@ use dioxus::prelude::*;
 mod dom;
 #[cfg(target_arch = "wasm32")]
 use self::dom::Controller;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use self::dom::{CompositeListFocus, CompositeListKind, menu_destination};
 
 /// Arrow keys that navigate a linear list in DOM order.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

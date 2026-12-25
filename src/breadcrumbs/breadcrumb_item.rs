@@ -4,6 +4,7 @@ use dioxus::core::{DynamicNode, TemplateNode, current_scope_id};
 use dioxus::prelude::*;
 
 use super::component::{BreadcrumbContext, BreadcrumbsVariant};
+use super::current::use_current_marker;
 use crate::ButtonSize;
 use crate::dropdown_menu::{DropdownMenu, DropdownMenuOption, DropdownMenuTriggerProps};
 use crate::link::{LinkComponentType, render_navigation_anchor_with_click, use_link_component};
@@ -52,12 +53,7 @@ pub fn BreadcrumbItem(
     let settings = try_consume_context::<BreadcrumbContext>()
         .map(|context| (context.0)())
         .unwrap_or_default();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
+    let mount_current = use_current_marker(id.clone());
     let content = rsx! {
         if let Some(icon) = start_icon.filter(is_renderable) {
             span { class: "astryx-breadcrumb-item__icon", {icon} }
@@ -96,7 +92,6 @@ pub fn BreadcrumbItem(
         rsx! { button { r#type: "button", class: "astryx-breadcrumb-item__content astryx-breadcrumb-item__link", onclick: on_click.unwrap_or_default(), {content} } }
     };
     let separator = settings.separator.filter(|node| !is_slash_separator(node));
-    let mount_id = id.clone();
     let attributes: Vec<_> = attributes
         .into_iter()
         .filter(|attr| {
@@ -110,10 +105,7 @@ pub fn BreadcrumbItem(
         li { class: "astryx-breadcrumb-item {class}", style: (!style.is_empty()).then_some(style),
             "data-astryx-breadcrumb-item": id, "data-current": state, "data-variant": settings.variant.as_str(),
             onmounted: move |event| {
-                if let Some(previous) = *controller.peek() { let _ = previous.send(false); }
-                let eval = document::eval(include_str!("breadcrumb_current.js"));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
+                mount_current.call(event.clone());
                 if let Some(callback) = onmounted { callback.call(event); }
             },
             ..attributes,

@@ -1,9 +1,15 @@
+#[cfg(target_arch = "wasm32")]
+use std::{cell::RefCell, rc::Rc};
+
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::dropdown_menu::SubMenuRegions;
 use crate::i18n::use_message;
 use crate::{DropdownMenuPresentation, ElementSize, NavHeadingMenu, SizeValue, use_size};
+
+#[cfg(target_arch = "wasm32")]
+use super::browser::Controller;
 
 /// Native element used for the context region.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -33,7 +39,6 @@ pub fn ContextMenu(
     #[props(default)] on_open_change: Option<EventHandler<bool>>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-context-menu-{}", current_scope_id().0));
-    let mount_id = id.clone();
     let size = use_size(size);
     let default_label = use_message("@astryx.contextMenu.label", "Context menu");
     let label = if label.is_empty() {
@@ -61,17 +66,28 @@ pub fn ContextMenu(
             }
         },
     };
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let notify = use_callback(move |open| {
-        if let Some(handler) = on_open_change {
-            handler.call(open);
+    #[cfg(target_arch = "wasm32")]
+    let onmounted = {
+        let notify = use_callback(move |open| {
+            if let Some(handler) = on_open_change {
+                handler.call(open);
+            }
+        });
+        let controller = use_hook(|| Rc::new(RefCell::new(None::<Controller>)));
+        let cleanup = controller.clone();
+        use_drop(move || drop(cleanup.borrow_mut().take()));
+        move |event: MountedEvent| {
+            drop(controller.borrow_mut().take());
+            let mounted = event
+                .data()
+                .downcast::<web_sys::Element>()
+                .cloned()
+                .and_then(|menu| Controller::mount(menu, notify));
+            *controller.borrow_mut() = mounted;
         }
-    });
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = on_open_change;
     let rows = rsx! {
         NavHeadingMenu { id: "{id}-rows", class: "astryx-context-menu__rows", size, tabindex: -1,
             "aria-label": label,
@@ -83,18 +99,11 @@ pub fn ContextMenu(
         div { id: id.clone(), class: "astryx-context-menu", popover: "manual", tabindex: -1,
             "data-menu-row-size": size.as_str(), "data-menu-presentation": presentation,
             "data-menu-width": menu_width, "data-menu-disabled": is_disabled.to_string(),
-            onmounted: move |_: MountedEvent| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(concat!(
-                    include_str!("../dropdown_menu/menu_item_roles.js"),
-                    include_str!("../dropdown_menu/dropdown_submenus.js"),
-                    include_str!("context_menu.js"),
-                ));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(open) = eval.recv::<bool>().await { notify.call(open); }
-                });
+            onmounted: move |event: MountedEvent| {
+                #[cfg(target_arch = "wasm32")]
+                onmounted(event);
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = event;
             },
             div { class: "astryx-context-menu__handle", "aria-hidden": "true", hidden: true }
             h3 { id: "{id}-title", class: "astryx-context-menu__title", hidden: true }

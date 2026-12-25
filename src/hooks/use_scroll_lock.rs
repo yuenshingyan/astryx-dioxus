@@ -1,16 +1,20 @@
 // Adapted from Astryx useScrollLock. See docs/use-scroll-lock-port.md.
 
-use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+mod bindings;
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(any(target_arch = "wasm32", test))]
+mod pan;
+#[cfg(target_arch = "wasm32")]
+mod root_scroll_styles;
+#[cfg(target_arch = "wasm32")]
+mod scrollbar_gutter;
+#[cfg(target_arch = "wasm32")]
+mod touch_guard;
 
-const CONTROLLER: &str = concat!(
-    include_str!("root_scroll_styles.js"),
-    "\n",
-    include_str!("scrollbar_gutter.js"),
-    "\n",
-    include_str!("scroll_lock_touch_guard.js"),
-    "\n",
-    include_str!("use_scroll_lock.js"),
-);
+#[cfg(target_arch = "wasm32")]
+use self::browser::use_document_scroll_lock;
 
 /// Locks page scrolling while `is_locked` is true, without rendering any UI.
 ///
@@ -19,19 +23,8 @@ const CONTROLLER: &str = concat!(
 /// It leaves the page at its current scroll offset and releases its lock when
 /// disabled or unmounted. Other active callers keep the page locked.
 pub fn use_scroll_lock(is_locked: bool) {
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_effect(use_reactive((&is_locked,), move |(is_locked,)| {
-        if is_locked {
-            if controller.peek().is_none() {
-                controller.set(Some(document::eval(CONTROLLER)));
-            }
-        } else if let Some(eval) = controller.take() {
-            let _ = eval.send(());
-        }
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    use_document_scroll_lock(is_locked);
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = is_locked;
 }

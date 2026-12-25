@@ -4,12 +4,11 @@ use std::rc::Rc;
 use dioxus::core::{Runtime, current_scope_id, use_hook_with_cleanup};
 use dioxus::prelude::*;
 use wasm_bindgen::JsCast;
-use web_sys::js_sys::eval;
 use web_sys::{HtmlElement, KeyboardEvent};
 
 use super::Hotkey;
 use crate::hooks::use_clickable_container::native::NativeListener;
-use crate::utils::is_apple_platform::IS_APPLE_PLATFORM;
+use crate::utils::is_apple_platform::is_apple_platform;
 
 struct Combo {
     key: String,
@@ -105,12 +104,7 @@ pub(super) fn use_window_hotkeys(hotkeys: impl IntoIterator<Item = Hotkey>) {
         let Some(window) = web_sys::window() else {
             return;
         };
-        let is_apple = eval(&format!(
-            "(()=>{{{IS_APPLE_PLATFORM}\nreturn isApplePlatform();}})()"
-        ))
-        .ok()
-        .and_then(|result| result.as_bool())
-        .unwrap_or(false);
+        let is_apple = is_apple_platform();
         let latest = latest.clone();
         let runtime = runtime.clone();
         *listener.borrow_mut() =

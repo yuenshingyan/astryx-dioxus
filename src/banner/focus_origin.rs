@@ -1,19 +1,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen};
+use wasm_bindgen::{JsCast, JsValue, throw_val};
+use web_sys::js_sys::Reflect;
 use web_sys::{Element, Event, HtmlElement};
 
 use crate::hooks::use_clickable_container::native::NativeListener;
-
-// Only focusin uses this binding. It avoids expanding the shared web-sys features.
-#[wasm_bindgen(
-    inline_js = "export function bannerRelatedTarget(event) { return event.relatedTarget; }"
-)]
-extern "C" {
-    #[wasm_bindgen(js_name = bannerRelatedTarget)]
-    fn related_target(event: &Event) -> JsValue;
-}
 
 pub(super) struct FocusOrigin {
     origin: Rc<RefCell<Option<HtmlElement>>>,
@@ -39,7 +31,12 @@ impl FocusOrigin {
             })
             .ok()
         };
-        let focus = listen("focusin", |event, _| related_target(event).dyn_into().ok())?;
+        let focus = listen("focusin", |event, _| {
+            Reflect::get(event, &JsValue::from_str("relatedTarget"))
+                .unwrap_or_else(|error| throw_val(error))
+                .dyn_into()
+                .ok()
+        })?;
         // Pointerdown can see the origin before the browser moves (or clears) focus.
         let pointer = listen("pointerdown", |_, root| {
             root.owner_document()?.active_element()?.dyn_into().ok()

@@ -5,6 +5,8 @@ use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
 mod dom;
+#[cfg(any(target_arch = "wasm32", test))]
+mod policy;
 
 /// Pointer that opened a press-driven menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

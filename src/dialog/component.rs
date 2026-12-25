@@ -2,10 +2,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_dialog_browser;
 use super::dialog_context::DialogContext;
-use crate::layer::input_hold::ENTRANCE_INPUT_CONTROLLER;
 use crate::layout::padding::spacing_step_css;
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerContentBoundary, SizeValue, SizeValueError, SpacingStep};
 
 /// Which automatic dismissal methods a dialog allows.
@@ -129,19 +129,16 @@ pub fn Dialog(
         (_, Some(_)) => DialogNameMode::Label,
         _ => DialogNameMode::Automatic,
     };
-    let mount_owner = owner.clone();
-    let request_close = use_callback(move |()| on_open_change.call(false));
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    use_effect(use_reactive((&is_inline,), move |(is_inline,)| {
-        if is_inline && let Some(eval) = controller.take() {
-            let _ = eval.send(());
-        }
-    }));
+    #[cfg(target_arch = "wasm32")]
+    let onmounted = use_dialog_browser(
+        is_inline,
+        use_callback(move |()| on_open_change.call(false)),
+    );
+    #[cfg(not(target_arch = "wasm32"))]
+    let onmounted = {
+        let _ = on_open_change;
+        |_: MountedEvent| {}
+    };
     let width = width
         .as_ref()
         .map(SizeValue::as_css)
@@ -213,18 +210,7 @@ pub fn Dialog(
             "data-astryx-dialog-owner": owner, "data-dialog-name-mode": name_mode.as_str(),
             style, role, "aria-label": label, "aria-labelledby": labelled_by,
             onclick: move |event| event.stop_propagation(),
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(&format!(
-                    "{INPUT_STREAM_CONTROLLER}\n{ENTRANCE_INPUT_CONTROLLER}\n{}",
-                    include_str!("dialog.js"),
-                ));
-                let _ = eval.send(mount_owner.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while eval.recv::<bool>().await.is_ok() { request_close.call(()); }
-                });
-            },
+            onmounted,
             ..attributes,
             LayerContentBoundary { {children} }
         }

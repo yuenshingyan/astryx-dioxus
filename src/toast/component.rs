@@ -4,7 +4,8 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::ToastContentRenderProps;
-use crate::hooks::use_clickable_container::INTERACTIVE_SELECTORS;
+#[cfg(target_arch = "wasm32")]
+use super::toast_timer::use_timer;
 use crate::{Button, ButtonSize, ButtonVariant};
 
 /// Severity of a notification.
@@ -40,7 +41,6 @@ pub fn Toast(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-toast-{}", current_scope_id().0));
-    let mount_id = id.clone();
     let mut dismissed = use_signal(|| false);
     let dismiss = use_callback(move |reason| {
         if !*dismissed.peek() {
@@ -48,12 +48,8 @@ pub fn Toast(
             on_dismiss.call(reason);
         }
     });
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount = use_timer(dismiss);
     let is_error = r#type == ToastType::Error;
     let data_attributes = attributes
         .into_iter()
@@ -99,18 +95,11 @@ pub fn Toast(
             role: has_custom_content.then_some(if is_error { "alert" } else { "status" }),
             "data-duration": (is_auto_hide && !dismissed()).then(|| auto_hide_duration.to_string()),
             "data-dismissed": dismissed().then_some("true"),
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(concat!(
-                    include_str!("toast_gesture.js"), "\n", include_str!("toast_timer.js")
-                ));
-                let _ = eval.send((&mount_id, INTERACTIVE_SELECTORS));
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(is_auto) = eval.recv::<bool>().await {
-                        dismiss.call(if is_auto { ToastDismissReason::Auto } else { ToastDismissReason::Manual });
-                    }
-                });
+            onmounted: move |event| {
+                #[cfg(target_arch = "wasm32")]
+                mount(event);
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = event;
             },
             ..data_attributes,
             {content}

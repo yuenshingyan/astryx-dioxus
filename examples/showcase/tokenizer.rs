@@ -1,4 +1,12 @@
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::closure::Closure;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::{JsCast, JsValue};
+#[cfg(target_arch = "wasm32")]
+use web_sys::Window;
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Function, Object, Reflect};
 
 use astryx_dioxus::{
     BaseTypeaheadOption, Button, ButtonSize, FieldStatusInput, FieldStatusPlacement,
@@ -7,6 +15,9 @@ use astryx_dioxus::{
     TokenizerSearchRequest, TokenizerSearchSource, TokenizerStatusVariant,
     TokenizerTokenRenderProps, TokenizerWithClear, TokenizerWithOptions,
 };
+
+#[cfg(target_arch = "wasm32")]
+use super::demo_async::{Settlement, wait_for};
 
 #[component]
 pub(super) fn TokenizerExamples() -> Element {
@@ -426,6 +437,63 @@ fn TokenizerSearchContractExamples() -> Element {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+struct SearchRelease {
+    window: Window,
+    property: JsValue,
+    callback: Closure<dyn Fn()>,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl SearchRelease {
+    fn register(name: &str, settle: Settlement<()>) -> Option<Self> {
+        let window = web_sys::window()?;
+        let performance = Reflect::get(window.as_ref(), &JsValue::from_str("performance")).ok()?;
+        let now = Reflect::get(&performance, &JsValue::from_str("now"))
+            .ok()?
+            .dyn_into::<Function>()
+            .ok()?;
+        let now = now.call0(&performance).ok()?;
+        let times_key = JsValue::from_str("tokenizerProbeTimes");
+        let times = Reflect::get(window.as_ref(), &times_key).ok()?;
+        let times = if times.is_null() || times.is_undefined() {
+            let times = JsValue::from(Object::new());
+            Reflect::set(window.as_ref(), &times_key, &times)
+                .ok()?
+                .then_some(())?;
+            times
+        } else {
+            times
+        };
+        Reflect::set(&times, &JsValue::from_str(name), &now)
+            .ok()?
+            .then_some(())?;
+
+        let property = JsValue::from_str(&format!("tokenizerRelease-{name}"));
+        let callback = Closure::wrap_aborting(Box::new(move || settle(())) as Box<dyn Fn()>);
+        Reflect::set(window.as_ref(), &property, callback.as_ref())
+            .ok()?
+            .then_some(())?;
+        Some(Self {
+            window,
+            property,
+            callback,
+        })
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for SearchRelease {
+    fn drop(&mut self) {
+        // An older request must not remove the release control of its replacement.
+        if Reflect::get(self.window.as_ref(), &self.property)
+            .is_ok_and(|current| current.eq(self.callback.as_ref()))
+        {
+            let _ = Reflect::delete_property(self.window.unchecked_ref::<Object>(), &self.property);
+        }
+    }
+}
+
 #[component]
 fn TokenizerSourceProbe(
     name: String,
@@ -449,6 +517,7 @@ fn TokenizerSourceProbe(
             .skip(1)
             .collect()
     });
+    #[cfg(target_arch = "wasm32")]
     let key = name.clone();
     let remote = use_callback(move |request: TokenizerSearchRequest| {
         calls.set(if request.query.is_empty() {
@@ -458,12 +527,17 @@ fn TokenizerSourceProbe(
         });
         late_update.set(Some(request.update));
         request.update.call(items(&["Alpha", "Beta"]));
-        let script = format!(
-            "window.tokenizerProbeTimes ??= {{}}; window.tokenizerProbeTimes['{key}'] = performance.now(); await new Promise(resolve => {{ window['tokenizerRelease-{key}'] = resolve; }}); dioxus.send(true);"
-        );
+        #[cfg(target_arch = "wasm32")]
+        let key = key.clone();
         Box::pin(async move {
-            let mut gate = document::eval(&script);
-            let _ = gate.recv::<bool>().await;
+            #[cfg(target_arch = "wasm32")]
+            {
+                let (settle, result) = wait_for(None);
+                let Some(_release) = SearchRelease::register(&key, settle) else {
+                    return Vec::new();
+                };
+                let _ = result.await;
+            }
             request.update.call(vec![
                 BaseTypeaheadOption {
                     id: "2".into(),

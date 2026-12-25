@@ -1,3 +1,11 @@
+#[cfg(any(target_arch = "wasm32", test))]
+pub(crate) mod compute_overflow;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod scroll_keyboard_delegation;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod scroll_owner_registry;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod use_action_group_tracking;
 pub(crate) mod use_announce;
 pub(crate) mod use_announce_rendered_text;
 pub(crate) mod use_auto_media_mode;
@@ -17,6 +25,7 @@ pub(crate) mod use_interactive_role;
 pub(crate) mod use_list_focus;
 pub(crate) mod use_long_press;
 pub(crate) mod use_media_query;
+pub(crate) mod use_menu_hover;
 pub(crate) mod use_menu_press;
 pub(crate) mod use_merged_refs;
 pub(crate) mod use_overflow;

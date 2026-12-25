@@ -17,6 +17,8 @@ use crate::{
     InputStatusType, SizeValue, SpacingStep, Spinner, SpinnerSize, VisuallyHidden, use_size,
 };
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::{RuntimeEvent, use_runtime};
 use super::navigation::{Typeahead, key_time, step};
 use super::selector_row_layout_context::InlineSelectorValue;
 use super::{
@@ -72,7 +74,7 @@ pub fn SelectorWithOptions(
     let is_read_only = is_read_only && !is_disabled;
     let can_edit = !is_disabled && !is_read_only;
     let size = use_size(size).as_str();
-    let mut compact = use_signal(|| false);
+    let compact = use_signal(|| false);
     let mut open_sheet = use_signal(|| None::<bool>);
     let mut query = use_signal(String::new);
     let mut highlighted = use_signal(|| None::<String>);
@@ -99,15 +101,19 @@ pub fn SelectorWithOptions(
     }));
     let popover_close = use_callback(move |_: bool| close.call(()));
     let (_, _, popover_mount) = use_popover(id.clone(), Some(is_open), Some(popover_close));
-    let mount = use_runtime(
-        id.clone(),
-        use_callback(move |message: String| match message.as_str() {
-            "compact" => compact.set(true),
-            "wide" => compact.set(false),
-            "blur" => close.call(()),
-            _ => (),
-        }),
-    );
+    #[cfg(target_arch = "wasm32")]
+    let mount = {
+        let mut compact = compact;
+        use_runtime(
+            id.clone(),
+            use_callback(move |event| match event {
+                RuntimeEvent::Layout { is_compact } => compact.set(is_compact),
+                RuntimeEvent::Blur => close.call(()),
+            }),
+        )
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = EventHandler::<MountedEvent>::new(|_| {});
 
     let options = filter_options(&options, "", &mut HashSet::new());
     let mut all = Vec::new();
@@ -540,28 +546,6 @@ pub fn SelectorWithOptions(
             is_label_hidden, is_optional, is_required, is_disabled, {control}
         }
     }
-}
-
-fn use_runtime(id: String, receive: EventHandler<String>) -> EventHandler<MountedEvent> {
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    EventHandler::new(move |_| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-        let mut eval = document::eval(include_str!("selector_runtime.js"));
-        let _ = eval.send(id.clone());
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(message) = eval.recv::<String>().await {
-                receive.call(message);
-            }
-        });
-    })
 }
 
 fn focus_node(node: Signal<Option<MountedEvent>>) {

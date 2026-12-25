@@ -7,6 +7,11 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+use self::demo_async::wait_for;
+
+#[path = "showcase/demo_async.rs"]
+mod demo_async;
+
 #[path = "../src/toast/pattern.rs"]
 mod toast_pattern;
 
@@ -1024,7 +1029,7 @@ fn App() -> Element {
                         click_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
                             Box::pin(async move {
                                 count += 1;
-                                let _ = document::eval("await new Promise(resolve => setTimeout(resolve, 800)); return true;").await;
+                                let _ = wait_for(Some((800, ()))).1.await;
                             })
                         },
                     }
@@ -1036,7 +1041,7 @@ fn App() -> Element {
                         click_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
                             Box::pin(async move {
                                 count += 1;
-                                let _ = document::eval("await new Promise(resolve => setTimeout(resolve, 800)); return true;").await;
+                                let _ = wait_for(Some((800, ()))).1.await;
                             })
                         },
                     }

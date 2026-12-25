@@ -1,28 +1,12 @@
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
-
 use super::{PowerSearchDateRange, PowerSearchRangePart, PowerSearchRelativeUnit};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/power_search/date_zone.js")]
-extern "C" {
-    #[wasm_bindgen(js_name = powerSearchNow)]
-    fn browser_now() -> f64;
-    #[wasm_bindgen(js_name = powerSearchWallTime)]
-    fn wall_time(seconds: f64, zone: Option<String>, is_date_only: bool) -> Option<String>;
-    #[wasm_bindgen(js_name = powerSearchInstant)]
-    fn instant(text: &str, zone: Option<String>) -> f64;
-    #[wasm_bindgen(js_name = powerSearchDateLabel)]
-    fn date_label(
-        seconds: f64,
-        zone: Option<String>,
-        locale: &str,
-        is_date_only: bool,
-    ) -> Option<String>;
-}
+mod browser;
+#[cfg(target_arch = "wasm32")]
+use self::browser::{browser_now, date_label, instant, wall_time};
 
 #[derive(Clone, PartialEq)]
 pub(super) struct PowerSearchDateContext {

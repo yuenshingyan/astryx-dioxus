@@ -1,3 +1,5 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 mod dropdown_menu_checkbox_item;
 mod dropdown_menu_context;
@@ -7,6 +9,14 @@ mod dropdown_menu_item;
 mod dropdown_menu_radio_group;
 mod dropdown_menu_radio_item;
 mod dropdown_menu_sub_menu;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod dropdown_submenus;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod menu_item_roles;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod menu_platform;
+#[cfg(target_arch = "wasm32")]
+mod submenu_visibility;
 
 pub use component::{
     DropdownMenu, DropdownMenuAlignment, DropdownMenuButton, DropdownMenuItemData,

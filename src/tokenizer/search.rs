@@ -7,6 +7,19 @@ use dioxus::prelude::*;
 
 use crate::BaseTypeaheadOption;
 
+#[cfg(target_arch = "wasm32")]
+mod delay;
+
+async fn wait_for_search(delay_ms: u32) -> bool {
+    if delay_ms == 0 {
+        return true;
+    }
+    #[cfg(target_arch = "wasm32")]
+    return delay::wait(delay_ms).await;
+    #[cfg(not(target_arch = "wasm32"))]
+    false
+}
+
 /// A source request. An empty query denotes a bootstrap request.
 #[derive(Clone)]
 pub struct TokenizerSearchRequest {
@@ -82,21 +95,15 @@ struct SearchResults {
     is_busy: bool,
 }
 
-#[derive(Clone, Copy, Default)]
-struct PendingSearch {
-    task: Option<Task>,
-    timer: Option<document::Eval>,
-}
-
-impl PendingSearch {
-    fn cancel(self) {
-        if let Some(timer) = self.timer {
-            let _ = timer.send(0);
-        }
-        if let Some(task) = self.task {
-            task.cancel();
-        }
+fn cancel_pending(mut pending: CopyValue<Option<Task>>, mut generation: CopyValue<u64>) -> u64 {
+    let ticket = generation.with(|current| current.wrapping_add(1));
+    generation.set(ticket);
+    let previous = *pending.peek();
+    pending.set(None);
+    if let Some(task) = previous {
+        task.cancel();
     }
+    ticket
 }
 
 pub(super) fn use_tokenizer_search(
@@ -104,18 +111,16 @@ pub(super) fn use_tokenizer_search(
     query: Option<String>,
     debounce_ms: u32,
 ) -> (Vec<BaseTypeaheadOption>, bool) {
-    let mut pending = use_hook(|| CopyValue::new(PendingSearch::default()));
+    let mut pending = use_hook(|| CopyValue::new(None::<Task>));
     let mut results = use_signal(SearchResults::default);
-    let mut generation = use_hook(|| CopyValue::new(0_u64));
-    use_drop(move || pending.read().cancel());
+    let generation = use_hook(|| CopyValue::new(0_u64));
+    use_drop(move || {
+        cancel_pending(pending, generation);
+    });
     use_effect(use_reactive(
         (&source, &query, &debounce_ms),
         move |(source, query, debounce_ms)| {
-            let previous = *pending.read();
-            previous.cancel();
-            pending.set(PendingSearch::default());
-            let ticket = generation.with(|current| current.wrapping_add(1));
-            generation.set(ticket);
+            let ticket = cancel_pending(pending, generation);
             let (Some(source), Some(query)) = (source, query) else {
                 results.set(SearchResults::default());
                 return;
@@ -142,24 +147,14 @@ pub(super) fn use_tokenizer_search(
             match source {
                 TokenizerSearchSource::Local(search) => finish(search.call(request)),
                 TokenizerSearchSource::Async(search) => {
-                    let timer = (delay > 0).then(|| {
-                        let timer = document::eval(include_str!("search_delay.js"));
-                        let _ = timer.send(delay);
-                        timer
-                    });
                     let task = spawn(async move {
-                        if let Some(mut timer) = timer
-                            && !matches!(timer.recv::<bool>().await, Ok(true))
-                        {
+                        if wait_for_search(delay).await {
+                            finish(search.call(request).await);
+                        } else {
                             finish(Vec::new());
-                            return;
                         }
-                        finish(search.call(request).await);
                     });
-                    pending.set(PendingSearch {
-                        task: Some(task),
-                        timer,
-                    });
+                    pending.set(Some(task));
                 }
             }
         },

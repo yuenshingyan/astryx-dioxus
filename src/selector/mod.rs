@@ -1,5 +1,7 @@
 pub use component::{Selector, SelectorChoice, SelectorProps};
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 mod navigation;
 mod selector_option;

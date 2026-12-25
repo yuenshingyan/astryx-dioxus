@@ -4,6 +4,7 @@
 #[path = "text.rs"]
 mod component;
 pub(crate) mod text_clamp_context;
+pub(crate) mod truncation_tooltip;
 mod use_truncation;
 
 use crate::theme::TextColor;

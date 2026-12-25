@@ -2,6 +2,8 @@
 
 use dioxus::prelude::*;
 
+#[cfg(any(target_arch = "wasm32", test))]
+mod duration;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

@@ -5,3 +5,4 @@ pub use component::{
 };
 
 mod component;
+mod trigger;

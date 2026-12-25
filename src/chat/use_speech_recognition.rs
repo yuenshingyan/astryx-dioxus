@@ -1,18 +1,28 @@
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 
 use crate::i18n::use_locale;
+
+#[cfg(target_arch = "wasm32")]
+pub(super) mod browser;
+#[cfg(target_arch = "wasm32")]
+use self::browser::{RecognitionUpdate, SpeechController};
 
 /// Browser speech recognition state and controls. Unsupported renderers stay idle.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SpeechRecognition {
     status: Signal<RecognitionStatus>,
     interim: Signal<String>,
-    controller: Signal<Option<document::Eval>>,
+    #[cfg(target_arch = "wasm32")]
+    controller: Signal<Option<Rc<SpeechController>>>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
 enum RecognitionStatus {
     Unsupported,
+    #[cfg(target_arch = "wasm32")]
     Ready,
     Listening,
 }
@@ -35,8 +45,14 @@ impl SpeechRecognition {
 
     /// Start or gracefully stop recognition. This is inert when unsupported.
     pub fn toggle(self) {
-        if let Some(eval) = *self.controller.peek() {
-            let _ = eval.send(("toggle", ""));
+        #[cfg(target_arch = "wasm32")]
+        if let Some(controller) = self
+            .controller
+            .try_peek()
+            .ok()
+            .and_then(|slot| slot.clone())
+        {
+            controller.toggle();
         }
     }
 
@@ -53,42 +69,45 @@ pub fn use_speech_recognition(
 ) -> SpeechRecognition {
     let provider_locale = use_locale();
     let language = language.unwrap_or(provider_locale);
-    let on_result = use_callback(on_result);
-    let mut status = use_signal(|| RecognitionStatus::Unsupported);
-    let mut interim = use_signal(String::new);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_effect(use_reactive((&language,), move |(language,)| {
-        let eval = if let Some(eval) = *controller.peek() {
-            eval
-        } else {
-            let mut eval = document::eval(include_str!("use_speech_recognition.js"));
-            controller.set(Some(eval));
-            spawn(async move {
-                while let Ok((action, text)) = eval.recv::<(String, String)>().await {
-                    match action.as_str() {
-                        "ready" => {
-                            interim.set(String::new());
-                            status.set(RecognitionStatus::Ready);
-                        }
-                        "listening" => status.set(RecognitionStatus::Listening),
-                        "interim" => interim.set(text),
-                        "final" => on_result.call(text),
-                        _ => break,
-                    }
-                }
-            });
-            eval
-        };
-        let _ = eval.send(("language", language));
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(("dispose", ""));
-        }
-    });
+    let status = use_signal(|| RecognitionStatus::Unsupported);
+    let interim = use_signal(String::new);
+    #[cfg(target_arch = "wasm32")]
+    let controller = {
+        let on_result = use_callback(on_result);
+        let mut status = status;
+        let mut interim = interim;
+        let mut controller = use_signal(|| None::<Rc<SpeechController>>);
+        let update = use_callback(move |event| match event {
+            RecognitionUpdate::Ready => {
+                interim.set(String::new());
+                status.set(RecognitionStatus::Ready);
+            }
+            RecognitionUpdate::Listening => status.set(RecognitionStatus::Listening),
+            RecognitionUpdate::Interim(text) => interim.set(text),
+            RecognitionUpdate::Final(text) => on_result.call(text),
+        });
+        use_effect(use_reactive((&language,), move |(language,)| {
+            let current = controller.peek().clone();
+            if let Some(current) = current {
+                current.set_language(language);
+            } else if let Some(current) = SpeechController::new(language, update) {
+                controller.set(Some(current));
+                update.call(RecognitionUpdate::Ready);
+            }
+        }));
+        use_drop(move || {
+            if let Some(current) = controller.replace(None) {
+                current.dispose();
+            }
+        });
+        controller
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (language, on_result);
     SpeechRecognition {
         status,
         interim,
+        #[cfg(target_arch = "wasm32")]
         controller,
     }
 }

@@ -5,7 +5,12 @@ use wasm_bindgen::JsCast;
 #[cfg(target_arch = "wasm32")]
 use web_sys::{Element as DomElement, HtmlInputElement};
 
+#[cfg(target_arch = "wasm32")]
+use self::browser::format_display;
 use crate::TimeInputHourFormat;
+
+#[cfg(target_arch = "wasm32")]
+mod browser;
 
 type DisplayRequest = (String, String, String, Option<&'static str>);
 type DisplayText = (Option<String>, Option<String>);
@@ -32,15 +37,10 @@ pub(super) fn use_native_display(
             if !is_mounted || (request.0.is_empty() && request.1.is_empty()) {
                 return;
             }
-            let eval = document::eval(include_str!("native_display.js"));
-            if eval.send(&request).is_ok() {
-                spawn(async move {
-                    if let Ok(text) = eval.join::<DisplayText>().await
-                        && *request_id.peek() == id
-                    {
-                        formatted.set(Some((request, text)));
-                    }
-                });
+            if let Some(text) = format_native_display(&request)
+                && *request_id.peek() == id
+            {
+                formatted.set(Some((request, text)));
             }
         },
     ));
@@ -50,6 +50,20 @@ pub(super) fn use_native_display(
         .filter(|(previous, _)| *previous == request)
         .map(|(_, text)| text.clone())
         .unwrap_or_default()
+}
+
+fn format_native_display(request: &DisplayRequest) -> Option<DisplayText> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        format_display(&request.0, &request.1, &request.2, request.3).ok()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        // Native renderers have no browser Intl formatter; keep the existing
+        // unformatted presentation until a client can resolve it.
+        let _ = request;
+        None
+    }
 }
 
 /// A native selection can emit `input` and then `change` for the same value.

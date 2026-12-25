@@ -1,19 +1,35 @@
 // Adapted from Astryx usePressFeedback. See THIRD_PARTY_NOTICES.md.
 
+#[cfg(target_arch = "wasm32")]
+use std::cell::RefCell;
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::Element as DomElement;
 
-use crate::tooltip::use_tooltip::{
-    TOOLTIP_CONTROLLER, TRUNCATION_LAYER_PRESENTATION, TRUNCATION_PRESENTATION,
-};
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(target_arch = "wasm32")]
+mod native;
 
-pub(crate) const PRESS_FEEDBACK_CONTROLLER: &str = concat!(
-    include_str!("../../motion/theme_timing.js"),
-    "\n",
-    include_str!("press_feedback.js")
-);
+#[cfg(target_arch = "wasm32")]
+use self::browser::find_root;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use self::browser::{PressRegistration, cancel_registered_press};
+use crate::text::truncation_tooltip::use_truncation_tooltip;
+
+/// Cancel the library-owned press paint for the internal native-event probe.
+///
+/// The standalone probe compiles the real event-boundary source separately,
+/// but it must cancel registrations in this library's registry, not a copy.
+#[cfg(target_arch = "wasm32")]
+#[doc(hidden)]
+pub fn cancel_registered_press_for_probe(root: &DomElement) {
+    cancel_registered_press(root);
+}
 
 /// DOM bridge data; activation and async operations remain caller-owned.
 #[derive(Clone, PartialEq)]
@@ -26,25 +42,78 @@ pub(crate) struct PressFeedbackConfig {
     pub is_disabled: bool,
 }
 
-type WireConfig = (String, String, Option<String>, bool, bool, bool, bool);
-
-fn start_controller(config: &WireConfig) -> document::Eval {
-    let controller = document::eval(&format!(
-        "{INPUT_STREAM_CONTROLLER}\nconst truncationPresentationUrls = ['{}', '{}'];\n{}\n{}\n{}",
-        TRUNCATION_PRESENTATION,
-        TRUNCATION_LAYER_PRESENTATION,
-        TOOLTIP_CONTROLLER,
-        PRESS_FEEDBACK_CONTROLLER,
-        include_str!("use_press_feedback.js"),
-    ));
-    let _ = controller.send(config.clone());
-    controller
+/// Mount on an already-rendered pressable root. Activation stays caller-owned.
+pub(crate) fn use_press_feedback(config: PressFeedbackConfig) -> EventHandler<MountedEvent> {
+    use_press_binding(config, true)
 }
 
-/// Mount on a pressable root. Link uses data-astryx-feedback-id; Button retains
-/// data-astryx-button-id. This hook neither guards activation nor paints geometry.
-pub(crate) fn use_press_feedback(config: PressFeedbackConfig) -> EventHandler<MountedEvent> {
-    use_feedback_controller(config, false, true)
+/// The renderer adapter also serves explicit-only interest anchors. Keep the
+/// existing route flag for callers; Text owns the separate first-interest hook.
+pub(crate) fn use_feedback_controller(
+    config: PressFeedbackConfig,
+    is_truncation: bool,
+    should_attach: bool,
+) -> EventHandler<MountedEvent> {
+    let truncation = use_truncation_tooltip(
+        config.id.clone(),
+        config.label.clone(),
+        is_truncation && should_attach,
+    );
+    let press = use_press_binding(config, !is_truncation && should_attach);
+    EventHandler::new(move |event: MountedEvent| {
+        press.call(event.clone());
+        truncation.call(event);
+    })
+}
+
+fn use_press_binding(
+    config: PressFeedbackConfig,
+    should_attach: bool,
+) -> EventHandler<MountedEvent> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let owner = use_hook(|| Rc::new(RefCell::new(None::<PressRegistration>)));
+        let mut is_mounted = use_signal(|| false);
+        let cleanup = owner.clone();
+        use_drop(move || drop(cleanup.borrow_mut().take()));
+        let mounted_owner = owner.clone();
+        use_effect(use_reactive(
+            &(config.clone(), should_attach),
+            move |(config, should_attach)| {
+                if is_mounted() {
+                    sync(&mut owner.borrow_mut(), config, should_attach);
+                }
+            },
+        ));
+        EventHandler::new(move |_| {
+            sync(
+                &mut mounted_owner.borrow_mut(),
+                config.clone(),
+                should_attach,
+            );
+            is_mounted.set(true);
+        })
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (config, should_attach);
+        EventHandler::new(|_| {})
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn sync(owner: &mut Option<PressRegistration>, config: PressFeedbackConfig, should_attach: bool) {
+    let root = should_attach.then(|| find_root(&config.id)).flatten();
+    if let Some(root) = &root
+        && let Some(owner) = owner
+            .as_ref()
+            .filter(|owner| owner.matches(root, &config.id))
+    {
+        owner.update(config);
+        return;
+    }
+    drop(owner.take());
+    *owner = root.and_then(|root| PressRegistration::attach(&root, config, None, false));
 }
 
 /// Opt-in stylesheet for local pressables. Load once and apply one class to the
@@ -91,57 +160,4 @@ pub fn use_local_press_feedback() -> UsePressFeedback {
         ],
         on_mounted,
     }
-}
-
-/// Tooltip-only anchors can remain entirely unregistered while disabled. Changing
-/// that option after mount installs/disposes the controller without remounting Text.
-pub(crate) fn use_feedback_controller(
-    config: PressFeedbackConfig,
-    is_truncation: bool,
-    should_attach: bool,
-) -> EventHandler<MountedEvent> {
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut is_mounted = use_signal(|| false);
-    use_drop(move || {
-        if let Some(controller) = *controller.peek() {
-            let _ = controller.send("dispose");
-        }
-    });
-    let config = (
-        config.id,
-        config.label,
-        config.tooltip.filter(|text| !text.trim().is_empty()),
-        config.is_icon_only,
-        config.is_loading,
-        config.is_disabled,
-        is_truncation,
-    );
-    use_effect(use_reactive(
-        &(config.clone(), should_attach),
-        move |(config, should_attach)| {
-            if !is_mounted() {
-                return;
-            }
-            let previous = *controller.peek();
-            if !should_attach {
-                if let Some(previous) = previous {
-                    let _ = previous.send("dispose");
-                    controller.set(None);
-                }
-                return;
-            }
-            if let Some(previous) = previous {
-                let _ = previous.send(config);
-            } else {
-                controller.set(Some(start_controller(&config)));
-            }
-        },
-    ));
-    EventHandler::new(move |_| {
-        if let Some(previous) = *controller.peek() {
-            let _ = previous.send("dispose");
-        }
-        controller.set(should_attach.then(|| start_controller(&config)));
-        is_mounted.set(true);
-    })
 }

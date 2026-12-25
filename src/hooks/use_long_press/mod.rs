@@ -4,7 +4,11 @@ use dioxus::html::onmounted;
 use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
+mod bindings;
+#[cfg(target_arch = "wasm32")]
 mod dom;
+#[cfg(any(target_arch = "wasm32", test))]
+mod state;
 
 const DEFAULT_MOVE_CANCEL_PX: f64 = 10.0;
 

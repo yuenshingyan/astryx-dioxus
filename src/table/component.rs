@@ -13,7 +13,9 @@ use super::plugins::pagination::PaginationSurface;
 use super::plugins::row_index::{TableRowIndex, provide_row_index_header};
 use super::plugins::row_status::{TableRowStatusPlugin, provide_row_status_header};
 use super::plugins::selection::{TableSelectionPlugin, provide_selection_header};
-use super::plugins::sticky_columns::{TableStickyColumns, use_sticky_columns_controller};
+use super::plugins::sticky_columns::TableStickyColumns;
+#[cfg(target_arch = "wasm32")]
+use super::plugins::sticky_columns::use_sticky_columns_controller;
 use super::plugins::tree::{TableTreeData, provide_tree_header};
 use crate::hooks::use_scrollable_area::use_scrollable_area;
 
@@ -165,7 +167,10 @@ pub fn Table(
         .then(|| label.as_deref().unwrap_or("Table"));
     let viewport_id = format!("scrollable-area-{}", current_scope_id().0);
     let mounted = use_scrollable_area(viewport_id.clone(), ("inline", false, true));
+    #[cfg(target_arch = "wasm32")]
     let mount_sticky_columns = use_sticky_columns_controller(viewport_id.clone(), sticky_columns);
+    #[cfg(not(target_arch = "wasm32"))]
+    drop(sticky_columns);
     provide_column_resize(column_resize.clone());
     provide_filtering(
         (data.is_some() || shared_data.is_some())
@@ -237,8 +242,13 @@ pub fn Table(
             role: "group", "aria-label": viewport_label, "aria-labelledby": labelled_by.clone(),
             "data-axis": "inline", "data-scroll-axis": "inline", "data-astryx-scroll-viewport": viewport_id,
             onmounted: move |event: MountedEvent| {
-                mounted.call(event.clone());
-                mount_sticky_columns.call(event);
+                #[cfg(target_arch = "wasm32")]
+                {
+                    mounted.call(event.clone());
+                    mount_sticky_columns.call(event);
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                mounted.call(event);
             },
             div {
                 class: "astryx-scrollable-area__content", "data-scroll-content": "",

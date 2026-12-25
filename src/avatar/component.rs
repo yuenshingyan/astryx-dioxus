@@ -12,6 +12,7 @@ use crate::avatar_group::avatar_group_context::avatar_group_settings;
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
 use crate::link::{LinkComponentType, LinkRenderProps, use_link_component};
 use crate::tooltip::use_tooltip::tooltip_element;
+use crate::utils::dev_warning::dev_warn;
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
 use crate::utils::safe_url::is_safe_url;
@@ -279,13 +280,9 @@ pub fn Avatar(
         use_effect(use_reactive(&should_warn, move |should_warn| {
             if should_warn && !*has_warned.peek() {
                 has_warned.set(true);
-                #[cfg(target_arch = "wasm32")]
-                document::eval(
-                    "console.warn('Avatar: an interactive avatar needs a meaningful accessible name. Pass alt or name.');",
-                );
-                #[cfg(not(target_arch = "wasm32"))]
-                eprintln!(
-                    "Avatar: an interactive avatar needs a meaningful accessible name. Pass alt or name."
+                dev_warn(
+                    "Avatar",
+                    "an interactive avatar needs a meaningful accessible name. Pass alt or name.",
                 );
             }
         }));

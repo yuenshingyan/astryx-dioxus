@@ -1,6 +1,11 @@
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use self::basis::use_basis as use_browser_basis;
 use super::ResizeDirection;
+
+#[cfg(target_arch = "wasm32")]
+mod basis;
 
 const FALLBACK_BASIS: f64 = 1200.0;
 
@@ -341,34 +346,13 @@ pub fn use_resizable(options: ResizableOptions) -> ResizableRegion {
 }
 
 fn use_basis(id: Option<String>, direction: ResizeDirection) -> Signal<Option<f64>> {
-    let mut measurement = use_signal(|| None::<f64>);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut generation = use_signal(|| 0_u64);
-    use_effect(use_reactive(&(id, direction), move |(id, direction)| {
-        let current = generation.peek().wrapping_add(1);
-        generation.set(current);
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-        measurement.set(None);
-        let mut eval = document::eval(include_str!("measure_resize_basis.js"));
-        let _ = eval.send((id, direction == ResizeDirection::Vertical));
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(next) = eval.recv::<Option<f64>>().await {
-                if *generation.peek() != current {
-                    break;
-                }
-                if *measurement.peek() != next {
-                    measurement.set(next);
-                }
-            }
-        });
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    measurement
+    #[cfg(target_arch = "wasm32")]
+    {
+        use_browser_basis(id, direction == ResizeDirection::Vertical)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (id, direction);
+        use_signal(|| None)
+    }
 }

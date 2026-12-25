@@ -3,6 +3,11 @@ use dioxus::prelude::*;
 
 use crate::date_input::is_valid_date;
 
+#[cfg(target_arch = "wasm32")]
+pub(super) mod browser;
+#[cfg(any(test, target_arch = "wasm32"))]
+pub(super) mod date_navigation;
+
 pub(super) const MONTHS: [&str; 12] = [
     "January",
     "February",
@@ -64,11 +69,12 @@ pub fn Calendar(
     };
     let mut view = use_signal(|| initial.map(month_index));
     let mut focused = use_signal(|| initial.map_or(1, |(_, _, day)| day));
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
+    #[cfg(target_arch = "wasm32")]
+    let mount_focus = browser::use_focus_controller(grid_id.clone(), move |date @ (_, _, day)| {
+        let mut focus_day = focused;
+        let mut month_view = view;
+        focus_day.set(day);
+        month_view.set(Some(month_index(date)));
     });
     if (!has_automatic_focus && initial.is_none())
         || [&value, &min, &max]
@@ -87,16 +93,12 @@ pub fn Calendar(
         return rsx! {
             div { class: "astryx-calendar", "aria-busy": "true",
                 onmounted: move |_| {
-                    let eval = document::eval(include_str!("calendar_today.js"));
-                    spawn(async move {
-                        if let Ok(iso) = eval.join::<String>().await
-                            && let Some(date) = parse_date(&iso)
-                        {
-                            let target @ (_, _, day) = clamp_date(date, lower, upper);
-                            focused.set(day);
-                            view.set(Some(month_index(target)));
-                        }
-                    });
+                    #[cfg(target_arch = "wasm32")]
+                    if let Some(date) = browser::local_today() {
+                        let target @ (_, _, day) = clamp_date(date, lower, upper);
+                        focused.set(day);
+                        view.set(Some(month_index(target)));
+                    }
                 },
             }
         };
@@ -134,18 +136,8 @@ pub fn Calendar(
             table { id: grid_id.clone(), role: "grid", "aria-labelledby": title_id,
                 "data-min": min, "data-max": max, "data-month": index.to_string(),
                 onmounted: move |_| {
-                    if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                    let mut eval = document::eval(include_str!("calendar_focus.js"));
-                    let _ = eval.send(grid_id.clone());
-                    controller.set(Some(eval));
-                    spawn(async move {
-                        while let Ok(date) = eval.recv::<String>().await {
-                            if let Some(target @ (_, _, day)) = parse_date(&date) {
-                                focused.set(day);
-                                view.set(Some(month_index(target)));
-                            }
-                        }
-                    });
+                    #[cfg(target_arch = "wasm32")]
+                    mount_focus();
                 },
                 thead { tr {
                     for (short, long) in WEEKDAYS { th { scope: "col", abbr: long, "{short}" } }

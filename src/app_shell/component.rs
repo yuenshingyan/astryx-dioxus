@@ -1,6 +1,8 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_shell_browser;
 use super::{AppShellMobileProvider, AppShellMobileState};
 use crate::hooks::use_scroll_region_props::use_scroll_region;
 use crate::utils::is_renderable::is_renderable;
@@ -161,35 +163,10 @@ pub fn AppShell(
         toggle_mobile_nav: mobile_enabled.then_some(toggle),
     };
 
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    let mount = {
-        let owner = owner.clone();
-        move |_: MountedEvent| {
-            if let Some(eval) = *controller.peek() {
-                let _ = eval.send(());
-            }
-            let mut eval = document::eval(concat!(
-                include_str!("../utils/shared_resize_observer.js"),
-                "\n",
-                include_str!("../hooks/scroll_keyboard_delegation.js"),
-                "\n",
-                include_str!("app_shell.js"),
-            ));
-            let _ = eval.send(owner.clone());
-            controller.set(Some(eval));
-            let mut browser_mobile = browser_mobile;
-            spawn(async move {
-                while let Ok(result) = eval.recv::<(u16, bool)>().await {
-                    browser_mobile.set(Some(result));
-                }
-            });
-        }
-    };
+    #[cfg(target_arch = "wasm32")]
+    let mount = use_shell_browser(browser_mobile);
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = |_: MountedEvent| ();
     let main_overflows =
         use_scroll_region("data-astryx-shell-scroll", owner.clone(), false, is_fill);
 

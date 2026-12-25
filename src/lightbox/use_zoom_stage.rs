@@ -1,6 +1,14 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(any(target_arch = "wasm32", test))]
+mod geometry;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::use_stage_mount;
+
 #[component]
 pub(super) fn LightboxStage(
     children: Element,
@@ -12,13 +20,13 @@ pub(super) fn LightboxStage(
     on_dismiss: EventHandler<()>,
 ) -> Element {
     let owner = use_hook(|| format!("astryx-lightbox-stage-{}", current_scope_id().0));
-    let mount_owner = owner.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount = use_stage_mount(on_navigate, on_dismiss);
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = {
+        let _ = (on_navigate, on_dismiss);
+        |_: MountedEvent| {}
+    };
     rsx! {
         div {
             class: "astryx-lightbox__stage",
@@ -29,21 +37,7 @@ pub(super) fn LightboxStage(
             tabindex: has_zoom.then_some("0"),
             role: has_zoom.then_some("button"),
             "aria-label": has_zoom.then_some(zoom_label),
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("use_zoom_stage.js"));
-                let _ = eval.send(mount_owner.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(action) = eval.recv::<isize>().await {
-                        match action {
-                            0 => on_dismiss.call(()),
-                            -1 | 1 => on_navigate.call(action),
-                            _ => {},
-                        }
-                    }
-                });
-            },
+            onmounted: mount,
             {children}
         }
     }
