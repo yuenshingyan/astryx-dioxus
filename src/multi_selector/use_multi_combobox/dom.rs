@@ -3,19 +3,30 @@ use std::{sync::OnceLock, time::Instant};
 
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::*;
+use wasm_bindgen::prelude::wasm_bindgen;
 #[cfg(target_arch = "wasm32")]
-use web_sys::KeyboardEvent as NativeKeyboardEvent;
+use wasm_bindgen::{JsCast, JsValue};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Object, Reflect};
+#[cfg(target_arch = "wasm32")]
+use web_sys::{Element, KeyboardEvent as NativeKeyboardEvent, Window};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/multi_selector/use_multi_combobox/dom.js")]
+#[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(js_name = isComboboxRtl)]
-    fn is_combobox_rtl(event: &NativeKeyboardEvent) -> bool;
-    #[wasm_bindgen(js_name = scrollComboboxOption)]
-    fn scroll_combobox_option(id: &str);
-    #[wasm_bindgen(js_name = comboboxNow)]
-    fn combobox_now() -> f64;
+    #[wasm_bindgen(extends = Element, js_name = Element)]
+    type ScrollableOption;
+    #[wasm_bindgen(method, structural, catch, js_name = scrollIntoView)]
+    fn scroll_nearest(this: &ScrollableOption, options: &Object) -> Result<(), JsValue>;
+
+    #[wasm_bindgen(extends = Window, js_name = Window)]
+    type ClockWindow;
+    #[wasm_bindgen(method, structural, getter)]
+    fn performance(this: &ClockWindow) -> Performance;
+
+    type Performance;
+    #[wasm_bindgen(method, structural)]
+    fn now(this: &Performance) -> f64;
 }
 
 pub(super) fn is_rtl(event: &KeyboardEvent) -> bool {
@@ -24,7 +35,17 @@ pub(super) fn is_rtl(event: &KeyboardEvent) -> bool {
         event
             .data()
             .downcast::<NativeKeyboardEvent>()
-            .is_some_and(is_combobox_rtl)
+            .and_then(|event| event.target())
+            .and_then(|target| target.dyn_into::<Element>().ok())
+            .and_then(|target| {
+                target
+                    .owner_document()?
+                    .default_view()?
+                    .get_computed_style(&target)
+                    .ok()?
+            })
+            .and_then(|style| style.get_property_value("direction").ok())
+            .is_some_and(|direction| direction == "rtl")
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -35,7 +56,18 @@ pub(super) fn is_rtl(event: &KeyboardEvent) -> bool {
 
 pub(super) fn scroll_to_option(id: &str) {
     #[cfg(target_arch = "wasm32")]
-    scroll_combobox_option(id);
+    if let Some(option) = web_sys::window()
+        .and_then(|view| view.document())
+        .and_then(|document| document.get_element_by_id(id))
+    {
+        let options = Object::new();
+        for key in ["block", "inline"] {
+            let _ = Reflect::set(&options, &key.into(), &"nearest".into());
+        }
+        let _ = option
+            .unchecked_ref::<ScrollableOption>()
+            .scroll_nearest(&options);
+    }
     #[cfg(not(target_arch = "wasm32"))]
     let _ = id;
 }
@@ -43,7 +75,9 @@ pub(super) fn scroll_to_option(id: &str) {
 pub(super) fn now_ms() -> f64 {
     #[cfg(target_arch = "wasm32")]
     {
-        combobox_now()
+        web_sys::window().map_or(0.0, |view| {
+            view.unchecked_ref::<ClockWindow>().performance().now()
+        })
     }
     #[cfg(not(target_arch = "wasm32"))]
     {

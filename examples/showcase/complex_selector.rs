@@ -14,6 +14,8 @@ type Blend = (&'static str, &'static str);
 const FRUITS: [&str; 4] = ["Apple", "Pear", "Peach", "Plum"];
 const RIPENESS: [&str; 4] = ["Crisp", "Tender", "Juicy", "Peak"];
 
+use super::demo_async::{Settlement, wait_for};
+
 #[component]
 pub(super) fn ComplexSelectorExamples() -> Element {
     let mut value = use_signal(|| ("Apple", "Juicy"));
@@ -280,18 +282,13 @@ fn TriggerStates() -> Element {
     let mut handle = use_signal(|| None::<ComplexSelectorHandle>);
     let mut events = use_signal(Vec::<&str>::new);
     let mut value = use_signal(|| 0);
-    let mut pending_action = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *pending_action.peek() {
-            let _ = eval.send(());
-        }
-    });
+    let mut pending_action = use_signal(|| None::<Settlement<()>>);
     let change_action = use_callback(move |next| -> Pin<Box<dyn Future<Output = ()>>> {
         events.write().push("action");
-        let eval = document::eval("await dioxus.recv(); return null;");
-        pending_action.set(Some(eval));
+        let (settle, result) = wait_for(None);
+        pending_action.set(Some(settle));
         Box::pin(async move {
-            let _ = eval.join::<()>().await;
+            let _ = result.await;
             value.set(next);
             pending_action.set(None);
         })
@@ -327,7 +324,7 @@ fn TriggerStates() -> Element {
                 if let Some(handle) = handle() { handle.toggle(); }
             }, "Toggle custom popup" }
             button { r#type: "button", disabled: pending_action().is_none(), onclick: move |_| {
-                if let Some(eval) = pending_action() { let _ = eval.send(()); }
+                if let Some(settle) = pending_action.peek().as_ref() { settle(()); }
             }, "Complete change action" }
             ComplexSelector { label: "Custom destination", value: value(),
                 is_disabled: is_disabled(), disabled_message: "Destinations are locked.",

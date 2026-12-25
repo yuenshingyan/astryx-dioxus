@@ -1,10 +1,12 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_mount;
 use super::handle::CarouselHandle;
 use crate::SpacingStep;
 use crate::layout::padding::spacing_step_css;
-use crate::use_snap_paging_hook::{SNAP_PAGING_MODULE, SnapPaging};
+use crate::use_snap_paging_hook::SnapPaging;
 
 /// One carousel slide with a stable key for reconciliation.
 #[derive(Clone, PartialEq)]
@@ -98,13 +100,10 @@ fn render_carousel(
         class,
     } = carousel;
     let id = use_hook(|| format!("astryx-carousel-{}", current_scope_id().0));
-    let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let on_mount = use_mount(paging.is_some(), on_ready);
+    #[cfg(not(target_arch = "wasm32"))]
+    let on_mount = |_: MountedEvent| {}; // SSR has no browser scroller to attach.
     let count = slides.len();
     let gap = spacing_step_css(gap);
     let padding = padding.map_or("0px", spacing_step_css);
@@ -112,25 +111,10 @@ fn render_carousel(
     rsx! {
         div { id, class: "astryx-carousel {class}", role: "region", "aria-roledescription": "carousel",
             "aria-label": label.clone(), style: "--_carousel-gap:{gap};--_carousel-padding:{padding}",
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let eval = document::eval(include_str!("carousel_scroll.js"));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
-                if let Some(on_ready) = on_ready {
-                    let handle = CarouselHandle::new(mount_id.clone(), controller);
-                    spawn(async move {
-                        let mut eval = eval;
-                        if let Ok(true) = eval.recv::<bool>().await {
-                            on_ready.call(handle);
-                        }
-                    });
-                }
-            },
+            onmounted: on_mount,
             div { class: "astryx-carousel__scroller", role: "group", "aria-label": label, tabindex: -1,
                 "data-snap": (has_snap || pages.is_some()).then_some("true"),
                 "data-snap-paging": pages,
-                "data-snap-paging-module": pages.map(|_| SNAP_PAGING_MODULE.to_string()),
                 "data-edge-fade": has_edge_fade.then_some("true"),
                 "data-loop": has_loop.then_some("true"), "data-handle": on_ready.is_some().then_some("true"),
                 for (index, slide) in slides.into_iter().enumerate() {

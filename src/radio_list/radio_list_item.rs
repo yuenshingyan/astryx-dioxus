@@ -1,9 +1,10 @@
 use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_row;
 use super::radio_list_context::RadioListContext;
 use super::radio_list_reason_context::RadioListReasonContext;
-use crate::hooks::use_clickable_container::INTERACTIVE_SELECTORS;
 use crate::utils::is_renderable::is_renderable;
 use crate::{IndicatorSize, Item, ItemAlign, ItemLabel, RadioIndicator, RadioIndicatorState};
 
@@ -89,13 +90,8 @@ pub fn RadioListItem(
         "md"
     };
     let requested = value.clone();
-    let mount_id = id.clone();
-    let mut delegation = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *delegation.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let row_mounted = use_row();
     let mut attributes = attributes;
     attributes.retain(|attribute| attribute.name != "aria-label");
     for (name, value) in [
@@ -124,11 +120,9 @@ pub fn RadioListItem(
                         // Keep the native group name but opt out of form submission when disabled.
                         form: keeps_focus.then_some(""), "aria-disabled": keeps_focus.then_some("true"),
                         "aria-invalid": settings.is_required.then(|| settings.is_invalid.to_string()),
-                        onmounted: move |_| {
-                            if let Some(eval) = *delegation.peek() { let _ = eval.send(()); }
-                            let eval = document::eval(include_str!("delegate_radio_click.js"));
-                            let _ = eval.send((mount_id.clone(), INTERACTIVE_SELECTORS));
-                            delegation.set(Some(eval));
+                        onmounted: move |_event| {
+                            #[cfg(target_arch = "wasm32")]
+                            row_mounted.call(_event);
                         },
                         checked: is_checked, "data-radio-checked": is_checked.to_string(),
                         "aria-label": accessible_label, "aria-labelledby": labelled_by, "aria-describedby": described_by,

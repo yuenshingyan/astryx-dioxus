@@ -16,6 +16,8 @@ fn state(checked: bool) -> CheckboxIndicatorState {
     }
 }
 
+use super::demo_async::{Settlement, wait_for};
+
 #[component]
 pub(super) fn CheckboxInputExamples() -> Element {
     let mut choices = use_signal(|| [true, false, true, false]);
@@ -105,18 +107,13 @@ pub(super) fn CheckboxInputExamples() -> Element {
 #[component]
 fn CheckboxInputActionExample() -> Element {
     let mut value = use_signal(|| CheckboxIndicatorState::Indeterminate);
-    let mut completion = use_signal(|| None::<document::Eval>);
+    let mut completion = use_signal(|| None::<Settlement<bool>>);
     let mut mounted = use_signal(|| None::<MountedEvent>);
     let mut has_focus = use_signal(|| false);
     let mut should_veto = use_signal(|| false);
     let mut request = use_signal(|| None::<(bool, bool)>);
     let mut request_count = use_signal(|| 0_u32);
     let request_text = request().map(|(value, event_value)| format!("{value}:{event_value}"));
-    use_drop(move || {
-        if let Some(eval) = *completion.peek() {
-            let _ = eval.send(false);
-        }
-    });
     rsx! {
         h3 { "Async change" }
         form { id: "checkbox-action-form", "data-has-focus": has_focus().to_string(),
@@ -135,9 +132,9 @@ fn CheckboxInputActionExample() -> Element {
                         let is_requested = *request.peek() == Some((next, event.checked()));
                         Box::pin(async move {
                             // Manual settlement keeps the pending state reproducible without a request.
-                            let eval = document::eval("return await dioxus.recv();");
-                            completion.set(Some(eval));
-                            if matches!(eval.join::<bool>().await, Ok(true)) && is_requested {
+                            let (settle, result) = wait_for(None);
+                            completion.set(Some(settle));
+                            if result.await == Some(true) && is_requested {
                                 value.set(state(next));
                             }
                             completion.set(None);
@@ -158,11 +155,11 @@ fn CheckboxInputActionExample() -> Element {
                 onclick: move |_| should_veto.toggle(), "Prevent the change action"
             }
             button { id: "checkbox-accept-action", r#type: "button", disabled: completion().is_none(),
-                onclick: move |_| { if let Some(eval) = *completion.peek() { let _ = eval.send(true); } },
+                onclick: move |_| { if let Some(settle) = completion.peek().as_ref() { settle(true); } },
                 "Save preference"
             }
             button { id: "checkbox-decline-action", r#type: "button", disabled: completion().is_none(),
-                onclick: move |_| { if let Some(eval) = *completion.peek() { let _ = eval.send(false); } },
+                onclick: move |_| { if let Some(settle) = completion.peek().as_ref() { settle(false); } },
                 "Keep previous preference"
             }
         }

@@ -8,6 +8,7 @@ pub use highlight_ranges::CodeBlockHighlightMode;
 pub use tokenizer::{CodeToken, CodeTokenKind};
 
 mod component;
+mod copy_code;
 mod grammar;
 mod highlight_ranges;
 pub mod languages;

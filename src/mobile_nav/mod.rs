@@ -1,3 +1,5 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 mod mobile_nav_toggle;
 

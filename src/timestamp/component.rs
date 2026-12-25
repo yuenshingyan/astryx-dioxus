@@ -1,12 +1,16 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::i18n::{use_locale, use_message};
+#[cfg(target_arch = "wasm32")]
+use crate::i18n::use_locale;
+use crate::i18n::use_message;
 use crate::text::Text;
 use crate::theme::{TextColor, TextSize, TextType, TextWeight};
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::{BrowserConfig, use_browser_display};
 use super::format_instant::Instant;
-use super::timestamp_hover_card::{TimestampHoverCard, TooltipRow};
+use super::timestamp_hover_card::TimestampHoverCard;
 
 /// The displayed form of an instant.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -39,7 +43,7 @@ pub enum TimestampFormat {
 }
 
 impl TimestampFormat {
-    fn absolute(self) -> Option<TimestampTooltipFormat> {
+    pub(super) fn absolute(self) -> Option<TimestampTooltipFormat> {
         Some(match self {
             Self::Relative | Self::RelativeShort | Self::Auto => return None,
             Self::Date => TimestampTooltipFormat::Date,
@@ -52,17 +56,6 @@ impl TimestampFormat {
             Self::SystemTime => TimestampTooltipFormat::SystemTime,
             Self::UnixSeconds => TimestampTooltipFormat::UnixSeconds,
         })
-    }
-
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::Relative => "relative",
-            Self::RelativeShort => "relative_short",
-            Self::Auto => "auto",
-            absolute => absolute
-                .absolute()
-                .map_or("", TimestampTooltipFormat::as_str),
-        }
     }
 }
 
@@ -93,7 +86,7 @@ pub enum TimestampTooltipFormat {
 }
 
 impl TimestampTooltipFormat {
-    fn as_str(self) -> &'static str {
+    pub(super) fn as_str(self) -> &'static str {
         match self {
             Self::Full => "full",
             Self::Date => "date",
@@ -163,20 +156,6 @@ pub fn Timestamp(value: i64, #[props(default)] format: TimestampFormat) -> Eleme
     rsx! { TimestampWithOptions { value, format, timezone_id: "UTC" } }
 }
 
-type BrowserEntry = (Option<String>, Option<String>, &'static str, bool);
-type BrowserConfig = (
-    i64,
-    &'static str,
-    Option<String>,
-    i64,
-    bool,
-    bool,
-    bool,
-    String,
-    Vec<BrowserEntry>,
-);
-type BrowserDisplay = (String, String, Option<String>, Vec<TooltipRow>);
-
 /// A semantic timestamp with localized formatting and optional copyable details.
 #[component]
 pub fn TimestampWithOptions(
@@ -221,60 +200,39 @@ pub fn TimestampWithOptions(
         TimestampValue::UnixSeconds(seconds) => Instant::from_seconds(seconds),
         TimestampValue::Iso(value) => Instant::from_iso(&value),
     };
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (timezone_id, auto_threshold, is_live); // These options take effect after hydration.
+    #[cfg(target_arch = "wasm32")]
     let locale = use_locale();
     let details_label = use_message("@astryx.timestamp.detailsLabel", "Time details");
+    #[cfg(target_arch = "wasm32")]
     let config = instant
-        .filter(|_| {
-            // Machine UTC and unadorned Unix seconds need neither Intl nor a clock.
-            !((!has_tooltip || tooltip_entries.is_empty())
-                && (format == TimestampFormat::UnixSeconds
-                    || (matches!(
-                        format,
-                        TimestampFormat::SystemDate
-                            | TimestampFormat::SystemDateTime
-                            | TimestampFormat::SystemTime
-                    ) && timezone_id
-                        .as_ref()
-                        .is_some_and(|zone| zone.eq_ignore_ascii_case("utc")))))
+        .map(|instant| BrowserConfig {
+            instant,
+            format,
+            timezone_id,
+            auto_threshold,
+            is_timezone_shown,
+            is_live,
+            has_tooltip,
+            locale,
+            entries: tooltip_entries.clone(),
         })
-        .map(|instant| {
-            (
-                instant.milliseconds(),
-                format.as_str(),
-                timezone_id,
-                auto_threshold,
-                is_timezone_shown,
-                is_live,
-                has_tooltip,
-                locale,
-                tooltip_entries
-                    .iter()
-                    .map(|entry| {
-                        (
-                            entry.label.clone(),
-                            entry.timezone_id.clone(),
-                            entry.format.as_str(),
-                            entry.is_copyable,
-                        )
-                    })
-                    .collect(),
-            )
-        });
+        .filter(BrowserConfig::needs_browser);
+    #[cfg(target_arch = "wasm32")]
     let browser = use_browser_display(&config);
     let trigger_id = use_hook(|| format!("astryx-timestamp-{}", current_scope_id().0));
     let open_card_id = use_signal(|| None::<String>);
     let Some(instant) = instant else {
         return VNode::empty();
     };
-    let current = browser.read();
     let absolute = format.absolute();
     let initial_format = absolute.unwrap_or(TimestampTooltipFormat::DateTime);
-    let (name, text, accessible, rows) = match current.as_ref() {
-        Some((request, display)) if config.as_ref() == Some(request) => display.clone(),
-        _ => (
-            initial_format.as_str().to_owned(),
+    let fallback = || {
+        (
+            initial_format.as_str(),
             instant.format_utc(initial_format, absolute.is_none() || is_timezone_shown),
-            None,
+            None::<String>,
             if has_tooltip {
                 tooltip_entries
                     .iter()
@@ -294,8 +252,15 @@ pub fn TimestampWithOptions(
             } else {
                 Vec::new()
             },
-        ),
+        )
     };
+    #[cfg(target_arch = "wasm32")]
+    let (name, text, accessible, rows) = match browser.read().as_ref() {
+        Some((request, display)) if config.as_ref() == Some(request) => display.clone(),
+        _ => fallback(),
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let (name, text, accessible, rows) = fallback();
     let has_card = !rows.is_empty();
     let datetime = instant.datetime();
     let controls = if has_card { open_card_id() } else { None };
@@ -313,42 +278,4 @@ pub fn TimestampWithOptions(
             TimestampHoverCard { trigger_id, label: details_label, rows, open_card_id }
         }
     }
-}
-
-fn use_browser_display(
-    config: &Option<BrowserConfig>,
-) -> Signal<Option<(BrowserConfig, BrowserDisplay)>> {
-    let mut display = use_signal(|| None);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut request = use_signal(|| (0_u32, None::<BrowserConfig>));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
-    use_effect(use_reactive(config, move |config| {
-        let revision = request.peek().0.wrapping_add(1);
-        request.set((revision, config.clone()));
-        let mut eval = *controller.peek();
-        if eval.is_none() && config.is_some() {
-            let mut next = document::eval(include_str!("timestamp.js"));
-            controller.set(Some(next));
-            eval = Some(next);
-            spawn(async move {
-                while let Ok((revision, next_display)) = next.recv::<(u32, BrowserDisplay)>().await
-                {
-                    let current = request.peek();
-                    if current.0 == revision
-                        && let Some(config) = &current.1
-                    {
-                        display.set(Some((config.clone(), next_display)));
-                    }
-                }
-            });
-        }
-        if let Some(eval) = eval {
-            let _ = eval.send((revision, config));
-        }
-    }));
-    display
 }

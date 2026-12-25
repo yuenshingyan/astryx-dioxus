@@ -3,6 +3,8 @@ use std::collections::HashSet;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_native_select;
 use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner,
@@ -47,13 +49,10 @@ pub fn Selector(
     let size = use_size(None).as_str();
     let is_effectively_required = use_resolved_required(is_required, false);
     let id = use_hook(|| format!("astryx-selector-{}", current_scope_id().0));
-    let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount = use_native_select();
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = EventHandler::<MountedEvent>::new(|_| {});
     let mut seen = HashSet::new();
     let options: Vec<_> = options
         .into_iter()
@@ -96,12 +95,7 @@ pub fn Selector(
                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
                 "data-size": size, "data-status": severity.map(InputStatusType::as_str),
                 "data-astryx-selector-value": value.clone(),
-                onmounted: move |_| {
-                    if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                    let eval = document::eval(include_str!("sync_selector.js"));
-                    let _ = eval.send(mount_id.clone());
-                    controller.set(Some(eval));
-                },
+                onmounted: mount,
                 onchange: move |event| {
                     let next = event.value();
                     if !is_disabled && allowed.contains(&next) { on_change.call(next); }

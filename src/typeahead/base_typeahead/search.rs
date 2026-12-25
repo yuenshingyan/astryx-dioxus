@@ -9,6 +9,9 @@ use crate::typeahead::{
     TypeaheadOption, TypeaheadSearchContext, TypeaheadSearchResult, TypeaheadSearchSource,
 };
 
+#[cfg(target_arch = "wasm32")]
+mod debounce;
+
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum SearchPhase {
     #[default]
@@ -42,14 +45,6 @@ impl Request {
         if let Some(task) = self.task.take() {
             task.cancel();
         }
-    }
-}
-
-struct DebounceTimer(document::Eval);
-
-impl Drop for DebounceTimer {
-    fn drop(&mut self) {
-        let _ = self.0.send(());
     }
 }
 
@@ -127,10 +122,8 @@ impl SearchState {
         } else {
             self.answer.write().phase = SearchPhase::Debouncing;
             request.task.set(Some(spawn(async move {
-                let timer = DebounceTimer(document::eval(include_str!("debounce.js")));
-                let _ = timer.0.send(debounce_ms);
-                let _ = timer.0.join::<()>().await;
-                drop(timer);
+                #[cfg(target_arch = "wasm32")]
+                debounce::wait(debounce_ms).await;
                 let (result, is_current) = run();
                 match result {
                     TypeaheadSearchResult::Ready(items) => finish(items, is_current),

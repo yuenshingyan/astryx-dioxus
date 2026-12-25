@@ -1,4 +1,10 @@
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::closure::Closure;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::{JsCast, JsValue};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Function, Promise, Reflect};
 
 use astryx_dioxus::{
     ButtonSize, ButtonVariant, ChatMessage, ChatMessageBubble, ChatMessageList,
@@ -6,6 +12,9 @@ use astryx_dioxus::{
     SpacingStep, StackCrossAlignment, Text, TextColor, TextType, Timestamp, TimestampFormat,
     ToastOptions, ToastViewport, use_toast,
 };
+
+#[cfg(target_arch = "wasm32")]
+use super::demo_async::wait_for;
 
 const REVENUE_MESSAGE: &str = "Q1 revenue reached $2.4B, up 18% year-over-year. Enterprise subscriptions drove 62% of the growth, while ad revenue held steady at $890M.";
 const CANARY_MESSAGE: &str =
@@ -56,6 +65,51 @@ impl FooterAction {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+fn write_clipboard(message: &str) -> impl std::future::Future<Output = bool> + use<> {
+    fn start_write(message: &str) -> Option<Promise> {
+        let window = web_sys::window()?;
+        let navigator = Reflect::get(window.as_ref(), &JsValue::from_str("navigator")).ok()?;
+        let clipboard = Reflect::get(&navigator, &JsValue::from_str("clipboard")).ok()?;
+        let write = Reflect::get(&clipboard, &JsValue::from_str("writeText"))
+            .ok()?
+            .dyn_into::<Function>()
+            .ok()?;
+        write
+            .call1(&clipboard, &JsValue::from_str(message))
+            .ok()?
+            .dyn_into::<Promise>()
+            .ok()
+    }
+
+    let result = start_write(message).and_then(|promise| {
+        let then = Reflect::get(promise.as_ref(), &JsValue::from_str("then"))
+            .ok()?
+            .dyn_into::<Function>()
+            .ok()?;
+
+        // Clipboard writes cannot be canceled. Browser-owned reactions hold only
+        // weak settlement handles, so they do not retain the demo task on unmount.
+        let (settle, result) = wait_for(None);
+        let success = settle.clone();
+        let resolve = Closure::once_aborting(move || success(true)).into_js_value();
+        let reject = Closure::once_aborting(move || settle(false)).into_js_value();
+        then.call2(promise.as_ref(), &resolve, &reject).ok()?;
+        Some(result)
+    });
+    async move {
+        match result {
+            Some(result) => result.await == Some(true),
+            None => false,
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn write_clipboard(_message: &str) -> std::future::Ready<bool> {
+    std::future::ready(false)
+}
+
 #[component]
 fn FooterButton(action: FooterAction) -> Element {
     let show = use_toast();
@@ -67,18 +121,9 @@ fn FooterButton(action: FooterAction) -> Element {
                 let message = match action {
                     FooterAction::Copy(message) => {
                         let show = show.clone();
+                        let write = write_clipboard(message);
                         spawn(async move {
-                            let eval = document::eval(r#"
-                                const message = await dioxus.recv();
-                                try {
-                                    await navigator.clipboard.writeText(message);
-                                    return true;
-                                } catch {
-                                    return false;
-                                }
-                            "#);
-                            let has_copied = eval.send(message).is_ok()
-                                && matches!(eval.join::<bool>().await, Ok(true));
+                            let has_copied = write.await;
                             let feedback = if has_copied { "Copied" } else { "Could not copy" };
                             show(ToastOptions::new(rsx! { "{feedback}" }));
                         });

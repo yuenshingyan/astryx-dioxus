@@ -1,83 +1,65 @@
-use dioxus::prelude::*;
+// Dialog owns native close requests. Layer owns selection and Escape dispatch.
+use wasm_bindgen::{JsCast, JsValue};
+use web_sys::js_sys::{Function, Reflect};
+use web_sys::{Element, KeyboardEvent};
 
-#[cfg(target_arch = "wasm32")]
-mod dom {
-    use std::cell::RefCell;
-    use std::rc::Rc;
+use crate::layer::{EscapeBehavior, LayerDismissal, dispatch_layer_escape_keydown};
 
-    use dioxus::prelude::*;
-    use wasm_bindgen::{closure::Closure, prelude::wasm_bindgen};
-    use web_sys::Element as DomElement;
+pub(super) struct DialogDismissal {
+    dismissal: LayerDismissal,
+    behavior: EscapeBehavior,
+}
 
-    use crate::layer::link_layer_dismissal_modules;
-
-    #[wasm_bindgen(module = "/src/dialog/dialog_dismissal.js")]
-    extern "C" {
-        type DialogDismissalController;
-        #[wasm_bindgen(constructor)]
-        fn new(root: &DomElement, request_close: &Closure<dyn Fn()>) -> DialogDismissalController;
-        #[wasm_bindgen(method, js_name = setOptions)]
-        fn set_options(
-            this: &DialogDismissalController,
-            is_open: bool,
-            is_inline: bool,
-            is_required: bool,
-            depth: usize,
-        );
-        #[wasm_bindgen(method)]
-        fn dispose(this: &DialogDismissalController);
+impl DialogDismissal {
+    pub(super) fn new(root: &Element) -> Self {
+        let container = root.clone();
+        let dialog = root.clone();
+        Self {
+            dismissal: LayerDismissal::new(
+                move || container.has_attribute("open"),
+                move || request_cancel(&dialog),
+            ),
+            behavior: EscapeBehavior::Close,
+        }
     }
 
-    pub(super) fn use_controller(
-        config: (bool, bool, bool, usize),
-        on_close: EventHandler<()>,
-    ) -> EventHandler<MountedEvent> {
-        use_hook(link_layer_dismissal_modules);
-        let request_close = use_callback(move |()| on_close.call(()));
-        let bridge = use_hook(|| Rc::new(Closure::<dyn Fn()>::new(move || request_close.call(()))));
-        let mounted = use_hook(|| Rc::new(RefCell::new(None::<DialogDismissalController>)));
-        let binding = mounted.clone();
-        let container_ref = use_callback(move |event: MountedEvent| {
-            let data = event.data();
-            let Some(root) = data.downcast::<DomElement>() else {
-                return;
-            };
-            if let Some(old) = binding.borrow_mut().take() {
-                old.dispose();
-            }
-            let controller = DialogDismissalController::new(root, &bridge);
-            controller.set_options(config.0, config.1, config.2, config.3);
-            *binding.borrow_mut() = Some(controller);
-        });
-        let configured = mounted.clone();
-        use_effect(use_reactive(&config, move |config| {
-            if let Some(controller) = configured.borrow().as_ref() {
-                controller.set_options(config.0, config.1, config.2, config.3);
-            }
-        }));
-        use_drop(move || {
-            if let Some(controller) = mounted.borrow_mut().take() {
-                controller.dispose();
-            }
-        });
-        container_ref
+    pub(super) fn configure(&mut self, root: &Element, is_open: bool, depth: usize) {
+        self.behavior = if root.get_attribute("data-purpose").as_deref() == Some("required") {
+            EscapeBehavior::Block
+        } else {
+            EscapeBehavior::Close
+        };
+        self.dismissal
+            .set_options(root, is_open, depth, self.behavior);
+    }
+
+    pub(super) fn should_dispatch_required_escape(&self) -> bool {
+        self.behavior == EscapeBehavior::Block && self.dismissal.is_topmost()
+    }
+
+    pub(super) fn dispatch_escape(event: &KeyboardEvent) {
+        dispatch_layer_escape_keydown(event);
+    }
+
+    pub(super) fn should_dismiss_on_cancel(&self) -> bool {
+        self.behavior == EscapeBehavior::Close && self.dismissal.should_dismiss_on_close_request()
+    }
+
+    pub(super) fn is_topmost(&self) -> bool {
+        self.dismissal.is_topmost()
     }
 }
 
-pub(super) fn use_dialog_dismissal(
-    is_open: bool,
-    is_inline: bool,
-    is_required: bool,
-    depth: usize,
-    on_close: EventHandler<()>,
-) -> EventHandler<MountedEvent> {
-    #[cfg(target_arch = "wasm32")]
+fn request_cancel(root: &Element) {
+    let request = Reflect::get(root.as_ref(), &JsValue::from_str("requestClose"))
+        .ok()
+        .and_then(|request| request.dyn_into::<Function>().ok());
+    if let Some(request) = request {
+        let _ = request.call0(root.as_ref());
+    } else if let Some(doc) = root.owner_document()
+        && let Ok(event) = doc.create_event("Event")
     {
-        dom::use_controller((is_open, is_inline, is_required, depth), on_close)
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let _ = (is_open, is_inline, is_required, depth, on_close);
-        use_callback(|_| ())
+        event.init_event_with_bubbles_and_cancelable("cancel", false, true);
+        let _ = root.dispatch_event(&event);
     }
 }

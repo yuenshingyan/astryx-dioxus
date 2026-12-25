@@ -4,13 +4,10 @@ use std::pin::Pin;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
-use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_checkbox_controller;
 use crate::i18n::use_message;
-use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
-use crate::utils::hit_area::HIT_AREA_CONTROLLER;
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
-use crate::utils::touch_hit_area::TOUCH_HIT_AREA_CONTROLLER;
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{
     CheckboxIndicator, CheckboxIndicatorState, FieldLabel, FieldStatus, FieldStatusInput,
     FieldStatusVariant, Icon, IndicatorSize, InputStatusType, SizeValue, Spinner, SpinnerShade,
@@ -127,12 +124,8 @@ pub fn CheckboxInput(
     .flat_map(str::split_whitespace)
     .collect::<Vec<_>>()
     .join(" ");
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount_controller = use_checkbox_controller(owner.clone());
     rsx! {
         div { class: "astryx-checkbox-input", style: width.and_then(|width| width.as_css().ok()).map(|width| format!("width:{width}")),
             div { class: "astryx-checkbox-input__row", "data-label-hidden": is_label_hidden.then_some("true"),
@@ -150,18 +143,10 @@ pub fn CheckboxInput(
                         "aria-required": is_required.then_some("true"),
                         "aria-invalid": (is_error || is_required).then(|| is_error.to_string()),
                         "aria-describedby": (!described_by.is_empty()).then_some(described_by), "aria-labelledby": labelled_by,
-                        onmounted: {
-                            let owner = owner.clone();
-                            move |event| {
-                                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                                let eval = document::eval(&format!("{INPUT_STREAM_CONTROLLER}\n{}\n{}\n{}\n{}\n{}\n{}",
-                                    ANNOUNCE_CONTROLLER, HIT_AREA_CONTROLLER, TOUCH_HIT_AREA_CONTROLLER,
-                                    TOOLTIP_CONTROLLER, PRESS_FEEDBACK_CONTROLLER, include_str!("sync_checkbox.js"),
-                                ));
-                                let _ = eval.send(owner.clone());
-                                controller.set(Some(eval));
-                                if let Some(handler) = onmounted { handler.call(event); }
-                            }
+                        onmounted: move |event: MountedEvent| {
+                            #[cfg(target_arch = "wasm32")]
+                            mount_controller.call(event.clone());
+                            if let Some(handler) = onmounted { handler.call(event); }
                         },
                         onfocus: move |event| { if let Some(handler) = onfocus { handler.call(event); } },
                         onblur: move |event| { if let Some(handler) = onblur { handler.call(event); } },

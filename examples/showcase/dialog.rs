@@ -4,6 +4,7 @@ use astryx_dioxus::{
     BottomSheet, BottomSheetHeight, Button, ButtonVariant, Card, Dialog, DialogHeader,
     DialogPurpose, DialogVariant, HStack, Layout, LayoutContent, LayoutFooter, LayoutHeight,
     SizeValue, SpacingStep, StackMainAlignment, TextArea, TextInput, TextInputType, VStack,
+    use_media_query,
 };
 
 #[component]
@@ -258,35 +259,13 @@ fn AdaptiveDialog(
     #[props(default)] touch_presentation: AdaptivePresentation,
     #[props(default)] presentation: Option<AdaptivePresentation>,
 ) -> Element {
-    let mut is_touch = use_signal(|| false);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    let resolved = presentation.unwrap_or_else(|| {
-        if is_touch() {
-            touch_presentation
-        } else {
-            AdaptivePresentation::Dialog
-        }
+    let is_touch = use_media_query("(max-width: 1024px) and (pointer: coarse) and (hover: none)");
+    let resolved = presentation.unwrap_or(if is_touch {
+        touch_presentation
+    } else {
+        AdaptivePresentation::Dialog
     });
     rsx! {
-        span { hidden: true, onmounted: move |_| {
-            if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-            let mut eval = document::eval(r#"
-                const query = matchMedia('(max-width: 1024px) and (pointer: coarse) and (hover: none)');
-                const update = () => dioxus.send(query.matches);
-                query.addEventListener('change', update);
-                try { update(); await dioxus.recv(); }
-                finally { query.removeEventListener('change', update); }
-            "#);
-            controller.set(Some(eval));
-            spawn(async move {
-                while let Ok(matches) = eval.recv::<bool>().await { is_touch.set(matches); }
-            });
-        } }
         if resolved == AdaptivePresentation::BottomSheet {
             BottomSheet { is_open, on_open_change, purpose, label: title.clone(), height: BottomSheetHeight::Tall,
                 VStack { gap: SpacingStep::Four,

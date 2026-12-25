@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Build runtime modules from their original, independent source owners."""
+"""Check Rust runtime sources, or check historical bundler fixtures read-only."""
 
 import argparse
 from pathlib import Path
 
+import check_rust_runtime
+
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURE_ROOT = ROOT / "tests/fixtures/runtime-bundler"
 SOURCE = Path("src/utils/shared_realm.js")
 OUTPUT = Path("src/utils/shared_realm_module.js")
 ANCHOR_SOURCE = Path("src/layer/anchor_name.js")
@@ -24,21 +27,29 @@ def layer_module_source(anchors, presentation):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Check without writing files")
+    parser.add_argument("--check", action="store_true", required=True,
+                        help="Check without writing files")
+    parser.add_argument("--historical-fixture", action="store_true",
+                        help="Check only the test fixtures for the historical Python bundler")
     args = parser.parse_args()
-    outputs = {
-        OUTPUT: module_source((ROOT / SOURCE).read_text()),
-        LAYER_OUTPUT: layer_module_source((ROOT / ANCHOR_SOURCE).read_text(),
-                                        (ROOT / PRESENTATION_SOURCE).read_text()),
-    }
-    if args.check:
-        stale = [str(path) for path, expected in outputs.items()
-                 if not (ROOT / path).exists() or (ROOT / path).read_text() != expected]
-        if stale:
-            parser.exit(1, f"Runtime modules are stale ({', '.join(stale)}); run python3 scripts/bundle_runtime_modules.py.\n")
+    root = FIXTURE_ROOT if args.historical_fixture else ROOT
+    if check_rust_runtime.has_rust_source_owners(root) or not args.historical_fixture:
+        if status := check_rust_runtime.main(root):
+            parser.exit(status)
         return
-    for path, expected in outputs.items():
-        (ROOT / path).write_text(expected)
+
+    try:
+        outputs = {
+            OUTPUT: module_source((root / SOURCE).read_text()),
+            LAYER_OUTPUT: layer_module_source((root / ANCHOR_SOURCE).read_text(),
+                                            (root / PRESENTATION_SOURCE).read_text()),
+        }
+    except OSError as error:
+        parser.exit(1, f"Cannot read historical runtime fixture: {error}\n")
+    stale = [str(path) for path, expected in outputs.items()
+             if not (root / path).is_file() or (root / path).read_text() != expected]
+    if stale:
+        parser.exit(1, f"Historical runtime fixture modules are stale ({', '.join(stale)}).\n")
 
 
 if __name__ == "__main__":

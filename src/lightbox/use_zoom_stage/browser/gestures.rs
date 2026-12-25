@@ -1,0 +1,362 @@
+use wasm_bindgen::JsValue;
+use web_sys::{Element, PointerEvent};
+
+use super::super::geometry::Point;
+use super::dom::{bounds, point, target_element};
+use super::{Action, Media, State, protected_target};
+
+pub(super) const TAP_INTERVAL: f64 = 280.0;
+pub(super) const SLOP: f64 = 10.0;
+const VIDEO_CONTROLS_BAND: f64 = 48.0;
+
+struct Contact {
+    id: i32,
+    at: Point,
+    target: Element,
+}
+
+#[derive(Clone, Copy)]
+enum Gesture {
+    Pending {
+        start: Point,
+        time: f64,
+        is_touch: bool,
+        is_photo: bool,
+    },
+    Pinch {
+        span: f64,
+        center: Point,
+    },
+    Pan {
+        last: Point,
+        time: f64,
+        is_touch: bool,
+        velocity: Point,
+    },
+    Swipe {
+        start: Point,
+    },
+    Dismiss {
+        start: Point,
+    },
+    Ignored {
+        is_touch: bool,
+    },
+}
+
+impl Gesture {
+    fn is_touch(self) -> bool {
+        match self {
+            Self::Pending { is_touch, .. }
+            | Self::Pan { is_touch, .. }
+            | Self::Ignored { is_touch } => is_touch,
+            Self::Swipe { .. } | Self::Dismiss { .. } => true,
+            Self::Pinch { .. } => false,
+        }
+    }
+}
+
+struct Tap {
+    at: Point,
+    time: f64,
+}
+
+pub(super) struct Pointers {
+    // Preserve contact order when promoting a two-finger pinch to a one-finger pan.
+    contacts: Vec<Contact>,
+    gesture: Option<Gesture>,
+    last_tap: Option<Tap>,
+    pub(super) last_touch: f64,
+    pub(super) background_down: Option<Point>,
+    pub(super) suppress_click: bool,
+}
+
+impl Default for Pointers {
+    fn default() -> Self {
+        Self {
+            contacts: Vec::new(),
+            gesture: None,
+            last_tap: None,
+            last_touch: f64::NEG_INFINITY,
+            background_down: None,
+            suppress_click: false,
+        }
+    }
+}
+
+impl Pointers {
+    pub(super) fn reset(&mut self) {
+        for contact in self.contacts.drain(..) {
+            if contact.target.has_pointer_capture(contact.id) {
+                let _ = contact.target.release_pointer_capture(contact.id);
+            }
+        }
+        self.gesture = None;
+        self.last_tap = None;
+        self.background_down = None;
+    }
+
+    fn insert(&mut self, contact: Contact) {
+        if let Some(previous) = self
+            .contacts
+            .iter_mut()
+            .find(|previous| previous.id == contact.id)
+        {
+            *previous = contact;
+        } else {
+            self.contacts.push(contact);
+        }
+    }
+
+    fn pinch(&self) -> Option<(f64, Point)> {
+        let [a, b, ..] = self.contacts.as_slice() else {
+            return None;
+        };
+        Some((b.at.delta_from(a.at).length(), a.at.midpoint(b.at)))
+    }
+
+    fn suppress_tap(&mut self) {
+        self.suppress_click = true;
+        self.last_tap = None;
+    }
+}
+
+impl State {
+    pub(super) fn pointer_down(&mut self, event: &PointerEvent) -> Result<(), JsValue> {
+        if event.button() != 0 {
+            return Ok(());
+        }
+        let Some(start) = point(event) else {
+            return Ok(());
+        };
+        let on_media = self.over_media(event, start);
+        let is_protected = protected_target(event);
+        if self.pointers.contacts.is_empty() {
+            self.pointers.background_down = (!on_media && !is_protected).then_some(start);
+            self.pointers.suppress_click = false;
+        }
+        let Some(target) = target_element(event)
+            .filter(|target| !is_protected && self.stage.contains(Some(target)))
+        else {
+            return Ok(());
+        };
+        let is_touch = event.pointer_type() == "touch";
+        let on_video = on_media && matches!(self.media, Some(Media::Video(_)));
+        let is_photo = on_media && matches!(self.media, Some(Media::Image(_)));
+        if on_video && let Some(Media::Video(video)) = &self.media {
+            let video = bounds(video);
+            if !is_touch
+                || !self.gallery()
+                || start.y >= video.origin.y + video.size.height - VIDEO_CONTROLS_BAND
+            {
+                return Ok(());
+            }
+        }
+        if !is_touch && !is_photo {
+            return Ok(());
+        }
+        self.stop_momentum();
+        let id = event.pointer_id();
+        // Video retains native taps and implicit touch capture.
+        if !on_video {
+            target.set_pointer_capture(id)?;
+        }
+        self.pointers.insert(Contact {
+            id,
+            at: start,
+            target,
+        });
+        self.pointers.gesture = Some(if self.pointers.contacts.len() == 1 {
+            Gesture::Pending {
+                start,
+                time: event.time_stamp(),
+                is_touch,
+                is_photo,
+            }
+        } else if self.pointers.contacts.len() == 2
+            && is_touch
+            && self.pointers.gesture.is_some_and(Gesture::is_touch)
+            && self.zoomable()
+            && let Some((span, center)) = self.pointers.pinch()
+        {
+            self.pose.drag_y = 0.0;
+            self.paint();
+            self.pointers.suppress_tap();
+            Gesture::Pinch { span, center }
+        } else {
+            self.pointers.suppress_tap();
+            Gesture::Ignored { is_touch: false }
+        });
+        Ok(())
+    }
+
+    pub(super) fn pointer_move(&mut self, event: &PointerEvent) {
+        let (Some(at), Some(mut gesture)) = (point(event), self.pointers.gesture) else {
+            return;
+        };
+        let Some(contact) = self
+            .pointers
+            .contacts
+            .iter_mut()
+            .find(|c| c.id == event.pointer_id())
+        else {
+            return;
+        };
+        contact.at = at;
+        if let Gesture::Pending {
+            start,
+            time,
+            is_touch,
+            is_photo,
+        } = gesture
+        {
+            let delta = at.delta_from(start);
+            if delta.length() < SLOP {
+                return;
+            }
+            self.pointers.suppress_tap();
+            let is_horizontal = delta.x.abs() > delta.y.abs();
+            gesture = if self.pose.scale > 1.0 && is_photo {
+                Gesture::Pan {
+                    last: start,
+                    time,
+                    is_touch,
+                    velocity: Point::default(),
+                }
+            } else if self.pose.scale == 1.0 && is_touch && is_horizontal && self.gallery() {
+                Gesture::Swipe { start }
+            } else if self.pose.scale == 1.0
+                && is_touch
+                && !is_horizontal
+                && delta.y > 0.0
+                && is_photo
+            {
+                Gesture::Dismiss { start }
+            } else {
+                Gesture::Ignored { is_touch }
+            };
+        }
+        self.pointers.gesture = Some(match gesture {
+            Gesture::Pinch { span, center } => {
+                let Some((next_span, next_center)) = self.pointers.pinch() else {
+                    return;
+                };
+                self.zoom_at(
+                    self.pose.scale * next_span / span.max(1.0),
+                    center,
+                    next_center,
+                );
+                Gesture::Pinch {
+                    span: next_span,
+                    center: next_center,
+                }
+            }
+            Gesture::Pan {
+                last,
+                time,
+                is_touch,
+                velocity,
+            } => {
+                let delta = at.delta_from(last);
+                let elapsed = (event.time_stamp() - time).max(1.0);
+                self.pan_by(delta.x, delta.y);
+                let velocity = Point::new(
+                    0.65 * (delta.x / elapsed).clamp(-3.0, 3.0) + 0.35 * velocity.x,
+                    0.65 * (delta.y / elapsed).clamp(-3.0, 3.0) + 0.35 * velocity.y,
+                );
+                Gesture::Pan {
+                    last: at,
+                    time: event.time_stamp(),
+                    is_touch,
+                    velocity,
+                }
+            }
+            Gesture::Dismiss { start } => {
+                self.pose.drag_y = (at.y - start.y).max(0.0);
+                self.paint();
+                gesture
+            }
+            _ => gesture,
+        });
+    }
+
+    pub(super) fn pointer_end(&mut self, event: &PointerEvent) -> Option<Action> {
+        let index = self
+            .pointers
+            .contacts
+            .iter()
+            .position(|c| c.id == event.pointer_id())?;
+        self.pointers.contacts.remove(index);
+        let ended = self.pointers.gesture.take()?;
+        // A remaining finger may continue panning, but not swipe or dismiss.
+        self.pointers.gesture =
+            (!self.pointers.contacts.is_empty()).then_some(Gesture::Ignored { is_touch: false });
+        let action = if event.type_() == "pointerup" {
+            self.pointer_up(event, ended)
+        } else {
+            self.pointers.background_down = None;
+            self.pointers.last_tap = None;
+            None
+        };
+        if self.pose.drag_y != 0.0 {
+            self.pose.drag_y = 0.0;
+            self.paint();
+        }
+        action
+    }
+
+    fn pointer_up(&mut self, event: &PointerEvent, ended: Gesture) -> Option<Action> {
+        let time = event.time_stamp();
+        if event.pointer_type() == "touch" {
+            self.pointers.last_touch = time;
+        }
+        let at = point(event)?;
+        match ended {
+            Gesture::Pinch { .. } if self.pose.scale > 1.0 => {
+                if let Some(contact) = self.pointers.contacts.first() {
+                    self.pointers.gesture = Some(Gesture::Pan {
+                        last: contact.at,
+                        time,
+                        is_touch: true,
+                        velocity: Point::default(),
+                    });
+                }
+            }
+            Gesture::Pending {
+                is_touch: true,
+                is_photo: true,
+                ..
+            } if self.zoomable() => {
+                if self.pointers.last_tap.as_ref().is_some_and(|tap| {
+                    time - tap.time < TAP_INTERVAL && at.delta_from(tap.at).length() < 28.0
+                }) {
+                    self.toggle_zoom(at);
+                    self.pointers.suppress_tap();
+                } else {
+                    self.pointers.last_tap = Some(Tap { at, time });
+                }
+            }
+            Gesture::Pan {
+                time: last,
+                is_touch: true,
+                velocity,
+                ..
+            } if time - last < 85.0 => {
+                self.start_momentum(velocity);
+            }
+            Gesture::Swipe { start } => {
+                let delta = at.delta_from(start);
+                if delta.x.abs() >= 42.0 && delta.x.abs() > delta.y.abs() {
+                    return Some(self.navigate(delta.x < 0.0));
+                }
+            }
+            Gesture::Dismiss { start }
+                if at.y - start.y >= (bounds(&self.stage).size.height / 4.0).min(100.0) =>
+            {
+                return Some(Action::Dismiss);
+            }
+            _ => {}
+        }
+        None
+    }
+}

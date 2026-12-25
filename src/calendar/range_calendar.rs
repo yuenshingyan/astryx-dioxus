@@ -5,6 +5,9 @@ use super::component::{MONTHS, WEEKDAYS, first_weekday, month_index, parse_date}
 use crate::DateRange;
 use crate::date_input::is_valid_date;
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
 #[component]
 pub(crate) fn RangeCalendar(
     value: Option<DateRange>,
@@ -31,11 +34,10 @@ pub(crate) fn RangeCalendar(
     let last_view = (last_month + 1).saturating_sub(count).max(first_month);
     let mut view = use_signal(|| initial.map_or(first_month, month_index));
     let mut hover = use_signal(|| None::<String>);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
+    #[cfg(target_arch = "wasm32")]
+    let mount_controller = browser::use_controller(id.clone(), move |date| {
+        let mut month_view = view;
+        month_view.set(month_index(date));
     });
     let index = view().clamp(first_month, last_view);
     let hovered = hover();
@@ -43,24 +45,16 @@ pub(crate) fn RangeCalendar(
         .as_ref()
         .zip(hovered.as_ref())
         .filter(|(_, day)| rejection.call((*day).clone()).is_none());
+    #[cfg(target_arch = "wasm32")]
     let choose_today = initial.is_none();
-    let mount_id = id.clone();
     let has_anchor = anchor.is_some();
     let prompt = if has_anchor { end_label } else { start_label };
     rsx! {
         div { id, class: "astryx-calendar astryx-date-range-input__calendar", "data-min": min, "data-max": max,
+            "data-week-start": week_start.to_string(),
             onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("range_calendar.js"));
-                let _ = eval.send((mount_id.clone(), choose_today, week_start));
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(date) = eval.recv::<String>().await {
-                        if let Some(date) = parse_date(&date) {
-                            view.set(month_index(date));
-                        }
-                    }
-                });
+                #[cfg(target_arch = "wasm32")]
+                mount_controller(choose_today);
             },
             onmouseleave: move |_| hover.set(None),
             onkeydown: move |event: KeyboardEvent| {

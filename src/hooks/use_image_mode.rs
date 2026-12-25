@@ -1,6 +1,12 @@
 // Adapted from Astryx useImageMode. See THIRD_PARTY_NOTICES.md.
 
-use dioxus::prelude::{dioxus_core::Task, *};
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(any(target_arch = "wasm32", test))]
+mod sampling;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::use_browser_image_mode;
 
 /// The detected luminance of an image or a region of it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,6 +30,7 @@ pub struct ImageSampleRegion {
     pub height: f64,
 }
 
+#[cfg(any(target_arch = "wasm32", test))]
 impl ImageSampleRegion {
     fn is_valid(self) -> bool {
         self.x >= 0.0
@@ -57,6 +64,7 @@ impl Default for UseImageModeOptions {
     }
 }
 
+#[cfg(any(target_arch = "wasm32", test))]
 #[derive(Clone, PartialEq)]
 struct SampleRequest {
     src: String,
@@ -64,6 +72,7 @@ struct SampleRequest {
     threshold: f64,
 }
 
+#[cfg(any(target_arch = "wasm32", test))]
 impl SampleRequest {
     fn new(src: Option<&str>, options: UseImageModeOptions) -> Option<Self> {
         let src = src.filter(|src| !src.trim().is_empty())?;
@@ -89,61 +98,20 @@ impl SampleRequest {
 ///
 /// [`MediaTheme`]: crate::MediaTheme
 pub fn use_image_mode(src: Option<&str>, options: UseImageModeOptions) -> Option<ImageMode> {
-    let request = SampleRequest::new(src, options);
-    let mut result = use_signal(|| None::<(SampleRequest, ImageMode)>);
-    let mut active_task = use_signal(|| None::<Task>);
-
-    use_effect(use_reactive(&request, move |request| {
-        if let Some(task) = active_task.write().take() {
-            task.cancel();
-        }
-        if result.peek().is_some() {
-            result.set(None);
-        }
-        let Some(request) = request else { return };
-        let eval = document::eval(include_str!("use_image_mode.js"));
-        let region = request.region.map(|r| [r.x, r.y, r.width, r.height]);
-        if eval.send((&request.src, region, request.threshold)).is_ok() {
-            let analysis = Analysis(eval);
-            active_task.set(Some(spawn(async move {
-                if let Some(mode) = analysis.finish().await {
-                    result.set(Some((request, mode)));
-                }
-            })));
-        }
-    }));
-
-    // Return fallback for a new request even before its effect has run.
-    result
-        .read()
-        .as_ref()
-        .filter(|(sampled, _)| request.as_ref() == Some(sampled))
-        .map(|(_, mode)| *mode)
-        .or(options.fallback)
-}
-
-struct Analysis(document::Eval);
-
-impl Analysis {
-    async fn finish(mut self) -> Option<ImageMode> {
-        match self.0.recv::<Option<String>>().await.ok()?.as_deref() {
-            Some("dark") => Some(ImageMode::Dark),
-            Some("light") => Some(ImageMode::Light),
-            _ => None,
-        }
+    #[cfg(target_arch = "wasm32")]
+    {
+        use_browser_image_mode(src, options)
     }
-}
-
-impl Drop for Analysis {
-    fn drop(&mut self) {
-        // Acknowledge the result or abort the request if the owning task was canceled.
-        let _ = self.0.send(());
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = src;
+        options.fallback
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{ImageSampleRegion, SampleRequest, UseImageModeOptions};
+    use super::{ImageMode, ImageSampleRegion, SampleRequest, UseImageModeOptions};
 
     #[test]
     fn absent_sources_and_invalid_thresholds_do_not_start_analysis() {
@@ -174,6 +142,50 @@ mod tests {
                 .is_some()
             );
         }
+    }
+
+    #[test]
+    fn only_source_region_and_threshold_determine_request_identity() {
+        let defaults = UseImageModeOptions::default();
+        let src = Some("photo.png");
+        let request = SampleRequest::new(src, defaults);
+        assert!(request.is_some());
+        assert!(
+            request
+                == SampleRequest::new(
+                    src,
+                    UseImageModeOptions {
+                        fallback: Some(ImageMode::Dark),
+                        ..defaults
+                    },
+                )
+        );
+        assert!(request != SampleRequest::new(Some("replacement.png"), defaults));
+        assert!(
+            request
+                != SampleRequest::new(
+                    src,
+                    UseImageModeOptions {
+                        region: Some(ImageSampleRegion {
+                            x: 0.0,
+                            y: 0.0,
+                            width: 0.5,
+                            height: 0.5,
+                        }),
+                        ..defaults
+                    },
+                )
+        );
+        assert!(
+            request
+                != SampleRequest::new(
+                    src,
+                    UseImageModeOptions {
+                        threshold: 0.4,
+                        ..defaults
+                    },
+                )
+        );
     }
 
     #[test]

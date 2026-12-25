@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use wasm_bindgen::{JsCast, closure::Closure, prelude::wasm_bindgen, throw_val};
+use wasm_bindgen::{JsCast, closure::Closure, throw_val};
 use web_sys::{Element as DomElement, HtmlElement, MouseEvent as DomMouseEvent};
 
 use super::native::{
@@ -9,14 +9,7 @@ use super::native::{
     with_current_target,
 };
 use super::{ClickableContainerRef, UseClickableContainer, UseClickableContainerOptions};
-
-#[wasm_bindgen(
-    inline_js = "export function cancelRegisteredPress(root) { root.ownerDocument[Symbol.for('astryx.dioxus.button.runtime')]?.cancelPress(root); }"
-)]
-extern "C" {
-    #[wasm_bindgen(js_name = cancelRegisteredPress)]
-    fn cancel_registered_press(root: &DomElement);
-}
+use crate::hooks::use_press_feedback::cancel_registered_press;
 
 pub(super) fn use_bindings(options: UseClickableContainerOptions) -> UseClickableContainer {
     let container_ref = options.container_ref.clone();

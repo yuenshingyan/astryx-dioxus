@@ -1,13 +1,14 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
     AutoCapitalize, EnterKeyHint, FieldStatusInput, FieldStatusPlacement, Icon, IconSize,
     InputMode, InputStatusType, TextArea,
 };
+
+use super::demo_async::{Settlement, wait_for};
 
 #[component]
 pub(super) fn TextAreaExamples() -> Element {
@@ -93,15 +94,8 @@ fn TextAreaKeyboardHintsExample() -> Element {
 
 #[component]
 fn TextAreaActionExample() -> Element {
-    let mut requests = use_signal(Vec::<Eval>::new);
+    let mut requests = use_signal(Vec::<Settlement<()>>::new);
     let mut events = use_signal(String::new);
-    use_drop(move || {
-        if let Ok(requests) = requests.try_peek() {
-            for request in requests.iter() {
-                let _ = request.send(false);
-            }
-        }
-    });
     rsx! {
         details { id: "text-area-action-example",
             summary { "TextArea — Optimistic edit" }
@@ -110,10 +104,10 @@ fn TextAreaActionExample() -> Element {
                 on_change: move |_| events.write().push_str("change;"),
                 change_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
                     Box::pin(async move {
-                        let request = document::eval("await dioxus.recv();");
-                        requests.write().push(request);
+                        let (settle, result) = wait_for(None);
+                        requests.write().push(settle);
                         events.write().push_str("action;");
-                        let _ = request.await;
+                        let _ = result.await;
                         events.write().push_str("settled;");
                     })
                 },
@@ -122,7 +116,7 @@ fn TextAreaActionExample() -> Element {
                 onclick: move |_| {
                     let mut requests = requests.write();
                     if !requests.is_empty() {
-                        let _ = requests.remove(0).send(true);
+                        requests.remove(0)(());
                     }
                 },
                 "Finish oldest request"

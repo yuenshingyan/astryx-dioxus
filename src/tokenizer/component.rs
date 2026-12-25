@@ -3,9 +3,15 @@ use std::rc::Rc;
 
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::{HtmlInputElement, window};
 
+use super::focus::focus_control;
 use crate::field::input_clear_button::InputClearButton;
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
+#[cfg(target_arch = "wasm32")]
+use crate::hooks::use_announce::{AnnouncePoliteness, Announcer};
 use crate::i18n::use_message;
 use crate::{
     BaseTypeahead, BaseTypeaheadOption, Field, FieldStatusInput, FieldStatusPlacement,
@@ -40,19 +46,32 @@ fn clear_all_change(
     Some((remaining, TokenizerChange::Remove(last_removed.clone())))
 }
 
-fn focus_search(id: &str) {
-    let eval = document::eval(
-        "document.getElementById(await dioxus.recv())?.focus({preventScroll: true});",
-    );
-    let _ = eval.send(id);
-}
-
-fn announce_clear_all(id: &str, message: &str) {
-    let eval = document::eval(&format!(
-        "{ANNOUNCE_CONTROLLER}\n{}",
-        include_str!("announce_clear_all.js"),
-    ));
-    let _ = eval.send((id, message));
+fn use_announce_clear_all(id: String) -> EventHandler<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let writer = use_hook(|| Rc::new(Announcer::new()));
+        use_callback(move |message| {
+            if let Some(input) = window()
+                .and_then(|view| view.document())
+                .and_then(|document| document.get_element_by_id(&id))
+                .and_then(|node| node.dyn_into::<HtmlInputElement>().ok())
+                .filter(|input| !input.disabled())
+            {
+                let source = input.clone();
+                writer.announce(
+                    input.unchecked_ref(),
+                    message,
+                    AnnouncePoliteness::Polite,
+                    move || source.is_connected() && !source.disabled(),
+                );
+            }
+        })
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = id;
+        use_callback(|_: String| {})
+    }
 }
 
 /// A controlled tag field with local search and individually removable tokens.
@@ -176,6 +195,7 @@ fn render_tokenizer(
     let clear_label = use_message("@astryx.tokenizer.clearAll", "Clear all");
     let clear_message = use_message("@astryx.tokenizer.allRemoved", "All items removed");
     let focus_id = id.clone();
+    let announce_clear_all = use_announce_clear_all(id.clone());
     rsx! {
         Field { label: label.clone(), input_id: id.clone(), width, is_disabled, description, description_id, status, status_variant,
             div { class: "astryx-tokenizer", "data-has-clear": has_clear_button.then_some("true"),
@@ -189,7 +209,7 @@ fn render_tokenizer(
                                     let remaining: Vec<_> = value.iter().filter(|candidate| candidate.id != item.id).cloned().collect();
                                     EventHandler::new(move |_: MouseEvent| {
                                         if is_disabled { return; }
-                                        focus_search(&focus_id);
+                                        focus_control(&focus_id);
                                         on_change.call((remaining.clone(), TokenizerChange::Remove(removed.clone())));
                                     })
                                 });
@@ -210,8 +230,8 @@ fn render_tokenizer(
                     InputClearButton { label: clear_label, onclick: move |event: MouseEvent| {
                         event.stop_propagation();
                         on_change.call(change.clone());
-                        focus_search(&focus_id);
-                        announce_clear_all(&focus_id, &clear_message);
+                        focus_control(&focus_id);
+                        announce_clear_all.call(clear_message.clone());
                     } }
                 }
                 if !is_disabled && let Some(name) = html_name {

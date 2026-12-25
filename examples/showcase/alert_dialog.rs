@@ -2,10 +2,11 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{AlertDialog, AlertDialogOptions, Button, use_imperative_alert_dialog};
 
+use self::use_imperative_alert_dialog_example::UseImperativeAlertDialogExample;
+use super::demo_async::{Settlement, wait_for};
+
 #[path = "use_imperative_alert_dialog.rs"]
 mod use_imperative_alert_dialog_example;
-
-use self::use_imperative_alert_dialog_example::UseImperativeAlertDialogExample;
 
 #[component]
 pub(super) fn AlertDialogExamples() -> Element {
@@ -30,10 +31,10 @@ pub(super) fn AlertDialogExamples() -> Element {
 
 #[component]
 fn LoadingAlert() -> Element {
-    let mut pending = use_signal(|| None::<document::Eval>);
+    let mut pending = use_signal(|| None::<Settlement<()>>);
     use_drop(move || {
-        if let Some(eval) = *pending.peek() {
-            let _ = eval.send(());
+        if let Some(settle) = pending.peek().as_ref() {
+            settle(());
         }
     });
     rsx! {
@@ -47,11 +48,9 @@ fn LoadingAlert() -> Element {
                 is_action_loading: pending().is_some(),
                 on_action: move |_| async move {
                     if pending.peek().is_some() { return; }
-                    let eval = document::eval(
-                        "let timer; try { await Promise.race([new Promise(resolve => timer = setTimeout(resolve, 2000)), dioxus.recv()]); } finally { clearTimeout(timer); } return true;"
-                    );
-                    pending.set(Some(eval));
-                    let _ = eval.await;
+                    let (settle, result) = wait_for(Some((2000, ())));
+                    pending.set(Some(settle));
+                    let _ = result.await;
                     pending.set(None);
                 },
             }

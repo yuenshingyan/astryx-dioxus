@@ -2,6 +2,8 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::bottom_sheet_switcher_context::BottomSheetSwitcherContext;
+#[cfg(target_arch = "wasm32")]
+use super::host::use_sheet_host;
 use crate::layout::padding::spacing_step_css;
 use crate::{DialogPurpose, LayerContentBoundary, SizeValue, SpacingStep};
 
@@ -95,11 +97,13 @@ pub fn BottomSheet(
         .as_ref()
         .and_then(|_| try_consume_context::<Signal<BottomSheetSwitcherContext>>());
     let mut has_mounted = use_signal(|| false);
+    #[cfg(target_arch = "wasm32")]
     let was_initially_requested = use_hook(|| is_open);
     let is_open = match switcher {
         Some(state) => state.read().active_sheet == step,
         None => is_open && has_mounted(),
     };
+    #[cfg(target_arch = "wasm32")]
     let request_close = use_callback(move |()| {
         if let Some(state) = switcher {
             let callback = {
@@ -141,13 +145,10 @@ pub fn BottomSheet(
         DialogPurpose::Required => "required",
     };
     let owner = use_hook(|| format!("astryx-bottom-sheet-{}", current_scope_id().0));
-    let mount_owner = owner.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount_host = use_sheet_host(request_close, was_initially_requested);
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = on_open_change;
     rsx! {
         dialog {
             class: "astryx-bottom-sheet",
@@ -163,20 +164,12 @@ pub fn BottomSheet(
             "data-final-focus": final_focus_ref,
             style,
             onclick: move |event| event.stop_propagation(),
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(concat!(
-                    include_str!("sheet_gestures.js"), "\n",
-                    include_str!("panel.js"), "\n",
-                    include_str!("stack.js"), "\n",
-                    include_str!("host.js"),
-                ));
-                let _ = eval.send((mount_owner.clone(), was_initially_requested));
-                controller.set(Some(eval));
+            onmounted: move |event| {
+                #[cfg(target_arch = "wasm32")]
+                mount_host(event);
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = event;
                 has_mounted.set(true);
-                spawn(async move {
-                    while eval.recv::<bool>().await.is_ok() { request_close.call(()); }
-                });
             },
             div { class: "astryx-bottom-sheet__panel", tabindex: -1,
                 div { class: "astryx-bottom-sheet__handle", "aria-hidden": "true" }

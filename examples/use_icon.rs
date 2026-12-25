@@ -73,20 +73,27 @@ enum RootName {
     Unknown,
 }
 fn set_root(name: RootName) {
-    let command = match name {
-        RootName::A => {
-            "document.documentElement.setAttribute('data-astryx-theme','use-icon-root-a')"
-        }
-        RootName::B => {
-            "document.documentElement.setAttribute('data-astryx-theme','use-icon-root-b')"
-        }
-        RootName::Missing => "document.documentElement.removeAttribute('data-astryx-theme')",
-        RootName::Empty => "document.documentElement.setAttribute('data-astryx-theme','')",
-        RootName::Unknown => {
-            "document.documentElement.setAttribute('data-astryx-theme','use-icon-unknown')"
-        }
-    };
-    let _ = document::eval(command);
+    #[cfg(target_arch = "wasm32")]
+    if let Some(root) = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.document_element())
+    {
+        const THEME_ATTRIBUTE: &str = "data-astryx-theme";
+        let value = match name {
+            RootName::A => Some("use-icon-root-a"),
+            RootName::B => Some("use-icon-root-b"),
+            RootName::Missing => None,
+            RootName::Empty => Some(""),
+            RootName::Unknown => Some("use-icon-unknown"),
+        };
+        let _ = if let Some(value) = value {
+            root.set_attribute(THEME_ATTRIBUTE, value)
+        } else {
+            root.remove_attribute(THEME_ATTRIBUTE)
+        };
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = name;
 }
 
 #[component]

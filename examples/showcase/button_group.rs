@@ -3,6 +3,44 @@ use astryx_dioxus::{
     ButtonVariant, ElementSize, Icon, IconButton, LayerContentBoundary,
 };
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::HtmlElement;
+
+#[cfg(target_arch = "wasm32")]
+fn html_element(id: &str) -> Option<HtmlElement> {
+    web_sys::window()?
+        .document()?
+        .get_element_by_id(id)?
+        .dyn_into()
+        .ok()
+}
+
+fn focus_element(id: &str) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(element) = html_element(id) {
+        let _ = element.focus();
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = id;
+}
+
+fn set_popover(id: &str, is_open: bool, focus_id: &str) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(element) = html_element(id) {
+        let result = if is_open {
+            element.show_popover()
+        } else {
+            element.hide_popover()
+        };
+        if result.is_ok() {
+            focus_element(focus_id);
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (id, is_open, focus_id);
+}
 
 #[derive(Clone, Copy)]
 enum Glyph {
@@ -169,9 +207,8 @@ pub fn ButtonGroupExamples() -> Element {
                     id: "bg-menu-trigger", label: "Open member layer", "aria-haspopup": "menu", "aria-controls": "bg-member-layer", "aria-expanded": is_menu_open().to_string(),
                     onclick: move |_| {
                         is_menu_open.toggle();
-                        let method = if is_menu_open() { "showPopover" } else { "hidePopover" };
                         let target = if is_menu_open() { "bg-layer-action" } else { "bg-menu-trigger" };
-                        let _ = document::eval(&format!("document.querySelector('#bg-member-layer').{method}(); document.getElementById('{target}').focus();"));
+                        set_popover("bg-member-layer", is_menu_open(), target);
                     },
                 }
                 LayerContentBoundary {
@@ -180,11 +217,11 @@ pub fn ButtonGroupExamples() -> Element {
                             layer_keys += 1;
                             if matches!(event.key(), Key::ArrowUp | Key::ArrowDown | Key::Home | Key::End) {
                                 event.prevent_default();
-                                let _ = document::eval("document.querySelector('#bg-layer-action').focus();");
+                                focus_element("bg-layer-action");
                             }
                             if event.key() == Key::Escape {
                                 is_menu_open.set(false);
-                                let _ = document::eval("document.querySelector('#bg-member-layer').hidePopover(); document.querySelector('#bg-menu-trigger').focus();");
+                                set_popover("bg-member-layer", false, "bg-menu-trigger");
                             }
                         },
                         Button { id: "bg-layer-action", role: "menuitem", label: "Independent layer action", elevation: ButtonElevation::High }
@@ -195,7 +232,7 @@ pub fn ButtonGroupExamples() -> Element {
                 id: "bg-inner-layer-open", label: "Open caller dialog with a group", "aria-haspopup": "dialog", "aria-controls": "bg-inner-layer", "aria-expanded": is_inner_layer_open().to_string(),
                 onclick: move |_| {
                     is_inner_layer_open.set(true);
-                    let _ = document::eval("document.querySelector('#bg-inner-layer').showPopover(); document.querySelector('#bg-inner-first').focus();");
+                    set_popover("bg-inner-layer", true, "bg-inner-first");
                 },
             }
             LayerContentBoundary {
@@ -203,7 +240,7 @@ pub fn ButtonGroupExamples() -> Element {
                     onkeydown: move |event: KeyboardEvent| {
                         if event.key() == Key::Escape {
                             is_inner_layer_open.set(false);
-                            let _ = document::eval("document.querySelector('#bg-inner-layer').hidePopover(); document.querySelector('#bg-inner-layer-open').focus();");
+                            set_popover("bg-inner-layer", false, "bg-inner-layer-open");
                         }
                     },
                     ButtonGroup { id: "bg-inner-group", label: "Inner layer actions",
@@ -212,7 +249,7 @@ pub fn ButtonGroupExamples() -> Element {
                     }
                     Button { label: "Close caller dialog", onclick: move |_| {
                         is_inner_layer_open.set(false);
-                        let _ = document::eval("document.querySelector('#bg-inner-layer').hidePopover(); document.querySelector('#bg-inner-layer-open').focus();");
+                        set_popover("bg-inner-layer", false, "bg-inner-layer-open");
                     } }
                 }
             }

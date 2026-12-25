@@ -22,6 +22,8 @@ fn preset(label: &str, start: &str, end: &str) -> DateRangePreset {
     }
 }
 
+use super::demo_async::{Settlement, wait_for};
+
 #[component]
 pub(super) fn DateRangeInputExamples() -> Element {
     let mut is_loading = use_signal(|| false);
@@ -78,15 +80,10 @@ fn DateRangeInputWithPresets(presets: Vec<DateRangePreset>) -> Element {
 #[component]
 fn DateRangeInputInteractionExample() -> Element {
     let mut requested = use_signal(|| None::<DateRange>);
-    let mut completion = use_signal(|| None::<document::Eval>);
+    let mut completion = use_signal(|| None::<Settlement<()>>);
     let mut click_count = use_signal(|| 0);
     let mut raw_click_count = use_signal(|| 0);
     let mut has_mounted = use_signal(|| false);
-    use_drop(move || {
-        if let Some(eval) = *completion.peek() {
-            let _ = eval.send(());
-        }
-    });
     rsx! {
         details { id: "date-range-interaction-example",
             summary { "DateRangeInput — Constraints and pending changes" }
@@ -106,9 +103,9 @@ fn DateRangeInputInteractionExample() -> Element {
                     let was_reported = *requested.peek() == next;
                     Box::pin(async move {
                         if was_reported {
-                            let eval = document::eval("return await dioxus.recv();");
-                            completion.set(Some(eval));
-                            let _ = eval.await;
+                            let (settle, result) = wait_for(None);
+                            completion.set(Some(settle));
+                            let _ = result.await;
                             completion.set(None);
                         }
                     })
@@ -122,7 +119,7 @@ fn DateRangeInputInteractionExample() -> Element {
             output { id: "date-range-trigger-clicks", "{click_count}/{raw_click_count}" }
             output { id: "date-range-trigger-mounted", "{has_mounted}" }
             button { id: "date-range-finish-preview", r#type: "button", disabled: completion().is_none(),
-                onclick: move |_| { if let Some(eval) = *completion.peek() { let _ = eval.send(()); } },
+                onclick: move |_| { if let Some(settle) = completion.peek().as_ref() { settle(()); } },
                 "Keep the saved range"
             }
             DateRangeInput { id: "date-range-disabled", label: "Locked report", is_disabled: true,

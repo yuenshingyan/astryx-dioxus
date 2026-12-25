@@ -19,6 +19,12 @@ mod private_attributes;
 mod utils {
     pub(crate) use super::safe_url;
 }
+#[cfg(target_arch = "wasm32")]
+mod hooks {
+    pub(crate) mod use_press_feedback {
+        pub(crate) use astryx_dioxus::cancel_registered_press_for_probe as cancel_registered_press;
+    }
+}
 
 #[cfg(target_arch = "wasm32")]
 mod probe {
@@ -27,7 +33,8 @@ mod probe {
 
     use dioxus::events::oncontextmenu;
     use dioxus::prelude::*;
-    use wasm_bindgen::{JsCast, prelude::wasm_bindgen};
+    use wasm_bindgen::{JsCast, throw_val};
+    use web_sys::js_sys::Error;
     use web_sys::{Element as DomElement, HtmlElement, MouseEvent as DomMouseEvent};
 
     use super::use_clickable_container::native::{
@@ -37,14 +44,6 @@ mod probe {
     };
 
     use super::use_clickable_container::{use_native_owner, use_retained_event_attributes};
-
-    #[wasm_bindgen(
-        inline_js = "export function throwForOwnerProbe() { throw new Error('native owner probe'); }"
-    )]
-    extern "C" {
-        #[wasm_bindgen(js_name = throwForOwnerProbe)]
-        fn throw_for_owner_probe();
-    }
 
     #[component]
     pub fn App() -> Element {
@@ -146,7 +145,9 @@ mod probe {
                         .unwrap();
                 })
                 .unwrap();
-                let exception = with_current_target(&event, &root, throw_for_owner_probe);
+                let exception = with_current_target(&event, &root, || {
+                    throw_val(Error::new("native owner probe").into());
+                });
                 root.set_attribute(
                     "data-exception",
                     if exception.is_err() {

@@ -1,6 +1,8 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_drawer_browser;
 use crate::layout::padding::spacing_step_css;
 use crate::{DialogPurpose, LayerContentBoundary, SizeValue, SpacingStep};
 
@@ -53,14 +55,13 @@ pub fn Drawer(
     }
     let side = if is_open { side } else { *exit_side.peek() };
     let owner = use_hook(|| format!("astryx-drawer-{}", current_scope_id().0));
-    let mount_owner = owner.clone();
-    let request_close = use_callback(move |()| on_open_change.call(false));
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let onmounted = use_drawer_browser(use_callback(move |()| on_open_change.call(false)));
+    #[cfg(not(target_arch = "wasm32"))]
+    let onmounted = {
+        let _ = on_open_change;
+        |_: MountedEvent| {}
+    };
     let width = width
         .as_ref()
         .map(SizeValue::as_css)
@@ -88,15 +89,7 @@ pub fn Drawer(
             "data-has-scrim": has_scrim.to_string(), "data-full-width": is_full_width.then_some("true"),
             role, "aria-label": label, "aria-labelledby": labelled_by,
             onclick: move |event| event.stop_propagation(),
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("use_drawer_dialog_presence.js"));
-                let _ = eval.send(mount_owner.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while eval.recv::<bool>().await.is_ok() { request_close.call(()); }
-                });
-            },
+            onmounted,
             // Keep the native fallback separate from the controller's caller-marker search.
             div { class: "astryx-drawer__content", tabindex: -1, autofocus: true,
                 LayerContentBoundary { {children} }

@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
 use super::tab_list_context::TabListContext;
+use crate::hooks::use_dev_warning::use_dev_warning_when;
 use crate::link::{LinkComponentType, render_navigation_anchor_with_click, use_link_component};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
@@ -56,23 +57,11 @@ pub fn Tab(
         TabMode::Panel { panel_id } => Some(panel_id),
         TabMode::Navigation => None,
     });
-    if cfg!(debug_assertions) {
-        let should_warn = !is_panel_tab && panel_id.is_some();
-        let mut has_warned = use_signal(|| false);
-        use_effect(use_reactive(&should_warn, move |should_warn| {
-            if should_warn && !*has_warned.peek() {
-                has_warned.set(true);
-                #[cfg(target_arch = "wasm32")]
-                document::eval(
-                    "console.warn('Tab: panel_id does nothing in the navigation pattern. Give TabList role=\"tablist\" or remove panel_id.');",
-                );
-                #[cfg(not(target_arch = "wasm32"))]
-                eprintln!(
-                    "Tab: panel_id does nothing in the navigation pattern. Give TabList role=\"tablist\" or remove panel_id."
-                );
-            }
-        }));
-    }
+    use_dev_warning_when(
+        "Tab",
+        "panel_id does nothing in the navigation pattern. Give TabList role=\"tablist\" or remove panel_id.",
+        !is_panel_tab && panel_id.is_some(),
+    );
     let on_select = context.map(|state| state.on_change).or(on_select);
     let href = if is_panel_tab { None } else { href };
     let is_disabled = is_disabled || href.as_ref().is_some_and(|url| !is_safe_url(url));

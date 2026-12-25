@@ -4,35 +4,19 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsValue, prelude::wasm_bindgen};
+use web_sys::js_sys::Date;
 
+#[cfg(target_arch = "wasm32")]
+use self::browser::intl_month_label;
 use super::use_calendar_days::calendar_year_offset;
+#[cfg(target_arch = "wasm32")]
+use super::use_calendar_days::temporal::TemporalCalendar;
 use crate::calendar::component::{MONTHS, gregorian_day_index, month_length, parse_date};
 use crate::i18n::{InternationalizationProviderProps, use_locale};
 use crate::{CalendarSystem, PlainDate};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/utils/use_calendar_navigation.js")]
-extern "C" {
-    #[wasm_bindgen(catch, js_name = temporalStepMonth)]
-    fn temporal_step_month(
-        calendar: &str,
-        year: i32,
-        month: u8,
-        day: u8,
-        delta: i32,
-    ) -> Result<Vec<i32>, JsValue>;
-    #[wasm_bindgen(catch, js_name = intlMonthLabel)]
-    fn intl_month_label(
-        calendar: &str,
-        locale: &str,
-        year: i32,
-        month: u8,
-        day: u8,
-    ) -> Result<String, JsValue>;
-    #[wasm_bindgen(js_name = localToday)]
-    fn local_today() -> String;
-}
+mod browser;
 
 /// Configuration for the headless calendar pager.
 #[derive(Clone, Copy, Default)]
@@ -224,13 +208,7 @@ impl Month {
     fn label(self, _calendar: CalendarSystem<'_>, _locale: &str) -> String {
         #[cfg(target_arch = "wasm32")]
         if let Ok(midpoint) = add_days(self.start, i64::from(self.length / 2))
-            && let Ok(label) = intl_month_label(
-                _calendar.0,
-                _locale,
-                midpoint.year,
-                midpoint.month,
-                midpoint.day,
-            )
+            && let Some(label) = intl_month_label(_calendar.0, _locale, midpoint)
         {
             return label;
         }
@@ -249,29 +227,9 @@ fn month_at(
 ) -> Result<Month, UseCalendarNavigationError> {
     let Some(year_offset) = calendar_year_offset(calendar.0) else {
         #[cfg(target_arch = "wasm32")]
-        if let Ok(parts) = temporal_step_month(calendar.0, date.year, date.month, date.day, delta)
-            && let [
-                year @ 1..=9999,
-                month @ 1..=12,
-                day @ 1..=31,
-                calendar_year,
-                calendar_month @ 1..=13,
-                length @ 1..=36,
-            ] = parts[..]
-        {
-            return Ok(Month {
-                start: PlainDate {
-                    year,
-                    month: month as u8,
-                    day: day as u8,
-                },
-                year_month: CalendarYearMonth {
-                    year: calendar_year,
-                    month: calendar_month as u8,
-                },
-                length: length as u8,
-            });
-        }
+        return temporal_month_at(calendar, date, delta)
+            .ok_or(UseCalendarNavigationError::DateOutOfRange);
+        #[cfg(not(target_arch = "wasm32"))]
         return Err(UseCalendarNavigationError::DateOutOfRange);
     };
     let index = i64::from(date.year) * 12 + i64::from(date.month - 1) + i64::from(delta);
@@ -293,6 +251,28 @@ fn month_at(
         },
         #[cfg(target_arch = "wasm32")]
         length: month_length(year as usize, month.into()) as u8,
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn temporal_month_at(calendar: CalendarSystem<'_>, date: PlainDate, delta: i32) -> Option<Month> {
+    let current = TemporalCalendar::new(calendar.0)?
+        .date(date)?
+        .with_fields(&[("day", 1)])?;
+    let first = if delta == 0 {
+        current
+    } else {
+        current.add_months(delta)?
+    };
+    let start = first.iso_date()?;
+    if !(1..=9999).contains(&start.year) {
+        return None;
+    }
+    let (year, month) = first.year_month()?;
+    Some(Month {
+        start,
+        year_month: CalendarYearMonth { year, month },
+        length: first.days_in_month()?,
     })
 }
 
@@ -340,7 +320,16 @@ fn add_days(date: PlainDate, delta: i64) -> Result<PlainDate, UseCalendarNavigat
 
 #[cfg(target_arch = "wasm32")]
 fn today() -> Result<PlainDate, UseCalendarNavigationError> {
-    parse_iso(&local_today()).ok_or(UseCalendarNavigationError::DateOutOfRange)
+    let now = Date::new_0();
+    let year = now.get_full_year();
+    if !(1..=9999).contains(&year) {
+        return Err(UseCalendarNavigationError::DateOutOfRange);
+    }
+    Ok(PlainDate {
+        year: year as i32,
+        month: now.get_month() as u8 + 1,
+        day: now.get_date() as u8,
+    })
 }
 
 #[cfg(not(target_arch = "wasm32"))]

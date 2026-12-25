@@ -1,6 +1,12 @@
 use dioxus::prelude::*;
 
-pub(crate) const SNAP_PAGING_MODULE: Asset = asset!("/src/utils/use_snap_paging.js");
+#[cfg(target_arch = "wasm32")]
+#[path = "use_snap_paging/browser.rs"]
+pub(crate) mod browser;
+
+#[cfg(any(target_arch = "wasm32", test))]
+#[path = "use_snap_paging/stops.rs"]
+mod stops;
 
 /// Distance a single Carousel flick can page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

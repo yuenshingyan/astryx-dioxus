@@ -1,4 +1,5 @@
 mod component;
+mod dot_focus;
 mod with_options;
 
 pub use component::{Pagination, PaginationProps, PaginationVariant};

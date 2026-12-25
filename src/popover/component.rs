@@ -2,7 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::use_popover::use_popover_runtime;
-use crate::layer::layer_inset_style;
+use crate::layer::{LayerDepthProvider, layer_inset_style};
 use crate::layout::padding::spacing_step_css;
 use crate::{InteractiveRole, InteractiveRoleProvider, LayerPlacement, SizeValue, SpacingStep};
 
@@ -144,7 +144,7 @@ pub fn Popover(
             "data-auto-width": has_auto_width.then_some("true"),
             "data-open": is_expanded.to_string(), "data-placement": placement.as_str(),
             "data-alignment": alignment.as_str(), onmounted, tabindex: has_dialog_role.then_some(-1),
-            {content}
+            LayerDepthProvider { {content} }
             if has_close_button {
                 button { class: "astryx-popover__close", r#type: "button", tabindex: 0,
                     onclick: move |_| request.call(false), "{close_button_label}" }

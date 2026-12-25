@@ -5,6 +5,8 @@ use astryx_dioxus::{
     ButtonElevation, ButtonSize, ToggleButton, ToggleButtonGroup, ToggleButtonGroupSelection,
 };
 
+#[path = "../examples/showcase/demo_async.rs"]
+mod demo_async;
 #[path = "../examples/showcase/toggle_button.rs"]
 mod showcase;
 

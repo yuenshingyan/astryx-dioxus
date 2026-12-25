@@ -8,6 +8,8 @@ use astryx_dioxus::{
     SwitchLabelPosition, SwitchLabelSpacing, VStack,
 };
 
+use crate::demo_async::{Settlement, wait_for};
+
 #[component]
 pub(super) fn SwitchExamples() -> Element {
     let mut notifications = use_signal(|| true);
@@ -49,14 +51,9 @@ pub(super) fn SwitchExamples() -> Element {
 fn SwitchAsyncExample() -> Element {
     let mut value = use_signal(|| false);
     let mut requested = use_signal(|| None::<bool>);
-    let mut completion = use_signal(|| None::<document::Eval>);
+    let mut completion = use_signal(|| None::<Settlement<bool>>);
     let mut input = use_signal(|| None::<MountedEvent>);
     let mut has_focus = use_signal(|| false);
-    use_drop(move || {
-        if let Some(eval) = *completion.peek() {
-            let _ = eval.send(false);
-        }
-    });
     rsx! {
         h3 { "Switch — Async change" }
         form { id: "switch-async-form", "data-switch-has-focus": has_focus().to_string(),
@@ -69,9 +66,9 @@ fn SwitchAsyncExample() -> Element {
                         let is_requested = *requested.peek() == Some(next);
                         Box::pin(async move {
                             // A local, manually settled result makes the pending state reproducible.
-                            let eval = document::eval("return await dioxus.recv();");
-                            completion.set(Some(eval));
-                            if matches!(eval.join::<bool>().await, Ok(true)) && is_requested {
+                            let (settle, result) = wait_for(None);
+                            completion.set(Some(settle));
+                            if result.await == Some(true) && is_requested {
                                 value.set(next);
                             }
                             completion.set(None);
@@ -86,11 +83,11 @@ fn SwitchAsyncExample() -> Element {
                 }
             }, "Focus sync preferences" }
             button { id: "accept-switch-action", r#type: "button", disabled: completion().is_none(),
-                onclick: move |_| { if let Some(eval) = *completion.peek() { let _ = eval.send(true); } },
+                onclick: move |_| { if let Some(settle) = completion.peek().as_ref() { settle(true); } },
                 "Save preference"
             }
             button { id: "decline-switch-action", r#type: "button", disabled: completion().is_none(),
-                onclick: move |_| { if let Some(eval) = *completion.peek() { let _ = eval.send(false); } },
+                onclick: move |_| { if let Some(settle) = completion.peek().as_ref() { settle(false); } },
                 "Keep previous preference"
             }
         }

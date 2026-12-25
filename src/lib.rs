@@ -2,6 +2,13 @@
 //!
 //! Include [`STYLES`] once using `document::Style` in your application root.
 
+#[cfg(target_arch = "wasm32")]
+pub use gestures::create_pan_gesture;
+pub use gestures::{
+    PanGesture, PanGestureAxis, PanGestureError, PanGestureEvent, PanGestureOptions,
+    PanGestureState, Point as PanGesturePoint,
+};
+
 mod alert_dialog;
 mod animator;
 mod app_shell;
@@ -43,6 +50,7 @@ mod field;
 mod field_status;
 mod file_input;
 mod form_layout;
+mod gestures;
 mod grid;
 mod h_stack;
 mod heading;
@@ -227,7 +235,7 @@ pub use complex_selector::{
     ComplexSelectorProps, ComplexSelectorRenderContent, ComplexSelectorRenderState,
     ComplexSelectorStartIcon, ComplexSelectorTriggerProps, ComplexSelectorVariant,
 };
-pub use context_menu::{ContextMenu, ContextMenuProps};
+pub use context_menu::{ContextMenu, ContextMenuProps, ContextMenuTriggerAs};
 pub use date_input::{
     DateInput, DateInputChangeAction, DateInputConstraint, DateInputEntryError,
     DateInputEntryErrorKind, DateInputFormat, DateInputNativePicker, DateInputPresentation,
@@ -337,6 +345,9 @@ pub use hooks::use_merged_refs::{
 pub use hooks::use_overflow::standalone::{
     UseOverflow, UseOverflowBehavior, UseOverflowOptions, use_overflow,
 };
+#[cfg(target_arch = "wasm32")]
+#[doc(hidden)]
+pub use hooks::use_press_feedback::cancel_registered_press_for_probe;
 pub use hooks::use_press_feedback::{
     INTERACTION_OVERLAY_CSS, UsePressFeedback, use_local_press_feedback as use_press_feedback,
 };
@@ -574,6 +585,8 @@ pub use toast::{
     ToastDismissFn, ToastDismissReason, ToastInset, ToastOptions, ToastPosition, ToastProps,
     ToastType, ToastViewport, ToastViewportProps, use_toast,
 };
+#[doc(hidden)]
+pub use toast::{use_demo_toast_row, use_demo_toast_viewport};
 pub use toggle_button::{
     ToggleButton, ToggleButtonGroup, ToggleButtonGroupProps, ToggleButtonGroupSelection,
     ToggleButtonPressedChangeAction, ToggleButtonProps,

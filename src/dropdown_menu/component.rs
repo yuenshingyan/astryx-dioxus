@@ -1,3 +1,6 @@
+#[cfg(target_arch = "wasm32")]
+use std::{cell::RefCell, rc::Rc};
+
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
@@ -9,6 +12,8 @@ use crate::{
     LayerPlacement,
 };
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::Controller;
 use super::dropdown_menu_context::SubMenuRegions;
 
 /// Requested menu surface. Compound rows always use the anchored surface.
@@ -209,26 +214,39 @@ pub fn DropdownMenu(
     } else {
         id.clone()
     };
-    let mut compact_sheet = use_signal(|| false);
-    let mut internal_open = use_signal(|| false);
+    let compact_sheet = use_signal(|| false);
+    let internal_open = use_signal(|| false);
     let is_sheet = requested == "sheet" || (requested == "adaptive" && compact_sheet());
     let has_dialog = is_sheet || has_regions;
     let is_open = is_menu_open.unwrap_or_else(&*internal_open);
-    let is_controlled = is_menu_open.is_some();
-    let notify = use_callback(move |next| {
-        if !is_controlled {
-            internal_open.set(next);
+    #[cfg(target_arch = "wasm32")]
+    let onmounted = {
+        let mut internal_open = internal_open;
+        let mut compact_sheet = compact_sheet;
+        let notify = use_callback(move |next| {
+            if is_menu_open.is_none() {
+                internal_open.set(next);
+            }
+            if let Some(handler) = on_open_change {
+                handler.call(next);
+            }
+        });
+        let sheet_changed = use_callback(move |value| compact_sheet.set(value));
+        let controller = use_hook(|| Rc::new(RefCell::new(None::<Controller>)));
+        let cleanup = controller.clone();
+        use_drop(move || drop(cleanup.borrow_mut().take()));
+        move |event: MountedEvent| {
+            drop(controller.borrow_mut().take());
+            let mounted = event
+                .data()
+                .downcast::<web_sys::Element>()
+                .cloned()
+                .and_then(|surface| Controller::mount(surface, notify, sheet_changed));
+            *controller.borrow_mut() = mounted;
         }
-        if let Some(handler) = on_open_change {
-            handler.call(next);
-        }
-    });
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = on_open_change;
     let button = button.unwrap_or(DropdownMenuButton {
         label: if label.is_empty() {
             default_label
@@ -299,7 +317,6 @@ pub fn DropdownMenu(
     } else {
         rows
     };
-    let mount_id = id.clone();
     rsx! {
         {trigger}
         div { id: id.clone(), class: "astryx-dropdown-menu", tabindex: -1, popover: "manual",
@@ -316,24 +333,11 @@ pub fn DropdownMenu(
             "data-menu-width": menu_width,
             "data-menu-max-height": menu_max_height.map(|height| format!("{height}px")),
             "data-placement": placement.as_str(), "data-alignment": alignment.as_str(),
-            onmounted: move |_: MountedEvent| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(concat!(
-                    include_str!("menu_item_roles.js"),
-                    include_str!("dropdown_submenus.js"),
-                    include_str!("dropdown_menu.js"),
-                ));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok((kind, value)) = eval.recv::<(String, bool)>().await {
-                        if kind == "sheet" {
-                            compact_sheet.set(value);
-                        } else {
-                            notify.call(value);
-                        }
-                    }
-                });
+            onmounted: move |event: MountedEvent| {
+                #[cfg(target_arch = "wasm32")]
+                onmounted(event);
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = event;
             },
             {content}
         }

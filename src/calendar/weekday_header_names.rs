@@ -2,14 +2,11 @@
 // Ported from Astryx’s weekdayHeaderNames.generated.ts (Unicode CLDR 48.2.0).
 
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
-
+use wasm_bindgen::{JsCast, JsValue};
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/utils/use_calendar_days.js")]
-extern "C" {
-    #[wasm_bindgen(js_name = intlWeekdayNames)]
-    fn intl_weekday_names(locale: &str) -> String;
-}
+use web_sys::js_sys::Intl::{DateTimeFormat, Locale, Segmenter};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Array, Function, Object, Reflect, global, try_iter};
 
 const ENGLISH: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -92,14 +89,114 @@ pub(super) fn weekday_header_names(locale: &str) -> [String; 7] {
         return ENGLISH.map(str::to_owned);
     }
     #[cfg(target_arch = "wasm32")]
-    {
-        let names = intl_weekday_names(locale);
-        if !names.is_empty()
-            && let Ok(row) =
-                <[String; 7]>::try_from(names.lines().map(str::to_owned).collect::<Vec<_>>())
-        {
-            return row;
-        }
+    if let Some(names) = intl_weekday_names(locale) {
+        return names;
     }
     ENGLISH.map(str::to_owned)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn intl_weekday_names(locale: &str) -> Option<[String; 7]> {
+    let locale = Locale::new(locale).ok()?;
+    let intl = Reflect::get(global().as_ref(), &JsValue::from_str("Intl")).ok()?;
+    let constructor = Reflect::get(&intl, &JsValue::from_str("DateTimeFormat"))
+        .ok()?
+        .dyn_into::<Function>()
+        .ok()?;
+    let base_name = JsValue::from(locale.base_name());
+    let abbreviated = weekday_formatter(&constructor, &base_name, "short")?;
+    let resolved = Reflect::get(
+        abbreviated.resolved_options().as_ref(),
+        &JsValue::from_str("locale"),
+    )
+    .ok()?
+    .as_string()?;
+    // Intl otherwise silently formats unsupported locales in the host language.
+    if Locale::new(&resolved).ok()?.language() != locale.language() {
+        return None;
+    }
+    let segmenter = Reflect::get(&intl, &JsValue::from_str("Segmenter")).ok()?;
+    let segmenter = if let Ok(constructor) = segmenter.dyn_into::<Function>() {
+        let options = intl_options(&[("granularity", "grapheme")])?;
+        let args = [JsValue::UNDEFINED, options.into()]
+            .into_iter()
+            .collect::<Array>();
+        Some(
+            Reflect::construct(&constructor, &args)
+                .ok()?
+                .unchecked_into::<Segmenter>(),
+        )
+    } else {
+        None
+    };
+    let short = format_weekdays(&abbreviated)?;
+    for name in &short {
+        let count = match &segmenter {
+            Some(segmenter) => try_iter(segmenter.segment(name).as_ref())
+                .ok()??
+                .take(5)
+                .try_fold(0, |count, part| part.map(|_| count + 1))
+                .ok()?,
+            None => name.chars().take(5).count(),
+        };
+        if count > 4 {
+            return format_weekdays(&weekday_formatter(&constructor, &base_name, "narrow")?);
+        }
+    }
+    Some(short)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn weekday_formatter(
+    constructor: &Function,
+    base_name: &JsValue,
+    width: &str,
+) -> Option<DateTimeFormat> {
+    let options = intl_options(&[
+        ("weekday", width),
+        ("timeZone", "UTC"),
+        ("calendar", "gregory"),
+    ])?;
+    let args = [base_name.clone(), options.into()]
+        .into_iter()
+        .collect::<Array>();
+    Reflect::construct(constructor, &args)
+        .ok()
+        .map(JsCast::unchecked_into)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn intl_options(fields: &[(&str, &str)]) -> Option<Object> {
+    let options = Object::new();
+    for &(name, value) in fields {
+        if !Reflect::set(
+            &options,
+            &JsValue::from_str(name),
+            &JsValue::from_str(value),
+        )
+        .ok()?
+        {
+            return None;
+        }
+    }
+    Some(options)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn format_weekdays(formatter: &DateTimeFormat) -> Option<[String; 7]> {
+    const MILLIS_PER_DAY: u32 = 86_400_000;
+    let format = formatter.format();
+    let mut names: [String; 7] = Default::default();
+    for (weekday, name) in (0..7).zip(&mut names) {
+        // Anchor the labels at Sunday 1970-01-04, regardless of the local zone.
+        let millis = (3 + weekday) * MILLIS_PER_DAY;
+        let value = Reflect::apply(
+            &format,
+            &JsValue::UNDEFINED,
+            &Array::of1(&JsValue::from(millis)),
+        )
+        .ok()?;
+        *name = value.as_string()?;
+    }
+    Some(names)
 }

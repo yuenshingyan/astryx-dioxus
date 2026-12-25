@@ -7,10 +7,16 @@ use crate::{
     CheckboxIndicator, CheckboxIndicatorState, Dialog, SpacingStep,
 };
 
+use super::focus::focus_control;
 use super::search::{
     TokenizerSearchSource, create_candidate, local_matches, unique, use_tokenizer_search,
 };
-use super::with_options::{TokenizerEdit, focus_control};
+use super::with_options::TokenizerEdit;
+
+#[cfg(target_arch = "wasm32")]
+mod confirmation_focus;
+#[cfg(target_arch = "wasm32")]
+use self::confirmation_focus::restore_in_sheet;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Confirmation {
@@ -246,23 +252,22 @@ pub(super) fn TokenizerBottomSheet(
                 Confirmation::Clear => &clear_id,
                 Confirmation::Discard => &search_id,
             };
-            // Wait for the nested modal to leave before focusing or announcing in the sheet.
-            let eval = document::eval(
-                "const id = await dioxus.recv();
-                 await new Promise(requestAnimationFrame);
-                 const target = document.getElementById(id);
-                 target?.focus({preventScroll:true});
-                 return target?.closest('dialog')?.open === true;",
-            );
-            let _ = eval.send(target);
-            if kind == Confirmation::Clear && was_confirmed {
-                let message = clear_message.clone();
+            // Let the nested modal close before focusing or speaking in the sheet.
+            let message =
+                (kind == Confirmation::Clear && was_confirmed).then(|| clear_message.clone());
+            #[cfg(target_arch = "wasm32")]
+            {
+                let target = target.clone();
                 spawn(async move {
-                    if matches!(eval.join::<bool>().await, Ok(true)) {
+                    if restore_in_sheet(&target).await
+                        && let Some(message) = message
+                    {
                         announce.call(message);
                     }
                 });
             }
+            #[cfg(not(target_arch = "wasm32"))]
+            let _ = (target, message);
         }
     });
     let empty_query = is_empty.then(|| query_text.clone());

@@ -4,6 +4,7 @@ use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
 use super::avatar_group_context::{AvatarGroupContext, AvatarGroupSettings};
+use super::focus::use_group_focus;
 use crate::avatar::{AvatarShape, AvatarSize};
 use crate::visually_hidden::VisuallyHidden;
 
@@ -56,13 +57,7 @@ pub fn AvatarGroup(
         settings_signal.set(settings);
     }
     use_context_provider(|| AvatarGroupContext(Some(settings_signal)));
-    let mut has_interactive_items = use_signal(|| false);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
+    let has_interactive_items = use_signal(|| false);
     let label = attributes
         .iter()
         .find_map(|attr| match &attr.value {
@@ -87,7 +82,7 @@ pub fn AvatarGroup(
         })
         .collect();
     let hint_id = format!("astryx-avatar-group-hint-{owner}");
-    let controller_hint_id = hint_id.clone();
+    let mount_focus = use_group_focus(owner.to_string(), hint_id.clone(), has_interactive_items);
     rsx! {
         div { class: "astryx-avatar-group {class}", style: "--_avatar-group-overlap:{overlap}px;{style}",
             "data-astryx-avatar-group": owner.to_string(), "data-size": size.selector(), "data-shape": shape.selector(),
@@ -95,15 +90,7 @@ pub fn AvatarGroup(
             onkeydown: move |event| { if let Some(handler) = onkeydown { handler.call(event); } },
             onfocus: move |event| { if let Some(handler) = onfocus { handler.call(event); } },
             onmounted: move |event| {
-                if let Some(previous) = *controller.peek() { let _ = previous.send(false); }
-                let mut eval = document::eval(include_str!("avatar_group_focus.js"));
-                let _ = eval.send((owner, &controller_hint_id));
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(has_items) = eval.recv::<bool>().await {
-                        has_interactive_items.set(has_items);
-                    }
-                });
+                mount_focus.call(event.clone());
                 if let Some(callback) = onmounted { callback.call(event); }
             },
             ..attributes,

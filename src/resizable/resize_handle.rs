@@ -3,6 +3,7 @@ use dioxus::prelude::*;
 use super::ResizableRegion;
 use super::resize_gesture::{Drag, DragStart, InertPanel, is_rtl};
 use crate::i18n::use_message;
+use crate::utils::dev_warning::dev_warn;
 
 /// Axis along which the controlled region grows.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -281,12 +282,10 @@ fn ResizeSeparator(
     if cfg!(debug_assertions) {
         use_effect(use_reactive(&matches_direction, move |matches_direction| {
             if !matches_direction {
-                const MESSAGE: &str =
-                    "ResizeHandle: direction must match the use_resizable region axis.";
-                #[cfg(target_arch = "wasm32")]
-                document::eval(&format!("console.warn('{MESSAGE}');"));
-                #[cfg(not(target_arch = "wasm32"))]
-                eprintln!("{MESSAGE}");
+                dev_warn(
+                    "ResizeHandle",
+                    "direction must match the use_resizable region axis.",
+                );
             }
         }));
     }

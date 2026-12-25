@@ -3,6 +3,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use super::use_timer::use_timer;
 use crate::text::Text;
 use crate::theme::{TextColor, TextSize, TextType, TextWeight};
 
@@ -56,18 +57,7 @@ pub fn Timer(
         start_time.filter(|value| value.is_finite()),
         format == TimerFormat::Clock,
     );
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
-    use_effect(use_reactive(&config, move |config| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(config);
-        }
-    }));
-    let mount_id = id.clone();
+    let mount_timer = use_timer(id.clone(), config);
     let attributes: Vec<_> = attributes
         .into_iter()
         .filter(|attr| {
@@ -89,10 +79,7 @@ pub fn Timer(
         Text { text_type, size, color, weight, class: "astryx-timer {class}", style,
             time { class: "astryx-timer__time", "datetime": "PT0S", "data-astryx-timer-id": id,
                 onmounted: move |event| {
-                    if let Some(previous) = *controller.peek() { let _ = previous.send(false); }
-                    let eval = document::eval(include_str!("timer.js"));
-                    let _ = eval.send((mount_id.clone(), config));
-                    controller.set(Some(eval));
+                    mount_timer.call(event.clone());
                     if let Some(callback) = onmounted { callback.call(event); }
                 },
                 ..attributes,

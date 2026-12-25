@@ -4,13 +4,13 @@ use std::pin::Pin;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use super::trigger::use_trigger;
 use crate::field_status::status_icon;
 use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
 use crate::popover::use_popover;
-use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{
     ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType,
     LayerPlacement, PopoverAlignment, SizeValue, Spinner, SpinnerSize, VisuallyHidden,
@@ -186,42 +186,6 @@ impl ComplexSelectorTriggerProps {
     }
 }
 
-fn use_trigger_bridge(
-    id: &str,
-    control_box: Option<&str>,
-    tooltip: Option<&str>,
-    is_status: bool,
-) -> EventHandler<MountedEvent> {
-    let mut mount_revision = use_signal(|| 0_u64);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let config = (
-        id.to_owned(),
-        control_box.map(str::to_owned),
-        tooltip.map(str::to_owned),
-        is_status,
-    );
-    use_effect(use_reactive(&config, move |config| {
-        let revision = mount_revision();
-        if let Some(previous) = controller.write().take() {
-            let _ = previous.send(());
-        }
-        if revision != 0 && (config.1.is_some() || config.2.is_some()) {
-            let eval = document::eval(&format!(
-                "{INPUT_STREAM_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{}",
-                include_str!("trigger.js"),
-            ));
-            let _ = eval.send(config);
-            controller.set(Some(eval));
-        }
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    use_callback(move |_| mount_revision += 1)
-}
-
 #[component]
 fn StatusTip(id: String, severity: InputStatusType, message: String) -> Element {
     let (key, fallback) = match severity {
@@ -230,7 +194,7 @@ fn StatusTip(id: String, severity: InputStatusType, message: String) -> Element 
         InputStatusType::Success => ("@astryx.input.statusButton.success", "Success"),
     };
     let label = use_message(key, fallback);
-    let mount = use_trigger_bridge(&id, None, Some(&message), true);
+    let mount = use_trigger(&id, None, Some(&message), true);
     rsx! {
         button { id: id.clone(), r#type: "button", class: "astryx-complex-selector__status-tip",
             "aria-label": label, "aria-describedby": "{id}-tooltip", "data-astryx-rendered-tooltip": "",
@@ -413,7 +377,7 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
         }
     };
     let disabled_message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
-    let mount_trigger = use_trigger_bridge(
+    let mount_trigger = use_trigger(
         &trigger_id,
         (!has_custom_trigger).then_some(anchor_id.as_str()),
         disabled_message.as_deref(),

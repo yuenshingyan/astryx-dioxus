@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use super::base_typeahead::menu_bridge::{MenuCommand, use_menu_bridge};
 use super::base_typeahead::search::{SearchPhase, use_search_state};
 use super::{
     BaseTypeaheadOption, TypeaheadDialogRenderProps, TypeaheadHandle, TypeaheadItem,
@@ -159,8 +160,7 @@ pub fn TypeaheadWithOptions(
     let mut should_open = use_signal(|| false);
     let mut should_load = use_signal(|| false);
     let mut active = use_signal(|| None::<usize>);
-    let mut bridge = use_signal(|| None::<document::Eval>);
-    use_drop(move || send_to_bridge(bridge, "dispose"));
+    let (bridge, mount_bridge) = use_menu_bridge();
 
     let query = draft().unwrap_or_default();
     let display = draft().unwrap_or_else(|| {
@@ -210,12 +210,12 @@ pub fn TypeaheadWithOptions(
         active.set(None);
         search.cancel();
         if was_dialog {
-            send_to_bridge(bridge, "restore");
+            bridge.call(MenuCommand::Restore);
         }
     });
     let open = use_callback(move |()| {
         if !is_disabled && !*should_open.peek() {
-            send_to_bridge(bridge, "capture");
+            bridge.call(MenuCommand::Capture);
             should_open.set(true);
             should_load.set(true);
         }
@@ -266,7 +266,7 @@ pub fn TypeaheadWithOptions(
                 close.call(());
                 draft.set(None);
                 if was_dialog && !is_dialog {
-                    send_to_bridge(bridge, "restore");
+                    bridge.call(MenuCommand::Restore);
                 }
                 return;
             }
@@ -276,7 +276,7 @@ pub fn TypeaheadWithOptions(
             }
             if was_dialog != is_dialog {
                 if was_dialog {
-                    send_to_bridge(bridge, "restore");
+                    bridge.call(MenuCommand::Restore);
                 }
                 search.cancel();
                 active.set(None);
@@ -320,7 +320,7 @@ pub fn TypeaheadWithOptions(
             && let Some(label) = &committed_label
         {
             edit.call(label.clone());
-            send_to_bridge(bridge, "select");
+            bridge.call(MenuCommand::Select);
         }
     });
     let select = use_callback(move |item: TypeaheadOption| {
@@ -330,7 +330,7 @@ pub fn TypeaheadWithOptions(
         close.call(());
         draft.set(None);
         on_change.call(Some(item));
-        send_to_bridge(bridge, "primary");
+        bridge.call(MenuCommand::Primary);
     });
     let clear = use_callback(move |()| {
         if is_disabled {
@@ -342,7 +342,7 @@ pub fn TypeaheadWithOptions(
             callback.call(String::new());
         }
         on_change.call(None);
-        send_to_bridge(bridge, "primary");
+        bridge.call(MenuCommand::Primary);
     });
     let should_show_clear = value.is_some() && has_clear && !is_disabled;
     let descriptions = (!descriptions.is_empty()).then_some(descriptions);
@@ -403,20 +403,7 @@ pub fn TypeaheadWithOptions(
             "data-astryx-input-group-item": is_grouped.then_some(""),
             "data-status": status_type.map(InputStatusType::as_str), "data-disabled": is_disabled.then_some("true"),
             "data-menu": is_open.then_some(if is_dialog { "dialog" } else { "listbox" }),
-            onmounted: move |_| {
-                let mut eval = document::eval(include_str!("base_typeahead/menu_bridge.js"));
-                let _ = eval.send(root_id.clone());
-                bridge.set(Some(eval));
-                spawn(async move {
-                    while let Ok(command) = eval.recv::<String>().await {
-                        match command.as_str() {
-                            "outside" => on_outside.call(()),
-                            "focus" => on_focus.call(()),
-                            _ => {},
-                        }
-                    }
-                });
-            },
+            onmounted: move |event: MountedEvent| mount_bridge.call((event, on_focus, on_outside)),
             onkeydown: move |event: KeyboardEvent| {
                 if is_open && event.key() == Key::Escape && !event.is_composing() && event.default_action_enabled() {
                     event.prevent_default();
@@ -477,7 +464,7 @@ pub fn TypeaheadWithOptions(
                             Key::Escape if draft.peek().is_some() => {
                                 close.call(());
                                 draft.set(None);
-                                send_to_bridge(bridge, "primary");
+                                bridge.call(MenuCommand::Primary);
                             },
                             Key::Escape if *should_open.peek() => close.call(()),
                             Key::Enter if show_token && !is_open => start_edit.call(()),
@@ -486,7 +473,7 @@ pub fn TypeaheadWithOptions(
                             Key::ArrowDown | Key::ArrowUp if !is_dialog => {
                                 if let Some(next) = next_enabled(&answer.items, active_index, event.key() == Key::ArrowDown) {
                                     active.set(Some(next));
-                                    send_to_bridge(bridge, "scroll");
+                                    bridge.call(MenuCommand::Scroll);
                                 }
                             }
                             Key::Enter if is_open && !is_dialog => {
@@ -512,7 +499,7 @@ pub fn TypeaheadWithOptions(
             }
             if is_dialog_open {
                 div { id: popup_id.clone(), key: "{popup_id}-dialog", class: "astryx-typeahead__popup", role: "dialog", tabindex: "-1",
-                    "aria-label": label.clone(), "data-astryx-typeahead-dialog": "true", onmounted: move |_| send_to_bridge(bridge, "dialog"),
+                    "aria-label": label.clone(), "data-astryx-typeahead-dialog": "true", onmounted: move |_| bridge.call(MenuCommand::Dialog),
                     {popup}
                 }
             } else if is_open {
@@ -544,12 +531,6 @@ fn clear_handle(slot: Option<Signal<Option<TypeaheadHandle>>>, handle: Typeahead
         && *value == Some(handle)
     {
         *value = None;
-    }
-}
-
-fn send_to_bridge(bridge: Signal<Option<document::Eval>>, command: &str) {
-    if let Some(eval) = *bridge.peek() {
-        let _ = eval.send(command);
     }
 }
 

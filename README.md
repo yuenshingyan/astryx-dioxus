@@ -2,6 +2,12 @@
 
 Reusable Astryx UI components for Dioxus 0.7.
 
+The Rust browser factory `create_pan_gesture` reports horizontal, vertical, or
+unrestricted drags from touch, mouse, and pen input. Its owned handle cancels an
+active drag and removes its attachment on destruction. Run
+`dx serve --example pan_gesture --web --port 8297` for the standalone example.
+This runtime does not complete the `usePanGesture` hook or the full gesture migration.
+
 [Static Typeahead sources](docs/create-static-source-port.md) provide pure label/keyword
 search and explicit, scope-checked adaptation to the existing Typeahead API.
 The additive [source-backed palette](docs/command-palette-source-port.md) now

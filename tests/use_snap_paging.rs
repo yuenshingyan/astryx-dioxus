@@ -70,7 +70,7 @@ fn keeps_the_first_capability_and_applies_its_live_option() {
     let initial = render(&dom);
     assert!(initial.contains("data-snap=\"true\""), "{initial}");
     assert!(initial.contains("data-snap-paging=\"view\""), "{initial}");
-    assert!(initial.contains("data-snap-paging-module="), "{initial}");
+    assert!(!initial.contains("data-snap-paging-module="), "{initial}");
 
     dom.in_runtime(|| fixture.should_replace.set(true));
     dom.render_immediate_to_vec();

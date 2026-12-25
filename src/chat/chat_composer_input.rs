@@ -1,3 +1,6 @@
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
+
 use dioxus::core::current_scope_id;
 use dioxus::html::FileData;
 use dioxus::prelude::*;
@@ -5,22 +8,35 @@ use dioxus::prelude::*;
 use crate::field::EnterKeyHint;
 use crate::i18n::use_message;
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(target_arch = "wasm32")]
+use self::browser::ComposerInput;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum InputCommand {
+    Insert,
+    Focus,
+    Dictation,
+}
+
 /// Access to a mounted chat input's draft and native caret.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ChatComposerInputHandle {
-    controller: Signal<Option<document::Eval>>,
+    #[cfg(target_arch = "wasm32")]
+    controller: Signal<Option<Rc<ComposerInput>>>,
     draft: Signal<String>,
 }
 
 impl ChatComposerInputHandle {
     /// Insert plain text at the current selection, replacing selected text.
     pub fn insert_text(self, text: impl Into<String>) {
-        self.send("insert", text.into());
+        self.send(InputCommand::Insert, text.into());
     }
 
     /// Focus the input without resetting its selection.
     pub fn focus(self) {
-        self.send("focus", String::new());
+        self.send(InputCommand::Focus, String::new());
     }
 
     /// Read the current draft.
@@ -31,15 +47,21 @@ impl ChatComposerInputHandle {
     }
 
     pub(super) fn insert_dictation(self, phrase: String) {
-        self.send("dictation", phrase);
+        self.send(InputCommand::Dictation, phrase);
     }
 
-    fn send(self, action: &str, text: String) {
-        if let Ok(controller) = self.controller.try_peek()
-            && let Some(eval) = *controller
+    fn send(self, command: InputCommand, text: String) {
+        #[cfg(target_arch = "wasm32")]
+        if let Some(controller) = self
+            .controller
+            .try_peek()
+            .ok()
+            .and_then(|slot| slot.clone())
         {
-            let _ = eval.send((action, text));
+            controller.enqueue(command, text);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        let _ = (command, text);
     }
 }
 
@@ -69,8 +91,10 @@ pub fn ChatComposerInput(
     let default_placeholder = use_message("@astryx.chat.composer.placeholder", "Type a message...");
     let placeholder = placeholder.unwrap_or(default_placeholder);
     let mut current_draft = use_signal(String::new);
-    let mut controller = use_signal(|| None::<document::Eval>);
+    #[cfg(target_arch = "wasm32")]
+    let mut controller = use_signal(|| None::<Rc<ComposerInput>>);
     let handle = ChatComposerInputHandle {
+        #[cfg(target_arch = "wasm32")]
         controller,
         draft: current_draft,
     };
@@ -92,9 +116,8 @@ pub fn ChatComposerInput(
         }
     }));
     use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(("dispose", ""));
-        }
+        #[cfg(target_arch = "wasm32")]
+        controller.set(None);
         if let Some(target) = *published_ref.peek() {
             clear_handle(target);
         }
@@ -108,19 +131,36 @@ pub fn ChatComposerInput(
             change.call(text);
         }
     });
-    let submit = use_callback(move |text: String| {
-        if !is_disabled && let Some(submit) = on_submit {
-            submit.call(text);
-            update.call(String::new());
-        }
-    });
-    let paste = use_callback(move |text: String| {
-        if !is_disabled && !on_paste.is_some_and(|paste| paste.call(text.clone())) {
-            handle.insert_text(text);
-        }
-    });
-    let mount_id = id.clone();
-    let file_mount_id = file_id.clone();
+    #[cfg(target_arch = "wasm32")]
+    let mounted = {
+        let submit = use_callback(move |text: String| {
+            if !is_disabled && let Some(submit) = on_submit {
+                submit.call(text);
+                update.call(String::new());
+            }
+        });
+        let paste = use_callback(move |text: String| {
+            if !is_disabled && !on_paste.is_some_and(|paste| paste.call(text.clone())) {
+                handle.insert_text(text);
+            }
+        });
+        let mount_id = id.clone();
+        let file_mount_id = file_id.clone();
+        use_callback(move |_: MountedEvent| {
+            controller.set(None);
+            controller.set(ComposerInput::mount(
+                &mount_id,
+                &file_mount_id,
+                submit,
+                paste,
+            ));
+        })
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let mounted = {
+        let _ = on_paste;
+        use_callback(|_: MountedEvent| {})
+    };
     rsx! {
         textarea { id, class: "astryx-chat-composer-input", rows: 1, value, placeholder,
             "aria-label": label, disabled: is_disabled, "data-submit": on_submit.is_some().then_some("true"),
@@ -132,21 +172,7 @@ pub fn ChatComposerInput(
                     handler.call(event);
                 }
             },
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(("dispose", "")); }
-                let mut eval = document::eval(include_str!("chat_composer_input.js"));
-                let _ = eval.send((&mount_id, &file_mount_id));
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok((action, text)) = eval.recv::<(String, String)>().await {
-                        match action.as_str() {
-                            "submit" => submit.call(text),
-                            "paste" => paste.call(text),
-                            _ => break,
-                        }
-                    }
-                });
-            },
+            onmounted: mounted,
         }
         input { id: file_id, r#type: "file", hidden: true, multiple: true,
             onchange: move |event| {

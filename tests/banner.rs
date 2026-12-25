@@ -5,6 +5,8 @@ use astryx_dioxus::{Banner, BannerContainer, BannerStatus, Button, Elevation};
 
 #[path = "../examples/showcase/banner.rs"]
 mod banner_showcase;
+#[path = "../examples/showcase/demo_async.rs"]
+mod demo_async;
 
 use banner_showcase::BannerExamples;
 

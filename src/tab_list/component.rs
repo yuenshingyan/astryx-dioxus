@@ -1,8 +1,17 @@
+#[cfg(target_arch = "wasm32")]
+use std::{cell::RefCell, rc::Rc};
+
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::Element as DomElement;
 
+#[cfg(target_arch = "wasm32")]
+use super::overflow::TabOverflow;
 use super::tab_list_context::{TabListContext, TabListState};
 use super::{TabListLayout, TabListOverflow};
+#[cfg(target_arch = "wasm32")]
+use crate::hooks::use_list_focus::{CompositeListFocus, CompositeListKind};
 use crate::{ElementSize, Icon, IconSize, SizeProvider, use_size};
 
 /// The semantics of a horizontal tab strip.
@@ -52,31 +61,10 @@ pub fn TabList(
     }
     let size = use_size(size);
     let owner = use_hook(|| format!("astryx-tab-list-{}", current_scope_id().0));
-    let mount_owner = owner.clone();
-    let mut controllers = use_signal(|| None::<[document::Eval; 2]>);
-    use_drop(move || {
-        if let Some(evals) = *controllers.peek() {
-            for eval in evals {
-                let _ = eval.send(());
-            }
-        }
-    });
-    let mount = move |_| {
-        if let Some(evals) = *controllers.peek() {
-            for eval in evals {
-                let _ = eval.send(());
-            }
-        }
-        let focus = document::eval(include_str!("../hooks/use_list_focus.js"));
-        let _ = focus.send([mount_owner.clone()]);
-        let overflow = document::eval(concat!(
-            include_str!("../utils/shared_resize_observer.js"),
-            "\n",
-            include_str!("tab_list_overflow.js"),
-        ));
-        let _ = overflow.send(&mount_owner);
-        controllers.set(Some([focus, overflow]));
-    };
+    #[cfg(target_arch = "wasm32")]
+    let mount = use_tab_list_browser();
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = |_: MountedEvent| ();
     let class = format!("astryx-tab-list {class}");
     let fill = (layout == TabListLayout::Fill).then_some("fill");
     let divider = has_divider.then_some("true");
@@ -111,4 +99,29 @@ pub fn TabList(
             onmounted: mount, {strip}
         } }
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn use_tab_list_browser() -> EventHandler<MountedEvent> {
+    let binding = use_hook(|| Rc::new(RefCell::new(None)));
+    let cleanup = binding.clone();
+    use_drop(move || {
+        cleanup.borrow_mut().take();
+    });
+    use_callback(move |event: MountedEvent| {
+        binding.borrow_mut().take();
+        if let Some(root) = event.data().downcast::<DomElement>()
+            && let Ok(Some(strip)) = root.query_selector(":scope > .astryx-tab-strip")
+        {
+            let widget = if root.has_attribute("data-astryx-tab-list-owner") {
+                root
+            } else {
+                &strip
+            };
+            *binding.borrow_mut() = Some((
+                CompositeListFocus::attach(widget, CompositeListKind::Tabs),
+                TabOverflow::attach(root, widget, &strip),
+            ));
+        }
+    })
 }

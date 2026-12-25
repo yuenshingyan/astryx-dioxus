@@ -7,6 +7,7 @@ use crate::{
     SyntaxThemeDefinition, VisuallyHidden,
 };
 
+use super::copy_code::start_copy;
 use super::grammar::{CodeLanguage, CodeTokenizer, Grammar};
 use super::highlight_ranges::{
     CodeBlockHighlightMode, CodeHighlightObserver, HighlightSupport, range_spec,
@@ -279,6 +280,7 @@ fn render_block(
     let region_id = use_hook(|| format!("astryx-code-region-{}", current_scope_id().0));
     let mut collapsed = use_signal(|| false);
     let highlight_support = use_signal(HighlightSupport::default);
+    let mut code_node = use_signal(|| None::<MountedEvent>);
     let can_observe_highlights = !is_diff
         && (grammar.is_some() || tokenizer.is_some())
         && highlight_mode != CodeBlockHighlightMode::Spans;
@@ -333,21 +335,11 @@ fn render_block(
                     onclick: move |_| {
                         if matches!(*copy_feedback.peek(), CopyFeedback::Pending) { return; }
                         copy_feedback.set(CopyFeedback::Pending);
-                        let source = copy_source.clone();
+                        let write = start_copy(&copy_source);
                         let success = copied_message.clone();
                         let failure = copy_error_message.clone();
                         spawn(async move {
-                            let eval = document::eval(include_str!("copy_code.js"));
-                            let result = if eval.send(source).is_ok() {
-                                match eval.join::<Option<String>>().await {
-                                    Ok(None) => Ok(()),
-                                    Ok(Some(error)) => Err(CodeBlockCopyError::Rejected(error)),
-                                    Err(_) => Err(CodeBlockCopyError::Unavailable),
-                                }
-                            } else {
-                                Err(CodeBlockCopyError::Unavailable)
-                            };
-                            match result {
+                            match write.await {
                                 Ok(()) => {
                                     copy_feedback.set(CopyFeedback::Succeeded(success));
                                     if let Some(on_copy) = on_copy { on_copy.call(()); }
@@ -390,7 +382,7 @@ fn render_block(
                 }
             }
             if can_observe_highlights {
-                CodeHighlightObserver { id: region_id.clone(), support: highlight_support }
+                CodeHighlightObserver { code_node, support: highlight_support }
             }
             pre { id: region_id, class: "astryx-code-block__pre", style, dir: "ltr", tabindex: 0, hidden: is_collapsed,
                 "data-wrapped": is_wrapped.to_string(),
@@ -399,6 +391,7 @@ fn render_block(
                 "aria-label": viewport_label,
                 code {
                     "data-syntax-base": grammar.map_or("variable", Grammar::base),
+                    onmounted: move |event| code_node.set(Some(event)),
                     for (index, (kind, marker, line)) in rows.into_iter().enumerate() {
                         {
                             let number = first + index as u64;

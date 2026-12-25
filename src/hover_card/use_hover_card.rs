@@ -1,24 +1,22 @@
+#[cfg(target_arch = "wasm32")]
+use std::cell::RefCell;
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
+
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::Element as DomElement;
 
-use crate::layer::{LAYER_HOST_CONTROLLER, layer_click_boundary};
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
+#[cfg(target_arch = "wasm32")]
+use super::browser::Controller;
+use crate::layer::layer_click_boundary;
+#[cfg(target_arch = "wasm32")]
+use crate::layer::use_layer_depth;
 use crate::{LayerPlacement, PopoverAlignment};
 
 pub(super) const DEFAULT_DELAY: u32 = 300;
 pub(super) const DEFAULT_HIDE_DELAY: u32 = 200;
-
-const CONTROLLER: &str = concat!(
-    include_str!("../utils/trigger_focus.js"),
-    "\n",
-    include_str!("../layer/gesture_counter.js"),
-    "\n",
-    include_str!("../layer/use_touch_trigger.js"),
-    "\n",
-    include_str!("../layer/popover_operations.js"),
-    "\n",
-    include_str!("hover_card.js"),
-);
 
 /// Which focus arrivals can reveal the preview.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -280,56 +278,64 @@ pub fn use_hover_card_with_events(
             notify.call(next);
         }
     });
-    let report = use_callback(move |is_visible: bool| {
-        let handler = if is_visible {
-            events.on_show
-        } else {
-            events.on_hide
-        };
-        if let Some(handler) = handler {
-            handler.call(());
-        }
-    });
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let command = use_callback(move |next: bool| {
-        if controlled.is_some() {
-            return;
-        }
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(if next { "show" } else { "hide" });
-        } else {
-            request.call(next);
-        }
-    });
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send("dispose");
-        }
-    });
-    let mount_id = id.clone();
-    let mount = use_callback(move |_: MountedEvent| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send("dispose");
-        }
-        let mut eval = document::eval(&format!(
-            "{INPUT_STREAM_CONTROLLER}\n{LAYER_HOST_CONTROLLER}\n{CONTROLLER}"
-        ));
-        if eval.send(&mount_id).is_err() {
-            return;
-        }
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(message) = eval.recv::<String>().await {
-                match message.as_str() {
-                    "show" => request.call(true),
-                    "hide" => request.call(false),
-                    "shown" => report.call(true),
-                    "hidden" => report.call(false),
-                    _ => (),
+    #[cfg(target_arch = "wasm32")]
+    let (mount, command) = {
+        let depth = use_layer_depth();
+        let report = use_callback(move |is_visible: bool| {
+            let handler = if is_visible {
+                events.on_show
+            } else {
+                events.on_hide
+            };
+            if let Some(handler) = handler {
+                handler.call(());
+            }
+        });
+        let controller = use_hook(|| Rc::new(RefCell::new(None::<Rc<Controller>>)));
+        let cleanup = controller.clone();
+        use_drop(move || {
+            let previous = cleanup.borrow_mut().take();
+            drop(previous);
+        });
+        let mounted = controller.clone();
+        let mount_id = id.clone();
+        let mount = use_callback(move |event: MountedEvent| {
+            let previous = mounted.borrow_mut().take();
+            drop(previous);
+            let Some(marker) = event.data().downcast::<DomElement>().cloned() else {
+                return;
+            };
+            let controller =
+                Controller::mount(marker, &mount_id, depth, request, report).map(Rc::new);
+            *mounted.borrow_mut() = controller;
+        });
+        let configured = controller.clone();
+        use_effect(use_reactive((&depth,), move |(depth,)| {
+            if let Some(controller) = configured.borrow().as_ref() {
+                controller.set_depth(depth);
+            }
+        }));
+        let command = use_callback(move |next: bool| {
+            if controlled.is_none() {
+                let mounted = controller.borrow().clone();
+                if !mounted.is_some_and(|controller| controller.command(next)) {
+                    request.call(next);
                 }
             }
         });
-    });
+        (mount, command)
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let (mount, command) = {
+        let _ = events;
+        let mount = use_callback(|_: MountedEvent| {});
+        let command = use_callback(move |next: bool| {
+            if controlled.is_none() {
+                request.call(next);
+            }
+        });
+        (mount, command)
+    };
     HoverCardHandle {
         trigger_id,
         anchor_id: format!("--{id}"),

@@ -4,13 +4,19 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use dioxus::prelude::dioxus_core::{Runtime, Task};
+use dioxus::prelude::dioxus_core::Runtime;
 use dioxus::prelude::*;
 
 use super::component::{ThemeContext, ThemeMode, ThemeName};
 use super::theme_registry::get_registered_theme;
 use super::tokens::{ResolvedThemeMode, resolve_theme_tokens};
 use crate::IconRequest;
+
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::{RootNameWatch, SchemeWatch};
 
 pub(crate) enum IconThemeLookup {
     Unscoped,
@@ -159,42 +165,32 @@ impl ThemeName {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
 fn use_root_theme_name(should_watch: bool) -> Option<String> {
     let mut name = use_signal(|| None);
-    let mut watched = use_signal(|| should_watch);
-    if *watched.peek() != should_watch {
-        watched.set(should_watch);
-    }
-    let mut controller = use_signal(|| None::<(document::Eval, Task)>);
-    use_effect(move || {
-        let should_watch = watched();
-        let previous = *controller.peek();
-        if let Some((eval, task)) = previous {
-            let _ = eval.send(());
-            task.cancel();
-            controller.set(None);
-        }
-        name.set(None);
-        if !should_watch {
-            return;
-        }
-        let mut eval = document::eval(include_str!("root_theme_name.js"));
-        let task = spawn(async move {
-            while let Ok(next) = eval.recv::<Option<String>>().await {
-                if *name.peek() != next {
-                    name.set(next);
+    let watch = use_hook(|| Rc::new(RefCell::new(None::<RootNameWatch>)));
+    let cleanup = watch.clone();
+    use_drop(move || drop(cleanup.borrow_mut().take()));
+    use_effect(use_reactive(&should_watch, move |should_watch| {
+        drop(watch.borrow_mut().take());
+        if should_watch {
+            let next = RootNameWatch::subscribe(move |next| {
+                let mut current_name = name;
+                if *current_name.peek() != next {
+                    current_name.set(next);
                 }
-            }
-        });
-        controller.set(Some((eval, task)));
-    });
-    use_drop(move || {
-        if let Some((eval, task)) = *controller.peek() {
-            let _ = eval.send(());
-            task.cancel();
+            });
+            *watch.borrow_mut() = next;
+        } else if name.peek().is_some() {
+            name.set(None);
         }
-    });
+    }));
     if should_watch { name() } else { None }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn use_root_theme_name(_should_watch: bool) -> Option<String> {
+    None
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -204,44 +200,33 @@ enum SystemSource {
     Preference,
 }
 
-impl SystemSource {
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::Root => "root",
-            Self::Page => "page",
-            Self::Preference => "preference",
-        }
-    }
-}
-
+#[cfg(target_arch = "wasm32")]
 fn use_system_scheme(source: Memo<Option<SystemSource>>) -> Option<(SystemSource, bool)> {
     let mut browser = use_signal(|| None);
-    let mut controller = use_signal(|| None::<document::Eval>);
+    let watch = use_hook(|| Rc::new(RefCell::new(None::<SchemeWatch>)));
+    let cleanup = watch.clone();
+    use_drop(move || drop(cleanup.borrow_mut().take()));
     use_effect(move || {
-        let previous = *controller.peek();
-        if let Some(eval) = previous {
-            let _ = eval.send(());
-            controller.set(None);
-        }
-        browser.set(None);
-        let Some(source) = source() else {
-            return;
-        };
-        let mut eval = document::eval(include_str!("use_theme.js"));
-        if eval.send(source.as_str()).is_err() {
-            return;
-        }
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(is_dark) = eval.recv::<bool>().await {
-                browser.set(Some((source, is_dark)));
-            }
+        let source = source();
+        drop(watch.borrow_mut().take());
+        let next = source.and_then(|source| {
+            SchemeWatch::subscribe(source, move |is_dark| {
+                let mut current = browser;
+                let next = Some((source, is_dark));
+                if *current.peek() != next {
+                    current.set(next);
+                }
+            })
         });
-    });
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
+        if next.is_none() && browser.peek().is_some() {
+            browser.set(None);
         }
+        *watch.borrow_mut() = next;
     });
     browser()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn use_system_scheme(_source: Memo<Option<SystemSource>>) -> Option<(SystemSource, bool)> {
+    None
 }

@@ -5,21 +5,18 @@ use std::{
     sync::{LazyLock, Mutex},
 };
 
+#[cfg(all(target_arch = "wasm32", debug_assertions))]
+use wasm_bindgen::prelude::wasm_bindgen;
+
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsValue, prelude::wasm_bindgen};
+use self::temporal::TemporalCalendar;
 
 use crate::calendar::component::{first_weekday, month_length};
 use crate::calendar::weekday_header_names::weekday_header_names;
 use crate::i18n::use_locale;
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/utils/use_calendar_days.js")]
-extern "C" {
-    #[wasm_bindgen(catch, js_name = temporalMonth)]
-    fn temporal_month(calendar: &str, year: i32, month: u8) -> Result<Vec<i32>, JsValue>;
-    #[wasm_bindgen(catch, js_name = temporalDay)]
-    fn temporal_day(calendar: &str, year: i32, month: u8, day: u8) -> Result<u8, JsValue>;
-}
+pub(super) mod temporal;
 
 #[cfg(all(target_arch = "wasm32", debug_assertions))]
 #[wasm_bindgen]
@@ -37,6 +34,13 @@ extern "C" {
 /// debug builds. The provider's calendar is not consulted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CalendarSystem<'a>(pub &'a str);
+
+#[cfg(target_arch = "wasm32")]
+impl CalendarSystem<'_> {
+    pub(crate) fn has_temporal_support(self) -> bool {
+        TemporalCalendar::new(self.0).is_some_and(|calendar| calendar.is_supported())
+    }
+}
 
 impl Default for CalendarSystem<'_> {
     fn default() -> Self {
@@ -296,8 +300,10 @@ impl DayNumbering {
         match self {
             Self::Gregorian => Ok(date.day),
             #[cfg(target_arch = "wasm32")]
-            Self::Temporal => temporal_day(_calendar.0, date.year, date.month, date.day)
-                .map_err(|_| UseCalendarDaysError::InvalidMonth),
+            Self::Temporal => TemporalCalendar::new(_calendar.0)
+                .and_then(|calendar| calendar.date(date))
+                .and_then(|date| date.day())
+                .ok_or(UseCalendarDaysError::InvalidMonth),
         }
     }
 }
@@ -315,24 +321,22 @@ fn resolve_month(
         Some(offset) => -offset,
         None => {
             #[cfg(target_arch = "wasm32")]
+            if let Some(temporal) =
+                TemporalCalendar::new(calendar).filter(TemporalCalendar::is_supported)
             {
-                let parts = temporal_month(calendar, year, month)
-                    .map_err(|_| UseCalendarDaysError::InvalidMonth)?;
-                match parts[..] {
-                    [] => (), // The host's Temporal does not support this calendar.
-                    [year, month @ 1..=12, day @ 1..=31, length @ 1..=36] => {
-                        return Ok((
-                            PlainDate {
-                                year,
-                                month: month as u8,
-                                day: day as u8,
-                            },
-                            length as usize,
-                            DayNumbering::Temporal,
-                        ));
-                    }
-                    _ => return Err(UseCalendarDaysError::InvalidMonth),
-                }
+                // Invalid dates in supported calendars are errors, not a reason
+                // to silently reinterpret calendar-relative fields as Gregorian.
+                let first = temporal
+                    .reference_date()
+                    .and_then(|date| {
+                        date.with_fields(&[("year", year), ("month", month.into()), ("day", 1)])
+                    })
+                    .ok_or(UseCalendarDaysError::InvalidMonth)?;
+                return first
+                    .iso_date()
+                    .zip(first.days_in_month())
+                    .map(|(date, length)| (date, usize::from(length), DayNumbering::Temporal))
+                    .ok_or(UseCalendarDaysError::InvalidMonth);
             }
             #[cfg(debug_assertions)]
             warn_unavailable_calendar(calendar);

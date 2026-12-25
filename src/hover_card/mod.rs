@@ -7,5 +7,7 @@ pub use use_hover_card::{
     HoverCardRenderProps, HoverCardTouchTrigger, use_hover_card, use_hover_card_with_events,
 };
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 mod use_hover_card;

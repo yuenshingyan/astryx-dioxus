@@ -1,0 +1,931 @@
+//! Owns the browser animation effects and inline writes for an attached element.
+
+use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+use wasm_bindgen::{JsCast, JsValue, closure::Closure};
+use web_sys::js_sys::{Array, Function, Number, Object, Reflect};
+use web_sys::{CssStyleDeclaration, HtmlElement, Window};
+
+use self::offsets::{
+    PresentedOffset, clear_presented_resolve, register_presented_offset, write_presented_resolve,
+};
+use super::animator::{Model, PartialValues, Property, Track};
+
+pub(crate) mod custom;
+pub(crate) mod offsets;
+
+use self::custom::CustomChannel;
+
+pub(crate) const END_HOLD_MS: f64 = 60_000.0;
+const END_HOLD_SECONDS: f64 = END_HOLD_MS / 1000.0;
+
+#[derive(Clone, Copy)]
+pub(crate) enum PaintChannel {
+    Translate,
+    Scale,
+    Rotate,
+    Opacity,
+}
+
+impl PaintChannel {
+    pub(crate) const ALL: [Self; 4] = [Self::Translate, Self::Scale, Self::Rotate, Self::Opacity];
+
+    pub(crate) fn for_property(property: Property) -> Self {
+        match property {
+            Property::X | Property::Y => Self::Translate,
+            Property::ScaleX | Property::ScaleY => Self::Scale,
+            Property::Rotate => Self::Rotate,
+            Property::Opacity => Self::Opacity,
+        }
+    }
+
+    pub(crate) fn flag(self) -> u8 {
+        1 << self as u8
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Translate => "translate",
+            Self::Scale => "scale",
+            Self::Rotate => "rotate",
+            Self::Opacity => "opacity",
+        }
+    }
+
+    fn properties(self) -> &'static [Property] {
+        match self {
+            Self::Translate => &[Property::X, Property::Y],
+            Self::Scale => &[Property::ScaleX, Property::ScaleY],
+            Self::Rotate => &[Property::Rotate],
+            Self::Opacity => &[Property::Opacity],
+        }
+    }
+
+    fn identity(self) -> &'static str {
+        if matches!(self, Self::Opacity) {
+            "1"
+        } else {
+            "none"
+        }
+    }
+
+    fn shows_identity(self, value: &str) -> bool {
+        is_identity_text(self.name(), value)
+    }
+
+    fn text(self, model: &Model, time: f64, is_inline: bool) -> String {
+        let value = |property| model.presented_value(property, time);
+        match self {
+            Self::Translate => {
+                let x = rounded(value(Property::X), 1000.0);
+                let y = rounded(value(Property::Y), 1000.0);
+                if is_inline && x == 0.0 && y == 0.0 {
+                    "none".into()
+                } else {
+                    if y == 0.0 {
+                        format!("{x}px")
+                    } else {
+                        format!("{x}px {y}px")
+                    }
+                }
+            }
+            Self::Scale => {
+                let x = rounded(value(Property::ScaleX), 100_000.0);
+                let y = rounded(value(Property::ScaleY), 100_000.0);
+                if is_inline && x == 1.0 && y == 1.0 {
+                    "none".into()
+                } else if x == y {
+                    x.to_string()
+                } else {
+                    format!("{x} {y}")
+                }
+            }
+            Self::Rotate => {
+                let rotate = rounded(value(Property::Rotate), 10_000.0);
+                if is_inline && rotate == 0.0 {
+                    "none".into()
+                } else {
+                    format!("{rotate}deg")
+                }
+            }
+            Self::Opacity => {
+                rounded(value(Property::Opacity).clamp(0.0, 1.0), 10_000.0).to_string()
+            }
+        }
+    }
+}
+
+pub(crate) fn is_identity_text(channel: &str, value: &str) -> bool {
+    let value = value.trim();
+    if matches!(value, "" | "none") {
+        return true;
+    }
+    let identity = if matches!(channel, "scale" | "opacity") {
+        1.0
+    } else {
+        0.0
+    };
+    value
+        .split_whitespace()
+        .all(|part| (Number::parse_float(part) - identity).abs() < 1e-6)
+}
+
+fn rounded(value: f64, factor: f64) -> f64 {
+    let result = (value * factor).round() / factor;
+    if result == 0.0 { 0.0 } else { result }
+}
+
+pub(crate) struct Paint {
+    element: HtmlElement,
+    pseudo: Option<String>,
+    base: PartialValues,
+    custom: Option<Rc<CustomChannel>>,
+    effects: [Option<Effect>; 4],
+    promotion: Option<PromotionLease>,
+    opacity_baseline: Option<(String, String)>,
+    presented: Option<PresentedOffset>,
+    translation: Rc<RefCell<TranslationPresentation>>,
+}
+
+#[derive(Default)]
+struct TranslationPresentation {
+    tracks: [Option<Track>; 2],
+    inline: [f64; 2],
+    effect: Option<JsValue>,
+    baked_at: f64,
+}
+
+struct Effect {
+    native: JsValue,
+    span: f64,
+}
+
+impl Effect {
+    fn cancel(self) -> Result<(), JsValue> {
+        method(&self.native, "cancel")?
+            .call0(&self.native)
+            .map(|_| ())
+    }
+}
+
+impl Paint {
+    pub(crate) fn new(element: HtmlElement, pseudo: Option<String>, base: PartialValues) -> Self {
+        Self {
+            element,
+            pseudo,
+            base,
+            custom: None,
+            effects: [None, None, None, None],
+            promotion: None,
+            opacity_baseline: None,
+            presented: None,
+            translation: Rc::default(),
+        }
+    }
+
+    pub(crate) fn with_custom(mut self, custom: Option<Rc<CustomChannel>>) -> Self {
+        self.custom = custom;
+        self
+    }
+
+    pub(crate) fn element(&self) -> &HtmlElement {
+        &self.element
+    }
+
+    pub(crate) fn can_animate(&self) -> bool {
+        method(&self.element, "animate").is_ok()
+    }
+
+    pub(crate) fn inline_identities(&self) -> Result<u8, JsValue> {
+        if self.pseudo.is_some() {
+            return Ok(0);
+        }
+        let style = self.element.style();
+        PaintChannel::ALL
+            .into_iter()
+            .filter(|channel| self.custom_for(*channel).is_none())
+            .try_fold(0, |mask, channel| {
+                let value = style.get_property_value(channel.name())?;
+                Ok(if value == channel.identity() {
+                    mask | channel.flag()
+                } else {
+                    mask
+                })
+            })
+    }
+
+    pub(crate) fn window(&self) -> Option<Window> {
+        self.element.owner_document()?.default_view()
+    }
+
+    pub(crate) fn element_style(&self) -> Option<CssStyleDeclaration> {
+        self.window()?
+            .get_computed_style(&self.element)
+            .ok()
+            .flatten()
+    }
+
+    pub(crate) fn computed(&self) -> Option<CssStyleDeclaration> {
+        let view = self.window()?;
+        if let Some(pseudo) = &self.pseudo {
+            view.get_computed_style_with_pseudo_elt(&self.element, pseudo)
+                .ok()
+                .flatten()
+        } else {
+            view.get_computed_style(&self.element).ok().flatten()
+        }
+    }
+
+    pub(crate) fn writes_own_opacity(&self) -> bool {
+        self.pseudo.is_none()
+            && self.opacity_baseline.is_none()
+            && self
+                .element
+                .style()
+                .get_property_value("opacity")
+                .is_ok_and(|value| !value.is_empty())
+    }
+
+    pub(crate) fn own_opacity(&self) -> f64 {
+        self.computed()
+            .and_then(|style| style.get_property_value("opacity").ok())
+            .and_then(|text| text.parse().ok())
+            .unwrap_or(1.0)
+    }
+
+    pub(crate) fn borrow_opacity(&mut self) {
+        if self.pseudo.is_some() {
+            return;
+        }
+        let style = self.element.style();
+        self.opacity_baseline.get_or_insert_with(|| {
+            (
+                style.get_property_value("opacity").unwrap_or_default(),
+                style.get_property_priority("opacity"),
+            )
+        });
+    }
+
+    pub(crate) fn release_opacity(&mut self) -> Result<(), JsValue> {
+        if self.pseudo.is_some() {
+            if let Some(effect) = self.effects[PaintChannel::Opacity as usize].take() {
+                effect.cancel()?;
+            }
+        }
+        if let Some((value, priority)) = self.opacity_baseline.take() {
+            restore(&self.element.style(), "opacity", &value, &priority)?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn claim_opacity(&mut self) {
+        self.opacity_baseline = None;
+    }
+
+    pub(crate) fn promote(&mut self, mask: u8) -> Result<(), JsValue> {
+        let mask = if self.custom.is_some() {
+            mask & !PaintChannel::Translate.flag()
+        } else {
+            mask
+        };
+        if mask == 0 {
+            return Ok(());
+        }
+        if let Some(name) = self.pseudo_promotion_property() {
+            let names = PaintChannel::ALL
+                .into_iter()
+                .filter(|channel| mask & channel.flag() != 0)
+                .map(PaintChannel::name)
+                .collect::<Vec<_>>()
+                .join(", ");
+            return self.element.style().set_property(&name, &names);
+        }
+        if self.promotion.is_none() {
+            self.promotion = Some(PromotionLease::acquire(
+                &self.element,
+                self.computed().as_ref(),
+            )?);
+        }
+        if let Some(lease) = &self.promotion {
+            lease.update(mask)?;
+        }
+        Ok(())
+    }
+
+    fn pseudo_promotion_property(&self) -> Option<String> {
+        self.pseudo.as_ref().map(|pseudo| {
+            format!(
+                "--astryx-motion-will-change-{}",
+                pseudo.trim_start_matches(':')
+            )
+        })
+    }
+
+    pub(crate) fn demote(&mut self) -> Result<(), JsValue> {
+        if let Some(name) = self.pseudo_promotion_property() {
+            return self.element.style().remove_property(&name).map(|_| ());
+        }
+        self.promotion
+            .take()
+            .map_or(Ok(()), |lease| lease.release())
+    }
+
+    pub(crate) fn start_time(&self, mask: u8) -> Option<f64> {
+        PaintChannel::ALL
+            .into_iter()
+            .filter(|channel| mask & channel.flag() != 0)
+            .filter_map(|channel| self.effects[channel as usize].as_ref())
+            .filter_map(|effect| {
+                Reflect::get(&effect.native, &JsValue::from_str("startTime"))
+                    .ok()?
+                    .as_f64()
+            })
+            .reduce(f64::min)
+            .map(|ms| ms / 1000.0)
+    }
+
+    pub(crate) fn start_pending_on_frame(&self, mask: u8, time: f64) -> Result<(), JsValue> {
+        for native in PaintChannel::ALL
+            .into_iter()
+            .filter(|channel| mask & channel.flag() != 0)
+            .filter_map(|channel| {
+                self.effects[channel as usize]
+                    .as_ref()
+                    .map(|effect| &effect.native)
+            })
+        {
+            if animation_time(native, "startTime").is_none()
+                && play_state(native).as_deref() == Some("running")
+            {
+                Reflect::set(
+                    native,
+                    &JsValue::from_str("startTime"),
+                    &(time * 1000.0).into(),
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn finished_before_start(&self, mask: u8) -> bool {
+        let states: Vec<_> = PaintChannel::ALL
+            .into_iter()
+            .filter(|channel| mask & channel.flag() != 0)
+            .filter_map(|channel| self.effects[channel as usize].as_ref())
+            .filter_map(|effect| play_state(&effect.native))
+            .collect();
+        states.iter().any(|state| state == "finished")
+            && states
+                .iter()
+                .all(|state| matches!(state.as_str(), "finished" | "idle"))
+    }
+
+    pub(crate) fn is_finished(&self, property: Property) -> bool {
+        self.effects[PaintChannel::for_property(property) as usize]
+            .as_ref()
+            .is_some_and(|effect| play_state(&effect.native).as_deref() == Some("finished"))
+    }
+
+    pub(crate) fn remaining(&self, property: Property, now: f64, uses_wall_time: bool) -> f64 {
+        let channel = PaintChannel::for_property(property);
+        self.effects[channel as usize]
+            .as_ref()
+            .and_then(|effect| {
+                let elapsed = match play_state(&effect.native).as_deref() {
+                    Some("finished") => return Some(0.0),
+                    Some("running") => {
+                        let start = animation_time(&effect.native, "startTime");
+                        let current = animation_time(&effect.native, "currentTime");
+                        if uses_wall_time || current.is_none() {
+                            let Some(start) = start else {
+                                return Some(effect.span.max(1.0 / 60.0));
+                            };
+                            now - start
+                        } else {
+                            current.unwrap_or_default()
+                        }
+                    }
+                    _ => animation_time(&effect.native, "currentTime").unwrap_or_default(),
+                };
+                Some((effect.span - elapsed).max(0.0))
+            })
+            .unwrap_or(0.0)
+    }
+
+    pub(crate) fn render(
+        &mut self,
+        model: &Model,
+        mask: u8,
+        time: f64,
+        is_browser_start: bool,
+    ) -> Result<(), JsValue> {
+        let dpr = self
+            .window()
+            .map_or(1.0, |view| view.device_pixel_ratio().max(1.0));
+        let can_animate = self.can_animate();
+        let mut releases = Vec::new();
+        for channel in PaintChannel::ALL
+            .into_iter()
+            .filter(|channel| mask & channel.flag() != 0)
+        {
+            let mut end = time;
+            for property in channel.properties() {
+                if let Some(track) = model.tracks[property.index()]
+                    .as_ref()
+                    .filter(|track| !track.is_jump())
+                {
+                    end = end.max(track.end());
+                }
+            }
+            let custom = self.custom_for(channel);
+            if self.pseudo.is_none() {
+                let time = if can_animate { time } else { end };
+                let style = self.element.style();
+                if let Some(custom) = custom {
+                    let x = model.presented_value(Property::X, time);
+                    style.set_property(&custom.property.name, &custom.property.text(x))?;
+                    if let Some(companion) = &custom.companion {
+                        style.set_property(
+                            &companion.property.name,
+                            &companion.property.text((companion.map)(x)),
+                        )?;
+                    }
+                } else {
+                    let text = channel.text(model, time, true);
+                    if style.get_property_value(channel.name())? != text {
+                        style.set_property(channel.name(), &text)?;
+                    }
+                    if end == time && text == channel.identity() {
+                        releases.push(channel);
+                    }
+                }
+            }
+            let needs_hold = self.pseudo.is_some()
+                && channel.properties().iter().any(|property| {
+                    let i = property.index();
+                    let Some(base) = self.base[i] else {
+                        return true;
+                    };
+                    (model.presented_value(*property, time) - base).abs() > property.tolerance()
+                });
+            let next = if can_animate && (end > time || needs_hold) {
+                Some(Effect {
+                    native: animate(
+                        BakeTarget {
+                            element: &self.element,
+                            pseudo: self.pseudo.as_deref(),
+                            custom,
+                        },
+                        channel,
+                        model,
+                        time,
+                        end,
+                        dpr,
+                        is_browser_start && end > time,
+                    )?,
+                    span: end - time,
+                })
+            } else {
+                None
+            };
+            if let Some(old) = std::mem::replace(&mut self.effects[channel as usize], next) {
+                old.cancel()?;
+            }
+        }
+        if !releases.is_empty() {
+            self.release_identities(&releases)?;
+        }
+        if mask & PaintChannel::Translate.flag() != 0 {
+            self.update_presented(model, time);
+        }
+        Ok(())
+    }
+
+    fn custom_for(&self, channel: PaintChannel) -> Option<&CustomChannel> {
+        matches!(channel, PaintChannel::Translate)
+            .then(|| self.custom.as_deref())
+            .flatten()
+    }
+
+    fn update_presented(&mut self, model: &Model, time: f64) {
+        if self.pseudo.is_some() || self.custom.is_some() {
+            return;
+        }
+        let effect = self.effects[PaintChannel::Translate as usize]
+            .as_ref()
+            .map(|effect| effect.native.clone());
+        if effect.is_none() {
+            if self.presented.take().is_some() {
+                clear_presented_resolve(&self.element);
+            }
+            *self.translation.borrow_mut() = TranslationPresentation::default();
+            return;
+        }
+        let style = self
+            .element
+            .style()
+            .get_property_value("translate")
+            .unwrap_or_default();
+        let mut parts = style.split_ascii_whitespace().map(|value| {
+            value
+                .trim_end_matches("px")
+                .parse::<f64>()
+                .unwrap_or_default()
+        });
+        let inline = [
+            parts.next().unwrap_or_default(),
+            parts.next().unwrap_or_default(),
+        ];
+        let tracks =
+            [Property::X, Property::Y].map(|property| model.tracks[property.index()].clone());
+        *self.translation.borrow_mut() = TranslationPresentation {
+            tracks,
+            inline,
+            effect,
+            baked_at: time,
+        };
+        if self.presented.is_none() {
+            let translation = self.translation.clone();
+            let element = self.element.clone();
+            let reader = move |at: JsValue| {
+                let translation = translation.borrow();
+                let elapsed = |key: &str| {
+                    translation.effect.as_ref().and_then(|native| {
+                        Reflect::get(native, &key.into())
+                            .ok()?
+                            .as_f64()
+                            .map(|ms| ms / 1000.0)
+                    })
+                };
+                let at = at
+                    .as_f64()
+                    .and_then(|time| Some(time / 1000.0 - elapsed("startTime")?))
+                    .or_else(|| elapsed("currentTime"))
+                    .unwrap_or_default();
+                let parts = Array::new();
+                for (track, inline) in translation.tracks.iter().zip(translation.inline) {
+                    let value = track.as_ref().map_or(inline, |track| {
+                        track.sample(translation.baked_at + at, false).0
+                    });
+                    parts.push(&(value - inline).into());
+                }
+                parts
+            };
+            self.presented = Some(register_presented_offset(
+                self.element.clone().into(),
+                reader,
+                move || write_presented_resolve(&element),
+            ));
+        }
+    }
+
+    fn release_identities(&self, channels: &[PaintChannel]) -> Result<(), JsValue> {
+        let style = self.element.style();
+        let mut priorities = Vec::with_capacity(channels.len());
+        for channel in channels {
+            priorities.push(style.get_property_priority(channel.name()));
+            style.remove_property(channel.name())?;
+        }
+        if let Some(computed) = self.computed() {
+            let held = channels
+                .iter()
+                .map(|channel| {
+                    computed
+                        .get_property_value(channel.name())
+                        .map(|value| !channel.shows_identity(&value))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            for ((channel, priority), should_restore) in channels.iter().zip(priorities).zip(held) {
+                if should_restore {
+                    style.set_property_with_priority(
+                        channel.name(),
+                        channel.identity(),
+                        &priority,
+                    )?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Drop for Paint {
+    fn drop(&mut self) {
+        if self.presented.take().is_some() {
+            clear_presented_resolve(&self.element);
+        }
+        for effect in self.effects.iter_mut().filter_map(Option::take) {
+            let _ = effect.cancel();
+        }
+        let _ = self.release_opacity();
+        let _ = self.demote();
+    }
+}
+
+thread_local! {
+    static PROMOTIONS: RefCell<Vec<Weak<RefCell<Promotion>>>> = const { RefCell::new(Vec::new()) };
+}
+
+struct Promotion {
+    element: HtmlElement,
+    inline: String,
+    priority: String,
+    base: String,
+    written: Option<String>,
+    owners: Vec<(Rc<()>, u8)>,
+}
+
+struct PromotionLease {
+    shared: Rc<RefCell<Promotion>>,
+    owner: Rc<()>,
+}
+
+impl PromotionLease {
+    fn acquire(
+        element: &HtmlElement,
+        computed: Option<&CssStyleDeclaration>,
+    ) -> Result<Self, JsValue> {
+        let shared = PROMOTIONS.with_borrow_mut(|promotions| {
+            promotions.retain(|lease| lease.strong_count() != 0);
+            if let Some(shared) = promotions
+                .iter()
+                .filter_map(Weak::upgrade)
+                .find(|entry| &entry.borrow().element == element)
+            {
+                return Ok::<_, JsValue>(shared);
+            }
+            let style = element.style();
+            let inline = style.get_property_value("will-change")?;
+            let base = if inline.is_empty() {
+                computed
+                    .map(|style| style.get_property_value("will-change"))
+                    .transpose()?
+                    .unwrap_or_default()
+            } else {
+                inline.clone()
+            };
+            let shared = Rc::new(RefCell::new(Promotion {
+                element: element.clone(),
+                inline,
+                priority: style.get_property_priority("will-change"),
+                base,
+                written: None,
+                owners: Vec::new(),
+            }));
+            promotions.push(Rc::downgrade(&shared));
+            Ok(shared)
+        })?;
+        let owner = Rc::new(());
+        shared.borrow_mut().owners.push((owner.clone(), 0));
+        Ok(Self { shared, owner })
+    }
+
+    fn update(&self, mask: u8) -> Result<(), JsValue> {
+        let mut shared = self.shared.borrow_mut();
+        if let Some((_, channels)) = shared
+            .owners
+            .iter_mut()
+            .find(|(owner, _)| Rc::ptr_eq(owner, &self.owner))
+        {
+            *channels = mask;
+        }
+        shared.apply()
+    }
+
+    fn release(self) -> Result<(), JsValue> {
+        let mut shared = self.shared.borrow_mut();
+        shared
+            .owners
+            .retain(|(owner, _)| !Rc::ptr_eq(owner, &self.owner));
+        shared.apply()
+    }
+}
+
+impl Promotion {
+    fn apply(&mut self) -> Result<(), JsValue> {
+        const NAME: &str = "will-change";
+        let style = self.element.style();
+        let current = style.get_property_value(NAME)?;
+        if self
+            .written
+            .as_ref()
+            .is_some_and(|written| *written != current)
+        {
+            // A caller replaced our inline declaration while the lease was live.
+            self.written = None;
+            self.priority = style.get_property_priority(NAME);
+            self.inline = current.clone();
+            self.base = current.clone();
+        }
+        let mask = self.owners.iter().fold(0, |mask, (_, flags)| mask | flags);
+        if mask == 0 {
+            if self.written.take().is_some() {
+                restore(&style, NAME, &self.inline, &self.priority)?;
+            }
+            return Ok(());
+        }
+        let mut parts: Vec<_> = self
+            .base
+            .split(',')
+            .map(str::trim)
+            .filter(|part| !part.is_empty() && *part != "auto")
+            .collect();
+        for channel in PaintChannel::ALL {
+            let name = channel.name();
+            if mask & channel.flag() != 0 && !parts.contains(&name) {
+                parts.push(name);
+            }
+        }
+        let joined = parts.join(", ");
+        if joined != current {
+            style.set_property_with_priority(NAME, &joined, &self.priority)?;
+            self.written = Some(joined);
+        }
+        Ok(())
+    }
+}
+
+fn restore(
+    style: &CssStyleDeclaration,
+    name: &str,
+    value: &str,
+    priority: &str,
+) -> Result<(), JsValue> {
+    if value.is_empty() {
+        style.remove_property(name).map(|_| ())
+    } else {
+        style.set_property_with_priority(name, value, priority)
+    }
+}
+
+fn animation_time(animation: &JsValue, key: &str) -> Option<f64> {
+    Reflect::get(animation, &key.into())
+        .ok()?
+        .as_f64()
+        .map(|ms| ms / 1000.0)
+}
+
+fn play_state(animation: &JsValue) -> Option<String> {
+    Reflect::get(animation, &"playState".into())
+        .ok()?
+        .as_string()
+}
+
+pub(crate) fn method(value: &JsValue, name: &str) -> Result<Function, JsValue> {
+    Reflect::get(value, &JsValue::from_str(name))?.dyn_into()
+}
+
+pub(crate) fn now(view: Option<&Window>) -> f64 {
+    let global = web_sys::js_sys::global();
+    let realm = view.map_or(global.as_ref(), AsRef::as_ref);
+    Reflect::get(realm, &JsValue::from_str("performance"))
+        .and_then(|performance| method(&performance, "now")?.call0(&performance))
+        .ok()
+        .and_then(|value| value.as_f64())
+        .unwrap_or_else(web_sys::js_sys::Date::now)
+        / 1000.0
+}
+
+fn field(object: &Object, name: &str, value: &JsValue) -> Result<(), JsValue> {
+    Reflect::set(object, &JsValue::from_str(name), value).and_then(|ok| {
+        if ok {
+            Ok(())
+        } else {
+            Err(JsValue::from_str("Could not set animation field"))
+        }
+    })
+}
+
+struct BakeTarget<'a> {
+    element: &'a HtmlElement,
+    pseudo: Option<&'a str>,
+    custom: Option<&'a CustomChannel>,
+}
+
+fn animate(
+    target: BakeTarget<'_>,
+    channel: PaintChannel,
+    model: &Model,
+    start: f64,
+    end: f64,
+    dpr: f64,
+    is_browser_start: bool,
+) -> Result<JsValue, JsValue> {
+    let frames = Array::new();
+    let duration = end - start + END_HOLD_SECONDS;
+    let times = sample_times(model, channel, start, end, dpr);
+    let write = |time, offset: f64| {
+        let frame = Object::new();
+        field(&frame, "offset", &JsValue::from_f64(offset.clamp(0.0, 1.0)))?;
+        if let Some(custom) = target.custom {
+            let x = model.presented_value(Property::X, time);
+            field(
+                &frame,
+                &custom.property.name,
+                &custom.property.text(x).into(),
+            )?;
+            if let Some(companion) = &custom.companion {
+                let text = companion.property.text((companion.map)(x));
+                field(&frame, &companion.property.name, &text.into())?;
+            }
+        } else {
+            field(
+                &frame,
+                channel.name(),
+                &channel.text(model, time, false).into(),
+            )?;
+        }
+        frames.push(&frame);
+        Ok::<_, JsValue>(())
+    };
+    for time in times {
+        write(time, (time - start) / duration)?;
+    }
+    // A compositor effect can reach its endpoint while the main thread is blocked.
+    write(end, 1.0)?;
+    let options = Object::new();
+    field(&options, "duration", &JsValue::from_f64(duration * 1000.0))?;
+    field(&options, "fill", &JsValue::from_str("both"))?;
+    if let Some(pseudo) = target.pseudo {
+        field(&options, "pseudoElement", &JsValue::from_str(pseudo))?;
+    }
+    let effect = method(target.element, "animate")?.call2(target.element, &frames, &options)?;
+    if is_browser_start {
+        // Cancelling an effect before its first committed frame rejects `ready`.
+        if let Ok(ready) = Reflect::get(&effect, &JsValue::from_str("ready")) {
+            if let Ok(catch) = method(&ready, "catch") {
+                let ignore = Closure::<dyn FnMut(JsValue)>::new(|_| {}).into_js_value();
+                let _ = catch.call1(&ready, &ignore);
+            }
+        }
+    } else {
+        Reflect::set(
+            &effect,
+            &JsValue::from_str("startTime"),
+            &JsValue::from_f64(start * 1000.0),
+        )?;
+    }
+    Ok(effect)
+}
+
+fn sample_times(model: &Model, channel: PaintChannel, start: f64, end: f64, dpr: f64) -> Vec<f64> {
+    let mut scale = 1.0;
+    loop {
+        let mut times = vec![start, end];
+        for &property in channel.properties() {
+            let Some(track) = model.tracks[property.index()]
+                .as_ref()
+                .filter(|track| !track.is_jump())
+            else {
+                continue;
+            };
+            let from = start.max(track.origin());
+            let to = end.min(track.end());
+            if to <= from {
+                continue;
+            }
+            let tolerance =
+                property.tolerance() * scale / if property.is_translate() { dpr } else { 1.0 };
+            let sample = |time| model.presented_value(property, time);
+            let steps = (((to - from) * 30.0).ceil() as usize).max(1);
+            times.push(from);
+            for step in 0..steps {
+                let a = from + (to - from) * step as f64 / steps as f64;
+                let b = from + (to - from) * (step + 1) as f64 / steps as f64;
+                split_samples(&sample, tolerance, a, b, 0, &mut times);
+            }
+        }
+        times.sort_unstable_by(f64::total_cmp);
+        times.dedup();
+        if times.len() <= 1200 || scale >= 64.0 {
+            return times;
+        }
+        scale *= 2.0;
+    }
+}
+
+fn split_samples(
+    sample: &impl Fn(f64) -> f64,
+    tolerance: f64,
+    left: f64,
+    right: f64,
+    depth: u8,
+    times: &mut Vec<f64>,
+) {
+    let start = sample(left);
+    let end = sample(right);
+    let needs_split = depth < 10
+        && right - left > 0.00025
+        && [0.25, 0.5, 0.75].into_iter().any(|ratio| {
+            let value = sample(left + (right - left) * ratio);
+            (value - (start + (end - start) * ratio)).abs() > tolerance
+        });
+    if needs_split {
+        let mid = f64::midpoint(left, right);
+        split_samples(sample, tolerance, left, mid, depth + 1, times);
+        split_samples(sample, tolerance, mid, right, depth + 1, times);
+    } else {
+        times.push(right);
+    }
+}

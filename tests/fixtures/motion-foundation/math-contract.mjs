@@ -1,6 +1,6 @@
 // Contract vectors and tolerances from Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e,
 // packages/core/src/motion/{spring,bezier,decay,coast,reducedMotionPlan,animator}.test.ts.
-// Run from the project root: node tests/fixtures/motion-foundation/math-contract.mjs
+// Set MOTION_CONTRACT_PROBE_JS to the generated web WASM glue before running in Node.
 // No DOM/compositor emulation: animator checks use the real engine without an element.
 import assert from 'node:assert/strict';
 import {
@@ -8,12 +8,9 @@ import {
   relativeVelocity, responseDampingOf, responseOf, SETTLING_EPSILON,
   settlingDuration, solveSpring, solveSpringTowardRamp, springFromDurationBounce,
   springFromPhysics, springFromResponse, springFromUIKitDampingDuration, toSpring,
-} from '../../../src/motion/spring.js';
-import {cubicBezier} from '../../../src/motion/bezier.js';
-import {decayRestDistance, solveDecay} from '../../../src/motion/decay.js';
-import {coast} from '../../../src/motion/coast.js';
-import {planReducedMotion, TRAVEL_PROPERTIES} from '../../../src/motion/reduced_motion_plan.js';
-import {createMotionEngine, SETTLE_THRESHOLD} from '../../../src/motion/animator.js';
+  cubicBezier, decayRestDistance, solveDecay, planReducedMotion, TRAVEL_PROPERTIES,
+  HeadlessEngine, SETTLE_THRESHOLD,
+} from '../rust-runtime-contracts/math.mjs';
 
 let assertions = 0;
 const ok = (condition, message) => { assertions++; assert.ok(condition, message); };
@@ -264,11 +261,10 @@ for (const rate of [-1, 0, 1, 2, NaN, Infinity, -Infinity]) {
 
 // The real engine supplies presentation state to coast(), never an engine substitute.
 let clock = 0;
-const frameQueue = [];
 const engines = [];
+const coast = (animator, velocity, options) => animator.coast(velocity, options);
 function engine(initial = {}) {
-  const animator = createMotionEngine(null, {initial, now: () => clock,
-    requestFrame: callback => frameQueue.push(callback)});
+  const animator = new HeadlessEngine(initial, () => clock);
   engines.push(animator);
   return animator;
 }
@@ -366,7 +362,6 @@ try {
   equal(SETTLE_THRESHOLD.x, 0.05);
 } finally {
   for (const animator of engines) animator.dispose();
-  frameQueue.length = 0;
 }
 
 function view(overrides = {}) {
@@ -376,7 +371,7 @@ function view(overrides = {}) {
     hasPendingLanding: false, hasWaitingDip: false, ...overrides};
 }
 const plan = (state, targets, fade = true, role) =>
-  planReducedMotion(state, 0, targets, Object.keys(targets), fade, role);
+  planReducedMotion(state, 0, targets, fade, role);
 equal(TRAVEL_PROPERTIES, ['x', 'y', 'rotate', 'scaleX', 'scaleY']);
 equal(plan(view(), {x: 100, opacity: 0}, false),
   {atOnce: ['x', 'opacity'], opacityFade: null, holds: {}, landing: null});
@@ -423,4 +418,4 @@ equal(pendingEntrance.landing.at, 100);
 equal(pendingEntrance.landing.fadeIn, {to: 1, ms: 100, isBorrowed: false});
 equal(plan(view(), {x: 0}).opacityFade, null);
 equal(plan(view(), {opacity: 1}).atOnce, ['opacity']);
-console.log(`math-contract: ${assertions} assertions passed (RK4, golden vectors, decay/coast, SSR engine, reduction policy)`);
+console.log(`math-contract: ${assertions} assertions passed (RK4, golden vectors, decay/coast, headless engine, reduction policy)`);

@@ -7,6 +7,11 @@ use astryx_dioxus::{
 use dioxus::core::Task;
 use dioxus::prelude::*;
 
+use self::demo_async::wait_for;
+
+#[path = "demo_async.rs"]
+mod demo_async;
+
 const SAMPLE_TEXT: &str = "Here is how you fetch a user in TypeScript:\n\nconst response = await fetch(\"/api/users/\" + id);\nconst user = await response.json();\n\nKey points:\n- Always check response.ok before parsing\n- Use AbortController for cancellation\n- Consider a useUser hook for React apps\n\nThis approach gives you type-safe API calls with proper error handling.";
 const ASSISTANT_CHUNKS: &[&str] = &[
     "Astryx hooks keep behavior reusable ",
@@ -82,7 +87,7 @@ fn StreamDemo(
     id: &'static str,
     title: &'static str,
     sample: Sample,
-    interval_ms: u32,
+    interval_ms: i32,
     #[props(default)] speed: StreamingTextSpeed,
     #[props(default)] preview: Preview,
 ) -> Element {
@@ -126,35 +131,23 @@ fn StreamDemo(
     }
 }
 
-#[derive(Clone, Copy)]
-struct DemoRun {
-    clock: document::Eval,
-    task: Task,
-}
-
-impl DemoRun {
-    fn stop(self) {
-        let _ = self.clock.send(());
-        self.task.cancel();
-    }
-}
-
 fn use_fake_stream(
     sample: Sample,
-    interval_ms: u32,
+    interval_ms: i32,
     preview: Preview,
 ) -> (Signal<String>, bool, Callback<()>) {
-    let mut run = use_signal(|| None::<DemoRun>);
+    let mut run = use_signal(|| None::<Task>);
     let mut target = use_signal(String::new);
     let mut is_streaming = use_signal(|| false);
     use_drop(move || {
-        if let Some(run) = run.peek().as_ref() {
-            run.stop();
+        if let Some(run) = *run.peek() {
+            run.cancel();
         }
     });
     let start = use_callback(move |()| {
-        if let Some(previous) = run.write().take() {
-            previous.stop();
+        let previous = run.write().take();
+        if let Some(previous) = previous {
+            previous.cancel();
         }
         let chunks = sample.chunks();
         let grace_ms = if preview == Preview::Assistant {
@@ -162,41 +155,25 @@ fn use_fake_stream(
         } else {
             200
         };
-        let mut clock = document::eval(
-            r#"
-            const [count, interval, grace] = await dioxus.recv();
-            let index = 0;
-            let timer = setTimeout(tick, interval);
-            function tick() {
-                if (index++ === count) {
-                    dioxus.send(false);
-                    return;
-                }
-                dioxus.send(true);
-                timer = setTimeout(tick, index === count ? grace : interval);
-            }
-            try { await dioxus.recv(); }
-            finally { clearTimeout(timer); }
-            "#,
-        );
-        if clock.send((chunks.len(), interval_ms, grace_ms)).is_err() {
-            return;
-        }
+        let mut tick = wait_for(Some((interval_ms, ()))).1;
         target.set(String::new());
         is_streaming.set(true);
         let task = spawn(async move {
-            for chunk in chunks {
-                if !matches!(clock.recv::<bool>().await, Ok(true)) {
-                    break;
-                }
+            let mut chunks = chunks.into_iter().peekable();
+            while tick.await.is_some() {
+                let Some(chunk) = chunks.next() else { break };
+                let delay = if chunks.peek().is_some() {
+                    interval_ms
+                } else {
+                    grace_ms
+                };
+                tick = wait_for(Some((delay, ()))).1;
                 target.write().push_str(chunk);
             }
-            let _ = clock.recv::<bool>().await;
-            let _ = clock.send(());
             is_streaming.set(false);
             run.set(None);
         });
-        run.set(Some(DemoRun { clock, task }));
+        run.set(Some(task));
     });
     (target, is_streaming(), start)
 }

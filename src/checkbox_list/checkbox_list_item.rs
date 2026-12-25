@@ -1,12 +1,10 @@
 use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_item_controller;
 use super::checkbox_list_context::CheckboxListContext;
-use crate::hooks::use_clickable_container::INTERACTIVE_SELECTORS;
-use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
-use crate::tooltip::use_tooltip::TOOLTIP_CONTROLLER;
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::utils::is_renderable::is_renderable;
 use crate::{
     CheckboxIndicatorState, CheckboxInput, FieldStatusInput, IndicatorSize, InputStatusType,
@@ -104,12 +102,10 @@ pub fn CheckboxListItem(
     let on_change = (collection.is_some() || on_check.is_some()).then_some(on_toggle);
     let can_delegate =
         !is_disabled && !is_read_only && !is_busy && (context.is_some() || on_check.is_some());
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount_controller = use_item_controller(id.clone());
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount_controller = use_callback(|_: MountedEvent| {});
     let label_id = format!("{id}-label");
     let description_id = format!("{id}-description");
     let accessible_label = accessible_label.or_else(|| {
@@ -177,20 +173,13 @@ pub fn CheckboxListItem(
         attributes.retain(|attribute| attribute.name != name);
         attributes.push(Attribute::new(name, value, None, false));
     }
-    let mount_id = input_id.clone();
     rsx! {
         ListItem { label, description, end_content, align, style, attributes,
             class: format!("astryx-checkbox-list-item {state_class} {class}"),
             start_content: rsx! {
                 CheckboxInput { id: input_id, label: input_label, labelled_by, described_by, value: is_checked,
                     is_label_hidden: true, is_disabled, is_read_only, is_loading: is_busy, size, status, on_change,
-                    onmounted: move |_| {
-                        if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                        let eval = document::eval(&format!("{INPUT_STREAM_CONTROLLER}\n{}\n{}\n{}", TOOLTIP_CONTROLLER, PRESS_FEEDBACK_CONTROLLER,
-                            include_str!("checkbox_list_item.js")));
-                        let _ = eval.send((mount_id.clone(), INTERACTIVE_SELECTORS));
-                        controller.set(Some(eval));
-                    },
+                    onmounted: mount_controller,
                 }
             },
         }

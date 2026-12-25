@@ -3,7 +3,8 @@ use dioxus::prelude::*;
 use super::OutlineItem;
 
 /// Build [`OutlineItem`]s from the existing ID and trimmed text of each h1–h6
-/// descendant of the mounted article, in document order.
+/// descendant of the mounted article, in document order. Headings without an
+/// ID or nonblank text are skipped; the hook does not modify the article.
 ///
 /// Populate `container_ref` from the article's `onmounted` event. Clear it when
 /// the article is removed if the hook's caller stays mounted. The list is empty
@@ -31,23 +32,71 @@ mod browser {
 
     use dioxus::prelude::*;
     use wasm_bindgen::{JsCast, JsValue, closure::Closure, prelude::wasm_bindgen};
-    use web_sys::{Element as DomElement, js_sys::Array};
+    use web_sys::Element as DomElement;
+    use web_sys::js_sys::{Array, Function, JsString, Object, Reflect};
 
     use super::OutlineItem;
 
-    #[wasm_bindgen(module = "/src/outline/use_outline_from_dom.js")]
+    #[wasm_bindgen]
     extern "C" {
-        type ArticleObserver;
+        type MutationObserver;
 
-        #[wasm_bindgen(constructor)]
-        fn new(root: &DomElement, report: &Closure<dyn FnMut(Array)>) -> ArticleObserver;
-        #[wasm_bindgen(method)]
-        fn disconnect(this: &ArticleObserver);
+        #[wasm_bindgen(method, structural, catch)]
+        fn observe(
+            this: &MutationObserver,
+            target: &DomElement,
+            options: &Object,
+        ) -> Result<(), JsValue>;
+
+        #[wasm_bindgen(method, structural)]
+        fn disconnect(this: &MutationObserver);
+
+        #[wasm_bindgen(extends = DomElement, js_name = Element)]
+        type HeadingElement;
+
+        #[wasm_bindgen(method, getter, structural, js_name = textContent)]
+        fn text_content(this: &HeadingElement) -> JsString;
     }
 
     struct Subscription {
-        observer: ArticleObserver,
-        _report: Closure<dyn FnMut(Array)>,
+        observer: MutationObserver,
+        _collect: Closure<dyn Fn()>,
+    }
+
+    impl Subscription {
+        fn new(root: &DomElement, collect: impl Fn() + 'static) -> Option<Self> {
+            let view = root.owner_document()?.default_view()?;
+            let constructor = Reflect::get(view.as_ref(), &"MutationObserver".into()).ok()?;
+            if !constructor.is_function() {
+                return None;
+            }
+
+            let options = Object::new();
+            for key in ["subtree", "childList", "characterData", "attributes"] {
+                Reflect::set(&options, &key.into(), &JsValue::TRUE).ok()?;
+            }
+            let attribute_filter = Array::of1(&"id".into());
+            Reflect::set(
+                &options,
+                &"attributeFilter".into(),
+                attribute_filter.as_ref(),
+            )
+            .ok()?;
+
+            let collect = Closure::own_aborting(collect);
+            let observer = Reflect::construct(
+                constructor.unchecked_ref::<Function>(),
+                &Array::of1(collect.as_js_value()),
+            )
+            .ok()?
+            .unchecked_into();
+            let subscription = Self {
+                observer,
+                _collect: collect,
+            };
+            subscription.observer.observe(root, &options).ok()?;
+            Some(subscription)
+        }
     }
 
     impl Drop for Subscription {
@@ -72,21 +121,20 @@ mod browser {
                 return;
             };
             let key = root.clone();
-            let report = Closure::<dyn FnMut(Array)>::new(move |rows: Array| {
-                let headings: Vec<_> = rows.iter().filter_map(outline_item).collect();
+            let collect = move || {
+                let headings = collect_headings(&key);
                 let is_unchanged = items
                     .peek()
                     .as_ref()
                     .is_some_and(|(article, previous)| article == &key && previous == &headings);
                 if !is_unchanged {
+                    let mut items = items;
                     items.set(Some((key.clone(), headings)));
                 }
-            });
-            let observer = ArticleObserver::new(&root, &report);
-            *active.borrow_mut() = Some(Subscription {
-                observer,
-                _report: report,
-            });
+            };
+            *active.borrow_mut() = Subscription::new(&root, collect.clone());
+            // Detached documents may have no observer, but still have headings.
+            collect();
         }));
 
         // Never expose entries from the previous article while the effect rebinds.
@@ -109,12 +157,34 @@ mod browser {
             .cloned()
     }
 
-    fn outline_item(row: JsValue) -> Option<OutlineItem> {
-        let row = row.dyn_into::<Array>().ok()?;
-        let id = row.get(0).as_string()?;
-        let label = row.get(1).as_string()?;
-        let depth = row.get(2).as_f64()?;
-        let level = (1..=6).find(|&level| f64::from(level) == depth)?;
-        Some(OutlineItem { id, label, level })
+    fn collect_headings(root: &DomElement) -> Vec<OutlineItem> {
+        let Ok(headings) = root.query_selector_all("h1,h2,h3,h4,h5,h6") else {
+            return Vec::new();
+        };
+        (0..headings.length())
+            .filter_map(|index| {
+                // The selector returns elements even when they belong to another realm.
+                let heading: HeadingElement = headings.item(index)?.unchecked_into();
+                outline_item(&heading)
+            })
+            .collect()
+    }
+
+    fn outline_item(heading: &HeadingElement) -> Option<OutlineItem> {
+        let id = heading.id();
+        if id.is_empty() {
+            return None;
+        }
+        let level = match heading.local_name().as_str() {
+            "h1" => 1,
+            "h2" => 2,
+            "h3" => 3,
+            "h4" => 4,
+            "h5" => 5,
+            "h6" => 6,
+            _ => return None,
+        };
+        let label = String::from(heading.text_content().trim());
+        (!label.is_empty()).then_some(OutlineItem { id, label, level })
     }
 }

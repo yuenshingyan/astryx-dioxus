@@ -1,51 +1,120 @@
-// Actual detached source + thin Rust JS boundary. Promise-provider stubs below
-// check interop error routing only, not physics, DOM or native compositor behavior.
+// Drive the real Rust factory and AnimatorFuture via a structural style/clock/WAAPI host.
 import assert from 'node:assert/strict';
-import {
-  createRustAnimator, rustAnimatorValues, animateRustAnimator, decayRustAnimator,
-  setRustAnimator, snapshotRustAnimator, readRustAnimatorChannel, stopRustAnimator,
-  destroyRustAnimator, attachRustAnimator,
-} from '../../../src/animator/create_animator_dom.js';
+import {createAnimator} from '../rust-runtime-contracts/factory.mjs';
 
-const handle = createRustAnimator();
+function host(outcome) {
+  let now = 0, nextTimer = 0, failStyleRead = false;
+  const calls = [], timers = new Map(), properties = new Map();
+  const style = {
+    getPropertyValue(name) {
+      if (failStyleRead && name === 'translate') throw new Error('External style read failed');
+      return properties.get(name) ?? '';
+    },
+    getPropertyPriority: () => '',
+    setProperty: (name, value) => { properties.set(name, value); },
+    removeProperty(name) {
+      const value = properties.get(name) ?? '';
+      properties.delete(name);
+      return value;
+    },
+  };
+  const view = {
+    devicePixelRatio: 1, performance: {now: () => now},
+    getComputedStyle: () => style, matchMedia: () => ({matches: false}), queueMicrotask,
+    setTimeout(callback) { timers.set(++nextTimer, callback); return nextTimer; },
+    clearTimeout(id) { timers.delete(id); },
+  };
+  const element = {
+    style, ownerDocument: {defaultView: view}, closest: () => null,
+    animate(frames, options) {
+      calls.push({frames, options});
+      if (outcome === 'thrown') throw new Error('External animation creation failed');
+      const ready = outcome === 'thenable-twice'
+        ? Promise.resolve({then(resolve, reject) { resolve(); reject(); resolve(); }})
+        : Promise.resolve();
+      return {startTime: now, get currentTime() { return now; }, ready, cancel() {}};
+    },
+  };
+  return {element, calls, finish() {
+    now += 120_000;
+    failStyleRead = outcome === 'rejected';
+    try {
+      const entry = timers.entries().next().value;
+      assert.ok(entry, 'Rust scheduled a compositor completion check');
+      timers.delete(entry[0]);
+      entry[1]();
+    } finally { failStyleRead = false; }
+  }};
+}
+
+const handle = createAnimator();
 const rest = {x: 0, y: 0, scale: 1, rotate: 0, opacity: 1};
 const zero = {x: 0, y: 0, scale: 0, rotate: 0, opacity: 0};
-assert.deepEqual(snapshotRustAnimator(handle, false), rest);
-assert.deepEqual(snapshotRustAnimator(handle, true), zero);
-const finite = rustAnimatorValues(12, NaN, Infinity, -Infinity, -0);
-assert.deepEqual(finite, {x: 12, opacity: -0});
-setRustAnimator(handle, finite);
-assert.deepEqual(snapshotRustAnimator(handle, false), rest, 'detached set is inert');
-for (const channel of Object.keys(rest)) assert.equal(readRustAnimatorChannel(rest, channel), rest[channel]);
-stopRustAnimator(handle);
-attachRustAnimator(handle, null);
-destroyRustAnimator(handle);
-destroyRustAnimator(handle);
-assert.deepEqual(snapshotRustAnimator(handle, false), rest);
+const finiteAndInvalid = {x: 12, y: NaN, scale: Infinity, rotate: -Infinity, opacity: -0};
+assert.deepEqual(handle.snapshot(false), rest);
+assert.deepEqual(handle.snapshot(true), zero);
+handle.set(finiteAndInvalid);
+assert.deepEqual(handle.snapshot(false), rest, 'detached set is inert');
+handle.stop();
+handle.attach(null);
+handle.destroy();
+handle.destroy();
+assert.deepEqual(handle.snapshot(false), rest);
+
+// Exercise actual input filtering. A bridge that silently drops every value
+// cannot pass: the two finite writes must arrive, including signed zero.
+const attached = createAnimator();
+try {
+  attached.attach(host().element);
+  attached.set({y: 7, scale: 2, rotate: 30});
+  attached.set(finiteAndInvalid);
+  assert.deepEqual(attached.snapshot(false), {x: 12, y: 7, scale: 2, rotate: 30, opacity: -0});
+} finally {
+  attached.destroy();
+  attached.free();
+}
 
 const drain = () => new Promise(resolve => setImmediate(resolve));
+const outcomes = ['fulfilled', 'rejected', 'thrown', 'thenable-twice'];
 for (const method of ['animate', 'decay']) {
-  for (const outcome of ['fulfilled', 'rejected', 'thrown', 'thenable-twice']) {
-    const calls = [], completions = [];
-    const facade = {[method]: (...args) => {
-      calls.push(args);
-      if (outcome === 'thrown') throw new Error('External provider failed');
-      if (outcome === 'rejected') return Promise.reject(new Error('External provider rejected'));
-      if (outcome === 'thenable-twice') return {then(resolve, reject) { resolve(); reject(); resolve(); }};
-      return Promise.resolve();
-    }};
-    const target = {x: 80}, velocity = {x: 900};
-    if (method === 'animate') animateRustAnimator({animator: facade}, target, velocity, ok => completions.push(ok));
-    else decayRustAnimator({animator: facade}, velocity, ok => completions.push(ok));
-    await drain();
-    assert.equal(calls.length, 1);
-    assert.deepEqual(calls[0], method === 'animate' ? [target, {velocity}] : [velocity]);
-    assert.deepEqual(completions, [!['rejected', 'thrown'].includes(outcome)], 'exactly one completion callback');
+  const launch = owner => method === 'animate' ? owner.animate({x: 80}, {x: 900}) : owner.decay({x: 900});
+  for (const outcome of outcomes) {
+    const source = host(outcome);
+    const owner = createAnimator();
+    try {
+      owner.attach(source.element);
+      const completions = [];
+      const finished = launch(owner).then(
+        value => { assert.equal(value, undefined); completions.push(true); },
+        error => { assert.match(error.message, /operation failed/); completions.push(false); },
+      );
+      assert.equal(source.calls.length, 1, 'Rust called host animation exactly once');
+      const [{frames, options}] = source.calls;
+      assert.equal(options.fill, 'both');
+      assert.equal(frames[0].translate, '0px');
+      if (method === 'animate') assert.equal(frames.at(-1).translate, '80px');
+      if (outcome !== 'thrown') {
+        assert.ok(Math.abs(owner.snapshot(true).x - 900) < 1e-6, 'release velocity reaches the Rust track');
+        await drain();
+        assert.deepEqual(completions, [], 'host readiness cannot settle an in-flight Rust operation');
+        source.finish();
+      }
+      await drain();
+      assert.deepEqual(completions, [!['rejected', 'thrown'].includes(outcome)], 'exactly one completion callback');
+      await finished;
+      owner.stop();
+      owner.stop();
+      await drain();
+      assert.equal(completions.length, 1, 'later lifecycle calls cannot settle it twice');
+    } finally {
+      owner.destroy();
+      owner.free();
+    }
   }
   const calls = [];
-  if (method === 'animate') animateRustAnimator(handle, {x: 200}, {}, ok => calls.push(ok));
-  else decayRustAnimator(handle, {x: 1200}, ok => calls.push(ok));
+  launch(handle).then(() => calls.push(true), () => calls.push(false));
   await drain();
   assert.deepEqual(calls, [true], 'destroyed actual source completes inertly');
 }
-console.log('Rust JS boundary: actual detached/destroyed source and finite values passed; eight structural promise-routing cases passed (not native motion proof).');
+handle.free();
+console.log('Rust factory boundary: detached/destroyed state, finite writes and eight host completion cases passed.');
