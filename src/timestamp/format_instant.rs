@@ -29,6 +29,7 @@ impl Instant {
         Some(Self(instant.0 + millis))
     }
 
+    #[cfg(target_arch = "wasm32")]
     pub(super) fn milliseconds(self) -> i64 {
         self.0
     }

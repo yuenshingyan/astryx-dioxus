@@ -1,48 +1,71 @@
 // SelectableCard's released before-layer policy. Neutral transport is shared;
 // isolation and delayed native default cancellation stay with their source owner.
+use std::rc::Rc;
+
 use dioxus::prelude::{EventHandler, MouseEvent, PointerEvent};
-use wasm_bindgen::{JsValue, prelude::wasm_bindgen, throw_val};
+use wasm_bindgen::closure::Closure;
+use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen, throw_val};
+use web_sys::js_sys::{Reflect, TypeError};
 use web_sys::{
-    Element, HtmlInputElement, MouseEvent as DomMouseEvent, PointerEvent as DomPointerEvent,
+    Document, Element, Event as DomEvent, HtmlInputElement, MouseEvent as DomMouseEvent, Node,
+    NodeList, PointerEvent as DomPointerEvent,
 };
 
 use crate::hooks::use_clickable_container::native::with_current_target;
 use crate::layer::layer_surface_press::layer_surface_owner;
 use crate::private_attributes::layer_root::closest_layer_root;
 
-#[wasm_bindgen(inline_js = r#"
-export function selectableDeferDefault(event, root) {
-  const doc = root.ownerDocument;
-  const type = event.type;
-  const cancel = bubbled => {
-    doc.removeEventListener(type, cancel);
-    if (bubbled === event) event.preventDefault();
-  };
-  doc.addEventListener(type, cancel);
-  return { doc, type, cancel };
-}
-export function selectableDisposeDefault(token) {
-  token.doc.removeEventListener(token.type, token.cancel);
-}
-export function selectableRestoreRadioPeers(input) {
-  // A rejected native radio click has also unchecked its selected sibling.
-  // Repair only this source-owned controlled channel, in the same native
-  // group (name, form owner and tree root), not arbitrary product inputs.
-  if (!input.name) return;
-  for (const peer of input.getRootNode().querySelectorAll('.astryx-selectable-card__input[type="radio"]')) {
-    if (peer.name === input.name && peer.form === input.form) {
-      peer.checked = peer.parentElement.dataset.selected === 'true';
-    }
-  }
-}
-"#)]
+#[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(js_name = selectableDeferDefault)]
-    fn defer_default(event: &DomMouseEvent, root: &Element) -> JsValue;
-    #[wasm_bindgen(js_name = selectableDisposeDefault)]
-    fn dispose_default(token: &JsValue);
-    #[wasm_bindgen(js_name = selectableRestoreRadioPeers)]
-    fn restore_radio_peers(input: &HtmlInputElement);
+    #[wasm_bindgen(extends = Node, js_name = Node)]
+    type RadioTree;
+
+    // A non-composed tree root may be a Document, ShadowRoot, or Element.
+    #[wasm_bindgen(method, catch, structural, js_name = querySelectorAll)]
+    fn radio_peers(this: &RadioTree, selector: &str) -> Result<NodeList, JsValue>;
+}
+
+fn property(object: &JsValue, name: &str) -> JsValue {
+    Reflect::get(object, &JsValue::from_str(name)).unwrap_or_else(|error| throw_val(error))
+}
+
+fn restore_radio_peers(input: &HtmlInputElement) {
+    if input.name().is_empty() {
+        return;
+    }
+    let peers = input
+        .get_root_node()
+        .unchecked_ref::<RadioTree>()
+        .radio_peers(r#".astryx-selectable-card__input[type="radio"]"#)
+        .unwrap_or_else(|error| throw_val(error));
+    // Native activation also changes the selected sibling. Restore only peers
+    // on this controlled channel in the same tree, with the same name and form.
+    for index in 0..peers.length() {
+        let Some(peer) = peers.item(index) else {
+            continue;
+        };
+        if property(&peer, "name") != JsValue::from_str(&input.name())
+            || property(&peer, "form") != property(input, "form")
+        {
+            continue;
+        }
+        let parent = peer.parent_element().unwrap_or_else(|| {
+            throw_val(TypeError::new("The selectable radio has no parent element").into())
+        });
+        let is_selected =
+            property(&property(&parent, "dataset"), "selected") == JsValue::from_str("true");
+        let changed = Reflect::set(
+            &peer,
+            &JsValue::from_str("checked"),
+            &JsValue::from_bool(is_selected),
+        )
+        .unwrap_or_else(|error| throw_val(error));
+        if !changed {
+            throw_val(
+                TypeError::new("The selectable radio checked property is not writable").into(),
+            );
+        }
+    }
 }
 
 pub(super) fn call_mouse_owner(
@@ -103,14 +126,54 @@ pub(super) fn restore_checked(input: &HtmlInputElement, is_selected: bool) {
     input.set_checked(is_selected);
 }
 
-pub(super) struct DeferredDefault(JsValue);
+type BubbleCallback = Closure<dyn Fn(DomEvent)>;
+
+pub(super) struct DeferredDefault {
+    document: Document,
+    name: String,
+    callback: Rc<BubbleCallback>,
+}
+
 impl DeferredDefault {
     pub fn new(event: &DomMouseEvent, root: &Element) -> Self {
-        Self(defer_default(event, root))
+        let document = root.owner_document().unwrap_or_else(|| {
+            throw_val(TypeError::new("The selectable card has no owner document").into())
+        });
+        let name = event.type_();
+        let original: DomEvent = event.clone().into();
+        let callback = Rc::<BubbleCallback>::new_cyclic(|weak| {
+            let weak = weak.clone();
+            let document = document.clone();
+            let name = name.clone();
+            Closure::new(move |bubbled: DomEvent| {
+                if let Some(callback) = weak.upgrade() {
+                    // Disarm even if a different event reaches document first.
+                    Self::unlisten(&document, &name, &callback);
+                    if bubbled == original {
+                        original.prevent_default();
+                    }
+                }
+            })
+        });
+        document
+            .add_event_listener_with_callback(&name, callback.as_ref().as_ref().unchecked_ref())
+            .unwrap_or_else(|error| throw_val(error));
+        Self {
+            document,
+            name,
+            callback,
+        }
+    }
+
+    fn unlisten(document: &Document, name: &str, callback: &BubbleCallback) {
+        document
+            .remove_event_listener_with_callback(name, callback.as_ref().unchecked_ref())
+            .unwrap_or_else(|error| throw_val(error));
     }
 }
+
 impl Drop for DeferredDefault {
     fn drop(&mut self) {
-        dispose_default(&self.0);
+        Self::unlisten(&self.document, &self.name, &self.callback);
     }
 }

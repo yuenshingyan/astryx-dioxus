@@ -8,6 +8,8 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+use super::demo_async::wait_for;
+
 fn plus() -> Element {
     rsx! { svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2", path { d: "M12 5v14M5 12h14" } } }
 }
@@ -123,7 +125,7 @@ pub fn ButtonContractExamples() -> Element {
                         id: "unmount-action", label: "Unmount while pending", tooltip: "This layer must be cleaned up",
                         click_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
                             Box::pin(async move {
-                                let _ = document::eval("await new Promise(resolve => setTimeout(resolve, 800)); return true;").await;
+                                let _ = wait_for(Some((800, ()))).1.await;
                                 completed_tasks += 1;
                             })
                         },

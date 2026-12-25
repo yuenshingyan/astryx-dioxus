@@ -3,6 +3,7 @@ use dioxus::prelude::*;
 #[derive(Clone, Copy)]
 struct LayerDepth(Signal<usize>);
 
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn use_layer_depth() -> usize {
     try_consume_context::<LayerDepth>().map_or(0, |depth| (depth.0)())
 }

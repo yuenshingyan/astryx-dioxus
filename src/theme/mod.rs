@@ -4,6 +4,8 @@
 mod component;
 mod define_theme;
 mod media_theme;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod pattern_media;
 mod syntax;
 mod theme_motion;
 mod theme_registry;

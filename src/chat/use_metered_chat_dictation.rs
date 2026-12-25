@@ -1,8 +1,18 @@
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 
 use crate::i18n::use_locale;
 
 use super::chat_dictation_button::ChatDictationState;
+
+#[cfg(target_arch = "wasm32")]
+mod audio;
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(target_arch = "wasm32")]
+use self::browser::{MeteredRecognition, RecognitionUpdate, Transcript};
 
 /// Callbacks and feedback for browser dictation in a chat composer.
 #[derive(Clone, Copy, Default)]
@@ -27,81 +37,75 @@ pub struct ChatDictation {
     pub interim_transcript: String,
 }
 
-// The browser sends a session snapshot, with optional transcript or error events.
-type RecognitionUpdate = (
-    bool,
-    Option<(bool, f32, [f32; 5])>,
-    Option<(bool, String)>,
-    Option<String>,
-);
-
 /// Connects to SpeechRecognition (including its prefixed form) after mounting.
 /// Pass `state` and `toggle` to the dictation button in the composer's send actions.
 /// Until a browser reports support, the result is unsupported, including during SSR.
 pub fn use_metered_chat_dictation(options: ChatDictationOptions) -> ChatDictation {
     let locale = use_locale();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut reading = use_signal(|| (ChatDictationState::Unsupported, false));
-    let mut interim = use_signal(String::new);
-    let on_result = use_callback(move |text| {
-        if let Some(result) = options.on_result {
-            result.call(text);
-        }
-    });
-    let on_error = use_callback(move |code| {
-        if let Some(error) = options.on_error {
-            error.call(code);
-        }
-    });
-    use_effect(move || {
-        let mut eval = document::eval(include_str!("use_metered_speech_recognition.js"));
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok((is_supported, meter, transcript, error)) =
-                eval.recv::<RecognitionUpdate>().await
-            {
-                if !is_supported {
-                    break;
-                }
-                let next = match meter {
-                    Some((is_speaking, volume, bands)) => {
-                        (ChatDictationState::Listening { volume, bands }, is_speaking)
-                    }
-                    None => (ChatDictationState::Idle, false),
-                };
-                if *reading.peek() != next {
-                    reading.set(next);
-                }
-                match transcript {
-                    Some((true, text)) => {
-                        interim.set(String::new());
+    let reading = use_signal(|| (ChatDictationState::Unsupported, false));
+    let interim = use_signal(String::new);
+    #[cfg(target_arch = "wasm32")]
+    let toggle = {
+        let mut reading = reading;
+        let mut interim = interim;
+        let mut controller = use_signal(|| None::<Rc<MeteredRecognition>>);
+        let update = use_callback(move |update: RecognitionUpdate| {
+            let next = update
+                .meter
+                .map_or((ChatDictationState::Idle, false), |meter| {
+                    (
+                        ChatDictationState::Listening {
+                            volume: meter.levels.volume,
+                            bands: meter.levels.bands,
+                        },
+                        meter.is_speaking,
+                    )
+                });
+            if *reading.peek() != next {
+                reading.set(next);
+            }
+            match update.transcript {
+                Some(Transcript::Final(text)) => {
+                    interim.set(String::new());
+                    if let Some(on_result) = options.on_result {
                         on_result.call(text);
                     }
-                    Some((false, text)) => interim.set(text),
-                    None if meter.is_none() && !interim.peek().is_empty() => {
-                        interim.set(String::new());
-                    }
-                    None => {}
                 }
-                if let Some(code) = error {
-                    on_error.call(code);
+                Some(Transcript::Interim(text)) => interim.set(text),
+                None if update.meter.is_none() && !interim.peek().is_empty() => {
+                    interim.set(String::new());
                 }
+                None => {}
             }
-            reading.set((ChatDictationState::Unsupported, false));
-            interim.set(String::new());
-            controller.set(None);
+            if let Some(code) = update.error
+                && let Some(on_error) = options.on_error
+            {
+                on_error.call(code);
+            }
         });
-    });
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(Option::<()>::None);
-        }
-    });
-    let toggle = use_callback(move |()| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(Some((&locale, options.has_sounds)));
-        }
-    });
+        use_effect(move || {
+            if let Some(current) = MeteredRecognition::new(update) {
+                controller.set(Some(current));
+                reading.set((ChatDictationState::Idle, false));
+            }
+        });
+        use_drop(move || {
+            if let Some(current) = controller.replace(None) {
+                current.dispose();
+            }
+        });
+        use_callback(move |()| {
+            let current = controller.peek().clone();
+            if let Some(current) = current {
+                current.toggle(&locale, options.has_sounds);
+            }
+        })
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let toggle = {
+        let _ = (locale, options);
+        use_callback(|()| {})
+    };
     let (state, is_speaking) = reading();
     ChatDictation {
         state,

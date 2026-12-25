@@ -1,6 +1,8 @@
 use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_group;
 use super::radio_list_context::{RadioListContext, RadioListSettings};
 use super::radio_list_reason_context::RadioListReasonContext;
 use crate::form_layout::form_layout_context::{
@@ -124,13 +126,8 @@ pub fn RadioList(
         context.0.set(settings);
     }
     let group_id = id.clone();
-    let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let group_mounted = use_group();
     let label_id = format!("{id}-label");
     let description = description.filter(|text| !text.is_empty());
     let description_id = description.as_ref().map(|_| format!("{id}-desc"));
@@ -234,10 +231,8 @@ pub fn RadioList(
                 "aria-disabled": aria_disabled, "data-astryx-radio-list": group_id.clone(),
                 "data-astryx-feedback-id": group_id, "data-astryx-rendered-tooltip": reason_id.is_some().then_some(""),
                 onmounted: move |event| {
-                    if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                    let eval = document::eval(include_str!("sync_radios.js"));
-                    let _ = eval.send(mount_id.clone());
-                    controller.set(Some(eval));
+                    #[cfg(target_arch = "wasm32")]
+                    group_mounted.call(event.clone());
                     tooltip_mounted.call(event);
                 },
                 ..attributes, {children}

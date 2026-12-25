@@ -6,6 +6,9 @@ use crate::i18n::use_message;
 use crate::icon_button::IconButton;
 use crate::visually_hidden::VisuallyHidden;
 
+#[cfg(target_arch = "wasm32")]
+use super::copy_timestamp::use_copy_feedback;
+
 pub(super) type TooltipRow = (Option<String>, String, String, bool);
 
 #[component]
@@ -62,64 +65,59 @@ fn TimestampDetails(rows: Vec<TooltipRow>) -> Element {
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
-enum CopyFeedback {
+pub(super) enum CopyFeedback {
     #[default]
     Idle,
+    #[cfg(target_arch = "wasm32")]
     Copied,
+    #[cfg(target_arch = "wasm32")]
     Failed,
 }
 
 #[component]
 fn TimestampCopyButton(value: String) -> Element {
-    let mut feedback = use_signal(CopyFeedback::default);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut revision = use_signal(|| 0_u32);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let (state, onclick) = use_copy_feedback(value.clone());
+    #[cfg(not(target_arch = "wasm32"))]
+    let (state, onclick) = (CopyFeedback::Idle, EventHandler::<MouseEvent>::default());
     let copy = use_message("@astryx.timestamp.copy", "Copy");
     let copy_value = use_message("@astryx.timestamp.copyValue", "Copy {value}");
+    #[cfg(target_arch = "wasm32")]
     let copied = use_message("@astryx.timestamp.copied", "Copied");
+    #[cfg(target_arch = "wasm32")]
     let failed = use_message("@astryx.timestamp.copyFailed", "Could not copy");
-    let state = feedback();
-    let (label, tooltip, announcement) = match state {
-        CopyFeedback::Idle => (copy_value.replace("{value}", &value), copy, String::new()),
-        CopyFeedback::Copied => (copied.clone(), copied.clone(), copied),
-        CopyFeedback::Failed => (failed.clone(), failed.clone(), failed),
+    let (label, tooltip, announcement, icon) = match state {
+        CopyFeedback::Idle => (
+            copy_value.replace("{value}", &value),
+            copy,
+            String::new(),
+            rsx! {
+                rect { x: "5", y: "5", width: "8", height: "9", rx: "1" }
+                path { d: "M10 3V2H2v9h1" }
+            },
+        ),
+        #[cfg(target_arch = "wasm32")]
+        CopyFeedback::Copied => (
+            copied.clone(),
+            copied.clone(),
+            copied,
+            rsx! { path { d: "M3 8l3 3 7-7" } },
+        ),
+        #[cfg(target_arch = "wasm32")]
+        CopyFeedback::Failed => (
+            failed.clone(),
+            failed.clone(),
+            failed,
+            rsx! { path { d: "M4 4l8 8m0-8-8 8" } },
+        ),
     };
     rsx! {
-        IconButton { variant: ButtonVariant::Ghost, size: ButtonSize::Small, label, tooltip,
+        IconButton { variant: ButtonVariant::Ghost, size: ButtonSize::Small, label, tooltip, onclick,
             icon: rsx! {
                 svg { view_box: "0 0 16 16", fill: "none", stroke: "currentColor", "aria-hidden": "true",
-                    match state {
-                        CopyFeedback::Idle => rsx! { rect { x: "5", y: "5", width: "8", height: "9", rx: "1" } path { d: "M10 3V2H2v9h1" } },
-                        CopyFeedback::Copied => rsx! { path { d: "M3 8l3 3 7-7" } },
-                        CopyFeedback::Failed => rsx! { path { d: "M4 4l8 8m0-8-8 8" } },
-                    }
+                    {icon}
                 }
             },
-            onclick: move |_| {
-                if let Some(eval) = *controller.peek() {
-                    let _ = eval.send(());
-                }
-                let request = revision.peek().wrapping_add(1);
-                revision.set(request);
-                let mut eval = document::eval(include_str!("copy_timestamp.js"));
-                let _ = eval.send(value.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    if let Ok(success) = eval.recv::<bool>().await && *revision.peek() == request {
-                        feedback.set(if success { CopyFeedback::Copied } else { CopyFeedback::Failed });
-                    }
-                    let _ = eval.join::<()>().await;
-                    if *revision.peek() == request {
-                        controller.set(None);
-                        feedback.set(CopyFeedback::Idle);
-                    }
-                });
-            }
         }
         VisuallyHidden { aria_live: "polite", "{announcement}" }
     }

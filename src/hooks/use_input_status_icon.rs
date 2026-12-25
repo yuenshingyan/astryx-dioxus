@@ -4,12 +4,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use dioxus::prelude::*;
 
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
-use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
-use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{FieldStatusInput, Icon, IconSize, InputStatusType};
+
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(target_arch = "wasm32")]
+use self::browser::use_status_tooltip;
 
 static NEXT_ANCHOR_ID: AtomicUsize = AtomicUsize::new(0);
 
@@ -105,36 +107,20 @@ fn StatusTooltip(
     } else {
         localized
     };
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_effect(use_reactive(&message, move |_| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send("update");
-        }
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send("dispose");
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount = use_status_tooltip(anchor.clone(), &message);
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = use_callback(|_: MountedEvent| {});
 
     let tip = tooltip_element(&anchor, Some(&message));
     let tooltip_id = format!("{anchor}-tooltip");
-    let mount_id = anchor.clone();
     rsx! {
         button {
             id: anchor, r#type: "button", class: "astryx-info-tip astryx-input-status-button",
             // Override help-trigger spacing so the focus ring fits inside the bordered control.
             style: "padding:0;outline-offset:2px;pointer-events:auto;flex:none",
             "data-astryx-rendered-tooltip": "", "aria-label": label, "aria-describedby": tooltip_id,
-            onmounted: move |_| {
-                if let Some(previous) = *controller.peek() { let _ = previous.send("dispose"); }
-                let eval = document::eval(&format!(
-                    "{INPUT_STREAM_CONTROLLER}\n{ANNOUNCE_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
-                    include_str!("use_input_status_icon.js"),
-                ));
-                let _ = eval.send(&mount_id);
-                controller.set(Some(eval));
-            },
+            onmounted: mount,
             {glyph}
         }
         {tip}

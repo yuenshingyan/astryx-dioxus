@@ -5,7 +5,9 @@ use dioxus::core::current_scope_id;
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 
-use super::component::{announce_page, entry_key, page_range, page_summary};
+use super::component::{entry_key, page_range, page_summary};
+use super::dot_focus::{DotNavigation, focus_dot};
+use crate::hooks::use_announce::use_announce;
 use crate::i18n::use_message;
 use crate::utils::safe_url::is_safe_url;
 use crate::{
@@ -132,6 +134,7 @@ pub fn PaginationWithOptions(
     #[props(default)] class: String,
 ) -> Element {
     let id = format!("astryx-pagination-{}", current_scope_id().0);
+    let announce = use_announce(&id);
     let label = label.unwrap_or_else(|| use_message("@astryx.pagination.label", "Pagination"));
     let page_of_total = use_message(
         "@astryx.pagination.pageOfTotal",
@@ -171,7 +174,6 @@ pub fn PaginationWithOptions(
     };
     let mut pending = use_signal(|| 0usize);
     let commit = use_callback({
-        let id = id.clone();
         let page_of_total = page_of_total.clone();
         let page_announce = page_announce.clone();
         move |(target, announcement_total): (u32, Option<u32>)| {
@@ -180,7 +182,7 @@ pub fn PaginationWithOptions(
                 || page_announce.replace("{current}", &target.to_string()),
                 |total| page_summary(&page_of_total, target, total),
             );
-            announce_page(&id, &message);
+            announce.call(message);
             if let Some(action) = change_action {
                 pending += 1;
                 spawn(async move {
@@ -367,21 +369,22 @@ fn PageDots(
                         let id = id.clone();
                         move |event: KeyboardEvent| {
                             if !event.modifiers().is_empty() || event.is_composing() { return; }
-                            let key = match event.key() {
-                                Key::Home => "first",
-                                Key::End => "last",
-                                Key::ArrowLeft => "left",
-                                Key::ArrowRight => "right",
-                                Key::ArrowUp => "previous",
-                                Key::ArrowDown => "next",
+                            let navigation = match event.key() {
+                                Key::Home => DotNavigation::First,
+                                Key::End => DotNavigation::Last,
+                                Key::ArrowLeft => DotNavigation::Left,
+                                Key::ArrowRight => DotNavigation::Right,
+                                Key::ArrowUp => DotNavigation::Previous,
+                                Key::ArrowDown => DotNavigation::Next,
                                 _ => return,
                             };
                             event.prevent_default();
                             if is_disabled { return; }
-                            let eval = document::eval(include_str!("focus_dot.js"));
-                            let _ = eval.send((&id, page, total, key));
+                            let id = id.clone();
                             spawn(async move {
-                                if let Ok(target) = eval.join::<u32>().await { change_page.call(target); }
+                                if let Some(target) = focus_dot(&id, page, total, navigation) {
+                                    change_page.call(target);
+                                }
                             });
                         }
                     },

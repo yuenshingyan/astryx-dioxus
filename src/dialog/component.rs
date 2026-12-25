@@ -3,12 +3,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_dialog_browser;
 use super::dialog_context::DialogContext;
-use super::dialog_dismissal::use_dialog_dismissal;
-use crate::layer::input_hold::ENTRANCE_INPUT_CONTROLLER;
-use crate::layer::{layer_click_boundary, use_layer_depth};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::layer::layer_click_boundary;
+#[cfg(target_arch = "wasm32")]
+use crate::layer::{layer_click_boundary_with, use_layer_depth};
 use crate::layout::padding::spacing_step_css;
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
 use crate::{LayerContentBoundary, LayerDepthProvider, SizeValue, SizeValueError, SpacingStep};
 
 /// Which automatic dismissal methods a dialog allows.
@@ -135,26 +137,17 @@ pub fn Dialog(
         (_, Some(_)) => DialogNameMode::Label,
         _ => DialogNameMode::Automatic,
     };
-    let mount_owner = owner.clone();
-    let request_close = use_callback(move |()| on_open_change.call(false));
-    let dismissal_mounted = use_dialog_dismissal(
-        is_open,
+    #[cfg(target_arch = "wasm32")]
+    let (onmounted, backdrop_click) = use_dialog_browser(
         is_inline,
-        purpose == DialogPurpose::Required,
         use_layer_depth(),
-        request_close,
+        use_callback(move |()| on_open_change.call(false)),
     );
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    use_effect(use_reactive((&is_inline,), move |(is_inline,)| {
-        if is_inline && let Some(eval) = controller.take() {
-            let _ = eval.send(());
-        }
-    }));
+    #[cfg(not(target_arch = "wasm32"))]
+    let onmounted = {
+        let _ = on_open_change;
+        |_: MountedEvent| {}
+    };
     let width = width
         .as_ref()
         .map(SizeValue::as_css)
@@ -227,6 +220,9 @@ pub fn Dialog(
             LayerDepthProvider { LayerContentBoundary { {children} } }
         } };
     }
+    #[cfg(target_arch = "wasm32")]
+    let boundary = layer_click_boundary_with(&attributes, Some(backdrop_click));
+    #[cfg(not(target_arch = "wasm32"))]
     let boundary = layer_click_boundary(&attributes);
     // Dioxus can combine duplicate listener attributes rather than overwrite
     // them. Keep only the composed handler for each boundary event, so a caller
@@ -244,19 +240,7 @@ pub fn Dialog(
         dialog { class, "data-variant": variant, "data-purpose": purpose, "data-open": is_open.to_string(),
             "data-astryx-dialog-owner": owner, "data-dialog-name-mode": name_mode.as_str(),
             style, role, "aria-label": label, "aria-labelledby": labelled_by,
-            onmounted: move |event| {
-                dismissal_mounted.call(event);
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(&format!(
-                    "{INPUT_STREAM_CONTROLLER}\n{ENTRANCE_INPUT_CONTROLLER}\n{}",
-                    include_str!("dialog.js"),
-                ));
-                let _ = eval.send(mount_owner.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while eval.recv::<bool>().await.is_ok() { request_close.call(()); }
-                });
-            },
+            onmounted,
             ..attributes,
             LayerDepthProvider { LayerContentBoundary { {children} } }
         }

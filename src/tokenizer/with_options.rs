@@ -2,7 +2,7 @@ use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
 use crate::field::input_clear_button::InputClearButton;
-use crate::hooks::use_announce::{ANNOUNCE_CONTROLLER, use_announce};
+use crate::hooks::use_announce::use_announce;
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
 use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
@@ -17,6 +17,8 @@ use crate::{
 };
 
 use super::bottom_sheet::TokenizerBottomSheet;
+use super::focus::{blur_control, focus_control};
+use super::inline::{InlineActions, use_inline_controller};
 use super::search::{
     TokenizerSearchSource, create_candidate, local_matches, unique, use_tokenizer_search,
 };
@@ -110,20 +112,6 @@ pub struct TokenizerHandle {
 fn describe<const N: usize>(ids: [Option<&str>; N]) -> Option<String> {
     let joined = ids.into_iter().flatten().collect::<Vec<_>>().join(" ");
     (!joined.is_empty()).then_some(joined)
-}
-
-pub(super) fn focus_control(id: &str) {
-    let eval = document::eval(
-        "document.getElementById(await dioxus.recv())?.focus({preventScroll:true});",
-    );
-    let _ = eval.send(id);
-}
-
-fn blur_control(root_id: &str) {
-    let eval = document::eval(
-        "const root = document.getElementById(await dioxus.recv()); if (root?.contains(root.ownerDocument.activeElement)) root.ownerDocument.activeElement.blur();",
-    );
-    let _ = eval.send(root_id);
 }
 
 /// A controlled Tokenizer with inline suggestions or a staged touch sheet.
@@ -530,41 +518,15 @@ pub fn TokenizerWithOptions(
             on_change.call((next, TokenizerEdit::Reorder(item)));
         }
     });
-    let mut runtime = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *runtime.peek() {
-            let _ = eval.send(false);
-        }
-    });
-    let mount_root = {
-        let root_id = root_id.clone();
-        move |_: MountedEvent| {
-            if let Some(eval) = *runtime.peek() {
-                let _ = eval.send(false);
-            }
-            let mut eval = document::eval(&format!(
-                "{ANNOUNCE_CONTROLLER}\n{}",
-                include_str!("inline.js")
-            ));
-            let _ = eval.send(root_id.clone());
-            runtime.set(Some(eval));
-            spawn(async move {
-                while let Ok(event) = eval.recv::<String>().await {
-                    match event.as_str() {
-                        "focus" => bootstrap.call(()),
-                        "compact" => compact_touch.set(true),
-                        "wide" => compact_touch.set(false),
-                        "sheet-closed" => sheet_presented.set(false),
-                        "dismiss" => {
-                            close.call(());
-                            text.set(String::new());
-                        }
-                        _ => {}
-                    }
-                }
-            });
-        }
-    };
+    let mount_root = use_inline_controller(Some(InlineActions {
+        on_focus: bootstrap,
+        on_compact: use_callback(move |is_compact| compact_touch.set(is_compact)),
+        on_sheet_closed: use_callback(move |()| sheet_presented.set(false)),
+        on_dismiss: use_callback(move |()| {
+            close.call(());
+            text.set(String::new());
+        }),
+    }));
     let status_name = status.as_ref().map(|status| match status.status_type {
         InputStatusType::Error => "error",
         InputStatusType::Warning => "warning",

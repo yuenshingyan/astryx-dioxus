@@ -1,5 +1,10 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+pub(super) use self::browser::warn;
 use super::{TableInfiniteScroll, Trigger};
 use crate::Button;
 use crate::i18n::use_message;
@@ -12,13 +17,13 @@ pub(in crate::table) fn InfiniteScrollSurface(
     let view = (plugin.state)();
     let label = use_message("@astryx.table.loadMore", "Load more");
     let loading_label = use_message("@astryx.button.loading", "Loading");
-    let receive_intersection = use_callback(move |epoch| plugin.invoke(Trigger::Automatic(epoch)));
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount_attributes = {
+        let mount = browser::use_mount(viewport_id.clone(), plugin);
+        vec![dioxus::events::onmounted(move |event| mount.call(event))]
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount_attributes = Vec::<Attribute>::new();
     let epoch = view.auto_epoch().map(|epoch| epoch.to_string());
 
     rsx! {
@@ -27,20 +32,7 @@ pub(in crate::table) fn InfiniteScrollSurface(
             "data-astryx-table-infinite-scroll": viewport_id.clone(),
             "data-ready-epoch": epoch,
             hidden: !view.has_more,
-            onmounted: move |_| {
-                if let Some(old) = *controller.peek() {
-                    let _ = old.send(false);
-                }
-                let mut eval = document::eval(include_str!("surface.js"));
-                if eval.send(&viewport_id).is_ok() {
-                    controller.set(Some(eval));
-                    spawn(async move {
-                        while let Ok(epoch) = eval.recv::<u32>().await {
-                            receive_intersection.call(epoch);
-                        }
-                    });
-                }
-            },
+            ..mount_attributes,
             if view.has_more {
                 div { class: "astryx-table-infinite-scroll__sentinel", "aria-hidden": "true" }
                 Button {

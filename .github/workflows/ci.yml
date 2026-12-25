@@ -23,13 +23,30 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - run: python3 scripts/bundle_styles.py --check
-      - run: python3 scripts/bundle_runtime_modules.py --check
+      - run: python3 -B scripts/check_rust_runtime.py
       - name: Check contribution and recovery tooling
         run: |
           python3 -B -m unittest discover -s scripts -p test_verify_queue_contribution.py
           python3 -B -m unittest discover -s scripts -p test_bundle_runtime_modules.py
+          python3 -B -m unittest discover -s scripts -p test_check_rust_runtime.py
           python3 -B -m unittest discover -s scripts -p test_recover_terminated_queue_tasks.py
-      - name: Check pinned motion and animator modules (existing Node only)
+      - name: Build Rust motion contract probes
+        run: |
+          cargo install dioxus-cli --version 0.7.10 --locked
+          dx build --locked --web --example motion_contract_probe --skip-assets
+          dx build --locked --web --release --example motion_contract_probe --skip-assets
+          target_dir=$(cargo metadata --locked --format-version 1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')
+          probe_dir="$target_dir/dx/motion_contract_probe"
+          debug_js="$probe_dir/debug/web/public/wasm/motion_contract_probe.js"
+          release_js=$(find "$probe_dir/release/web/public/assets" -name 'motion_contract_probe-*.js' -print -quit)
+          release_wasm=$(find "$probe_dir/release/web/public/assets" -name '*_bg-*.wasm' -print -quit)
+          test -f "$debug_js"
+          test -f "$release_js"
+          test -f "$release_wasm"
+          printf 'MOTION_CONTRACT_PROBE_JS=%s\n' "$debug_js" >> "$GITHUB_ENV"
+          printf 'MOTION_CONTRACT_PROBE_RELEASE_JS=%s\n' "$release_js" >> "$GITHUB_ENV"
+          printf 'MOTION_CONTRACT_PROBE_RELEASE_WASM=%s\n' "$release_wasm" >> "$GITHUB_ENV"
+      - name: Check pinned motion and animator contracts against Rust WASM
         run: |
           node_bin=$(command -v node)
           if [ -d "$RUNNER_TOOL_CACHE/node" ]; then
@@ -37,10 +54,8 @@ jobs:
             if [ -n "$cached_node" ]; then node_bin="$cached_node"; fi
           fi
           "$node_bin" --version
-          "$node_bin" scripts/generate_motion_foundation.mjs --check
           "$node_bin" tests/fixtures/motion-foundation/math-contract.mjs
           "$node_bin" tests/fixtures/motion-foundation/roles-contract.mjs
-          "$node_bin" scripts/generate_animator_factory.mjs --check
           "$node_bin" tests/fixtures/animator-factory/server-contract.mjs
           "$node_bin" tests/fixtures/animator-factory/rust-boundary-contract.mjs
       - name: Check prerequisite planning queues

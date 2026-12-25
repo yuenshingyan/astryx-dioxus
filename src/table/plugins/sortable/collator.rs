@@ -1,24 +1,48 @@
 use std::cmp::Ordering;
 
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
+use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Object, RangeError, Reflect};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/table/plugins/sortable/collator.js")]
+#[wasm_bindgen]
 extern "C" {
-    pub(super) type NumericCollator;
+    #[wasm_bindgen(js_namespace = Intl, js_name = Collator)]
+    type BrowserCollator;
 
-    #[wasm_bindgen(constructor)]
-    pub(super) fn new(locale: &str) -> NumericCollator;
+    #[wasm_bindgen(constructor, catch, js_namespace = Intl, js_class = Collator)]
+    fn new(locale: &str, options: &Object) -> Result<BrowserCollator, JsValue>;
 
-    #[wasm_bindgen(method, js_name = compare)]
-    fn compare_strings(this: &NumericCollator, left: &str, right: &str) -> i32;
+    #[wasm_bindgen(method, structural, js_name = compare)]
+    fn compare_strings(this: &BrowserCollator, left: &str, right: &str) -> i32;
 }
 
 #[cfg(target_arch = "wasm32")]
+pub(super) struct NumericCollator(BrowserCollator);
+
+#[cfg(target_arch = "wasm32")]
 impl NumericCollator {
+    pub(super) fn new(locale: &str) -> Self {
+        let options = Object::new();
+        if let Err(error) = Reflect::set(&options, &JsValue::from_str("numeric"), &JsValue::TRUE) {
+            wasm_bindgen::throw_val(error);
+        }
+        let collator = match BrowserCollator::new(locale, &options) {
+            Ok(collator) => collator,
+            Err(error) if error.is_instance_of::<RangeError>() => {
+                match BrowserCollator::new("en", &options) {
+                    Ok(collator) => collator,
+                    Err(error) => wasm_bindgen::throw_val(error),
+                }
+            }
+            Err(error) => wasm_bindgen::throw_val(error),
+        };
+        Self(collator)
+    }
+
     pub(super) fn compare(&self, left: &str, right: &str) -> Ordering {
-        self.compare_strings(left, right).cmp(&0)
+        self.0.compare_strings(left, right).cmp(&0)
     }
 }
 

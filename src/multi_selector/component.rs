@@ -1,8 +1,16 @@
+#[cfg(target_arch = "wasm32")]
+use std::cell::RefCell;
 use std::collections::HashSet;
+#[cfg(target_arch = "wasm32")]
+use std::collections::VecDeque;
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
 
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_native_select;
 use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SelectorChoice, SizeValue,
@@ -34,14 +42,7 @@ pub fn MultiSelector(
     is_loading: bool,
 ) -> Element {
     let id = use_hook(|| format!("astryx-multi-selector-{}", current_scope_id().0));
-    let mount_id = id.clone();
     let is_effectively_required = use_resolved_required(is_required, false);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
     let mut seen = HashSet::new();
     let options: Vec<_> = options
         .into_iter()
@@ -66,24 +67,54 @@ pub fn MultiSelector(
         .flatten()
         .collect::<Vec<_>>()
         .join(" ");
-    let previous = value.clone();
-    let report = use_callback(move |next: Vec<String>| {
-        if is_disabled {
-            return;
-        }
-        // Preserve the caller's selection order, then append newly chosen values.
-        let mut ordered: Vec<_> = previous
-            .iter()
-            .filter(|choice| next.contains(choice))
-            .cloned()
-            .collect();
-        for choice in next {
-            if !ordered.contains(&choice) {
-                ordered.push(choice);
+    #[cfg(target_arch = "wasm32")]
+    let mount = {
+        let previous = value.clone();
+        let report = use_callback(move |next: Vec<String>| {
+            if is_disabled {
+                return;
             }
-        }
-        on_change.call(ordered);
-    });
+            // Preserve the caller's selection order, then append newly chosen values.
+            let mut ordered: Vec<_> = previous
+                .iter()
+                .filter(|choice| next.contains(choice))
+                .cloned()
+                .collect();
+            for choice in next {
+                if !ordered.contains(&choice) {
+                    ordered.push(choice);
+                }
+            }
+            on_change.call(ordered);
+        });
+        let queue = use_hook(|| Rc::new(RefCell::new(None::<VecDeque<Vec<String>>>)));
+        use_native_select(use_callback(move |next| {
+            // Dispatch after the native event. One drain keeps back-to-back changes in event order.
+            let mut pending = queue.borrow_mut();
+            if let Some(pending) = pending.as_mut() {
+                pending.push_back(next);
+                return;
+            }
+            *pending = Some(VecDeque::from([next]));
+            drop(pending);
+            let queue = queue.clone();
+            spawn(async move {
+                loop {
+                    let next = queue.borrow_mut().as_mut().and_then(VecDeque::pop_front);
+                    let Some(next) = next else {
+                        *queue.borrow_mut() = None;
+                        break;
+                    };
+                    report.call(next);
+                }
+            });
+        }))
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = {
+        let _ = on_change;
+        EventHandler::<MountedEvent>::new(|_| {})
+    };
     rsx! {
         Field { label, input_id: id.clone(), width, is_required, is_disabled, description, description_id, status, status_variant,
             div { class: "astryx-selector__entry", "data-loading": is_loading.then_some("true"),
@@ -94,15 +125,7 @@ pub fn MultiSelector(
                 "aria-busy": is_loading.then_some("true"),
                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
                 "data-status": severity.map(InputStatusType::as_str),
-                onmounted: move |_| {
-                    if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                    let mut eval = document::eval(include_str!("sync_multi_selector.js"));
-                    let _ = eval.send(mount_id.clone());
-                    controller.set(Some(eval));
-                    spawn(async move {
-                        while let Ok(next) = eval.recv::<Vec<String>>().await { report.call(next); }
-                    });
-                },
+                onmounted: mount,
                 for choice in options {
                     option { key: "{choice.value}", value: choice.value.clone(), disabled: choice.is_disabled,
                         selected: value.contains(&choice.value),

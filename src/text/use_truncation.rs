@@ -1,7 +1,13 @@
 // Adapted from Meta Astryx Text/useTruncation.ts at
 // 476a3153417dbf75c565f7df05b0784e94ddd59e. See THIRD_PARTY_NOTICES.md.
 
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
+
 use dioxus::prelude::*;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::Measurement;
 
 /// Browser overflow measurement, independent of tooltip presentation.
 ///
@@ -19,40 +25,10 @@ pub struct Truncation {
     pub full_text: ReadSignal<String>,
 }
 
-type Config = (String, u32, bool);
-
-fn start_controller(
-    config: &Config,
-    mut is_truncated: Signal<bool>,
-    mut full_text: Signal<String>,
-    mut is_plain_overflow: Signal<bool>,
-) -> document::Eval {
-    let mut controller = document::eval(concat!(
-        include_str!("../utils/shared_resize_observer.js"),
-        "\n",
-        include_str!("../utils/shared_mutation_observer.js"),
-        "\n",
-        include_str!("use_truncation.js"),
-        "\n",
-        include_str!("use_truncation_channel.js"),
-    ));
-    let _ = controller.send(config.clone());
-    spawn(async move {
-        while let Ok((is_cut, text, is_plain_cut)) = controller.recv::<(bool, String, bool)>().await
-        {
-            if *is_plain_overflow.peek() != is_plain_cut {
-                is_plain_overflow.set(is_plain_cut);
-            }
-            if *is_truncated.peek() != is_cut {
-                is_truncated.set(is_cut);
-            }
-            if *full_text.peek() != text {
-                full_text.set(text);
-            }
-        }
-    });
-    controller
-}
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(target_arch = "wasm32")]
+pub(super) use self::browser::answer;
 
 /// Detects overflow for Text, Heading and caller-owned advanced text surfaces.
 ///
@@ -60,7 +36,7 @@ fn start_controller(
 /// With `is_expanded`, retain the last clamped answer without measuring the
 /// expanded content. Replacing the expanded root discards that answer when
 /// clamped again. This hook never changes styles, adds a tab stop, or creates
-/// a tooltip. The browser channel and shared subscriptions are released on drop.
+/// a tooltip. The shared browser subscriptions are released on drop.
 pub fn use_truncation(id: String, max_lines: u32, is_expanded: bool) -> Truncation {
     use_truncation_measurement(id, max_lines, is_expanded).0
 }
@@ -70,51 +46,37 @@ pub(super) fn use_truncation_measurement(
     max_lines: u32,
     is_expanded: bool,
 ) -> (Truncation, ReadSignal<bool>) {
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut is_mounted = use_signal(|| false);
-    let mut is_truncated = use_signal(|| false);
-    let mut full_text = use_signal(String::new);
-    let mut is_plain_overflow = use_signal(|| false);
-    let config = (id, max_lines, is_expanded);
-    use_drop(move || {
-        if let Some(controller) = *controller.peek() {
-            let _ = controller.send("dispose");
-        }
-    });
-    use_effect(use_reactive(&config, move |config| {
-        if !is_mounted() {
-            return;
-        }
-        if let Some(previous) = *controller.peek() {
-            let _ = previous.send(config);
-        } else if config.1 > 0 {
-            controller.set(Some(start_controller(
-                &config,
-                is_truncated,
-                full_text,
-                is_plain_overflow,
-            )));
-        } else {
-            is_truncated.set(false);
-            full_text.set(String::new());
-            is_plain_overflow.set(false);
-        }
-    }));
+    let is_truncated = use_signal(|| false);
+    let full_text = use_signal(String::new);
+    let is_plain_overflow = use_signal(|| false);
+    #[cfg(target_arch = "wasm32")]
+    let onmounted = {
+        let measurement =
+            use_hook(move || Rc::new(Measurement::new(is_truncated, full_text, is_plain_overflow)));
+        let mut is_mounted = use_signal(|| false);
+        let config = (id, max_lines, is_expanded);
+        let mounted_measurement = measurement.clone();
+        use_effect(use_reactive(
+            &config,
+            move |(id, max_lines, is_expanded)| {
+                if is_mounted() {
+                    measurement.attach(&id, max_lines, is_expanded);
+                }
+            },
+        ));
+        EventHandler::new(move |_| {
+            mounted_measurement.attach(&config.0, config.1, config.2);
+            is_mounted.set(true);
+        })
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let onmounted = {
+        let _ = (id, max_lines, is_expanded);
+        EventHandler::new(|_| {})
+    };
     (
         Truncation {
-            onmounted: EventHandler::new(move |_| {
-                if let Some(previous) = *controller.peek() {
-                    let _ = previous.send(config.clone());
-                } else if max_lines > 0 {
-                    controller.set(Some(start_controller(
-                        &config,
-                        is_truncated,
-                        full_text,
-                        is_plain_overflow,
-                    )));
-                }
-                is_mounted.set(true);
-            }),
+            onmounted,
             is_truncated: is_truncated.into(),
             full_text: full_text.into(),
         },

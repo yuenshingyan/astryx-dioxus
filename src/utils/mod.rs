@@ -1,13 +1,43 @@
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod click_guard;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod coarse_pointer;
 pub(crate) mod dev_warning;
 pub(crate) mod disabled_interaction;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod flat_tree;
 #[cfg(any(target_arch = "wasm32", test))]
 pub(crate) mod focus_outline;
+#[cfg(any(target_arch = "wasm32", test))]
 pub(crate) mod hit_area;
+#[cfg(any(target_arch = "wasm32", test))]
+pub(crate) mod ime;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod input_age;
 pub(crate) mod input_stream;
 pub(crate) mod is_apple_platform;
 pub(crate) mod is_renderable;
 pub(crate) mod merge_refs;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod node_type;
 pub(crate) mod safe_url;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod scrolling_ancestor;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod selection_lock;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod shared_mutation_observer;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod shared_realm;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod shared_resize_observer;
 pub(crate) mod text_direction;
+#[cfg(target_arch = "wasm32")]
 pub(crate) mod touch_hit_area;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod touch_queries;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod trigger_focus;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod typeahead_match;
 pub mod types;

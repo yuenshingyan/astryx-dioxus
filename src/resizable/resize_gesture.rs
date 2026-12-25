@@ -3,19 +3,25 @@ use std::cell::Cell;
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsCast, prelude::wasm_bindgen};
+use wasm_bindgen::{JsCast, throw_val};
 #[cfg(target_arch = "wasm32")]
 use web_sys::{Element as DomElement, HtmlElement};
 
 use super::{ResizableRegion, ResizeDirection};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(
-    inline_js = "export function resizeHandleIsRtl(node) { return node.ownerDocument.defaultView?.getComputedStyle(node).direction === 'rtl'; }"
-)]
-extern "C" {
-    #[wasm_bindgen(js_name = resizeHandleIsRtl)]
-    fn resize_handle_is_rtl(node: &DomElement) -> bool;
+fn resize_handle_is_rtl(node: &DomElement) -> bool {
+    let Some(view) = node.owner_document().and_then(|doc| doc.default_view()) else {
+        return false;
+    };
+    view.get_computed_style(node)
+        .unwrap_or_else(|error| throw_val(error))
+        .is_some_and(|style| {
+            style
+                .get_property_value("direction")
+                .unwrap_or_else(|error| throw_val(error))
+                == "rtl"
+        })
 }
 
 pub(super) fn adjacent_snap_point(size: f64, points: &[f64], grows: bool, count: usize) -> f64 {

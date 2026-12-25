@@ -3,6 +3,9 @@
 #[cfg(target_arch = "wasm32")]
 #[path = "use_streaming_text/browser.rs"]
 mod browser;
+#[cfg(any(target_arch = "wasm32", test))]
+#[path = "use_streaming_text/reveal.rs"]
+mod reveal;
 
 /// How quickly an accumulated text stream is revealed.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

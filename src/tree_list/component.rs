@@ -4,6 +4,8 @@ use std::rc::Rc;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_tree_list_mount;
 use super::tree_list_item::{TreeListItem, TreeListRowOptions, TreeListRowStyle};
 use crate::utils::is_renderable::is_renderable;
 
@@ -128,16 +130,13 @@ fn render_tree(
     // An expandable descendant necessarily has an expandable root ancestor.
     let has_expandable_items = items.iter().any(|item| !item.children.is_empty());
     let id = use_hook(|| format!("astryx-tree-list-{}", current_scope_id().0));
-    let mount_id = id.clone();
     let header = header.filter(is_renderable);
     let header_id = header.as_ref().map(|_| format!("{id}-header"));
     let tree_label = header_id.is_none().then_some(label);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let on_mount = use_tree_list_mount();
+    #[cfg(not(target_arch = "wasm32"))]
+    let on_mount = |_: MountedEvent| {};
     rsx! {
         // Keep the tree mounted when the optional naming content changes.
         if let Some(header) = header {
@@ -146,19 +145,7 @@ fn render_tree(
         div { id, class: "astryx-tree-list", role: "tree",
             "aria-label": tree_label, "aria-labelledby": header_id,
             "data-density": density.as_str(),
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let eval = document::eval(concat!(
-                        include_str!("../utils/typeahead_match.js"),
-                        include_str!("../hooks/use_tree_focus.js"),
-                        include_str!("../motion/theme_timing.js"),
-                        include_str!("../utils/touch_queries.js"),
-                        include_str!("tree_list_touch.js"),
-                        include_str!("tree_list.js"),
-                    ));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
-            },
+            onmounted: on_mount,
             for (index, item) in items.into_iter().enumerate() {
                 TreeListItem {
                     key: "{item.id}",

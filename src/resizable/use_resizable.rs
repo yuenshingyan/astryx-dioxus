@@ -1,11 +1,16 @@
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use self::basis::use_basis as use_browser_basis;
 use super::ResizeDirection;
 use super::create_resizable::RegionState;
 use super::resizable_model::{
     DEFAULT_MIN, DEFAULT_SIZE_FALLBACK, load_persisted_state, persist_state,
 };
 use super::resize_gesture::adjacent_snap_point;
+
+#[cfg(target_arch = "wasm32")]
+mod basis;
 
 /// A pixel bound applied to a percentage measurement.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -581,40 +586,13 @@ pub fn use_resizable_single(config: UseResizableSingleConfig) -> ResizableRegion
 }
 
 fn use_basis(id: Option<String>, direction: ResizeDirection) -> Signal<Option<f64>> {
-    let mut measurement = use_signal(|| None::<f64>);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut generation = use_signal(|| 0_u64);
-    use_effect(use_reactive(&(id, direction), move |(id, direction)| {
-        let current = generation.peek().wrapping_add(1);
-        generation.set(current);
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-        measurement.set(None);
-        let mut eval = document::eval(concat!(
-            include_str!("../utils/shared_resize_observer.js"),
-            "\n",
-            include_str!("resizable_model.js"),
-            "\n",
-            include_str!("measure_resize_basis.js"),
-        ));
-        let _ = eval.send((id, direction == ResizeDirection::Vertical));
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(next) = eval.recv::<Option<f64>>().await {
-                if *generation.peek() != current {
-                    break;
-                }
-                if *measurement.peek() != next {
-                    measurement.set(next);
-                }
-            }
-        });
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    measurement
+    #[cfg(target_arch = "wasm32")]
+    {
+        use_browser_basis(id, direction == ResizeDirection::Vertical)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (id, direction);
+        use_signal(|| None)
+    }
 }

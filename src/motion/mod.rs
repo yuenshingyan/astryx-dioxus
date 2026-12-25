@@ -1,5 +1,30 @@
-//! Asset retention for the canonical source-owned motion graph.
+//! Source-owned animation dynamics, browser presentation, and theme timing.
 
-mod runtime_modules;
-
-pub(crate) use runtime_modules::link;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod animator;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod bezier;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod coast;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod decay;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod frame_block;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod linear_easing;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod presentation;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod reduced_motion_plan;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod resolve_motion;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod role_value;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod roles;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod spring;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod theme_tempo;
+pub(crate) mod theme_timing;
+pub(crate) mod uikit;

@@ -7,6 +7,8 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+use super::demo_async::wait_for;
+
 #[derive(Clone, Copy)]
 enum Glyph {
     Search,
@@ -84,11 +86,7 @@ impl DemoState {
 }
 
 async fn demo_delay() {
-    // Dropping the application-owned future closes recv and clears the timer.
-    let _ = document::eval(
-        "let timer; try { await Promise.race([new Promise(resolve => timer=setTimeout(resolve,1500)),dioxus.recv().catch(()=>null)]); } finally { clearTimeout(timer); } return true;",
-    )
-    .await;
+    let _ = wait_for(Some((1500, ()))).1.await;
 }
 
 fn router_link(props: LinkRenderProps) -> Element {

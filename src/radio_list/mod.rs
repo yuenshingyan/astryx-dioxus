@@ -1,3 +1,5 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 mod radio_list_context;
 mod radio_list_item;

@@ -21,6 +21,8 @@ use crate::{
     InputMode, InputStatusType, SizeValue, Spinner, SpinnerSize, VisuallyHidden, use_size,
 };
 
+#[cfg(target_arch = "wasm32")]
+use super::form_reset::use_form_reset;
 use super::tooltip::{StatusTooltip, use_text_input_tooltip};
 
 /// Caller-owned async work for a requested input value.
@@ -181,7 +183,7 @@ pub fn TextInput(
         .read()
         .as_ref()
         .filter(|_| can_edit)
-        .map_or_else(|| value, |change| change.latest.clone());
+        .map_or(value, |change| change.latest.clone());
     let should_show_clear = has_clear && !displayed.is_empty() && can_edit;
     let clear_label = should_show_clear.then(|| {
         use_message("@astryx.textInput.clearLabel", "Clear {label}").replace("{label}", &label)
@@ -189,6 +191,8 @@ pub fn TextInput(
     let mut input_node = use_signal(|| None::<MountedEvent>);
     let mut is_composing = use_signal(|| false);
     let restore_value = schedule_update();
+    #[cfg(target_arch = "wasm32")]
+    let mount_reset = use_form_reset(restore_value.clone());
     let restore_on_composition_end = restore_value.clone();
     let request_change = use_callback(move |event: Event<String>| {
         if can_edit {
@@ -253,6 +257,8 @@ pub fn TextInput(
                     "aria-describedby": (!descriptions.is_empty()).then_some(descriptions),
                     value: displayed,
                     onmounted: move |event: MountedEvent| {
+                        #[cfg(target_arch = "wasm32")]
+                        mount_reset.call(event.clone());
                         if has_auto_focus {
                             // The native attribute may be ignored once another control has focus.
                             focus_input(&event);

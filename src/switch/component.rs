@@ -4,13 +4,10 @@ use std::pin::Pin;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
-use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_switch_controller;
 use crate::i18n::use_message;
-use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
-use crate::utils::hit_area::HIT_AREA_CONTROLLER;
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
-use crate::utils::touch_hit_area::TOUCH_HIT_AREA_CONTROLLER;
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{
     FieldLabel, FieldStatus, FieldStatusInput, FieldStatusVariant, IndicatorSize, InputStatusType,
     SizeValue, Spinner, SpinnerSize,
@@ -109,12 +106,8 @@ pub fn Switch(
     .collect::<Vec<_>>()
     .join(" ");
     let loading_message = use_message("@astryx.switch.loading", "Loading");
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount_controller = use_switch_controller(owner.clone());
     let size = if size == IndicatorSize::Small {
         "sm"
     } else {
@@ -144,18 +137,10 @@ pub fn Switch(
                         "data-astryx-switch-owner": owner.clone(), "data-checked": displayed.to_string(),
                         onfocus: move |event| { if let Some(handler) = onfocus { handler.call(event); } },
                         onblur: move |event| { if let Some(handler) = onblur { handler.call(event); } },
-                        onmounted: {
-                            let owner = owner.clone();
-                            move |event| {
-                                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                                let eval = document::eval(&format!("{INPUT_STREAM_CONTROLLER}\n{}\n{}\n{}\n{}\n{}\n{}",
-                                    ANNOUNCE_CONTROLLER, HIT_AREA_CONTROLLER, TOUCH_HIT_AREA_CONTROLLER,
-                                    TOOLTIP_CONTROLLER, PRESS_FEEDBACK_CONTROLLER, include_str!("sync_switch.js"),
-                                ));
-                                let _ = eval.send(owner.clone());
-                                controller.set(Some(eval));
-                                if let Some(handler) = onmounted { handler.call(event); }
-                            }
+                        onmounted: move |event: MountedEvent| {
+                            #[cfg(target_arch = "wasm32")]
+                            mount_controller.call(event.clone());
+                            if let Some(handler) = onmounted { handler.call(event); }
                         },
                         onclick: move |event| {
                             if is_disabled || is_loading || optimistic.peek().is_some() { event.prevent_default(); }

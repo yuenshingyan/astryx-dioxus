@@ -1,9 +1,9 @@
-// Factory-only server contract: no hook, Rust-root API, or component SSR claim.
+// Rust WASM factory in Node without a DOM: no native or component SSR claim.
 import assert from 'node:assert/strict';
 
 assert.equal(typeof window, 'undefined');
 assert.equal(typeof document, 'undefined');
-const factory = await import('../../../src/animator/create_animator.js');
+const factory = await import('../rust-runtime-contracts/factory.mjs');
 assert.deepEqual(Object.keys(factory).sort(), ['createAnimator', 'createAttachableAnimator']);
 assert.equal(typeof factory.createAnimator, 'function');
 assert.equal(typeof factory.createAttachableAnimator, 'function');
@@ -34,6 +34,8 @@ try {
   animator.destroy();
   animator.destroy();
   attach(null);
+  // A destroyed owner must not reactivate even if passed a non-null host.
+  attach({get style() { assert.fail('a destroyed factory must not inspect the host'); }});
   animator.set({x: 100, y: 50, scale: 2, rotate: 90, opacity: 0});
   assert.equal(await animator.animate({x: 100}), undefined);
   assert.equal(await animator.decay({x: 900, rotate: 90}), undefined);

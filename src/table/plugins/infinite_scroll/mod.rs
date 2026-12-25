@@ -59,6 +59,7 @@ enum RequestPhase {
 #[derive(Clone, Copy)]
 enum Trigger {
     Manual,
+    #[cfg(any(target_arch = "wasm32", test))]
     Automatic(u32),
 }
 
@@ -87,6 +88,7 @@ impl LoadState {
     fn can_request(self, trigger: Trigger) -> bool {
         match trigger {
             Trigger::Manual => self.has_more && !self.is_busy(),
+            #[cfg(any(target_arch = "wasm32", test))]
             Trigger::Automatic(epoch) => self.auto_epoch() == Some(epoch),
         }
     }
@@ -185,10 +187,7 @@ where
             seen[index] = true;
             warned.set(seen);
             #[cfg(target_arch = "wasm32")]
-            {
-                let eval = document::eval("console.warn(await dioxus.recv());");
-                let _ = eval.send(format!("use_table_infinite_scroll: {message}"));
-            }
+            surface::warn(&format!("use_table_infinite_scroll: {message}"));
             #[cfg(not(target_arch = "wasm32"))]
             eprintln!("use_table_infinite_scroll: {message}");
         }

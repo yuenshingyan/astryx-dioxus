@@ -1,37 +1,81 @@
-use wasm_bindgen::{JsValue, prelude::wasm_bindgen};
+// Adapted from Astryx Layer/useLayerDismissal.ts, pin 476a3153417dbf75c565f7df05b0784e94ddd59e.
+use wasm_bindgen::JsCast;
+use wasm_bindgen::closure::Closure;
+use web_sys::js_sys::Function;
+use web_sys::{Element, KeyboardEvent};
 
-// wasm-bindgen does not traverse local ES-module imports. Explicitly retain
-// these existing exports as snippet dependencies, without replacing their
-// original module owners or creating a second runtime registry.
-#[wasm_bindgen(module = "/src/layer/use_layer_dismissal.js")]
-extern "C" {
-    #[wasm_bindgen(thread_local_v2, js_name = LayerDismissalController)]
-    static DISMISSAL_CONTROLLER: JsValue;
+use super::layer_stack::{EscapeBehavior, Registration};
+
+/// One registration identity per active lifetime, even when depth or behavior changes.
+pub(crate) struct LayerDismissal {
+    registration: Option<Registration>,
+    is_present: Function,
+    dismiss: Function,
+    escape_target: Option<Function>,
 }
 
-#[wasm_bindgen(module = "/src/layer/layer_stack.js")]
-extern "C" {
-    #[wasm_bindgen(thread_local_v2, js_name = registerLayer)]
-    static REGISTER_LAYER: JsValue;
-}
+impl LayerDismissal {
+    pub(crate) fn new(
+        is_present: impl Fn() -> bool + 'static,
+        dismiss: impl Fn() + 'static,
+    ) -> Self {
+        Self {
+            registration: None,
+            escape_target: None,
+            is_present: Closure::<dyn Fn() -> bool>::own_aborting(is_present)
+                .into_js_value()
+                .unchecked_into(),
+            dismiss: Closure::<dyn Fn()>::own_aborting(dismiss)
+                .into_js_value()
+                .unchecked_into(),
+        }
+    }
 
-#[wasm_bindgen(module = "/src/utils/ime.js")]
-extern "C" {
-    #[wasm_bindgen(thread_local_v2, js_name = isImeKeyEvent)]
-    static IS_IME_KEY_EVENT: JsValue;
-}
+    /// Hover disclosures retain their narrower trigger/surface Escape contract.
+    pub(crate) fn with_escape_target(
+        mut self,
+        accepts: impl Fn(KeyboardEvent) -> bool + 'static,
+    ) -> Self {
+        self.escape_target = Some(
+            Closure::<dyn Fn(KeyboardEvent) -> bool>::own_aborting(accepts)
+                .into_js_value()
+                .unchecked_into(),
+        );
+        self
+    }
 
-#[wasm_bindgen(module = "/src/utils/shared_realm_module.js")]
-extern "C" {
-    #[wasm_bindgen(thread_local_v2, js_name = sharedState)]
-    static SHARED_STATE: JsValue;
-}
+    pub(crate) fn set_options(
+        &mut self,
+        root: &Element,
+        is_active: bool,
+        depth: usize,
+        behavior: EscapeBehavior,
+    ) {
+        if !is_active {
+            self.registration = None;
+        } else if let Some(registration) = &self.registration {
+            let _ = registration.configure(root, depth, behavior);
+        } else {
+            self.registration = Registration::new(
+                root,
+                depth,
+                behavior,
+                &self.is_present,
+                &self.dismiss,
+                self.escape_target.as_ref(),
+            );
+        }
+    }
 
-pub(crate) fn link_layer_dismissal_modules() {
-    drop((
-        DISMISSAL_CONTROLLER.with(Clone::clone),
-        REGISTER_LAYER.with(Clone::clone),
-        IS_IME_KEY_EVENT.with(Clone::clone),
-        SHARED_STATE.with(Clone::clone),
-    ));
+    pub(crate) fn is_topmost(&self) -> bool {
+        self.registration
+            .as_ref()
+            .is_some_and(Registration::is_topmost)
+    }
+
+    pub(crate) fn should_dismiss_on_close_request(&self) -> bool {
+        self.registration
+            .as_ref()
+            .is_some_and(Registration::should_dismiss_on_close_request)
+    }
 }

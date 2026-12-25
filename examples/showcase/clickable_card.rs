@@ -6,15 +6,16 @@ use dioxus::events::{onclick, oncontextmenu, onkeydown, onmounted, onmouseup, on
 use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsCast, prelude::wasm_bindgen};
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Object, Reflect};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(
-    inline_js = "export function isCapturedOrdinaryEvent(event) { return event === window.clickableOriginalEvent; }"
-)]
-extern "C" {
-    #[wasm_bindgen(js_name = isCapturedOrdinaryEvent)]
-    fn is_captured_ordinary_event(event: &web_sys::MouseEvent) -> bool;
+fn is_captured_ordinary_event(event: &web_sys::MouseEvent) -> bool {
+    // Compare against the original recorded by the browser fixture's capture listener.
+    web_sys::window()
+        .and_then(|window| Reflect::get(window.as_ref(), &"clickableOriginalEvent".into()).ok())
+        .is_some_and(|original| Object::is(event.as_ref(), &original))
 }
 
 fn native_target(event: &MouseEvent) -> String {

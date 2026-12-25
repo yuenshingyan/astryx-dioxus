@@ -5,18 +5,11 @@ use std::{
 };
 
 use dioxus::prelude::*;
-#[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsValue, prelude::wasm_bindgen};
+#[cfg(all(target_arch = "wasm32", debug_assertions))]
+use wasm_bindgen::prelude::wasm_bindgen;
 
 use super::internationalization_context::InternationalizationContext;
 use crate::CalendarSystem;
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/utils/use_calendar_days.js")]
-extern "C" {
-    #[wasm_bindgen(catch, js_name = temporalDay)]
-    fn temporal_day(calendar: &str, year: i32, month: u8, day: u8) -> Result<u8, JsValue>;
-}
 
 #[cfg(all(target_arch = "wasm32", debug_assertions))]
 #[wasm_bindgen]
@@ -73,7 +66,7 @@ pub(super) fn use_calendar_system(
         return requested;
     }
     #[cfg(target_arch = "wasm32")]
-    if temporal_day(requested.0, 2000, 1, 1).is_ok() {
+    if requested.has_temporal_support() {
         return requested;
     }
     #[cfg(debug_assertions)]

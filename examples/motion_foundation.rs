@@ -2,23 +2,23 @@
 use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
+use self::probe::{cleanup_motion_foundation, mount_motion_foundation};
 
 #[cfg(target_arch = "wasm32")]
-use self::runtime_modules::link;
+#[path = "../src/motion/mod.rs"]
+mod motion;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "motion_foundation/runtime_modules.rs"]
-mod runtime_modules;
+#[path = "motion_foundation/utils.rs"]
+mod utils;
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/examples/motion_foundation.js")]
-extern "C" {
-    #[wasm_bindgen(js_name = mountMotionFoundation)]
-    fn mount_motion_foundation();
-    #[wasm_bindgen(js_name = cleanupMotionFoundation)]
-    fn cleanup_motion_foundation();
-}
+#[path = "motion_foundation/private_attributes.rs"]
+mod private_attributes;
+
+#[cfg(target_arch = "wasm32")]
+#[path = "motion_foundation/probe.rs"]
+mod probe;
 
 fn main() {
     dioxus::launch(App);
@@ -42,9 +42,8 @@ fn App() -> Element {
             id: "motion-stage",
             onmounted: move |_| {
                 #[cfg(target_arch = "wasm32")]
-                {
-                    link();
-                    mount_motion_foundation();
+                if let Err(error) = mount_motion_foundation() {
+                    wasm_bindgen::throw_val(error);
                 }
             },
             div { id: "motion-a", class: "motion-box" }

@@ -1,8 +1,13 @@
+#[cfg(target_arch = "wasm32")]
+use std::{cell::RefCell, rc::Rc};
+
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::{ElementSize, SizeValue};
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::Controller;
 #[cfg(target_arch = "wasm32")]
 use super::keyboard::{call_key_down, use_key_down_capture};
 
@@ -39,12 +44,13 @@ pub fn NavHeadingMenu(
     let capture_mounted = use_key_down_capture(&owner, onkeydown_capture);
     #[cfg(not(target_arch = "wasm32"))]
     let _ = onkeydown_capture;
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let controller = use_hook(|| Rc::new(RefCell::new(None::<Controller>)));
+    #[cfg(target_arch = "wasm32")]
+    {
+        let cleanup = controller.clone();
+        use_drop(move || drop(cleanup.borrow_mut().take()));
+    }
     let style = if let Some(width) = min_width {
         format!("{style};min-width:{}", width.as_css()?)
     } else {
@@ -75,11 +81,12 @@ pub fn NavHeadingMenu(
             },
             onmounted: move |event: MountedEvent| {
                 #[cfg(target_arch = "wasm32")]
-                capture_mounted.call(event.clone());
-                if let Some(previous) = *controller.peek() { let _ = previous.send(()); }
-                let eval = document::eval(include_str!("nav_heading_menu.js"));
-                let _ = eval.send(owner.clone());
-                controller.set(Some(eval));
+                {
+                    drop(controller.borrow_mut().take());
+                    capture_mounted.call(event.clone());
+                    let mounted = event.data().downcast::<web_sys::Element>().cloned().and_then(Controller::mount);
+                    *controller.borrow_mut() = mounted;
+                }
                 if let Some(handler) = onmounted { handler.call(event); }
             },
             ..attributes, {children}

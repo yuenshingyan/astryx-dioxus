@@ -7,6 +7,7 @@ use astryx_dioxus::{
     ButtonVariant, DropdownMenu, DropdownMenuButton, DropdownMenuDivider, DropdownMenuItem,
     DropdownMenuItemData, DropdownMenuItemTarget, DropdownMenuItemVariant, DropdownMenuOption,
     DropdownMenuPresentation, DropdownMenuTriggerProps, IconButton, LinkProvider, LinkRenderProps,
+    use_media_query,
 };
 
 #[component]
@@ -221,14 +222,9 @@ fn DropdownMenuRegionsExample() -> Element {
 
 #[component]
 fn DropdownMenuBottomSheet(last_action: Signal<&'static str>) -> Element {
-    let mut is_compact_touch = use_signal(|| false);
-    let mut media = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *media.peek() {
-            let _ = eval.send(());
-        }
-    });
-    let presentation = if is_compact_touch() {
+    let is_compact_touch =
+        use_media_query("(max-width: 639px) and (pointer: coarse) and (hover: none)");
+    let presentation = if is_compact_touch {
         DropdownMenuPresentation::BottomSheet
     } else {
         DropdownMenuPresentation::Popover
@@ -252,19 +248,6 @@ fn DropdownMenuBottomSheet(last_action: Signal<&'static str>) -> Element {
     .collect::<Vec<_>>();
     rsx! {
         section { id: "dropdown-menu-adaptive",
-            onmounted: move |_| {
-                let mut eval = document::eval(r#"
-                    const query = matchMedia('(max-width: 639px) and (pointer: coarse) and (hover: none)');
-                    const report = () => dioxus.send(query.matches);
-                    query.addEventListener('change', report);
-                    try { report(); await dioxus.recv(); }
-                    finally { query.removeEventListener('change', report); }
-                "#);
-                media.set(Some(eval));
-                spawn(async move {
-                    while let Ok(matches) = eval.recv::<bool>().await { is_compact_touch.set(matches); }
-                });
-            },
             h3 { "DropdownMenu — Adaptive presentation" }
             DropdownMenu { label: "Project actions", presentation, items }
         }

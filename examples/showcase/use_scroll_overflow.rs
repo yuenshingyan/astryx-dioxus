@@ -1,4 +1,10 @@
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::{JsCast, JsValue, closure::Closure, prelude::wasm_bindgen};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Object, Reflect};
+#[cfg(target_arch = "wasm32")]
+use web_sys::{FocusOptions, HtmlElement, Window};
 
 use astryx_dioxus::{
     Button, ButtonVariant, HStack, SizeValue, SpacingStep, StackCrossAlignment, Switch, Token,
@@ -19,21 +25,69 @@ const FADE_FROM_LEFT: &str = "linear-gradient(to right, transparent, black var(-
 const FADE_FROM_RIGHT: &str = "linear-gradient(to left, transparent, black var(--spacing-8))";
 const FADE_BOTH: &str = "linear-gradient(to right, transparent, black var(--spacing-8), black calc(100% - var(--spacing-8)), transparent)";
 
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_name = HTMLElement)]
+    type NativeScrollStrip;
+
+    #[wasm_bindgen(method, structural, js_name = scrollBy)]
+    fn scroll_by(this: &NativeScrollStrip, options: &Object);
+    #[wasm_bindgen(method, structural, getter, js_name = scrollLeft)]
+    fn scroll_left(this: &NativeScrollStrip) -> f64;
+}
+
 fn page_filters(step: i8) {
-    let eval = document::eval(
-        r#"
-        const [id, step] = await dioxus.recv();
-        const strip = document.getElementById(id);
-        if (!strip) return;
-        const sign = getComputedStyle(strip).direction === 'rtl' ? -1 : 1;
-        strip.scrollBy({left: sign * step * strip.clientWidth * 0.8, behavior: 'instant'});
-        const offset = sign * strip.scrollLeft;
-        const remaining = strip.scrollWidth - strip.clientWidth - offset;
-        // Keep keyboard focus in the pattern when the activated button disappears.
-        if (step < 0 ? offset <= 1 : remaining <= 1) strip.focus({preventScroll: true});
-        "#,
-    );
-    let _ = eval.send((STRIP_ID, step));
+    #[cfg(target_arch = "wasm32")]
+    if let Some(window) = web_sys::window()
+        && let Some(strip) = window
+            .document()
+            .and_then(|document| document.get_element_by_id(STRIP_ID))
+            .and_then(|element| element.dyn_into::<HtmlElement>().ok())
+    {
+        // The paging action previously resumed after the caller's click dispatch.
+        let view = window.clone();
+        let callback = Closure::once_into_js(move || {
+            if strip.is_connected() {
+                let _ = scroll_filters(&view, &strip, step);
+            }
+        });
+        window.queue_microtask(callback.unchecked_ref());
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = step;
+}
+
+#[cfg(target_arch = "wasm32")]
+fn scroll_filters(window: &Window, strip: &HtmlElement, step: i8) -> Result<(), JsValue> {
+    let Some(style) = window.get_computed_style(strip)? else {
+        return Ok(());
+    };
+    let sign = if style.get_property_value("direction")? == "rtl" {
+        -1.0
+    } else {
+        1.0
+    };
+    let client_width = f64::from(strip.client_width());
+    let options = Object::new();
+    Reflect::set(
+        &options,
+        &"left".into(),
+        &(sign * f64::from(step) * client_width * 0.8).into(),
+    )?;
+    Reflect::set(&options, &"behavior".into(), &"instant".into())?;
+    let native: &NativeScrollStrip = strip.unchecked_ref();
+    native.scroll_by(&options);
+
+    let offset = sign * native.scroll_left();
+    let remaining = f64::from(strip.scroll_width()) - client_width - offset;
+    // Keep keyboard focus in the pattern when the activated button disappears.
+    if (step < 0 && offset <= 1.0) || (step >= 0 && remaining <= 1.0) {
+        let focus = FocusOptions::new();
+        focus.set_prevent_scroll(true);
+        strip.focus_with_options(&focus)?;
+    }
+    Ok(())
 }
 
 #[component]

@@ -33,6 +33,13 @@ const BOUNDARY_EVENTS: [&str; 21] = [
 // Spread after the root's own attributes. As in a property object, the final
 // value for an event wins; only callable values run before the boundary stop.
 pub(crate) fn layer_click_boundary(own: &[Attribute]) -> Vec<Attribute> {
+    layer_click_boundary_with(own, None)
+}
+
+pub(crate) fn layer_click_boundary_with(
+    own: &[Attribute],
+    after_click: Option<EventHandler<Event<PlatformEventData>>>,
+) -> Vec<Attribute> {
     let mut props = layer_root_props();
     props.extend(BOUNDARY_EVENTS.into_iter().map(|name| {
         let handler = own
@@ -53,6 +60,11 @@ pub(crate) fn layer_click_boundary(own: &[Attribute]) -> Vec<Attribute> {
             AttributeValue::listener(move |event: Event<PlatformEventData>| {
                 if let Some(handler) = &handler {
                     handler.call(event.clone().into_any());
+                }
+                if name == "onclick"
+                    && let Some(after_click) = after_click
+                {
+                    after_click.call(event.clone());
                 }
                 // Dioxus metadata stops its virtual-tree dispatch. Do not call
                 // the platform event's stopPropagation or preventDefault.

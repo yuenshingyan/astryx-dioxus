@@ -1,34 +1,37 @@
 #!/usr/bin/env node
 // Contract cases derived from Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e:
 // motion/roles.test.ts, resolveMotion.test.ts and the corresponding owner sources.
-// Structural DOM/style fixtures test only JS boundary logic, not browser/compositor behavior.
+// Structural DOM/style fixtures drive Rust through web-sys, not a browser compositor.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 import {
   formatMotionRoleValue, isMotionRoleId, listMotionRoles, motionRole,
   motionRoleIn, motionRoleOf, motionRoleVariable, parseCssEasing,
   parseMotionRoleValue, registerMotionTable, registerSpringRole,
-} from '../../../src/motion/roles.js';
-import {isCurve, isSpring, short} from '../../../src/motion/role_value.js';
-import {resolveMotion, resolveMoveTiming, resolveSettleMs} from '../../../src/motion/resolve_motion.js';
-import {linearEasing, sampleCount} from '../../../src/motion/linear_easing.js';
-import {themeTempo} from '../../../src/motion/theme_tempo.js';
-import {dampingRatioOf, naturalFrequency, settlingDuration, solveSpring, toSpring} from '../../../src/motion/spring.js';
-import {registerSpringsTable, springs} from '../../../src/motion/uikit/springs.js';
-import {registerScrollTable, scroll, DELAYS_CONTENT_TOUCHES_MS} from '../../../src/motion/uikit/scroll.js';
-import {registerTimingTable, registerReducedMotionCrossFade, reducedMotionCrossFade, timing, press} from '../../../src/motion/uikit/timing_module.js';
-import {reducedMotionMarkProps, setRootReducedMotionMark, themeReducesMotion} from '../../../src/private_attributes/reduced_motion.js';
-import * as nodeType from '../../../src/utils/node_type_module.js';
-import {parentAcrossShadow, containsAlongFlatTree, deepActiveElement, shadowHostOf, shadowRootsOutward} from '../../../src/utils/flat_tree_module.js';
+  isCurve, isSpring, short, resolveMotion, resolveMoveTiming, resolveSettleMs,
+  linearEasing, sampleCount, themeTempo, registerSpringsTable, springs,
+  registerScrollTable, scroll, DELAYS_CONTENT_TOUCHES_MS, registerTimingTable,
+  registerReducedMotionCrossFade, reducedMotionCrossFade, timing, press,
+  legacyTiming, loadProbe, roleRegistry, timingModule,
+} from '../rust-runtime-contracts/roles.mjs';
+import {dampingRatioOf, naturalFrequency, settlingDuration, solveSpring, toSpring} from '../rust-runtime-contracts/math.mjs';
+import {
+  diagnostics, sharedRealm, reducedMotionMarkProps, setRootReducedMotionMark, themeReducesMotion,
+  nodeType, parentAcrossShadow, containsAlongFlatTree, deepActiveElement, shadowHostOf, shadowRootsOutward,
+} from '../rust-runtime-contracts/support.mjs';
 
-const source = path => readFileSync(new URL(`../../../src/${path}`, import.meta.url), 'utf8');
 let cases = 0;
+const failures = [];
 function test(name, check) {
-  check();
   cases++;
-  console.log(`ok ${cases} - ${name}`);
+  try {
+    check();
+    console.log(`ok ${cases} - ${name}`);
+  } catch (error) {
+    console.error(`not ok ${cases} - ${name}`, error);
+    failures.push(error);
+  }
 }
 // Vitest toBeCloseTo(..., 5) uses this absolute tolerance, not a looser relative one.
 function close(actual, expected, digits = 5) {
@@ -167,13 +170,11 @@ test('UIKit role rows are exact; all other measured springs and scroll values st
   assert.equal(listMotionRoles().some(role => role.id.startsWith('scroll.')), false);
 });
 
-// Distinct actual roles.js module instances isolate both registration orders.
-// Only timing's import URL is made absolute; its executable source is unchanged.
+// A fresh WASM instance has an independent Rust registry and timing table.
 for (const order of ['fade-first', 'table-first']) {
-  const rolesUrl = new URL(`../../../src/motion/roles.js?roles-contract=${order}`, import.meta.url).href;
-  const registry = await import(rolesUrl);
-  const timingSource = source('motion/uikit/timing_module.js').replace("'../roles.js'", JSON.stringify(rolesUrl));
-  const module = await import(`data:text/javascript;base64,${Buffer.from(timingSource).toString('base64')}`);
+  const wasm = await loadProbe();
+  const registry = roleRegistry(wasm);
+  const module = timingModule(wasm);
   test(`timing registration ${order}: stable curve identity and mandatory non-role 200ms fade`, () => {
     assert.deepEqual(registry.listMotionRoles(), []);
     const {timing: table, reducedMotionCrossFade: fade} = module;
@@ -373,8 +374,8 @@ test('settle and move timing use actual spring solver and canonical linear easin
   assert.equal(linearEasing(0, () => 0.123456), 'linear(0.1235, 0.1235)');
 });
 
-test('legacy eval move curve is exactly canonical, frozen and tempo-independent', () => {
-  const legacy = runInNewContext(`${source('motion/uikit/timing.js')}\ntiming`);
+test('Rust legacy move curve is exactly canonical, frozen and tempo-independent', () => {
+  const legacy = legacyTiming();
   assert.deepEqual(Array.from(legacy.curves.move), [0.42, 0, 0.58, 1]);
   assert.deepEqual(Array.from(legacy.curves.move), timing.curves.move);
   assert.equal(Object.isFrozen(legacy), true);
@@ -384,41 +385,60 @@ test('legacy eval move curve is exactly canonical, frozen and tempo-independent'
   assert.equal(resolveMotion(styled('9').element, timing.curves.move), timing.curves.move);
 });
 
-test('actual dev-warning source: missing process defaults to dev, production still reports errors', () => {
-  const code = source('utils/dev_warning.js').replace(/^export /gm, '');
-  for (const mode of ['missing', 'empty', 'development', 'production']) {
-    const warnings = [], errors = [];
-    const extra = {offending: true};
-    const context = {console: {warn: (...args) => warnings.push(args), error: (...args) => errors.push(args)}};
-    if (mode !== 'missing') context.process = mode === 'empty' ? {} : {env: {NODE_ENV: mode}};
-    const api = runInNewContext(`${code}\n({formatDevMessage, devWarn, devError, warnOnce, createDevWarnings, __resetDevWarnings})`, context);
-    assert.equal(api.formatDevMessage('Widget', 'message'), 'Widget: message');
-    api.devWarn('Widget', 'warning', extra);
-    api.warnOnce('key', 'Widget', 'once', extra);
-    api.warnOnce('key', 'Other', 'ignored');
-    api.warnOnce('other', 'Widget', 'second');
-    const a = api.createDevWarnings(), b = api.createDevWarnings();
-    a('Widget', 'instance'); a('Widget', 'instance');
-    a('Widget', 'different text', 'instance');
-    b('Widget', 'instance');
-    a('Widget', 'distinct key', 'distinct');
-    api.__resetDevWarnings();
-    api.warnOnce('key', 'Widget', 'after reset');
-    api.devError('Widget', 'runtime failure', extra);
+// Rust selects warnings at compile time, not from Node's environment. Keep
+// the four host configurations and exercise production with a release probe.
+// Keep the warning payload assertions: the Rust warning ABI currently only
+// accepts the message. Runtime errors still carry extra arguments.
+for (const mode of ['missing', 'empty', 'development', 'production']) {
+  const release = process.env.MOTION_CONTRACT_PROBE_RELEASE_JS;
+  if (mode === 'production' && !release) {
+    test('production diagnostics require a release probe', () => assert.fail('Set MOTION_CONTRACT_PROBE_RELEASE_JS'));
+    continue;
+  }
+  const api = diagnostics(await loadProbe(mode === 'production' ? release : undefined));
+  const fresh = diagnostics(await loadProbe(mode === 'production' ? release : undefined));
+  test(`Rust dev warnings and runtime errors (${mode})`, () => {
+    assert.equal(api.isDebug, mode !== 'production');
+    const warnings = [], errors = [], extra = {offending: true};
+    const saved = globalThis.process;
+    const {warn, error} = console;
+    try {
+      if (mode === 'missing') delete globalThis.process;
+      else globalThis.process = mode === 'empty' ? {} : {env: {NODE_ENV: mode}};
+      console.warn = (...args) => warnings.push(args);
+      console.error = (...args) => errors.push(args);
+      assert.equal(api.formatDevMessage('Widget', 'message'), 'Widget: message');
+      api.devWarn('Widget', 'warning', extra);
+      api.warnOnce('key', 'Widget', 'once', extra);
+      api.warnOnce('key', 'Other', 'ignored');
+      api.warnOnce('other', 'Widget', 'second');
+      const a = api.createDevWarnings(), b = api.createDevWarnings();
+      a('Widget', 'instance'); a('Widget', 'instance');
+      a('Widget', 'different text', 'instance');
+      b('Widget', 'instance');
+      a('Widget', 'distinct key', 'distinct');
+      // Reinstantiation is the Rust owner boundary instead of a test-only reset API.
+      fresh.warnOnce('key', 'Widget', 'after new instance');
+      api.devError('Widget', 'runtime failure', extra);
+    } finally {
+      globalThis.process = saved;
+      console.warn = warn;
+      console.error = error;
+    }
     assert.deepEqual(errors, [['Widget: runtime failure', extra]]);
     assert.deepEqual(warnings, mode === 'production' ? [] : [
       ['Widget: warning', extra], ['Widget: once', extra], ['Widget: second'],
-      ['Widget: instance'], ['Widget: instance'], ['Widget: distinct key'], ['Widget: after reset'],
+      ['Widget: instance'], ['Widget: instance'], ['Widget: distinct key'], ['Widget: after new instance'],
     ]);
-  }
-});
+  });
+}
 
+const realmA = sharedRealm(await loadProbe());
+const realmB = sharedRealm(await loadProbe());
 test('existing Dioxus shared realm: copy/version identity and rejected collision preservation', () => {
-  const code = source('utils/shared_realm_module.js').replace(/^export \{[^}]+\};?\s*$/gm, '');
-  const context = {};
-  const expression = `(() => {${code}\nreturn {sharedKey, realmValue, sharedState, sharedWeakMap, sharedWeakSet};})()`;
-  const a = runInNewContext(expression, context);
-  const b = runInNewContext(expression, context);
+  const a = realmA;
+  const b = realmB;
+  const context = globalThis;
   const name = 'motion-foundation/roles-contract';
   assert.equal(a.sharedKey(name, 1), Symbol.for(`astryx.dioxus.shared/${name}/v1`));
   assert.notEqual(a.sharedKey(name, 1), Symbol.for(`@astryxdesign/core/${name}/v1`));
@@ -496,8 +516,8 @@ test('flat-tree slot precedence, shadow boundaries, outward roots and deep focus
   assert.deepEqual(shadowRootsOutward(innerRoot), [{root: innerRoot, host: innerHost}, {root: outerRoot, host: outerHost}]);
   assert.deepEqual(shadowRootsOutward(child), []);
   const focused = {nodeType: 1};
-  const nested = {shadowRoot: {activeElement: focused}};
-  const host = {shadowRoot: {activeElement: nested}};
+  const nested = {nodeType: 1, shadowRoot: {activeElement: focused}};
+  const host = {nodeType: 1, shadowRoot: {activeElement: nested}};
   assert.equal(deepActiveElement({activeElement: host}), focused);
   assert.equal(deepActiveElement({activeElement: {shadowRoot: {activeElement: null}}}).shadowRoot.activeElement, null);
   assert.equal(deepActiveElement(null), null);
@@ -556,4 +576,5 @@ test('reduction mark props, root propagation, unmarking and nearest-element look
   for (const value of [null, undefined, {}]) assert.equal(themeReducesMotion(value), false);
 });
 
+if (failures.length) throw new AggregateError(failures, `${failures.length} of ${cases} roles-contract cases failed`);
 console.log(`roles-contract: ${cases} cases passed; structural fixtures only, no browser/compositor claim`);

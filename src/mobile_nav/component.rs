@@ -1,6 +1,8 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use super::browser::use_mobile_nav_browser;
 use crate::app_shell::use_app_shell_mobile;
 use crate::{Button, ButtonVariant, Heading, HeadingLevel, Icon};
 
@@ -67,7 +69,6 @@ pub fn MobileNav(
     let shell = use_app_shell_mobile();
     let open = is_open.unwrap_or(shell.is_mobile_nav_open);
     let owner = use_hook(|| format!("astryx-mobile-nav-{}", current_scope_id().0));
-    let mount_owner = owner.clone();
     let id = id.or(shell.mobile_nav_id).unwrap_or_else(|| owner.clone());
     let request_close = use_callback(move |()| {
         if let Some(handler) = on_open_change {
@@ -79,27 +80,17 @@ pub fn MobileNav(
             toggle.call(());
         }
     });
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let onmounted = use_mobile_nav_browser(request_close);
+    #[cfg(not(target_arch = "wasm32"))]
+    let onmounted = |_: MountedEvent| {};
     rsx! {
         dialog { class: "astryx-mobile-nav", id, "aria-label": label.clone(),
             "data-astryx-mobile-nav-owner": owner, "data-open": open.to_string(),
             "data-side": side.as_str(),
             style: format!("--_mobile-nav-width:{}px", width.max(1)),
             onclick: move |event| event.stop_propagation(),
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("mobile_nav.js"));
-                let _ = eval.send(mount_owner.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while eval.recv::<bool>().await.is_ok() { request_close.call(()); }
-                });
-            },
+            onmounted,
             div { class: "astryx-mobile-nav__drawer", tabindex: -1, autofocus: true,
                 div { class: "astryx-mobile-nav__header", {header}
                     Button { label: close_label, variant: ButtonVariant::Ghost, is_icon_only: true, icon: close_icon,

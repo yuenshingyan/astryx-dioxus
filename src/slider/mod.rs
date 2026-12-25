@@ -3,4 +3,6 @@ pub use component::{
     SliderValueDisplay, SliderWithOptions, SliderWithOptionsProps,
 };
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;

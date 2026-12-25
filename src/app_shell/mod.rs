@@ -1,4 +1,6 @@
 mod app_shell_mobile_context;
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 
 pub use component::{

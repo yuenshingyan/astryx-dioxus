@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 
 use super::command_palette_context::{CommandPaletteState, use_command_palette_provider};
 use super::command_palette_list::{CommandPaletteListSurface, DEFAULT_LIST_LABEL};
+use super::source_list::use_source_list;
 use super::{
     CommandPaletteEmpty, CommandPaletteFooter, CommandPaletteGroup, CommandPaletteInput,
     CommandPaletteItem,
@@ -70,7 +71,6 @@ pub fn CommandPaletteWithOptions(
     let mut revision = use_signal(|| 0_u64);
     let mut committed_revision = use_signal(|| None::<u64>);
     let mut committed = use_signal(CommittedSearch::default);
-    let mut bridge = use_signal(|| None::<document::Eval>);
     let search = use_search_state();
     let announce = use_announce(&root_id);
     let format_count = use_callback(move |count| {
@@ -84,11 +84,6 @@ pub fn CommandPaletteWithOptions(
             },
             |format| format.call(count),
         )
-    });
-    use_drop(move || {
-        if let Some(bridge) = *bridge.peek() {
-            let _ = bridge.send("dispose");
-        }
     });
     let close = use_callback(move |()| {
         search.cancel();
@@ -216,14 +211,6 @@ pub fn CommandPaletteWithOptions(
         Some(Highlight::Pointer(_)) => false,
         None => !is_inline,
     });
-    use_effect(use_reactive(
-        (&is_open, &scroll_target),
-        move |(open, target)| {
-            if open && let (Some(bridge), Some(target)) = (*bridge.read(), target) {
-                let _ = bridge.send(("scroll", target));
-            }
-        },
-    ));
     let select = use_callback(move |id: String| {
         if let Some(handler) = on_value_change {
             handler.call(id);
@@ -300,6 +287,7 @@ pub fn CommandPaletteWithOptions(
             highlight.set(Some(Highlight::Pointer(value)));
         }
     });
+    let mount_source_list = use_source_list(id.clone(), is_open, scroll_target, on_hover);
     use_command_palette_provider(CommandPaletteState {
         query: current_query,
         set_query,
@@ -337,7 +325,6 @@ pub fn CommandPaletteWithOptions(
             }
         }
     };
-    let bridge_id = id.clone();
     rsx! {
         Dialog { id: root_id, is_open, is_inline, label, width, max_height,
             padding: SpacingStep::Zero,
@@ -348,12 +335,8 @@ pub fn CommandPaletteWithOptions(
             CommandPaletteListSurface { id: id.clone(), label: has_results.then(|| DEFAULT_LIST_LABEL.to_owned()),
                 "aria-busy": (is_open && is_busy).then_some("true"),
                 attributes: vec![onmounted(move |event: MountedEvent| {
-                    on_empty_mounted.call(event);
-                    if let Some(previous) = bridge.write().take() { let _ = previous.send("dispose"); }
-                    let mut controller = document::eval(include_str!("source_list.js"));
-                    let _ = controller.send(bridge_id.clone());
-                    bridge.set(Some(controller));
-                    spawn(async move { while let Ok(value) = controller.recv::<String>().await { on_hover.call(value); } });
+                    on_empty_mounted.call(event.clone());
+                    mount_source_list.call(event);
                 })],
                 if has_results {
                     for (heading, entries) in groups {

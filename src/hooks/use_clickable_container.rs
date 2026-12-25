@@ -9,6 +9,7 @@ use dioxus::prelude::*;
 use web_sys::Element;
 
 /// Nested controls own their activation, including marked nested containers.
+#[cfg(target_arch = "wasm32")]
 pub(crate) const INTERACTIVE_SELECTORS: &str = "button,a,input,select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=menuitem],[role=option],[role=combobox],[role=listbox],[role=slider],[role=spinbutton],[data-pressable-container]";
 
 // The native-event example also includes this file via `#[path]`.
@@ -178,7 +179,8 @@ pub(crate) mod native {
     use dioxus::html::input_data::{MouseButton, MouseButtonSet, decode_mouse_button_set};
     use dioxus::html::{HasMouseData, Modifiers};
     use dioxus::prelude::*;
-    use wasm_bindgen::{JsCast, JsValue, closure::Closure, prelude::wasm_bindgen};
+    use wasm_bindgen::{JsCast, JsValue, closure::Closure};
+    use web_sys::js_sys::{Function, Object, Reflect, TypeError};
     use web_sys::{
         Document, Element, Event as DomEvent, EventTarget, HtmlElement, MouseEvent as DomMouseEvent,
     };
@@ -188,22 +190,22 @@ pub(crate) mod native {
     use crate::private_attributes::layer_root::closest_layer_root;
     use crate::utils::safe_url::is_safe_url;
 
-    #[wasm_bindgen(
-        inline_js = "export function withOwnerCurrentTarget(event, owner, callback) { const previous = Object.getOwnPropertyDescriptor(event, 'currentTarget'); Object.defineProperty(event, 'currentTarget', { configurable: true, get: () => owner }); try { callback(); } finally { if (previous) Object.defineProperty(event, 'currentTarget', previous); else delete event.currentTarget; } }"
-    )]
-    extern "C" {
-        #[wasm_bindgen(catch, js_name = withOwnerCurrentTarget)]
-        fn with_owner_current_target(
-            event: &DomEvent,
-            owner: &Element,
-            callback: &Closure<dyn FnMut()>,
-        ) -> Result<(), JsValue>;
+    fn define_current_target(
+        event: &Object,
+        key: &JsValue,
+        descriptor: &Object,
+    ) -> Result<(), JsValue> {
+        if Reflect::define_property(event, key, descriptor)? {
+            Ok(())
+        } else {
+            Err(TypeError::new("The event currentTarget descriptor cannot be changed").into())
+        }
     }
 
     /// React's callback-local owner adapted over the SAME original DOM event.
     /// Ordinary callers must retain their original Dioxus Event metadata. The
-    /// exact prior own descriptor (or absence) is restored in JS try/finally,
-    /// including nested scopes and JavaScript exceptions. No target/trust/event
+    /// exact prior own descriptor (or absence) is restored after the callback,
+    /// including nested scopes and native callback exceptions. No target/trust/event
     /// reconstruction or renderer-private access is involved.
     pub fn with_current_target(
         event: &DomEvent,
@@ -216,7 +218,36 @@ pub(crate) mod native {
                 callback();
             }
         }) as Box<dyn FnMut()>);
-        with_owner_current_target(event, owner, &callback)
+        let target: &Object = event.unchecked_ref();
+        let key = JsValue::from_str("currentTarget");
+        let previous = Reflect::get_own_property_descriptor(target, &key)?;
+        let owner = owner.clone();
+        // The native descriptor owns this Rust getter if caller code makes it
+        // nonconfigurable. Browser GC, not the local stack, then owns its lifetime.
+        let getter = Closure::<dyn Fn() -> Element>::new(move || owner.clone()).into_js_value();
+        let descriptor = Object::new();
+        Reflect::set(
+            &descriptor,
+            &JsValue::from_str("configurable"),
+            &JsValue::TRUE,
+        )?;
+        Reflect::set(&descriptor, &JsValue::from_str("get"), &getter)?;
+        define_current_target(target, &key, &descriptor)?;
+        let result = callback
+            .as_ref()
+            .unchecked_ref::<Function>()
+            .call0(&JsValue::UNDEFINED);
+        if previous.is_undefined() {
+            if !Reflect::delete_property(target, &key)? {
+                return Err(TypeError::new(
+                    "The event currentTarget descriptor cannot be restored",
+                )
+                .into());
+            }
+        } else {
+            define_current_target(target, &key, previous.unchecked_ref())?;
+        }
+        result.map(|_| ())
     }
 
     /// The original event remains downcastable, including during capture.

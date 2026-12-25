@@ -5,8 +5,6 @@ use dioxus::events::onmounted as mounted_attribute;
 use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
-#[cfg(target_arch = "wasm32")]
 use web_sys::Element as DomElement;
 
 use super::command_palette_context::use_command_palette_context;
@@ -14,11 +12,10 @@ use crate::dialog::use_is_inline_dialog;
 use crate::hooks::use_press_feedback::use_local_press_feedback;
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/command_palette/command_palette_item.js")]
-extern "C" {
-    #[wasm_bindgen(js_name = scrollHighlightedItem)]
-    fn scroll_highlighted_item(element: &DomElement);
-}
+use self::viewport::scroll_highlighted_item;
+
+#[cfg(target_arch = "wasm32")]
+mod viewport;
 
 #[derive(Clone, Copy, Default)]
 struct ItemState {

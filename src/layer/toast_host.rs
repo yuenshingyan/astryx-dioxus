@@ -105,6 +105,7 @@ impl ToastQueue {
         }
     }
 
+    #[cfg(target_arch = "wasm32")]
     pub(crate) fn finish(mut self, id: u64) {
         if let Ok(mut entries) = self.entries.try_write() {
             entries.retain(|e| e.id != id || !e.is_exiting);

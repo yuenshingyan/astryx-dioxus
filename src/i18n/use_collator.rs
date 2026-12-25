@@ -8,6 +8,8 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::{JsValue, wasm_bindgen};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Object, Reflect};
 
 use super::use_locale::use_locale;
 
@@ -95,24 +97,76 @@ impl fmt::Display for CollatorError {
 impl std::error::Error for CollatorError {}
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/i18n/use_collator.js")]
+#[wasm_bindgen]
 extern "C" {
+    #[wasm_bindgen(js_namespace = Intl, js_name = Collator)]
     type IntlCollator;
 
-    #[wasm_bindgen(catch, js_name = createCollator)]
-    fn create_collator(
-        locale: &str,
-        numeric: Option<bool>,
-        sensitivity: Option<&str>,
-        ignore_punctuation: Option<bool>,
-        case_first: Option<&str>,
-        usage: Option<&str>,
-        locale_matcher: Option<&str>,
-        collation: Option<&str>,
-    ) -> Result<IntlCollator, JsValue>;
+    #[wasm_bindgen(constructor, catch, js_namespace = Intl, js_class = Collator)]
+    fn new(locale: &str, options: &Object) -> Result<IntlCollator, JsValue>;
 
-    #[wasm_bindgen(js_name = compareWithCollator)]
-    fn compare_with_collator(collator: &IntlCollator, left: &str, right: &str) -> i32;
+    #[wasm_bindgen(method, structural, js_name = compare)]
+    fn compare_values(this: &IntlCollator, left: &str, right: &str) -> f64;
+}
+
+#[cfg(target_arch = "wasm32")]
+fn create_collator(locale: &str, options: &CollatorOptions) -> Result<IntlCollator, JsValue> {
+    let settings = Object::new();
+    for (name, value) in [
+        ("numeric", options.numeric.map(JsValue::from_bool)),
+        (
+            "sensitivity",
+            options.sensitivity.map(|value| {
+                JsValue::from_str(match value {
+                    CollatorSensitivity::Base => "base",
+                    CollatorSensitivity::Accent => "accent",
+                    CollatorSensitivity::Case => "case",
+                    CollatorSensitivity::Variant => "variant",
+                })
+            }),
+        ),
+        (
+            "ignorePunctuation",
+            options.ignore_punctuation.map(JsValue::from_bool),
+        ),
+        (
+            "caseFirst",
+            options.case_first.map(|value| {
+                JsValue::from_str(match value {
+                    CollatorCaseFirst::Upper => "upper",
+                    CollatorCaseFirst::Lower => "lower",
+                    CollatorCaseFirst::False => "false",
+                })
+            }),
+        ),
+        (
+            "usage",
+            options.usage.map(|value| {
+                JsValue::from_str(match value {
+                    CollatorUsage::Sort => "sort",
+                    CollatorUsage::Search => "search",
+                })
+            }),
+        ),
+        (
+            "localeMatcher",
+            options.locale_matcher.map(|value| {
+                JsValue::from_str(match value {
+                    CollatorLocaleMatcher::Lookup => "lookup",
+                    CollatorLocaleMatcher::BestFit => "best fit",
+                })
+            }),
+        ),
+        (
+            "collation",
+            options.collation.as_deref().map(JsValue::from_str),
+        ),
+    ] {
+        if let Some(value) = value {
+            Reflect::set(&settings, &JsValue::from_str(name), &value)?;
+        }
+    }
+    IntlCollator::new(locale, &settings)
 }
 
 /// A browser `Intl.Collator` bound to a locale and options.
@@ -128,32 +182,8 @@ impl Collator {
     fn new(locale: &str, options: Option<&CollatorOptions>) -> Result<Self, CollatorError> {
         let defaults = CollatorOptions::default();
         let options = options.unwrap_or(&defaults);
-        let inner = create_collator(
-            locale,
-            options.numeric,
-            options.sensitivity.map(|value| match value {
-                CollatorSensitivity::Base => "base",
-                CollatorSensitivity::Accent => "accent",
-                CollatorSensitivity::Case => "case",
-                CollatorSensitivity::Variant => "variant",
-            }),
-            options.ignore_punctuation,
-            options.case_first.map(|value| match value {
-                CollatorCaseFirst::Upper => "upper",
-                CollatorCaseFirst::Lower => "lower",
-                CollatorCaseFirst::False => "false",
-            }),
-            options.usage.map(|value| match value {
-                CollatorUsage::Sort => "sort",
-                CollatorUsage::Search => "search",
-            }),
-            options.locale_matcher.map(|value| match value {
-                CollatorLocaleMatcher::Lookup => "lookup",
-                CollatorLocaleMatcher::BestFit => "best fit",
-            }),
-            options.collation.as_deref(),
-        )
-        .map_err(|_| CollatorError::ConstructionFailed)?;
+        let inner =
+            create_collator(locale, options).map_err(|_| CollatorError::ConstructionFailed)?;
         Ok(Self { inner })
     }
 
@@ -166,7 +196,10 @@ impl Collator {
     pub fn compare(&self, left: &str, right: &str) -> Ordering {
         #[cfg(target_arch = "wasm32")]
         {
-            compare_with_collator(&self.inner, left, right).cmp(&0)
+            self.inner
+                .compare_values(left, right)
+                .partial_cmp(&0.0)
+                .unwrap_or(Ordering::Equal)
         }
         #[cfg(not(target_arch = "wasm32"))]
         {

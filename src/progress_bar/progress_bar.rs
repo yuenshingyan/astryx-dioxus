@@ -313,7 +313,6 @@ pub fn ProgressBar(
         .as_ref()
         .is_some_and(|progress| !progress.marks.is_empty());
     let mounted = use_progress_bar_touch(
-        id.clone(),
         percentage,
         if is_indeterminate {
             ProgressBarMotionMode::Indeterminate
@@ -321,7 +320,6 @@ pub fn ProgressBar(
             ProgressBarMotionMode::Determinate
         },
         has_marks,
-        None,
     );
     let mut attributes: Vec<_> = attributes
         .into_iter()

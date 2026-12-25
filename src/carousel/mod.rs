@@ -3,5 +3,7 @@ pub use component::{
 };
 pub use handle::CarouselHandle;
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 mod handle;

@@ -1,9 +1,14 @@
 use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
+use web_sys::HtmlElement;
+
+#[cfg(target_arch = "wasm32")]
 mod dom;
 #[cfg(target_arch = "wasm32")]
-use web_sys::HtmlElement;
+mod typeahead;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use typeahead::TreeTypeahead;
 
 /// A treeitem passed to tree navigation and activation callbacks.
 #[derive(Clone, Debug, PartialEq)]
