@@ -41,17 +41,39 @@ The theme-owned `register_theme`, `get_registered_theme` and
 and detached snapshots. `useIcon`/named `Icon` consult the registered document-root
 definition only without a provider, through the existing shared root-name store.
 Registration does not automatically register builders/providers, update the DOM,
-mutate mounted provider identity or notify renderers. This bounded adapter leaves
-automatic root synchronization and broader registry/Theme gates open. See the
+mutate mounted provider identity or notify renderers. Provider-to-registry
+registration remains explicit. Root attribute synchronization is implemented
+separately below. Broader registry/Theme gates remain open. See the
 [useIcon scope](use-icon-port.md); no Theme checkbox is advanced here.
+
+## Bounded root lifecycle
+
+The root `Theme` now synchronizes `data-astryx-theme` and `data-theme` on `<html>`.
+System mode removes `data-theme`. Nested providers leave `<html>` unchanged.
+Updates clean up the previous synchronization, and removal deletes the synchronized
+attributes rather than restoring host values. This preserves upstream's lack of
+arbitration between independent root providers.
+
+At the pinned revision, `motionKnobs.ts` exposes only tempo and character and
+always resolves reduced motion to `system`. No new motion setting is added.
+Root synchronization clears stale `data-astryx-reduced-motion` marks and the
+`--_astryx-reduced-motion` inline property, including on cleanup. Wrapper motion
+marks remain absent for public settings.
+
+`examples/theme_root.rs` covers mounting, root name/mode changes, nested providers,
+and removal. `tests/theme_root_sync.browser.mjs` checks that lifecycle against the
+compiled Rust component, including outside-provider name observation, remounting,
+and unrelated host attribute/style preservation. This does not implement root
+stylesheet defaults, automatic registry registration, runtime stylesheet injection,
+reader-text-size synchronization, or full Theme migration.
 
 ## Assignment coverage
 
 - Implemented: runtime and ahead-of-time token declarations (Theme:02, 04), CSS motion tokens (Theme:03), Ocean (Theme:05), Apply (Theme:06), Nested (Theme:07), Distinct (Theme:08), and state-driven Switch Themes (Theme:09). The Distinct example reuses the existing shared card content and scheme switch.
 - Implemented: [`ThemeName::use_theme`](use-theme-port.md) resolves pinned default tokens and runtime overrides for the effective scheme. The SVG chart uses concrete data-visualization colors. `ThemeName::use_theme_name` reads the active provider name or falls back to the document root (Theme:10–11; see [useThemeName](use-theme-name-port.md)).
 - Verification-only: existing forced and default System wrapper behavior (Theme:01), built-in stylesheet themes, and syntax scope behavior were retained. The browser test supplies the page scheme and checks host override, preference changes, and the nested System reset. It also checks layout neutrality, static and runtime inheritance, isolation, state-driven selection, fixed radius, and the SVG and name readouts. Rust cases cover static vs. runtime output, declaration validation, forced-mode token and name resolution, and motion tempo, easing and precedence.
-- Blocked/shared integration: `assets/styles/theme/tokens.css` needs a root `color-scheme: light dark` default for reader preference without host configuration. Named Rust type re-exports belong in `src/lib.rs`. The upstream `astryx theme build` JS/TypeScript artifact pipeline is not part of this Rust project; `token_css()` covers token CSS only. Document-root/portal synchronization, generated component rules, and motion behavior beyond the emitted CSS tokens are not ported here.
-- Open verification: coordinator still needs to run the focused Rust and browser tests. Visually compare all six named examples against the pinned templates in both schemes, including narrow layouts, keyboard operation of the switcher, and motion in a consuming component with reduced motion on and off. Only targeted Rust formatting, JS syntax checks, and whitespace checks were run in this queue.
+- Blocked/shared integration: `assets/styles/theme/tokens.css` needs a root `color-scheme: light dark` default for reader preference without host configuration. Named Rust type re-exports belong in `src/lib.rs`. The upstream `astryx theme build` JS/TypeScript artifact pipeline is not part of this Rust project; `token_css()` covers token CSS only. Root attribute synchronization now has the bounded lifecycle above. Portal token/style inheritance, generated component rules, and motion behavior beyond the emitted CSS tokens remain open.
+- Focused verification: `theme` and `theme_closure` Rust tests, the root lifecycle browser test, and both existing Theme browser suites passed during the root-lifecycle follow-up. Full pinned visual comparison of all six named examples, narrow layouts, device/AT checks, hydration, and broader consuming-component motion verification remain open. Historical queue handoffs below retain their original verification limits.
 
 ## Theme-closure-01 verification handoff
 

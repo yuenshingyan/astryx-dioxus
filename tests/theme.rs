@@ -75,6 +75,21 @@ fn runtime_and_prebuilt_tokens_share_the_same_declarations() {
 }
 
 #[test]
+fn public_motion_settings_do_not_invent_reduced_motion_ssr_marks() {
+    for character in ["crisp", "standard", "expressive"] {
+        let theme = ThemeName::CORE.with_motion(character.parse().unwrap(), 1.17);
+        let mut dom =
+            VirtualDom::new_with_props(ThemedSiblings, ThemedSiblingsProps { runtime: theme });
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert!(!html.contains("data-astryx-reduced-motion"), "{html}");
+        assert!(!html.contains("--_astryx-reduced-motion"), "{html}");
+        assert!(!html.contains("<html"), "{html}");
+        assert_eq!(html.matches("class=\"astryx-theme\"").count(), 2, "{html}");
+    }
+}
+
+#[test]
 fn theme_motion_accepts_intermediate_tempo_and_explicit_token_overrides() {
     let theme = ThemeName::define_theme("motion", [("--duration-fast", "200ms".into())])
         .unwrap()

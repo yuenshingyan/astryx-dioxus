@@ -5,6 +5,9 @@ use std::str::FromStr;
 
 use super::define_theme::ThemeTokens;
 
+#[cfg(target_arch = "wasm32")]
+pub(super) const REDUCED_MOTION_PROPERTY: &str = "--_astryx-reduced-motion";
+
 /// The easing for entrances and moves. Exits use a separate curve.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MotionCharacter {

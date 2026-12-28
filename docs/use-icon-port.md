@@ -39,7 +39,8 @@ The new server-safe registry stays under `theme/theme_registry.rs`:
 Send/Sync-safe pure factory pointers. Registration is explicit at initialization
 and does not mutate mounted providers, select the document root, notify renderers
 or automatically register builders/providers. Ordinary caller rerenders see new
-registrations. Automatic root synchronization, node/closure Theme entries,
+registrations. Theme's bounded root attribute lifecycle is described in
+[Theme port notes](theme-port.md#bounded-root-lifecycle). Node/closure Theme entries,
 inherited definitions, application variants and component slots remain open.
 
 ## Call-site and resource compatibility
