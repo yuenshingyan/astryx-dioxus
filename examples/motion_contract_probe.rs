@@ -29,5 +29,9 @@ mod roles;
 #[path = "motion_contract_probe/support.rs"]
 mod support;
 
+#[cfg(target_arch = "wasm32")]
+#[path = "motion_probe/curve.rs"]
+mod probe_curve;
+
 // The contracts call the wasm exports directly; neither target launches Dioxus.
 fn main() {}

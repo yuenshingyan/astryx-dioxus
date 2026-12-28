@@ -1,22 +1,15 @@
-#[cfg(debug_assertions)]
+#[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 use std::{
     collections::HashSet,
     sync::{LazyLock, Mutex},
 };
 
 use dioxus::prelude::*;
-#[cfg(all(target_arch = "wasm32", debug_assertions))]
-use wasm_bindgen::prelude::wasm_bindgen;
 
 use super::internationalization_context::InternationalizationContext;
 use crate::CalendarSystem;
-
 #[cfg(all(target_arch = "wasm32", debug_assertions))]
-#[wasm_bindgen]
-extern "C" {
-    #[wasm_bindgen(js_namespace = console, js_name = warn)]
-    fn console_warn(message: &str);
-}
+use crate::utils::dev_warning::warn_once as warn_platform_once;
 
 pub(super) fn resolve_calendar_system(
     calendar: CalendarSystem<'static>,
@@ -82,16 +75,22 @@ pub(super) fn use_calendar_system(
 
 #[cfg(debug_assertions)]
 fn warn_once(calendar: &'static str, message: &str) {
-    static WARNED: LazyLock<Mutex<HashSet<&'static str>>> =
-        LazyLock::new(|| Mutex::new(HashSet::new()));
-    if WARNED
-        .lock()
-        .is_ok_and(|mut warned| warned.insert(calendar))
+    #[cfg(target_arch = "wasm32")]
+    warn_platform_once(
+        &format!("calendar-system/{calendar}"),
+        "InternationalizationProvider",
+        message,
+    );
+    #[cfg(not(target_arch = "wasm32"))]
     {
-        #[cfg(target_arch = "wasm32")]
-        console_warn(&format!("InternationalizationProvider: {message}"));
-        #[cfg(not(target_arch = "wasm32"))]
-        eprintln!("InternationalizationProvider: {message}");
+        static WARNED: LazyLock<Mutex<HashSet<&'static str>>> =
+            LazyLock::new(|| Mutex::new(HashSet::new()));
+        if WARNED
+            .lock()
+            .is_ok_and(|mut warned| warned.insert(calendar))
+        {
+            eprintln!("InternationalizationProvider: {message}");
+        }
     }
 }
 

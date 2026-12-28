@@ -20,6 +20,10 @@ mod private_attributes;
 #[path = "motion_foundation/probe.rs"]
 mod probe;
 
+#[cfg(target_arch = "wasm32")]
+#[path = "motion_probe/curve.rs"]
+mod probe_curve;
+
 fn main() {
     dioxus::launch(App);
 }

@@ -6,12 +6,13 @@ use web_sys::js_sys::{Array, Function, Object, Reflect, TypeError};
 use crate::motion::animator::browser::{
     Call, CallOptions, Curves, EngineOptions, Motion, MotionEngine,
 };
-use crate::motion::animator::{PartialValues, PlayCurve, Property, Track};
+use crate::motion::animator::{PartialValues, Property, Track};
 use crate::motion::coast::{self, Bounds, Coast, CoastOptions, Translation};
 use crate::motion::reduced_motion_plan::{self, CrossfadeRole, ReducedMotionView, Reduction};
 use crate::motion::role_value::browser::{get, record};
 
 use super::math::range_error;
+use crate::probe_curve::play_curve;
 
 const NAMES: [&str; 6] = ["x", "y", "rotate", "scaleX", "scaleY", "opacity"];
 
@@ -154,23 +155,7 @@ impl ProbeEngine {
             if curve.is_undefined() {
                 continue;
             }
-            let duration = number(&curve, "duration").unwrap_or(f64::NAN);
-            let value: Function = get(&curve, "at")?.dyn_into()?;
-            let velocity: Function = get(&curve, "velocity")?.dyn_into()?;
-            let sample = move |t: f64| {
-                let read = |function: &Function| {
-                    function
-                        .call1(&curve, &t.into())
-                        .ok()
-                        .and_then(|value| value.as_f64())
-                        .unwrap_or(f64::NAN)
-                };
-                (read(&value), read(&velocity))
-            };
-            curves[index] = Some(
-                PlayCurve::new(duration, sample)
-                    .map_err(|reason| range_error(format!("invalid play curve: {reason:?}")))?,
-            );
+            curves[index] = Some(play_curve(curve)?);
         }
         self.0.start(
             Motion::Play {

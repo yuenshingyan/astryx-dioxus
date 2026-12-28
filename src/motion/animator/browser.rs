@@ -5,20 +5,20 @@ use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
-use web_sys::js_sys::Function;
+use web_sys::js_sys::{Function, Reflect};
 use web_sys::{Document, Event, HtmlElement, Window};
 
-use super::super::coast::browser::coast_with_roles;
-use super::super::coast::{Coast, CoastOptions, Translation};
 use super::super::frame_block::{LATE_START_MS, call_time, frame_time};
 use super::super::presentation::custom::CustomChannel;
-use super::super::presentation::{Paint, PaintChannel, now};
+use super::super::presentation::{EffectClock, EffectPlayState, Paint, PaintChannel, now};
 use super::super::reduced_motion_plan::{
     CrossfadeRole, ReducedMotionView, Reduction, plan_reduced_motion,
 };
 use super::super::resolve_motion::resolve_spring;
+use super::super::role_value::browser::curve_points;
 use super::super::theme_tempo::theme_tempo;
 use super::super::uikit::springs::state_change;
+use super::super::uikit::timing::{reduced_motion_cross_fade, register_reduced_motion_cross_fade};
 use super::{
     Curve, Model, PROPERTY_COUNT, PartialValues, PlayCurve, Property, REST, Track, Values,
 };
@@ -36,6 +36,7 @@ thread_local! {
     static FRAME_NUMBER: Cell<u64> = const { Cell::new(0) };
     static WAITING: RefCell<Vec<(Weak<()>, f64)>> = const { RefCell::new(Vec::new()) };
     static WAITING_READ: Cell<Option<(f64, f64)>> = const { Cell::new(None) };
+    static WAITING_READ_ID: Cell<u64> = const { Cell::new(0) };
 }
 
 struct Task {
@@ -106,7 +107,6 @@ pub(crate) enum Motion {
         curves: Curves,
         is_decay: bool,
     },
-    Coast(PartialValues),
 }
 
 pub(crate) struct Call {
@@ -117,7 +117,7 @@ pub(crate) struct Call {
 
 struct Owner {
     started: Option<Started>,
-    finished: Finished,
+    finished: Option<Finished>,
     pending: Option<f64>,
     joined: Option<u64>,
     carried_to: Option<u64>,
@@ -127,7 +127,9 @@ struct Owner {
     has_framed: bool,
     made_in_frame: bool,
     created_frame: Option<u64>,
-    latest: Option<f64>,
+    latest: [Option<f64>; 4],
+    released_channels: u8,
+    awaiting_channels: u8,
     inherited_starts: Vec<Started>,
 }
 
@@ -379,7 +381,7 @@ impl MotionEngine {
                 owner,
                 Owner {
                     started: Some(started),
-                    finished,
+                    finished: Some(finished),
                     pending: None,
                     joined: None,
                     carried_to: None,
@@ -389,7 +391,9 @@ impl MotionEngine {
                     has_framed: false,
                     made_in_frame: FRAME_DEPTH.get() > 0,
                     created_frame: (FRAME_DEPTH.get() > 0).then(|| FRAME_NUMBER.get()),
-                    latest: None,
+                    latest: [None; 4],
+                    released_channels: 0,
+                    awaiting_channels: 0,
                     inherited_starts: Vec::new(),
                 },
             );
@@ -435,7 +439,14 @@ impl MotionEngine {
                     }
                 }
                 if let Some(track) = state.model.tracks[i].take() {
-                    let track = track.rebase(property, time, delta, towards[i]);
+                    let sample_at = state
+                        .pending_clock(property, &track)
+                        .and_then(|(owner, origin)| {
+                            owner.latest[clock_channel(property, &track) as usize]
+                                .map(|latest| origin + time - latest)
+                        })
+                        .unwrap_or(time);
+                    let track = track.rebase(property, sample_at, delta, towards[i]);
                     state.model.resting[i] = track.target;
                     state.model.tracks[i] = Some(track);
                 } else {
@@ -540,19 +551,60 @@ impl State {
             .map_or_else(|| now(self.window().as_ref()), |clock| clock())
     }
 
+    fn timeline_time(&self) -> Option<f64> {
+        let page = web_sys::window().or_else(|| self.window())?.document()?;
+        let timeline = Reflect::get(page.as_ref(), &JsValue::from_str("timeline")).ok()?;
+        Reflect::get(&timeline, &JsValue::from_str("currentTime"))
+            .ok()?
+            .as_f64()
+            .map(|time| time / 1000.0)
+    }
+
     fn is_active(&self) -> bool {
         !self.is_disposed && (self.paint.is_some() || self.is_headless)
     }
 
     fn native_channels(&self, owner: u64) -> u8 {
+        let released = self
+            .owners
+            .get(&owner)
+            .map_or(0, |owner| owner.released_channels);
         Property::ALL
             .into_iter()
             .filter(|property| {
-                self.model.tracks[property.index()]
-                    .as_ref()
-                    .is_some_and(|track| track.clock_owner == owner && !track.is_jump())
+                released & paint_mask(*property) == 0
+                    && self.model.tracks[property.index()]
+                        .as_ref()
+                        .is_some_and(|track| track.clock_owner == owner && !track.is_jump())
             })
             .fold(0, |mask, property| mask | paint_mask(property))
+    }
+
+    fn pending_clock(&self, property: Property, track: &Track) -> Option<(&Owner, f64)> {
+        let owner = self.owners.get(&track.clock_owner)?;
+        let channel = clock_channel(property, track);
+        (owner.released_channels & channel.flag() == 0)
+            .then_some(owner)
+            .and_then(|owner| owner.pending.map(|origin| (owner, origin)))
+    }
+
+    fn dated_track(&self, property: Property) -> Option<Track> {
+        let mut track = self.model.tracks[property.index()].clone()?;
+        if let Some((owner, origin)) = self.pending_clock(property, &track)
+            && let Some(latest) = owner.latest[clock_channel(property, &track) as usize]
+        {
+            track.shift_start(latest - origin);
+        }
+        Some(track)
+    }
+
+    fn end_of(&self, property: Property, track: &Track) -> f64 {
+        self.pending_clock(property, track)
+            .and_then(|(owner, origin)| {
+                owner.latest[clock_channel(property, track) as usize]
+                    .map(|latest| track.end() + latest - origin)
+            })
+            .unwrap_or_else(|| track.end())
     }
 
     fn is_page_hidden(&self) -> bool {
@@ -636,14 +688,15 @@ impl State {
             .flatten()
             .map(|entry| entry.since)
             .reduce(f64::min);
+        let mut should_clear_read = false;
         let first = first.map(|own| {
             if !is_frame {
                 return own;
             }
-            if let Some((read_frame, first)) = WAITING_READ.get() {
-                if Some(read_frame) == frame {
-                    return first.min(own);
-                }
+            if let Some((read_frame, first)) = WAITING_READ.get()
+                && Some(read_frame) == frame
+            {
+                return first.min(own);
             }
             let first = WAITING.with_borrow_mut(|waiting| {
                 let first = waiting
@@ -655,8 +708,19 @@ impl State {
                 first
             });
             WAITING_READ.set(frame.map(|frame| (frame, first)));
+            should_clear_read = frame.is_some();
             first
         });
+        if should_clear_read && let Some(view) = web_sys::window().or_else(|| self.window()) {
+            let id = WAITING_READ_ID.get().wrapping_add(1);
+            WAITING_READ_ID.set(id);
+            let clear = Closure::once_into_js(move || {
+                if WAITING_READ_ID.get() == id {
+                    WAITING_READ.set(None);
+                }
+            });
+            view.set_timeout_with_callback_and_timeout_and_arguments_0(clear.unchecked_ref(), 0)?;
+        }
         self.sync_waiting();
         let is_late = is_frame && first.is_some_and(|first| time - first > LATE_START);
         let mut restarted = 0;
@@ -668,12 +732,7 @@ impl State {
                     continue;
                 };
                 let Some(spring) = track.spring else { continue };
-                if track.is_fade()
-                    || self
-                        .owners
-                        .get(&track.clock_owner)
-                        .is_some_and(|owner| owner.pending.is_some())
-                {
+                if track.is_fade() || self.pending_clock(property, track).is_some() {
                     continue;
                 }
                 let (value, velocity) = entry
@@ -699,19 +758,19 @@ impl State {
                     track.target,
                     velocity,
                 );
-                if start.is_some_and(|start| start.is_additive) {
-                    if let Some(old) = &entry.track {
-                        next = Track::spring(
-                            track.owner,
-                            time,
-                            spring,
-                            property,
-                            old.target,
-                            track.target,
-                            0.0,
-                        )
-                        .additive(old.clone());
-                    }
+                if start.is_some_and(|start| start.is_additive)
+                    && let Some(old) = &entry.track
+                {
+                    next = Track::spring(
+                        track.owner,
+                        time,
+                        spring,
+                        property,
+                        old.target,
+                        track.target,
+                        0.0,
+                    )
+                    .additive(old.clone());
                 }
                 self.model.tracks[i] = Some(next);
                 restarted |= paint_mask(property);
@@ -719,10 +778,10 @@ impl State {
         }
         self.commit(restarted, time, false, true)?;
         for channel in PaintChannel::ALL {
-            if restarted & channel.flag() == 0 {
-                if let Some(origin) = channels[channel as usize] {
-                    self.commit(channel.flag(), origin, false, true)?;
-                }
+            if restarted & channel.flag() == 0
+                && let Some(origin) = channels[channel as usize]
+            {
+                self.commit(channel.flag(), origin, false, true)?;
             }
         }
         Ok(())
@@ -760,20 +819,7 @@ impl State {
                 owner.made_in_frame = FRAME_DEPTH.get() > 0;
                 owner.created_frame = (FRAME_DEPTH.get() > 0).then(|| FRAME_NUMBER.get());
             }
-            for track in self
-                .model
-                .tracks
-                .iter_mut()
-                .flatten()
-                .filter(|track| track.clock_owner == id)
-            {
-                track.shift_start(time - origin);
-            }
-            if let Some((owner, due)) = &mut self.landing_due {
-                if *owner == id {
-                    *due += time - origin;
-                }
-            }
+            self.shift_clock(id, time - origin);
             channels |= mask;
         }
         self.commit(channels, time, true, true)
@@ -802,13 +848,50 @@ impl State {
                 if !owner.made_in_frame && (is_next_frame || time - first <= LATE_START) {
                     next_frame.push(*id);
                 }
-                owner.latest = Some(time);
                 owner.has_framed = true;
+                owner.awaiting_channels |= PaintChannel::ALL
+                    .into_iter()
+                    .fold(0, |mask, channel| mask | channel.flag());
             }
         }
         if let Some(paint) = &self.paint {
             for id in next_frame {
-                paint.start_pending_on_frame(self.native_channels(id), time)?;
+                let channels = self.native_channels(id);
+                let channels = PaintChannel::ALL
+                    .into_iter()
+                    .filter(|channel| {
+                        channels & channel.flag() != 0
+                            && paint.effect_clock(*channel).is_some_and(|clock| {
+                                clock.state == Some(EffectPlayState::Running)
+                                    && should_set_start(clock, false)
+                            })
+                    })
+                    .fold(0, |mask, channel| mask | channel.flag());
+                paint.start_pending_on_frame(channels, time)?;
+            }
+            for (id, owner) in &mut self.owners {
+                if owner.pending.is_none() || owner.deferred.is_some() {
+                    continue;
+                }
+                for channel in PaintChannel::ALL {
+                    if owner.released_channels & channel.flag() != 0 {
+                        continue;
+                    }
+                    if owner.awaiting_channels & channel.flag() != 0
+                        && self.model.tracks.iter().enumerate().any(|(i, track)| {
+                            track.as_ref().is_some_and(|track| {
+                                track.clock_owner == *id
+                                    && clock_channel(Property::ALL[i], track) == channel
+                            })
+                        })
+                        && paint.effect_clock(channel).is_some_and(|clock| {
+                            clock.start.is_none() && clock.state == Some(EffectPlayState::Running)
+                        })
+                    {
+                        owner.latest[channel as usize] = Some(time);
+                    }
+                }
+                owner.awaiting_channels = 0;
             }
         }
         Ok(())
@@ -830,17 +913,23 @@ impl State {
                 }
                 let origin = owner.pending?;
                 let mask = self.native_channels(*id);
-                let paint = self.paint.as_ref()?;
-                let start = paint
-                    .start_time(mask)
-                    .or_else(|| paint.finished_before_start(mask).then_some(origin))?;
+                let start = if mask == 0 && owner.carried_to.is_none() {
+                    owner.latest.into_iter().flatten().reduce(f64::max)?
+                } else {
+                    let paint = self.paint.as_ref()?;
+                    paint
+                        .start_time(mask)
+                        .or_else(|| paint.finished_before_start(mask).then_some(origin))?
+                };
                 Some((*id, origin, start))
             })
             .collect();
         for (id, origin, mut start) in starts {
             let time = self.now();
             let mask = self.native_channels(id);
+            let timeline = self.timeline_time();
             let corrected = self.owners.get(&id).and_then(|owner| {
+                let timeline = timeline?;
                 let task = owner.task.as_ref()?;
                 let ended = if task.next_frame.get() {
                     time
@@ -850,7 +939,7 @@ impl State {
                 (!owner.has_framed
                     && start <= task.first + LATE_START
                     && ended - task.first > LATE_START)
-                    .then(|| task.at.get().unwrap_or(time))
+                    .then(|| task.at.get().unwrap_or(time.max(timeline)))
                     .filter(|at| *at - start > LATE_START)
             });
             if let Some(at) = corrected {
@@ -859,29 +948,21 @@ impl State {
                 }
                 start = at;
             }
-            for track in self
-                .model
-                .tracks
-                .iter_mut()
-                .flatten()
-                .filter(|track| track.clock_owner == id)
-            {
-                track.shift_start(start - origin);
-            }
-            if let Some((owner, due)) = &mut self.landing_due {
-                if *owner == id {
-                    *due += start - origin;
-                }
-            }
-            if corrected.is_some() {
-                let result = self.render(mask, start, true).and_then(|()| {
-                    self.paint
-                        .as_ref()
-                        .map_or(Ok(()), |paint| paint.start_pending_on_frame(mask, start))
-                });
-                if let Err(error) = result {
-                    self.fail_all(&error, time, notifications);
-                    return;
+            self.shift_clock(id, start - origin);
+            if let Some(paint) = &self.paint {
+                for channel in PaintChannel::ALL {
+                    if mask & channel.flag() == 0 {
+                        continue;
+                    }
+                    let Some(clock) = paint.effect_clock(channel) else {
+                        continue;
+                    };
+                    if should_set_start(clock, corrected.is_some())
+                        && let Err(error) = paint.set_effect_start(channel, start)
+                    {
+                        self.fail_all(&error, time, notifications);
+                        return;
+                    }
                 }
             }
             for (&owner_id, owner) in &mut self.owners {
@@ -898,6 +979,30 @@ impl State {
                 }
             }
         }
+        self.owners.retain(|_, owner| {
+            owner.finished.is_some() || owner.pending.is_some() || owner.carried_to.is_some()
+        });
+    }
+
+    fn shift_clock(&mut self, id: u64, delta: f64) {
+        let released = self
+            .owners
+            .get(&id)
+            .map_or(0, |owner| owner.released_channels);
+        for property in Property::ALL {
+            if let Some(track) = &mut self.model.tracks[property.index()]
+                && track.clock_owner == id
+                && released & clock_channel(property, track).flag() == 0
+            {
+                track.shift_start(delta);
+            }
+        }
+        if let Some((owner, due)) = &mut self.landing_due
+            && *owner == id
+            && released & paint_mask(Property::Opacity) == 0
+        {
+            *due += delta;
+        }
     }
 
     fn sample(&self, property: Property, time: f64) -> (f64, f64) {
@@ -912,19 +1017,19 @@ impl State {
             {
                 return (track.target, 0.0);
             }
-            if let Some(origin) = self
-                .owners
-                .get(&track.clock_owner)
-                .and_then(|owner| owner.pending)
-            {
-                if time <= self.now() {
-                    let sample_at = self
-                        .owners
-                        .get(&track.clock_owner)
-                        .and_then(|owner| owner.latest)
-                        .map_or(origin, |latest| origin + (time - latest).max(0.0));
-                    return track.sample(sample_at, false);
-                }
+            if let Some((owner, origin)) = self.pending_clock(property, track) {
+                let latest = owner.latest[PaintChannel::for_property(property) as usize];
+                let value = if let Some(latest) = latest {
+                    track.sample(origin + (time - latest).max(0.0), false).0
+                } else if time <= self.now() {
+                    track.sample(track.origin(), false).0
+                } else {
+                    track.sample(time, false).0
+                };
+                let sample_at = latest
+                    .filter(|latest| time > *latest)
+                    .map_or(time, |latest| origin + time - latest);
+                return (value, track.sample(sample_at, false).1);
             }
         }
         self.model.sample(property, time, false)
@@ -966,7 +1071,6 @@ impl State {
                     Motion::Play { curves, is_decay } => {
                         curves[i].is_some() && (!*is_decay || property.is_translate())
                     }
-                    Motion::Coast(velocities) => velocities[i].is_some_and(f64::is_finite),
                 }
             })
             .fold(0, |mask, property| mask | paint_mask(property));
@@ -976,9 +1080,8 @@ impl State {
                 .filter(|property| requested_channels & paint_mask(*property) != 0)
                 .filter_map(|property| {
                     let track = self.model.tracks[property.index()].as_ref()?;
-                    self.owners
-                        .get(&track.clock_owner)?
-                        .pending
+                    self.pending_clock(property, track)
+                        .map(|(_, origin)| origin)
                         .filter(|origin| explicit <= *origin)
                 })
                 .reduce(f64::min)
@@ -993,10 +1096,13 @@ impl State {
                     .as_ref()
                     .is_some_and(|track| {
                         if track.is_jump()
-                            || track.end() <= time
-                            || self.owners.get(&track.clock_owner).is_some_and(|owner| {
-                                owner.pending.is_some() && owner.latest.is_none()
-                            })
+                            || self.end_of(*property, track) <= time
+                            || self
+                                .pending_clock(*property, track)
+                                .is_some_and(|(owner, _)| {
+                                    owner.latest[PaintChannel::for_property(*property) as usize]
+                                        .is_none()
+                                })
                         {
                             return false;
                         }
@@ -1017,9 +1123,11 @@ impl State {
                     && self.model.tracks[property.index()]
                         .as_ref()
                         .is_some_and(|track| {
-                            self.owners.get(&track.clock_owner).is_some_and(|owner| {
-                                owner.pending.is_some() && owner.latest.is_none()
-                            })
+                            self.pending_clock(property, track)
+                                .is_some_and(|(owner, _)| {
+                                    owner.latest[PaintChannel::for_property(property) as usize]
+                                        .is_none()
+                                })
                         })
             });
         if waits_for_frame {
@@ -1028,11 +1136,10 @@ impl State {
                 let is_requested = match &motion {
                     Motion::Animate { targets, .. } => targets[i].is_some(),
                     Motion::Play { curves, .. } => curves[i].is_some(),
-                    Motion::Coast(velocities) => velocities[i].is_some(),
                 };
                 if is_requested && self.shown[i].is_none() {
                     self.shown[i] = Some(Shown {
-                        track: self.model.tracks[i].clone(),
+                        track: self.dated_track(property),
                         resting: self.model.resting[i],
                         since: time,
                     });
@@ -1064,10 +1171,9 @@ impl State {
                         };
                         let (from, current) = self.sample(property, time);
                         let handed = velocities[i].filter(|value| value.is_finite());
-                        let old = self.model.tracks[i]
-                            .as_ref()
-                            .filter(|track| track.end() > time && !track.is_jump())
-                            .cloned();
+                        let old = self
+                            .dated_track(property)
+                            .filter(|track| track.end() > time && !track.is_jump());
                         let track = if let Some(old) =
                             old.filter(|_| options.is_additive && handed.is_none())
                         {
@@ -1114,79 +1220,14 @@ impl State {
                         reduced[i] = Some(track.target);
                         continue;
                     }
-                    if let Some(old) = self.model.tracks[i].as_ref().filter(|track| {
+                    if let Some(old) = self.dated_track(property).filter(|track| {
                         options.is_additive && track.end() > time && !track.is_jump()
                     }) {
-                        track = track.additive(old.clone());
+                        track = track.additive(old);
                     }
                     self.start_track(property, track, time, notifications);
                     call.properties[i] = true;
                     mask |= paint_mask(property);
-                }
-            }
-            Motion::Coast(velocities) => {
-                let translation_velocity = [
-                    velocities[Property::X.index()].filter(|value| value.is_finite()),
-                    velocities[Property::Y.index()].filter(|value| value.is_finite()),
-                ];
-                let position = [
-                    self.sample(Property::X, time).0,
-                    self.sample(Property::Y, time).0,
-                ];
-                let translations = if translation_velocity.iter().any(Option::is_some) {
-                    coast_with_roles(
-                        |axis, _| {
-                            position[match axis {
-                                Translation::X => 0,
-                                Translation::Y => 1,
-                            }]
-                        },
-                        translation_velocity,
-                        CoastOptions::default(),
-                        None,
-                        || {
-                            let computed = self.paint.as_ref().and_then(Paint::element_style);
-                            theme_tempo(computed.as_ref())
-                        },
-                        |axis| match axis {
-                            Translation::X => Property::X.threshold(),
-                            Translation::Y => Property::Y.threshold(),
-                        },
-                    )
-                    .map_err(|error| JsValue::from_str(&error.to_string()))?
-                } else {
-                    [None; 2]
-                };
-                for property in Property::ALL {
-                    let i = property.index();
-                    let Some(velocity) = velocities[i].filter(|velocity| velocity.is_finite())
-                    else {
-                        continue;
-                    };
-                    let (from, _) = self.sample(property, time);
-                    let coast = match property {
-                        Property::X => translations[0],
-                        Property::Y => translations[1],
-                        _ => Some(Coast::new(
-                            from,
-                            velocity,
-                            property.threshold(),
-                            property == Property::Opacity,
-                        )),
-                    };
-                    let Some(coast) = coast else { continue };
-                    if reduction != Reduction::Off && !property.is_translate() {
-                        reduced[i] = Some(coast.end);
-                    } else {
-                        self.start_track(
-                            property,
-                            Track::coast(call.owner, time, coast),
-                            time,
-                            notifications,
-                        );
-                        call.properties[i] = true;
-                        mask |= paint_mask(property);
-                    }
                 }
             }
         }
@@ -1219,10 +1260,10 @@ impl State {
             {
                 track.shift_start(provisional - time);
             }
-            if let Some((owner, due)) = &mut self.landing_due {
-                if *owner == call.owner {
-                    *due += provisional - time;
-                }
+            if let Some((owner, due)) = &mut self.landing_due
+                && *owner == call.owner
+            {
+                *due += provisional - time;
             }
         }
         let is_deferred =
@@ -1320,12 +1361,11 @@ impl State {
             if property != Property::Opacity
                 && target[i].is_some()
                 && self.model.tracks[i].as_ref().is_some_and(Track::is_jump)
+                && let Some(track) = self.model.tracks[i].take()
             {
-                if let Some(track) = self.model.tracks[i].take() {
-                    self.model.resting[i] = track.sample(track.origin(), true).0;
-                    self.adopt_clock(track.clock_owner, call.owner, time);
-                    self.settle(track.owner, Ok(false), time, notifications);
-                }
+                self.model.resting[i] = track.sample(track.origin(), true).0;
+                self.adopt_clock(track.clock_owner, call.owner, time);
+                self.settle(track.owner, Ok(false), time, notifications);
             }
         }
         let has_travel = self.model.tracks.iter().flatten().any(Track::is_jump);
@@ -1351,7 +1391,7 @@ impl State {
                     let from = self.sample(Property::Opacity, time).0;
                     self.model.resting[OPACITY] = to;
                     self.model.tracks[OPACITY] =
-                        Some(Track::fade(owner, time, duration, from, to, None));
+                        Some(reduced_fade(owner, time, duration, from, to, None)?);
                     landed |= paint_mask(Property::Opacity);
                 }
                 self.landing_due = None;
@@ -1390,18 +1430,43 @@ impl State {
                     .and_then(|owner| owner.pending)
                     .unwrap_or(time);
                 self.adopt_clock(previous, call.owner, origin);
-                let pending = self.owners.get_mut(&previous).and_then(|owner| {
+                let pending = self.owners.get_mut(&previous).map(|owner| {
                     owner.carried_to = Some(call.owner);
-                    let pending = owner.pending.take();
-                    Some((pending, owner.task.clone(), owner.has_framed, owner.latest))
+                    (
+                        owner.pending.take(),
+                        owner.task.clone(),
+                        owner.has_framed,
+                        owner.latest,
+                        owner.released_channels,
+                        owner.awaiting_channels,
+                        owner.deferred.take(),
+                        owner.made_in_frame,
+                        owner.created_frame,
+                    )
                 });
                 if let Some(owner) = self.owners.get_mut(&call.owner) {
                     owner.names_opacity = true;
-                    if let Some((origin, task, has_framed, latest)) = pending {
+                    if let Some((
+                        origin,
+                        task,
+                        has_framed,
+                        latest,
+                        released,
+                        awaiting,
+                        deferred,
+                        made_in_frame,
+                        created_frame,
+                    )) = pending
+                    {
                         owner.pending = origin;
                         owner.task = task;
                         owner.has_framed = has_framed;
                         owner.latest = latest;
+                        owner.released_channels = released;
+                        owner.awaiting_channels = awaiting;
+                        owner.deferred = deferred;
+                        owner.made_in_frame = made_in_frame;
+                        owner.created_frame = created_frame;
                     }
                 }
                 for owner in self.owners.values_mut() {
@@ -1520,14 +1585,14 @@ impl State {
             self.opacity_restore = landing
                 .and_then(|landing| landing.restore)
                 .map(|value| (call.owner, value));
-            let track = Track::fade(
+            let track = reduced_fade(
                 call.owner,
                 time,
                 fade.duration,
                 fade.from,
                 fade.to,
                 return_to,
-            );
+            )?;
             self.replace(
                 Property::Opacity,
                 track.target,
@@ -1576,15 +1641,37 @@ impl State {
         if let Some(owner) = self.owners.get_mut(&next) {
             owner.inherited_starts.extend(starts);
         }
-        for track in self
-            .model
-            .tracks
-            .iter_mut()
-            .flatten()
-            .filter(|track| track.clock_owner == previous)
-        {
-            track.shift_start(time - origin);
-            track.clock_owner = next;
+        let released = self
+            .owners
+            .get(&previous)
+            .map_or(0, |owner| owner.released_channels);
+        for property in Property::ALL {
+            if let Some(track) = &mut self.model.tracks[property.index()]
+                && track.clock_owner == previous
+                && released & clock_channel(property, track).flag() == 0
+            {
+                track.shift_start(time - origin);
+                track.clock_owner = next;
+            }
+        }
+    }
+
+    fn adopt_channel_clock(&mut self, previous: u64, next: u64, time: f64, channel: PaintChannel) {
+        if self.native_channels(previous) & !channel.flag() == 0 {
+            self.adopt_clock(previous, next, time);
+            return;
+        }
+        let Some(origin) = self.owners.get(&previous).and_then(|owner| owner.pending) else {
+            return;
+        };
+        for property in Property::ALL {
+            if let Some(track) = &mut self.model.tracks[property.index()]
+                && track.clock_owner == previous
+                && clock_channel(property, track) == channel
+            {
+                track.shift_start(time - origin);
+                track.clock_owner = next;
+            }
         }
     }
 
@@ -1598,8 +1685,19 @@ impl State {
     ) {
         let i = property.index();
         if let Some(old) = self.model.tracks[i].take() {
-            if let Some(next) = &track {
-                self.adopt_clock(old.clock_owner, next.owner, time);
+            if let Some(next) = &track
+                && self
+                    .pending_clock(property, &old)
+                    .is_some_and(|(owner, _)| {
+                        owner.latest[clock_channel(property, &old) as usize].is_none()
+                    })
+            {
+                self.adopt_channel_clock(
+                    old.clock_owner,
+                    next.owner,
+                    time,
+                    clock_channel(property, &old),
+                );
             }
             let is_adopted_fade = property == Property::Opacity
                 && track.as_ref().is_some_and(|next| {
@@ -1639,28 +1737,44 @@ impl State {
         time: f64,
         notifications: &mut Notifications,
     ) {
-        if let Some(owner) = self.owners.remove(&id) {
-            notifications.push(Box::new(move || {
-                let start = owner.pending.unwrap_or(time);
-                for started in owner.started.into_iter().chain(owner.inherited_starts) {
-                    started(start);
-                }
-                (owner.finished)(result);
-            }));
+        // A handle can be interrupted while another channel still waits for this clock.
+        // Keep that clock alive independently of the handle's finished callback.
+        let keeps_clock = self
+            .owners
+            .get(&id)
+            .is_some_and(|owner| owner.pending.is_some())
+            && self.model.tracks.iter().enumerate().any(|(i, track)| {
+                track.as_ref().is_some_and(|track| {
+                    track.clock_owner == id && self.pending_clock(Property::ALL[i], track).is_some()
+                })
+            });
+        if keeps_clock {
+            if let Some(finished) = self
+                .owners
+                .get_mut(&id)
+                .and_then(|owner| owner.finished.take())
+            {
+                notifications.push(Box::new(move || finished(result)));
+            }
+        } else if let Some(mut owner) = self.owners.remove(&id) {
+            if owner.pending.is_some()
+                && let Some(latest) = owner.latest.into_iter().flatten().reduce(f64::max)
+            {
+                owner.pending = Some(latest);
+            }
+            finish_owner(owner, result, time, notifications);
         }
     }
 
     fn settle_all(&mut self, is_success: bool, time: f64, notifications: &mut Notifications) {
-        let ids: Vec<_> = self.owners.keys().copied().collect();
-        for id in ids {
-            self.settle(id, Ok(is_success), time, notifications);
+        for (_, owner) in self.owners.drain() {
+            finish_owner(owner, Ok(is_success), time, notifications);
         }
     }
 
     fn fail_all(&mut self, error: &JsValue, time: f64, notifications: &mut Notifications) {
-        let ids: Vec<_> = self.owners.keys().copied().collect();
-        for id in ids {
-            self.settle(id, Err(error.clone()), time, notifications);
+        for (_, owner) in self.owners.drain() {
+            finish_owner(owner, Err(error.clone()), time, notifications);
         }
     }
 
@@ -1693,14 +1807,14 @@ impl State {
         if self.is_page_hidden() {
             self.flush_waiting(time, false, None)?;
         }
-        if let Some(track) = self.model.tracks[OPACITY].as_ref() {
-            if track.end() <= time {
-                let held = self.remaining(Property::Opacity, track, time);
-                if held > 0.0 {
-                    if let Some((_, due)) = &mut self.landing_due {
-                        *due = time + held;
-                    }
-                }
+        if let Some(track) = self.model.tracks[OPACITY].as_ref()
+            && track.end() <= time
+        {
+            let held = self.remaining(Property::Opacity, track, time);
+            if held > 0.0
+                && let Some((_, due)) = &mut self.landing_due
+            {
+                *due = time + held;
             }
         }
         let mut mask = 0;
@@ -1716,10 +1830,7 @@ impl State {
                         .is_some_and(|paint| paint.is_finished(property));
                 (track.end() <= time || is_externally_finished)
                     && self.held_channels[PaintChannel::for_property(property) as usize].is_none()
-                    && !self
-                        .owners
-                        .get(&track.clock_owner)
-                        .is_some_and(|owner| owner.pending.is_some())
+                    && self.pending_clock(property, track).is_none()
                     && self.remaining(property, track, time) <= 0.0
             }) else {
                 continue;
@@ -1735,14 +1846,13 @@ impl State {
             };
             if let Some(returning) = &returning {
                 self.model.resting[i] = returning.target;
-            } else if i == OPACITY {
-                if let Some((_, value)) = self
+            } else if i == OPACITY
+                && let Some((_, value)) = self
                     .opacity_restore
                     .take()
                     .filter(|(owner, _)| *owner == track.owner)
-                {
-                    self.model.resting[i] = value;
-                }
+            {
+                self.model.resting[i] = value;
             }
             retired.push(track.owner);
             self.model.tracks[i] = returning.filter(|track| track.end() > time);
@@ -1779,11 +1889,10 @@ impl State {
             .owners
             .iter()
             .filter_map(|(id, owner)| {
-                Some(*id).filter(|_| {
-                    owner
-                        .joined
-                        .is_some_and(|ancestor| !self.owns_track(ancestor))
-                })
+                owner
+                    .joined
+                    .is_some_and(|ancestor| !self.owns_track(ancestor))
+                    .then_some(*id)
             })
             .collect();
         for owner in joined {
@@ -1813,14 +1922,17 @@ impl State {
                     .tracks
                     .iter()
                     .zip(wait.properties)
-                    .any(|(track, selected)| {
+                    .enumerate()
+                    .any(|(i, (track, selected))| {
                         selected
                             && track.as_ref().is_some_and(|track| {
                                 track.end() > time
-                                    || self
-                                        .owners
-                                        .get(&track.clock_owner)
-                                        .is_some_and(|owner| owner.pending.is_some())
+                                    || self.owners.get(&track.clock_owner).is_some_and(|owner| {
+                                        owner.pending.is_some()
+                                            && owner.released_channels
+                                                & clock_channel(Property::ALL[i], track).flag()
+                                                == 0
+                                    })
                             })
                     })
         });
@@ -1884,18 +1996,18 @@ impl State {
         let has_landing = self.landing_due.take().is_some()
             || self.opacity_restore.is_some()
             || self.model.tracks.iter().flatten().any(Track::is_jump);
-        if has_landing {
-            if let Some(owner) = self.model.tracks[OPACITY].as_ref().map(|track| track.owner) {
-                let carried: Vec<_> = self
-                    .owners
-                    .iter()
-                    .filter_map(|(id, state)| (state.carried_to == Some(owner)).then_some(*id))
-                    .collect();
-                for id in carried {
-                    self.settle(id, Ok(false), time, notifications);
-                }
-                self.settle(owner, Ok(false), time, notifications);
+        if has_landing
+            && let Some(owner) = self.model.tracks[OPACITY].as_ref().map(|track| track.owner)
+        {
+            let carried: Vec<_> = self
+                .owners
+                .iter()
+                .filter_map(|(id, state)| (state.carried_to == Some(owner)).then_some(*id))
+                .collect();
+            for id in carried {
+                self.settle(id, Ok(false), time, notifications);
             }
+            self.settle(owner, Ok(false), time, notifications);
         }
         let mut mask = 0;
         for property in Property::ALL {
@@ -1957,8 +2069,57 @@ impl State {
         self.render(mask, time, is_browser_start)
     }
 
+    fn prepare_channel_clocks(&mut self, mask: u8, is_browser_start: bool) {
+        for channel in PaintChannel::ALL {
+            if mask & channel.flag() == 0 {
+                continue;
+            }
+            for property in Property::ALL {
+                let i = property.index();
+                let Some(track) = self.model.tracks[i].as_mut() else {
+                    continue;
+                };
+                if clock_channel(property, track) != channel {
+                    continue;
+                }
+                let Some(owner) = self.owners.get_mut(&track.clock_owner) else {
+                    continue;
+                };
+                let Some(origin) = owner.pending else {
+                    continue;
+                };
+                if owner.released_channels & channel.flag() != 0 {
+                    continue;
+                }
+                if is_browser_start {
+                    owner.latest[channel as usize] = None;
+                    owner.awaiting_channels |= channel.flag();
+                } else if let Some(latest) = owner.latest[channel as usize] {
+                    track.shift_start(latest - origin);
+                }
+            }
+            if !is_browser_start {
+                for (id, owner) in &mut self.owners {
+                    if owner.released_channels & channel.flag() == 0
+                        && let Some(latest) = owner.latest[channel as usize]
+                    {
+                        if channel == PaintChannel::Opacity
+                            && let Some(origin) = owner.pending
+                            && let Some((landing_owner, due)) = &mut self.landing_due
+                            && *landing_owner == *id
+                        {
+                            *due += latest - origin;
+                        }
+                        owner.released_channels |= channel.flag();
+                    }
+                }
+            }
+        }
+    }
+
     fn render(&mut self, mask: u8, time: f64, is_browser_start: bool) -> Result<(), JsValue> {
         if mask != 0 {
+            self.prepare_channel_clocks(mask, is_browser_start);
             for property in Property::ALL {
                 if mask & paint_mask(property) != 0 {
                     self.shown[property.index()] = None;
@@ -1966,8 +2127,29 @@ impl State {
                 }
             }
             self.sync_waiting();
-            if let Some(paint) = &mut self.paint {
-                paint.render(&self.model, mask, time, is_browser_start)?;
+            for channel in PaintChannel::ALL {
+                if mask & channel.flag() == 0 {
+                    continue;
+                }
+                let mut presented = Model {
+                    resting: self.model.resting,
+                    tracks: self.model.tracks.clone(),
+                };
+                let mut is_pending = is_browser_start;
+                for property in Property::ALL {
+                    if let Some(track) = &mut presented.tracks[property.index()]
+                        && clock_channel(property, track) == channel
+                        && let Some((_, origin)) = self.pending_clock(property, track)
+                    {
+                        // A rebuilt pending effect opens at its first keyframe. The model
+                        // keeps the original group clock until the browser reports its start.
+                        track.shift_start(time - origin);
+                        is_pending = true;
+                    }
+                }
+                if let Some(paint) = &mut self.paint {
+                    paint.render(&presented, channel.flag(), time, is_pending)?;
+                }
             }
         }
         Ok(())
@@ -1986,19 +2168,13 @@ fn schedule(shared: &Rc<RefCell<State>>, state: &mut State, time: f64) -> Result
         .into_iter()
         .filter_map(|property| {
             let track = state.model.tracks[property.index()].as_ref()?;
-            Some(
-                if state
-                    .owners
-                    .get(&track.clock_owner)
-                    .is_some_and(|owner| owner.pending.is_some())
-                {
-                    time + FRAME
-                } else if track.end() <= time {
-                    time + state.remaining(property, track, time).clamp(FRAME, 0.1)
-                } else {
-                    track.end()
-                },
-            )
+            Some(if state.pending_clock(property, track).is_some() {
+                time + FRAME
+            } else if track.end() <= time {
+                time + state.remaining(property, track, time).clamp(FRAME, 0.1)
+            } else {
+                track.end()
+            })
         })
         .reduce(f64::min)
         .or(state.demote_at);
@@ -2042,6 +2218,24 @@ fn schedule(shared: &Rc<RefCell<State>>, state: &mut State, time: f64) -> Result
     Ok(())
 }
 
+fn reduced_fade(
+    owner: u64,
+    start: f64,
+    duration: f64,
+    from: f64,
+    to: f64,
+    return_to: Option<(f64, f64)>,
+) -> Result<Track, JsValue> {
+    register_reduced_motion_cross_fade().map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let fade =
+        reduced_motion_cross_fade().map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let points = curve_points(&Reflect::get(&fade, &JsValue::from_str("curve"))?)
+        .ok_or_else(|| JsValue::from_str("Reduced-motion fade has an invalid easing curve"))?;
+    Ok(Track::fade(
+        owner, start, duration, from, to, return_to, points,
+    ))
+}
+
 fn schedule_frame(shared: &Rc<RefCell<State>>, state: &mut State) -> Result<(), JsValue> {
     watch_visibility(shared, state)?;
     let has_work = state.owners.values().any(|owner| owner.pending.is_some())
@@ -2056,6 +2250,13 @@ fn schedule_frame(shared: &Rc<RefCell<State>>, state: &mut State) -> Result<(), 
     let Some(view) = web_sys::window().or_else(|| state.window()) else {
         return Ok(());
     };
+    // The canonical optional frame source is absent in structural/SSR hosts.
+    // Compositor completion still has its independent timer in those hosts.
+    if state.request_frame.is_none()
+        && !Reflect::get(&view, &JsValue::from_str("requestAnimationFrame"))?.is_function()
+    {
+        return Ok(());
+    }
     // A supplied frame source can keep drawing while its page is hidden.
     if state.request_frame.is_none() && state.is_page_hidden() {
         state.flush_waiting(state.now(), false, None)?;
@@ -2125,12 +2326,11 @@ fn watch_visibility(shared: &Rc<RefCell<State>>, state: &mut State) -> Result<()
         .and_then(|view| view.document())
         .into_iter()
         .collect();
-    if state.request_frame.is_none() {
-        if let Some(page) = web_sys::window().and_then(|view| view.document()) {
-            if !pages.contains(&page) {
-                pages.push(page);
-            }
-        }
+    if state.request_frame.is_none()
+        && let Some(page) = web_sys::window().and_then(|view| view.document())
+        && !pages.contains(&page)
+    {
+        pages.push(page);
     }
     let weak = Rc::downgrade(shared);
     let callback = Closure::<dyn FnMut(Event)>::own_aborting(move |_| {
@@ -2167,8 +2367,46 @@ fn watch_visibility(shared: &Rc<RefCell<State>>, state: &mut State) -> Result<()
     Ok(())
 }
 
+fn should_set_start(clock: EffectClock, is_corrected: bool) -> bool {
+    // Setting startTime on a paused animation clears its hold; setting it on a pending,
+    // sought animation discards the seek. Neither is ours to restart.
+    if matches!(
+        clock.state,
+        Some(EffectPlayState::Idle | EffectPlayState::Paused | EffectPlayState::Finished)
+    ) || (clock.is_pending && clock.current.is_some_and(|time| time != 0.0))
+    {
+        return false;
+    }
+    is_corrected || clock.start.is_none()
+}
+
+fn clock_channel(property: Property, track: &Track) -> PaintChannel {
+    if track.is_jump() {
+        PaintChannel::for_property(Property::Opacity)
+    } else {
+        PaintChannel::for_property(property)
+    }
+}
+
 fn paint_mask(property: Property) -> u8 {
     PaintChannel::for_property(property).flag()
+}
+
+fn finish_owner(
+    owner: Owner,
+    result: Result<bool, JsValue>,
+    time: f64,
+    notifications: &mut Notifications,
+) {
+    notifications.push(Box::new(move || {
+        let start = owner.pending.unwrap_or(time);
+        for started in owner.started.into_iter().chain(owner.inherited_starts) {
+            started(start);
+        }
+        if let Some(finished) = owner.finished {
+            finished(result);
+        }
+    }));
 }
 
 fn notify(notifications: Notifications) {
@@ -2182,8 +2420,11 @@ mod tests {
     use std::cell::RefCell;
     use std::rc::Rc;
 
-    use super::{Call, Notifications, OPACITY, Owner, Property, Reduction, State, notify};
-    use crate::motion::animator::{PROPERTY_COUNT, PartialValues};
+    use super::{
+        Call, DeferredStart, EffectClock, EffectPlayState, Notifications, OPACITY, Owner,
+        PaintChannel, Property, Reduction, State, notify, should_set_start,
+    };
+    use crate::motion::animator::{PROPERTY_COUNT, PartialValues, PlayCurve, Track};
 
     fn call(state: &mut State, id: u64, results: &Rc<RefCell<Vec<(u64, bool)>>>) -> Call {
         let results = results.clone();
@@ -2191,7 +2432,9 @@ mod tests {
             id,
             Owner {
                 started: None,
-                finished: Box::new(move |result| results.borrow_mut().push((id, result.unwrap()))),
+                finished: Some(Box::new(move |result| {
+                    results.borrow_mut().push((id, result.unwrap()));
+                })),
                 pending: None,
                 joined: None,
                 carried_to: None,
@@ -2201,7 +2444,9 @@ mod tests {
                 has_framed: false,
                 made_in_frame: false,
                 created_frame: None,
-                latest: None,
+                latest: [None; 4],
+                released_channels: 0,
+                awaiting_channels: 0,
                 inherited_starts: Vec::new(),
             },
         );
@@ -2231,6 +2476,199 @@ mod tests {
         let mut notifications = Vec::new();
         state.refresh(time, &mut notifications).unwrap();
         notify(notifications);
+    }
+
+    fn accelerating_track(owner: u64, start: f64) -> Track {
+        Track::play(
+            owner,
+            start,
+            PlayCurve::new(10.0, Rc::new(|time| (time * time, 2.0 * time))).unwrap(),
+        )
+    }
+
+    #[test]
+    fn pending_channels_keep_distinct_dates_after_a_late_takeover() {
+        let mut state = State {
+            clock: Some(Rc::new(|| 1.0)),
+            ..Default::default()
+        };
+        let results = Rc::new(RefCell::new(Vec::new()));
+        call(&mut state, 1, &results);
+        let x = Property::X.index();
+        let scale = Property::ScaleX.index();
+        state.model.tracks[x] = Some(accelerating_track(1, 0.0));
+        state.model.tracks[scale] = Some(accelerating_track(1, 0.0));
+        let owner = state.owners.get_mut(&1).unwrap();
+        owner.pending = Some(0.0);
+
+        assert_eq!(state.sample(Property::X, 0.5), (0.0, 1.0));
+        let owner = state.owners.get_mut(&1).unwrap();
+        owner.latest[PaintChannel::Translate as usize] = Some(0.2);
+        owner.latest[PaintChannel::Scale as usize] = Some(0.35);
+        assert!((state.sample(Property::X, 0.5).0 - 0.09).abs() < 1e-12);
+        assert!((state.sample(Property::ScaleX, 0.5).0 - 0.0225).abs() < 1e-12);
+        // Future samples use the same channel date, not the provisional clock.
+        assert!((state.sample(Property::X, 1.5).0 - 1.69).abs() < 1e-12);
+
+        state.prepare_channel_clocks(PaintChannel::Translate.flag(), false);
+        assert_eq!(state.model.tracks[x].as_ref().unwrap().origin(), 0.2);
+        state.shift_clock(1, 0.7);
+        assert_eq!(state.model.tracks[x].as_ref().unwrap().origin(), 0.2);
+        assert_eq!(state.model.tracks[scale].as_ref().unwrap().origin(), 0.7);
+        assert_eq!(state.native_channels(1), PaintChannel::Scale.flag());
+    }
+
+    #[test]
+    fn a_same_task_replacement_adopts_only_the_rebuilt_channel() {
+        let mut state = State::default();
+        let results = Rc::new(RefCell::new(Vec::new()));
+        call(&mut state, 1, &results);
+        call(&mut state, 2, &results);
+        state.owners.get_mut(&1).unwrap().pending = Some(0.0);
+        for property in [Property::X, Property::Y, Property::ScaleX] {
+            state.model.tracks[property.index()] = Some(accelerating_track(1, 0.0));
+        }
+        let mut notifications = Vec::new();
+        state.replace(
+            Property::X,
+            100.0,
+            Some(accelerating_track(2, 0.1)),
+            0.1,
+            &mut notifications,
+        );
+        notify(notifications);
+        let y = state.model.tracks[Property::Y.index()].as_ref().unwrap();
+        let scale = state.model.tracks[Property::ScaleX.index()]
+            .as_ref()
+            .unwrap();
+        assert_eq!((y.clock_owner, y.origin()), (2, 0.1));
+        assert_eq!((scale.clock_owner, scale.origin()), (1, 0.0));
+        assert_eq!(state.owners.get(&1).unwrap().pending, Some(0.0));
+        assert_eq!(*results.borrow(), vec![(1, false)]);
+    }
+
+    #[test]
+    fn interrupting_one_channel_keeps_the_other_channels_pending_clock() {
+        let mut state = State::default();
+        let results = Rc::new(RefCell::new(Vec::new()));
+        call(&mut state, 1, &results);
+        call(&mut state, 2, &results);
+        state.model.tracks[Property::X.index()] = Some(accelerating_track(1, 0.0));
+        state.model.tracks[Property::ScaleX.index()] = Some(accelerating_track(1, 0.0));
+        let owner = state.owners.get_mut(&1).unwrap();
+        owner.pending = Some(0.0);
+        owner.latest[PaintChannel::Translate as usize] = Some(0.2);
+        owner.latest[PaintChannel::Scale as usize] = Some(0.2);
+        let mut notifications = Vec::new();
+        state.replace(
+            Property::X,
+            100.0,
+            Some(accelerating_track(2, 0.5)),
+            0.5,
+            &mut notifications,
+        );
+        notify(notifications);
+        assert_eq!(*results.borrow(), vec![(1, false)]);
+        assert_eq!(state.owners.get(&1).unwrap().pending, Some(0.0));
+        assert_eq!(
+            state.model.tracks[Property::ScaleX.index()]
+                .as_ref()
+                .unwrap()
+                .clock_owner,
+            1
+        );
+        state.shift_clock(1, 0.8);
+        assert_eq!(
+            state.model.tracks[Property::ScaleX.index()]
+                .as_ref()
+                .unwrap()
+                .origin(),
+            0.8
+        );
+        assert_eq!(
+            state.model.tracks[Property::X.index()]
+                .as_ref()
+                .unwrap()
+                .origin(),
+            0.5
+        );
+    }
+
+    #[test]
+    fn blocked_start_correction_leaves_pauses_seeks_and_cancellations_alone() {
+        let running = EffectClock {
+            state: Some(EffectPlayState::Running),
+            start: Some(0.0),
+            current: Some(0.0),
+            is_pending: false,
+        };
+        assert!(should_set_start(running, true));
+        assert!(!should_set_start(running, false));
+        assert!(!should_set_start(
+            EffectClock {
+                state: Some(EffectPlayState::Paused),
+                current: Some(0.04),
+                ..running
+            },
+            true
+        ));
+        assert!(!should_set_start(
+            EffectClock {
+                is_pending: true,
+                current: Some(0.04),
+                ..running
+            },
+            true
+        ));
+        assert!(!should_set_start(
+            EffectClock {
+                state: Some(EffectPlayState::Idle),
+                ..running
+            },
+            true
+        ));
+        assert!(!should_set_start(
+            EffectClock {
+                state: Some(EffectPlayState::Finished),
+                ..running
+            },
+            true
+        ));
+    }
+
+    #[test]
+    fn joining_a_pending_dip_preserves_its_frame_and_channel_clock() {
+        let mut state = State::default();
+        let results = Rc::new(RefCell::new(Vec::new()));
+        let mut first = call(&mut state, 1, &results);
+        let mut targets = [None; PROPERTY_COUNT];
+        targets[Property::X.index()] = Some(100.0);
+        targets[OPACITY] = Some(0.6);
+        reduce(&mut state, &mut first, targets, 0.0);
+        let owner = state.owners.get_mut(&1).unwrap();
+        owner.pending = Some(0.0);
+        owner.latest[PaintChannel::Opacity as usize] = Some(0.02);
+        owner.has_framed = true;
+        owner.made_in_frame = true;
+        owner.created_frame = Some(7);
+        owner.awaiting_channels = PaintChannel::Opacity.flag();
+        owner.deferred = Some(DeferredStart {
+            frames: 1,
+            channels: PaintChannel::Opacity.flag(),
+        });
+        let mut second = call(&mut state, 2, &results);
+        targets = [None; PROPERTY_COUNT];
+        targets[OPACITY] = Some(0.6);
+        reduce(&mut state, &mut second, targets, 0.01);
+        let owner = state.owners.get(&2).unwrap();
+        assert_eq!(owner.pending, Some(0.0));
+        assert_eq!(owner.latest[PaintChannel::Opacity as usize], Some(0.02));
+        assert!(owner.has_framed);
+        assert!(owner.made_in_frame);
+        assert_eq!(owner.created_frame, Some(7));
+        assert_eq!(owner.awaiting_channels, PaintChannel::Opacity.flag());
+        assert_eq!(owner.deferred.as_ref().unwrap().frames, 1);
+        assert_eq!(*results.borrow(), vec![(1, false)]);
     }
 
     #[test]

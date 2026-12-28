@@ -52,11 +52,11 @@ impl Registry {
         }
         let watchers = Array::from(self.watchers.as_ref());
         for watcher in watchers.iter().map(JsCast::unchecked_into::<Function>) {
-            if let Err(error) = watcher.call0(&JsValue::UNDEFINED) {
-                if let Some(window) = web_sys::window() {
-                    let throw = Closure::once_into_js(move || Err::<(), _>(error));
-                    window.queue_microtask(throw.unchecked_ref());
-                }
+            if let Err(error) = watcher.call0(&JsValue::UNDEFINED)
+                && let Some(window) = web_sys::window()
+            {
+                let throw = Closure::once_into_js(move || Err::<(), _>(error));
+                window.queue_microtask(throw.unchecked_ref());
             }
         }
     }

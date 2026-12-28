@@ -96,13 +96,12 @@ pub(crate) fn short(value: f64) -> String {
         return number_text(value);
     }
     #[cfg(target_arch = "wasm32")]
-    if let Ok(rounded) = Number::from(value).to_precision(6) {
-        if let Some(rounded) = rounded
+    if let Ok(rounded) = Number::from(value).to_precision(6)
+        && let Some(rounded) = rounded
             .as_string()
             .and_then(|text| text.parse::<f64>().ok())
-        {
-            return number_text(rounded);
-        }
+    {
+        return number_text(rounded);
     }
     // Converting the precision-rounded value back to a number discards trailing zeroes.
     let rounded = format!("{value:.5e}").parse::<f64>().unwrap_or(value);

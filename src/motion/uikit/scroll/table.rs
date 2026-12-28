@@ -7,9 +7,10 @@ use web_sys::js_sys::Object;
 use super::super::super::role_value::browser::{record, spring_object};
 use super::super::super::roles::{RegisterOptions, RegistryError, with_roles};
 use super::super::super::spring::SpringDescription;
+use super::DELAYS_CONTENT_TOUCHES_MS;
 use super::constants::{
-    BOUNCE, DELAYS_CONTENT_TOUCHES_MS, FAST_DECELERATION_RATE, NORMAL_DECELERATION_RATE,
-    RUBBER_BAND_COEFFICIENT, SCROLL_TO_TOP_RATE,
+    BOUNCE, FAST_DECELERATION_RATE, NORMAL_DECELERATION_RATE, RUBBER_BAND_COEFFICIENT,
+    SCROLL_TO_TOP_RATE,
 };
 
 thread_local! {

@@ -81,10 +81,10 @@ pub(super) fn number_text(value: f64) -> String {
         });
     }
     #[cfg(target_arch = "wasm32")]
-    if let Ok(text) = Number::from(value).to_string_with_radix(10) {
-        if let Some(text) = text.as_string() {
-            return text;
-        }
+    if let Ok(text) = Number::from(value).to_string_with_radix(10)
+        && let Some(text) = text.as_string()
+    {
+        return text;
     }
     let abs = value.abs();
     if (1e-6..1e21).contains(&abs) {

@@ -2,10 +2,8 @@
 
 use std::rc::Rc;
 
-use super::bezier::sample as sample_bezier;
-use super::coast::Coast;
+use super::bezier::cubic_bezier;
 use super::spring::Spring;
-use super::uikit::timing::MOVE_CURVE;
 
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod browser;
@@ -63,11 +61,13 @@ impl Property {
     }
 }
 
+pub(crate) type SharedCurve = Rc<dyn Fn(f64) -> (f64, f64)>;
+
 #[derive(Clone)]
 pub(crate) struct PlayCurve {
     duration: f64,
     pub(crate) is_transition: bool,
-    sample: Rc<dyn Fn(f64) -> (f64, f64)>,
+    sample: SharedCurve,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -76,17 +76,14 @@ pub(crate) enum CurveError {
 }
 
 impl PlayCurve {
-    pub(crate) fn new(
-        duration: f64,
-        sample: impl Fn(f64) -> (f64, f64) + 'static,
-    ) -> Result<Self, CurveError> {
+    pub(crate) fn new(duration: f64, sample: SharedCurve) -> Result<Self, CurveError> {
         if !duration.is_finite() || duration < 0.0 {
             return Err(CurveError::InvalidDuration);
         }
         Ok(Self {
             duration,
             is_transition: false,
-            sample: Rc::new(sample),
+            sample,
         })
     }
 
@@ -101,11 +98,12 @@ impl PlayCurve {
 
 #[derive(Clone)]
 enum Curve {
-    Analytic(Rc<dyn Fn(f64) -> (f64, f64)>),
+    Analytic(SharedCurve),
     Jump(f64),
     Fade {
         from: f64,
         return_to: Option<(f64, f64)>,
+        points: [f64; 4],
     },
 }
 
@@ -118,6 +116,7 @@ pub(crate) struct Track {
     pub(crate) target: f64,
     curve: Curve,
     spring: Option<Spring>,
+    source: Option<SharedCurve>,
     offset: f64,
 }
 
@@ -143,24 +142,23 @@ impl Track {
         track
     }
 
-    pub(crate) fn coast(owner: u64, start: f64, coast: Coast) -> Self {
-        Self::new(
+    pub(crate) fn play(owner: u64, start: f64, curve: PlayCurve) -> Self {
+        let duration = curve.duration();
+        let mut track = Self::new(
             owner,
             start,
-            coast.duration,
-            coast.end,
-            Curve::Analytic(Rc::new(move |t| coast.sample(t))),
-        )
+            duration,
+            curve.sample(duration).0,
+            Curve::Analytic(curve.sample.clone()),
+        );
+        track.source = Some(curve.sample);
+        track
     }
 
-    pub(crate) fn play(owner: u64, start: f64, curve: PlayCurve) -> Self {
-        Self::new(
-            owner,
-            start,
-            curve.duration,
-            curve.sample(curve.duration).0,
-            Curve::Analytic(curve.sample),
-        )
+    /// Identity of an unmodified source curve for one-task bake reuse.
+    /// Holding this Rc also prevents address reuse while a cache entry exists.
+    pub(crate) fn shared_curve(&self) -> Option<SharedCurve> {
+        self.source.clone()
     }
 
     pub(crate) fn additive(self, old: Self) -> Self {
@@ -201,20 +199,21 @@ impl Track {
         delta: f64,
         towards: Option<f64>,
     ) -> Self {
-        if let Some(spring) = self.spring {
-            if !towards.is_some_and(|to| (self.target + delta - to).abs() <= 1e-6) {
-                let (from, velocity) = self.sample(time, false);
-                return Self::spring(
-                    self.owner,
-                    time,
-                    spring,
-                    property,
-                    from + delta,
-                    self.target,
-                    velocity,
-                );
-            }
+        if let Some(spring) = self.spring
+            && !towards.is_some_and(|to| (self.target + delta - to).abs() <= 1e-6)
+        {
+            let (from, velocity) = self.sample(time, false);
+            return Self::spring(
+                self.owner,
+                time,
+                spring,
+                property,
+                from + delta,
+                self.target,
+                velocity,
+            );
         }
+        self.source = None;
         self.offset += delta;
         self.target += delta;
         self
@@ -231,8 +230,19 @@ impl Track {
         from: f64,
         to: f64,
         return_to: Option<(f64, f64)>,
+        points: [f64; 4],
     ) -> Self {
-        Self::new(owner, start, duration, to, Curve::Fade { from, return_to })
+        Self::new(
+            owner,
+            start,
+            duration,
+            to,
+            Curve::Fade {
+                from,
+                return_to,
+                points,
+            },
+        )
     }
 
     pub(crate) fn fade_heading(&self) -> f64 {
@@ -248,6 +258,7 @@ impl Track {
     pub(crate) fn dip_return(&self, time: f64) -> Option<Self> {
         let Curve::Fade {
             return_to: Some((to, duration)),
+            points,
             ..
         } = self.curve
         else {
@@ -260,6 +271,7 @@ impl Track {
             self.target,
             to + self.offset,
             None,
+            points,
         ))
     }
 
@@ -272,6 +284,7 @@ impl Track {
             target,
             curve,
             spring: None,
+            source: None,
             offset: 0.0,
         }
     }
@@ -318,9 +331,13 @@ impl Track {
         let (value, speed) = match &self.curve {
             Curve::Analytic(sample) => sample(elapsed),
             Curve::Jump(from) => (*from, 0.0),
-            Curve::Fade { from, .. } => {
-                fade(*from, self.target - self.offset, elapsed, self.duration)
-            }
+            Curve::Fade { from, points, .. } => fade(
+                *from,
+                self.target - self.offset,
+                elapsed,
+                self.duration,
+                *points,
+            ),
         };
         (
             value + self.offset,
@@ -329,11 +346,9 @@ impl Track {
     }
 }
 
-fn fade(from: f64, to: f64, elapsed: f64, duration: f64) -> (f64, f64) {
-    let value = |t: f64| {
-        let (progress, _) = sample_bezier(MOVE_CURVE, (t / duration).clamp(0.0, 1.0));
-        from + progress * (to - from)
-    };
+fn fade(from: f64, to: f64, elapsed: f64, duration: f64, points: [f64; 4]) -> (f64, f64) {
+    let curve = cubic_bezier(points);
+    let value = |t: f64| from + curve((t / duration).clamp(0.0, 1.0)) * (to - from);
     let left = (elapsed - 0.0005).max(0.0);
     let right = elapsed + 0.0005;
     (

@@ -14,13 +14,15 @@ use super::animator::{Model, PartialValues, Property, Track};
 
 pub(crate) mod custom;
 pub(crate) mod offsets;
+mod reuse;
 
 use self::custom::CustomChannel;
+use self::reuse::{baked_frames, remember_frames, shared_sample_times, task_bake_key};
 
 pub(crate) const END_HOLD_MS: f64 = 60_000.0;
 const END_HOLD_SECONDS: f64 = END_HOLD_MS / 1000.0;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum PaintChannel {
     Translate,
     Scale,
@@ -156,6 +158,23 @@ struct TranslationPresentation {
     baked_at: f64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EffectPlayState {
+    Idle,
+    Running,
+    Paused,
+    Finished,
+}
+
+/// Read-only native animation clock; start and current times are seconds.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct EffectClock {
+    pub(crate) state: Option<EffectPlayState>,
+    pub(crate) start: Option<f64>,
+    pub(crate) current: Option<f64>,
+    pub(crate) is_pending: bool,
+}
+
 struct Effect {
     native: JsValue,
     span: f64,
@@ -268,10 +287,10 @@ impl Paint {
     }
 
     pub(crate) fn release_opacity(&mut self) -> Result<(), JsValue> {
-        if self.pseudo.is_some() {
-            if let Some(effect) = self.effects[PaintChannel::Opacity as usize].take() {
-                effect.cancel()?;
-            }
+        if self.pseudo.is_some()
+            && let Some(effect) = self.effects[PaintChannel::Opacity as usize].take()
+        {
+            effect.cancel()?;
         }
         if let Some((value, priority)) = self.opacity_baseline.take() {
             restore(&self.element.style(), "opacity", &value, &priority)?;
@@ -329,6 +348,40 @@ impl Paint {
         self.promotion
             .take()
             .map_or(Ok(()), |lease| lease.release())
+    }
+
+    pub(crate) fn effect_clock(&self, channel: PaintChannel) -> Option<EffectClock> {
+        let native = &self.effects[channel as usize].as_ref()?.native;
+        let state = match play_state(native).as_deref() {
+            Some("idle") => Some(EffectPlayState::Idle),
+            Some("running") => Some(EffectPlayState::Running),
+            Some("paused") => Some(EffectPlayState::Paused),
+            Some("finished") => Some(EffectPlayState::Finished),
+            _ => None,
+        };
+        Some(EffectClock {
+            state,
+            start: animation_time(native, "startTime"),
+            current: animation_time(native, "currentTime"),
+            is_pending: Reflect::get(native, &"pending".into())
+                .ok()
+                .and_then(|value| value.as_bool())
+                .unwrap_or(false),
+        })
+    }
+
+    pub(crate) fn set_effect_start(&self, channel: PaintChannel, time: f64) -> Result<(), JsValue> {
+        let effect = self.effects[channel as usize].as_ref().ok_or_else(|| {
+            JsValue::from_str("Cannot set start time: channel has no native effect")
+        })?;
+        if !time.is_finite() {
+            return Err(JsValue::from_str("Animation start time must be finite"));
+        }
+        field(
+            &Object::from(effect.native.clone()),
+            "startTime",
+            &(time * 1000.0).into(),
+        )
     }
 
     pub(crate) fn start_time(&self, mask: u8) -> Option<f64> {
@@ -391,15 +444,15 @@ impl Paint {
         let channel = PaintChannel::for_property(property);
         self.effects[channel as usize]
             .as_ref()
-            .and_then(|effect| {
+            .map(|effect| {
                 let elapsed = match play_state(&effect.native).as_deref() {
-                    Some("finished") => return Some(0.0),
+                    Some("finished") => return 0.0,
                     Some("running") => {
                         let start = animation_time(&effect.native, "startTime");
                         let current = animation_time(&effect.native, "currentTime");
                         if uses_wall_time || current.is_none() {
                             let Some(start) = start else {
-                                return Some(effect.span.max(1.0 / 60.0));
+                                return effect.span.max(1.0 / 60.0);
                             };
                             now - start
                         } else {
@@ -408,7 +461,7 @@ impl Paint {
                     }
                     _ => animation_time(&effect.native, "currentTime").unwrap_or_default(),
                 };
-                Some((effect.span - elapsed).max(0.0))
+                (effect.span - elapsed).max(0.0)
             })
             .unwrap_or(0.0)
     }
@@ -812,6 +865,65 @@ fn animate(
     dpr: f64,
     is_browser_start: bool,
 ) -> Result<JsValue, JsValue> {
+    let key = if target.pseudo.is_none() && target.custom.is_none() {
+        task_bake_key(channel, model, start, end, dpr)
+    } else {
+        None
+    };
+    let baked = key.as_ref().and_then(baked_frames);
+    let frames = if let Some(baked) = &baked {
+        baked.frames.clone()
+    } else {
+        bake_frames(&target, channel, model, start, end, dpr)?
+    };
+    let effect = if let Some(copy) = baked
+        .as_ref()
+        .map(|baked| baked.copy_animation(target.element))
+        .transpose()?
+        .flatten()
+    {
+        copy
+    } else {
+        let options = Object::new();
+        let duration = end - start + END_HOLD_SECONDS;
+        field(&options, "duration", &JsValue::from_f64(duration * 1000.0))?;
+        field(&options, "fill", &JsValue::from_str("both"))?;
+        if let Some(pseudo) = target.pseudo {
+            field(&options, "pseudoElement", &JsValue::from_str(pseudo))?;
+        }
+        method(target.element, "animate")?.call2(target.element, &frames, &options)?
+    };
+    if baked.is_none()
+        && let Some(key) = key
+    {
+        remember_frames(key, frames, &effect);
+    }
+    if is_browser_start {
+        // Cancelling an effect before its first committed frame rejects `ready`.
+        if let Ok(ready) = Reflect::get(&effect, &JsValue::from_str("ready"))
+            && let Ok(catch) = method(&ready, "catch")
+        {
+            let ignore = Closure::<dyn FnMut(JsValue)>::new(|_| {}).into_js_value();
+            let _ = catch.call1(&ready, &ignore);
+        }
+    } else {
+        Reflect::set(
+            &effect,
+            &JsValue::from_str("startTime"),
+            &JsValue::from_f64(start * 1000.0),
+        )?;
+    }
+    Ok(effect)
+}
+
+fn bake_frames(
+    target: &BakeTarget<'_>,
+    channel: PaintChannel,
+    model: &Model,
+    start: f64,
+    end: f64,
+    dpr: f64,
+) -> Result<Array, JsValue> {
     let frames = Array::new();
     let duration = end - start + END_HOLD_SECONDS;
     let times = sample_times(model, channel, start, end, dpr);
@@ -844,29 +956,7 @@ fn animate(
     }
     // A compositor effect can reach its endpoint while the main thread is blocked.
     write(end, 1.0)?;
-    let options = Object::new();
-    field(&options, "duration", &JsValue::from_f64(duration * 1000.0))?;
-    field(&options, "fill", &JsValue::from_str("both"))?;
-    if let Some(pseudo) = target.pseudo {
-        field(&options, "pseudoElement", &JsValue::from_str(pseudo))?;
-    }
-    let effect = method(target.element, "animate")?.call2(target.element, &frames, &options)?;
-    if is_browser_start {
-        // Cancelling an effect before its first committed frame rejects `ready`.
-        if let Ok(ready) = Reflect::get(&effect, &JsValue::from_str("ready")) {
-            if let Ok(catch) = method(&ready, "catch") {
-                let ignore = Closure::<dyn FnMut(JsValue)>::new(|_| {}).into_js_value();
-                let _ = catch.call1(&ready, &ignore);
-            }
-        }
-    } else {
-        Reflect::set(
-            &effect,
-            &JsValue::from_str("startTime"),
-            &JsValue::from_f64(start * 1000.0),
-        )?;
-    }
-    Ok(effect)
+    Ok(frames)
 }
 
 fn sample_times(model: &Model, channel: PaintChannel, start: f64, end: f64, dpr: f64) -> Vec<f64> {
@@ -887,14 +977,17 @@ fn sample_times(model: &Model, channel: PaintChannel, start: f64, end: f64, dpr:
             }
             let tolerance =
                 property.tolerance() * scale / if property.is_translate() { dpr } else { 1.0 };
-            let sample = |time| model.presented_value(property, time);
-            let steps = (((to - from) * 30.0).ceil() as usize).max(1);
-            times.push(from);
-            for step in 0..steps {
-                let a = from + (to - from) * step as f64 / steps as f64;
-                let b = from + (to - from) * (step + 1) as f64 / steps as f64;
-                split_samples(&sample, tolerance, a, b, 0, &mut times);
-            }
+            times.extend(shared_sample_times(track, start, end, tolerance, || {
+                let sample = |time| model.presented_value(property, time);
+                let steps = (((to - from) * 30.0).ceil() as usize).max(1);
+                let mut sampled = vec![from];
+                for step in 0..steps {
+                    let a = from + (to - from) * step as f64 / steps as f64;
+                    let b = from + (to - from) * (step + 1) as f64 / steps as f64;
+                    split_samples(&sample, tolerance, a, b, 0, &mut sampled);
+                }
+                sampled
+            }));
         }
         times.sort_unstable_by(f64::total_cmp);
         times.dedup();

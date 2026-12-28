@@ -5,9 +5,7 @@ use std::rc::Rc;
 
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
 use web_sys::HtmlElement;
-use web_sys::js_sys::{
-    Array, Function, Map, Object, Promise, RangeError, Reflect, TypeError, WeakMap,
-};
+use web_sys::js_sys::{Array, Function, Map, Object, Promise, Reflect, TypeError, WeakMap};
 
 use self::foundation::mount_namespaces;
 
@@ -15,12 +13,13 @@ use crate::motion::animator::browser::{
     Call, CallOptions, Curves, EngineOptions, Motion, MotionEngine, PROMOTION_LINGER_MS,
     PropertyMask, StartMode,
 };
-use crate::motion::animator::{PROPERTY_COUNT, PartialValues, PlayCurve, Property, Track};
+use crate::motion::animator::{PROPERTY_COUNT, PartialValues, Property, Track};
 use crate::motion::presentation::custom::{Companion, CustomChannel, CustomProperty, CustomSyntax};
 use crate::motion::presentation::{END_HOLD_MS, is_identity_text, now};
 use crate::motion::reduced_motion_plan::{CrossfadeRole, Reduction};
 use crate::motion::uikit::springs::springs;
 use crate::private_attributes::reduced_motion::set_root_reduced_motion_mark;
+use crate::probe_curve::play_curve;
 
 #[path = "probe/foundation.rs"]
 mod foundation;
@@ -415,28 +414,7 @@ fn play_curves(source: &JsValue) -> Result<Curves, JsValue> {
         if curve.is_null_or_undefined() {
             continue;
         }
-        let duration = number(&curve, "duration");
-        let at = field(&curve, "at").dyn_into::<Function>()?;
-        let velocity = field(&curve, "velocity").dyn_into::<Function>()?;
-        let is_transition = field(&curve, "isTransition").as_bool() == Some(true);
-        let mut play = PlayCurve::new(duration, move |elapsed| {
-            let at_time = JsValue::from_f64(elapsed);
-            let read = |function: &Function| {
-                function
-                    .call1(&curve, &at_time)
-                    .ok()
-                    .and_then(|value| value.as_f64())
-                    .unwrap_or(f64::NAN)
-            };
-            (read(&at), read(&velocity))
-        })
-        .map_err(|_| {
-            RangeError::new(&format!(
-                "animator: a curve needs a finite duration ≥ 0 (got {duration})"
-            ))
-        })?;
-        play.is_transition = is_transition;
-        curves[property.index()] = Some(play);
+        curves[property.index()] = Some(play_curve(curve)?);
     }
     Ok(curves)
 }

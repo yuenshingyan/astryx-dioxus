@@ -169,7 +169,11 @@ pub(crate) fn plan_reduced_motion(
                 && (view.has_opacity_curve
                     || view.resting_opacity != 1.0
                     || view.writes_own_opacity));
-        let borrowed = (!owns_opacity).then(|| view.borrowed_opacity.unwrap_or(view.own_opacity));
+        let borrowed = if owns_opacity {
+            None
+        } else {
+            Some(view.borrowed_opacity.unwrap_or(view.own_opacity))
+        };
         if borrowed.is_some_and(|value| value <= SAME_OPACITY) {
             return plan;
         }
@@ -269,6 +273,35 @@ mod tests {
         assert_eq!((fade.from, fade.to), (0.2, 0.0));
         assert_eq!(fade_in.to, 0.4);
         assert!(fade_in.is_borrowed);
+    }
+
+    #[test]
+    fn an_owned_inline_identity_does_not_borrow_stylesheet_opacity() {
+        let mut view = view();
+        view.writes_own_opacity = true;
+        let mut targets = [None; REST.len()];
+        targets[Property::X.index()] = Some(100.0);
+        let plan = plan_reduced_motion(&view, targets, true, None);
+        assert_eq!(plan.borrowed, None);
+        let fade = plan.opacity_fade.unwrap();
+        assert_eq!((fade.from, fade.to), (1.0, 0.0));
+        let fade_in = plan.landing.unwrap().fade_in.unwrap();
+        assert_eq!(fade_in.to, 1.0);
+        assert!(!fade_in.is_borrowed);
+    }
+
+    #[test]
+    fn an_invisible_borrow_lands_without_starting_an_opacity_owner() {
+        let mut view = view();
+        view.own_opacity = 0.0;
+        let mut targets = [None; REST.len()];
+        targets[Property::Y.index()] = Some(40.0);
+        let plan = plan_reduced_motion(&view, targets, true, None);
+        assert_eq!(plan.at_once[Property::Y.index()], Some(40.0));
+        assert_eq!(plan.borrowed, None);
+        assert!(plan.opacity_fade.is_none());
+        assert!(plan.landing.is_none());
+        assert!(plan.holds.iter().all(Option::is_none));
     }
 
     #[test]

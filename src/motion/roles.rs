@@ -156,19 +156,19 @@ impl RoleRegistry {
                     .borrow_mut()
                     .insert(path.clone(), role_id.clone());
             }
-            if let Some(old) = self.motion_role_of(&value) {
-                if get(&old, "id")?.as_string().as_deref() != Some(&role_id) {
-                    value = if Array::is_array(&value) {
-                        Object::freeze(Array::from(&value).unchecked_ref::<Object>()).into()
-                    } else {
-                        let Some(old_leaf) = object(&value) else {
-                            continue;
-                        };
-                        Object::freeze(&copy_record(old_leaf)?).into()
+            if let Some(old) = self.motion_role_of(&value)
+                && get(&old, "id")?.as_string().as_deref() != Some(&role_id)
+            {
+                value = if Array::is_array(&value) {
+                    Object::freeze(Array::from(&value).unchecked_ref::<Object>()).into()
+                } else {
+                    let Some(old_leaf) = object(&value) else {
+                        continue;
                     };
-                    if !Reflect::set(group.as_ref(), &key, &value)? {
-                        return Err(RegistryError::ReadOnlyLeaf(path));
-                    }
+                    Object::freeze(&copy_record(old_leaf)?).into()
+                };
+                if !Reflect::set(group.as_ref(), &key, &value)? {
+                    return Err(RegistryError::ReadOnlyLeaf(path));
                 }
             }
             self.insert_role(&role_id, kind, &value)?;

@@ -119,12 +119,14 @@ fn owner_window(doc: &Document) -> Option<Window> {
 /// The observer can be dropped early when the component unmounts.
 pub(crate) struct BrowserHide(Rc<HideState>);
 
+type HideListener = Closure<dyn Fn(Event)>;
+
 struct HideState {
     popover: Element,
     view: Window,
     operations: Operations,
     is_finished: Cell<bool>,
-    listener: RefCell<Option<Closure<dyn Fn(Event)>>>,
+    listener: RefCell<Option<HideListener>>,
     timer: RefCell<Option<HideTimer>>,
 }
 
