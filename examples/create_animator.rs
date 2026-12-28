@@ -148,7 +148,7 @@ mod browser {
             for handle in self.handles.borrow_mut().drain(..) {
                 let _ = handle.destroy();
             }
-            let _ = Reflect::delete_property(self.view.unchecked_ref(), &GLOBAL.into());
+            let _ = Reflect::delete_property(self.view.unchecked_ref::<Object>(), &GLOBAL.into());
         }
     }
 
@@ -273,7 +273,7 @@ mod browser {
                 let state = live(&attachable)?;
                 let handle = create_animator().map_err(animator_error)?;
                 let pair = Object::new();
-                set(&pair, "animator", &handle_object(&handle)?)?;
+                set(&pair, "animator", &handle_object(&handle)?.into())?;
                 state.handles.borrow_mut().push(handle.clone());
                 bind!(
                     pair,
@@ -307,8 +307,8 @@ mod browser {
                 state.cleanup();
             }
         });
-        set(&object, "spring", &spring_object()?)?;
-        set(&object, "decay", &decay_object()?)?;
+        set(&object, "spring", &spring_object()?.into())?;
+        set(&object, "decay", &decay_object()?.into())?;
         let springs = Object::new();
         let state_change = Object::new();
         set(&state_change, "response", &0.55.into())?;

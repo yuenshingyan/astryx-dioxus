@@ -206,11 +206,11 @@ impl AnimatorDom {
             return Ok(());
         }
         if previous.is_some() {
-            // The old node keeps its presented values. Only the model for the
-            // next attachment returns to rest, as in createAttachableAnimator.
+            // Detach before stopping so the outgoing node keeps its inline
+            // channel styles. Only the detached model returns to rest.
             self.engine
-                .stop([true; PROPERTY_COUNT], None)
-                .and_then(|()| self.engine.attach(None))
+                .attach(None)
+                .and_then(|()| self.engine.stop([true; PROPERTY_COUNT], None))
                 .and_then(|()| self.engine.set(REST.map(Some), false))
                 .map_err(|_| AnimatorError::AttachmentFailed)?;
         }

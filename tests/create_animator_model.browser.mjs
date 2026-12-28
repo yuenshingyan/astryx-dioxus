@@ -101,7 +101,7 @@ try {
         const due = kind === 'frame'
           ? (Math.floor(time / FRAME_MS) + 1) * FRAME_MS
           : time + Math.max(delayMs(delay), isDispatching ? 1 : 0);
-        callbacks.set(id, {id, kind, callback, args, due, interval});
+        callbacks.set(id, {id, kind, callback, args, due, interval, createdAt: new Error().stack});
         return id;
       };
       const advance = async ms => {
@@ -427,7 +427,7 @@ try {
           F?.cleanup();
           await advance(2 * FRAME_MS);
           check(recorded.every(animation => animation.cancelled), 'Owned recording animations cancelled');
-          const pending = [...callbacks.values()].map(({kind, due}) => ({kind, due}));
+          const pending = [...callbacks.values()].map(({kind, due, createdAt}) => ({kind, due, createdAt}));
           // These are callbacks captured during the controlled window, not a
           // claim about all unrelated runtime timers in the native page.
           check(pending.length === 0, 'Captured model callbacks remain after owned teardown and two frames', pending);
