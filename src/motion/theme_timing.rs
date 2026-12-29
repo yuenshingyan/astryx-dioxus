@@ -93,6 +93,33 @@ pub(crate) fn read_theme_timing_tokens(
     })
 }
 
+/// Read the first transition, including browser-supported non-Bézier easing.
+pub(crate) fn read_first_transition(element: &Element) -> Option<ThemeTiming> {
+    let view = element.owner_document()?.default_view()?;
+    let style = view.get_computed_style(element).ok().flatten()?;
+    let durations = style.get_property_value("transition-duration").ok()?;
+    let easings = style
+        .get_property_value("transition-timing-function")
+        .ok()?;
+    Some(ThemeTiming {
+        duration_ms: time_ms(durations.split(',').next()?.trim())?,
+        easing: first_css_list_item(&easings).to_owned(),
+    })
+}
+
+fn first_css_list_item(value: &str) -> &str {
+    let mut depth = 0_usize;
+    for (index, character) in value.char_indices() {
+        match character {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => return value[..index].trim(),
+            _ => {}
+        }
+    }
+    value.trim()
+}
+
 fn time_ms(text: &str) -> Option<f64> {
     let (value, scale) = text
         .strip_suffix("ms")

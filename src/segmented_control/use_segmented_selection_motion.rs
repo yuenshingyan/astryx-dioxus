@@ -11,6 +11,7 @@ use web_sys::{
 };
 
 use super::browser::{ITEM, Observation, is_enabled, is_selected, items, owns};
+use crate::motion::theme_timing::read_first_transition;
 use crate::utils::input_stream::{InputListenerOptions, InputSubscription, listen_input};
 use crate::utils::shared_resize_observer::{ResizeBox, ResizeObservation};
 
@@ -139,6 +140,8 @@ impl Drop for SelectionMotion {
             "transform",
             "opacity",
             "fade-opacity",
+            "duration",
+            "easing",
         ] {
             let _ = style.remove_property(&format!("--_segmented-{property}"));
         }
@@ -373,8 +376,40 @@ impl Controller {
         }))
     }
 
+    fn sync_fine_timing(&self, transition: Transition) {
+        if !self.coarse.matches()
+            && !self.reduced.matches()
+            && matches!(transition, Transition::Move(_))
+        {
+            // Read the committed destination, not the previous controller selection.
+            // The transition longhands remain readable when a carry disables its property.
+            let timing = self
+                .options
+                .borrow()
+                .iter()
+                .find(|item| is_selected(item))
+                .and_then(|item| read_first_transition(item));
+            self.style(
+                "duration",
+                &format!(
+                    "{}ms",
+                    timing.as_ref().map_or(0.0, |timing| timing.duration_ms)
+                ),
+            );
+            self.style(
+                "easing",
+                timing.as_ref().map_or("linear", |timing| &timing.easing),
+            );
+        } else {
+            let style = self.root.style();
+            let _ = style.remove_property("--_segmented-duration");
+            let _ = style.remove_property("--_segmented-easing");
+        }
+    }
+
     fn settle(&self, geometry: Option<BoxGeometry>, transition: Transition) {
         let _ = self.root.remove_attribute(TRANSITION);
+        self.sync_fine_timing(transition);
         let _ = self
             .root
             .toggle_attribute_with_force(LENS, geometry.is_some() && !self.forced.matches());

@@ -5055,7 +5055,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-segmented-control[data-segmented-transition]::before,
   .astryx-segmented-control[data-segmented-transition]::after {
-    transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
+    transition: transform var(--_segmented-duration, var(--duration-fast)) var(--_segmented-easing, var(--ease-standard)), opacity var(--_segmented-duration, var(--duration-fast)) var(--_segmented-easing, var(--ease-standard));
   }
   .astryx-segmented-control__item {
     display: inline-flex;
@@ -5075,6 +5075,10 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     cursor: pointer;
     touch-action: pan-y pinch-zoom;
     user-select: none;
+    /* The root paints selection; retain its clock without adding an ink fade. */
+    transition-property: none;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
   }
   .astryx-segmented-control:not([data-fill]) > .astryx-segmented-control__item[data-icon-only] { flex-shrink: 0; }
   .astryx-segmented-control__item[aria-checked="true"] { color: var(--color-text-primary); background-color: var(--color-background-surface); font-weight: var(--font-weight-semibold); box-shadow: var(--_segmented-boundary); }

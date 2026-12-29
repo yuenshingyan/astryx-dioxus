@@ -159,6 +159,12 @@ and ran the standalone Node keyboard test and diff whitespace check. Cargo,
 Chrome, and integration suites were not run; pinned appearance remains blocked
 on the reference captures and raster comparison described above.
 
+## Rust-only fine-pointer timing follow-up
+
+The fine-pointer lens now reads the committed destination item's first computed transition duration and easing, as `settleLens` does at the pin. The item keeps timing longhands with its property disabled: the existing port paints selection on the root and keeps ink and hover paint immediate. Coarse-pointer and reduced-motion settling retain their existing paths. Browser-native CSS handles the easing; no Bézier-only conversion is substituted for `linear()` or `steps()`.
+
+`segmented_control_theme_timing.browser.mjs` passed calculated and multi-value durations, Bézier, `linear()` and `steps()` easing, zero duration, and preference cleanup against compiled Rust. The existing `segmented_control` and `segmented_control_closure` browser assertions passed unchanged. An initial regression from adding item-color transitions is retained in `segmented_control-first-timing-1.log`; those unrequested transitions were removed, not hidden by changing assertions. This does not complete the missing coarse spring, velocity, device or pinned-appearance gates below.
+
 ## Blocked verification and remaining differences
 
 The Node keyboard test, a DOM-stub smoke check for reduced-motion release and Escape, browser-script syntax, targeted Rust formatting, and diff whitespace checks ran locally. The new SSR tests, browser interactions and computed contrast, screen-reader checks, and shared check suite were not run in the assigned worktree. Browser verification needs the coordinator's showcase build and regenerated `assets/astryx.css`. The browser script includes the showcase’s external Board reset to check motion after a caller-driven value change.
