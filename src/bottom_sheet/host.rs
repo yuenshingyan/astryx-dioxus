@@ -12,6 +12,8 @@ use web_sys::{
 use super::panel::{Panel, PanelBindings, PanelElements};
 use super::sheet_gestures::Gestures;
 use super::stack::Stack;
+use crate::motion::resolve_motion::MoveTiming;
+use crate::private_attributes::reduced_motion::theme_reduces_motion;
 use crate::utils::input_stream::{InputListenerOptions, InputSubscription, listen_input};
 use crate::utils::node_type::is_element;
 
@@ -125,6 +127,7 @@ impl Controller {
             has_presented: Cell::new(false),
             phase: Cell::new(Phase::Closed),
             scrim_opacity: Cell::new(1.0),
+            scrim_fade: RefCell::new(None),
             opener: RefCell::new(None),
             flow_ref: RefCell::new(None),
             motion: RefCell::new(None),
@@ -179,6 +182,7 @@ pub(super) struct Sheet {
     pub(super) has_presented: Cell<bool>,
     phase: Cell<Phase>,
     scrim_opacity: Cell<f64>,
+    scrim_fade: RefCell<Option<String>>,
     pub(super) opener: RefCell<Option<Element>>,
     pub(super) flow_ref: RefCell<Option<String>>,
     motion: RefCell<Option<Motion>>,
@@ -278,7 +282,7 @@ impl Sheet {
         self.panel.update_overflow(self);
     }
 
-    fn schedule(&self) {
+    pub(super) fn schedule(&self) {
         if let Some(stack) = self.stack.upgrade() {
             stack.schedule();
         }
@@ -374,8 +378,10 @@ impl Sheet {
         if !self.is_attached() {
             return;
         }
-        drop(self.motion.take());
         self.phase.set(Phase::Closed);
+        self.panel.cancel_drag_exit();
+        self.clear_scrim_fade();
+        drop(self.motion.take());
         self.update_close_watcher();
         let active = self.doc.active_element();
         if self.root.has_attribute("open") {
@@ -420,6 +426,90 @@ impl Sheet {
             self.duration(),
             false,
         )
+    }
+
+    pub(super) fn can_play_drag_exit(&self) -> bool {
+        !self.reduced_motion()
+            && !theme_reduces_motion(Some(self.panel.element.as_ref()))
+            && property(self.panel.element.as_ref(), "animate").is_function()
+    }
+
+    pub(super) fn exit_drag(&self, return_from: Weak<Sheet>) -> bool {
+        let Some(exit) = self.gestures.take_exit() else {
+            return false;
+        };
+        let Some(mode) = self.presentation() else {
+            return false;
+        };
+        let had_focus = contains(&self.root, self.doc.active_element().as_ref());
+        drop(self.motion.take());
+        self.phase.set(Phase::Exiting(mode));
+        let _ = self.root.set_attribute("data-sheet-exiting", "");
+        let _ = self.root.set_attribute("aria-hidden", "true");
+        let _ = self.panel.element.set_attribute("inert", "");
+        self.update_close_watcher();
+        if self
+            .panel
+            .start_drag_exit(self, exit, had_focus, return_from.clone())
+            .is_err()
+        {
+            self.finish_drag_exit(had_focus, return_from);
+        }
+        true
+    }
+
+    pub(super) fn finish_drag_exit(&self, had_focus: bool, return_from: Weak<Sheet>) {
+        if !self.is_exiting() {
+            return;
+        }
+        if let Some(stack) = self.stack.upgrade() {
+            stack.finish_drag_exit(self, had_focus, return_from.upgrade().as_deref());
+        } else {
+            self.hide();
+        }
+    }
+
+    pub(super) fn write_scrim_fade(&self, timing: &MoveTiming) -> bool {
+        if !self.root.has_attribute("data-sheet-dimmer") {
+            return false;
+        }
+        let style = self.root.unchecked_ref::<HtmlElement>().style();
+        if style
+            .get_property_value("--_sheet-scrim-duration")
+            .ok()
+            .as_deref()
+            == Some("0s")
+        {
+            return false;
+        }
+        let duration = format!("{}ms", timing.duration_ms);
+        self.scrim_fade.replace(Some(duration.clone()));
+        let _ = style.set_property("--_sheet-scrim-duration", &duration);
+        let _ = style.set_property("--_sheet-scrim-easing", &timing.easing);
+        // Resolve the live opacity before clearing it, even if the release and
+        // its last input sample land in the same rendering opportunity.
+        let _ = self
+            .view
+            .get_computed_style_with_pseudo_elt(&self.root, "::backdrop");
+        let _ = style.set_property("--_sheet-scrim-opacity", "0");
+        true
+    }
+
+    fn clear_scrim_fade(&self) {
+        let Some(written) = self.scrim_fade.take() else {
+            return;
+        };
+        let style = self.root.unchecked_ref::<HtmlElement>().style();
+        // A stack handoff's newer 0s pin is not this release's timing to clear.
+        if style
+            .get_property_value("--_sheet-scrim-duration")
+            .ok()
+            .as_deref()
+            == Some(&written)
+        {
+            let _ = style.remove_property("--_sheet-scrim-duration");
+            let _ = style.remove_property("--_sheet-scrim-easing");
+        }
     }
 
     fn start_exit(&self, frames: &[Frame<'_>], duration: f64) {

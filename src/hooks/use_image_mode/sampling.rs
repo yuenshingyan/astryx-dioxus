@@ -30,7 +30,7 @@ pub(super) fn rounded_crop(
 
 pub(super) fn sample_mode(rgba: &[u8; SAMPLE_BYTES], threshold: f64) -> ImageMode {
     let mut totals = [0_u32; 3];
-    for pixel in rgba.chunks_exact(4) {
+    for pixel in rgba.as_chunks::<4>().0 {
         totals[0] += u32::from(pixel[0]);
         totals[1] += u32::from(pixel[1]);
         totals[2] += u32::from(pixel[2]);
@@ -79,16 +79,16 @@ mod tests {
     fn uses_perceptual_lightness_and_a_strict_threshold() {
         let mut pixels = [0; SAMPLE_BYTES];
         assert_eq!(sample_mode(&pixels, 0.0), ImageMode::Dark);
-        for pixel in pixels.chunks_exact_mut(4) {
+        for pixel in pixels.as_chunks_mut::<4>().0 {
             pixel.copy_from_slice(&[255, 0, 0, 255]);
         }
         assert_eq!(sample_mode(&pixels, 0.5), ImageMode::Dark);
         assert_eq!(sample_mode(&pixels, 0.4), ImageMode::Light);
-        for pixel in pixels.chunks_exact_mut(4) {
+        for pixel in pixels.as_chunks_mut::<4>().0 {
             pixel.copy_from_slice(&[0, 0, 255, 255]);
         }
         assert_eq!(sample_mode(&pixels, 0.3), ImageMode::Dark);
-        for pixel in pixels.chunks_exact_mut(4) {
+        for pixel in pixels.as_chunks_mut::<4>().0 {
             pixel.copy_from_slice(&[255, 255, 255, 0]);
         }
         assert_eq!(sample_mode(&pixels, 0.5), ImageMode::Light);
@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn averages_channels_before_linearizing() {
         let mut pixels = [0; SAMPLE_BYTES];
-        for pixel in pixels.chunks_exact_mut(4).take(50) {
+        for pixel in pixels.as_chunks_mut::<4>().0.iter_mut().take(50) {
             pixel.copy_from_slice(&[255, 255, 255, 255]);
         }
         assert_eq!(sample_mode(&pixels, 0.45), ImageMode::Dark);

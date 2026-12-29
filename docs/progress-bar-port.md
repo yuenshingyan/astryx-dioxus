@@ -2,7 +2,7 @@
 
 ## Authority and approved treatments
 
-Authority is Meta Astryx commit `476a3153417dbf75c565f7df05b0784e94ddd59e`, especially `packages/core/src/ProgressBar/ProgressBar.spec.md`, implementation, tests and five CLI templates. The specification overrides implementation gaps: theme-timed updates under every pointer, own-region direction, and a sufficient standalone graphic take precedence over measured touch timing or ambiguous source paint.
+Authority is Meta Astryx commit `476a3153417dbf75c565f7df05b0784e94ddd59e`, especially `docs/specs/components/ProgressBar/ProgressBar.spec.md`, implementation, tests and five CLI templates. The specification overrides implementation gaps: theme-timed updates under every pointer, own-region direction, and a sufficient standalone graphic take precedence over measured touch timing or ambiguous source paint.
 
 Two treatments were explicitly approved:
 
@@ -59,7 +59,13 @@ Native frames: CustomFormat 300×56, Indeterminate 300×32, Showcase 300×32 and
 
 These calculations do not certify arbitrary custom themes, subpixel rasterization, physical devices or color-only semantic distinctions. User-defined paint can invalidate the default contrast treatment. Actual screen readers, non-Chrome engines, physical touch devices and complete hydration applications remain unverified.
 
-## Verification
+## Rust-only runtime follow-up
+
+FR4 still requires the full theme duration and easing under both pointers. The measured UIKit touch clock and linear curve remain reference-only; they are not missing runtime connections. The timing reader now reads live computed-style values before removing its probe. `tests/progress_bar_theme_timing.browser.mjs` exercises the compiled Rust component under both pointers: 600ms calculated theme timing, easing, drawn-position reversal without shortening, same-target retention, and immediate reduced-motion updates.
+
+The full legacy `progress_bar_motion.browser.mjs` suite remains blocked by its deleted JavaScript adapters. Its assertions and tolerances are unchanged. The results below predate the Rust-only repair and do not establish current full-suite acceptance.
+
+## Original port verification (historical)
 
 Passed locally:
 

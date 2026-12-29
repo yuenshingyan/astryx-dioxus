@@ -33,12 +33,6 @@ extern "C" {
     #[wasm_bindgen(method, getter, structural, js_name = isIntersecting)]
     fn is_intersecting(this: &IntersectionEntry) -> bool;
 
-    #[wasm_bindgen(js_namespace = console, js_name = warn)]
-    fn console_warn(message: &str);
-}
-
-pub(in crate::table) fn warn(message: &str) {
-    console_warn(message);
 }
 
 pub(super) fn use_mount(

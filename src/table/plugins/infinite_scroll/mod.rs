@@ -1,6 +1,6 @@
 mod surface;
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::future::{Future, poll_fn};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
@@ -10,6 +10,7 @@ use dioxus::core::{queue_effect, spawn_forever};
 use dioxus::prelude::*;
 
 pub(in crate::table) use self::surface::InfiniteScrollSurface;
+use crate::utils::dev_warning::DevWarnings;
 
 /// Reports a failed batch to the plugin without passing application errors to the UI.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -173,24 +174,15 @@ where
             }
         }
     });
-    let warned = use_hook(|| Rc::new(Cell::new([false; 2])));
+    let warnings = use_hook(|| Rc::new(DevWarnings::default()));
     let warn = use_callback(move |reason| {
-        let (index, message) = match reason {
-            AdmissionFailure::Children => (0, "requires data mode; children mode does not load"),
-            AdmissionFailure::RowModel => (
-                1,
-                "requires a flat row model; declare Flat on compatible body modifiers",
-            ),
+        let message = match reason {
+            AdmissionFailure::Children => "requires data mode; children mode does not load",
+            AdmissionFailure::RowModel => {
+                "requires a flat row model; declare Flat on compatible body modifiers"
+            }
         };
-        let mut seen = warned.get();
-        if !seen[index] {
-            seen[index] = true;
-            warned.set(seen);
-            #[cfg(target_arch = "wasm32")]
-            surface::warn(&format!("use_table_infinite_scroll: {message}"));
-            #[cfg(not(target_arch = "wasm32"))]
-            eprintln!("use_table_infinite_scroll: {message}");
-        }
+        warnings.warn("use_table_infinite_scroll", message, None);
     });
     let rendered_phase = state().phase;
     queue_effect(move || {

@@ -2,14 +2,21 @@ use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
 use wasm_bindgen::closure::Closure;
+use wasm_bindgen::prelude::wasm_bindgen;
 use wasm_bindgen::{JsCast, JsValue};
-use web_sys::js_sys::Reflect;
-use web_sys::{Element, EventTarget, HtmlElement, KeyboardEvent, Node, Window};
+use web_sys::js_sys::{Array, Reflect};
+use web_sys::{Document, Element, EventTarget, HtmlElement, KeyboardEvent, Node, Window};
 
 use super::host::{
     Sheet, bounds, closest, computed, contains, event_element, focus, has_rects, keyboard_event,
     matches, number, property,
 };
+use super::sheet_gestures::DragExit;
+use crate::motion::animator::browser::{CallOptions, EngineOptions, Motion, MotionEngine};
+use crate::motion::animator::{PartialValues, Property};
+use crate::motion::resolve_motion::{SpringMove, resolve_move_timing};
+use crate::motion::theme_tempo::theme_tempo;
+use crate::motion::uikit::springs::{register_springs_table, springs};
 use crate::utils::input_stream::{InputListenerOptions, InputSubscription};
 use crate::utils::shared_resize_observer::{ResizeBox, ResizeObservation};
 
@@ -46,6 +53,8 @@ pub(super) struct Panel {
     pub(super) handle: Element,
     pub(super) body: HtmlElement,
     content: Element,
+    owner: Weak<Sheet>,
+    drag_exit: RefCell<Option<ReleaseMotion>>,
     viewport: Option<EventTarget>,
     entry_timer: Cell<Option<i32>>,
     restore_timer: Cell<Option<i32>>,
@@ -67,6 +76,8 @@ impl Panel {
             body: elements.body,
             handle: elements.handle,
             content: elements.content,
+            owner: owner.clone(),
+            drag_exit: RefCell::new(None),
             viewport: viewport.is_object().then(|| viewport.unchecked_into()),
             entry_timer: Cell::new(None),
             restore_timer: Cell::new(None),
@@ -89,6 +100,85 @@ impl Panel {
                 }
             }),
         }
+    }
+
+    pub(super) fn start_drag_exit(
+        &self,
+        sheet: &Sheet,
+        exit: DragExit,
+        had_focus: bool,
+        return_from: Weak<Sheet>,
+    ) -> Result<(), JsValue> {
+        register_springs_table().map_err(|error| JsValue::from_str(&error.to_string()))?;
+        let table = springs().map_err(|error| JsValue::from_str(&error.to_string()))?;
+        let spring = Reflect::get(table.as_ref(), &"sheetDismissSwipe".into())?;
+        let shown = (viewport_height(&sheet.view) - bounds(&self.element).top()).max(0.0);
+        let timing = resolve_move_timing(
+            &spring,
+            SpringMove {
+                from: 0.0,
+                to: exit.distance,
+                velocity: exit.velocity,
+                epsilon: Property::Y.threshold(),
+            },
+            Some(exit.distance.min(shown)),
+            || {
+                let style = sheet.view.get_computed_style(&self.element).ok().flatten();
+                theme_tempo(style.as_ref())
+            },
+        )
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+        let engine = MotionEngine::new(
+            Some(&self.element),
+            EngineOptions {
+                initial: vertical(exit.translation),
+                ..EngineOptions::default()
+            },
+        )?;
+        let fade = sheet
+            .write_scrim_fade(&timing)
+            .then(|| FadeAdoption::new(sheet));
+        let is_current = Rc::new(Cell::new(true));
+        self.drag_exit.replace(Some(ReleaseMotion {
+            engine: engine.clone(),
+            fade: fade.clone(),
+            is_current: is_current.clone(),
+        }));
+        let owner = self.owner.clone();
+        let is_start_current = is_current.clone();
+        engine
+            .start(
+                Motion::Animate {
+                    targets: vertical(exit.translation + exit.distance),
+                    velocities: vertical(exit.velocity),
+                    spring: Some(spring),
+                },
+                CallOptions::default(),
+                Box::new(move |start| {
+                    if is_start_current.get()
+                        && let Some(fade) = fade
+                    {
+                        fade.start.set(start * 1000.0);
+                        fade.adopt();
+                    }
+                }),
+                Box::new(move |_| {
+                    if is_current.get()
+                        && let Some(sheet) = owner.upgrade()
+                    {
+                        sheet.finish_drag_exit(had_focus, return_from);
+                    }
+                }),
+            )
+            .map(|_| ())
+    }
+
+    pub(super) fn is_drag_exiting(&self) -> bool {
+        self.drag_exit.borrow().is_some()
+    }
+
+    pub(super) fn cancel_drag_exit(&self) {
+        drop(self.drag_exit.take());
     }
 
     pub(super) fn owns_focus(&self, sheet: &Sheet, node: Option<&Element>) -> bool {
@@ -313,6 +403,142 @@ impl Panel {
         self.clear_keyboard_inset();
         self.keyboard_focus.take();
     }
+}
+
+fn vertical(value: f64) -> PartialValues {
+    [None, Some(value), None, None, None, None]
+}
+
+struct ReleaseMotion {
+    engine: MotionEngine,
+    fade: Option<Rc<FadeAdoption>>,
+    is_current: Rc<Cell<bool>>,
+}
+
+impl Drop for ReleaseMotion {
+    fn drop(&mut self) {
+        // Disposal settles engine callbacks too; a cancelled release must not
+        // complete the host's new presentation or a later motion.
+        self.is_current.set(false);
+        if let Some(fade) = &self.fade {
+            fade.cancel();
+        }
+        let _ = self.engine.dispose(false);
+    }
+}
+
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(extends = Document)]
+    type AnimationDocument;
+    #[wasm_bindgen(method, structural, catch, js_name = getAnimations)]
+    fn animations(this: &AnimationDocument) -> Result<Array, JsValue>;
+}
+
+/// A CSS backdrop transition can be created after the panel's first frame.
+/// Adopt the animator's actual start clock, including its compositor delay.
+struct FadeAdoption {
+    view: Window,
+    doc: Document,
+    root: Element,
+    start: Cell<f64>,
+    remaining: Cell<u8>,
+    frame: Cell<Option<i32>>,
+    callback: Closure<dyn Fn()>,
+}
+
+impl FadeAdoption {
+    fn new(sheet: &Sheet) -> Rc<Self> {
+        Rc::new_cyclic(|owner: &Weak<Self>| {
+            let owner = owner.clone();
+            Self {
+                view: sheet.view.clone(),
+                doc: sheet.doc.clone(),
+                root: sheet.root.clone(),
+                start: Cell::new(0.0),
+                remaining: Cell::new(3),
+                frame: Cell::new(None),
+                callback: Closure::own_aborting(move || {
+                    if let Some(fade) = owner.upgrade() {
+                        fade.frame.set(None);
+                        fade.adopt();
+                    }
+                }),
+            }
+        })
+    }
+
+    fn adopt(&self) {
+        let fades = self
+            .doc
+            .unchecked_ref::<AnimationDocument>()
+            .animations()
+            .ok()
+            .into_iter()
+            .flat_map(|animations| animations.iter().collect::<Vec<_>>())
+            .filter(|animation| {
+                let effect = property(animation, "effect");
+                if property(&effect, "target") != JsValue::from(self.root.clone())
+                    || property(animation, "transitionProperty")
+                        .as_string()
+                        .as_deref()
+                        != Some("opacity")
+                {
+                    return false;
+                }
+                // This is a clearing transition, not the drag's preceding fade.
+                let effect = effect.unchecked_ref::<KeyframeEffect>();
+                effect.keyframes().ok().is_some_and(|frames| {
+                    let last = frames.get(frames.length().saturating_sub(1));
+                    let opacity = property(&last, "opacity");
+                    opacity.as_f64() == Some(0.0) || opacity.as_string().as_deref() == Some("0")
+                })
+            })
+            .collect::<Vec<_>>();
+        let backdrop = fades.iter().rev().find(|animation| {
+            property(&property(animation, "effect"), "pseudoElement")
+                .as_string()
+                .as_deref()
+                == Some("::backdrop")
+        });
+        let fade = backdrop.or_else(|| {
+            fades.iter().rev().find(|animation| {
+                let pseudo = property(&property(animation, "effect"), "pseudoElement");
+                pseudo.is_null()
+                    || pseudo.is_undefined()
+                    || pseudo.as_string().as_deref() == Some("")
+            })
+        });
+        if let Some(fade) = fade {
+            let _ = Reflect::set(fade, &"startTime".into(), &self.start.get().into());
+        } else if self.remaining.get() > 0 {
+            self.remaining.set(self.remaining.get() - 1);
+            self.frame.set(
+                self.view
+                    .request_animation_frame(self.callback.as_ref().unchecked_ref())
+                    .ok(),
+            );
+        }
+    }
+
+    fn cancel(&self) {
+        if let Some(frame) = self.frame.take() {
+            let _ = self.view.cancel_animation_frame(frame);
+        }
+    }
+}
+
+impl Drop for FadeAdoption {
+    fn drop(&mut self) {
+        self.cancel();
+    }
+}
+
+#[wasm_bindgen]
+extern "C" {
+    type KeyframeEffect;
+    #[wasm_bindgen(method, structural, catch, js_name = getKeyframes)]
+    fn keyframes(this: &KeyframeEffect) -> Result<Array, JsValue>;
 }
 
 pub(super) struct PanelBindings {

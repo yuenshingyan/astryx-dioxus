@@ -279,9 +279,37 @@ impl Stack {
                 let _ = style.set_property("--_sheet-scrim-opacity", &opacity);
             }
         }
+        let has_modal_exit = self.members.borrow().iter().any(|sheet| {
+            sheet.panel.is_drag_exiting() && sheet.presentation() == Some(Presentation::Modal)
+        });
         if let Some(root) = self.document.document_element() {
-            toggle(&root, LOCK, !modal.is_empty());
+            toggle(&root, LOCK, !modal.is_empty() || has_modal_exit);
         }
+    }
+
+    pub(super) fn finish_drag_exit(
+        &self,
+        sheet: &Sheet,
+        had_focus: bool,
+        return_from: Option<&Sheet>,
+    ) {
+        let was_modal = sheet.presentation() == Some(Presentation::Modal);
+        sheet.hide();
+        clear_depth(sheet);
+        if was_modal {
+            let revealed = self
+                .stacks
+                .borrow()
+                .modal
+                .iter()
+                .rev()
+                .find(|member| !same(member, sheet) && member.requested())
+                .cloned();
+            self.restore_modal_focus(revealed.as_deref(), sheet, return_from.unwrap_or(sheet));
+        } else if had_focus {
+            restore_final(sheet);
+        }
+        self.schedule();
     }
 
     fn eligible(&self, sheet: &Sheet) -> bool {
@@ -404,6 +432,12 @@ impl Stack {
 
         for sheet in &members {
             if !sheet.is_exiting() {
+                sheet.gestures.reconcile_dismissal(sheet);
+                continue;
+            }
+            // show() cancels a reopened release after prepare_opening has kept
+            // its original focus-return owner; it is not a fresh page opening.
+            if sheet.panel.is_drag_exiting() && includes(&eligible, sheet) {
                 continue;
             }
             let stack_changed = if sheet.presentation() == Some(Presentation::Modal) {
@@ -421,7 +455,9 @@ impl Stack {
         }
         if !retained_nonmodal {
             for sheet in nonmodal.out.iter().rev() {
-                sheet.hide();
+                if !sheet.exit_drag(Rc::downgrade(sheet)) {
+                    sheet.hide();
+                }
             }
         }
         // Close covered dialogs before the active one so focus cannot land in a lower closing sheet.
@@ -438,7 +474,7 @@ impl Stack {
                 && sheet.root.is_connected()
             {
                 sheet.exit_covered();
-            } else {
+            } else if !sheet.exit_drag(Rc::downgrade(&modal.out[0])) {
                 sheet.hide();
             }
         }
@@ -484,18 +520,21 @@ impl Stack {
             }
         }
         if modal.incoming.is_empty() {
-            if let Some(closed_top) = closed_top {
+            if let Some(closed_top) = closed_top.filter(|sheet| !sheet.panel.is_drag_exiting()) {
                 self.restore_modal_focus(
                     new_modal.last().map(Rc::as_ref),
                     closed_top,
                     &modal.out[0],
                 );
-            } else if let Some(closed) = closed_nonmodal.filter(|_| !replace_nonmodal) {
+            } else if let Some(closed) =
+                closed_nonmodal.filter(|sheet| !replace_nonmodal && !sheet.panel.is_drag_exiting())
+            {
                 restore_final(closed);
             }
         }
         for sheet in old_modal.iter().chain(&old_nonmodal) {
-            if sheet.is_attached() && !includes(&new_modal, sheet) {
+            if sheet.is_attached() && !sheet.panel.is_drag_exiting() && !includes(&new_modal, sheet)
+            {
                 clear_depth(sheet);
             }
         }
@@ -769,6 +808,9 @@ fn restore_final(sheet: &Sheet) {
 }
 
 fn prepare_opening(sheet: &Sheet, previous: Option<&Sheet>, opener: Option<&Element>) {
+    if previous.is_none() && sheet.panel.is_drag_exiting() {
+        return;
+    }
     sheet.opener.replace(previous.map_or_else(
         || opener.cloned(),
         |previous| previous.opener.borrow().clone(),

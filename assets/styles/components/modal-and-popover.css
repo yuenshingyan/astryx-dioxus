@@ -433,10 +433,15 @@
     background: var(--color-overlay);
     opacity: var(--_sheet-scrim-opacity, 1);
   }
-  .astryx-bottom-sheet[data-sheet-exiting]::backdrop { pointer-events: none; }
+  .astryx-bottom-sheet[data-sheet-exiting]::backdrop {
+    pointer-events: none;
+    transition: opacity var(--_sheet-scrim-duration, var(--duration-medium)) var(--_sheet-scrim-easing, linear);
+  }
   .astryx-bottom-sheet__panel {
     --_sheet-available: 100dvh;
     --_sheet-scrim-opacity: initial;
+    --_sheet-scrim-duration: initial;
+    --_sheet-scrim-easing: initial;
     position: relative;
     --_sheet-detent: initial;
     --_sheet-limit: min(var(--_sheet-budget), var(--_sheet-available));

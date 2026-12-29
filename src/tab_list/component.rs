@@ -2,7 +2,11 @@
 use std::{cell::RefCell, rc::Rc};
 
 use dioxus::core::current_scope_id;
+#[cfg(target_arch = "wasm32")]
+use dioxus::core::queue_effect;
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
 #[cfg(target_arch = "wasm32")]
 use web_sys::Element as DomElement;
 
@@ -12,6 +16,8 @@ use super::tab_list_context::{TabListContext, TabListState};
 use super::{TabListLayout, TabListOverflow};
 #[cfg(target_arch = "wasm32")]
 use crate::hooks::use_list_focus::{CompositeListFocus, CompositeListKind};
+#[cfg(target_arch = "wasm32")]
+use crate::utils::dev_warning::DevWarnings;
 use crate::{ElementSize, Icon, IconSize, SizeProvider, use_size};
 
 /// The semantics of a horizontal tab strip.
@@ -62,7 +68,7 @@ pub fn TabList(
     let size = use_size(size);
     let owner = use_hook(|| format!("astryx-tab-list-{}", current_scope_id().0));
     #[cfg(target_arch = "wasm32")]
-    let mount = use_tab_list_browser();
+    let mount = use_tab_list_browser(is_panel_list);
     #[cfg(not(target_arch = "wasm32"))]
     let mount = |_: MountedEvent| ();
     let class = format!("astryx-tab-list {class}");
@@ -102,11 +108,51 @@ pub fn TabList(
 }
 
 #[cfg(target_arch = "wasm32")]
-fn use_tab_list_browser() -> EventHandler<MountedEvent> {
+fn diagnose_tab_content(root: &DomElement, is_panel_list: bool, warnings: &DevWarnings) {
+    if !cfg!(debug_assertions) || !is_panel_list || !root.is_connected() {
+        return;
+    }
+    let Ok(Some(strip)) = root.query_selector(":scope > .astryx-tab-strip") else {
+        return;
+    };
+    let Ok(children) = strip.query_selector_all(":scope > *") else {
+        return;
+    };
+    if let Some(stranger) = (0..children.length())
+        .filter_map(|index| children.item(index))
+        .map(|node| node.unchecked_into::<DomElement>())
+        .find(|child| child.get_attribute("role").as_deref() != Some("tab"))
+    {
+        warnings.warn(
+            "TabList",
+            &format!(
+                "role=\"tablist\" owns only tabs, but the strip contains a <{}> that is not one. Render menus and other controls outside the strip, or drop the role for the navigation pattern.",
+                stranger.tag_name().to_ascii_lowercase(),
+            ),
+            Some("content"),
+        );
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn use_tab_list_browser(is_panel_list: bool) -> EventHandler<MountedEvent> {
     let binding = use_hook(|| Rc::new(RefCell::new(None)));
+    let root_ref = use_hook(|| Rc::new(RefCell::new(None::<DomElement>)));
+    let warnings = use_hook(|| Rc::new(DevWarnings::default()));
     let cleanup = binding.clone();
+    let cleanup_root = root_ref.clone();
     use_drop(move || {
         cleanup.borrow_mut().take();
+        cleanup_root.borrow_mut().take();
+    });
+    let rendered_root = root_ref.clone();
+    let rendered_warnings = warnings.clone();
+    // The upstream guard checks committed DOM on every render, not only prop changes.
+    queue_effect(move || {
+        let root = rendered_root.borrow().clone();
+        if let Some(root) = root {
+            diagnose_tab_content(&root, is_panel_list, &rendered_warnings);
+        }
     });
     use_callback(move |event: MountedEvent| {
         binding.borrow_mut().take();
@@ -118,10 +164,12 @@ fn use_tab_list_browser() -> EventHandler<MountedEvent> {
             } else {
                 &strip
             };
+            *root_ref.borrow_mut() = Some(root.clone());
             *binding.borrow_mut() = Some((
                 CompositeListFocus::attach(widget, CompositeListKind::Tabs),
                 TabOverflow::attach(root, widget, &strip),
             ));
+            diagnose_tab_content(root, is_panel_list, &warnings);
         }
     })
 }

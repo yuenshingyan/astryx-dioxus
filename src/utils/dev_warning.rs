@@ -1,6 +1,4 @@
-#[cfg(any(target_arch = "wasm32", test))]
 use std::cell::RefCell;
-#[cfg(any(target_arch = "wasm32", test))]
 use std::collections::HashSet;
 
 #[cfg(target_arch = "wasm32")]
@@ -28,13 +26,11 @@ pub fn dev_warn(component: &str, message: &str) {
 }
 
 /// Diagnostics tied to one owner. Identical keys warn only once for that owner.
-#[cfg(any(target_arch = "wasm32", test))]
 #[derive(Default)]
 pub(crate) struct DevWarnings {
     warned: RefCell<HashSet<String>>,
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
 impl DevWarnings {
     pub(crate) fn warn(&self, component: &str, message: &str, key: Option<&str>) {
         if cfg!(debug_assertions)

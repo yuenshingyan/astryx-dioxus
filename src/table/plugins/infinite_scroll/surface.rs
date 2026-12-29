@@ -3,8 +3,6 @@ mod browser;
 
 use dioxus::prelude::*;
 
-#[cfg(target_arch = "wasm32")]
-pub(super) use self::browser::warn;
 use super::{TableInfiniteScroll, Trigger};
 use crate::Button;
 use crate::i18n::use_message;

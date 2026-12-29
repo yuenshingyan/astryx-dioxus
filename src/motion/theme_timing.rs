@@ -64,24 +64,28 @@ pub(crate) fn read_theme_timing_tokens(
         let _ =
             inline.set_property_with_priority("transition-timing-function", easing, "important");
         element.append_child(&probe).ok()?;
-        let resolved = view.get_computed_style(&probe).ok().flatten();
-        probe.remove();
-        let resolved = resolved?;
-        Some(ThemeTiming {
-            duration_ms: time_ms(
-                &resolved
-                    .get_property_value("transition-duration")
+        // Computed styles are live. Read their values before detaching the probe.
+        let resolved = view
+            .get_computed_style(&probe)
+            .ok()
+            .flatten()
+            .map(|resolved| ThemeTiming {
+                duration_ms: time_ms(
+                    &resolved
+                        .get_property_value("transition-duration")
+                        .unwrap_or_default(),
+                )
+                .unwrap_or_else(|| {
+                    fallback
+                        .as_ref()
+                        .map_or(0.0, |fallback| fallback.milliseconds)
+                }),
+                easing: resolved
+                    .get_property_value("transition-timing-function")
                     .unwrap_or_default(),
-            )
-            .unwrap_or_else(|| {
-                fallback
-                    .as_ref()
-                    .map_or(0.0, |fallback| fallback.milliseconds)
-            }),
-            easing: resolved
-                .get_property_value("transition-timing-function")
-                .unwrap_or_default(),
-        })
+            });
+        probe.remove();
+        resolved
     };
     read().unwrap_or_else(|| ThemeTiming {
         duration_ms: 0.0,

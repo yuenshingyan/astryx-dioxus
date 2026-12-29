@@ -35,6 +35,15 @@ struct Drag {
     velocity: f64,
     height: f64,
     visible: f64,
+    is_touch: bool,
+}
+
+/// The remaining move, measured without first returning to the resting detent.
+#[derive(Clone, Copy)]
+pub(super) struct DragExit {
+    pub(super) distance: f64,
+    pub(super) velocity: f64,
+    pub(super) translation: f64,
 }
 
 struct Touch {
@@ -65,6 +74,7 @@ pub(super) struct Gestures {
     drag: Cell<Option<Drag>>,
     touch: RefCell<Option<Touch>>,
     settling: RefCell<Option<Motion>>,
+    dismissal: Cell<Option<DragExit>>,
 }
 
 impl Gestures {
@@ -136,7 +146,11 @@ impl Gestures {
     }
 
     pub(super) fn measure(&self, sheet: &Sheet) {
-        if sheet.presentation().is_none() || self.drag.get().is_some() || sheet.is_exiting() {
+        if sheet.presentation().is_none()
+            || self.drag.get().is_some()
+            || self.dismissal.get().is_some()
+            || sheet.is_exiting()
+        {
             return;
         }
         // Measure the unsnapped CSS budget, not the currently visible detent.
@@ -167,6 +181,7 @@ impl Gestures {
 
     pub(super) fn reset(&self, sheet: &Sheet) {
         drop(self.settling.take());
+        self.dismissal.take();
         if let Some(drag) = self.drag.take() {
             release_pointer(sheet, drag.source);
         }
@@ -177,10 +192,11 @@ impl Gestures {
         let _ = style.remove_property("translate");
     }
 
-    fn begin(&self, sheet: &Sheet, source: Source, y: f64, time: f64) -> bool {
+    fn begin(&self, sheet: &Sheet, source: Source, y: f64, time: f64, is_touch: bool) -> bool {
         if self.drag.get().is_some() || !sheet.can_interact() || !sheet.has_drag() {
             return false;
         }
+        self.reconcile_dismissal(sheet);
         self.measure(sheet);
         if self.full_height.get() == 0.0 {
             return false;
@@ -195,6 +211,7 @@ impl Gestures {
             velocity: 0.0,
             height,
             visible: height,
+            is_touch,
         }));
         true
     }
@@ -259,13 +276,39 @@ impl Gestures {
         } else {
             false
         };
+        if should_close && drag.is_touch && sheet.can_play_drag_exit() {
+            self.dismissal.set(Some(DragExit {
+                distance: drag.visible,
+                velocity: release_velocity(drag, time) * 1000.0,
+                translation: f64::from(sheet.panel.element.offset_height()) - drag.visible,
+            }));
+            // The controlled answer starts the exit, never the release itself. Keep
+            // the live panel and scrim in place until the host accepts or refuses it.
+            sheet.request_close();
+            sheet.schedule();
+            return;
+        }
+        self.settle(sheet, from);
+        if should_close {
+            sheet.request_close();
+        }
+    }
+
+    fn settle(&self, sheet: &Sheet, from: f64) {
         self.render(sheet);
         let delta = from - bounds(&sheet.panel.element).top();
         if delta != 0.0 && !sheet.reduced_motion() {
             *self.settling.borrow_mut() = sheet.slide(format!("translateY({delta}px)"));
         }
-        if should_close {
-            sheet.request_close();
+    }
+
+    pub(super) fn take_exit(&self) -> Option<DragExit> {
+        self.dismissal.take()
+    }
+
+    pub(super) fn reconcile_dismissal(&self, sheet: &Sheet) {
+        if sheet.requested() && self.dismissal.take().is_some() {
+            self.settle(sheet, bounds(&sheet.panel.element).top());
         }
     }
 
@@ -355,7 +398,7 @@ impl Gestures {
         if kind == "pointerdown" {
             if event.is_primary()
                 && event.button() == 0
-                && self.begin(sheet, source, y, time)
+                && self.begin(sheet, source, y, time, event.pointer_type() == "touch")
                 && sheet.panel.handle.set_pointer_capture(id).is_err()
             {
                 self.end(sheet, false, time);
@@ -481,7 +524,7 @@ impl Gestures {
         };
         drop(tracking);
         if let Some(origin) = origin
-            && self.begin(sheet, Source::Body, origin, time)
+            && self.begin(sheet, Source::Body, origin, time, true)
         {
             self.move_drag(sheet, point.y, time);
         }
@@ -524,11 +567,7 @@ fn release_stop(stops: &[Detent], current: Stop, drag: Drag, can_close: bool, ti
         height: 0.0,
     };
     let points = stops.iter().chain(can_close.then_some(&close));
-    let velocity = if time - drag.time < 100.0 {
-        drag.velocity
-    } else {
-        0.0
-    };
+    let velocity = release_velocity(drag, time);
     if velocity.abs() > 1.0 && (drag.visible - drag.height).abs() > 6.0 {
         let mut points = points;
         let next = if velocity > 0.0 {
@@ -551,6 +590,14 @@ fn release_stop(stops: &[Detent], current: Stop, drag: Drag, can_close: bool, ti
                 },
             )
             .0
+    }
+}
+
+fn release_velocity(drag: Drag, time: f64) -> f64 {
+    if time - drag.time < 100.0 {
+        drag.velocity
+    } else {
+        0.0
     }
 }
 

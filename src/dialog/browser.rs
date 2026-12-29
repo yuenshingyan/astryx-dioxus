@@ -16,6 +16,7 @@ use web_sys::{
 use super::dialog_dismissal::DialogDismissal;
 use crate::layer::hold_entrance_input::{EntranceInputHold, hold_entrance_input};
 use crate::layer::input_hold::InputHoldScope;
+use crate::utils::dev_warning::DevWarnings;
 use crate::utils::ime::is_ime_key_event;
 use crate::utils::input_stream::{
     InputListenerOptions, InputSubscription, get_last_pointer_type, listen_input,
@@ -47,6 +48,7 @@ pub(super) fn use_dialog_browser(
     request_close: Callback<()>,
 ) -> (impl Fn(MountedEvent), BackdropClick) {
     let controller = use_hook(|| Rc::new(RefCell::new(None::<Controller>)));
+    let warnings = use_hook(|| Rc::new(DevWarnings::default()));
     let cleanup = controller.clone();
     use_drop(move || clear(&cleanup));
     let inline_cleanup = controller.clone();
@@ -74,7 +76,7 @@ pub(super) fn use_dialog_browser(
     let mount = move |event: MountedEvent| {
         if let Some(root) = event.data().downcast::<Element>() {
             clear(&controller);
-            let next = Controller::new(root.clone(), depth, request_close).ok();
+            let next = Controller::new(root.clone(), depth, request_close, warnings.clone()).ok();
             *controller.borrow_mut() = next;
         }
     };
@@ -94,7 +96,12 @@ struct Controller {
 }
 
 impl Controller {
-    fn new(root: Element, depth: usize, request_close: Callback<()>) -> Result<Self, JsValue> {
+    fn new(
+        root: Element,
+        depth: usize,
+        request_close: Callback<()>,
+        warnings: Rc<DevWarnings>,
+    ) -> Result<Self, JsValue> {
         let doc = root
             .owner_document()
             .ok_or_else(|| JsValue::from_str("Dialog has no owner document"))?;
@@ -113,6 +120,7 @@ impl Controller {
             doc,
             view,
             request_close,
+            warnings,
             opener: RefCell::new(None),
             is_pointer: Cell::new(is_pointer),
             backdrop_press: Cell::new(None),
@@ -185,6 +193,7 @@ struct DialogState {
     doc: Document,
     view: Window,
     request_close: Callback<()>,
+    warnings: Rc<DevWarnings>,
     depth: Cell<usize>,
     dismissal: RefCell<DialogDismissal>,
     opener: RefCell<Option<Element>>,
@@ -380,6 +389,16 @@ impl DialogState {
             }
             _ => return,
         };
+        if reference.is_none()
+            && self.root.get_attribute("data-dialog-name-mode").as_deref() == Some("automatic")
+            && self.root.get_attribute("data-open").as_deref() == Some("true")
+        {
+            self.warnings.warn(
+                "Dialog",
+                "open dialog has no accessible name. Add a DialogHeader with a `title`, or pass `aria-label`/`aria-labelledby`.",
+                None,
+            );
+        }
         if self.root.get_attribute("aria-labelledby") != reference {
             if let Some(reference) = reference {
                 let _ = self.root.set_attribute("aria-labelledby", &reference);
