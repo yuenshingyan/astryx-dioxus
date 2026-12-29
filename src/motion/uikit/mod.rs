@@ -6,3 +6,5 @@ pub(crate) mod scroll;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod springs;
 pub(crate) mod timing;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod zoom_media;

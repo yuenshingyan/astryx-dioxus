@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
+import {installLightboxMotionHelpers} from './lightbox_motion_helpers.mjs';
 
 // State ownership and named recipe regressions; no screenshot or visual-parity claim.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await installLightboxMotionHelpers(send);
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8254'});
   const root = "document.getElementById('lightbox-state-ownership')";
   const panel = `${root}.querySelector('dialog:modal')`;
@@ -61,6 +63,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     bubbles: true, cancelable: true, ctrlKey: true, deltaY: -100,
   }))`), true, 'video does not capture zoom wheel input even with has_zoom enabled');
   assert.equal(await evaluate(`getComputedStyle(${video}).transform`), 'none');
+  assert.equal(await evaluate(`lightboxPose(${video}).isIdentity`), true);
   // Autoplay is requested, not guaranteed: playback remains browser-policy owned.
   await evaluate(`${autoplayPanel}.querySelector('.astryx-lightbox__toolbar button').click()`);
   await waitFor(`!${autoplayPanel}`);
@@ -163,6 +166,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   })()`);
   assert.equal(await evaluate(`getComputedStyle(${video}).transform`), 'none', 'video does not zoom or pan');
+  assert.equal(await evaluate(`lightboxPose(${video}).isIdentity`), true);
   assert.equal(await evaluate(`${autoplayPanel}.querySelector('.astryx-lightbox__stage').hasAttribute('aria-pressed')`), false);
   await closeRecipe();
   assert.deepEqual(exceptions, []);

@@ -3,8 +3,6 @@ use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
 mod browser;
-#[cfg(any(target_arch = "wasm32", test))]
-mod geometry;
 
 #[cfg(target_arch = "wasm32")]
 use self::browser::use_stage_mount;

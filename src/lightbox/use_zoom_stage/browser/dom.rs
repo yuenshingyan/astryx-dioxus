@@ -2,7 +2,7 @@ use wasm_bindgen::{JsCast, JsValue, closure::Closure, prelude::wasm_bindgen};
 use web_sys::js_sys::{Array, Function, Object, Reflect};
 use web_sys::{Element, Event, HtmlElement, MouseEvent, Node, Window};
 
-use super::super::geometry::{Bounds, Point, Size};
+use super::super::super::zoom_stage::{Bounds, Point, Size};
 use crate::utils::node_type::{is_element, is_node};
 
 #[wasm_bindgen]
@@ -31,33 +31,16 @@ extern "C" {
     fn natural_width(this: &StageImage) -> f64;
     #[wasm_bindgen(method, structural, getter, js_name = naturalHeight)]
     fn natural_height(this: &StageImage) -> f64;
-    #[wasm_bindgen(method, structural, getter)]
-    fn style(this: &StageImage) -> Style;
 
     type Style;
     #[wasm_bindgen(method, structural, getter)]
     fn direction(this: &Style) -> String;
-    #[wasm_bindgen(method, structural, setter)]
-    fn set_transform(this: &Style, value: &str);
 
     #[wasm_bindgen(extends = Window)]
     type StageWindow;
 
     #[wasm_bindgen(method, structural, catch, js_name = getComputedStyle)]
     fn computed_style(this: &StageWindow, element: &Element) -> Result<Option<Style>, JsValue>;
-    #[wasm_bindgen(method, structural, getter)]
-    fn performance(this: &StageWindow) -> Clock;
-    #[wasm_bindgen(method, structural, catch, js_name = matchMedia)]
-    fn match_media(this: &StageWindow, query: &str) -> Result<MotionQuery, JsValue>;
-
-    type Clock;
-    #[wasm_bindgen(method, structural)]
-    fn now(this: &Clock) -> f64;
-
-    pub(super) type MotionQuery;
-    #[wasm_bindgen(method, structural, getter)]
-    pub(super) fn matches(this: &MotionQuery) -> bool;
-
     #[wasm_bindgen(extends = MouseEvent, extends = Event)]
     pub(super) type StageWheelEvent;
     #[wasm_bindgen(method, structural, getter, js_name = deltaMode)]
@@ -92,26 +75,12 @@ pub(super) fn natural_size(image: &StageImage) -> Size {
     }
 }
 
-pub(super) fn transform(image: &StageImage, value: &str) {
-    image.style().set_transform(value);
-}
-
 pub(super) fn is_rtl(view: &Window, stage: &Element) -> bool {
     view.unchecked_ref::<StageWindow>()
         .computed_style(stage)
         .ok()
         .flatten()
         .is_some_and(|style| style.direction() == "rtl")
-}
-
-pub(super) fn now(view: &Window) -> f64 {
-    view.unchecked_ref::<StageWindow>().performance().now()
-}
-
-pub(super) fn reduced_motion(view: &Window) -> Option<MotionQuery> {
-    view.unchecked_ref::<StageWindow>()
-        .match_media("(prefers-reduced-motion: reduce)")
-        .ok()
 }
 
 pub(super) fn target_element(event: &Event) -> Option<Element> {

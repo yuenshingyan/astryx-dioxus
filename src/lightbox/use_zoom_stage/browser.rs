@@ -2,7 +2,7 @@ mod dom;
 mod gestures;
 
 use std::cell::RefCell;
-use std::rc::{Rc, Weak};
+use std::rc::Rc;
 
 use dioxus::prelude::*;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
@@ -12,11 +12,12 @@ use web_sys::{
 
 use self::Input::{Click, DoubleClick, End, Key, Load, Move, Start, Wheel};
 use self::dom::{
-    MediaObservation, MotionQuery, StageImage, StageWheelEvent, bounds, fires_touch_events, is_rtl,
-    natural_size, now, point, reduced_motion, target_element, target_node, transform,
+    MediaObservation, StageImage, StageWheelEvent, bounds, fires_touch_events, is_rtl,
+    natural_size, point, target_element, target_node,
 };
 use self::gestures::{Pointers, SLOP, TAP_INTERVAL};
-use super::geometry::{Point, Pose};
+use super::super::use_zoom_core::ZoomCore;
+use super::super::zoom_stage::{Point, Pose};
 use crate::utils::input_stream::{InputListenerOptions, InputSubscription, listen_input};
 use crate::utils::shared_resize_observer::{ResizeBox, ResizeObservation};
 
@@ -67,28 +68,20 @@ impl Controller {
             .owner_document()
             .and_then(|document| document.default_view())
             .ok_or_else(|| JsValue::from_str("Lightbox stage has no owner view"))?;
-        let state = Rc::new_cyclic(|weak: &Weak<RefCell<State>>| {
-            let state = weak.clone();
-            RefCell::new(State {
-                stage: stage.clone(),
-                dialog: dialog.clone(),
-                motion: reduced_motion(&view),
-                view: view.clone(),
-                on_navigate,
-                on_dismiss,
-                media: None,
-                media_key: None,
-                pose: Pose::default(),
-                pointers: Pointers::default(),
-                momentum: None,
-                frame: None,
-                tick: Closure::own_aborting(move |time| {
-                    if let Some(state) = state.upgrade() {
-                        state.borrow_mut().tick(time);
-                    }
-                }),
-            })
-        });
+        let core = ZoomCore::new(&stage)?;
+        let state = Rc::new(RefCell::new(State {
+            stage: stage.clone(),
+            dialog: dialog.clone(),
+            core,
+            pending_error: None,
+            view: view.clone(),
+            on_navigate,
+            on_dismiss,
+            media: None,
+            media_key: None,
+            pose: Pose::default(),
+            pointers: Pointers::default(),
+        }));
         let mut controller = Self {
             state,
             listeners: Vec::new(),
@@ -104,7 +97,12 @@ impl Controller {
         let weak = Rc::downgrade(&controller.state);
         let resize = ResizeObservation::new(&view, move |_| {
             if let Some(state) = weak.upgrade() {
-                state.borrow_mut().paint();
+                let mut state = state.borrow_mut();
+                if let Err(error) = state.core.resize() {
+                    state.pending_error = Some(error);
+                }
+                state.refresh_pose();
+                state.report_error();
             }
         })
         .ok_or_else(|| JsValue::from_str("Lightbox stage could not observe its size"))?;
@@ -183,17 +181,28 @@ enum Input {
 
 impl Input {
     fn handle(self, state: &mut State, event: &Event) -> Result<Option<Action>, JsValue> {
+        state.core.check_error()?;
+        state.refresh_pose();
         match self {
             Self::Start => state.pointer_down(event.unchecked_ref())?,
             Self::Move => state.pointer_move(event.unchecked_ref()),
-            Self::End => return Ok(state.pointer_end(event.unchecked_ref())),
+            Self::End => {
+                let action = state.pointer_end(event.unchecked_ref());
+                return state.finish_input(action);
+            }
             Self::Click => return Ok(state.click(event.unchecked_ref())),
-            Self::Key => return Ok(state.key_down(event.unchecked_ref())),
+            Self::Key => {
+                let action = state.key_down(event.unchecked_ref());
+                return state.finish_input(action);
+            }
             Self::DoubleClick => state.double_click(event.unchecked_ref()),
-            Self::Load => state.paint(),
+            Self::Load => {
+                state.core.resize()?;
+                state.refresh_pose();
+            }
             Self::Wheel => state.wheel(event.unchecked_ref()),
         }
-        Ok(None)
+        state.finish_input(None)
     }
 }
 
@@ -253,25 +262,18 @@ impl Media {
     }
 }
 
-struct Momentum {
-    velocity: Point,
-    time: f64,
-}
-
 struct State {
     stage: Element,
     dialog: Element,
     view: Window,
-    motion: Option<MotionQuery>,
+    core: ZoomCore,
+    pending_error: Option<JsValue>,
     on_navigate: EventHandler<isize>,
     on_dismiss: EventHandler<()>,
     media: Option<Media>,
     media_key: Option<String>,
     pose: Pose,
     pointers: Pointers,
-    momentum: Option<Momentum>,
-    frame: Option<i32>,
-    tick: Closure<dyn Fn(f64)>,
 }
 
 impl State {
@@ -288,28 +290,13 @@ impl State {
             return;
         };
         let stage = bounds(&self.stage);
-        self.pose.bound_pan(stage, stage.fit(natural_size(image)));
-        if self.pose.scale == 1.0 && self.pose.drag_y == 0.0 {
-            transform(image, "");
-        } else {
-            transform(
-                image,
-                &format!(
-                    "translate({}px, {}px) scale({})",
-                    self.pose.offset.x,
-                    self.pose.offset.y + self.pose.drag_y,
-                    self.pose.scale,
-                ),
-            );
-        }
-        if self.zoomable() {
-            let pressed = if self.pose.scale > 1.0 {
-                "true"
-            } else {
-                "false"
-            };
-            let _ = self.stage.set_attribute("data-zoomed", pressed);
-            let _ = self.stage.set_attribute("aria-pressed", pressed);
+        let fitted = self
+            .core
+            .fitted_bounds()
+            .map_or_else(|| stage.fit(natural_size(image)), |bounds| bounds.size);
+        self.pose.bound_pan(stage, fitted);
+        if let Err(error) = self.core.write_pose(self.pose) {
+            self.pending_error = Some(error);
         }
     }
 
@@ -326,6 +313,13 @@ impl State {
             self.reset_interaction();
             self.media = next;
             self.media_key = media_key;
+            let image = match &self.media {
+                Some(Media::Image(image)) => Some(image.unchecked_ref::<HtmlElement>()),
+                _ => None,
+            };
+            if let Err(error) = self.core.attach(image) {
+                self.pending_error = Some(error);
+            }
         }
         if !self.zoomable() {
             self.stop_momentum();
@@ -334,6 +328,7 @@ impl State {
             let _ = self.stage.remove_attribute("data-zoomed");
         }
         self.paint();
+        self.report_error();
     }
 
     fn over_media(&self, event: &Event, at: Point) -> bool {
@@ -341,8 +336,11 @@ impl State {
             Some(Media::Video(video)) => video.contains(target_node(event).as_ref()),
             Some(Media::Image(image)) => {
                 let stage = bounds(&self.stage);
-                self.pose
-                    .hits_image(stage, stage.fit(natural_size(image)), at)
+                let fitted = self
+                    .core
+                    .fitted_bounds()
+                    .map_or_else(|| stage.fit(natural_size(image)), |bounds| bounds.size);
+                self.pose.hits_image(stage, fitted, at)
             }
             None => false,
         }
@@ -353,10 +351,10 @@ impl State {
         self.paint();
     }
 
-    fn toggle_zoom(&mut self, at: Point) {
-        self.stop_momentum();
-        let next = if self.pose.scale > 1.0 { 1.0 } else { 2.0 };
-        self.zoom_at(next, at, at);
+    fn toggle_zoom(&mut self, at: Point, is_touch_release: bool) {
+        if let Err(error) = self.core.toggle(Some(at), is_touch_release) {
+            self.pending_error = Some(error);
+        }
     }
 
     fn pan_by(&mut self, dx: f64, dy: f64) {
@@ -390,7 +388,7 @@ impl State {
         let at = point(event)?;
         if event.detail() == 0 {
             if target_element(event).as_ref() == Some(&self.stage) && self.zoomable() {
-                self.toggle_zoom(bounds(&self.stage).center());
+                self.toggle_zoom(bounds(&self.stage).center(), false);
             }
             return None;
         }
@@ -414,7 +412,7 @@ impl State {
             && !fires_touch_events(event)
         {
             event.prevent_default();
-            self.toggle_zoom(at);
+            self.toggle_zoom(at, false);
         }
     }
 
@@ -455,15 +453,15 @@ impl State {
         {
             event.prevent_default();
             if !event.repeat() {
-                let center = bounds(&self.stage).center();
                 if key == "0" {
-                    self.stop_momentum();
-                    self.zoom_at(1.0, center, center);
-                } else {
-                    self.toggle_zoom(center);
+                    if let Err(error) = self.core.fit() {
+                        self.pending_error = Some(error);
+                    }
+                } else if let Err(error) = self.core.toggle(None, false) {
+                    self.pending_error = Some(error);
                 }
             }
-        } else if self.pose.scale > 1.0 {
+        } else if self.core.is_zoomed() {
             let (dx, dy) = match key.as_str() {
                 "ArrowLeft" => (60.0, 0.0),
                 "ArrowRight" => (-60.0, 0.0),
@@ -472,9 +470,10 @@ impl State {
                 _ => return None,
             };
             event.prevent_default();
-            self.stop_momentum();
-            self.pan_by(dx, dy);
-        } else if self.pose.scale == 1.0
+            if let Err(error) = self.core.pan_by(dx, dy) {
+                self.pending_error = Some(error);
+            }
+        } else if !self.core.is_zoomed()
             && self.gallery()
             && matches!(key.as_str(), "ArrowLeft" | "ArrowRight")
         {
@@ -484,59 +483,41 @@ impl State {
         None
     }
 
-    fn stop_momentum(&mut self) {
-        if let Some(frame) = self.frame.take() {
-            let _ = self.view.cancel_animation_frame(frame);
+    fn refresh_pose(&mut self) {
+        if let Some(pose) = self.core.current_pose(self.pose.drag_y) {
+            self.pose = pose;
         }
-        self.momentum = None;
+    }
+
+    fn finish_input(&mut self, action: Option<Action>) -> Result<Option<Action>, JsValue> {
+        match self.pending_error.take() {
+            Some(error) => Err(error),
+            None => Ok(action),
+        }
+    }
+
+    fn report_error(&mut self) {
+        if self.pending_error.take().is_some() {
+            web_sys::console::error_1(&JsValue::from_str(
+                "Lightbox could not synchronize its photo motion",
+            ));
+        }
+    }
+
+    fn stop_momentum(&mut self) {
+        if let Err(error) = self.core.catch() {
+            self.pending_error = Some(error);
+        }
+        self.refresh_pose();
     }
 
     fn start_momentum(&mut self, velocity: Point) {
-        if self.motion.as_ref().is_some_and(MotionQuery::matches) {
-            return;
-        }
-        self.momentum = Some(Momentum {
-            velocity,
-            time: now(&self.view),
-        });
-        self.schedule_tick();
-    }
-
-    fn schedule_tick(&mut self) {
-        self.frame = self
-            .view
-            .request_animation_frame(self.tick.as_ref().unchecked_ref())
-            .ok();
-        if self.frame.is_none() {
-            self.momentum = None;
-        }
-    }
-
-    fn tick(&mut self, now: f64) {
-        self.frame = None;
-        let Some(Momentum { mut velocity, time }) = self.momentum.take() else {
-            return;
-        };
-        let dt = (now - time).min(32.0);
-        let decay = (-dt / 150.0).exp();
-        let before = self.pose.offset;
-        self.pan_by(velocity.x * dt, velocity.y * dt);
-        velocity.x = if before.x == self.pose.offset.x {
-            0.0
-        } else {
-            velocity.x * decay
-        };
-        velocity.y = if before.y == self.pose.offset.y {
-            0.0
-        } else {
-            velocity.y * decay
-        };
-        if velocity.length() >= 0.025 {
-            self.momentum = Some(Momentum {
-                velocity,
-                time: now,
-            });
-            self.schedule_tick();
+        // Pointer samples use milliseconds; the canonical decay uses units/second.
+        if let Err(error) = self
+            .core
+            .coast(Point::new(velocity.x * 1000.0, velocity.y * 1000.0))
+        {
+            self.pending_error = Some(error);
         }
     }
 }

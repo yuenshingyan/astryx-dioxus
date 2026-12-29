@@ -1,7 +1,7 @@
 use wasm_bindgen::JsValue;
 use web_sys::{Element, PointerEvent};
 
-use super::super::geometry::Point;
+use super::super::super::zoom_stage::Point;
 use super::dom::{bounds, point, target_element};
 use super::{Action, Media, State, protected_target};
 
@@ -22,6 +22,7 @@ enum Gesture {
         time: f64,
         is_touch: bool,
         is_photo: bool,
+        is_caught: bool,
     },
     Pinch {
         span: f64,
@@ -155,7 +156,11 @@ impl State {
         if !is_touch && !is_photo {
             return Ok(());
         }
+        let is_caught = is_touch && is_photo && self.core.is_moving();
         self.stop_momentum();
+        if is_caught {
+            self.pointers.suppress_tap();
+        }
         let id = event.pointer_id();
         // Video retains native taps and implicit touch capture.
         if !on_video {
@@ -172,6 +177,7 @@ impl State {
                 time: event.time_stamp(),
                 is_touch,
                 is_photo,
+                is_caught,
             }
         } else if self.pointers.contacts.len() == 2
             && is_touch
@@ -208,6 +214,7 @@ impl State {
             time,
             is_touch,
             is_photo,
+            ..
         } = gesture
         {
             let delta = at.delta_from(start);
@@ -296,6 +303,15 @@ impl State {
         } else {
             self.pointers.background_down = None;
             self.pointers.last_tap = None;
+            if let Gesture::Pending {
+                is_caught: true,
+                start,
+                ..
+            } = ended
+                && let Err(error) = self.core.release_caught(start)
+            {
+                self.pending_error = Some(error);
+            }
             None
         };
         if self.pose.drag_y != 0.0 {
@@ -312,6 +328,13 @@ impl State {
         }
         let at = point(event)?;
         match ended {
+            Gesture::Pending {
+                is_caught: true, ..
+            } => {
+                if let Err(error) = self.core.release_caught(at) {
+                    self.pending_error = Some(error);
+                }
+            }
             Gesture::Pinch { .. } if self.pose.scale > 1.0 => {
                 if let Some(contact) = self.pointers.contacts.first() {
                     self.pointers.gesture = Some(Gesture::Pan {
@@ -326,11 +349,11 @@ impl State {
                 is_touch: true,
                 is_photo: true,
                 ..
-            } if self.zoomable() => {
+            } if self.zoomable() && !self.pointers.suppress_click => {
                 if self.pointers.last_tap.as_ref().is_some_and(|tap| {
                     time - tap.time < TAP_INTERVAL && at.delta_from(tap.at).length() < 28.0
                 }) {
-                    self.toggle_zoom(at);
+                    self.toggle_zoom(at, true);
                     self.pointers.suppress_tap();
                 } else {
                     self.pointers.last_tap = Some(Tap { at, time });

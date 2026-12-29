@@ -7,4 +7,8 @@ pub use use_lightbox::{LightboxTriggerProps, UseLightbox, UseLightboxOptions, us
 
 mod component;
 mod use_lightbox;
+#[cfg(target_arch = "wasm32")]
+mod use_zoom_core;
 mod use_zoom_stage;
+#[cfg(any(target_arch = "wasm32", test))]
+mod zoom_stage;

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
+import {installLightboxMotionHelpers} from './lightbox_motion_helpers.mjs';
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await installLightboxMotionHelpers(send);
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8254'});
@@ -27,6 +29,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       type: 'keyDown', key, code, windowsVirtualKeyCode, ...(key === 'Enter' && {text: '\r'}),
     });
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});
+    await evaluate(`lightboxSettled((${panel})?.querySelector('img'))`);
   };
   await press('Escape', 27);
   const closed = `!${panel} && document.activeElement === ${trigger}`;
@@ -188,6 +191,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     bubbles: true, cancelable: true, ctrlKey: true, deltaY: -80,
   }))`), true, 'the viewer does not claim video zoom input');
   assert.equal(await evaluate(`getComputedStyle(${video}).transform`), 'none');
+  assert.equal(await evaluate(`lightboxPose(${video}).isIdentity`), true, 'video has no individual translation or scale');
   await evaluate(`${close}.click()`);
   await waitFor(`!${panel} && document.activeElement === ${videoTrigger}`);
 
@@ -195,10 +199,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await openBy(zoomTrigger);
   await waitFor(`${image}?.naturalWidth > 0 && ${stage}.getAttribute('aria-pressed') === 'false'`);
   const zoomed = `${stage}.getAttribute('aria-pressed') === 'true'`;
-  const offsetX = `new DOMMatrix(getComputedStyle(${image}).transform).m41`;
-  const scale = `new DOMMatrix(getComputedStyle(${image}).transform).a`;
+  const offsetX = `lightboxPose(${image}).m41`;
+  const scale = `lightboxPose(${image}).a`;
   const transform = () => evaluate(`(() => {
-    const m = new DOMMatrix(getComputedStyle(${image}).transform);
+    const m = lightboxPose(${image});
     return [m.a, m.b, m.c, m.d, m.e, m.f];
   })()`);
   const zoomCenter = await center(stage);
@@ -206,6 +210,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const doubleClickAt = async at => {
     await clickAt(at);
     await clickAt(at, 2);
+    await evaluate(`lightboxSettled(${image})`);
   };
   await doubleClickAt(zoomPoint);
   await waitFor(zoomed);
@@ -292,6 +297,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const tap = async point => {
       await touch('touchStart', point);
       await touch('touchEnd');
+      await evaluate(`lightboxSettled(${image})`);
     };
     await tap(p);
     await tap(p);
@@ -308,8 +314,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     for (const [key, code] of [['Enter', 13], [' ', 32], ['+', 187], ['-', 189]]) {
       await press(key, code);
       await waitFor(`${scale} === 2`);
+      if (await evaluate(offsetX) !== 0) console.log('Centering diagnostic', await evaluate(`(() => { const s=getComputedStyle(${image}); const m=lightboxPose(${image}); return {translate:s.translate,scale:s.scale,transform:s.transform,width:s.width,height:s.height,origin:s.transformOrigin,matrix:[m.a,m.d,m.e,m.f]}; })()`));
       assert.equal(await evaluate(offsetX), 0, `${width}: ${key} centers zoom`);
-      assert.equal(await evaluate(`new DOMMatrix(getComputedStyle(${image}).transform).m42`), 0);
+      assert.equal(await evaluate(`lightboxPose(${image}).m42`), 0);
       await press(key, code);
       await waitFor(`!(${zoomed}) && ${scale} === 1`);
     }
