@@ -494,12 +494,11 @@ impl State {
         let _ = self
             .input
             .set_attribute("data-switch-preview", if drag.to { "on" } else { "off" });
-        if !self.prefers_reduced_motion() {
-            let _ = self
-                .control
-                .style()
-                .set_property("--_switch-drag-x", &format!("{}px", x * drag.direction));
-        }
+        // Reduced motion suppresses autonomous travel, not direct finger positioning.
+        let _ = self
+            .control
+            .style()
+            .set_property("--_switch-drag-x", &format!("{}px", x * drag.direction));
         drop(press);
         self.paint();
     }
