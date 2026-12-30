@@ -9,7 +9,7 @@ use super::linear_easing::{LinearEasingError, linear_easing, sample_count};
 use super::role_value::RoleValueError;
 use super::role_value::browser::{get, is_spring, object, record, spring_description};
 use super::roles::{RoleRegistry, with_roles};
-use super::spring::{SETTLING_EPSILON, Spring, SpringCurve, settling_duration, to_spring};
+use super::spring::{Spring, SpringCurve, to_spring};
 
 thread_local! {
     static SPRINGS_AT_TEMPO: WeakMap = WeakMap::new();
@@ -166,17 +166,9 @@ pub(crate) fn resolve_spring(
     to_spring(description).map_err(|error| ResolveError::Value(RoleValueError::Spring(error)))
 }
 
-pub(crate) fn resolve_settle_ms(
-    spring: &JsValue,
-    motion: Option<SpringMove>,
-    tempo: impl FnOnce() -> f64,
-) -> Result<f64, ResolveError> {
-    let spring = resolve_spring(spring, tempo)?;
-    Ok(1000.0
-        * motion.map_or_else(
-            || settling_duration(spring, 0.0, SETTLING_EPSILON),
-            |motion| motion.solve(spring).settle_time(motion.epsilon),
-        ))
+/// Duration of an already-resolved movement; resolve roles at the calling boundary.
+pub(crate) fn resolve_settle_ms(curve: SpringCurve, epsilon: f64) -> f64 {
+    curve.settle_time(epsilon) * 1000.0
 }
 
 #[derive(Debug, PartialEq)]
@@ -192,7 +184,7 @@ pub(crate) fn resolve_move_timing(
     tempo: impl FnOnce() -> f64,
 ) -> Result<MoveTiming, ResolveError> {
     let curve = motion.solve(resolve_spring(spring, tempo)?);
-    let duration_ms = curve.settle_time(motion.epsilon) * 1000.0;
+    let duration_ms = resolve_settle_ms(curve, motion.epsilon);
     let span = done_at.unwrap_or(motion.to) - motion.from;
     let timing = |easing| MoveTiming {
         duration_ms,

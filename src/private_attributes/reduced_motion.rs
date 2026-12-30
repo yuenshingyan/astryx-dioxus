@@ -1,6 +1,8 @@
 //! Private reduced-motion marks from Meta Astryx.
 //! Source pin: 476a3153417dbf75c565f7df05b0784e94ddd59e.
 
+#[cfg(target_arch = "wasm32")]
+use dioxus::core::AttributeValue;
 use dioxus::prelude::Attribute;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsValue;
@@ -21,11 +23,15 @@ pub(crate) fn reduced_motion_mark_props(is_marked: bool) -> Vec<Attribute> {
 /// Root themes mark `<html>` so portaled layers inherit the same preference.
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn set_root_reduced_motion_mark(root: &Element, is_marked: bool) -> Result<(), JsValue> {
-    if is_marked {
-        root.set_attribute(REDUCED_MOTION, "")
-    } else {
-        root.remove_attribute(REDUCED_MOTION)
-    }
+    let Some(attribute) = reduced_motion_mark_props(is_marked).into_iter().next() else {
+        return root.remove_attribute(REDUCED_MOTION);
+    };
+    let AttributeValue::Text(value) = attribute.value else {
+        return Err(JsValue::from_str(
+            "Reduced-motion mark property must contain text",
+        ));
+    };
+    root.set_attribute(attribute.name, &value)
 }
 
 #[cfg(target_arch = "wasm32")]

@@ -241,7 +241,17 @@ pub fn resolve_settle_ms(
     let motion = (!motion.is_undefined())
         .then(|| spring_move(motion))
         .transpose()?;
-    resolve_motion::resolve_settle_ms(spring, motion, || theme_tempo(element)).map_err(error)
+    let spring = resolve_motion::resolve_spring(spring, || theme_tempo(element)).map_err(error)?;
+    let (curve, epsilon) = motion.map_or_else(
+        || (spring.solve(0.0, 1.0, 0.0), SETTLING_EPSILON),
+        |motion| {
+            (
+                spring.solve(motion.from, motion.to, motion.velocity),
+                motion.epsilon,
+            )
+        },
+    );
+    Ok(resolve_motion::resolve_settle_ms(curve, epsilon))
 }
 
 #[wasm_bindgen]

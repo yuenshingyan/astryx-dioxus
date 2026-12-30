@@ -13,6 +13,7 @@ use crate::motion::presentation::{method, now};
 use crate::motion::reduced_motion_plan::Reduction;
 use crate::motion::resolve_motion::{resolve_motion, resolve_spring};
 use crate::motion::role_value::browser::get;
+use crate::motion::spring::absolute_velocity;
 use crate::motion::theme_tempo::theme_tempo;
 use crate::motion::uikit::switch::{register_switch_table, switch_control};
 
@@ -533,7 +534,10 @@ impl SwitchTouch {
         let settle = resolve_spring(&role("settle")?, || theme_tempo(style.as_ref()))
             .map_err(boundary_error)?;
         let (from, velocity) = engine.sample(property, None);
-        let first = lift.solve(from * factor, lifted, velocity * factor);
+        // Scale/opacity rates are normalized coordinates; a box-size change
+        // maps their velocity into the new unit interval just like their value.
+        let velocity = absolute_velocity(velocity, 0.0, factor);
+        let first = lift.solve(from * factor, lifted, velocity);
         let (held, held_velocity) = first.sample(hold);
         let second = settle.solve(held, rest, held_velocity);
         let duration = hold + second.settle_time(property.threshold());

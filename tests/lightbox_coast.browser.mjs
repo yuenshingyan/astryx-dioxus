@@ -11,6 +11,8 @@ for(const [isReduced,tempo] of [[false,1],[true,2]]){
   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:isReduced?'reduce':'no-preference'}]});
   await send('Page.navigate',{url});await send('Page.bringToFront');
+  await send('Emulation.setFocusEmulationEnabled',{enabled:true});
+  await waitFor("document.visibilityState==='visible' && document.hasFocus()");
   await waitFor("document.querySelector('#lightbox-zoom-thumbnail button')");
   await evaluate("document.querySelector('#lightbox-zoom-thumbnail button').click()");
   await waitFor("document.querySelector('#lightbox-examples dialog:modal img')?.naturalWidth > 0");

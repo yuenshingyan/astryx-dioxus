@@ -572,13 +572,18 @@ fn resolution_namespace() -> Result<Object, JsValue> {
         "resolveSettleMs",
         dyn FnMut(JsValue, JsValue, JsValue) -> JsResult,
         |element: JsValue, spring: JsValue, release: JsValue| {
-            resolve_settle_ms(
-                &spring,
-                release.is_object().then(|| motion(&release)),
-                || tempo(&element),
-            )
-            .map(Into::into)
-            .map_err(range_error)
+            let release = release.is_object().then(|| motion(&release));
+            let spring = resolve_spring(&spring, || tempo(&element)).map_err(range_error)?;
+            let (curve, epsilon) = release.map_or_else(
+                || (spring.solve(0.0, 1.0, 0.0), SETTLING_EPSILON),
+                |motion| {
+                    (
+                        spring.solve(motion.from, motion.to, motion.velocity),
+                        motion.epsilon,
+                    )
+                },
+            );
+            Ok(resolve_settle_ms(curve, epsilon).into())
         }
     );
     bind!(
