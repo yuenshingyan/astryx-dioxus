@@ -11,13 +11,17 @@ use crate::BaseTypeaheadOption;
 mod delay;
 
 async fn wait_for_search(delay_ms: u32) -> bool {
-    if delay_ms == 0 {
-        return true;
-    }
     #[cfg(target_arch = "wasm32")]
-    return delay::wait(delay_ms).await;
+    {
+        if delay_ms == 0 {
+            return true;
+        }
+        delay::wait(delay_ms).await
+    }
     #[cfg(not(target_arch = "wasm32"))]
-    false
+    {
+        delay_ms == 0
+    }
 }
 
 /// A source request. An empty query denotes a bootstrap request.

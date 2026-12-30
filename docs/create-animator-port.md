@@ -1,6 +1,14 @@
 # createAnimator port status
 
-## Current implementation
+## Current Rust-only repair
+
+The recipe and factory now run in Rust. The standalone caller resolves its text color on the same local surface that changes color scheme. This keeps the Discard button white in dark mode. Its eight complete-wrapper comparisons now pass with the original references and zero tolerance.
+
+The shared engine now matches the pinned source's ordinary-effect replacement order and frame-based endpoint retirement. Promotion deadlines use the scheduled motion endpoint, not a delayed retirement time. Unchanged controlled-model checks, including promotion boundaries, and motion/factory regressions pass. The pixel observer requires stable geometry and presentation across consecutive frames. No pixel mask, reference image, numeric tolerance, or assertion was weakened.
+
+The integrated showcase still fails the exact-paint check after motion. Source review confirmed the runtime ordering differences above but did not prove the cause of the remaining shadow differences. Release, live-server, and renderer diagnostics remain in evidence. This repair is incomplete and adds no inventory credit. A separate CI failure from Rust 1.101's native `needless_bool` check is corrected without changing Tokenizer debounce behavior.
+
+## Historical accepted checkpoint
 
 The source-owned factory and shared motion engine are implemented; the supported
 [Rust API](rust-animator-api.md) is available. The normal showcase now includes

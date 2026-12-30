@@ -517,6 +517,14 @@ impl Paint {
                     end = end.max(track.end());
                 }
             }
+            // Ordinary elements release the prior native effect before their
+            // inline start pose and replacement are written. Pseudo-elements
+            // keep it until their replacement can hold the painted value.
+            if self.pseudo.is_none()
+                && let Some(previous) = self.effects[channel as usize].take()
+            {
+                previous.cancel()?;
+            }
             #[cfg(feature = "motion-internals")]
             let custom = self.custom_for(channel);
             if self.pseudo.is_none() {

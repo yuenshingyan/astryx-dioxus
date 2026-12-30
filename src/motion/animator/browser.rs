@@ -1926,15 +1926,13 @@ impl State {
             self.settle(owner, Ok(true), time, notifications);
         }
         self.settle_rest_waits(time, notifications);
-        if self.model.tracks.iter().all(Option::is_none) {
-            if mask != 0 {
-                self.demote_at = Some(time + LINGER);
-            } else if self.demote_at.is_some_and(|end| end <= time + 1e-9) {
-                self.promotion = 0;
-                self.demote_at = None;
-                if let Some(paint) = &mut self.paint {
-                    paint.demote()?;
-                }
+        if self.model.tracks.iter().all(Option::is_none)
+            && self.demote_at.is_some_and(|end| end <= time + 1e-9)
+        {
+            self.promotion = 0;
+            self.demote_at = None;
+            if let Some(paint) = &mut self.paint {
+                paint.demote()?;
             }
         }
         Ok(())
@@ -2088,7 +2086,13 @@ impl State {
     ) -> Result<(), JsValue> {
         if mask != 0 && should_promote && self.paint.is_some() {
             self.promotion |= mask;
-            self.demote_at = Some(time + LINGER);
+            let end = self
+                .model
+                .tracks
+                .iter()
+                .flatten()
+                .fold(time, |end, track| end.max(track.end()));
+            self.demote_at = Some(end + LINGER);
             if let Some(paint) = &mut self.paint {
                 paint.promote(self.promotion)?;
             }
@@ -2199,6 +2203,8 @@ fn schedule(shared: &Rc<RefCell<State>>, state: &mut State, time: f64) -> Result
                 time + FRAME
             } else if track.end() <= time {
                 time + state.remaining(property, track, time).clamp(FRAME, 0.1)
+            } else if track.end() - time > FRAME + 1e-9 {
+                track.end() - FRAME
             } else {
                 track.end()
             })
@@ -2220,6 +2226,7 @@ fn schedule(shared: &Rc<RefCell<State>>, state: &mut State, time: f64) -> Result
             if let Err(error) = state
                 .refresh(time, &mut notifications)
                 .and_then(|()| schedule(&shared, &mut state, time))
+                .and_then(|()| schedule_frame(&shared, &mut state))
             {
                 state.fail_all(&error, time, &mut notifications);
             }
@@ -2265,8 +2272,27 @@ fn reduced_fade(
 
 fn schedule_frame(shared: &Rc<RefCell<State>>, state: &mut State) -> Result<(), JsValue> {
     watch_visibility(shared, state)?;
+    let time = state.now();
+    let has_end_look = Property::ALL.into_iter().any(|property| {
+        let Some(track) = state.model.tracks[property.index()].as_ref() else {
+            return false;
+        };
+        let channel = clock_channel(property, track);
+        let is_running = state
+            .paint
+            .as_ref()
+            .and_then(|paint| paint.effect_clock(channel))
+            .is_some_and(|clock| clock.state == Some(EffectPlayState::Running));
+        if !is_running {
+            return false;
+        }
+        let until = track.end() - time;
+        let remaining = state.remaining(property, track, time);
+        (until > 0.0 && until <= FRAME + 1e-9) || (remaining > 0.0 && remaining <= 2.0 * FRAME)
+    });
     let has_work = state.owners.values().any(|owner| owner.pending.is_some())
-        || state.held_channels.iter().any(Option::is_some);
+        || state.held_channels.iter().any(Option::is_some)
+        || has_end_look;
     if !has_work {
         state.frame_job = None;
         return Ok(());

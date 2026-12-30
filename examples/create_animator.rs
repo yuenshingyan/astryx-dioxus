@@ -41,7 +41,7 @@ fn App() -> Element {
             main {{ font-family:var(--font-family-body); line-height:1.5; color:var(--color-text-primary);
                 -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }}
             #factory-deck-stage {{ display:grid; place-items:center; width:360px; margin-left:420px;
-                background:var(--color-background-surface); }}
+                background:var(--color-background-surface); color:var(--color-text-primary); }}
             #factory-deck-wrapper, #factory-deck-wrapper * {{ box-sizing:border-box; border:0 solid currentColor; }}
             #factory-discard {{ display:block; font:inherit; color:inherit; margin:0; padding:0;
                 border:0 solid currentColor; background:transparent; cursor:pointer; appearance:button; }}
