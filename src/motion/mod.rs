@@ -1,6 +1,8 @@
 //! Source-owned animation dynamics, browser presentation, and theme timing.
 
 #[cfg(target_arch = "wasm32")]
+pub(crate) mod animated_layout;
+#[cfg(target_arch = "wasm32")]
 pub(crate) mod animator;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod bezier;
@@ -14,6 +16,8 @@ pub(crate) mod frame_block;
 pub(crate) mod linear_easing;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod presentation;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod projection;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod reduced_motion_plan;
 #[cfg(target_arch = "wasm32")]

@@ -30,3 +30,5 @@ mod velocity_tracker;
 pub use create_pan_gesture::create_pan_gesture;
 pub use create_pan_gesture::{PanGesture, PanGestureError, PanGestureOptions};
 pub use types::{PanGestureAxis, PanGestureEvent, PanGestureState, Point};
+#[cfg(target_arch = "wasm32")]
+pub(crate) use velocity_tracker::VelocityTracker;

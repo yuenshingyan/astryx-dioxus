@@ -445,6 +445,24 @@ impl ResizableRegion {
         }
     }
 
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn reopen_held(mut self) {
+        let notification = {
+            let mut state = self.0.write();
+            if state.collapsible && state.is_collapsed {
+                let size = state.snap(state.min);
+                state.set_size(size);
+                Notification::Collapse {
+                    is_collapsed: false,
+                    size,
+                }
+            } else {
+                Notification::None
+            }
+        };
+        self.finish(notification);
+    }
+
     pub(super) fn drag(mut self, target: f64, start: f64, was_collapsed: bool, is_release: bool) {
         if !target.is_finite() {
             return;
@@ -481,25 +499,27 @@ impl ResizableRegion {
                         Notification::Size(min)
                     }
                 }
-            } else if is_release && self.1.is_some() {
-                Notification::None
             } else {
                 let size = state.bound(target);
-                let snap_min = if was_collapsed {
-                    state.bound(state.threshold)
+                // A held pane follows the pointer; a release chooses its snap.
+                let next = if is_release {
+                    state.release_size(target, was_collapsed)
                 } else {
-                    state.min
+                    size
                 };
-                let next = state.closest_snap(size, snap_min).unwrap_or(size);
                 let reopens = state.is_collapsed;
-                state.set_size(next);
-                if reopens {
-                    Notification::Collapse {
-                        is_collapsed: false,
-                        size: next,
-                    }
+                if is_release && self.1.is_some() && !reopens && next == state.size {
+                    Notification::None
                 } else {
-                    Notification::Size(next)
+                    state.set_size(next);
+                    if reopens {
+                        Notification::Collapse {
+                            is_collapsed: false,
+                            size: next,
+                        }
+                    } else {
+                        Notification::Size(next)
+                    }
                 }
             }
         };
