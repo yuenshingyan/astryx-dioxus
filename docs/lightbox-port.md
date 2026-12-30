@@ -1,5 +1,15 @@
 # Lightbox implementation checkpoint
 
+## Rust-only dismiss exit and return
+
+The private stage gesture owner now samples dismissal velocity through the existing coalesced-pointer adapter and shared velocity filter. A committed drag plays `zoomMedia.dismiss.dismissPositionSpring` through the photo's `ZoomCore` animator with the exit crossfade role. Its endpoint clears the screen even when the stage is short or has moved without resizing. A rejected or cancelled drag returns on the scoped settle spring from its release velocity. The stage remains unclipped only while this owned motion needs it.
+
+The close request waits for motion completion, then checks its generation and the actual current media before delivery. The viewer's answered render restores fitted identity if the caller refuses closure. Changing zoom availability cannot strand an exit; media replacement and unmount invalidate stale completion. A mouse click does not stop and strand an unzoomed touch return.
+
+`tests/lightbox_dismiss.browser.mjs` covers native spring samples/velocity, exit and return endpoints, delayed close, controlled refusal, zoom-availability changes, replacement before mutation-observer delivery, removal, cancellation, short/moved stages, tempo and reduced-motion exit. It observes the compositor's moving interval separately from its deliberate end hold, without rounding poses or weakening criteria. Existing Lightbox, closure and coast assertions/cases/tolerances remain unchanged. Trusted wheel verification uses host device scale 1 to match the existing CDP CSS-pixel inputs.
+
+Public props, dependencies and established dismissal thresholds are unchanged. Drag shrinking, chrome/backdrop choreography, the source's projected commit decision and full device/AT acceptance remain outside this bounded repair. No inventory entry closes.
+
 ## Rust-only zoom-motion owner
 
 `src/lightbox/use_zoom_core.rs` now owns the photo's compositor animator, current presentation, target, zoom state, resize handling and cleanup. Pure geometry lives with the pinned `zoomStage.ts` owner at `src/lightbox/zoom_stage.rs`; the existing gesture owner calls the core rather than running a frame-integrated momentum loop. No public API or dependency changed.
@@ -8,7 +18,7 @@ Touch coast uses the canonical decay projection and bounded coast curves, includ
 
 The existing browser assertions, cases and tolerances remain intact. Test-side helpers compose individual CSS properties into the existing centre-relative pose and wait for actual native completion before endpoint assertions. Their arithmetic avoids Chromium's float32 `DOMMatrix.translate()` observer path without rounding or snapping residuals. The six geometry tests, focused rendering tests, existing Lightbox/closure browser suites and new native-coast suite passed during this follow-up; current lint/build results are reported separately at delivery.
 
-This is not full Lightbox migration acceptance. The established +/- toggle wording, exactly-2× double tap and dismissal threshold remain unchanged. Adaptive double-tap zoom, the full pinch-limit/velocity gesture port, dismissal exit choreography, all-context source appearance, device engines and spoken output remain separate gates. No inventory entry closes here.
+This is not full Lightbox migration acceptance. The established +/- toggle wording, exactly-2× double tap and dismissal threshold remain unchanged. Adaptive double-tap zoom, the full pinch-limit/velocity gesture port, full dismissal chrome/backdrop choreography, all-context source appearance, device engines and spoken output remain separate gates. No inventory entry closes here.
 
 ## Lightbox-closure-13: Zoom recipe verification
 

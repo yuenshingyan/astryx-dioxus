@@ -1,6 +1,8 @@
 use wasm_bindgen::JsValue;
 use web_sys::{Element, PointerEvent};
 
+use crate::gestures::{Point as GesturePoint, VelocityTracker, pointer_input};
+
 use super::super::super::zoom_stage::Point;
 use super::dom::{bounds, point, target_element};
 use super::{Action, Media, State, protected_target};
@@ -70,6 +72,7 @@ pub(super) struct Pointers {
     pub(super) last_touch: f64,
     pub(super) background_down: Option<Point>,
     pub(super) suppress_click: bool,
+    dismiss_velocity: VelocityTracker,
 }
 
 impl Default for Pointers {
@@ -81,6 +84,7 @@ impl Default for Pointers {
             last_touch: f64::NEG_INFINITY,
             background_down: None,
             suppress_click: false,
+            dismiss_velocity: VelocityTracker::default(),
         }
     }
 }
@@ -95,6 +99,27 @@ impl Pointers {
         self.gesture = None;
         self.last_tap = None;
         self.background_down = None;
+        self.dismiss_velocity = VelocityTracker::default();
+    }
+
+    fn track_dismiss(&mut self, event: &PointerEvent, has_history: bool) {
+        let input = pointer_input(event.as_ref(), event.pointer_id(), None, has_history);
+        for sample in input.history {
+            self.dismiss_velocity.add(
+                GesturePoint {
+                    x: sample.x,
+                    y: sample.y,
+                },
+                sample.time,
+            );
+        }
+        self.dismiss_velocity.add(
+            GesturePoint {
+                x: input.x,
+                y: input.y,
+            },
+            input.time,
+        );
     }
 
     fn insert(&mut self, contact: Contact) {
@@ -135,6 +160,8 @@ impl State {
         if self.pointers.contacts.is_empty() {
             self.pointers.background_down = (!on_media && !is_protected).then_some(start);
             self.pointers.suppress_click = false;
+            self.pointers.dismiss_velocity = VelocityTracker::default();
+            self.pointers.track_dismiss(event, false);
         }
         let Some(target) = target_element(event)
             .filter(|target| !is_protected && self.stage.contains(Some(target)))
@@ -154,6 +181,11 @@ impl State {
             }
         }
         if !is_touch && !is_photo {
+            return Ok(());
+        }
+        // A fitted photo does not claim a mouse pan. In particular, a mouse
+        // click during its touch return must not stop and strand that return.
+        if !is_touch && self.core.is_returning() {
             return Ok(());
         }
         let is_caught = is_touch && is_photo && self.core.is_moving();
@@ -209,6 +241,9 @@ impl State {
             return;
         };
         contact.at = at;
+        if self.pointers.contacts.len() == 1 {
+            self.pointers.track_dismiss(event, true);
+        }
         if let Gesture::Pending {
             start,
             time,
@@ -238,6 +273,10 @@ impl State {
                 && delta.y > 0.0
                 && is_photo
             {
+                if let Err(error) = self.core.begin_dismiss() {
+                    self.pending_error = Some(error);
+                    return;
+                }
                 Gesture::Dismiss { start }
             } else {
                 Gesture::Ignored { is_touch }
@@ -295,6 +334,10 @@ impl State {
             .position(|c| c.id == event.pointer_id())?;
         self.pointers.contacts.remove(index);
         let ended = self.pointers.gesture.take()?;
+        let is_dismiss = matches!(ended, Gesture::Dismiss { .. });
+        if event.type_() == "pointerup" && point(event).is_some() {
+            self.pointers.track_dismiss(event, false);
+        }
         // A remaining finger may continue panning, but not swipe or dismiss.
         self.pointers.gesture =
             (!self.pointers.contacts.is_empty()).then_some(Gesture::Ignored { is_touch: false });
@@ -303,7 +346,9 @@ impl State {
         } else {
             self.pointers.background_down = None;
             self.pointers.last_tap = None;
-            if let Gesture::Pending {
+            if is_dismiss {
+                self.release_dismiss(event, false);
+            } else if let Gesture::Pending {
                 is_caught: true,
                 start,
                 ..
@@ -316,9 +361,25 @@ impl State {
         };
         if self.pose.drag_y != 0.0 {
             self.pose.drag_y = 0.0;
-            self.paint();
+            if !is_dismiss {
+                self.paint();
+            }
         }
         action
+    }
+
+    fn release_dismiss(&mut self, event: &PointerEvent, is_committed: bool) {
+        let velocity = self
+            .pointers
+            .dismiss_velocity
+            .velocity(Some(event.time_stamp()));
+        if let Err(error) = self.core.release_dismiss(
+            Point::new(velocity.x, velocity.y),
+            is_committed,
+            self.dismiss_completed.clone(),
+        ) {
+            self.pending_error = Some(error);
+        }
     }
 
     fn pointer_up(&mut self, event: &PointerEvent, ended: Gesture) -> Option<Action> {
@@ -373,10 +434,11 @@ impl State {
                     return Some(self.navigate(delta.x < 0.0));
                 }
             }
-            Gesture::Dismiss { start }
-                if at.y - start.y >= (bounds(&self.stage).size.height / 4.0).min(100.0) =>
-            {
-                return Some(Action::Dismiss);
+            Gesture::Dismiss { start } => {
+                // Keep the established release threshold; only its motion changes.
+                let is_committed =
+                    at.y - start.y >= (bounds(&self.stage).size.height / 4.0).min(100.0);
+                self.release_dismiss(event, is_committed);
             }
             _ => {}
         }

@@ -29,6 +29,8 @@ mod velocity_tracker;
 #[cfg(target_arch = "wasm32")]
 pub use create_pan_gesture::create_pan_gesture;
 pub use create_pan_gesture::{PanGesture, PanGestureError, PanGestureOptions};
+#[cfg(target_arch = "wasm32")]
+pub(crate) use gesture_host::pointer_input;
 pub use types::{PanGestureAxis, PanGestureEvent, PanGestureState, Point};
 #[cfg(target_arch = "wasm32")]
 pub(crate) use velocity_tracker::VelocityTracker;

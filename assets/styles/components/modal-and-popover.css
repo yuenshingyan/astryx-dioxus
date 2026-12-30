@@ -637,6 +637,7 @@
     touch-action: none;
     user-select: none;
   }
+  .astryx-lightbox__stage[data-zoom-dismissing] { overflow: visible; z-index: 1; }
   .astryx-lightbox__stage[data-zoom="true"] { cursor: zoom-in; }
   .astryx-lightbox__stage[data-zoomed="true"] { cursor: grab; }
   .astryx-lightbox__stage[data-zoomed="true"]:active { cursor: grabbing; }

@@ -6,6 +6,8 @@ mod presentation;
 mod style;
 mod timer;
 
+pub(crate) use self::dom::input as pointer_input;
+
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::take;

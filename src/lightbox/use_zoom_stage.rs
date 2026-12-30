@@ -5,6 +5,9 @@ use dioxus::prelude::*;
 mod browser;
 
 #[cfg(target_arch = "wasm32")]
+pub(super) const ZOOM_DISMISSING_ATTRIBUTE: &str = "data-zoom-dismissing";
+
+#[cfg(target_arch = "wasm32")]
 use self::browser::use_stage_mount;
 
 #[component]
@@ -16,13 +19,14 @@ pub(super) fn LightboxStage(
     media_key: String,
     on_navigate: EventHandler<isize>,
     on_dismiss: EventHandler<()>,
+    dismissal_answer: u64,
 ) -> Element {
     let owner = use_hook(|| format!("astryx-lightbox-stage-{}", current_scope_id().0));
     #[cfg(target_arch = "wasm32")]
-    let mount = use_stage_mount(on_navigate, on_dismiss);
+    let mount = use_stage_mount(on_navigate, on_dismiss, dismissal_answer);
     #[cfg(not(target_arch = "wasm32"))]
     let mount = {
-        let _ = (on_navigate, on_dismiss);
+        let _ = (on_navigate, on_dismiss, dismissal_answer);
         |_: MountedEvent| {}
     };
     rsx! {

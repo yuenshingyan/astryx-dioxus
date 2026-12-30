@@ -93,7 +93,7 @@ pub(super) fn pointer_kind(event: &Event) -> Option<PointerKind> {
     }
 }
 
-pub(super) fn input(
+pub(crate) fn input(
     event: &Event,
     id: i32,
     clock: Option<&EventClock>,

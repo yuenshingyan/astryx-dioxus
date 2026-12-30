@@ -159,6 +159,12 @@ impl ZoomGeometry {
         }
     }
 
+    /// The photo's top must pass the screen bottom, even for a short stage.
+    pub(super) fn dismiss_exit_y(self, shown: ZoomTransform, viewport_bottom: f64) -> f64 {
+        let fit_y = (self.size.height - self.fitted.height) / 2.0;
+        shown.y.max(viewport_bottom.max(self.size.height) - fit_y) + 1.0
+    }
+
     pub(super) fn is_zoomed(self, transform: ZoomTransform) -> bool {
         transform.scale > self.min_scale + 0.001
     }
@@ -409,6 +415,47 @@ mod tests {
             ZoomTransform::IDENTITY
         );
         assert_eq!(before.ranges(1.0), [(0.0, 0.0), (0.0, 0.0)]);
+    }
+
+    #[test]
+    fn dismiss_exit_clears_the_screen_below_a_short_photo_stage() {
+        let geometry = ZoomGeometry::new(
+            Size {
+                width: 400.0,
+                height: 300.0,
+            },
+            Size {
+                width: 400.0,
+                height: 200.0,
+            },
+            1600.0,
+            1.0,
+            6.0,
+        );
+        assert_eq!(
+            geometry.dismiss_exit_y(
+                ZoomTransform {
+                    y: 125.0,
+                    ..ZoomTransform::IDENTITY
+                },
+                700.0
+            ),
+            651.0
+        );
+        assert_eq!(
+            geometry.dismiss_exit_y(
+                ZoomTransform {
+                    y: 800.0,
+                    ..ZoomTransform::IDENTITY
+                },
+                700.0
+            ),
+            801.0
+        );
+        assert_eq!(
+            geometry.dismiss_exit_y(ZoomTransform::IDENTITY, 100.0),
+            251.0
+        );
     }
 
     #[test]

@@ -8,17 +8,22 @@ use std::rc::Rc;
 use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen};
 use web_sys::{Element, HtmlElement};
 
+use super::use_zoom_stage::ZOOM_DISMISSING_ATTRIBUTE;
 use super::zoom_stage::{Bounds, Point, Pose, Size, ZoomGeometry, ZoomTransform};
 use crate::motion::animator::browser::{CallOptions, EngineOptions, Motion, MotionEngine};
 use crate::motion::animator::{PartialValues, PlayCurve, Property};
 use crate::motion::coast::browser::coast_with_roles;
 use crate::motion::coast::{Bounds as CoastBounds, CoastOptions, Translation};
 use crate::motion::decay::decay_rest_distance;
+use crate::motion::reduced_motion_plan::CrossfadeRole;
+use crate::motion::resolve_motion::resolve_motion;
 use crate::motion::role_value::browser::get;
 use crate::motion::theme_tempo::theme_tempo;
 use crate::motion::uikit::scroll::NORMAL_DECELERATION_RATE;
 use crate::motion::uikit::springs::{register_springs_table, springs};
-use crate::motion::uikit::zoom_media::MAX_PIXEL_ZOOM_MULTIPLE;
+use crate::motion::uikit::zoom_media::{
+    MAX_PIXEL_ZOOM_MULTIPLE, register_zoom_media_table, zoom_media,
+};
 
 #[wasm_bindgen]
 extern "C" {
@@ -45,6 +50,32 @@ enum MotionPhase {
     Failed(JsValue),
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DismissPhase {
+    Inactive,
+    Dragging,
+    Returning,
+    Leaving,
+}
+
+pub(super) struct DismissCompletion {
+    generation: Rc<Cell<u64>>,
+    expected: u64,
+    phase: Rc<Cell<DismissPhase>>,
+}
+
+impl DismissCompletion {
+    pub(super) fn is_current(&self) -> bool {
+        self.generation.get() == self.expected && self.phase.get() == DismissPhase::Leaving
+    }
+}
+
+enum Completion {
+    Settled,
+    Returned,
+    Dismissed(Rc<dyn Fn(DismissCompletion)>),
+}
+
 pub(super) struct ZoomCore {
     stage: Element,
     image: Option<HtmlElement>,
@@ -55,6 +86,7 @@ pub(super) struct ZoomCore {
     is_zoomed: bool,
     phase: Rc<RefCell<MotionPhase>>,
     generation: Rc<Cell<u64>>,
+    dismiss_phase: Rc<Cell<DismissPhase>>,
 }
 
 impl ZoomCore {
@@ -69,6 +101,7 @@ impl ZoomCore {
             is_zoomed: false,
             phase: Rc::new(RefCell::new(MotionPhase::Idle)),
             generation: Rc::new(Cell::new(0)),
+            dismiss_phase: Rc::new(Cell::new(DismissPhase::Inactive)),
         })
     }
 
@@ -162,7 +195,22 @@ impl ZoomCore {
         self.is_zoomed
     }
 
+    pub(super) fn is_leaving(&self) -> bool {
+        self.dismiss_phase.get() == DismissPhase::Leaving
+    }
+
+    pub(super) fn is_returning(&self) -> bool {
+        self.dismiss_phase.get() == DismissPhase::Returning
+    }
+
+    pub(super) fn has_dismiss_interaction(&self) -> bool {
+        self.dismiss_phase.get() != DismissPhase::Inactive
+    }
+
     pub(super) fn is_moving(&self) -> bool {
+        if self.is_leaving() {
+            return false;
+        }
         if matches!(
             *self.phase.borrow(),
             MotionPhase::Idle | MotionPhase::Failed(_)
@@ -207,6 +255,8 @@ impl ZoomCore {
     }
 
     pub(super) fn catch(&mut self) -> Result<(), JsValue> {
+        self.dismiss_phase.set(DismissPhase::Inactive);
+        self.stage.remove_attribute(ZOOM_DISMISSING_ATTRIBUTE)?;
         self.generation.set(self.generation.get().wrapping_add(1));
         self.animator.stop([true; 6], None)?;
         let mut opacity = [None; 6];
@@ -221,6 +271,15 @@ impl ZoomCore {
     }
 
     fn start(&mut self, motion: Motion, options: CallOptions) -> Result<(), JsValue> {
+        self.start_with_completion(motion, options, Completion::Settled)
+    }
+
+    fn start_with_completion(
+        &mut self,
+        motion: Motion,
+        options: CallOptions,
+        completion: Completion,
+    ) -> Result<(), JsValue> {
         let generation = self.generation.get().wrapping_add(1);
         self.generation.set(generation);
         *self.phase.borrow_mut() = MotionPhase::Scheduled;
@@ -228,7 +287,9 @@ impl ZoomCore {
         let finished = self.phase.clone();
         let start_generation = self.generation.clone();
         let finish_generation = self.generation.clone();
-        self.animator.start(
+        let dismiss_phase = self.dismiss_phase.clone();
+        let stage = self.stage.clone();
+        let result = self.animator.start(
             motion,
             options,
             Box::new(move |_| {
@@ -238,14 +299,121 @@ impl ZoomCore {
             }),
             Box::new(move |result| {
                 if finish_generation.get() == generation {
-                    *finished.borrow_mut() = match result {
-                        Err(error) => MotionPhase::Failed(error),
-                        Ok(_) => MotionPhase::Idle,
-                    };
+                    match result {
+                        Err(error) => {
+                            *finished.borrow_mut() = MotionPhase::Failed(error);
+                            dismiss_phase.set(DismissPhase::Inactive);
+                            let _ = stage.remove_attribute(ZOOM_DISMISSING_ATTRIBUTE);
+                        }
+                        Ok(has_finished) => {
+                            *finished.borrow_mut() = MotionPhase::Idle;
+                            if has_finished {
+                                match completion {
+                                    Completion::Settled => {}
+                                    Completion::Returned => {
+                                        dismiss_phase.set(DismissPhase::Inactive);
+                                        let _ = stage.remove_attribute(ZOOM_DISMISSING_ATTRIBUTE);
+                                    }
+                                    Completion::Dismissed(notify) => notify(DismissCompletion {
+                                        generation: finish_generation.clone(),
+                                        expected: generation,
+                                        phase: dismiss_phase.clone(),
+                                    }),
+                                }
+                            }
+                        }
+                    }
                 }
             }),
-        )?;
-        Ok(())
+        );
+        if result.is_err() {
+            *self.phase.borrow_mut() = MotionPhase::Idle;
+            self.dismiss_phase.set(DismissPhase::Inactive);
+            let _ = self.stage.remove_attribute(ZOOM_DISMISSING_ATTRIBUTE);
+        }
+        result.map(|_| ())
+    }
+
+    pub(super) fn begin_dismiss(&mut self) -> Result<(), JsValue> {
+        self.catch()?;
+        self.dismiss_phase.set(DismissPhase::Dragging);
+        self.stage.set_attribute(ZOOM_DISMISSING_ATTRIBUTE, "")
+    }
+
+    pub(super) fn release_dismiss(
+        &mut self,
+        velocity: Point,
+        is_committed: bool,
+        notify: Rc<dyn Fn(DismissCompletion)>,
+    ) -> Result<(), JsValue> {
+        self.catch()?;
+        // Position-only layout changes do not notify ResizeObserver. Read the
+        // current stage origin before converting the screen's bottom to stage px.
+        let geometry = self
+            .measure()
+            .ok_or_else(|| JsValue::from_str("Lightbox dismissal requires a measured photo"))?;
+        let shown = self.current();
+        let (target, spring, completion) = if is_committed {
+            register_zoom_media_table().map_err(|error| JsValue::from_str(&error.to_string()))?;
+            let table = zoom_media().map_err(|error| JsValue::from_str(&error.to_string()))?;
+            let dismiss = get(table.as_ref(), "dismiss")?;
+            let spring = get(&dismiss, "dismissPositionSpring")?;
+            let view = self
+                .stage
+                .owner_document()
+                .and_then(|document| document.default_view())
+                .ok_or_else(|| JsValue::from_str("Lightbox dismissal has no owner window"))?;
+            let bottom = view
+                .inner_height()?
+                .as_f64()
+                .ok_or_else(|| JsValue::from_str("Lightbox viewport height is not numeric"))?
+                - self.origin.y;
+            let target = ZoomTransform {
+                y: geometry.dismiss_exit_y(shown, bottom),
+                ..shown
+            };
+            self.dismiss_phase.set(DismissPhase::Leaving);
+            (target, spring, Completion::Dismissed(notify))
+        } else {
+            register_springs_table().map_err(|error| JsValue::from_str(&error.to_string()))?;
+            let table = springs().map_err(|error| JsValue::from_str(&error.to_string()))?;
+            let role = get(table.as_ref(), "settle")?;
+            let style = self
+                .stage
+                .owner_document()
+                .and_then(|document| document.default_view())
+                .and_then(|view| view.get_computed_style(&self.stage).ok().flatten());
+            let spring = resolve_motion(&role, None, || theme_tempo(style.as_ref()))?;
+            self.dismiss_phase.set(DismissPhase::Returning);
+            (ZoomTransform::IDENTITY, spring, Completion::Returned)
+        };
+        self.stage.set_attribute(ZOOM_DISMISSING_ATTRIBUTE, "")?;
+        self.target = target;
+        self.set_zoomed(geometry.is_zoomed(target));
+        let mut velocities = [None; 6];
+        velocities[Property::X.index()] = Some(velocity.x);
+        velocities[Property::Y.index()] = Some(velocity.y);
+        self.start_with_completion(
+            Motion::Animate {
+                targets: values(target),
+                velocities,
+                spring: Some(spring),
+            },
+            CallOptions {
+                is_touch_release: true,
+                crossfade_as: is_committed.then_some(CrossfadeRole::Exit),
+                ..CallOptions::default()
+            },
+            completion,
+        )
+    }
+
+    pub(super) fn reset_answered_dismissal(&mut self) -> Result<(), JsValue> {
+        if !self.is_leaving() {
+            return Ok(());
+        }
+        self.catch()?;
+        self.write(ZoomTransform::IDENTITY)
     }
 
     fn settle(
@@ -442,6 +610,7 @@ impl Drop for ZoomCore {
         let dispose_result = self.animator.dispose(false);
         let _ = self.stage.remove_attribute("data-zoomed");
         let _ = self.stage.remove_attribute("aria-pressed");
+        let _ = self.stage.remove_attribute(ZOOM_DISMISSING_ATTRIBUTE);
         if reset_result.is_err() || dispose_result.is_err() {
             web_sys::console::error_1(&JsValue::from_str(
                 "Lightbox could not release its photo motion",

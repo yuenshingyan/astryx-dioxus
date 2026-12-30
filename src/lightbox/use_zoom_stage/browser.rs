@@ -2,7 +2,7 @@ mod dom;
 mod gestures;
 
 use std::cell::RefCell;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use dioxus::prelude::*;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
@@ -16,7 +16,7 @@ use self::dom::{
     natural_size, point, target_element, target_node,
 };
 use self::gestures::{Pointers, SLOP, TAP_INTERVAL};
-use super::super::use_zoom_core::ZoomCore;
+use super::super::use_zoom_core::{DismissCompletion, ZoomCore};
 use super::super::zoom_stage::{Point, Pose};
 use crate::utils::input_stream::{InputListenerOptions, InputSubscription, listen_input};
 use crate::utils::shared_resize_observer::{ResizeBox, ResizeObservation};
@@ -27,10 +27,29 @@ const KEY_TARGETS: &str = "video, input, textarea, select, [contenteditable], fi
 pub(super) fn use_stage_mount(
     on_navigate: EventHandler<isize>,
     on_dismiss: EventHandler<()>,
+    dismissal_answer: u64,
 ) -> impl Fn(MountedEvent) {
     let on_navigate = use_callback(move |step| on_navigate.call(step));
     let on_dismiss = use_callback(move |()| on_dismiss.call(()));
     let controller = use_hook(|| Rc::new(RefCell::new(None::<Controller>)));
+    let answered = controller.clone();
+    use_effect(use_reactive(&dismissal_answer, move |answer| {
+        if answer == 0 {
+            return;
+        }
+        let state = answered
+            .borrow()
+            .as_ref()
+            .map(|controller| controller.state.clone());
+        if let Some(state) = state {
+            let mut state = state.borrow_mut();
+            if let Err(error) = state.core.reset_answered_dismissal() {
+                state.pending_error = Some(error);
+            }
+            state.refresh_pose();
+            state.report_error();
+        }
+    }));
     let cleanup = controller.clone();
     use_drop(move || clear(&cleanup));
     move |event| {
@@ -69,19 +88,22 @@ impl Controller {
             .and_then(|document| document.default_view())
             .ok_or_else(|| JsValue::from_str("Lightbox stage has no owner view"))?;
         let core = ZoomCore::new(&stage)?;
-        let state = Rc::new(RefCell::new(State {
-            stage: stage.clone(),
-            dialog: dialog.clone(),
-            core,
-            pending_error: None,
-            view: view.clone(),
-            on_navigate,
-            on_dismiss,
-            media: None,
-            media_key: None,
-            pose: Pose::default(),
-            pointers: Pointers::default(),
-        }));
+        let state: Rc<RefCell<State>> = Rc::new_cyclic(|weak| {
+            RefCell::new(State {
+                dismiss_completed: dismissal_dispatch(weak.clone(), view.clone()),
+                stage: stage.clone(),
+                dialog: dialog.clone(),
+                core,
+                pending_error: None,
+                view: view.clone(),
+                on_navigate,
+                on_dismiss,
+                media: None,
+                media_key: None,
+                pose: Pose::default(),
+                pointers: Pointers::default(),
+            })
+        });
         let mut controller = Self {
             state,
             listeners: Vec::new(),
@@ -182,6 +204,9 @@ enum Input {
 impl Input {
     fn handle(self, state: &mut State, event: &Event) -> Result<Option<Action>, JsValue> {
         state.core.check_error()?;
+        if state.core.is_leaving() {
+            return Ok(None);
+        }
         state.refresh_pose();
         match self {
             Self::Start => state.pointer_down(event.unchecked_ref())?,
@@ -242,6 +267,37 @@ fn deliver(state: &Rc<RefCell<State>>, action: Action) {
     state.borrow().view.queue_microtask(task.unchecked_ref());
 }
 
+fn dismissal_dispatch(weak: Weak<RefCell<State>>, view: Window) -> Rc<dyn Fn(DismissCompletion)> {
+    Rc::new(move |completion| {
+        let weak = weak.clone();
+        let task = Closure::once_into_js(move || {
+            if !completion.is_current() {
+                return;
+            }
+            let Some(state) = weak.upgrade() else {
+                return;
+            };
+            let notify = {
+                let mut state = state.borrow_mut();
+                // A preceding microtask may have replaced the DOM before its
+                // mutation observer has invalidated this completion generation.
+                if Media::find(&state.stage) != state.media
+                    || state.stage.get_attribute("data-media-key") != state.media_key
+                {
+                    state.sync_media();
+                    return;
+                }
+                if !completion.is_current() {
+                    return;
+                }
+                state.on_dismiss
+            };
+            notify.call(());
+        });
+        view.queue_microtask(task.unchecked_ref());
+    })
+}
+
 #[derive(PartialEq)]
 enum Media {
     Image(StageImage),
@@ -268,6 +324,7 @@ struct State {
     view: Window,
     core: ZoomCore,
     pending_error: Option<JsValue>,
+    dismiss_completed: Rc<dyn Fn(DismissCompletion)>,
     on_navigate: EventHandler<isize>,
     on_dismiss: EventHandler<()>,
     media: Option<Media>,
@@ -320,6 +377,12 @@ impl State {
             if let Err(error) = self.core.attach(image) {
                 self.pending_error = Some(error);
             }
+        }
+        // Changing only zoom availability must not repaint over a live
+        // dismissal or invalidate its completion without releasing Leaving.
+        if self.core.has_dismiss_interaction() {
+            self.report_error();
+            return;
         }
         if !self.zoomable() {
             self.stop_momentum();
