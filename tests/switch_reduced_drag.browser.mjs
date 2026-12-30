@@ -24,6 +24,8 @@ for (const id of ['notification-switch', 'dark-mode-switch']) {
           dragControl.scrollIntoView({block:'center'});
         })()`);
         await waitFor(`dragInput.checked === ${isOn} && dragInput.dataset.checked === '${isOn}'`);
+        // Measure the committed rest, not the preceding value-change fade.
+        await waitFor("!dragThumb.getAnimations().some(animation => animation.pending || ['running', 'paused'].includes(animation.playState))");
         const before = await evaluate(`(() => {
           const box = dragThumb.getBoundingClientRect();
           return {x:box.x,y:box.y,width:box.width,height:box.height,

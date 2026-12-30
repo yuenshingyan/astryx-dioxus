@@ -43,6 +43,7 @@ pub(super) fn SwitchExamples() -> Element {
             SwitchWithDescription {}
             SwitchWithStatus {}
             SwitchAsyncExample {}
+            SwitchMotionExample {}
         }
     }
 }
@@ -141,6 +142,34 @@ fn SwitchWithStatus() -> Element {
                 Switch { label: "Two-factor authentication", value: two_factor(), on_change: move |value| two_factor.set(value),
                     status: switch_status(InputStatusType::Success, "Your account is now more secure") }
             }
+        }
+    }
+}
+
+#[component]
+fn SwitchMotionExample() -> Element {
+    let mut value = use_signal(|| false);
+    let mut is_disabled = use_signal(|| false);
+    let mut is_mounted = use_signal(|| true);
+    let mut should_accept = use_signal(|| true);
+    let mut size = use_signal(|| IndicatorSize::Medium);
+    rsx! {
+        h3 { "Switch — Touch motion and caller ownership" }
+        div { id: "switch-motion-example", style: "padding:24px;",
+            if is_mounted() {
+                Switch { id: "motion-switch", label: "Motion preference", value: value(),
+                    size: size(), is_disabled: is_disabled(),
+                    on_change: move |next| { if should_accept() { value.set(next); } },
+                }
+            }
+            button { id: "switch-motion-value", onclick: move |_| value.toggle(), "Change caller value" }
+            button { id: "switch-motion-accept", "aria-pressed": should_accept().to_string(),
+                onclick: move |_| should_accept.toggle(), "Accept requested changes" }
+            button { id: "switch-motion-size", onclick: move |_| {
+                size.set(if size() == IndicatorSize::Small { IndicatorSize::Medium } else { IndicatorSize::Small });
+            }, "Change density" }
+            button { id: "switch-motion-disabled", onclick: move |_| is_disabled.toggle(), "Change availability" }
+            button { id: "switch-motion-mount", onclick: move |_| is_mounted.toggle(), "Mount or remove switch" }
         }
     }
 }

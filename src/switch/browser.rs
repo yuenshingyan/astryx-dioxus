@@ -15,6 +15,9 @@ use crate::hooks::use_announce::{AnnouncePoliteness, Announcer};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, PressRegistration};
 use crate::utils::input_stream::{InputListenerOptions, InputSubscription, listen_input};
 use crate::utils::touch_hit_area::TouchHitArea;
+use crate::utils::touch_queries::TOUCH_QUERY;
+
+use super::use_switch_touch::{SwitchTouch, report};
 
 #[wasm_bindgen]
 extern "C" {
@@ -23,12 +26,6 @@ extern "C" {
     fn observe(this: &MutationObserver, target: &Element, options: &Object) -> Result<(), JsValue>;
     #[wasm_bindgen(method, structural)]
     fn disconnect(this: &MutationObserver);
-    type Animatable;
-    #[wasm_bindgen(method, structural, catch)]
-    fn animate(this: &Animatable, frames: &Array, options: &Object) -> Result<Animation, JsValue>;
-    type Animation;
-    #[wasm_bindgen(method, structural)]
-    fn cancel(this: &Animation);
 }
 
 pub(super) fn use_switch_controller(owner: String) -> EventHandler<MountedEvent> {
@@ -62,6 +59,7 @@ struct State {
     thumb: HtmlElement,
     document: Document,
     view: Window,
+    coarse: Option<MediaQueryList>,
     reduced: Option<MediaQueryList>,
     owner: String,
     announcer: Announcer,
@@ -73,8 +71,7 @@ struct State {
     tip: RefCell<Option<PressRegistration>>,
     press: RefCell<Option<Press>>,
     suppressed: Cell<Option<SuppressedClick>>,
-    visual: Cell<bool>,
-    fade: RefCell<Option<CrossFade>>,
+    motion: RefCell<Option<Rc<SwitchTouch>>>,
 }
 
 struct Press {
@@ -101,16 +98,15 @@ enum DragPhase {
 }
 
 #[derive(Clone, Copy)]
+enum PresentationChange {
+    Pointer,
+    Reduction,
+}
+
+#[derive(Clone, Copy)]
 struct SuppressedClick {
     id: i32,
     until: f64,
-}
-
-struct CrossFade {
-    incoming: Option<Animation>,
-    outgoing: Option<Animation>,
-    ghost: Element,
-    _finish: Closure<dyn Fn()>,
 }
 
 impl Registration {
@@ -121,6 +117,7 @@ impl Registration {
         let thumb: HtmlElement = track.first_element_child()?.dyn_into().ok()?;
         let document = input.owner_document()?;
         let view = document.default_view()?;
+        let coarse = view.match_media(TOUCH_QUERY).ok().flatten();
         let reduced = view
             .match_media("(prefers-reduced-motion: reduce)")
             .ok()
@@ -135,6 +132,7 @@ impl Registration {
                 thumb,
                 document,
                 view,
+                coarse,
                 reduced,
                 owner,
                 announcer: Announcer::new(),
@@ -145,8 +143,7 @@ impl Registration {
                 tip: RefCell::default(),
                 press: RefCell::default(),
                 suppressed: Cell::default(),
-                visual: Cell::new(input.checked()),
-                fade: RefCell::default(),
+                motion: RefCell::default(),
                 restore: Closure::own_aborting(move || {
                     if let Some(state) = weak.upgrade() {
                         state.pending.set(None);
@@ -155,7 +152,7 @@ impl Registration {
                 }),
             }
         });
-        let listeners = [
+        let mut listeners = [
             (
                 state.row.unchecked_ref::<EventTarget>(),
                 "pointerdown",
@@ -210,6 +207,40 @@ impl Registration {
         })
         .collect::<Result<Vec<_>, _>>()
         .ok()?;
+        for (query, kind) in [
+            (state.coarse.as_ref(), PresentationChange::Pointer),
+            (state.reduced.as_ref(), PresentationChange::Reduction),
+        ] {
+            let Some(query) = query else {
+                continue;
+            };
+            let weak = Rc::downgrade(&state);
+            listeners.push(
+                listen_input(
+                    query.unchecked_ref(),
+                    "change",
+                    move |_| {
+                        if let Some(state) = weak.upgrade() {
+                            match kind {
+                                PresentationChange::Pointer => {
+                                    state.cancel_press();
+                                    state.sync_presentation();
+                                    state.paint();
+                                }
+                                PresentationChange::Reduction => {
+                                    if let Some(motion) = state.motion.borrow().clone() {
+                                        report(motion.reduction_changed());
+                                    }
+                                }
+                            }
+                        }
+                        Ok(())
+                    },
+                    InputListenerOptions::default(),
+                )
+                .ok()?,
+            );
+        }
         let weak = Rc::downgrade(&state);
         let mutations = Closure::<dyn Fn(Array)>::own_aborting(move |records: Array| {
             let Some(state) = weak.upgrade() else {
@@ -222,6 +253,14 @@ impl Registration {
                     state.clear_press();
                 }
                 state.sync();
+            }
+            if records.iter().any(|record| {
+                field(&record, "attributeName").as_string().as_deref() == Some("data-size")
+            }) {
+                state.cancel_press();
+                if let Some(motion) = state.motion.borrow().clone() {
+                    report(motion.geometry_changed());
+                }
             }
             state.sync_availability();
             state.sync_busy();
@@ -242,6 +281,7 @@ impl Registration {
         let options = Object::new();
         let filter: Array = [
             "data-checked",
+            "data-size",
             "aria-disabled",
             "aria-busy",
             "disabled",
@@ -253,6 +293,10 @@ impl Registration {
         Reflect::set(&options, &"attributes".into(), &JsValue::TRUE).ok()?;
         Reflect::set(&options, &"attributeFilter".into(), &filter).ok()?;
         registration.observer.observe(input, &options).ok()?;
+        registration
+            .observer
+            .observe(&registration.state.control, &options)
+            .ok()?;
         registration.state.sync();
         registration
             .state
@@ -272,6 +316,7 @@ impl Drop for Registration {
         }
         drop(self.state.clear_press());
         self.state.set_modality(false);
+        self.state.motion.borrow_mut().take();
     }
 }
 
@@ -283,10 +328,6 @@ impl State {
 
     fn can_press(&self) -> bool {
         !is_busy(&self.input) && !self.is_disabled()
-    }
-
-    fn prefers_reduced_motion(&self) -> bool {
-        self.reduced.as_ref().is_some_and(MediaQueryList::matches)
     }
 
     fn now(&self) -> f64 {
@@ -303,33 +344,12 @@ impl State {
             .input
             .get_attribute("data-switch-preview")
             .map_or_else(|| self.input.checked(), |preview| preview == "on");
-        let previous = self.visual.replace(next);
-        if previous == next {
-            return;
-        }
-        self.fade.borrow_mut().take();
-        if !self.prefers_reduced_motion()
-            || self
-                .row
-                .get_attribute("data-astryx-switch-pointer")
-                .as_deref()
-                != Some("touch")
-            || self
-                .view
-                .match_media("(forced-colors: active)")
-                .ok()
-                .flatten()
-                .is_some_and(|query| query.matches())
-        {
-            return;
-        }
-        let Ok(ghost) = self.document.create_element("span") else {
-            return;
-        };
-        ghost.set_class_name("astryx-switch-thumb astryx-switch-thumb--outgoing");
-        let _ = ghost.set_attribute("data-on", if previous { "true" } else { "false" });
-        if self.track.append_child(&ghost).is_ok() {
-            *self.fade.borrow_mut() = Some(CrossFade::new(&self.thumb, ghost));
+        let motion = self.motion.borrow().clone();
+        if let Some(motion) = motion {
+            report(motion.sync(
+                self.input.get_attribute("data-checked").as_deref() == Some("true"),
+                next,
+            ));
         }
     }
 
@@ -340,7 +360,6 @@ impl State {
                 .set_attribute("data-astryx-switch-pointer", "touch");
         } else {
             let _ = self.row.remove_attribute("data-astryx-switch-pointer");
-            self.fade.borrow_mut().take();
         }
     }
 
@@ -392,6 +411,9 @@ impl State {
         let Some(listeners) = self.gesture_listeners() else {
             return;
         };
+        if is_touch && let Some(motion) = self.motion.borrow().clone() {
+            report(motion.begin());
+        }
         let _ = self.row.set_attribute("data-astryx-press", "on");
         *self.press.borrow_mut() = Some(Press {
             id: event.pointer_id(),
@@ -494,11 +516,15 @@ impl State {
         let _ = self
             .input
             .set_attribute("data-switch-preview", if drag.to { "on" } else { "off" });
-        // Reduced motion suppresses autonomous travel, not direct finger positioning.
-        let _ = self
-            .control
-            .style()
-            .set_property("--_switch-drag-x", &format!("{}px", x * drag.direction));
+        if let Some(motion) = self.motion.borrow().clone() {
+            report(motion.track(dx, drag.to));
+        } else {
+            // A touch on a fine-primary-pointer device retains its existing direct path.
+            let _ = self
+                .control
+                .style()
+                .set_property("--_switch-drag-x", &format!("{}px", x * drag.direction));
+        }
         drop(press);
         self.paint();
     }
@@ -518,6 +544,15 @@ impl State {
         };
         let id = press.id;
         let drag = press.drag;
+        if let Some(motion) = self.motion.borrow().clone() {
+            report(
+                motion.end(
+                    drag.as_ref()
+                        .filter(|drag| drag.phase == DragPhase::Dragging)
+                        .map_or(self.input.checked(), |drag| drag.to),
+                ),
+            );
+        }
         drop(press._listeners);
         // A drag owns the native release; taps still follow the label/input click path.
         if let Some(drag) = drag.filter(|drag| drag.phase == DragPhase::Dragging) {
@@ -541,7 +576,11 @@ impl State {
     }
 
     fn cancel_press(&self) {
-        drop(self.clear_press());
+        if self.clear_press().is_some()
+            && let Some(motion) = self.motion.borrow().clone()
+        {
+            report(motion.end(self.input.checked()));
+        }
         self.paint();
     }
 
@@ -590,10 +629,30 @@ impl State {
         );
     }
 
+    fn sync_presentation(&self) {
+        let should_attach =
+            !self.is_disabled() && self.coarse.as_ref().is_some_and(MediaQueryList::matches);
+        if !should_attach {
+            self.motion.borrow_mut().take();
+        } else if self.motion.borrow().is_none() {
+            match self
+                .row
+                .clone()
+                .dyn_into::<HtmlElement>()
+                .map_err(JsValue::from)
+                .and_then(|row| SwitchTouch::attach(&self.input, &row, &self.track, &self.thumb))
+            {
+                Ok(motion) => *self.motion.borrow_mut() = Some(motion),
+                Err(error) => report(Err(error)),
+            }
+        }
+    }
+
     fn sync_availability(&self) {
         if !self.can_press() {
             self.cancel_press();
         }
+        self.sync_presentation();
         if self.is_disabled() {
             self.hit.borrow_mut().take();
         } else {
@@ -662,56 +721,6 @@ impl State {
             .and_then(|style| style.get_property_value(attribute).ok())
             .unwrap_or_default()
     }
-}
-
-impl CrossFade {
-    fn new(thumb: &HtmlElement, ghost: Element) -> Self {
-        let incoming = opacity_animation(thumb, 0, 1);
-        let outgoing = opacity_animation(&ghost, 1, 0);
-        let child = ghost.clone();
-        let finish = Closure::own_aborting(move || child.remove());
-        if let Some(outgoing) = &outgoing {
-            let _ = Reflect::set(outgoing.as_ref(), &"onfinish".into(), finish.as_js_value());
-        } else {
-            ghost.remove();
-        }
-        Self {
-            incoming,
-            outgoing,
-            ghost,
-            _finish: finish,
-        }
-    }
-}
-
-impl Drop for CrossFade {
-    fn drop(&mut self) {
-        if let Some(animation) = &self.incoming {
-            animation.cancel();
-        }
-        if let Some(animation) = &self.outgoing {
-            let _ = Reflect::set(animation.as_ref(), &"onfinish".into(), &JsValue::NULL);
-            animation.cancel();
-        }
-        self.ghost.remove();
-    }
-}
-
-fn opacity_animation(element: &Element, from: u8, to: u8) -> Option<Animation> {
-    let frames: Array = [from, to]
-        .into_iter()
-        .map(|opacity| {
-            let frame = Object::new();
-            let _ = Reflect::set(&frame, &"opacity".into(), &opacity.into());
-            frame
-        })
-        .collect();
-    let options = Object::new();
-    let _ = Reflect::set(&options, &"duration".into(), &150.into());
-    element
-        .unchecked_ref::<Animatable>()
-        .animate(&frames, &options)
-        .ok()
 }
 
 fn field(value: &JsValue, name: &str) -> JsValue {

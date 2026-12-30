@@ -296,13 +296,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // Capture fade creation and click origin without depending on frame timing.
   await evaluate(`{
     const checkbox = ${notification};
-    const watch = new MutationObserver(records => {
-      if (records.some(record => [...record.addedNodes].some(node => node.matches?.('.astryx-switch-thumb--outgoing')))) {
+    const movingThumb = ${thumb(notification)};
+    const nativeAnimate = movingThumb.animate;
+    movingThumb.animate = function (...args) {
+      const animation = nativeAnimate.apply(this, args);
+      const effect = animation.effect;
+      const opacity = effect.getKeyframes().map(frame => Number(frame.opacity)).filter(Number.isFinite);
+      if (effect.target === this && !effect.pseudoElement && effect.getComputedTiming().duration > 0
+          && opacity.some(value => value <= .01) && opacity.some(value => value >= .99)) {
         checkbox.dataset.testFade = 'true';
-        watch.disconnect();
+        delete this.animate;
       }
-    });
-    watch.observe(${track(notification)}, {childList: true});
+      return animation;
+    };
     checkbox.addEventListener('click', event => { if (event.isTrusted) checkbox.dataset.testTrustedClick = 'true'; }, {once: true});
   }`);
   await touch('touchStart', origin);

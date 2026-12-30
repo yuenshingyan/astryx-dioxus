@@ -462,14 +462,44 @@
   }
   .astryx-switch-thumb { position: absolute; inset-block: 0; margin-block: auto; inset-inline-start: var(--_switch-padding); inline-size: var(--_switch-thumb-size); block-size: var(--_switch-thumb-size); border-radius: var(--radius-full); background: var(--color-background-surface); translate: var(--_switch-drag-x, var(--_switch-thumb-x, 0px)) var(--_switch-lift, 0px); }
   .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch { --_switch-track-fill: var(--color-accent); }
-  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch > .astryx-switch-thumb:not(.astryx-switch-thumb--outgoing),
-  .astryx-switch-thumb--outgoing[data-on="true"] { --_switch-thumb-x: calc(var(--_switch-travel) * var(--_switch-direction, 1)); }
-  .astryx-switch-thumb--outgoing { --_switch-lift: 0px; pointer-events: none; }
-  .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch { transition: background-color min(var(--duration-exit), 150ms) var(--ease-exit); }
+  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch > .astryx-switch-thumb { --_switch-thumb-x: calc(var(--_switch-travel) * var(--_switch-direction, 1)); }
+  .astryx-switch-field__row[data-astryx-switch-pointer="touch"]:not([data-astryx-switch-motion]) .astryx-switch { transition: background-color min(var(--duration-exit), 150ms) var(--ease-exit); }
   @media (prefers-reduced-motion: no-preference) {
-    .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch-thumb { transition: translate var(--duration-exit) var(--ease-exit); }
-    .astryx-switch-field__row[data-astryx-switch-pointer="touch"][data-astryx-press="on"] .astryx-switch-thumb { --_switch-lift: -3px; }
+    .astryx-switch-field__row[data-astryx-switch-pointer="touch"]:not([data-astryx-switch-motion]) .astryx-switch-thumb { transition: translate var(--duration-exit) var(--ease-exit); }
+    .astryx-switch-field__row[data-astryx-switch-pointer="touch"][data-astryx-press="on"]:not([data-astryx-switch-motion]) .astryx-switch-thumb { --_switch-lift: -3px; }
     .astryx-switch-control > input[data-switch-preview] + .astryx-switch > .astryx-switch-thumb { transition: none; }
+  }
+  /* The committed CSS inset is the engine's origin, not the drag preview. */
+  .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch { isolation: isolate; transition: none; }
+  .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch-thumb { z-index: 2; translate: 0px 0px; transition: none; }
+  .astryx-switch-field__row[data-astryx-switch-motion="touch"] input[data-checked="true"] + .astryx-switch > .astryx-switch-thumb { inset-inline-start: calc(var(--_switch-padding) + var(--_switch-travel)); }
+  @media (forced-colors: none) {
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input[data-checked="false"] + .astryx-switch { background-color: var(--_switch-off-fill); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input[data-checked="true"] + .astryx-switch { background-color: var(--color-accent); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch::before { z-index: 1; }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch::after,
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      will-change: var(--astryx-motion-will-change-after, auto);
+    }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch::after { z-index: 0; background-color: var(--_switch-fade-fill, transparent); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch-thumb::after { box-shadow: var(--shadow-low); }
+    @media (hover: hover) {
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input[data-checked="false"]:not([aria-disabled="true"]) + .astryx-switch { background-color: color-mix(in srgb, var(--_switch-off-fill), var(--color-tint-hover) 5%); }
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input[data-checked="true"]:not([aria-disabled="true"]) + .astryx-switch { background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%); }
+    }
+    /* In-place opposite-state reads must not destroy either animated pseudo-element. */
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input + .astryx-switch[data-astryx-switch-fill-read="false"] { background-color: var(--_switch-off-fill); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input + .astryx-switch[data-astryx-switch-fill-read="true"] { background-color: var(--color-accent); }
+    @media (hover: hover) {
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input:not([aria-disabled="true"]) + .astryx-switch[data-astryx-switch-fill-read="false"] { background-color: color-mix(in srgb, var(--_switch-off-fill), var(--color-tint-hover) 5%); }
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input:not([aria-disabled="true"]) + .astryx-switch[data-astryx-switch-fill-read="true"] { background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%); }
+    }
   }
   .astryx-switch-control > input:focus-visible + .astryx-switch { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
   .astryx-switch-control > input[aria-disabled="true"] + .astryx-switch { --_switch-off-fill: var(--color-background-gray); opacity: .5; }
