@@ -12,8 +12,13 @@ use web_sys::{
 
 use super::browser::{ITEM, Observation, is_enabled, is_selected, items, owns};
 use crate::motion::theme_timing::read_first_transition;
+use crate::private_attributes::reduced_motion::theme_reduces_motion;
 use crate::utils::input_stream::{InputListenerOptions, InputSubscription, listen_input};
 use crate::utils::shared_resize_observer::{ResizeBox, ResizeObservation};
+
+use self::fade::{FadeLayers, report};
+
+mod fade;
 
 const LENS: &str = "data-segmented-lens";
 const FADE: &str = "data-segmented-fade";
@@ -54,6 +59,7 @@ impl SelectionMotion {
                 "inert",
                 "data-size",
                 "data-fill",
+                "data-astryx-reduced-motion",
                 "dir",
             ],
             move || {
@@ -233,6 +239,12 @@ impl Press {
     }
 }
 
+#[derive(Clone, Copy)]
+enum MotionCause {
+    ValueChange,
+    TouchRelease,
+}
+
 struct Controller {
     root: HtmlElement,
     document: Document,
@@ -246,6 +258,8 @@ struct Controller {
     selected: RefCell<Option<HtmlElement>>,
     settled: Cell<Option<BoxGeometry>>,
     base: Cell<Option<BoxGeometry>>,
+    fades: RefCell<Option<FadeLayers>>,
+    cause: Cell<MotionCause>,
     press: RefCell<Option<Press>>,
     suppressed_click: Cell<Option<i32>>,
     colored: RefCell<Option<HtmlElement>>,
@@ -292,6 +306,8 @@ impl Controller {
                 selected: RefCell::default(),
                 settled: Cell::new(None),
                 base: Cell::new(None),
+                fades: RefCell::default(),
+                cause: Cell::new(MotionCause::ValueChange),
                 press: RefCell::default(),
                 suppressed_click: Cell::new(None),
                 colored: RefCell::default(),
@@ -376,10 +392,12 @@ impl Controller {
         }))
     }
 
+    fn is_reduced(&self) -> bool {
+        self.reduced.matches() || theme_reduces_motion(Some(&self.root))
+    }
+
     fn sync_fine_timing(&self, transition: Transition) {
-        if !self.coarse.matches()
-            && !self.reduced.matches()
-            && matches!(transition, Transition::Move(_))
+        if !self.coarse.matches() && !self.is_reduced() && matches!(transition, Transition::Move(_))
         {
             // Read the committed destination, not the previous controller selection.
             // The transition longhands remain readable when a carry disables its property.
@@ -408,6 +426,23 @@ impl Controller {
     }
 
     fn settle(&self, geometry: Option<BoxGeometry>, transition: Transition) {
+        let is_touch_release = matches!(
+            self.cause.replace(MotionCause::ValueChange),
+            MotionCause::TouchRelease
+        );
+        // Capture the visible incoming surface before disposing an interrupted fade.
+        let leaving_opacity = if matches!(transition, Transition::Fade(_)) {
+            self.view
+                .get_computed_style_with_pseudo_elt(&self.root, "::before")
+                .ok()
+                .flatten()
+                .and_then(|style| style.get_property_value("opacity").ok())
+                .and_then(|opacity| opacity.parse::<f64>().ok())
+                .unwrap_or(1.0)
+        } else {
+            1.0
+        };
+        self.fades.borrow_mut().take();
         let _ = self.root.remove_attribute(TRANSITION);
         self.sync_fine_timing(transition);
         let _ = self
@@ -426,7 +461,19 @@ impl Controller {
             Transition::Move(from) => (from.transform_to(geometry), "1", "0"),
             Transition::Fade(from) => {
                 self.write_box("fade", from);
-                ("none".to_owned(), "0", "1")
+                self.style("transform", "none");
+                self.style("opacity", "1");
+                self.style("fade-opacity", "0");
+                match FadeLayers::play(
+                    &self.root,
+                    geometry.center() - from.center(),
+                    leaving_opacity,
+                    is_touch_release,
+                ) {
+                    Ok(layers) => *self.fades.borrow_mut() = Some(layers),
+                    Err(error) => report(Err(error)),
+                }
+                return;
             }
         };
         self.style("transform", &transform);
@@ -506,7 +553,7 @@ impl Controller {
             self.suppressed_click.set(Some(id));
             self.clear_press();
             if !has_changed {
-                let transition = if self.reduced.matches() {
+                let transition = if self.is_reduced() {
                     Transition::None
                 } else {
                     from.map_or(Transition::None, Transition::Move)
@@ -518,7 +565,7 @@ impl Controller {
         {
             // Use the live carried surface, not the previous radio's resting box.
             let transition = if has_changed && previous.is_some() {
-                if self.reduced.matches() {
+                if self.is_reduced() {
                     from.or(previous).map_or(Transition::None, Transition::Fade)
                 } else {
                     from.map_or(Transition::None, Transition::Move)
@@ -635,7 +682,7 @@ impl Controller {
         };
         let carries =
             self.selected.borrow().as_ref() == Some(&item) && self.settled.get().is_some();
-        let surface = if carries && self.coarse.matches() && !self.reduced.matches() {
+        let surface = if carries && self.coarse.matches() && !self.is_reduced() {
             Surface::Lift
         } else if carries {
             Surface::Carry
@@ -664,6 +711,11 @@ impl Controller {
     }
 
     fn up(&self, event: &PointerEvent, press: &Press) {
+        self.cause.set(if event.pointer_type() == "touch" {
+            MotionCause::TouchRelease
+        } else {
+            MotionCause::ValueChange
+        });
         let x = number(event.as_ref(), "clientX");
         let y = number(event.as_ref(), "clientY");
         let target = self.pose(press, x);
@@ -729,7 +781,7 @@ impl Controller {
             .visual_box()
             .filter(|&from| Some(from) != settled)
             .map_or(Transition::None, |from| {
-                if self.reduced.matches() {
+                if self.is_reduced() {
                     Transition::Fade(from)
                 } else {
                     Transition::Move(from)

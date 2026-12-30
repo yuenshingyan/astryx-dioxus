@@ -5087,6 +5087,10 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-segmented-control[data-segmented-transition]::after {
     transition: transform var(--_segmented-duration, var(--duration-fast)) var(--_segmented-easing, var(--ease-standard)), opacity var(--_segmented-duration, var(--duration-fast)) var(--_segmented-easing, var(--ease-standard));
   }
+  .astryx-segmented-control[data-segmented-compositor-fade][data-segmented-lens]::before,
+  .astryx-segmented-control[data-segmented-compositor-fade][data-segmented-fade]::after { transition: none; }
+  .astryx-segmented-control[data-segmented-compositor-fade]::before { will-change: var(--astryx-motion-will-change-before, auto); }
+  .astryx-segmented-control[data-segmented-compositor-fade]::after { will-change: var(--astryx-motion-will-change-after, auto); }
   .astryx-segmented-control__item {
     display: inline-flex;
     align-items: center;
