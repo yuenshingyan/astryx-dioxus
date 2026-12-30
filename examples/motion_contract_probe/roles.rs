@@ -195,7 +195,7 @@ pub fn fade_table() -> Result<Object, JsValue> {
 }
 #[wasm_bindgen]
 pub fn register_timing_table() -> Result<(), JsValue> {
-    timing::register_timing_table().map_err(error)
+    timing::register_timing_table(None).map_err(error)
 }
 #[wasm_bindgen]
 pub fn register_fade_table() -> Result<(), JsValue> {

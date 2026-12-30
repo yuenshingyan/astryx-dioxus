@@ -1,6 +1,7 @@
 //! The incoming lens entrance and the in-place departing surface share one task clock.
 
-use std::rc::Rc;
+use std::cell::Cell;
+use std::rc::{Rc, Weak};
 
 use wasm_bindgen::JsValue;
 use web_sys::HtmlElement;
@@ -14,13 +15,66 @@ use crate::motion::uikit::segmented::{register_segmented_table, segmented_contro
 const COMPOSITOR_FADE: &str = "data-segmented-compositor-fade";
 
 pub(super) struct FadeLayers {
-    root: HtmlElement,
-    incoming: MotionEngine,
-    leaving: Rc<LeavingLayer>,
+    layers: Rc<Layers>,
 }
 
-struct LeavingLayer {
-    engine: MotionEngine,
+struct Layers {
+    root: HtmlElement,
+    incoming: MotionEngine,
+    leaving: MotionEngine,
+    completion: Cell<Completion>,
+}
+
+#[derive(Clone, Copy)]
+enum Layer {
+    Incoming,
+    Leaving,
+}
+
+#[derive(Clone, Copy)]
+enum Completion {
+    Pending,
+    Incoming,
+    Leaving,
+    Released,
+}
+
+impl Layers {
+    fn finished(&self, layer: Layer, result: Result<bool, JsValue>) {
+        if matches!(self.completion.get(), Completion::Released) {
+            report(result.map(|_| ()));
+            return;
+        }
+        match result {
+            Ok(true) => match (self.completion.get(), layer) {
+                (Completion::Pending, Layer::Incoming) => self.completion.set(Completion::Incoming),
+                (Completion::Pending, Layer::Leaving) => self.completion.set(Completion::Leaving),
+                (Completion::Incoming, Layer::Leaving) | (Completion::Leaving, Layer::Incoming) => {
+                    self.release();
+                }
+                _ => {}
+            },
+            Ok(false) => self.release(),
+            Err(error) => {
+                report(Err(error));
+                self.release();
+            }
+        }
+    }
+
+    fn release(&self) {
+        if matches!(
+            self.completion.replace(Completion::Released),
+            Completion::Released
+        ) {
+            return;
+        }
+        // CSS already owns the landed opacity/geometry. Both layers must release
+        // their parking effects as well as their visible fade tracks.
+        report(self.incoming.dispose(false));
+        report(self.leaving.dispose(false));
+        report(self.root.remove_attribute(COMPOSITOR_FADE));
+    }
 }
 
 impl FadeLayers {
@@ -36,17 +90,17 @@ impl FadeLayers {
             "selectionSpring",
         )?;
         let layers = Self {
-            root: root.clone(),
-            incoming: MotionEngine::new(
-                Some(root),
-                EngineOptions {
-                    pseudo: Some("::before".into()),
-                    base: [Some(0.0), None, None, Some(1.0), Some(1.0), Some(1.0)],
-                    ..EngineOptions::default()
-                },
-            )?,
-            leaving: Rc::new(LeavingLayer {
-                engine: MotionEngine::new(
+            layers: Rc::new(Layers {
+                root: root.clone(),
+                incoming: MotionEngine::new(
+                    Some(root),
+                    EngineOptions {
+                        pseudo: Some("::before".into()),
+                        base: [Some(0.0), None, None, Some(1.0), Some(1.0), Some(1.0)],
+                        ..EngineOptions::default()
+                    },
+                )?,
+                leaving: MotionEngine::new(
                     Some(root),
                     EngineOptions {
                         pseudo: Some("::after".into()),
@@ -55,13 +109,15 @@ impl FadeLayers {
                         ..EngineOptions::default()
                     },
                 )?,
+                completion: Cell::new(Completion::Pending),
             }),
         };
         root.set_attribute(COMPOSITOR_FADE, "")?;
         let mut arrival = values(Property::X, 0.0);
         arrival[Property::ScaleX.index()] = Some(1.0);
         arrival[Property::ScaleY.index()] = Some(1.0);
-        layers.incoming.start(
+        let incoming = Rc::downgrade(&layers.layers);
+        layers.layers.incoming.start(
             Motion::Animate {
                 targets: arrival,
                 velocities: [None; 6],
@@ -73,12 +129,12 @@ impl FadeLayers {
                 ..CallOptions::default()
             },
             Box::new(|_| {}),
-            Box::new(report_finished),
+            Box::new(move |result| finish(&incoming, Layer::Incoming, result)),
         )?;
         let mut departure = values(Property::Opacity, 0.0);
         departure[Property::X.index()] = Some(leaving_x);
-        let leaving = Rc::downgrade(&layers.leaving);
-        layers.leaving.engine.start(
+        let leaving = Rc::downgrade(&layers.layers);
+        layers.layers.leaving.start(
             Motion::Animate {
                 targets: departure,
                 velocities: [None; 6],
@@ -89,18 +145,7 @@ impl FadeLayers {
                 ..CallOptions::default()
             },
             Box::new(|_| {}),
-            Box::new(move |result| {
-                match result {
-                    Ok(true) => {
-                        if let Some(layer) = leaving.upgrade() {
-                            // The hidden leaving surface needs no translated native hold.
-                            report(layer.engine.set(values(Property::X, 0.0), false));
-                        }
-                    }
-                    Ok(false) => {}
-                    Err(error) => report(Err(error)),
-                }
-            }),
+            Box::new(move |result| finish(&leaving, Layer::Leaving, result)),
         )?;
         Ok(layers)
     }
@@ -108,9 +153,15 @@ impl FadeLayers {
 
 impl Drop for FadeLayers {
     fn drop(&mut self) {
-        report(self.incoming.dispose(false));
-        report(self.leaving.engine.dispose(false));
-        report(self.root.remove_attribute(COMPOSITOR_FADE));
+        self.layers.release();
+    }
+}
+
+fn finish(layers: &Weak<Layers>, layer: Layer, result: Result<bool, JsValue>) {
+    if let Some(layers) = layers.upgrade() {
+        layers.finished(layer, result);
+    } else {
+        report(result.map(|_| ()));
     }
 }
 
@@ -122,10 +173,6 @@ fn values(property: Property, value: f64) -> PartialValues {
 
 fn boundary_error(error: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&error.to_string())
-}
-
-fn report_finished(result: Result<bool, JsValue>) {
-    report(result.map(|_| ()));
 }
 
 pub(super) fn report(result: Result<(), JsValue>) {

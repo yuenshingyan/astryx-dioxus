@@ -9,6 +9,13 @@ use super::super::super::role_value::browser::{curve_array, record};
 use super::super::super::roles::{RegisterOptions, RegistryError, RoleRegistry};
 use super::{MOVE_CURVE, REDUCED_MOTION_CROSS_FADE_MS};
 
+/// Fade registration must not publish the full timing table's other roles.
+#[derive(Clone, Copy)]
+pub(crate) enum TimingRegistration {
+    Full,
+    Reduced,
+}
+
 /// A separate instance supports an isolated registry without sharing its role records.
 #[derive(Default)]
 pub(crate) struct TimingTable {
@@ -98,42 +105,37 @@ impl TimingTable {
     pub(crate) fn register_timing_table(
         &self,
         registry: &RoleRegistry,
+        registration: TimingRegistration,
     ) -> Result<(), RegistryError> {
-        registry.register_motion_table(
-            "timing",
-            &self.timing()?,
-            &RegisterOptions {
-                exclude: &[
-                    "press.scrollBrakeMs",
-                    "reducedMotionCrossFadeMs",
-                    "keyboardNotificationMs",
-                ],
-                roles: &[
-                    "stateChangeMs",
-                    "curves.viewChange",
-                    "curves.exit",
-                    "curves.entrance",
-                    "curves.move",
-                ],
-                ..RegisterOptions::default()
-            },
-        )
-    }
-
-    pub(crate) fn register_reduced_motion_cross_fade(
-        &self,
-        registry: &RoleRegistry,
-    ) -> Result<(), RegistryError> {
-        let rows = table(&self.fade_roles, || {
-            record([("curves", record([("move", self.move_curve())])?.into())])
-        })?;
-        registry.register_motion_table(
-            "timing",
-            &rows,
-            &RegisterOptions {
-                roles: &["curves.move"],
-                ..RegisterOptions::default()
-            },
-        )
+        let (rows, options) = match registration {
+            TimingRegistration::Full => (
+                self.timing()?,
+                RegisterOptions {
+                    exclude: &[
+                        "press.scrollBrakeMs",
+                        "reducedMotionCrossFadeMs",
+                        "keyboardNotificationMs",
+                    ],
+                    roles: &[
+                        "stateChangeMs",
+                        "curves.viewChange",
+                        "curves.exit",
+                        "curves.entrance",
+                        "curves.move",
+                    ],
+                    ..RegisterOptions::default()
+                },
+            ),
+            TimingRegistration::Reduced => (
+                table(&self.fade_roles, || {
+                    record([("curves", record([("move", self.move_curve())])?.into())])
+                })?,
+                RegisterOptions {
+                    roles: &["curves.move"],
+                    ..RegisterOptions::default()
+                },
+            ),
+        };
+        registry.register_motion_table("timing", &rows, &options)
     }
 }

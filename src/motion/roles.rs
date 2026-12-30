@@ -306,13 +306,9 @@ pub(crate) fn parse_motion_role_value(kind: RoleKind, text: &str) -> Option<Role
             (ms >= 0.0).then_some(RoleValue::Duration(ms))
         }
         RoleKind::Curve => {
-            let mut points = value
-                .strip_prefix("cubic-bezier(")?
-                .strip_suffix(')')?
-                .split(',');
-            let mut number = || css_number(points.next()?.trim_matches(is_js_space));
-            let curve = [number()?, number()?, number()?, number()?];
-            (points.next().is_none() && has_unit_x(curve)).then_some(RoleValue::Curve(curve))
+            // Role values accept the explicit four-point form, not CSS keywords.
+            value.strip_prefix("cubic-bezier(")?;
+            parse_css_easing(value).map(RoleValue::Curve)
         }
     }
 }
@@ -324,9 +320,18 @@ pub(crate) fn parse_css_easing(text: &str) -> Option<[f64; 4]> {
         "ease-in" => [0.42, 0.0, 1.0, 1.0],
         "ease-out" => [0.0, 0.0, 0.58, 1.0],
         "ease-in-out" => [0.42, 0.0, 0.58, 1.0],
-        _ => match parse_motion_role_value(RoleKind::Curve, text)? {
-            RoleValue::Curve(points) => points,
-            _ => return None,
-        },
+        _ => {
+            let mut points = text
+                .trim_matches(is_js_space)
+                .strip_prefix("cubic-bezier(")?
+                .strip_suffix(')')?
+                .split(',');
+            let mut number = || css_number(points.next()?.trim_matches(is_js_space));
+            let curve = [number()?, number()?, number()?, number()?];
+            if points.next().is_some() || !has_unit_x(curve) {
+                return None;
+            }
+            curve
+        }
     })
 }

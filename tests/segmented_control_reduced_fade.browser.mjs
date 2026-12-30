@@ -44,11 +44,15 @@ for (const profile of profiles) {
       };
       window.selectionSettled=async()=>{
         const deadline=performance.now()+10000;
-        while(selectionRoot.getAnimations().some(animation=>animation.pending||['running','paused'].includes(animation.playState))){
+        let stable=0;
+        while(stable<2){
+          const active=animation=>animation.pending||['running','paused'].includes(animation.playState);
+          const hasMotion=selectionEffects.some(({animation})=>active(animation))
+            ||selectionRoot.getAnimations({subtree:true}).some(active);
+          stable=hasMotion?0:stable+1;
           if(performance.now()>deadline)throw Error('SegmentedControl fade did not settle');
           await new Promise(requestAnimationFrame);
         }
-        await selectionFrames();
       };
       window.selectionFades=()=>selectionEffects.filter(entry=>{
         const opacity=entry.frames.map(frame=>Number(frame.opacity)).filter(Number.isFinite);
@@ -100,6 +104,8 @@ for (const profile of profiles) {
     }
     assert.equal(await evaluate("getComputedStyle(selectionRoot,'::before').transform"),'none');
     assert.equal(await evaluate('selectionRoot.getAnimations().length'),0,'no native hold remains after arrival');
+    assert.equal(await evaluate("selectionEffects.every(({animation})=>animation.playState==='idle'||animation.playState==='finished')"),true,'captured pseudo-element effects also release their native holds');
+    assert.equal(await evaluate("selectionRoot.hasAttribute('data-segmented-compositor-fade')"),false,'landed layers release their compositor marker');
     const effectCount=await evaluate('selectionEffects.length');
     await evaluate("document.getElementById('segmented-motion-accept').click()");
     await waitFor("document.getElementById('segmented-motion-accept').getAttribute('aria-pressed') === 'false'");
