@@ -6,12 +6,8 @@ use wasm_bindgen::JsValue;
 use web_sys::js_sys::Object;
 
 use super::super::super::role_value::browser::{curve_array, record};
-use super::super::super::roles::{RegisterOptions, RegistryError, RoleRegistry, with_roles};
+use super::super::super::roles::{RegisterOptions, RegistryError, RoleRegistry};
 use super::{MOVE_CURVE, REDUCED_MOTION_CROSS_FADE_MS};
-
-thread_local! {
-    static TIMING: TimingTable = TimingTable::default();
-}
 
 /// A separate instance supports an isolated registry without sharing its role records.
 #[derive(Default)]
@@ -21,7 +17,6 @@ pub(crate) struct TimingTable {
     fade: OnceCell<Object>,
     timing: OnceCell<Object>,
     fade_roles: OnceCell<Object>,
-    legacy: OnceCell<Object>,
 }
 
 fn table(
@@ -72,7 +67,10 @@ impl TimingTable {
     }
 
     pub(crate) fn timing(&self) -> Result<Object, RegistryError> {
-        let press = self.press()?;
+        self.timing_with_press(self.press()?)
+    }
+
+    pub(super) fn timing_with_press(&self, press: Object) -> Result<Object, RegistryError> {
         table(&self.timing, || {
             record([
                 ("press", press.into()),
@@ -94,13 +92,6 @@ impl TimingTable {
                     REDUCED_MOTION_CROSS_FADE_MS.into(),
                 ),
             ])
-        })
-    }
-
-    fn legacy_timing(&self) -> Result<Object, RegistryError> {
-        table(&self.legacy, || {
-            let curves = Object::freeze(&record([("move", self.move_curve())])?);
-            Ok(Object::freeze(&record([("curves", curves.into())])?))
         })
     }
 
@@ -145,28 +136,4 @@ impl TimingTable {
             },
         )
     }
-}
-
-pub(crate) fn legacy_timing() -> Result<Object, RegistryError> {
-    TIMING.with(TimingTable::legacy_timing)
-}
-
-pub(crate) fn press() -> Result<Object, RegistryError> {
-    TIMING.with(TimingTable::press)
-}
-
-pub(crate) fn reduced_motion_cross_fade() -> Result<Object, RegistryError> {
-    TIMING.with(TimingTable::reduced_motion_cross_fade)
-}
-
-pub(crate) fn timing() -> Result<Object, RegistryError> {
-    TIMING.with(TimingTable::timing)
-}
-
-pub(crate) fn register_timing_table() -> Result<(), RegistryError> {
-    TIMING.with(|table| with_roles(|registry| table.register_timing_table(registry)))
-}
-
-pub(crate) fn register_reduced_motion_cross_fade() -> Result<(), RegistryError> {
-    TIMING.with(|table| with_roles(|registry| table.register_reduced_motion_cross_fade(registry)))
 }

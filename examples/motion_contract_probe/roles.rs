@@ -1,3 +1,4 @@
+use std::cell::OnceCell;
 use std::fmt::Display;
 
 use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen};
@@ -163,9 +164,26 @@ pub fn register_scroll_table() -> Result<(), JsValue> {
 pub fn timing_table() -> Result<Object, JsValue> {
     timing::timing().map_err(error)
 }
+thread_local! {
+    static LEGACY_TIMING_SHAPE: OnceCell<Object> = const { OnceCell::new() };
+}
+
 #[wasm_bindgen]
 pub fn legacy_timing_table() -> Result<Object, JsValue> {
-    timing::legacy_timing().map_err(error)
+    // This frozen, reduced shape belongs only to the historical probe contract;
+    // the upstream runtime exports the full timing table instead.
+    LEGACY_TIMING_SHAPE.with(|cell| {
+        if let Some(table) = cell.get() {
+            return Ok(table.clone());
+        }
+        let timing = timing::timing().map_err(error)?;
+        let curves = get(timing.as_ref(), "curves")?;
+        let move_curve = get(&curves, "move")?;
+        let curves = Object::freeze(&record([("move", move_curve)])?);
+        let table = Object::freeze(&record([("curves", curves.into())])?);
+        let _ = cell.set(table.clone());
+        Ok(table)
+    })
 }
 #[wasm_bindgen]
 pub fn press_table() -> Result<Object, JsValue> {

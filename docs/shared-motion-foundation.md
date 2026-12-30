@@ -1,5 +1,15 @@
 # Private shared motion foundation
 
+## Rust-only runtime ownership follow-up
+
+The live implementation is Rust; the ES-module workflow and inventory figures below are retained historical checkpoint evidence, not current build instructions or migration counts.
+
+Spring tracks retain the physics returned by their solved curve for later rebasing. Resizable pane releases use the canonical relative-velocity conversion after their existing finite-distance validation. The timing facade owns its shared table instance and assembles the full timing table with the same exported press object; isolated contract instances keep their own caches. The Rust-only frozen legacy timing shape now lives in the existing contract-probe export, not the production table. Its exported shape, frozen objects, cached identity, and canonical curve are preserved.
+
+The unchanged math, role (debug/release), server-factory, and Rust-boundary contracts pass. Native motion tests and strict native all-target Clippy pass. Real browser release-glide, ProgressBar theme timing, Switch motion, foundation, compositor, and reduction suites pass. Strict WASM lint still reports retained unused-API errors; full CI, device, appearance, and inventory acceptance remain separate. No warning suppression or dummy runtime caller is used.
+
+## Historical checkpoint
+
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`.
 Base: public main `8b9523e805ab39585c0b6456ae1b865322f4ab05`.
 

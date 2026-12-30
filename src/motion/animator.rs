@@ -138,7 +138,7 @@ impl Track {
             to,
             Curve::Analytic(Rc::new(move |t| curve.sample(t))),
         );
-        track.spring = Some(spring);
+        track.spring = Some(curve.spring);
         track
     }
 

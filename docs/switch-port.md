@@ -56,7 +56,7 @@ The existing Switch and closure browser suites pass with the ghost-node detector
 
 The additional motion suite now passes spring/tempo samples, minimum lift timing, mode changes, exactly one fade-out/fade-in pair per reduced release, density changes, disabling, removal, and its externally paused private-animation reversal assertion. That assertion and its tolerance are unchanged. The shared engine maps paused native elapsed time through the original bake and current track origins; live reads return the frozen pose and zero velocity, while explicitly timed queries remain analytic. Rebase starts from that frozen pose instead of elapsed wall time. The existing foundation/compositor/reduction suites pass, with added live-versus-explicit paused sampling assertions using the existing foundation tolerances.
 
-Strict WASM lint remains blocked by 22 retained shared-runtime errors after reconnecting the source duration parser and indeterminate ProgressBar pulse formatter and reusing physical-spring tempo scaling. Determinate ProgressBar changes still use the full theme clock under every pointer. Full motion-parity, physical-device, and inventory acceptance are not claimed. These repairs close no inventory entry.
+Strict WASM lint remains blocked by retained shared-runtime errors after reconnecting the source duration parser and indeterminate ProgressBar pulse formatter and reusing physical-spring tempo scaling. Determinate ProgressBar changes still use the full theme clock under every pointer. Full motion-parity, physical-device, and inventory acceptance are not claimed. These repairs close no inventory entry.
 
 ## Queue follow-up: track contrast and regression coverage
 

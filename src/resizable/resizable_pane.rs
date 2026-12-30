@@ -11,6 +11,7 @@ use super::ResizeDirection;
 use crate::motion::animated_layout::{EdgeReport, GlideProgress, LayoutEdge, spring_glide};
 use crate::motion::resolve_motion::resolve_spring;
 use crate::motion::role_value::browser::get;
+use crate::motion::spring::relative_velocity;
 use crate::motion::theme_tempo::theme_tempo;
 use crate::motion::uikit::springs::{register_springs_table, springs};
 
@@ -252,7 +253,7 @@ fn slide_next_on_release(
         .and_then(|view| view.get_computed_style(row).ok().flatten());
     let spring = resolve_spring(&spring, || theme_tempo(style.as_ref()))
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
-    spring_glide(spring, velocity / distance)
+    spring_glide(spring, relative_velocity(velocity, 0.0, distance))
 }
 
 #[wasm_bindgen]
