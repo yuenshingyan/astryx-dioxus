@@ -64,6 +64,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`);
   assert.equal(restValues.first, '0px 10px');
   assert.equal(restValues.second, '0px 20px', 'rest values participate in the channel cache key');
+  const commit = await evaluate(`(() => {
+    const element = document.createElement('div'); document.body.append(element);
+    const engine = __motionFoundation.create(element, {now: () => 0, requestFrame: callback => bakeFrames.push(callback)});
+    engine.set({x: 9, opacity: 0.5});
+    engine.set({rotate: 12, scale: 0.8});
+    const promotion = element.style.willChange;
+    const original = window.getComputedStyle, reads = [];
+    window.getComputedStyle = function(target, ...args) {
+      if (target === element) reads.push(['translate', 'rotate', 'scale', 'opacity'].map(name => target.style.getPropertyValue(name)));
+      return original.call(this, target, ...args);
+    };
+    try { engine.set({x: 0, rotate: 0, scale: 1, opacity: 1}); }
+    finally { window.getComputedStyle = original; }
+    engine.dispose(); element.remove();
+    return {promotion, reads};
+  })()`);
+  assert.equal(commit.promotion, 'translate, opacity, rotate, scale', 'promotion keeps the order in which source channels join');
+  assert.deepEqual(commit.reads, [['', '', '', '']], 'one identity-release style read after all channel writes');
   await evaluate(`bakeEngines.forEach(engine => engine.dispose()); bakeRestores.forEach(restore => restore()); bakeFrames.splice(0).forEach(callback => callback(0))`);
   assert.deepEqual(exceptions, []);
   console.log('motion presentation: task-local samples, parsed-effect copy, expiry, and rest-value separation');

@@ -11,7 +11,9 @@ use web_sys::{Document, Event, HtmlElement, Window};
 use super::super::frame_block::{LATE_START_MS, call_time, frame_time};
 #[cfg(feature = "motion-internals")]
 use super::super::presentation::custom::CustomChannel;
-use super::super::presentation::{EffectClock, EffectPlayState, Paint, PaintChannel, now};
+use super::super::presentation::{
+    EffectClock, EffectPlayState, Paint, PaintChannel, RenderPhase, now,
+};
 use super::super::reduced_motion_plan::{
     CrossfadeRole, ReducedMotionView, Reduction, plan_reduced_motion,
 };
@@ -1886,8 +1888,8 @@ impl State {
             mask |= paint_mask(property);
         }
         let opacity = paint_mask(Property::Opacity);
-        self.render(mask & !opacity, time, false)?;
-        self.render(mask & opacity, time, false)?;
+        self.render_phase(mask & !opacity, time, false, RenderPhase::Retirement)?;
+        self.render_phase(mask & opacity, time, false, RenderPhase::Retirement)?;
         if mask & opacity != 0 && self.model.tracks[OPACITY].is_none() {
             self.release_opacity()?;
         }
@@ -2149,6 +2151,16 @@ impl State {
     }
 
     fn render(&mut self, mask: u8, time: f64, is_browser_start: bool) -> Result<(), JsValue> {
+        self.render_phase(mask, time, is_browser_start, RenderPhase::Rebuild)
+    }
+
+    fn render_phase(
+        &mut self,
+        mask: u8,
+        time: f64,
+        is_browser_start: bool,
+        phase: RenderPhase,
+    ) -> Result<(), JsValue> {
         if mask != 0 {
             self.prepare_channel_clocks(mask, is_browser_start);
             for property in Property::ALL {
@@ -2158,6 +2170,7 @@ impl State {
                 }
             }
             self.sync_waiting();
+            let mut releases = Vec::new();
             for channel in PaintChannel::ALL {
                 if mask & channel.flag() == 0 {
                     continue;
@@ -2179,8 +2192,34 @@ impl State {
                     }
                 }
                 if let Some(paint) = &mut self.paint {
-                    paint.render(&presented, channel.flag(), time, is_pending)?;
+                    match phase {
+                        RenderPhase::Rebuild if mask.count_ones() == 1 => {
+                            paint.render(&presented, channel.flag(), time, is_pending)?
+                        }
+                        RenderPhase::Rebuild => {
+                            match paint.render_deferred(
+                                &presented,
+                                channel.flag(),
+                                time,
+                                is_pending,
+                            ) {
+                                Ok(channels) => releases.extend(channels),
+                                Err(err) => {
+                                    paint.release_identities(&releases)?;
+                                    return Err(err);
+                                }
+                            }
+                        }
+                        RenderPhase::Retirement => {
+                            paint.retire(&presented, channel.flag(), time, is_pending)?
+                        }
+                    }
                 }
+            }
+            if let Some(paint) = &self.paint {
+                // Rebuild every channel before reading stylesheet identities.
+                // A mixed start pose must not force an intermediate style pass.
+                paint.release_identities(&releases)?;
             }
         }
         Ok(())

@@ -6,6 +6,10 @@ The recipe and factory now run in Rust. The standalone caller resolves its text 
 
 The shared engine now matches the pinned source's ordinary-effect replacement order and frame-based endpoint retirement. Promotion deadlines use the scheduled motion endpoint, not a delayed retirement time. Unchanged controlled-model checks, including promotion boundaries, and motion/factory regressions pass. The pixel observer requires stable geometry and presentation across consecutive frames. No pixel mask, reference image, numeric tolerance, or assertion was weakened.
 
+Retirement now has a separate handoff path: it writes the final inline pose before cancelling the native effect. Rebuilds retain cancellation-before-start-write ordering. Grouped rebuilds release identity properties after all channel writes, and promotion reasons retain channel join order. Browser regressions observe these boundaries. The appearance observer disables HTTP caching so reused debug asset URLs cannot select a previous WASM build.
+
+The CI job budget is now 45 minutes with user approval. The previous 25-minute runs were cancelled after their completed checks passed. No check or product timing assertion was removed or extended.
+
 The integrated showcase still fails the exact-paint check after motion. Source review confirmed the runtime ordering differences above but did not prove the cause of the remaining shadow differences. Release, live-server, and renderer diagnostics remain in evidence. This repair is incomplete and adds no inventory credit. A separate CI failure from Rust 1.101's native `needless_bool` check is corrected without changing Tokenizer debounce behavior.
 
 ## Historical accepted checkpoint

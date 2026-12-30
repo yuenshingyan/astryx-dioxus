@@ -24,6 +24,12 @@ use self::reuse::{baked_frames, remember_frames, shared_sample_times, task_bake_
 pub const END_HOLD_MS: f64 = 60_000.0;
 const END_HOLD_SECONDS: f64 = END_HOLD_MS / 1000.0;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RenderPhase {
+    Rebuild,
+    Retirement,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PaintChannel {
     Translate,
@@ -33,7 +39,7 @@ pub enum PaintChannel {
 }
 
 impl PaintChannel {
-    pub const ALL: [Self; 4] = [Self::Translate, Self::Scale, Self::Rotate, Self::Opacity];
+    pub const ALL: [Self; 4] = [Self::Translate, Self::Rotate, Self::Scale, Self::Opacity];
 
     pub fn for_property(property: Property) -> Self {
         match property {
@@ -499,6 +505,40 @@ impl Paint {
         time: f64,
         is_browser_start: bool,
     ) -> Result<(), JsValue> {
+        let releases = self.render_deferred(model, mask, time, is_browser_start)?;
+        self.release_identities(&releases)
+    }
+
+    pub(crate) fn render_deferred(
+        &mut self,
+        model: &Model,
+        mask: u8,
+        time: f64,
+        is_browser_start: bool,
+    ) -> Result<Vec<PaintChannel>, JsValue> {
+        self.render_phase(model, mask, time, is_browser_start, RenderPhase::Rebuild)
+    }
+
+    pub(crate) fn retire(
+        &mut self,
+        model: &Model,
+        mask: u8,
+        time: f64,
+        is_browser_start: bool,
+    ) -> Result<(), JsValue> {
+        let releases =
+            self.render_phase(model, mask, time, is_browser_start, RenderPhase::Retirement)?;
+        self.release_identities(&releases)
+    }
+
+    fn render_phase(
+        &mut self,
+        model: &Model,
+        mask: u8,
+        time: f64,
+        is_browser_start: bool,
+        phase: RenderPhase,
+    ) -> Result<Vec<PaintChannel>, JsValue> {
         let dpr = self
             .window()
             .map_or(1.0, |view| view.device_pixel_ratio().max(1.0));
@@ -517,10 +557,12 @@ impl Paint {
                     end = end.max(track.end());
                 }
             }
-            // Ordinary elements release the prior native effect before their
-            // inline start pose and replacement are written. Pseudo-elements
-            // keep it until their replacement can hold the painted value.
+            // Rebuilds cancel ordinary effects before writing their start pose.
+            // Retirement writes the final inline pose before cancellation, so
+            // the compositor hands off to the endpoint rather than the start.
+            // A returning dip starts a new curve and follows the rebuild path.
             if self.pseudo.is_none()
+                && (phase == RenderPhase::Rebuild || end > time)
                 && let Some(previous) = self.effects[channel as usize].take()
             {
                 previous.cancel()?;
@@ -570,13 +612,10 @@ impl Paint {
                 old.cancel()?;
             }
         }
-        if !releases.is_empty() {
-            self.release_identities(&releases)?;
-        }
         if mask & PaintChannel::Translate.flag() != 0 {
             self.update_presented(model, time);
         }
-        Ok(())
+        Ok(releases)
     }
 
     fn write_inline(
@@ -693,7 +732,10 @@ impl Paint {
         }
     }
 
-    fn release_identities(&self, channels: &[PaintChannel]) -> Result<(), JsValue> {
+    pub(crate) fn release_identities(&self, channels: &[PaintChannel]) -> Result<(), JsValue> {
+        if channels.is_empty() {
+            return Ok(());
+        }
         let style = self.element.style();
         let mut priorities = Vec::with_capacity(channels.len());
         for channel in channels {
@@ -747,6 +789,7 @@ struct Promotion {
     base: String,
     written: Option<String>,
     owners: Vec<(Rc<()>, u8)>,
+    order: Vec<PaintChannel>,
 }
 
 struct PromotionLease {
@@ -785,6 +828,7 @@ impl PromotionLease {
                 base,
                 written: None,
                 owners: Vec::new(),
+                order: Vec::new(),
             }));
             promotions.push(Rc::downgrade(&shared));
             Ok(shared)
@@ -832,6 +876,12 @@ impl Promotion {
             self.base = current.clone();
         }
         let mask = self.owners.iter().fold(0, |mask, (_, flags)| mask | flags);
+        self.order.retain(|channel| mask & channel.flag() != 0);
+        for channel in PaintChannel::ALL {
+            if mask & channel.flag() != 0 && !self.order.contains(&channel) {
+                self.order.push(channel);
+            }
+        }
         if mask == 0 {
             if self.written.take().is_some() {
                 restore(&style, NAME, &self.inline, &self.priority)?;
@@ -844,9 +894,9 @@ impl Promotion {
             .map(str::trim)
             .filter(|part| !part.is_empty() && *part != "auto")
             .collect();
-        for channel in PaintChannel::ALL {
+        for channel in &self.order {
             let name = channel.name();
-            if mask & channel.flag() != 0 && !parts.contains(&name) {
+            if !parts.contains(&name) {
                 parts.push(name);
             }
         }
