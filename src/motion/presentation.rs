@@ -10,7 +10,7 @@ use web_sys::{CssStyleDeclaration, HtmlElement, Window};
 use self::offsets::{
     PresentedOffset, clear_presented_resolve, register_presented_offset, write_presented_resolve,
 };
-use super::animator::{Model, PartialValues, Property, Track};
+use super::animator::{Model, PROPERTY_COUNT, PartialValues, Property, Track};
 
 pub(crate) mod custom;
 pub(crate) mod offsets;
@@ -178,6 +178,8 @@ pub(crate) struct EffectClock {
 struct Effect {
     native: JsValue,
     span: f64,
+    baked_at: f64,
+    clocks: [Option<(u64, f64)>; PROPERTY_COUNT],
 }
 
 impl Effect {
@@ -370,6 +372,23 @@ impl Paint {
         })
     }
 
+    /// Map a paused native sample back into the track's current analytic clock.
+    /// A resolved start can date the model after the keyframes were baked.
+    pub(crate) fn paused_sample_time(&self, property: Property, track: &Track) -> Option<f64> {
+        let channel = PaintChannel::for_property(property);
+        let effect = self.effects[channel as usize].as_ref()?;
+        let (owner, origin) = effect.clocks[property.index()]?;
+        if owner != track.clock_owner {
+            return None;
+        }
+        let clock = self.effect_clock(channel)?;
+        if clock.state != Some(EffectPlayState::Paused) {
+            return None;
+        }
+        let current = clock.current.filter(|current| current.is_finite())?;
+        Some(effect.baked_at + track.origin() - origin + current)
+    }
+
     pub(crate) fn set_effect_start(&self, channel: PaintChannel, time: f64) -> Result<(), JsValue> {
         let effect = self.effects[channel as usize].as_ref().ok_or_else(|| {
             JsValue::from_str("Cannot set start time: channel has no native effect")
@@ -538,6 +557,12 @@ impl Paint {
                         is_browser_start && end > time,
                     )?,
                     span: end - time,
+                    baked_at: time,
+                    clocks: Property::ALL.map(|property| {
+                        model.tracks[property.index()]
+                            .as_ref()
+                            .map(|track| (track.clock_owner, track.origin()))
+                    }),
                 })
             } else {
                 None

@@ -2,6 +2,9 @@
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement};
 
+use super::role_value::{RoleKind, RoleValue};
+use super::roles::parse_motion_role_value;
+
 pub(crate) struct TimingFallback<'a> {
     pub(crate) duration: &'a str,
     pub(crate) milliseconds: f64,
@@ -121,10 +124,8 @@ fn first_css_list_item(value: &str) -> &str {
 }
 
 fn time_ms(text: &str) -> Option<f64> {
-    let (value, scale) = text
-        .strip_suffix("ms")
-        .map(|value| (value, 1.0))
-        .or_else(|| text.strip_suffix('s').map(|value| (value, 1000.0)))?;
-    let duration = value.parse::<f64>().ok()? * scale;
-    (duration.is_finite() && duration >= 0.0).then_some(duration)
+    match parse_motion_role_value(RoleKind::Duration, text)? {
+        RoleValue::Duration(duration) => Some(duration),
+        _ => None,
+    }
 }

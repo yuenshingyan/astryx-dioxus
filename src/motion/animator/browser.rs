@@ -322,7 +322,7 @@ impl MotionEngine {
             let mut state = self.shared.borrow_mut();
             let time = state.now();
             state.sync_starts(&mut notifications);
-            state.sample(property, at.unwrap_or(time))
+            state.sample_at(property, at.unwrap_or(time), at.is_none())
         };
         notify(notifications);
         value
@@ -438,7 +438,16 @@ impl MotionEngine {
                         entry.track = Some(track.rebase(property, time, delta, Some(to)));
                     }
                 }
-                if let Some(track) = state.model.tracks[i].take() {
+                if let Some(mut track) = state.model.tracks[i].take() {
+                    if at.is_none()
+                        && let Some(paused_at) = state
+                            .paint
+                            .as_ref()
+                            .and_then(|paint| paint.paused_sample_time(property, &track))
+                    {
+                        // Rebase the frame from the frozen pose, not elapsed wall time.
+                        track.shift_start(time - paused_at);
+                    }
                     let sample_at = state
                         .pending_clock(property, &track)
                         .and_then(|(owner, origin)| {
@@ -1006,7 +1015,19 @@ impl State {
     }
 
     fn sample(&self, property: Property, time: f64) -> (f64, f64) {
+        self.sample_at(property, time, true)
+    }
+
+    fn sample_at(&self, property: Property, time: f64, uses_presentation: bool) -> (f64, f64) {
         if let Some(track) = self.model.tracks[property.index()].as_ref() {
+            if uses_presentation
+                && let Some(paused_at) = self
+                    .paint
+                    .as_ref()
+                    .and_then(|paint| paint.paused_sample_time(property, track))
+            {
+                return (track.sample(paused_at, false).0, 0.0);
+            }
             if track.is_jump() {
                 return track.sample(track.origin(), true);
             }

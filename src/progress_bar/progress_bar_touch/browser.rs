@@ -10,11 +10,13 @@ use web_sys::{
 };
 
 use super::{MotionConfig, ProgressBarMotionMode};
+use crate::motion::role_value::RoleKind;
+use crate::motion::role_value::browser::{format_role_value, get};
 use crate::motion::theme_timing::read_theme_timing_tokens;
 use crate::motion::uikit::progress_bar::{
     MINIMUM_FILL_HEIGHTS, REDUCED_MOTION_PULSE_FLOOR, REDUCED_MOTION_PULSE_MS,
 };
-use crate::motion::uikit::timing::MOVE_CURVE;
+use crate::motion::uikit::timing::timing;
 use crate::utils::shared_resize_observer::{
     ResizeNotification, ResizeSubscription, observe_resize,
 };
@@ -321,11 +323,13 @@ impl Motion {
             "--_progress-bar-pulse-floor",
             &REDUCED_MOTION_PULSE_FLOOR.to_string(),
         );
-        let [x1, y1, x2, y2] = MOVE_CURVE;
-        self.property(
-            "--_progress-bar-pulse-curve",
-            &format!("cubic-bezier({x1}, {y1}, {x2}, {y2})"),
-        );
+        match pulse_curve() {
+            Ok(curve) => self.property("--_progress-bar-pulse-curve", &curve),
+            Err(error) => web_sys::console::error_2(
+                &JsValue::from_str("ProgressBar pulse curve could not be resolved"),
+                &error,
+            ),
+        }
     }
 
     fn sync_resize(self: &Rc<Self>) {
@@ -680,6 +684,15 @@ impl Drop for Observation {
     fn drop(&mut self) {
         self.observer.disconnect();
     }
+}
+
+fn pulse_curve() -> Result<String, JsValue> {
+    // This is the source's indeterminate pulse, not the prohibited measured fill clock.
+    let table = timing().map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let curves = get(table.as_ref(), "curves")?;
+    let curve = get(&curves, "move")?;
+    format_role_value(RoleKind::Curve, &curve)
+        .map_err(|error| JsValue::from_str(&error.to_string()))
 }
 
 fn field(value: &JsValue, name: &str) -> JsValue {

@@ -50,13 +50,19 @@ fn spring_at_tempo(spring: &JsValue, tempo: f64) -> Result<JsValue, JsValue> {
             ])?
         } else {
             let mass = get(spring, "mass")?;
+            let scaled = Spring {
+                mass: mass.as_f64().unwrap_or(1.0),
+                stiffness: number("stiffness")?,
+                damping: number("damping")?,
+            }
+            .at_tempo(tempo);
             record(
                 (!mass.is_null() && !mass.is_undefined())
                     .then_some(("mass", mass))
                     .into_iter()
                     .chain([
-                        ("stiffness", (number("stiffness")? / (tempo * tempo)).into()),
-                        ("damping", (number("damping")? / tempo).into()),
+                        ("stiffness", scaled.stiffness.into()),
+                        ("damping", scaled.damping.into()),
                     ]),
             )?
         };
