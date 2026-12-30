@@ -1,5 +1,17 @@
 # Project Coding Conventions
 
+## No Tests
+
+- Do not create, generate, add, modify, run, or otherwise use tests.
+- This prohibition includes automated tests, manual tests, test suites, harnesses, test fixtures, mocks, snapshots, and visual comparisons.
+- Do not invoke tests through tools, scripts, CI, or other agents.
+- Do not inspect or rely on test results, test logs, test screenshots, coverage reports, or test-based acceptance receipts.
+- Do not use tests or their results as prerequisites, acceptance criteria, completion requirements, or merge blockers.
+- Do not reclassify tests as diagnostics, probes, checks, experiments, or validation to bypass this rule.
+- These rules apply to the assistant and any work it delegates.
+- This rule overrides conflicting testing and verification instructions elsewhere in this file.
+- Only an explicit user change to this rule can authorize testing.
+
 ## Languages & Stack
 
 - Use Rust edition 2024, Dioxus 0.7, and CSS with the existing dependencies.
