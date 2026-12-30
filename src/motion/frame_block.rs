@@ -6,7 +6,7 @@ use std::cell::RefCell;
 use wasm_bindgen::{JsCast, closure::Closure};
 use web_sys::Window;
 
-pub(crate) const LATE_START_MS: f64 = 34.0;
+pub const LATE_START_MS: f64 = 34.0;
 const LATE_START_SECONDS: f64 = LATE_START_MS / 1000.0;
 
 thread_local! {
@@ -25,7 +25,7 @@ struct FrameRead {
     time: f64,
 }
 
-pub(crate) fn frame_time(view: &Window, frame: f64, read_now: impl FnOnce() -> f64) -> f64 {
+pub fn frame_time(view: &Window, frame: f64, read_now: impl FnOnce() -> f64) -> f64 {
     if let Some(time) = FRAME_READS.with_borrow(|reads| {
         reads
             .iter()
@@ -59,7 +59,7 @@ pub(crate) fn frame_time(view: &Window, frame: f64, read_now: impl FnOnce() -> f
     time
 }
 
-pub(crate) fn call_time(view: Option<Window>, time: f64) -> f64 {
+pub fn call_time(view: Option<Window>, time: f64) -> f64 {
     let Some(view) = view else {
         return time;
     };

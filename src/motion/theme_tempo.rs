@@ -6,7 +6,7 @@ use web_sys::js_sys::{Function, Reflect, global};
 
 const TEMPO_PROPERTY: &str = "--_astryx-motion-tempo";
 
-pub(crate) fn theme_tempo(style: Option<&CssStyleDeclaration>) -> f64 {
+pub fn theme_tempo(style: Option<&CssStyleDeclaration>) -> f64 {
     style
         .and_then(|style| style.get_property_value(TEMPO_PROPERTY).ok())
         .and_then(|value| {

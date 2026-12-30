@@ -9,13 +9,13 @@ use super::super::roles::{RegisterOptions, RegistryError, with_roles};
 use super::super::spring::SpringDescription;
 
 /// Photos' maximum zoom is six times one image pixel per device pixel.
-pub(crate) const MAX_PIXEL_ZOOM_MULTIPLE: f64 = 6.0;
+pub const MAX_PIXEL_ZOOM_MULTIPLE: f64 = 6.0;
 
 thread_local! {
     static TABLE: OnceCell<Object> = const { OnceCell::new() };
 }
 
-pub(crate) fn zoom_media() -> Result<Object, RegistryError> {
+pub fn zoom_media() -> Result<Object, RegistryError> {
     TABLE.with(|cell| {
         if let Some(table) = cell.get() {
             return Ok(table.clone());
@@ -42,7 +42,7 @@ pub(crate) fn zoom_media() -> Result<Object, RegistryError> {
     })
 }
 
-pub(crate) fn register_zoom_media_table() -> Result<(), RegistryError> {
+pub fn register_zoom_media_table() -> Result<(), RegistryError> {
     let table = zoom_media()?;
     with_roles(|registry| {
         registry.register_motion_table(

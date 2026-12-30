@@ -6,16 +6,16 @@ use super::bezier::cubic_bezier;
 use super::spring::Spring;
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) mod browser;
+pub mod browser;
 
-pub(crate) const PROPERTY_COUNT: usize = 6;
-pub(crate) type Values = [f64; PROPERTY_COUNT];
-pub(crate) type PartialValues = [Option<f64>; PROPERTY_COUNT];
-pub(crate) const REST: Values = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
+pub const PROPERTY_COUNT: usize = 6;
+pub type Values = [f64; PROPERTY_COUNT];
+pub type PartialValues = [Option<f64>; PROPERTY_COUNT];
+pub const REST: Values = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
 const MAX_DURATION: f64 = 30.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Property {
+pub enum Property {
     X,
     Y,
     Rotate,
@@ -25,7 +25,7 @@ pub(crate) enum Property {
 }
 
 impl Property {
-    pub(crate) const ALL: [Self; PROPERTY_COUNT] = [
+    pub const ALL: [Self; PROPERTY_COUNT] = [
         Self::X,
         Self::Y,
         Self::Rotate,
@@ -34,11 +34,11 @@ impl Property {
         Self::Opacity,
     ];
 
-    pub(crate) fn index(self) -> usize {
+    pub fn index(self) -> usize {
         self as usize
     }
 
-    pub(crate) fn threshold(self) -> f64 {
+    pub fn threshold(self) -> f64 {
         match self {
             Self::X | Self::Y => 0.05,
             Self::ScaleX | Self::ScaleY => 0.0001,
@@ -47,7 +47,7 @@ impl Property {
         }
     }
 
-    pub(crate) fn tolerance(self) -> f64 {
+    pub fn tolerance(self) -> f64 {
         match self {
             Self::X | Self::Y => 0.25,
             Self::ScaleX | Self::ScaleY => 0.0005,
@@ -56,27 +56,27 @@ impl Property {
         }
     }
 
-    pub(crate) fn is_translate(self) -> bool {
+    pub fn is_translate(self) -> bool {
         matches!(self, Self::X | Self::Y)
     }
 }
 
-pub(crate) type SharedCurve = Rc<dyn Fn(f64) -> (f64, f64)>;
+pub type SharedCurve = Rc<dyn Fn(f64) -> (f64, f64)>;
 
 #[derive(Clone)]
-pub(crate) struct PlayCurve {
+pub struct PlayCurve {
     duration: f64,
-    pub(crate) is_transition: bool,
+    pub is_transition: bool,
     sample: SharedCurve,
 }
 
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) enum CurveError {
+pub enum CurveError {
     InvalidDuration,
 }
 
 impl PlayCurve {
-    pub(crate) fn new(duration: f64, sample: SharedCurve) -> Result<Self, CurveError> {
+    pub fn new(duration: f64, sample: SharedCurve) -> Result<Self, CurveError> {
         if !duration.is_finite() || duration < 0.0 {
             return Err(CurveError::InvalidDuration);
         }
@@ -87,11 +87,11 @@ impl PlayCurve {
         })
     }
 
-    pub(crate) fn duration(&self) -> f64 {
+    pub fn duration(&self) -> f64 {
         self.duration
     }
 
-    pub(crate) fn sample(&self, time: f64) -> (f64, f64) {
+    pub fn sample(&self, time: f64) -> (f64, f64) {
         (self.sample)(time)
     }
 }
@@ -108,12 +108,12 @@ enum Curve {
 }
 
 #[derive(Clone)]
-pub(crate) struct Track {
-    pub(crate) owner: u64,
-    pub(crate) clock_owner: u64,
+pub struct Track {
+    pub owner: u64,
+    pub clock_owner: u64,
     start: f64,
     duration: f64,
-    pub(crate) target: f64,
+    pub target: f64,
     curve: Curve,
     spring: Option<Spring>,
     source: Option<SharedCurve>,
@@ -121,7 +121,7 @@ pub(crate) struct Track {
 }
 
 impl Track {
-    pub(crate) fn spring(
+    pub fn spring(
         owner: u64,
         start: f64,
         spring: Spring,
@@ -142,7 +142,7 @@ impl Track {
         track
     }
 
-    pub(crate) fn play(owner: u64, start: f64, curve: PlayCurve) -> Self {
+    pub fn play(owner: u64, start: f64, curve: PlayCurve) -> Self {
         let duration = curve.duration();
         let mut track = Self::new(
             owner,
@@ -157,11 +157,11 @@ impl Track {
 
     /// Identity of an unmodified source curve for one-task bake reuse.
     /// Holding this Rc also prevents address reuse while a cache entry exists.
-    pub(crate) fn shared_curve(&self) -> Option<SharedCurve> {
+    pub fn shared_curve(&self) -> Option<SharedCurve> {
         self.source.clone()
     }
 
-    pub(crate) fn additive(self, old: Self) -> Self {
+    pub fn additive(self, old: Self) -> Self {
         let start = self.start;
         let from = self.sample(start, false).0;
         let span = self.target - from;
@@ -192,7 +192,7 @@ impl Track {
         combined
     }
 
-    pub(crate) fn rebase(
+    pub fn rebase(
         mut self,
         property: Property,
         time: f64,
@@ -219,11 +219,11 @@ impl Track {
         self
     }
 
-    pub(crate) fn jump(owner: u64, start: f64, duration: f64, from: f64, to: f64) -> Self {
+    pub fn jump(owner: u64, start: f64, duration: f64, from: f64, to: f64) -> Self {
         Self::new(owner, start, duration, to, Curve::Jump(from))
     }
 
-    pub(crate) fn fade(
+    pub fn fade(
         owner: u64,
         start: f64,
         duration: f64,
@@ -245,7 +245,7 @@ impl Track {
         )
     }
 
-    pub(crate) fn fade_heading(&self) -> f64 {
+    pub fn fade_heading(&self) -> f64 {
         match self.curve {
             Curve::Fade {
                 return_to: Some((to, _)),
@@ -255,7 +255,7 @@ impl Track {
         }
     }
 
-    pub(crate) fn dip_return(&self, time: f64) -> Option<Self> {
+    pub fn dip_return(&self, time: f64) -> Option<Self> {
         let Curve::Fade {
             return_to: Some((to, duration)),
             points,
@@ -289,27 +289,27 @@ impl Track {
         }
     }
 
-    pub(crate) fn end(&self) -> f64 {
+    pub fn end(&self) -> f64 {
         self.start + self.duration
     }
 
-    pub(crate) fn origin(&self) -> f64 {
+    pub fn origin(&self) -> f64 {
         self.start
     }
 
-    pub(crate) fn duration(&self) -> f64 {
+    pub fn duration(&self) -> f64 {
         self.duration
     }
 
-    pub(crate) fn shift_start(&mut self, seconds: f64) {
+    pub fn shift_start(&mut self, seconds: f64) {
         self.start += seconds;
     }
 
-    pub(crate) fn is_fade(&self) -> bool {
+    pub fn is_fade(&self) -> bool {
         matches!(self.curve, Curve::Fade { .. })
     }
 
-    pub(crate) fn is_waiting_dip(&self) -> bool {
+    pub fn is_waiting_dip(&self) -> bool {
         matches!(
             self.curve,
             Curve::Fade {
@@ -319,11 +319,11 @@ impl Track {
         )
     }
 
-    pub(crate) fn is_jump(&self) -> bool {
+    pub fn is_jump(&self) -> bool {
         matches!(self.curve, Curve::Jump(_))
     }
 
-    pub(crate) fn sample(&self, time: f64, is_before: bool) -> (f64, f64) {
+    pub fn sample(&self, time: f64, is_before: bool) -> (f64, f64) {
         if time >= self.end() && !(is_before && self.is_jump() && time == self.end()) {
             return (self.target, 0.0);
         }
@@ -357,9 +357,9 @@ fn fade(from: f64, to: f64, elapsed: f64, duration: f64, points: [f64; 4]) -> (f
     )
 }
 
-pub(crate) struct Model {
-    pub(crate) resting: Values,
-    pub(crate) tracks: [Option<Track>; PROPERTY_COUNT],
+pub struct Model {
+    pub resting: Values,
+    pub tracks: [Option<Track>; PROPERTY_COUNT],
 }
 
 impl Default for Model {
@@ -372,7 +372,7 @@ impl Default for Model {
 }
 
 impl Model {
-    pub(crate) fn sample(&self, property: Property, time: f64, is_before: bool) -> (f64, f64) {
+    pub fn sample(&self, property: Property, time: f64, is_before: bool) -> (f64, f64) {
         let i = property.index();
         self.tracks[i]
             .as_ref()
@@ -381,7 +381,7 @@ impl Model {
             })
     }
 
-    pub(crate) fn presented_value(&self, property: Property, time: f64) -> f64 {
+    pub fn presented_value(&self, property: Property, time: f64) -> f64 {
         if let Some(track) = self.tracks[property.index()]
             .as_ref()
             .filter(|track| track.is_jump())

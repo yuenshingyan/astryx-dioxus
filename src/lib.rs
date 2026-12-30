@@ -2,12 +2,23 @@
 //!
 //! Include [`STYLES`] once using `document::Style` in your application root.
 
+#[cfg(all(target_arch = "wasm32", feature = "motion-internals"))]
+use self::motion_internals as motion;
+
 #[cfg(target_arch = "wasm32")]
 pub use gestures::create_pan_gesture;
 pub use gestures::{
     PanGesture, PanGestureAxis, PanGestureError, PanGestureEvent, PanGestureOptions,
     PanGestureState, Point as PanGesturePoint,
 };
+
+/// Unstable access for the repository's contract probes. Not a component API.
+#[cfg(all(target_arch = "wasm32", feature = "motion-internals"))]
+#[doc(hidden)]
+pub mod motion_probe_support {
+    pub use super::private_attributes::reduced_motion;
+    pub use super::utils::{dev_warning, flat_tree, node_type, shared_realm};
+}
 
 mod alert_dialog;
 mod animator;
@@ -74,8 +85,13 @@ mod markdown;
 mod metadata_list;
 mod mobile_nav;
 mod more_menu;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "motion-internals")))]
 mod motion;
+/// Unstable motion owners for repository probes, available only with the opt-in feature.
+#[cfg(all(target_arch = "wasm32", feature = "motion-internals"))]
+#[doc(hidden)]
+#[path = "motion/mod.rs"]
+pub mod motion_internals;
 mod multi_selector;
 mod nav_icon;
 mod nav_menu;

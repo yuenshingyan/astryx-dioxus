@@ -5,12 +5,12 @@
 use web_sys::js_sys::Object;
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) use self::table::{TimingRegistration, TimingTable};
+pub use self::table::{TimingRegistration, TimingTable};
 #[cfg(target_arch = "wasm32")]
 use super::super::roles::{RegistryError, with_roles};
 
-pub(crate) const MOVE_CURVE: [f64; 4] = [0.42, 0.0, 0.58, 1.0];
-pub(crate) const REDUCED_MOTION_CROSS_FADE_MS: f64 = 200.0;
+pub const MOVE_CURVE: [f64; 4] = [0.42, 0.0, 0.58, 1.0];
+pub const REDUCED_MOTION_CROSS_FADE_MS: f64 = 200.0;
 
 #[cfg(target_arch = "wasm32")]
 mod table;
@@ -21,17 +21,17 @@ thread_local! {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn press() -> Result<Object, RegistryError> {
+pub fn press() -> Result<Object, RegistryError> {
     TIMING.with(TimingTable::press)
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn reduced_motion_cross_fade() -> Result<Object, RegistryError> {
+pub fn reduced_motion_cross_fade() -> Result<Object, RegistryError> {
     TIMING.with(TimingTable::reduced_motion_cross_fade)
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn timing() -> Result<Object, RegistryError> {
+pub fn timing() -> Result<Object, RegistryError> {
     // Both exported tables share the source's one press object. Isolated
     // contract instances still assemble their tables from their own press cache.
     let press = press()?;
@@ -39,7 +39,7 @@ pub(crate) fn timing() -> Result<Object, RegistryError> {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn register_timing_table(
+pub fn register_timing_table(
     registration: Option<TimingRegistration>,
 ) -> Result<(), RegistryError> {
     let registration = registration.unwrap_or(TimingRegistration::Full);
@@ -47,6 +47,6 @@ pub(crate) fn register_timing_table(
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn register_reduced_motion_cross_fade() -> Result<(), RegistryError> {
+pub fn register_reduced_motion_cross_fade() -> Result<(), RegistryError> {
     register_timing_table(Some(TimingRegistration::Reduced))
 }

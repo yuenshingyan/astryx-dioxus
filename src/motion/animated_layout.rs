@@ -23,7 +23,7 @@ const MIN_SHIFT_PX: f64 = 0.5;
 
 /// The logical edge facing the row content (the opposite edge is revealed first).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum LayoutEdge {
+pub enum LayoutEdge {
     InlineStart,
     InlineEnd,
     BlockStart,
@@ -54,14 +54,14 @@ impl LayoutEdge {
 
 /// The release curve in milliseconds, over one unit of travel.
 #[derive(Clone)]
-pub(crate) struct GlideProgress {
-    pub(crate) duration_ms: f64,
+pub struct GlideProgress {
+    pub duration_ms: f64,
     curve: SpringCurve,
 }
 
 impl GlideProgress {
     /// The remaining share of a release glide, including spring overshoot.
-    pub(crate) fn remaining(&self, elapsed_ms: f64) -> f64 {
+    pub fn remaining(&self, elapsed_ms: f64) -> f64 {
         if elapsed_ms >= self.duration_ms {
             0.0
         } else {
@@ -71,10 +71,7 @@ impl GlideProgress {
 }
 
 /// Resolve an already tempo-adjusted spring at a velocity in move fractions/s.
-pub(crate) fn spring_glide(
-    spring: Spring,
-    normalized_velocity: f64,
-) -> Result<GlideProgress, JsValue> {
+pub fn spring_glide(spring: Spring, normalized_velocity: f64) -> Result<GlideProgress, JsValue> {
     if !normalized_velocity.is_finite()
         || [
             spring.mass,
@@ -101,7 +98,7 @@ pub(crate) fn spring_glide(
 
 /// One pane's resize report. Reuse it across commits so landing or dropping it
 /// also lands the row effects it owns; realm leases protect newer replacements.
-pub(crate) struct EdgeReport {
+pub struct EdgeReport {
     area: HtmlElement,
     pane: HtmlElement,
     edge: LayoutEdge,
@@ -154,7 +151,7 @@ enum Preference {
 
 impl EdgeReport {
     /// Create an internal report for a pane and the row that bounds its walks.
-    pub(crate) fn new(area: HtmlElement, pane: HtmlElement, edge: LayoutEdge) -> Self {
+    pub fn new(area: HtmlElement, pane: HtmlElement, edge: LayoutEdge) -> Self {
         Self {
             area,
             pane,
@@ -165,7 +162,7 @@ impl EdgeReport {
     }
 
     /// Capture the drawn extent and the row before the caller changes layout.
-    pub(crate) fn measure_before(&mut self) -> Result<(), JsValue> {
+    pub fn measure_before(&mut self) -> Result<(), JsValue> {
         self.before = None;
         if !self.has_area() {
             return self.land();
@@ -216,7 +213,7 @@ impl EdgeReport {
 
     /// Read the committed layout, and start its clip and sibling translations
     /// at one native document timeline time. Hit-test reports publish as a batch.
-    pub(crate) fn animate(&mut self, progress: GlideProgress) -> Result<(), JsValue> {
+    pub fn animate(&mut self, progress: GlideProgress) -> Result<(), JsValue> {
         let Some(before) = self.before.take() else {
             return Ok(());
         };
@@ -242,7 +239,7 @@ impl EdgeReport {
     }
 
     /// Whether a native pane reveal, rather than caller sizing, owns its paint.
-    pub(crate) fn is_gliding(&self) -> Result<bool, JsValue> {
+    pub fn is_gliding(&self) -> Result<bool, JsValue> {
         let Some(motion) = Motion::of(&self.pane, Kind::Pane) else {
             return Ok(false);
         };
@@ -250,7 +247,7 @@ impl EdgeReport {
     }
 
     /// The extent actually shown, in pane-local pixels, including a paused clip.
-    pub(crate) fn shown_extent(&self) -> Result<f64, JsValue> {
+    pub fn shown_extent(&self) -> Result<f64, JsValue> {
         if let Some(running) = Motion::of(&self.pane, Kind::Pane) {
             return Ok(running.offset(running.current_time()?)?.x);
         }
@@ -263,14 +260,14 @@ impl EdgeReport {
     }
 
     /// Read the committed box, independent of a captured pre-commit extent.
-    pub(crate) fn committed_extent(&self) -> Result<f64, JsValue> {
+    pub fn committed_extent(&self) -> Result<f64, JsValue> {
         let view = view_of(&self.pane)?;
         let axes = Axes::read(&style(&view, &self.pane)?)?;
         Ok(extent(&self.pane, axes, self.edge, rect(&self.pane)?))
     }
 
     /// Freeze the clip and all its row translations at the same native time.
-    pub(crate) fn pause(&mut self) -> Result<(), JsValue> {
+    pub fn pause(&mut self) -> Result<(), JsValue> {
         let Some(clock) = self.clock() else {
             return Ok(());
         };
@@ -282,7 +279,7 @@ impl EdgeReport {
     }
 
     /// Scrub a caught (paused) reveal/conceal to the extent under the pointer.
-    pub(crate) fn hold_at_extent(&mut self, wanted: f64) -> Result<(), JsValue> {
+    pub fn hold_at_extent(&mut self, wanted: f64) -> Result<(), JsValue> {
         if !wanted.is_finite() || wanted < 0.0 {
             return Err(JsValue::from_str(
                 "Held pane extent must be finite and non-negative",
@@ -301,7 +298,7 @@ impl EdgeReport {
     }
 
     /// Resume a caught slide from its held native time on the document clock.
-    pub(crate) fn resume(&mut self) -> Result<(), JsValue> {
+    pub fn resume(&mut self) -> Result<(), JsValue> {
         let Some(clock) = self.clock() else {
             return Ok(());
         };
@@ -313,7 +310,7 @@ impl EdgeReport {
     }
 
     /// Cancel owned effects and remove a conceal's temporary layout overrides.
-    pub(crate) fn land(&mut self) -> Result<(), JsValue> {
+    pub fn land(&mut self) -> Result<(), JsValue> {
         self.before = None;
         release_all(self.motions.drain(..).rev())
     }

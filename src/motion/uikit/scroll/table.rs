@@ -17,7 +17,7 @@ thread_local! {
     static SCROLL: OnceCell<Object> = const { OnceCell::new() };
 }
 
-pub(crate) fn scroll() -> Result<Object, RegistryError> {
+pub fn scroll() -> Result<Object, RegistryError> {
     SCROLL.with(|cell| {
         if let Some(table) = cell.get() {
             return Ok(table.clone());
@@ -51,7 +51,7 @@ pub(crate) fn scroll() -> Result<Object, RegistryError> {
     })
 }
 
-pub(crate) fn register_scroll_table() -> Result<(), RegistryError> {
+pub fn register_scroll_table() -> Result<(), RegistryError> {
     let table = scroll()?;
     with_roles(|roles| {
         roles.register_motion_table(

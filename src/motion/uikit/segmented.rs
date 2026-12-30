@@ -12,7 +12,7 @@ thread_local! {
     static TABLE: OnceCell<Object> = const { OnceCell::new() };
 }
 
-pub(crate) fn segmented_control() -> Result<Object, RegistryError> {
+pub fn segmented_control() -> Result<Object, RegistryError> {
     TABLE.with(|cell| {
         if let Some(table) = cell.get() {
             return Ok(table.clone());
@@ -36,7 +36,7 @@ pub(crate) fn segmented_control() -> Result<Object, RegistryError> {
     })
 }
 
-pub(crate) fn register_segmented_table() -> Result<(), RegistryError> {
+pub fn register_segmented_table() -> Result<(), RegistryError> {
     let table = segmented_control()?;
     with_roles(|registry| {
         registry.register_motion_table(

@@ -9,6 +9,7 @@ use web_sys::js_sys::{Function, Reflect};
 use web_sys::{Document, Event, HtmlElement, Window};
 
 use super::super::frame_block::{LATE_START_MS, call_time, frame_time};
+#[cfg(feature = "motion-internals")]
 use super::super::presentation::custom::CustomChannel;
 use super::super::presentation::{EffectClock, EffectPlayState, Paint, PaintChannel, now};
 use super::super::reduced_motion_plan::{
@@ -24,7 +25,7 @@ use super::{
 };
 use crate::private_attributes::reduced_motion::theme_reduces_motion;
 
-pub(crate) const PROMOTION_LINGER_MS: f64 = 500.0;
+pub const PROMOTION_LINGER_MS: f64 = 500.0;
 const LINGER: f64 = PROMOTION_LINGER_MS / 1000.0;
 const FRAME: f64 = 1.0 / 60.0;
 const OPACITY: usize = Property::Opacity as usize;
@@ -57,39 +58,40 @@ struct SpringStart {
     is_additive: bool,
 }
 
-pub(crate) type PropertyMask = [bool; PROPERTY_COUNT];
-pub(crate) type Curves = [Option<PlayCurve>; PROPERTY_COUNT];
-pub(crate) type Notification = Box<dyn FnOnce()>;
-pub(crate) type Finished = Box<dyn FnOnce(Result<bool, JsValue>)>;
-pub(crate) type Started = Box<dyn FnOnce(f64)>;
+pub type PropertyMask = [bool; PROPERTY_COUNT];
+pub type Curves = [Option<PlayCurve>; PROPERTY_COUNT];
+pub type Notification = Box<dyn FnOnce()>;
+pub type Finished = Box<dyn FnOnce(Result<bool, JsValue>)>;
+pub type Started = Box<dyn FnOnce(f64)>;
 type Notifications = Vec<Notification>;
 
 #[derive(Clone, Default)]
-pub(crate) struct MotionEngine {
+pub struct MotionEngine {
     shared: Rc<RefCell<State>>,
 }
 
 #[derive(Default)]
-pub(crate) struct EngineOptions {
-    pub(crate) initial: PartialValues,
-    pub(crate) base: PartialValues,
-    pub(crate) pseudo: Option<String>,
-    pub(crate) clock: Option<Rc<dyn Fn() -> f64>>,
-    pub(crate) request_frame: Option<Function>,
-    pub(crate) custom: Option<Rc<CustomChannel>>,
+pub struct EngineOptions {
+    pub initial: PartialValues,
+    pub base: PartialValues,
+    pub pseudo: Option<String>,
+    pub clock: Option<Rc<dyn Fn() -> f64>>,
+    pub request_frame: Option<Function>,
+    #[cfg(feature = "motion-internals")]
+    pub custom: Option<Rc<CustomChannel>>,
 }
 
 #[derive(Default)]
-pub(crate) struct CallOptions {
-    pub(crate) at: Option<f64>,
-    pub(crate) is_additive: bool,
-    pub(crate) is_touch_release: bool,
-    pub(crate) crossfade_as: Option<CrossfadeRole>,
-    pub(crate) start: StartMode,
+pub struct CallOptions {
+    pub at: Option<f64>,
+    pub is_additive: bool,
+    pub is_touch_release: bool,
+    pub crossfade_as: Option<CrossfadeRole>,
+    pub start: StartMode,
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) enum StartMode {
+pub enum StartMode {
     #[default]
     Automatic,
     Commit,
@@ -97,7 +99,7 @@ pub(crate) enum StartMode {
     Presented,
 }
 
-pub(crate) enum Motion {
+pub enum Motion {
     Animate {
         targets: PartialValues,
         velocities: PartialValues,
@@ -109,10 +111,10 @@ pub(crate) enum Motion {
     },
 }
 
-pub(crate) struct Call {
-    pub(crate) owner: u64,
-    pub(crate) tracks: [Option<Track>; PROPERTY_COUNT],
-    pub(crate) properties: PropertyMask,
+pub struct Call {
+    pub owner: u64,
+    pub tracks: [Option<Track>; PROPERTY_COUNT],
+    pub properties: PropertyMask,
 }
 
 struct Owner {
@@ -150,6 +152,7 @@ struct State {
     pseudo: Option<String>,
     base: PartialValues,
     clock: Option<Rc<dyn Fn() -> f64>>,
+    #[cfg(feature = "motion-internals")]
     custom: Option<Rc<CustomChannel>>,
     timer: Option<Timer>,
     frame_job: Option<FrameJob>,
@@ -222,18 +225,17 @@ impl Drop for FrameJob {
 }
 
 impl MotionEngine {
-    pub(crate) fn new(
-        element: Option<&HtmlElement>,
-        options: EngineOptions,
-    ) -> Result<Self, JsValue> {
+    pub fn new(element: Option<&HtmlElement>, options: EngineOptions) -> Result<Self, JsValue> {
         let EngineOptions {
             initial,
             base,
             pseudo,
             clock,
             request_frame,
+            #[cfg(feature = "motion-internals")]
             custom,
         } = options;
+        #[cfg(feature = "motion-internals")]
         if let Some(custom) = &custom {
             custom.register()?;
         }
@@ -242,6 +244,7 @@ impl MotionEngine {
             base,
             clock,
             request_frame,
+            #[cfg(feature = "motion-internals")]
             custom,
             is_headless: true,
             ..Default::default()
@@ -252,7 +255,7 @@ impl MotionEngine {
         Ok(engine)
     }
 
-    pub(crate) fn attach(&self, element: Option<&HtmlElement>) -> Result<(), JsValue> {
+    pub fn attach(&self, element: Option<&HtmlElement>) -> Result<(), JsValue> {
         self.update(|state, time, notifications| {
             if state.is_disposed || state.paint.as_ref().map(Paint::element) == element {
                 return Ok(());
@@ -264,8 +267,15 @@ impl MotionEngine {
             state.frame_job = None;
             state.forget_shown();
             state.paint = element.cloned().map(|element| {
-                Paint::new(element, state.pseudo.clone(), state.base)
-                    .with_custom(state.custom.clone())
+                #[cfg(feature = "motion-internals")]
+                {
+                    Paint::new(element, state.pseudo.clone(), state.base)
+                        .with_custom(state.custom.clone())
+                }
+                #[cfg(not(feature = "motion-internals"))]
+                {
+                    Paint::new(element, state.pseudo.clone(), state.base)
+                }
             });
             if !state.is_headless {
                 state.settle_all(true, time, notifications);
@@ -293,7 +303,7 @@ impl MotionEngine {
         })
     }
 
-    pub(crate) fn element(&self) -> Option<HtmlElement> {
+    pub fn element(&self) -> Option<HtmlElement> {
         self.shared
             .borrow()
             .paint
@@ -301,7 +311,7 @@ impl MotionEngine {
             .map(|paint| paint.element().clone())
     }
 
-    pub(crate) fn snapshot(&self, is_velocity: bool) -> Values {
+    pub fn snapshot(&self, is_velocity: bool) -> Values {
         let mut notifications = Vec::new();
         let values = {
             let mut state = self.shared.borrow_mut();
@@ -316,7 +326,7 @@ impl MotionEngine {
         values
     }
 
-    pub(crate) fn sample(&self, property: Property, at: Option<f64>) -> (f64, f64) {
+    pub fn sample(&self, property: Property, at: Option<f64>) -> (f64, f64) {
         let mut notifications = Vec::new();
         let value = {
             let mut state = self.shared.borrow_mut();
@@ -328,7 +338,7 @@ impl MotionEngine {
         value
     }
 
-    pub(crate) fn set(&self, values: PartialValues, should_promote: bool) -> Result<(), JsValue> {
+    pub fn set(&self, values: PartialValues, should_promote: bool) -> Result<(), JsValue> {
         self.update(|state, time, notifications| {
             if !state.is_active() {
                 return Ok(());
@@ -349,7 +359,7 @@ impl MotionEngine {
         })
     }
 
-    pub(crate) fn start(
+    pub fn start(
         &self,
         motion: Motion,
         options: CallOptions,
@@ -405,14 +415,14 @@ impl MotionEngine {
         })
     }
 
-    pub(crate) fn stop(&self, properties: PropertyMask, owner: Option<u64>) -> Result<(), JsValue> {
+    pub fn stop(&self, properties: PropertyMask, owner: Option<u64>) -> Result<(), JsValue> {
         self.update(|state, time, notifications| {
             state.flush_deferred(time)?;
             state.stop(properties, owner, time, notifications)
         })
     }
 
-    pub(crate) fn rebase(
+    pub fn rebase(
         &self,
         deltas: PartialValues,
         towards: PartialValues,
@@ -488,11 +498,7 @@ impl MotionEngine {
         })
     }
 
-    pub(crate) fn at_rest(
-        &self,
-        properties: PropertyMask,
-        notify: Notification,
-    ) -> Result<(), JsValue> {
+    pub fn at_rest(&self, properties: PropertyMask, notify: Notification) -> Result<(), JsValue> {
         self.update(|state, time, notifications| {
             state.rest_waits.push(RestWait { properties, notify });
             state.settle_rest_waits(time, notifications);
@@ -500,11 +506,11 @@ impl MotionEngine {
         })
     }
 
-    pub(crate) fn reduced_motion(&self) -> Reduction {
+    pub fn reduced_motion(&self) -> Reduction {
         self.shared.borrow().reduction(false)
     }
 
-    pub(crate) fn dispose(&self, should_freeze: bool) -> Result<(), JsValue> {
+    pub fn dispose(&self, should_freeze: bool) -> Result<(), JsValue> {
         self.update(|state, time, notifications| {
             let result = if should_freeze {
                 state.stop([true; PROPERTY_COUNT], None, time, notifications)

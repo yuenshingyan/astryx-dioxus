@@ -11,7 +11,7 @@ use super::super::uikit::scroll::{register_scroll_table, scroll};
 use super::{Coast, CoastError, CoastOptions, Translation, coast};
 
 #[derive(Debug)]
-pub(crate) enum CoastRoleError {
+pub enum CoastRoleError {
     Registry(RegistryError),
     Boundary(JsValue),
     Spring(ResolveError),
@@ -33,7 +33,7 @@ impl Display for CoastRoleError {
 
 impl std::error::Error for CoastRoleError {}
 
-pub(crate) fn coast_with_roles(
+pub fn coast_with_roles(
     presentation: impl FnMut(Translation, Option<f64>) -> f64,
     velocity: [Option<f64>; 2],
     mut options: CoastOptions,

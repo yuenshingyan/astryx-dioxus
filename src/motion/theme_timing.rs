@@ -5,20 +5,20 @@ use web_sys::{Element, HtmlElement};
 use super::role_value::{RoleKind, RoleValue};
 use super::roles::parse_motion_role_value;
 
-pub(crate) struct TimingFallback<'a> {
-    pub(crate) duration: &'a str,
-    pub(crate) milliseconds: f64,
-    pub(crate) missing_duration: Option<&'a str>,
-    pub(crate) easing: &'a str,
+pub struct TimingFallback<'a> {
+    pub duration: &'a str,
+    pub milliseconds: f64,
+    pub missing_duration: Option<&'a str>,
+    pub easing: &'a str,
 }
 
-pub(crate) struct ThemeTiming {
-    pub(crate) duration_ms: f64,
-    pub(crate) easing: String,
+pub struct ThemeTiming {
+    pub duration_ms: f64,
+    pub easing: String,
 }
 
 /// Resolve calc(), variable references and browser-supported easing in the motion's scope.
-pub(crate) fn read_theme_timing_tokens(
+pub fn read_theme_timing_tokens(
     element: &Element,
     duration_token: &str,
     easing_token: &str,
@@ -97,7 +97,7 @@ pub(crate) fn read_theme_timing_tokens(
 }
 
 /// Read the first transition, including browser-supported non-Bézier easing.
-pub(crate) fn read_first_transition(element: &Element) -> Option<ThemeTiming> {
+pub fn read_first_transition(element: &Element) -> Option<ThemeTiming> {
     let view = element.owner_document()?.default_view()?;
     let style = view.get_computed_style(element).ok().flatten()?;
     let durations = style.get_property_value("transition-duration").ok()?;

@@ -72,7 +72,7 @@ fn spring_at_tempo(spring: &JsValue, tempo: f64) -> Result<JsValue, JsValue> {
 }
 
 /// `tempo` is lazy: non-roles, curves and fixed roles never read computed style.
-pub(crate) fn resolve_motion(
+pub fn resolve_motion(
     leaf_or_group: &JsValue,
     key: Option<&str>,
     tempo: impl FnOnce() -> f64,
@@ -80,7 +80,7 @@ pub(crate) fn resolve_motion(
     with_roles(|registry| resolve_motion_in(registry, leaf_or_group, key, tempo))
 }
 
-pub(crate) fn resolve_motion_in(
+pub fn resolve_motion_in(
     registry: &RoleRegistry,
     leaf_or_group: &JsValue,
     key: Option<&str>,
@@ -124,11 +124,11 @@ pub(crate) fn resolve_motion_in(
 }
 
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct SpringMove {
-    pub(crate) from: f64,
-    pub(crate) to: f64,
-    pub(crate) velocity: f64,
-    pub(crate) epsilon: f64,
+pub struct SpringMove {
+    pub from: f64,
+    pub to: f64,
+    pub velocity: f64,
+    pub epsilon: f64,
 }
 
 impl SpringMove {
@@ -138,7 +138,7 @@ impl SpringMove {
 }
 
 #[derive(Debug)]
-pub(crate) enum ResolveError {
+pub enum ResolveError {
     Boundary(JsValue),
     Value(RoleValueError),
     Easing(LinearEasingError),
@@ -156,7 +156,7 @@ impl Display for ResolveError {
 
 impl std::error::Error for ResolveError {}
 
-pub(crate) fn resolve_spring(
+pub fn resolve_spring(
     spring: &JsValue,
     tempo: impl FnOnce() -> f64,
 ) -> Result<Spring, ResolveError> {
@@ -167,17 +167,17 @@ pub(crate) fn resolve_spring(
 }
 
 /// Duration of an already-resolved movement; resolve roles at the calling boundary.
-pub(crate) fn resolve_settle_ms(curve: SpringCurve, epsilon: f64) -> f64 {
+pub fn resolve_settle_ms(curve: SpringCurve, epsilon: f64) -> f64 {
     curve.settle_time(epsilon) * 1000.0
 }
 
 #[derive(Debug, PartialEq)]
-pub(crate) struct MoveTiming {
-    pub(crate) duration_ms: f64,
-    pub(crate) easing: String,
+pub struct MoveTiming {
+    pub duration_ms: f64,
+    pub easing: String,
 }
 
-pub(crate) fn resolve_move_timing(
+pub fn resolve_move_timing(
     spring: &JsValue,
     motion: SpringMove,
     done_at: Option<f64>,

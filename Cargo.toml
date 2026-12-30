@@ -5,6 +5,10 @@ edition = "2024"
 description = "Astryx UI components for Dioxus"
 publish = false
 
+[features]
+# Internal probe access only. Default component builds do not expose these APIs.
+motion-internals = []
+
 [dependencies]
 dioxus = { version = "0.7.3", default-features = false, features = ["lib"] }
 

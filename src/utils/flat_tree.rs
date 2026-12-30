@@ -9,7 +9,7 @@ use super::node_type::{is_element, is_shadow_root};
 
 /// Prefer the assigned slot, otherwise return the parent, skipping a shadow
 /// parent in favor of its host. A shadow root itself has no parent node.
-pub(crate) fn parent_across_shadow(node: &Node) -> Option<Node> {
+pub fn parent_across_shadow(node: &Node) -> Option<Node> {
     // Both Text and Element can be slotted; their accessors aren't shared on Node.
     if let Some(slot) = element_property(node, "assignedSlot") {
         return Some(slot);
@@ -22,7 +22,7 @@ pub(crate) fn parent_across_shadow(node: &Node) -> Option<Node> {
 }
 
 /// Test inclusive containment along slot and shadow-host ancestry.
-pub(crate) fn contains_along_flat_tree(ancestor: &Node, node: &Node) -> bool {
+pub fn contains_along_flat_tree(ancestor: &Node, node: &Node) -> bool {
     let mut current = Some(node.clone());
     while let Some(node) = current {
         if ancestor == &node {
@@ -34,7 +34,7 @@ pub(crate) fn contains_along_flat_tree(ancestor: &Node, node: &Node) -> bool {
 }
 
 /// Read focus through open shadow roots without using realm-local constructors.
-pub(crate) fn deep_active_element(document: Option<&Document>) -> Option<Element> {
+pub fn deep_active_element(document: Option<&Document>) -> Option<Element> {
     let mut active = document.and_then(Document::active_element)?;
     loop {
         let next = Reflect::get(active.as_ref(), &"shadowRoot".into())
@@ -50,21 +50,21 @@ pub(crate) fn deep_active_element(document: Option<&Document>) -> Option<Element
 }
 
 /// Read an open or closed shadow root's host, including foreign-realm roots.
-pub(crate) fn shadow_host_of(node: &Node) -> Option<Element> {
+pub fn shadow_host_of(node: &Node) -> Option<Element> {
     if !is_shadow_root(node.as_ref()) {
         return None;
     }
     element_property(node, "host").map(JsCast::unchecked_into)
 }
 
-pub(crate) struct ShadowBoundary {
-    pub(crate) root: Node,
-    pub(crate) host: Element,
+pub struct ShadowBoundary {
+    pub root: Node,
+    pub host: Element,
 }
 
 /// List containing shadow roots from the innermost root outward.
 /// An ordinary node does not contribute its containing root implicitly.
-pub(crate) fn shadow_roots_outward(node: &Node) -> Vec<ShadowBoundary> {
+pub fn shadow_roots_outward(node: &Node) -> Vec<ShadowBoundary> {
     let mut roots = Vec::new();
     let mut root = node.clone();
     while let Some(host) = shadow_host_of(&root) {

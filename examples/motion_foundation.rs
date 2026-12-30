@@ -5,12 +5,7 @@ use dioxus::prelude::*;
 use self::probe::{cleanup_motion_foundation, mount_motion_foundation};
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../src/motion/mod.rs"]
-mod motion;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "motion_foundation/utils.rs"]
-mod utils;
+use astryx_dioxus::motion_internals as motion;
 
 #[cfg(target_arch = "wasm32")]
 #[path = "motion_foundation/private_attributes.rs"]

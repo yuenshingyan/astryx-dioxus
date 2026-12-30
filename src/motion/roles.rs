@@ -16,7 +16,7 @@ use super::role_value::{
 use super::spring::SpringDescription;
 
 #[derive(Debug)]
-pub(crate) enum RegistryError {
+pub enum RegistryError {
     TableId(String),
     Value(RoleValueError),
     Boundary(JsValue),
@@ -46,13 +46,13 @@ impl From<JsValue> for RegistryError {
 }
 
 #[derive(Default)]
-pub(crate) struct RegisterOptions<'a> {
-    pub(crate) roles: &'a [&'a str],
-    pub(crate) exclude: &'a [&'a str],
-    pub(crate) rename: &'a [(&'a str, &'a str)],
+pub struct RegisterOptions<'a> {
+    pub roles: &'a [&'a str],
+    pub exclude: &'a [&'a str],
+    pub rename: &'a [(&'a str, &'a str)],
 }
 
-pub(crate) struct RoleRegistry {
+pub struct RoleRegistry {
     roles_by_id: RefCell<BTreeMap<String, JsValue>>,
     tables_by_id: RefCell<BTreeMap<String, Object>>,
     role_id_of_path: RefCell<BTreeMap<String, String>>,
@@ -76,12 +76,12 @@ thread_local! {
     static ROLES: RoleRegistry = RoleRegistry::default();
 }
 
-pub(crate) fn with_roles<T>(run: impl FnOnce(&RoleRegistry) -> T) -> T {
+pub fn with_roles<T>(run: impl FnOnce(&RoleRegistry) -> T) -> T {
     ROLES.with(run)
 }
 
 impl RoleRegistry {
-    pub(crate) fn register_motion_table(
+    pub fn register_motion_table(
         &self,
         id: &str,
         table: &Object,
@@ -194,11 +194,7 @@ impl RoleRegistry {
         Ok(())
     }
 
-    pub(crate) fn register_spring_role(
-        &self,
-        id: &str,
-        leaf: &Object,
-    ) -> Result<Object, RegistryError> {
+    pub fn register_spring_role(&self, id: &str, leaf: &Object) -> Result<Object, RegistryError> {
         if !is_motion_role_id(id) {
             return Err(RegistryError::Value(RoleValueError::InvalidId(
                 id.to_owned(),
@@ -214,23 +210,24 @@ impl RoleRegistry {
         Ok(leaf.clone())
     }
 
-    pub(crate) fn motion_role_of(&self, leaf: &JsValue) -> Option<JsValue> {
+    pub fn motion_role_of(&self, leaf: &JsValue) -> Option<JsValue> {
         let role = self.role_of_leaf.get(object(leaf)?);
         (!role.is_undefined()).then_some(role)
     }
 
-    pub(crate) fn motion_role_in(&self, group: &JsValue, key: &str) -> Option<JsValue> {
+    pub fn motion_role_in(&self, group: &JsValue, key: &str) -> Option<JsValue> {
         let prefix = self.path_of_group.get(object(group)?).as_string()?;
         let path = format!("{prefix}.{key}");
         let aliases = self.role_id_of_path.borrow();
         self.motion_role(aliases.get(&path).unwrap_or(&path))
     }
 
-    pub(crate) fn motion_role(&self, id: &str) -> Option<JsValue> {
+    pub fn motion_role(&self, id: &str) -> Option<JsValue> {
         self.roles_by_id.borrow().get(id).cloned()
     }
 
-    pub(crate) fn list_motion_roles(&self) -> Vec<JsValue> {
+    #[cfg(any(test, feature = "motion-internals"))]
+    pub fn list_motion_roles(&self) -> Vec<JsValue> {
         let mut roles: Vec<_> = self.roles_by_id.borrow().values().cloned().collect();
         roles.sort_by_cached_key(|role| {
             get(role, "id")
@@ -286,7 +283,7 @@ fn is_js_space(c: char) -> bool {
     matches!(c, '\u{9}'..='\u{d}' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
 }
 
-pub(crate) fn parse_motion_role_value(kind: RoleKind, text: &str) -> Option<RoleValue> {
+pub fn parse_motion_role_value(kind: RoleKind, text: &str) -> Option<RoleValue> {
     let value = text.trim_matches(is_js_space);
     match kind {
         RoleKind::Spring => {
@@ -313,7 +310,7 @@ pub(crate) fn parse_motion_role_value(kind: RoleKind, text: &str) -> Option<Role
     }
 }
 
-pub(crate) fn parse_css_easing(text: &str) -> Option<[f64; 4]> {
+pub fn parse_css_easing(text: &str) -> Option<[f64; 4]> {
     Some(match text.trim_matches(is_js_space) {
         "linear" => [0.0, 0.0, 1.0, 1.0],
         "ease" => [0.25, 0.1, 0.25, 1.0],

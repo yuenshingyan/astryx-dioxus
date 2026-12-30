@@ -1,2 +1,1 @@
-#[path = "../../src/private_attributes/reduced_motion.rs"]
-pub(crate) mod reduced_motion;
+pub(crate) use astryx_dioxus::motion_probe_support::reduced_motion;

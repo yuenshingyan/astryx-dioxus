@@ -134,11 +134,11 @@ fn tables() -> Result<(Object, Object), RegistryError> {
     })
 }
 
-pub(crate) fn springs() -> Result<Object, RegistryError> {
+pub fn springs() -> Result<Object, RegistryError> {
     tables().map(|(all, _)| all)
 }
 
-pub(crate) fn register_springs_table() -> Result<(), RegistryError> {
+pub fn register_springs_table() -> Result<(), RegistryError> {
     let (_, table) = tables()?;
     with_roles(|roles| {
         roles.register_motion_table(
@@ -153,7 +153,7 @@ pub(crate) fn register_springs_table() -> Result<(), RegistryError> {
 }
 
 /// Register and resolve the same state-change role used by the source factory.
-pub(crate) fn state_change(tempo: f64) -> Result<Spring, JsValue> {
+pub fn state_change(tempo: f64) -> Result<Spring, JsValue> {
     register_springs_table().map_err(|error| JsValue::from_str(&error.to_string()))?;
     let table = springs().map_err(|error| JsValue::from_str(&error.to_string()))?;
     let role = get(table.as_ref(), "stateChange")?;

@@ -6,11 +6,11 @@ use web_sys::js_sys::{Array, Object, Reflect};
 use super::super::spring::SpringDescription;
 use super::{RoleKind, RoleValue, RoleValueError, format_motion_role_value, short};
 
-pub(crate) fn get(value: &JsValue, key: &str) -> Result<JsValue, JsValue> {
+pub fn get(value: &JsValue, key: &str) -> Result<JsValue, JsValue> {
     Reflect::get(value, &JsValue::from_str(key))
 }
 
-pub(crate) fn record(
+pub fn record(
     entries: impl IntoIterator<Item = (&'static str, JsValue)>,
 ) -> Result<Object, JsValue> {
     let entries = entries
@@ -20,11 +20,11 @@ pub(crate) fn record(
     Object::from_entries(entries.as_ref())
 }
 
-pub(crate) fn object(value: &JsValue) -> Option<&Object> {
+pub fn object(value: &JsValue) -> Option<&Object> {
     value.is_object().then(|| value.unchecked_ref())
 }
 
-pub(crate) fn is_spring(value: &JsValue) -> bool {
+pub fn is_spring(value: &JsValue) -> bool {
     if object(value).is_none() || Array::is_array(value) {
         return false;
     }
@@ -34,7 +34,7 @@ pub(crate) fn is_spring(value: &JsValue) -> bool {
         || (has("stiffness") && has("damping"))
 }
 
-pub(crate) fn is_curve(value: &JsValue) -> bool {
+pub fn is_curve(value: &JsValue) -> bool {
     if !Array::is_array(value) {
         return false;
     }
@@ -46,7 +46,7 @@ pub(crate) fn is_curve(value: &JsValue) -> bool {
         })
 }
 
-pub(crate) fn curve_points(value: &JsValue) -> Option<[f64; 4]> {
+pub fn curve_points(value: &JsValue) -> Option<[f64; 4]> {
     if !is_curve(value) {
         return None;
     }
@@ -54,7 +54,7 @@ pub(crate) fn curve_points(value: &JsValue) -> Option<[f64; 4]> {
     Some([0, 1, 2, 3].map(|index| array.get(index).as_f64().unwrap_or(f64::NAN)))
 }
 
-pub(crate) fn spring_description(value: &JsValue) -> Option<SpringDescription> {
+pub fn spring_description(value: &JsValue) -> Option<SpringDescription> {
     if !is_spring(value) {
         return None;
     }
@@ -87,7 +87,7 @@ pub(crate) fn spring_description(value: &JsValue) -> Option<SpringDescription> {
     })
 }
 
-pub(crate) fn spring_object(description: SpringDescription) -> Result<Object, JsValue> {
+pub fn spring_object(description: SpringDescription) -> Result<Object, JsValue> {
     match description {
         SpringDescription::Response {
             response,
@@ -113,12 +113,12 @@ pub(crate) fn spring_object(description: SpringDescription) -> Result<Object, Js
     }
 }
 
-pub(crate) fn curve_array(points: [f64; 4]) -> Array {
+pub fn curve_array(points: [f64; 4]) -> Array {
     let [a, b, c, d] = points.map(JsValue::from_f64);
     Array::of4(&a, &b, &c, &d)
 }
 
-pub(crate) fn format_role_value(kind: RoleKind, value: &JsValue) -> Result<String, RoleValueError> {
+pub fn format_role_value(kind: RoleKind, value: &JsValue) -> Result<String, RoleValueError> {
     let value = match kind {
         RoleKind::Spring => {
             RoleValue::Spring(spring_description(value).ok_or(RoleValueError::SpringShape)?)

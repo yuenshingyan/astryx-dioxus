@@ -6,12 +6,12 @@
 use wasm_bindgen::JsValue;
 use web_sys::js_sys::{Object, Reflect, Symbol, global};
 
-pub(crate) fn shared_key(name: &str, version: u32) -> Symbol {
+pub fn shared_key(name: &str, version: u32) -> Symbol {
     Symbol::for_(&format!("astryx.dioxus.shared/{name}/v{version}"))
 }
 
 /// Compatible copies join an existing registry; a rejected collision stays untouched.
-pub(crate) fn realm_value<T>(
+pub fn realm_value<T>(
     key: &Symbol,
     create: impl FnOnce() -> T,
     accept: impl FnOnce(JsValue) -> Option<T>,

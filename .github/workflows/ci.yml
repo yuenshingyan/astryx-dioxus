@@ -33,8 +33,8 @@ jobs:
       - name: Build Rust motion contract probes
         run: |
           cargo install dioxus-cli --version 0.7.10 --locked
-          dx build --locked --web --example motion_contract_probe --skip-assets
-          dx build --locked --web --release --example motion_contract_probe --skip-assets
+          dx build --locked --web --features motion-internals --example motion_contract_probe --skip-assets
+          dx build --locked --web --release --features motion-internals --example motion_contract_probe --skip-assets
           target_dir=$(cargo metadata --locked --format-version 1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')
           probe_dir="$target_dir/dx/motion_contract_probe"
           debug_js="$probe_dir/debug/web/public/wasm/motion_contract_probe.js"
@@ -72,6 +72,6 @@ jobs:
       - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo check --locked --example showcase --target wasm32-unknown-unknown
-      - run: cargo clippy --locked --example motion_foundation --example progress_bar_patterns --example create_animator --example rust_animator --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo clippy --locked --features motion-internals --example motion_contract_probe --example motion_foundation --example progress_bar_patterns --example create_animator --example rust_animator --target wasm32-unknown-unknown -- -D warnings
       # Type-checking cannot detect linker-global wasm-bindgen descriptor collisions.
-      - run: cargo build --locked --example motion_foundation --example create_animator --example rust_animator --target wasm32-unknown-unknown
+      - run: cargo build --locked --features motion-internals --example motion_foundation --example create_animator --example rust_animator --target wasm32-unknown-unknown

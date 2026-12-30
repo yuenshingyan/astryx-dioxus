@@ -7,7 +7,7 @@ use wasm_bindgen::{JsCast, JsValue};
 use web_sys::js_sys::{Array, Function, Reflect, global};
 
 #[cfg(any(debug_assertions, target_arch = "wasm32", test))]
-pub(crate) fn format_dev_message(component: &str, message: &str) -> String {
+pub fn format_dev_message(component: &str, message: &str) -> String {
     format!("{component}: {message}")
 }
 
@@ -27,12 +27,12 @@ pub fn dev_warn(component: &str, message: &str) {
 
 /// Diagnostics tied to one owner. Identical keys warn only once for that owner.
 #[derive(Default)]
-pub(crate) struct DevWarnings {
+pub struct DevWarnings {
     warned: RefCell<HashSet<String>>,
 }
 
 impl DevWarnings {
-    pub(crate) fn warn(&self, component: &str, message: &str, key: Option<&str>) {
+    pub fn warn(&self, component: &str, message: &str, key: Option<&str>) {
         if cfg!(debug_assertions)
             && self
                 .warned
@@ -50,19 +50,19 @@ thread_local! {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn warn_once(key: &str, component: &str, message: &str) {
+pub fn warn_once(key: &str, component: &str, message: &str) {
     warn_once_with_args(key, component, message, &[]);
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn dev_warn_with_args(component: &str, message: &str, args: &[JsValue]) {
+pub fn dev_warn_with_args(component: &str, message: &str, args: &[JsValue]) {
     if cfg!(debug_assertions) {
         log_console("warn", component, message, args);
     }
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn warn_once_with_args(key: &str, component: &str, message: &str, args: &[JsValue]) {
+pub fn warn_once_with_args(key: &str, component: &str, message: &str, args: &[JsValue]) {
     if cfg!(debug_assertions) && WARNED_KEYS.with(|keys| keys.borrow_mut().insert(key.to_owned())) {
         log_console("warn", component, message, args);
     }
@@ -70,7 +70,7 @@ pub(crate) fn warn_once_with_args(key: &str, component: &str, message: &str, arg
 
 /// Runtime failures reach the browser console in release builds too.
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn dev_error(component: &str, message: &str, args: &[JsValue]) {
+pub fn dev_error(component: &str, message: &str, args: &[JsValue]) {
     log_console("error", component, message, args);
 }
 

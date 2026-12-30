@@ -12,7 +12,7 @@ use web_sys::Element;
 const REDUCED_MOTION: &str = "data-astryx-reduced-motion";
 
 /// Keep the attribute name with its original private-attribute owner.
-pub(crate) fn reduced_motion_mark_props(is_marked: bool) -> Vec<Attribute> {
+pub fn reduced_motion_mark_props(is_marked: bool) -> Vec<Attribute> {
     if is_marked {
         vec![Attribute::new(REDUCED_MOTION, "", None, false)]
     } else {
@@ -22,7 +22,7 @@ pub(crate) fn reduced_motion_mark_props(is_marked: bool) -> Vec<Attribute> {
 
 /// Root themes mark `<html>` so portaled layers inherit the same preference.
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn set_root_reduced_motion_mark(root: &Element, is_marked: bool) -> Result<(), JsValue> {
+pub fn set_root_reduced_motion_mark(root: &Element, is_marked: bool) -> Result<(), JsValue> {
     let Some(attribute) = reduced_motion_mark_props(is_marked).into_iter().next() else {
         return root.remove_attribute(REDUCED_MOTION);
     };
@@ -35,7 +35,7 @@ pub(crate) fn set_root_reduced_motion_mark(root: &Element, is_marked: bool) -> R
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn theme_reduces_motion(element: Option<&Element>) -> bool {
+pub fn theme_reduces_motion(element: Option<&Element>) -> bool {
     element.is_some_and(|element| {
         element
             .closest(&format!("[{REDUCED_MOTION}]"))

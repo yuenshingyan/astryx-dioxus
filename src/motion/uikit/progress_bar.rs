@@ -7,8 +7,8 @@
 //! uses its own 8 px track, and CSS owns the empty fill's paint.
 
 /// Fixed reduced-motion busy pulse period, in milliseconds.
-pub(crate) const REDUCED_MOTION_PULSE_MS: u32 = 2_000;
+pub const REDUCED_MOTION_PULSE_MS: u32 = 2_000;
 /// Minimum opacity of the reduced-motion busy pulse.
-pub(crate) const REDUCED_MOTION_PULSE_FLOOR: f64 = 0.84;
+pub const REDUCED_MOTION_PULSE_FLOOR: f64 = 0.84;
 /// UIKit's minimum nonzero fill width, measured in track heights.
-pub(crate) const MINIMUM_FILL_HEIGHTS: u32 = 2;
+pub const MINIMUM_FILL_HEIGHTS: u32 = 2;

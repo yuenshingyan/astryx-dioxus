@@ -12,18 +12,20 @@ use self::offsets::{
 };
 use super::animator::{Model, PROPERTY_COUNT, PartialValues, Property, Track};
 
-pub(crate) mod custom;
-pub(crate) mod offsets;
+#[cfg(feature = "motion-internals")]
+pub mod custom;
+pub mod offsets;
 mod reuse;
 
+#[cfg(feature = "motion-internals")]
 use self::custom::CustomChannel;
 use self::reuse::{baked_frames, remember_frames, shared_sample_times, task_bake_key};
 
-pub(crate) const END_HOLD_MS: f64 = 60_000.0;
+pub const END_HOLD_MS: f64 = 60_000.0;
 const END_HOLD_SECONDS: f64 = END_HOLD_MS / 1000.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum PaintChannel {
+pub enum PaintChannel {
     Translate,
     Scale,
     Rotate,
@@ -31,9 +33,9 @@ pub(crate) enum PaintChannel {
 }
 
 impl PaintChannel {
-    pub(crate) const ALL: [Self; 4] = [Self::Translate, Self::Scale, Self::Rotate, Self::Opacity];
+    pub const ALL: [Self; 4] = [Self::Translate, Self::Scale, Self::Rotate, Self::Opacity];
 
-    pub(crate) fn for_property(property: Property) -> Self {
+    pub fn for_property(property: Property) -> Self {
         match property {
             Property::X | Property::Y => Self::Translate,
             Property::ScaleX | Property::ScaleY => Self::Scale,
@@ -42,7 +44,7 @@ impl PaintChannel {
         }
     }
 
-    pub(crate) fn flag(self) -> u8 {
+    pub fn flag(self) -> u8 {
         1 << self as u8
     }
 
@@ -118,7 +120,7 @@ impl PaintChannel {
     }
 }
 
-pub(crate) fn is_identity_text(channel: &str, value: &str) -> bool {
+pub fn is_identity_text(channel: &str, value: &str) -> bool {
     let value = value.trim();
     if matches!(value, "" | "none") {
         return true;
@@ -138,10 +140,11 @@ fn rounded(value: f64, factor: f64) -> f64 {
     if result == 0.0 { 0.0 } else { result }
 }
 
-pub(crate) struct Paint {
+pub struct Paint {
     element: HtmlElement,
     pseudo: Option<String>,
     base: PartialValues,
+    #[cfg(feature = "motion-internals")]
     custom: Option<Rc<CustomChannel>>,
     effects: [Option<Effect>; 4],
     promotion: Option<PromotionLease>,
@@ -159,7 +162,7 @@ struct TranslationPresentation {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum EffectPlayState {
+pub enum EffectPlayState {
     Idle,
     Running,
     Paused,
@@ -168,11 +171,11 @@ pub(crate) enum EffectPlayState {
 
 /// Read-only native animation clock; start and current times are seconds.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct EffectClock {
-    pub(crate) state: Option<EffectPlayState>,
-    pub(crate) start: Option<f64>,
-    pub(crate) current: Option<f64>,
-    pub(crate) is_pending: bool,
+pub struct EffectClock {
+    pub state: Option<EffectPlayState>,
+    pub start: Option<f64>,
+    pub current: Option<f64>,
+    pub is_pending: bool,
 }
 
 struct Effect {
@@ -191,11 +194,12 @@ impl Effect {
 }
 
 impl Paint {
-    pub(crate) fn new(element: HtmlElement, pseudo: Option<String>, base: PartialValues) -> Self {
+    pub fn new(element: HtmlElement, pseudo: Option<String>, base: PartialValues) -> Self {
         Self {
             element,
             pseudo,
             base,
+            #[cfg(feature = "motion-internals")]
             custom: None,
             effects: [None, None, None, None],
             promotion: None,
@@ -205,49 +209,51 @@ impl Paint {
         }
     }
 
-    pub(crate) fn with_custom(mut self, custom: Option<Rc<CustomChannel>>) -> Self {
+    #[cfg(feature = "motion-internals")]
+    pub fn with_custom(mut self, custom: Option<Rc<CustomChannel>>) -> Self {
         self.custom = custom;
         self
     }
 
-    pub(crate) fn element(&self) -> &HtmlElement {
+    pub fn element(&self) -> &HtmlElement {
         &self.element
     }
 
-    pub(crate) fn can_animate(&self) -> bool {
+    pub fn can_animate(&self) -> bool {
         method(&self.element, "animate").is_ok()
     }
 
-    pub(crate) fn inline_identities(&self) -> Result<u8, JsValue> {
+    pub fn inline_identities(&self) -> Result<u8, JsValue> {
         if self.pseudo.is_some() {
             return Ok(0);
         }
         let style = self.element.style();
-        PaintChannel::ALL
-            .into_iter()
-            .filter(|channel| self.custom_for(*channel).is_none())
-            .try_fold(0, |mask, channel| {
-                let value = style.get_property_value(channel.name())?;
-                Ok(if value == channel.identity() {
-                    mask | channel.flag()
-                } else {
-                    mask
-                })
+        PaintChannel::ALL.into_iter().try_fold(0, |mask, channel| {
+            #[cfg(feature = "motion-internals")]
+            if self.custom_for(channel).is_some() {
+                return Ok(mask);
+            }
+            let value = style.get_property_value(channel.name())?;
+            Ok(if value == channel.identity() {
+                mask | channel.flag()
+            } else {
+                mask
             })
+        })
     }
 
-    pub(crate) fn window(&self) -> Option<Window> {
+    pub fn window(&self) -> Option<Window> {
         self.element.owner_document()?.default_view()
     }
 
-    pub(crate) fn element_style(&self) -> Option<CssStyleDeclaration> {
+    pub fn element_style(&self) -> Option<CssStyleDeclaration> {
         self.window()?
             .get_computed_style(&self.element)
             .ok()
             .flatten()
     }
 
-    pub(crate) fn computed(&self) -> Option<CssStyleDeclaration> {
+    pub fn computed(&self) -> Option<CssStyleDeclaration> {
         let view = self.window()?;
         if let Some(pseudo) = &self.pseudo {
             view.get_computed_style_with_pseudo_elt(&self.element, pseudo)
@@ -258,7 +264,7 @@ impl Paint {
         }
     }
 
-    pub(crate) fn writes_own_opacity(&self) -> bool {
+    pub fn writes_own_opacity(&self) -> bool {
         self.pseudo.is_none()
             && self.opacity_baseline.is_none()
             && self
@@ -268,14 +274,14 @@ impl Paint {
                 .is_ok_and(|value| !value.is_empty())
     }
 
-    pub(crate) fn own_opacity(&self) -> f64 {
+    pub fn own_opacity(&self) -> f64 {
         self.computed()
             .and_then(|style| style.get_property_value("opacity").ok())
             .and_then(|text| text.parse().ok())
             .unwrap_or(1.0)
     }
 
-    pub(crate) fn borrow_opacity(&mut self) {
+    pub fn borrow_opacity(&mut self) {
         if self.pseudo.is_some() {
             return;
         }
@@ -288,7 +294,7 @@ impl Paint {
         });
     }
 
-    pub(crate) fn release_opacity(&mut self) -> Result<(), JsValue> {
+    pub fn release_opacity(&mut self) -> Result<(), JsValue> {
         if self.pseudo.is_some()
             && let Some(effect) = self.effects[PaintChannel::Opacity as usize].take()
         {
@@ -300,11 +306,12 @@ impl Paint {
         Ok(())
     }
 
-    pub(crate) fn claim_opacity(&mut self) {
+    pub fn claim_opacity(&mut self) {
         self.opacity_baseline = None;
     }
 
-    pub(crate) fn promote(&mut self, mask: u8) -> Result<(), JsValue> {
+    pub fn promote(&mut self, mask: u8) -> Result<(), JsValue> {
+        #[cfg(feature = "motion-internals")]
         let mask = if self.custom.is_some() {
             mask & !PaintChannel::Translate.flag()
         } else {
@@ -343,7 +350,7 @@ impl Paint {
         })
     }
 
-    pub(crate) fn demote(&mut self) -> Result<(), JsValue> {
+    pub fn demote(&mut self) -> Result<(), JsValue> {
         if let Some(name) = self.pseudo_promotion_property() {
             return self.element.style().remove_property(&name).map(|_| ());
         }
@@ -352,7 +359,7 @@ impl Paint {
             .map_or(Ok(()), |lease| lease.release())
     }
 
-    pub(crate) fn effect_clock(&self, channel: PaintChannel) -> Option<EffectClock> {
+    pub fn effect_clock(&self, channel: PaintChannel) -> Option<EffectClock> {
         let native = &self.effects[channel as usize].as_ref()?.native;
         let state = match play_state(native).as_deref() {
             Some("idle") => Some(EffectPlayState::Idle),
@@ -374,7 +381,7 @@ impl Paint {
 
     /// Map a paused native sample back into the track's current analytic clock.
     /// A resolved start can date the model after the keyframes were baked.
-    pub(crate) fn paused_sample_time(&self, property: Property, track: &Track) -> Option<f64> {
+    pub fn paused_sample_time(&self, property: Property, track: &Track) -> Option<f64> {
         let channel = PaintChannel::for_property(property);
         let effect = self.effects[channel as usize].as_ref()?;
         let (owner, origin) = effect.clocks[property.index()]?;
@@ -389,7 +396,7 @@ impl Paint {
         Some(effect.baked_at + track.origin() - origin + current)
     }
 
-    pub(crate) fn set_effect_start(&self, channel: PaintChannel, time: f64) -> Result<(), JsValue> {
+    pub fn set_effect_start(&self, channel: PaintChannel, time: f64) -> Result<(), JsValue> {
         let effect = self.effects[channel as usize].as_ref().ok_or_else(|| {
             JsValue::from_str("Cannot set start time: channel has no native effect")
         })?;
@@ -403,7 +410,7 @@ impl Paint {
         )
     }
 
-    pub(crate) fn start_time(&self, mask: u8) -> Option<f64> {
+    pub fn start_time(&self, mask: u8) -> Option<f64> {
         PaintChannel::ALL
             .into_iter()
             .filter(|channel| mask & channel.flag() != 0)
@@ -417,7 +424,7 @@ impl Paint {
             .map(|ms| ms / 1000.0)
     }
 
-    pub(crate) fn start_pending_on_frame(&self, mask: u8, time: f64) -> Result<(), JsValue> {
+    pub fn start_pending_on_frame(&self, mask: u8, time: f64) -> Result<(), JsValue> {
         for native in PaintChannel::ALL
             .into_iter()
             .filter(|channel| mask & channel.flag() != 0)
@@ -440,7 +447,7 @@ impl Paint {
         Ok(())
     }
 
-    pub(crate) fn finished_before_start(&self, mask: u8) -> bool {
+    pub fn finished_before_start(&self, mask: u8) -> bool {
         let states: Vec<_> = PaintChannel::ALL
             .into_iter()
             .filter(|channel| mask & channel.flag() != 0)
@@ -453,13 +460,13 @@ impl Paint {
                 .all(|state| matches!(state.as_str(), "finished" | "idle"))
     }
 
-    pub(crate) fn is_finished(&self, property: Property) -> bool {
+    pub fn is_finished(&self, property: Property) -> bool {
         self.effects[PaintChannel::for_property(property) as usize]
             .as_ref()
             .is_some_and(|effect| play_state(&effect.native).as_deref() == Some("finished"))
     }
 
-    pub(crate) fn remaining(&self, property: Property, now: f64, uses_wall_time: bool) -> f64 {
+    pub fn remaining(&self, property: Property, now: f64, uses_wall_time: bool) -> f64 {
         let channel = PaintChannel::for_property(property);
         self.effects[channel as usize]
             .as_ref()
@@ -485,7 +492,7 @@ impl Paint {
             .unwrap_or(0.0)
     }
 
-    pub(crate) fn render(
+    pub fn render(
         &mut self,
         model: &Model,
         mask: u8,
@@ -510,28 +517,11 @@ impl Paint {
                     end = end.max(track.end());
                 }
             }
+            #[cfg(feature = "motion-internals")]
             let custom = self.custom_for(channel);
             if self.pseudo.is_none() {
                 let time = if can_animate { time } else { end };
-                let style = self.element.style();
-                if let Some(custom) = custom {
-                    let x = model.presented_value(Property::X, time);
-                    style.set_property(&custom.property.name, &custom.property.text(x))?;
-                    if let Some(companion) = &custom.companion {
-                        style.set_property(
-                            &companion.property.name,
-                            &companion.property.text((companion.map)(x)),
-                        )?;
-                    }
-                } else {
-                    let text = channel.text(model, time, true);
-                    if style.get_property_value(channel.name())? != text {
-                        style.set_property(channel.name(), &text)?;
-                    }
-                    if end == time && text == channel.identity() {
-                        releases.push(channel);
-                    }
-                }
+                self.write_inline(model, channel, time, end, &mut releases)?;
             }
             let needs_hold = self.pseudo.is_some()
                 && channel.properties().iter().any(|property| {
@@ -547,6 +537,7 @@ impl Paint {
                         BakeTarget {
                             element: &self.element,
                             pseudo: self.pseudo.as_deref(),
+                            #[cfg(feature = "motion-internals")]
                             custom,
                         },
                         channel,
@@ -580,6 +571,38 @@ impl Paint {
         Ok(())
     }
 
+    fn write_inline(
+        &self,
+        model: &Model,
+        channel: PaintChannel,
+        time: f64,
+        end: f64,
+        releases: &mut Vec<PaintChannel>,
+    ) -> Result<(), JsValue> {
+        let style = self.element.style();
+        #[cfg(feature = "motion-internals")]
+        if let Some(custom) = self.custom_for(channel) {
+            let x = model.presented_value(Property::X, time);
+            style.set_property(&custom.property.name, &custom.property.text(x))?;
+            if let Some(companion) = &custom.companion {
+                style.set_property(
+                    &companion.property.name,
+                    &companion.property.text((companion.map)(x)),
+                )?;
+            }
+            return Ok(());
+        }
+        let text = channel.text(model, time, true);
+        if style.get_property_value(channel.name())? != text {
+            style.set_property(channel.name(), &text)?;
+        }
+        if end == time && text == channel.identity() {
+            releases.push(channel);
+        }
+        Ok(())
+    }
+
+    #[cfg(feature = "motion-internals")]
     fn custom_for(&self, channel: PaintChannel) -> Option<&CustomChannel> {
         matches!(channel, PaintChannel::Translate)
             .then(|| self.custom.as_deref())
@@ -587,7 +610,11 @@ impl Paint {
     }
 
     fn update_presented(&mut self, model: &Model, time: f64) {
-        if self.pseudo.is_some() || self.custom.is_some() {
+        if self.pseudo.is_some() {
+            return;
+        }
+        #[cfg(feature = "motion-internals")]
+        if self.custom.is_some() {
             return;
         }
         let effect = self.effects[PaintChannel::Translate as usize]
@@ -850,11 +877,11 @@ fn play_state(animation: &JsValue) -> Option<String> {
         .as_string()
 }
 
-pub(crate) fn method(value: &JsValue, name: &str) -> Result<Function, JsValue> {
+pub fn method(value: &JsValue, name: &str) -> Result<Function, JsValue> {
     Reflect::get(value, &JsValue::from_str(name))?.dyn_into()
 }
 
-pub(crate) fn now(view: Option<&Window>) -> f64 {
+pub fn now(view: Option<&Window>) -> f64 {
     let global = web_sys::js_sys::global();
     let realm = view.map_or(global.as_ref(), AsRef::as_ref);
     Reflect::get(realm, &JsValue::from_str("performance"))
@@ -878,6 +905,7 @@ fn field(object: &Object, name: &str, value: &JsValue) -> Result<(), JsValue> {
 struct BakeTarget<'a> {
     element: &'a HtmlElement,
     pseudo: Option<&'a str>,
+    #[cfg(feature = "motion-internals")]
     custom: Option<&'a CustomChannel>,
 }
 
@@ -890,7 +918,10 @@ fn animate(
     dpr: f64,
     is_browser_start: bool,
 ) -> Result<JsValue, JsValue> {
-    let key = if target.pseudo.is_none() && target.custom.is_none() {
+    let can_cache = target.pseudo.is_none();
+    #[cfg(feature = "motion-internals")]
+    let can_cache = can_cache && target.custom.is_none();
+    let key = if can_cache {
         task_bake_key(channel, model, start, end, dpr)
     } else {
         None
@@ -941,6 +972,35 @@ fn animate(
     Ok(effect)
 }
 
+fn write_frame_value(
+    frame: &Object,
+    #[cfg(feature = "motion-internals")] target: &BakeTarget<'_>,
+    #[cfg(not(feature = "motion-internals"))] _target: &BakeTarget<'_>,
+    channel: PaintChannel,
+    model: &Model,
+    time: f64,
+) -> Result<(), JsValue> {
+    #[cfg(feature = "motion-internals")]
+    if let Some(custom) = target.custom {
+        let x = model.presented_value(Property::X, time);
+        field(
+            frame,
+            &custom.property.name,
+            &custom.property.text(x).into(),
+        )?;
+        if let Some(companion) = &custom.companion {
+            let text = companion.property.text((companion.map)(x));
+            field(frame, &companion.property.name, &text.into())?;
+        }
+        return Ok(());
+    }
+    field(
+        frame,
+        channel.name(),
+        &channel.text(model, time, false).into(),
+    )
+}
+
 fn bake_frames(
     target: &BakeTarget<'_>,
     channel: PaintChannel,
@@ -955,24 +1015,7 @@ fn bake_frames(
     let write = |time, offset: f64| {
         let frame = Object::new();
         field(&frame, "offset", &JsValue::from_f64(offset.clamp(0.0, 1.0)))?;
-        if let Some(custom) = target.custom {
-            let x = model.presented_value(Property::X, time);
-            field(
-                &frame,
-                &custom.property.name,
-                &custom.property.text(x).into(),
-            )?;
-            if let Some(companion) = &custom.companion {
-                let text = companion.property.text((companion.map)(x));
-                field(&frame, &companion.property.name, &text.into())?;
-            }
-        } else {
-            field(
-                &frame,
-                channel.name(),
-                &channel.text(model, time, false).into(),
-            )?;
-        }
+        write_frame_value(&frame, target, channel, model, time)?;
         frames.push(&frame);
         Ok::<_, JsValue>(())
     };

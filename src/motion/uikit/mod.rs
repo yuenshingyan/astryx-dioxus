@@ -1,14 +1,14 @@
 #[cfg(target_arch = "wasm32")]
-pub(crate) mod gestures;
-pub(crate) mod progress_bar;
+pub mod gestures;
+pub mod progress_bar;
 #[cfg(target_arch = "wasm32")]
-pub(crate) mod scroll;
+pub mod scroll;
 #[cfg(target_arch = "wasm32")]
-pub(crate) mod segmented;
+pub mod segmented;
 #[cfg(target_arch = "wasm32")]
-pub(crate) mod springs;
+pub mod springs;
 #[cfg(any(target_arch = "wasm32", test))]
-pub(crate) mod switch;
-pub(crate) mod timing;
+pub mod switch;
+pub mod timing;
 #[cfg(target_arch = "wasm32")]
-pub(crate) mod zoom_media;
+pub mod zoom_media;

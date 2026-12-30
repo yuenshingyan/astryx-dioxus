@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen};
+use wasm_bindgen::{JsValue, prelude::wasm_bindgen};
 use web_sys::js_sys::{Array, Function, Object, Reflect, TypeError};
 
 use crate::motion::animator::browser::{

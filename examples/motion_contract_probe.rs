@@ -1,11 +1,14 @@
 //! Standalone wasm-bindgen entry point for the Node motion contracts.
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../src/animator/mod.rs"]
-mod animator;
+use astryx_dioxus::motion_internals as motion;
 #[cfg(target_arch = "wasm32")]
-#[path = "../src/motion/mod.rs"]
-mod motion;
+mod animator {
+    pub use astryx_dioxus::{
+        AnimatorChannel, AnimatorFuture, AnimatorHandle, AnimatorOptions, AnimatorValues,
+        create_animator,
+    };
+}
 #[cfg(target_arch = "wasm32")]
 #[path = "motion_contract_probe/private_attributes.rs"]
 mod private_attributes;

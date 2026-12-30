@@ -5,17 +5,17 @@ use std::f64::consts::TAU;
 use std::fmt::{self, Display, Formatter};
 
 const CRITICAL_TOLERANCE: f64 = 1e-6;
-pub(crate) const SETTLING_EPSILON: f64 = 0.001;
+pub const SETTLING_EPSILON: f64 = 0.001;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Spring {
-    pub(crate) mass: f64,
-    pub(crate) stiffness: f64,
-    pub(crate) damping: f64,
+pub struct Spring {
+    pub mass: f64,
+    pub stiffness: f64,
+    pub damping: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum SpringDescription {
+pub enum SpringDescription {
     Response {
         response: f64,
         damping_ratio: f64,
@@ -33,7 +33,7 @@ pub(crate) enum SpringDescription {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum SpringError {
+pub enum SpringError {
     Positive(&'static str, f64),
     NonNegative(&'static str, f64),
     Bounce(f64),
@@ -73,7 +73,7 @@ fn non_negative(name: &'static str, value: f64) -> Result<(), SpringError> {
 
 impl Spring {
     /// Infallible constructor for the existing trusted factory callers.
-    pub(crate) fn response(response: f64, ratio: f64) -> Self {
+    pub fn response(response: f64, ratio: f64) -> Self {
         Self::unit_mass(TAU / response, ratio)
     }
 
@@ -85,7 +85,7 @@ impl Spring {
         }
     }
 
-    pub(crate) fn at_tempo(self, tempo: f64) -> Self {
+    pub fn at_tempo(self, tempo: f64) -> Self {
         Self {
             stiffness: self.stiffness / (tempo * tempo),
             damping: self.damping / tempo,
@@ -93,24 +93,18 @@ impl Spring {
         }
     }
 
-    pub(crate) fn solve(self, from: f64, to: f64, velocity: f64) -> SpringCurve {
+    pub fn solve(self, from: f64, to: f64, velocity: f64) -> SpringCurve {
         solve_spring(self, from, to, velocity)
     }
 }
 
-pub(crate) fn spring_from_response(
-    response: f64,
-    damping_ratio: f64,
-) -> Result<Spring, SpringError> {
+pub fn spring_from_response(response: f64, damping_ratio: f64) -> Result<Spring, SpringError> {
     positive("response", response)?;
     non_negative("dampingRatio", damping_ratio)?;
     Ok(Spring::response(response, damping_ratio))
 }
 
-pub(crate) fn spring_from_duration_bounce(
-    duration: f64,
-    bounce: f64,
-) -> Result<Spring, SpringError> {
+pub fn spring_from_duration_bounce(duration: f64, bounce: f64) -> Result<Spring, SpringError> {
     positive("duration", duration)?;
     if !bounce.is_finite() {
         return Err(SpringError::Bounce(bounce));
@@ -128,7 +122,7 @@ pub(crate) fn spring_from_duration_bounce(
     })
 }
 
-pub(crate) fn spring_from_physics(
+pub fn spring_from_physics(
     mass: Option<f64>,
     stiffness: f64,
     damping: f64,
@@ -150,7 +144,7 @@ pub(crate) fn spring_from_physics(
     })
 }
 
-pub(crate) fn to_spring(description: SpringDescription) -> Result<Spring, SpringError> {
+pub fn to_spring(description: SpringDescription) -> Result<Spring, SpringError> {
     match description {
         SpringDescription::Response {
             response,
@@ -168,23 +162,23 @@ pub(crate) fn to_spring(description: SpringDescription) -> Result<Spring, Spring
     }
 }
 
-pub(crate) fn natural_frequency(spring: Spring) -> f64 {
+pub fn natural_frequency(spring: Spring) -> f64 {
     (spring.stiffness / spring.mass).sqrt()
 }
 
-pub(crate) fn damping_ratio_of(spring: Spring) -> f64 {
+pub fn damping_ratio_of(spring: Spring) -> f64 {
     spring.damping / (2.0 * (spring.stiffness * spring.mass).sqrt())
 }
 
-pub(crate) fn response_of(spring: Spring) -> f64 {
+pub fn response_of(spring: Spring) -> f64 {
     TAU / natural_frequency(spring)
 }
 
-pub(crate) fn response_damping_of(spring: Spring) -> (f64, f64) {
+pub fn response_damping_of(spring: Spring) -> (f64, f64) {
     (response_of(spring), damping_ratio_of(spring))
 }
 
-pub(crate) fn duration_bounce_of(spring: Spring) -> (f64, f64) {
+pub fn duration_bounce_of(spring: Spring) -> (f64, f64) {
     let (duration, ratio) = response_damping_of(spring);
     (
         duration,
@@ -196,15 +190,16 @@ pub(crate) fn duration_bounce_of(spring: Spring) -> (f64, f64) {
     )
 }
 
-pub(crate) fn relative_velocity(velocity: f64, from: f64, to: f64) -> f64 {
+pub fn relative_velocity(velocity: f64, from: f64, to: f64) -> f64 {
     velocity / (to - from)
 }
 
-pub(crate) fn absolute_velocity(relative: f64, from: f64, to: f64) -> f64 {
+pub fn absolute_velocity(relative: f64, from: f64, to: f64) -> f64 {
     relative * (to - from)
 }
 
 // Measured UIKit ω₀ × duration, in order of damping ratio.
+#[cfg(any(test, feature = "motion-internals"))]
 const UIKIT_LEGACY_OMEGA_DURATION: [(f64, f64); 19] = [
     (0.1, 46.102),
     (0.15, 33.4801),
@@ -227,7 +222,8 @@ const UIKIT_LEGACY_OMEGA_DURATION: [(f64, f64); 19] = [
     (1.0, 9.2334),
 ];
 
-pub(crate) fn spring_from_ui_kit_damping_duration(
+#[cfg(any(test, feature = "motion-internals"))]
+pub fn spring_from_ui_kit_damping_duration(
     duration: f64,
     damping_ratio: f64,
 ) -> Result<Spring, SpringError> {
@@ -270,17 +266,17 @@ enum Mode {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct SpringCurve {
-    pub(crate) spring: Spring,
-    pub(crate) from: f64,
-    pub(crate) to: f64,
-    pub(crate) initial_velocity: f64,
+pub struct SpringCurve {
+    pub spring: Spring,
+    pub from: f64,
+    pub to: f64,
+    pub initial_velocity: f64,
     frequency: f64,
     is_undamped: bool,
     mode: Mode,
 }
 
-pub(crate) fn solve_spring(spring: Spring, from: f64, to: f64, velocity: f64) -> SpringCurve {
+pub fn solve_spring(spring: Spring, from: f64, to: f64, velocity: f64) -> SpringCurve {
     let w = natural_frequency(spring);
     let ratio = damping_ratio_of(spring);
     let x = from - to;
@@ -325,7 +321,7 @@ pub(crate) fn solve_spring(spring: Spring, from: f64, to: f64, velocity: f64) ->
 impl SpringCurve {
     /// Retains the existing factory's clamped sampling interface. `value` and
     /// `velocity` expose the unbounded analytic curve used by the foundation.
-    pub(crate) fn sample(self, t: f64) -> (f64, f64) {
+    pub fn sample(self, t: f64) -> (f64, f64) {
         if t <= 0.0 {
             (self.from, self.initial_velocity)
         } else {
@@ -333,11 +329,11 @@ impl SpringCurve {
         }
     }
 
-    pub(crate) fn value(self, t: f64) -> f64 {
+    pub fn value(self, t: f64) -> f64 {
         self.evaluate(t).0
     }
 
-    pub(crate) fn velocity(self, t: f64) -> f64 {
+    pub fn velocity(self, t: f64) -> f64 {
         self.evaluate(t).1
     }
 
@@ -373,7 +369,7 @@ impl SpringCurve {
         (self.to + x, v)
     }
 
-    pub(crate) fn settle_time(self, epsilon: f64) -> f64 {
+    pub fn settle_time(self, epsilon: f64) -> f64 {
         if epsilon.partial_cmp(&0.0) != Some(Ordering::Greater) {
             return f64::INFINITY;
         }
@@ -433,26 +429,29 @@ impl SpringCurve {
     }
 }
 
+#[cfg(any(test, feature = "motion-internals"))]
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct RampCurve {
-    pub(crate) spring: Spring,
-    pub(crate) lag: f64,
+pub struct RampCurve {
+    pub spring: Spring,
+    pub lag: f64,
     target: f64,
     slope: f64,
     free: SpringCurve,
 }
 
+#[cfg(any(test, feature = "motion-internals"))]
 impl RampCurve {
-    pub(crate) fn value(self, t: f64) -> f64 {
+    pub fn value(self, t: f64) -> f64 {
         self.target + self.slope * t - self.lag + self.free.value(t)
     }
 
-    pub(crate) fn velocity(self, t: f64) -> f64 {
+    pub fn velocity(self, t: f64) -> f64 {
         self.slope + self.free.velocity(t)
     }
 }
 
-pub(crate) fn solve_spring_toward_ramp(
+#[cfg(any(test, feature = "motion-internals"))]
+pub fn solve_spring_toward_ramp(
     spring: Spring,
     from: f64,
     target: f64,
@@ -470,6 +469,6 @@ pub(crate) fn solve_spring_toward_ramp(
     }
 }
 
-pub(crate) fn settling_duration(spring: Spring, initial_velocity: f64, epsilon: f64) -> f64 {
+pub fn settling_duration(spring: Spring, initial_velocity: f64, epsilon: f64) -> f64 {
     solve_spring(spring, 0.0, 1.0, initial_velocity).settle_time(epsilon)
 }

@@ -1,8 +1,3 @@
-#[path = "../../src/utils/dev_warning.rs"]
-pub(crate) mod dev_warning;
-#[path = "../../src/utils/flat_tree.rs"]
-pub(crate) mod flat_tree;
-#[path = "../../src/utils/node_type.rs"]
-pub(crate) mod node_type;
-#[path = "../../src/utils/shared_realm.rs"]
-pub(crate) mod shared_realm;
+pub(crate) use astryx_dioxus::motion_probe_support::{
+    dev_warning, flat_tree, node_type, shared_realm,
+};

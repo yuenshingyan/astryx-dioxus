@@ -7,17 +7,12 @@ use dioxus::prelude::*;
 use astryx_dioxus::STYLES;
 
 #[cfg(target_arch = "wasm32")]
-#[path = "../src/motion/decay.rs"]
-mod decay;
+use astryx_dioxus::motion_internals::uikit::scroll;
+#[cfg(target_arch = "wasm32")]
+use astryx_dioxus::motion_internals::{decay, spring};
 #[cfg(target_arch = "wasm32")]
 #[path = "showcase/create_animator/deck.rs"]
 mod deck;
-#[cfg(target_arch = "wasm32")]
-#[path = "../src/motion/uikit/scroll/constants.rs"]
-mod scroll;
-#[cfg(target_arch = "wasm32")]
-#[path = "../src/motion/spring.rs"]
-mod spring;
 
 const FIGTREE: Asset = asset!("/assets/fonts/Figtree-latin.woff2");
 

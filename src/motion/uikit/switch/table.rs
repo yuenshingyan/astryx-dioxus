@@ -48,7 +48,7 @@ fn numbers<const N: usize>(values: [f64; N]) -> Array {
     values.into_iter().map(JsValue::from_f64).collect()
 }
 
-pub(crate) fn switch_control() -> Result<Object, RegistryError> {
+pub fn switch_control() -> Result<Object, RegistryError> {
     TABLE.with(|cell| {
         if let Some(table) = cell.get() {
             return Ok(table.clone());
@@ -92,7 +92,7 @@ pub(crate) fn switch_control() -> Result<Object, RegistryError> {
 }
 
 /// Registration is explicit and idempotent; building the table does not register it.
-pub(crate) fn register_switch_table() -> Result<(), RegistryError> {
+pub fn register_switch_table() -> Result<(), RegistryError> {
     let table = switch_control()?;
     with_roles(|registry| {
         registry.register_motion_table(

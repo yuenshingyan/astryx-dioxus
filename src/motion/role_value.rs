@@ -10,17 +10,17 @@ use super::spring::{SpringDescription, SpringError, duration_bounce_of, to_sprin
 
 #[cfg(target_arch = "wasm32")]
 #[path = "role_value/browser.rs"]
-pub(crate) mod browser;
+pub mod browser;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum RoleKind {
+pub enum RoleKind {
     Spring,
     Duration,
     Curve,
 }
 
 impl RoleKind {
-    pub(crate) fn as_str(self) -> &'static str {
+    pub fn as_str(self) -> &'static str {
         match self {
             Self::Spring => "spring",
             Self::Duration => "duration",
@@ -30,14 +30,14 @@ impl RoleKind {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum RoleValue {
+pub enum RoleValue {
     Spring(SpringDescription),
     Duration(f64),
     Curve([f64; 4]),
 }
 
 #[derive(Debug)]
-pub(crate) enum RoleValueError {
+pub enum RoleValueError {
     InvalidId(String),
     SpringShape,
     Spring(SpringError),
@@ -69,11 +69,11 @@ pub(super) fn is_word(word: &str) -> bool {
         && bytes.all(|byte| byte.is_ascii_alphanumeric())
 }
 
-pub(crate) fn is_motion_role_id(id: &str) -> bool {
+pub fn is_motion_role_id(id: &str) -> bool {
     id.contains('.') && id.split('.').all(is_word)
 }
 
-pub(crate) fn motion_role_variable(id: &str) -> Result<String, RoleValueError> {
+pub fn motion_role_variable(id: &str) -> Result<String, RoleValueError> {
     if !is_motion_role_id(id) {
         return Err(RoleValueError::InvalidId(id.to_owned()));
     }
@@ -91,7 +91,7 @@ pub(crate) fn motion_role_variable(id: &str) -> Result<String, RoleValueError> {
     Ok(variable)
 }
 
-pub(crate) fn short(value: f64) -> String {
+pub fn short(value: f64) -> String {
     if !value.is_finite() || value == 0.0 {
         return number_text(value);
     }
@@ -108,7 +108,7 @@ pub(crate) fn short(value: f64) -> String {
     number_text(rounded)
 }
 
-pub(crate) fn format_motion_role_value(value: RoleValue) -> Result<String, RoleValueError> {
+pub fn format_motion_role_value(value: RoleValue) -> Result<String, RoleValueError> {
     match value {
         RoleValue::Spring(spring) => {
             let (duration, bounce) =

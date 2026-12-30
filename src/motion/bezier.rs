@@ -57,7 +57,7 @@ impl Axis {
     }
 }
 
-pub(crate) fn cubic_bezier([x1, y1, x2, y2]: [f64; 4]) -> impl Fn(f64) -> f64 {
+pub fn cubic_bezier([x1, y1, x2, y2]: [f64; 4]) -> impl Fn(f64) -> f64 {
     let x = Axis::new(x1, x2);
     let y = Axis::new(y1, y2);
     move |progress| {
@@ -73,7 +73,7 @@ pub(crate) fn cubic_bezier([x1, y1, x2, y2]: [f64; 4]) -> impl Fn(f64) -> f64 {
 
 /// Analytic progress and derivative used only by native contract assertions.
 #[cfg(test)]
-pub(crate) fn sample([x1, y1, x2, y2]: [f64; 4], progress: f64) -> (f64, f64) {
+pub fn sample([x1, y1, x2, y2]: [f64; 4], progress: f64) -> (f64, f64) {
     let x = Axis::new(x1, x2);
     let y = Axis::new(y1, y2);
     let (t, value) = if progress <= 0.0 {

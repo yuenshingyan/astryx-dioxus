@@ -4,14 +4,14 @@ use super::animator::{PartialValues, Property, Values};
 use super::uikit::timing::REDUCED_MOTION_CROSS_FADE_MS;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Reduction {
+pub enum Reduction {
     Off,
     Instant,
     CrossFade,
 }
 
-pub(crate) const CROSS_FADE_SECONDS: f64 = REDUCED_MOTION_CROSS_FADE_MS / 1000.0;
-pub(crate) const TRAVEL_PROPERTIES: [Property; 5] = [
+pub const CROSS_FADE_SECONDS: f64 = REDUCED_MOTION_CROSS_FADE_MS / 1000.0;
+pub const TRAVEL_PROPERTIES: [Property; 5] = [
     Property::X,
     Property::Y,
     Property::Rotate,
@@ -22,54 +22,54 @@ const OPACITY: usize = Property::Opacity as usize;
 const SAME_OPACITY: f64 = 1e-6;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum CrossfadeRole {
+pub enum CrossfadeRole {
     Entrance,
     Exit,
 }
 
-pub(crate) struct ReducedMotionView {
-    pub(crate) values: Values,
-    pub(crate) opacity_heading: f64,
-    pub(crate) own_opacity: f64,
-    pub(crate) writes_own_opacity: bool,
-    pub(crate) borrowed_opacity: Option<f64>,
-    pub(crate) has_opacity_curve: bool,
-    pub(crate) resting_opacity: f64,
-    pub(crate) has_pending_landing: bool,
-    pub(crate) has_waiting_dip: bool,
+pub struct ReducedMotionView {
+    pub values: Values,
+    pub opacity_heading: f64,
+    pub own_opacity: f64,
+    pub writes_own_opacity: bool,
+    pub borrowed_opacity: Option<f64>,
+    pub has_opacity_curve: bool,
+    pub resting_opacity: f64,
+    pub has_pending_landing: bool,
+    pub has_waiting_dip: bool,
 }
 
-pub(crate) struct OpacityFade {
-    pub(crate) from: f64,
-    pub(crate) to: f64,
-    pub(crate) duration: f64,
+pub struct OpacityFade {
+    pub from: f64,
+    pub to: f64,
+    pub duration: f64,
 }
 
-pub(crate) struct FadeIn {
-    pub(crate) to: f64,
-    pub(crate) duration: f64,
-    pub(crate) is_borrowed: bool,
+pub struct FadeIn {
+    pub to: f64,
+    pub duration: f64,
+    pub is_borrowed: bool,
 }
 
-pub(crate) struct Landing {
-    pub(crate) delay: f64,
-    pub(crate) values: PartialValues,
-    pub(crate) fade_in: Option<FadeIn>,
-    pub(crate) restore: Option<f64>,
-    pub(crate) restore_is_borrowed: bool,
+pub struct Landing {
+    pub delay: f64,
+    pub values: PartialValues,
+    pub fade_in: Option<FadeIn>,
+    pub restore: Option<f64>,
+    pub restore_is_borrowed: bool,
 }
 
 #[derive(Default)]
-pub(crate) struct ReducedMotionPlan {
-    pub(crate) at_once: PartialValues,
-    pub(crate) holds: PartialValues,
-    pub(crate) opacity_fade: Option<OpacityFade>,
-    pub(crate) landing: Option<Landing>,
-    pub(crate) borrowed: Option<f64>,
-    pub(crate) joins: bool,
+pub struct ReducedMotionPlan {
+    pub at_once: PartialValues,
+    pub holds: PartialValues,
+    pub opacity_fade: Option<OpacityFade>,
+    pub landing: Option<Landing>,
+    pub borrowed: Option<f64>,
+    pub joins: bool,
 }
 
-pub(crate) fn plan_reduced_motion(
+pub fn plan_reduced_motion(
     view: &ReducedMotionView,
     targets: PartialValues,
     should_fade: bool,

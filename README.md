@@ -301,13 +301,30 @@ CSS styles target HTML/webview output, not a native renderer.
 
 ```sh
 python3 scripts/bundle_styles.py --check
-python3 scripts/bundle_runtime_modules.py --check
+python3 scripts/check_rust_runtime.py
 cargo fmt --check
-cargo check --lib --no-default-features
-cargo test
-cargo clippy --all-targets -- -D warnings
-cargo check --example showcase --target wasm32-unknown-unknown
+cargo check --locked --lib --no-default-features
+cargo check --locked --lib --no-default-features --target wasm32-unknown-unknown
+cargo clippy --locked --lib --no-default-features --target wasm32-unknown-unknown -- -D warnings
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+cargo check --locked --example showcase --target wasm32-unknown-unknown
 ```
+
+### Internal motion probes
+
+Default component builds keep motion internals private. The optional `motion-internals` feature exposes hidden, unstable namespaces for repository probes. It also includes retained reference math, registry inspection, and typed custom animation channels. These are not supported application APIs.
+
+The motion and factory probes link the library instead of recompiling private source trees. Enable the feature for `motion_contract_probe`, `motion_foundation`, and `create_animator`:
+
+```sh
+dx build --locked --web --features motion-internals --example motion_contract_probe
+dx build --locked --web --release --features motion-internals --example motion_contract_probe
+dx serve --locked --web --features motion-internals --example motion_foundation
+cargo clippy --locked --features motion-internals --example motion_contract_probe --example motion_foundation --example create_animator --target wasm32-unknown-unknown -- -D warnings
+```
+
+CI retains the default checks above. It also builds and checks the probe configuration and runs every existing motion and factory contract assertion. Browser assertions and numeric tolerances remain unchanged.
 
 AspectRatio's offline suite: `python3 /tmp/astryx-interactive-cards-reference/browser_lock.py node tests/aspect_ratio.browser.mjs`
 against its own `aspect_ratio` example on port 8092; provenance-only check:

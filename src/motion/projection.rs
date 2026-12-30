@@ -2,7 +2,7 @@
 
 use super::uikit::scroll::NORMAL_DECELERATION_RATE;
 
-pub(crate) fn project(position: f64, velocity: f64) -> f64 {
+pub fn project(position: f64, velocity: f64) -> f64 {
     position + (velocity / 1000.0) * NORMAL_DECELERATION_RATE / (1.0 - NORMAL_DECELERATION_RATE)
 }
 

@@ -11,14 +11,14 @@ use super::{MOVE_CURVE, REDUCED_MOTION_CROSS_FADE_MS};
 
 /// Fade registration must not publish the full timing table's other roles.
 #[derive(Clone, Copy)]
-pub(crate) enum TimingRegistration {
+pub enum TimingRegistration {
     Full,
     Reduced,
 }
 
 /// A separate instance supports an isolated registry without sharing its role records.
 #[derive(Default)]
-pub(crate) struct TimingTable {
+pub struct TimingTable {
     press: OnceCell<Object>,
     move_curve: OnceCell<JsValue>,
     fade: OnceCell<Object>,
@@ -48,7 +48,7 @@ impl TimingTable {
             .clone()
     }
 
-    pub(crate) fn press(&self) -> Result<Object, RegistryError> {
+    pub fn press(&self) -> Result<Object, RegistryError> {
         table(&self.press, || {
             record([
                 ("highlightInMs", 0.into()),
@@ -64,7 +64,7 @@ impl TimingTable {
         })
     }
 
-    pub(crate) fn reduced_motion_cross_fade(&self) -> Result<Object, RegistryError> {
+    pub fn reduced_motion_cross_fade(&self) -> Result<Object, RegistryError> {
         table(&self.fade, || {
             record([
                 ("durationMs", REDUCED_MOTION_CROSS_FADE_MS.into()),
@@ -73,7 +73,7 @@ impl TimingTable {
         })
     }
 
-    pub(crate) fn timing(&self) -> Result<Object, RegistryError> {
+    pub fn timing(&self) -> Result<Object, RegistryError> {
         self.timing_with_press(self.press()?)
     }
 
@@ -102,7 +102,7 @@ impl TimingTable {
         })
     }
 
-    pub(crate) fn register_timing_table(
+    pub fn register_timing_table(
         &self,
         registry: &RoleRegistry,
         registration: TimingRegistration,

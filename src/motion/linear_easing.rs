@@ -7,7 +7,7 @@ use std::fmt::{self, Display, Formatter};
 use web_sys::js_sys::Number;
 
 #[derive(Debug)]
-pub(crate) enum LinearEasingError {
+pub enum LinearEasingError {
     UnrepresentableSampleCount,
     Allocation(TryReserveError),
 }
@@ -27,12 +27,12 @@ impl Display for LinearEasingError {
 
 impl std::error::Error for LinearEasingError {}
 
-pub(crate) fn sample_count(duration_ms: f64) -> f64 {
+pub fn sample_count(duration_ms: f64) -> f64 {
     let count = (duration_ms / 1000.0 * 60.0).ceil() + 1.0;
     if count < 2.0 { 2.0 } else { count }
 }
 
-pub(crate) fn linear_easing(
+pub fn linear_easing(
     duration_ms: f64,
     mut done: impl FnMut(f64) -> f64,
 ) -> Result<String, LinearEasingError> {

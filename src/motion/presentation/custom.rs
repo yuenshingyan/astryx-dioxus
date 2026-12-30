@@ -6,24 +6,24 @@ use web_sys::js_sys::{Object, Reflect, global};
 use super::{field, method, rounded};
 
 #[derive(Clone, Copy)]
-pub(crate) enum CustomSyntax {
+pub enum CustomSyntax {
     Number,
     Length,
 }
 
-pub(crate) struct CustomChannel {
-    pub(crate) property: CustomProperty,
-    pub(crate) companion: Option<Companion>,
+pub struct CustomChannel {
+    pub property: CustomProperty,
+    pub companion: Option<Companion>,
 }
 
-pub(crate) struct CustomProperty {
-    pub(crate) name: String,
-    pub(crate) syntax: CustomSyntax,
+pub struct CustomProperty {
+    pub name: String,
+    pub syntax: CustomSyntax,
 }
 
-pub(crate) struct Companion {
-    pub(crate) property: CustomProperty,
-    pub(crate) map: Box<dyn Fn(f64) -> f64>,
+pub struct Companion {
+    pub property: CustomProperty,
+    pub map: Box<dyn Fn(f64) -> f64>,
 }
 
 impl CustomProperty {
@@ -69,7 +69,7 @@ impl CustomProperty {
 }
 
 impl CustomChannel {
-    pub(crate) fn register(&self) -> Result<(), JsValue> {
+    pub fn register(&self) -> Result<(), JsValue> {
         self.property.register()?;
         if let Some(companion) = &self.companion {
             companion.property.register()?;

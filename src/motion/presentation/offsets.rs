@@ -75,7 +75,7 @@ impl Drop for Batch {
     }
 }
 
-pub(crate) fn batch_presented<T>(apply: impl FnOnce() -> T) -> T {
+pub fn batch_presented<T>(apply: impl FnOnce() -> T) -> T {
     let registry = Registry::new();
     put(
         &registry.object,
@@ -88,7 +88,7 @@ pub(crate) fn batch_presented<T>(apply: impl FnOnce() -> T) -> T {
     result
 }
 
-pub(crate) struct WatchPresented(Function);
+pub struct WatchPresented(Function);
 
 impl Drop for WatchPresented {
     fn drop(&mut self) {
@@ -96,12 +96,12 @@ impl Drop for WatchPresented {
     }
 }
 
-pub(crate) fn watch_presented_elements(listener: Function) -> WatchPresented {
+pub fn watch_presented_elements(listener: Function) -> WatchPresented {
     Registry::new().watchers.add(&listener);
     WatchPresented(listener)
 }
 
-pub(crate) struct PresentedOffset {
+pub struct PresentedOffset {
     element: Element,
     source: Object,
 }
@@ -119,7 +119,7 @@ impl Drop for PresentedOffset {
     }
 }
 
-pub(crate) fn register_presented_offset(
+pub fn register_presented_offset(
     element: Element,
     offset: impl FnMut(JsValue) -> Array + 'static,
     resolve: impl FnMut() + 'static,
@@ -141,11 +141,11 @@ pub(crate) fn register_presented_offset(
     PresentedOffset { element, source }
 }
 
-pub(crate) fn presented_elements() -> Array {
+pub fn presented_elements() -> Array {
     Array::from(Registry::new().sources.keys().as_ref())
 }
 
-pub(crate) fn presented_offset_of(element: &Node, time: Option<f64>) -> (f64, f64) {
+pub fn presented_offset_of(element: &Node, time: Option<f64>) -> (f64, f64) {
     let registry = Registry::new();
     let mut offset = (0.0, 0.0);
     if registry.sources.size() == 0 {
@@ -166,7 +166,7 @@ pub(crate) fn presented_offset_of(element: &Node, time: Option<f64>) -> (f64, f6
     offset
 }
 
-pub(crate) fn resolve_presented(elements: &Array) {
+pub fn resolve_presented(elements: &Array) {
     let registry = Registry::new();
     for element in elements.iter() {
         let source = registry.sources.get(&element);
@@ -174,7 +174,7 @@ pub(crate) fn resolve_presented(elements: &Array) {
     }
 }
 
-pub(crate) fn write_presented_resolve(element: &HtmlElement) {
+pub fn write_presented_resolve(element: &HtmlElement) {
     let style = element.style();
     let count = style
         .get_property_value(RESOLVE_PROPERTY)
@@ -184,7 +184,7 @@ pub(crate) fn write_presented_resolve(element: &HtmlElement) {
     let _ = style.set_property(RESOLVE_PROPERTY, &count.to_string());
 }
 
-pub(crate) fn clear_presented_resolve(element: &HtmlElement) {
+pub fn clear_presented_resolve(element: &HtmlElement) {
     let _ = element.style().remove_property(RESOLVE_PROPERTY);
 }
 
