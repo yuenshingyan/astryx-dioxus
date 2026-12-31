@@ -12,6 +12,12 @@ reports recoverable attachment errors. The example includes a hook-owned surface
 with axis, visibility, and node-replacement controls. This does not complete the
 full gesture migration.
 
+The `use_animator` hook wraps the existing animator factory with component-owned
+attachment and cleanup. Its handle exposes animation, coast, immediate-value,
+reading, and stop operations without exposing destruction. Replacing or removing
+the mounted HTML element resets the model to rest. `examples/use_animator.rs`
+contains a standalone application with animation and surface-replacement controls.
+
 [Static Typeahead sources](docs/create-static-source-port.md) provide pure label/keyword
 search and explicit, scope-checked adaptation to the existing Typeahead API.
 The additive [source-backed palette](docs/command-palette-source-port.md) now

@@ -309,6 +309,7 @@ pub use grid::{
 };
 pub use h_stack::{HStack, HStackProps};
 pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadingLevel};
+pub use hooks::use_animator::{UseAnimator, use_animator};
 pub use hooks::use_announce::{
     AnnouncePoliteness, UseAnnounce, UseAnnounceOptions, use_announce, use_announce_with_options,
 };
