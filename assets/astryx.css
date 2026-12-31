@@ -3117,7 +3117,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   /* A layout or overlay root has no ancestor inset to bleed into.
      Inset readers fall back without losing theme values. */
-  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer, .astryx-bottom-sheet) {
+  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer, .astryx-bottom-sheet, .astryx-layer) {
     --container-padding-inline-start: 0px;
     --container-padding-inline-end: 0px;
     --container-padding-block-start: 0px;
@@ -8629,4 +8629,117 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 }
 .astryx-container-reveal__content--hidden:where(:focus-within:not(.astryx-container-reveal__content--preserved)) {
   position: static;
+}
+/* Adapted from Astryx Layer/layerSlideRules.ts, pin
+ * 476a3153417dbf75c565f7df05b0784e94ddd59e. See THIRD_PARTY_NOTICES.md.
+ * Installed in the document head by ensure_slide_rules, after its 24 slide
+ * options. Keep these gutters in sync with layer_viewport_inset.rs.
+ */
+
+@position-try --astryx-layer-beside-end {
+  position-area: self-inline-end span-all;
+  margin-inline-start: var(--_astryx-layer-clearance, 0px);
+  margin-inline-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-block-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-start: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  inset-block-start: 0;
+  inset-block-end: 0;
+  inline-size: max-content;
+  align-self: normal;
+  justify-self: unsafe self-start;
+}
+
+@position-try --astryx-layer-beside-start {
+  position-area: self-inline-start span-all;
+  margin-inline-end: var(--_astryx-layer-clearance, 0px);
+  margin-inline-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-start: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-block-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-start: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  inset-block-start: 0;
+  inset-block-end: 0;
+  inline-size: max-content;
+  align-self: normal;
+  justify-self: unsafe self-end;
+}
+
+@position-try --astryx-layer-fit-above {
+  position-area: self-block-start span-all;
+  margin-block-end: var(--_astryx-layer-clearance, 0px);
+  margin-block-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-start: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-inline-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-start: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100vh - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100dvb - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  align-self: unsafe self-end;
+}
+
+@position-try --astryx-layer-fit-below {
+  position-area: self-block-end span-all;
+  margin-block-start: var(--_astryx-layer-clearance, 0px);
+  margin-block-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-inline-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-start: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100vh - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100dvb - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  align-self: unsafe self-start;
+}
+/* Layer/useLayer.tsx, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e. */
+@layer astryx-base {
+  :where(.astryx-layer) {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-style: none;
+    overflow: visible;
+    background-color: transparent;
+    --_layer-keyboard-max-block-size: 100vh;
+    --_layer-keyboard-overflow: visible;
+    --_layer-keyboard-inset-block-end: initial;
+    --_astryx-layer-enter-x: initial;
+    --_astryx-layer-enter-y: initial;
+    --_astryx-layer-enter-origin: initial;
+    --_astryx-layer-enter-gap: initial;
+  }
+
+  .astryx-layer--anchor {
+    box-sizing: border-box;
+  }
+
+  .astryx-layer--anchor-clear {
+    overflow-y: auto;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="start"]:is([data-placement="above"], [data-placement="below"]) {
+    justify-self: unsafe self-start;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="end"]:is([data-placement="above"], [data-placement="below"]) {
+    justify-self: unsafe self-end;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="start"]:is([data-placement="start"], [data-placement="end"]) {
+    align-self: unsafe self-start;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="end"]:is([data-placement="start"], [data-placement="end"]) {
+    align-self: unsafe self-end;
+  }
 }

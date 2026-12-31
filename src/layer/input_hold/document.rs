@@ -12,6 +12,7 @@ use crate::utils::input_stream::{
     InputClaim, InputSubscription, InputSubscriptionOptions, get_down_presses, subscribe_input,
 };
 use crate::utils::node_type::is_node;
+use crate::utils::touch_end_mark::mark_touch_end_cancelled;
 
 use super::policy::HeldPresses;
 use super::shield::Shield;
@@ -470,6 +471,9 @@ impl PointerKind {
 
 fn claim(event: &Event, should_cancel: bool) -> InputClaim {
     if should_cancel && event.cancelable() {
+        if event.type_() == "touchend" {
+            mark_touch_end_cancelled();
+        }
         event.prevent_default();
     }
     event.stop_immediate_propagation();

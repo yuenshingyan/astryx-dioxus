@@ -1,0 +1,44 @@
+/* Layer/useLayer.tsx, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e. */
+@layer astryx-base {
+  :where(.astryx-layer) {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-style: none;
+    overflow: visible;
+    background-color: transparent;
+    --_layer-keyboard-max-block-size: 100vh;
+    --_layer-keyboard-overflow: visible;
+    --_layer-keyboard-inset-block-end: initial;
+    --_astryx-layer-enter-x: initial;
+    --_astryx-layer-enter-y: initial;
+    --_astryx-layer-enter-origin: initial;
+    --_astryx-layer-enter-gap: initial;
+  }
+
+  .astryx-layer--anchor {
+    box-sizing: border-box;
+  }
+
+  .astryx-layer--anchor-clear {
+    overflow-y: auto;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="start"]:is([data-placement="above"], [data-placement="below"]) {
+    justify-self: unsafe self-start;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="end"]:is([data-placement="above"], [data-placement="below"]) {
+    justify-self: unsafe self-end;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="start"]:is([data-placement="start"], [data-placement="end"]) {
+    align-self: unsafe self-start;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="end"]:is([data-placement="start"], [data-placement="end"]) {
+    align-self: unsafe self-end;
+  }
+}

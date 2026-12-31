@@ -111,6 +111,14 @@ pub(crate) fn has_popover_operations(doc: &Document) -> bool {
     Operations::of(doc).has_pending()
 }
 
+pub(crate) fn is_popover_operation_in_flight(doc: &Document) -> bool {
+    Operations::of(doc).count(OWN_OPERATIONS) > 0.0
+}
+
+pub(crate) fn is_browser_hide_in_flight(doc: &Document) -> bool {
+    Operations::of(doc).count(BROWSER_HIDES) > 0.0
+}
+
 fn owner_window(doc: &Document) -> Option<Window> {
     doc.default_view().or_else(web_sys::window)
 }

@@ -76,6 +76,8 @@ mod input_group;
 mod interactive_role_context;
 mod item;
 mod kbd;
+#[cfg(target_arch = "wasm32")]
+mod keyboard;
 mod layer;
 mod layout;
 mod lightbox;
@@ -408,8 +410,10 @@ pub use interactive_role_context::{
 pub use item::{Item, ItemAlign, ItemDensity, ItemLabel, ItemLayout, ItemProps, ItemTag};
 pub use kbd::{Kbd, KbdError, KbdText};
 pub use layer::{
-    LayerContentBoundary, LayerDepthProvider, LayerDepthProviderProps, LayerInset, LayerPlacement,
-    LayerProvider, LayerProviderProps,
+    ContextLayer, ContextLayerOptions, ContextLayerRenderProps, FixedLayer, FixedLayerOptions,
+    FixedLayerRenderProps, LayerAlignment, LayerContentBoundary, LayerDepthProvider,
+    LayerDepthProviderProps, LayerError, LayerInset, LayerOptions, LayerPlacement,
+    LayerPositioning, LayerProvider, LayerProviderProps, LayerTag, use_layer,
 };
 pub use layout::{
     Layout, LayoutContent, LayoutContentProps, LayoutFooter, LayoutFooterProps, LayoutHeader,
