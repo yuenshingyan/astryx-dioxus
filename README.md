@@ -18,6 +18,13 @@ reading, and stop operations without exposing destruction. Replacing or removing
 the mounted HTML element resets the model to rest. `examples/use_animator.rs`
 contains a standalone application with animation and surface-replacement controls.
 
+`use_keyboard_hint` teaches a composite's arrow navigation once per mounted
+instance. Bind its mounted, focus, blur and key handlers to the container and
+render its hint element unconditionally. Keyboard focus reveals the shared
+anchored surface; internal focus reanchors it. Arrows, Escape, focus leaving,
+or an explicitly supplied timeout spend the hint. There is no default timeout.
+`examples/use_keyboard_hint.rs` composes it with the existing roving-focus hook.
+
 [Static Typeahead sources](docs/create-static-source-port.md) provide pure label/keyword
 search and explicit, scope-checked adaptation to the existing Typeahead API.
 The additive [source-backed palette](docs/command-palette-source-port.md) now

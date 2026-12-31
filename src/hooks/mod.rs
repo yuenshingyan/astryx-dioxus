@@ -1,3 +1,4 @@
+pub(crate) mod anchored_hint;
 #[cfg(any(target_arch = "wasm32", test))]
 pub(crate) mod compute_overflow;
 #[cfg(target_arch = "wasm32")]
@@ -23,6 +24,7 @@ pub(crate) mod use_indicator_focus_ring;
 pub(crate) mod use_input_container;
 pub(crate) mod use_input_status_icon;
 pub(crate) mod use_interactive_role;
+pub(crate) mod use_keyboard_hint;
 pub(crate) mod use_list_focus;
 pub(crate) mod use_long_press;
 pub(crate) mod use_media_query;

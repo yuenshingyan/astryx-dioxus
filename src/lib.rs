@@ -347,6 +347,9 @@ pub use hooks::use_input_status_icon::{
     InputStatusVariant, UseInputStatusIcon, UseInputStatusIconOptions, use_input_status_icon,
 };
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
+pub use hooks::use_keyboard_hint::{
+    KeyboardHintOrientation, UseKeyboardHint, UseKeyboardHintOptions, use_keyboard_hint,
+};
 pub use hooks::use_list_focus::{
     ListFocusItem, ListFocusOrientation, UseListFocus, UseListFocusOptions, use_list_focus,
 };

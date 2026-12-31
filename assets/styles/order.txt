@@ -61,3 +61,4 @@ components/rich-text.css
 hooks/container_reveal.css
 layer/layer-slide-rules.css
 layer/layer.css
+hooks/anchored-hint.css
