@@ -17,6 +17,8 @@ pub(crate) mod menu_item_roles;
 pub(crate) mod menu_platform;
 #[cfg(target_arch = "wasm32")]
 mod submenu_visibility;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod use_menu_overflow;
 
 pub use component::{
     DropdownMenu, DropdownMenuAlignment, DropdownMenuButton, DropdownMenuItemData,

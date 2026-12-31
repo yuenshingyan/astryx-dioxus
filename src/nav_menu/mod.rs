@@ -4,6 +4,7 @@ mod browser;
 mod keyboard;
 mod nav_heading_menu;
 mod nav_heading_menu_item;
+pub(crate) mod nav_menu_context;
 
 pub use nav_heading_menu::{NavHeadingMenu, NavHeadingMenuProps};
 
