@@ -123,11 +123,11 @@ impl UseMenuPress {
         ]
     }
 
+    #[cfg(target_arch = "wasm32")]
     pub(crate) fn on_items_pointer_down(&self, event: &PointerEvent) {
         if !event.default_action_enabled() {
             return;
         }
-        #[cfg(target_arch = "wasm32")]
         if let Some(native) = event.data().downcast::<web_sys::PointerEvent>() {
             self.controller.menu_pointer_down(native.clone());
         }

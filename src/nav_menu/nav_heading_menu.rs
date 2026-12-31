@@ -100,7 +100,7 @@ pub fn NavHeadingMenu(
     };
     let pointer_handlers: Vec<_> = attributes
         .iter()
-        .filter_map(|attribute| match (&*attribute.name, &attribute.value) {
+        .filter_map(|attribute| match (attribute.name, &attribute.value) {
             ("onpointerdown", AttributeValue::Listener(handler)) => Some(handler.clone()),
             _ => None,
         })
@@ -122,6 +122,7 @@ pub fn NavHeadingMenu(
             )
         })
         .collect();
+    #[cfg(target_arch = "wasm32")]
     let pointer_press = menu_press.clone();
     rsx! {
         div { class: "astryx-nav-heading-menu {class}", style: (!style.is_empty()).then_some(style), role: "menu",
@@ -137,6 +138,7 @@ pub fn NavHeadingMenu(
                 for handler in &pointer_handlers {
                     handler.call(event.clone().into_any());
                 }
+                #[cfg(target_arch = "wasm32")]
                 pointer_press.on_items_pointer_down(&event);
             },
             onmounted: move |event: MountedEvent| {
