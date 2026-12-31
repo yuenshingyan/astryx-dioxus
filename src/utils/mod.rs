@@ -1,4 +1,6 @@
 #[cfg(target_arch = "wasm32")]
+pub(crate) mod browser_click_wait;
+#[cfg(target_arch = "wasm32")]
 pub(crate) mod click_guard;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod coarse_pointer;
@@ -17,6 +19,8 @@ pub(crate) mod input_age;
 pub(crate) mod input_stream;
 pub(crate) mod is_apple_platform;
 pub(crate) mod is_renderable;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod layout_viewport;
 pub(crate) mod merge_refs;
 #[cfg(target_arch = "wasm32")]
 pub mod node_type;
@@ -32,6 +36,8 @@ pub mod shared_realm;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod shared_resize_observer;
 pub(crate) mod text_direction;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod touch_end_mark;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod touch_hit_area;
 #[cfg(target_arch = "wasm32")]

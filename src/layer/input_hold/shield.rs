@@ -5,6 +5,7 @@ use web_sys::js_sys::Function;
 use web_sys::{CssStyleDeclaration, Element, Event, HtmlElement, Window};
 
 use crate::utils::input_stream::{get_down_presses, get_last_mouse_point};
+use crate::utils::touch_end_mark::mark_touch_end_cancelled;
 
 use super::REGISTRY;
 use super::policy::clip_path;
@@ -75,6 +76,9 @@ impl Shield {
             handler: Closure::own_aborting(|event: Event| {
                 // Canceling touchstart would also disable the page's pinch zoom.
                 if event.cancelable() && event.type_() != "touchstart" {
+                    if event.type_() == "touchend" {
+                        mark_touch_end_cancelled();
+                    }
                     event.prevent_default();
                 }
                 event.stop_propagation();

@@ -1,5 +1,8 @@
 // Adapted from Astryx Layer/gestureCounter.ts. See THIRD_PARTY_NOTICES.md.
 
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod browser;
+
 const TAP_MOVEMENT_LIMIT: f64 = 10.0;
 
 /// Recognizes one click following a qualifying pointer press. Feed it the
