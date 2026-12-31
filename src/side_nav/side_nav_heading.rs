@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 
 use super::side_nav_collapse_context::use_side_nav_collapse;
 use crate::link::{Link, LinkComponentType, render_navigation_anchor, use_link_component};
+use crate::nav_menu::nav_menu_context::NavHeadingMenuScope;
 use crate::popover::{Popover, PopoverRole, PopoverTriggerRenderProps};
 use crate::theme::{TextColor, TextSize, TextWeight};
 use crate::utils::is_renderable::is_renderable;
@@ -200,6 +201,7 @@ fn HeadingMenu(
     onmounted: Option<EventHandler<MountedEvent>>,
 ) -> Element {
     let mut is_open = use_signal(|| false);
+    let should_close_on_select = use_side_nav_collapse().is_some_and(|state| state.is_collapsed);
     rsx! {
         Popover {
             role: PopoverRole::None,
@@ -228,12 +230,15 @@ fn HeadingMenu(
                 }
             },
             content: rsx! {
+              NavHeadingMenuScope {
+                dismiss: move |()| is_open.set(false), should_close_on_select,
                 button { r#type: "button", class: "astryx-side-nav-heading__close-menu",
                     "aria-label": "{heading}, Close menu", onclick: move |_| is_open.set(false),
                     "{heading}"
                     Icon { icon: "chevronDown", size: IconSize::Small }
                 }
                 NavHeadingMenu { "aria-label": "{heading}", tabindex: -1, "data-autofocus": "true", {menu} }
+              }
             },
         }
     }

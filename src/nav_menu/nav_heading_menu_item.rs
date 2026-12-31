@@ -5,7 +5,7 @@ use crate::link::{render_navigation_anchor_with_click, use_link_component};
 use crate::utils::safe_url::is_safe_url;
 use crate::{IconDefaultSizeProvider, IconSize};
 
-use super::nav_heading_menu::NavHeadingMenuContext;
+use super::nav_menu_context::NavHeadingMenuContext;
 
 /// A navigation menu row. The surrounding menu owns keyboard navigation and dismissal.
 #[component]
@@ -41,11 +41,24 @@ pub fn NavHeadingMenuItem(
     attributes: Vec<Attribute>,
 ) -> Element {
     let renderer = use_link_component(None);
-    let size = try_consume_context::<NavHeadingMenuContext>()
-        .map(|context| (context.0)())
-        .unwrap_or_default();
+    let context =
+        try_consume_context::<NavHeadingMenuContext>().and_then(|context| *context.0.read());
+    let size = context.map(|context| context.size).unwrap_or_default();
+    let close_menu = context.and_then(|context| context.close_menu);
     let is_disabled = is_disabled || href.as_deref().is_some_and(|url| !is_safe_url(url));
-    let activate = on_select.filter(|_| !is_disabled);
+    let select = use_callback(move |event: MouseEvent| {
+        if is_disabled {
+            return;
+        }
+        if let Some(on_select) = on_select {
+            on_select.call(event);
+        }
+        if let Some(close_menu) = close_menu {
+            close_menu.call(());
+        }
+    });
+    let activate =
+        (!is_disabled && (on_select.is_some() || close_menu.is_some())).then_some(select);
     let is_link = href.is_some();
     let mut attributes: Vec<_> = attributes
         .into_iter()

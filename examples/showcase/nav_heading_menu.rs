@@ -1,9 +1,12 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{ElementSize, NavHeadingMenu, NavHeadingMenuItem, SideNav, SideNavHeading};
+use astryx_dioxus::{
+    ElementSize, NavHeadingMenu, NavHeadingMenuItem, SideNav, SideNavHeading, SizeValue,
+};
 
 #[component]
 pub(super) fn NavHeadingMenuShowcase() -> Element {
+    let mut selection = use_signal(|| "No action selected".to_owned());
     rsx! {
         section { id: "nav-heading-menu-examples", "data-astryx-theme": "neutral",
             h2 { "NavHeadingMenu" }
@@ -29,6 +32,50 @@ pub(super) fn NavHeadingMenuShowcase() -> Element {
             p { id: "nav-heading-menu-dashboard", "Dashboard" }
             p { id: "nav-heading-menu-analytics", "Analytics" }
             p { id: "nav-heading-menu-settings", "Settings" }
+            p { role: "status", "{selection}" }
+            div { style: "display:flex;flex-wrap:wrap;gap:24px;align-items:start",
+                for (name, size) in [
+                    ("Small actions", ElementSize::Small),
+                    ("Medium actions", ElementSize::Medium),
+                    ("Large actions", ElementSize::Large),
+                ] {
+                    div {
+                        h3 { "{name}" }
+                        NavHeadingMenu {
+                            size, "aria-label": name,
+                            NavHeadingMenuItem {
+                                label: rsx! { "Account" },
+                                on_select: move |_| selection.set("Account selected".to_owned()),
+                            }
+                            NavHeadingMenuItem {
+                                label: rsx! { "Appearance" },
+                                on_select: move |_| selection.set("Appearance selected".to_owned()),
+                            }
+                            NavHeadingMenuItem {
+                                label: rsx! { "Archived products" }, is_disabled: true,
+                            }
+                            div {
+                                role: "menuitem", tabindex: -1,
+                                style: "padding:8px;border-radius:var(--radius-element);cursor:pointer",
+                                onclick: move |_| selection.set("Custom action selected".to_owned()),
+                                "Custom action"
+                            }
+                        }
+                    }
+                }
+            }
+            h3 { "Scrolling actions" }
+            NavHeadingMenu {
+                "aria-label": "More products", min_width: SizeValue::Pixels(240.0),
+                style: "max-height:160px",
+                p { style: "padding:8px;margin:0", "Drag through actions, or select this descriptive text." }
+                for name in ["Accounts", "Analytics", "Billing", "Calendar", "Dashboard", "Documents", "Projects", "Settings"] {
+                    NavHeadingMenuItem {
+                        label: rsx! { "{name}" },
+                        on_select: move |_| selection.set(format!("{name} selected")),
+                    }
+                }
+            }
         }
     }
 }

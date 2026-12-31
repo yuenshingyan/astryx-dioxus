@@ -41,8 +41,15 @@ struct Binding {
     _listeners: Vec<Listener>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MenuDownMode {
+    Native,
+    DelegatedItems,
+}
+
 struct Model {
     options: UseMenuPressOptions,
+    menu_down_mode: MenuDownMode,
     menu: Option<Binding>,
     trigger: Option<Binding>,
     press: Option<Rc<Press>>,
@@ -103,6 +110,7 @@ impl Controller {
     fn new(options: UseMenuPressOptions) -> Self {
         Self(Rc::new(RefCell::new(Model {
             options,
+            menu_down_mode: MenuDownMode::Native,
             menu: None,
             trigger: None,
             press: None,
@@ -110,6 +118,14 @@ impl Controller {
             spent_trigger_id: None,
             trigger_click_event: None,
         })))
+    }
+
+    pub(super) fn only_menu_items(&self) {
+        self.0.borrow_mut().menu_down_mode = MenuDownMode::DelegatedItems;
+    }
+
+    pub(super) fn menu_pointer_down(&self, event: DomPointerEvent) {
+        self.down_menu(event.into());
     }
 
     fn configure(&self, options: UseMenuPressOptions) {
@@ -147,10 +163,13 @@ impl Controller {
         {
             self.cancel();
         }
-        let listeners = self
-            .listen(menu, "pointerdown", false, Self::down_menu)
-            .into_iter()
-            .collect();
+        let listeners = if self.0.borrow().menu_down_mode == MenuDownMode::Native {
+            self.listen(menu, "pointerdown", false, Self::down_menu)
+                .into_iter()
+                .collect()
+        } else {
+            Vec::new()
+        };
         self.0.borrow_mut().menu = Some(Binding {
             element: menu.clone(),
             _listeners: listeners,
@@ -326,6 +345,17 @@ impl Controller {
             });
         if root.as_ref() != Some(&menu) {
             return;
+        }
+        {
+            let model = self.0.borrow();
+            if model.menu_down_mode == MenuDownMode::DelegatedItems {
+                let row = target_node(&event)
+                    .and_then(|node| node.dyn_into::<DomElement>().ok())
+                    .and_then(|target| target.closest(&model.options.item_selector).ok().flatten());
+                if row.is_none_or(|row| !menu.contains(Some(&row))) {
+                    return;
+                }
+            }
         }
         // Only the highlight model moves focus; touch-action remains browser-owned.
         event.prevent_default();

@@ -123,6 +123,22 @@ impl UseMenuPress {
         ]
     }
 
+    pub(crate) fn on_items_pointer_down(&self, event: &PointerEvent) {
+        if !event.default_action_enabled() {
+            return;
+        }
+        #[cfg(target_arch = "wasm32")]
+        if let Some(native) = event.data().downcast::<web_sys::PointerEvent>() {
+            self.controller.menu_pointer_down(native.clone());
+        }
+    }
+
+    pub(crate) fn bind_items(&self, event: MountedEvent) {
+        #[cfg(target_arch = "wasm32")]
+        self.controller.only_menu_items();
+        self.menu_ref.call(event);
+    }
+
     /// Spread on the optional trigger to bind its native pointerdown and contextmenu handlers.
     /// Keep a click handler for keyboard activation and taps released before a delay.
     pub fn trigger_props(&self) -> Vec<Attribute> {
