@@ -6,6 +6,7 @@ pub(crate) mod scroll_keyboard_delegation;
 pub(crate) mod scroll_owner_registry;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod use_action_group_tracking;
+pub(crate) mod use_animator;
 pub(crate) mod use_announce;
 pub(crate) mod use_announce_rendered_text;
 pub(crate) mod use_auto_media_mode;
