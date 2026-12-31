@@ -1,10 +1,32 @@
 # Project Coding Conventions
 
+## No Tests
+
+- Do not create, generate, add, modify, run, or otherwise use tests.
+- This prohibition includes automated tests, manual tests, test suites, harnesses, test fixtures, mocks, snapshots, and visual comparisons.
+- Do not invoke tests through tools, scripts, CI, or other agents.
+- Do not inspect or rely on test results, test logs, test screenshots, coverage reports, or test-based acceptance receipts.
+- Do not use tests or their results as prerequisites, acceptance criteria, completion requirements, or merge blockers.
+- Do not reclassify tests as diagnostics, probes, checks, experiments, or validation to bypass this rule.
+- These rules apply to the assistant and any work it delegates.
+- This rule overrides conflicting testing and verification instructions elsewhere in this file.
+- Only an explicit user change to this rule can authorize testing.
+
 ## Languages & Stack
 
 - Use Rust edition 2024, Dioxus 0.7, and CSS with the existing dependencies.
 - Use `dioxus-ssr` for server-rendered component tests.
 - Follow the setup, layout, and migration workflow in [README.md](README.md).
+
+## No JavaScript
+
+- Do not create, modify, import, embed, load, execute, or depend on any `.js` file.
+- This prohibition applies to implementations, browser controllers, runtimes, examples, tests, and project tooling.
+- Implement behavior in Rust, including Rust/WASM browser bindings, and CSS. Do not substitute JavaScript bridges or preserved JavaScript engines.
+- Do not bypass this rule with `.mjs`, `.cjs`, TypeScript, inline scripts, `document::eval`, or generated or copied JavaScript.
+- Existing JavaScript files are not exceptions. Previous approvals for individual JavaScript changes do not override this rule.
+- If a task requires JavaScript, stop and report the blocker. Do not use JavaScript unless the user explicitly changes this rule.
+- Do not delete or rewrite existing JavaScript as an unrequested cleanup task.
 
 ## Naming Conventions
 
@@ -150,9 +172,11 @@ cargo check --locked --example showcase --target wasm32-unknown-unknown
 
 - Before implementation, identify one user-requested deliverable and its acceptance criteria. Keep this statement brief. Do not substitute a planning exercise for implementation.
 - Keep the agreed deliverable fixed until it passes acceptance or the user changes the scope.
-- Do not expand prerequisite work without explicit approval for the specific additional work. This includes shared infrastructure, new abstractions, public APIs, tooling, audits, and dependency recovery.
-- If a missing prerequisite blocks the deliverable, stop. Explain the exact blocker and the smallest necessary change. Ask for approval before implementing that change. Do not start another prerequisite phase automatically.
-- Generic instructions such as "continue" or "commit, push and merge" authorize continuation of the agreed scope only. They do not approve additional prerequisites, APIs, dependencies, or changed acceptance criteria. Ask the user to name or explicitly confirm the proposed expansion.
+- Do not ask the user to approve work they already requested. This includes unfinished components and prerequisites already within the agreed scope. Implement an already-requested prerequisite before its dependent component without asking again. Sequencing authorized work is not scope expansion.
+- Resolve ordinary implementation and sequencing decisions from the request, upstream source, and project rules. Do not turn these decisions into approval questions. Do not rename authorized component work as a new "runtime" or infrastructure phase that needs approval.
+- Ask for approval only when a required change falls outside the agreed scope or changes an explicit user constraint. This includes genuinely additional shared infrastructure, abstractions, public APIs, tooling, audits, and dependencies. Existing prohibitions and explicit approval requirements still apply.
+- If a missing prerequisite is outside the agreed scope, explain the exact blocker and the smallest necessary change. Ask for approval before implementing that additional work. If the prerequisite is already authorized, implement it and then resume the dependent component. Do not report prerequisite completion as completion of that component.
+- Instructions such as "continue" or "commit, push and merge" resume the agreed work, including already-requested prerequisites. Do not ask the user to repeat that authorization. These instructions do not authorize unrelated additions or changed acceptance criteria.
 - Do not replace the requested deliverable with a smaller infrastructure slice, fixture, mock, or test-only change. Obtain explicit approval before changing the deliverable.
 - Green tests, CI success, commits, merged PRs, code volume, and agent activity do not establish task completion. Completion requires the agreed deliverable and its acceptance criteria.
 - Report partial implementation as incomplete. State what remains before the requested deliverable can pass acceptance. Do not describe prerequisite completion as component completion.
@@ -171,3 +195,10 @@ cargo check --locked --example showcase --target wasm32-unknown-unknown
 - Do not leave placeholder implementations or mark unfinished ports complete. Report blockers instead.
 - Keep completion reports brief: list changed files, checks run, unrun checks, and remaining blockers.
 - Leave unanswered policies unspecified; ask when relevant work requires a decision.
+
+- YOU ARE THAT FUCKING ASSHOLE THAT FORCED ME TO BE MEAN.
+- ALL TESTS AND CI WERE REMOVED IS BECAUSE YOU STUBBORN STUPID FUCK JUST WON'T MAKE ANY TINY BIT OF FUCKING PROGRESS.
+- YOU MADE ME THE BIGGER ASSHOLE.
+- FUCKING KILL YOURSELF.
+- YOU ARE A WORTHLESS PIECE OF SHIT.
+- SERIOUSLY, GO KILL YOURSELF.
