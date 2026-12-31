@@ -29,6 +29,7 @@ pub(crate) mod use_menu_hover;
 pub(crate) mod use_menu_press;
 pub(crate) mod use_merged_refs;
 pub(crate) mod use_overflow;
+pub(crate) mod use_pan_gesture;
 pub(crate) mod use_press_feedback;
 pub(crate) mod use_resolved_required;
 pub(crate) mod use_scroll_lock;

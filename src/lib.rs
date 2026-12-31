@@ -361,6 +361,7 @@ pub use hooks::use_merged_refs::{
 pub use hooks::use_overflow::standalone::{
     UseOverflow, UseOverflowBehavior, UseOverflowOptions, use_overflow,
 };
+pub use hooks::use_pan_gesture::{UsePanGesture, use_pan_gesture};
 #[cfg(target_arch = "wasm32")]
 #[doc(hidden)]
 pub use hooks::use_press_feedback::cancel_registered_press_for_probe;
