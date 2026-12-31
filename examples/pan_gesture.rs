@@ -8,8 +8,10 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
-use astryx_dioxus::{PanGesture, PanGestureOptions, create_pan_gesture};
-use astryx_dioxus::{PanGestureAxis, PanGestureEvent, PanGestureState, STYLES};
+use astryx_dioxus::{PanGesture, create_pan_gesture};
+use astryx_dioxus::{
+    PanGestureAxis, PanGestureEvent, PanGestureOptions, PanGestureState, STYLES, use_pan_gesture,
+};
 
 fn main() {
     dioxus::launch(App);
@@ -27,6 +29,63 @@ fn App() -> Element {
                 PanSurface { id: "pan-x", label: "Horizontal", axis: Some(PanGestureAxis::X) }
                 PanSurface { id: "pan-y", label: "Vertical", axis: Some(PanGestureAxis::Y) }
                 PanSurface { id: "pan-both", label: "Both axes", axis: None }
+            }
+            HookPanSurface {}
+        }
+    }
+}
+
+#[component]
+fn HookPanSurface() -> Element {
+    let mut axis = use_signal(|| Some(PanGestureAxis::X));
+    let mut is_visible = use_signal(|| true);
+    let mut generation = use_signal(|| 0_u64);
+    let mut report = use_signal(|| "No drag yet".to_owned());
+    let on_pan = use_callback(move |event: PanGestureEvent| {
+        report.set(format!(
+            "{:?}: x={:.1}, y={:.1}",
+            event.state, event.translation.x, event.translation.y
+        ));
+    });
+    let pan = use_pan_gesture(PanGestureOptions { axis: axis() }, on_pan);
+    let axis_label = match axis() {
+        Some(PanGestureAxis::X) => "Horizontal",
+        Some(PanGestureAxis::Y) => "Vertical",
+        None => "Both axes",
+    };
+    rsx! {
+        section { style: "padding:2rem",
+            h2 { "Hook-owned attachment" }
+            p { "The hook owns attachment and cleanup. This application owns the report display." }
+            p { "Axis: {axis_label}" }
+            button {
+                r#type: "button",
+                onclick: move |_| axis.set(match axis() {
+                    Some(PanGestureAxis::X) => Some(PanGestureAxis::Y),
+                    Some(PanGestureAxis::Y) => None,
+                    None => Some(PanGestureAxis::X),
+                }),
+                "Change axis"
+            }
+            button { r#type: "button", onclick: move |_| generation += 1, "Replace surface" }
+            button { r#type: "button", onclick: move |_| is_visible.toggle(), "Show or hide surface" }
+            if is_visible() {
+                for key in [generation()] {
+                    div {
+                        key: "{key}",
+                        style: "width:12rem;height:8rem;border:1px solid currentColor;padding:1rem;margin-top:1rem",
+                        onmounted: move |event| {
+                            if let Err(error) = pan.on_mounted(event) {
+                                report.set(error.to_string());
+                            }
+                        },
+                        "Drag here"
+                    }
+                }
+            }
+            p { "{report}" }
+            if let Some(error) = pan.error() {
+                p { role: "alert", "{error}" }
             }
         }
     }
