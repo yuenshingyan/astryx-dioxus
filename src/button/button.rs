@@ -12,7 +12,10 @@ use crate::button_group::button_group_context::use_button_group;
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_press_feedback};
 use crate::icon::{IconDefaultSizeProvider, IconSize};
 use crate::input_group::input_group_internal_context::use_input_group_internal;
-use crate::link::{LinkComponentType, LinkRenderProps, use_link_component};
+use crate::link::{
+    LinkComponentType, LinkRenderProps, prepare_native_link, render_checked_link,
+    use_link_component,
+};
 use crate::size_context::use_size;
 use crate::spinner::{Spinner, SpinnerShade, SpinnerSize};
 use crate::tooltip::use_tooltip::tooltip_element;
@@ -446,18 +449,22 @@ pub fn Button(
                     link_attributes.push(Attribute::new(name, value, None, false));
                 }
             });
-            let link = renderer.call(LinkRenderProps {
-                href: Some(href),
-                target,
-                rel,
-                attributes: link_attributes,
-                onclick: EventHandler::new(handle_click),
-                onkeydown: EventHandler::new(handle_keydown),
-                onmounted: EventHandler::new(handle_mounted),
-                children: content,
-            });
+            let link = render_checked_link(
+                renderer,
+                LinkRenderProps {
+                    href: Some(href),
+                    target,
+                    rel,
+                    attributes: link_attributes,
+                    onclick: EventHandler::new(handle_click),
+                    onkeydown: EventHandler::new(handle_keydown),
+                    onmounted: EventHandler::new(handle_mounted),
+                    children: content,
+                },
+            );
             return rsx! { {link} {tooltip_element} };
         }
+        let href = prepare_native_link(Some(href), &mut attributes);
         return rsx! {
             a {
                 class: classes,
@@ -490,6 +497,7 @@ pub fn Button(
         };
     }
 
+    let _ = prepare_native_link(None, &mut attributes);
     rsx! {
         button {
             class: classes,

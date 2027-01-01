@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::link::{LinkComponentType, LinkRenderProps, use_link_component};
+use crate::link::{LinkComponentType, LinkRenderProps, render_checked_link, use_link_component};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
 use crate::utils::safe_url::is_safe_url;
@@ -66,16 +66,19 @@ pub fn TopNavItem(
     if href.is_some()
         && let Some(renderer) = renderer
     {
-        return renderer.call(LinkRenderProps {
-            href,
-            target,
-            rel,
-            attributes,
-            children: content,
-            onclick: Callback::new(activate),
-            onkeydown: EventHandler::default(),
-            onmounted: EventHandler::default(),
-        });
+        return render_checked_link(
+            renderer,
+            LinkRenderProps {
+                href,
+                target,
+                rel,
+                attributes,
+                children: content,
+                onclick: Callback::new(activate),
+                onkeydown: EventHandler::default(),
+                onmounted: EventHandler::default(),
+            },
+        );
     }
     let target = href.as_ref().and(target);
     let rel = href.as_ref().and(rel);

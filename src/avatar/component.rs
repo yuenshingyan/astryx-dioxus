@@ -10,7 +10,10 @@ use super::avatar_status_label_context::AvatarStatusLabelContext;
 use super::initials::initials;
 use crate::avatar_group::avatar_group_context::avatar_group_settings;
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
-use crate::link::{LinkComponentType, LinkRenderProps, use_link_component};
+use crate::link::{
+    LinkComponentType, LinkRenderProps, prepare_native_link, render_checked_link,
+    use_link_component,
+};
 use crate::tooltip::use_tooltip::tooltip_element;
 use crate::utils::dev_warning::dev_warn;
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
@@ -403,23 +406,29 @@ pub fn Avatar(
     });
     let root = if is_link {
         if let Some(renderer) = renderer.filter(|_| !is_blocked) {
-            renderer.call(LinkRenderProps {
-                href,
-                target,
-                rel,
-                attributes: attrs,
-                onclick: click,
-                onkeydown: EventHandler::default(),
-                onmounted: mounted,
-                children: visual,
-            })
+            render_checked_link(
+                renderer,
+                LinkRenderProps {
+                    href,
+                    target,
+                    rel,
+                    attributes: attrs,
+                    onclick: click,
+                    onkeydown: EventHandler::default(),
+                    onmounted: mounted,
+                    children: visual,
+                },
+            )
         } else {
-            rsx! { a { href: href.filter(|_| !is_blocked), target, rel, role: is_blocked.then_some("link"), "aria-disabled": is_blocked.then_some("true"), tabindex: is_blocked.then_some("0"), onclick: click,
+            let href = prepare_native_link(href.filter(|_| !is_blocked), &mut attrs);
+            rsx! { a { href, target, rel, role: is_blocked.then_some("link"), "aria-disabled": is_blocked.then_some("true"), tabindex: is_blocked.then_some("0"), onclick: click,
             onkeydown: move |event| { if is_blocked { cancel_disabled_key(&event); } }, onmounted: mounted, ..attrs, {visual} } }
         }
     } else if is_button {
+        let _ = prepare_native_link(None, &mut attrs);
         rsx! { button { r#type: "button", onclick: click, onmounted: mounted, ..attrs, {visual} } }
     } else {
+        let _ = prepare_native_link(None, &mut attrs);
         rsx! { div { onmounted: mounted, ..attrs, {visual} } }
     };
     rsx! { {root} {tooltip_element(&id, tooltip)} }
