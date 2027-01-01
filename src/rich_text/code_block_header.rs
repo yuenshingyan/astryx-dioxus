@@ -2,29 +2,26 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::editor_nodes::CodeHeader;
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
 use crate::i18n::use_message;
 use crate::icon::global_icon_registry::resolve_icon;
 use crate::{ButtonSize, ButtonVariant, Icon, IconButton, IconRequest, IconSize};
 
+#[cfg(target_arch = "wasm32")]
+#[path = "code_block_header/copy.rs"]
+mod copy;
+#[cfg(target_arch = "wasm32")]
+#[path = "code_block_header/position.rs"]
+mod position;
+
 #[component]
 pub(super) fn CodeBlockHeaders(headers: Vec<CodeHeader>) -> Element {
     let id = format!("astryx-rich-text-code-{}", current_scope_id().0);
-    let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount = position::use_position_headers(id.clone());
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = |_: MountedEvent| {};
     rsx! {
-        div { id, class: "astryx-rich-text__code-headers",
-            onmounted: move |_| {
-                let eval = document::eval(include_str!("position_code_headers.js"));
-                if eval.send(&mount_id).is_ok() {
-                    controller.set(Some(eval));
-                }
-            },
+        div { id, class: "astryx-rich-text__code-headers", onmounted: mount,
             for (index, header) in headers.into_iter().enumerate() {
                 CodeBlockHeader { key: "{index}", index, header }
             }
@@ -37,19 +34,19 @@ fn CodeBlockHeader(index: usize, header: CodeHeader) -> Element {
     let copy_label = use_message("@astryx.codeBlock.copyCode", "Copy code");
     let copied_label = use_message("@astryx.codeBlock.copied", "Copied");
     let button_id = format!("astryx-rich-text-copy-{}", current_scope_id().0);
-    let mut reset = use_signal(|| None::<(u64, document::Eval)>);
-    use_drop(move || {
-        if let Some((_, eval)) = *reset.peek() {
-            let _ = eval.send(());
-        }
-    });
     let CodeHeader {
         language,
         label,
         source,
     } = header;
     let language = language.as_deref();
-    let copied = reset.read().is_some();
+    #[cfg(target_arch = "wasm32")]
+    let (copied, copy_code) = copy::use_copy_code(button_id.clone(), source, copied_label.clone());
+    #[cfg(not(target_arch = "wasm32"))]
+    let (copied, copy_code) = {
+        let _ = source;
+        (false, use_callback(|_: MouseEvent| {}))
+    };
     let glyph = resolve_icon(
         if copied { "check" } else { "copy" },
         IconRequest {
@@ -80,26 +77,7 @@ fn CodeBlockHeader(index: usize, header: CodeHeader) -> Element {
                 label: if copied { copied_label.clone() } else { copy_label.clone() },
                 tooltip: copy_label,
                 icon: rsx! { Icon { size: IconSize::Small, icon: glyph } },
-                onclick: move |_| {
-                    let write = document::eval(include_str!("copy_stored_code.js"));
-                    if write.send(&source).is_err() { return; }
-                    let announcement = (button_id.clone(), copied_label.clone());
-                    spawn(async move {
-                        if !write.join::<bool>().await.unwrap_or(false) { return; }
-                        let generation = reset.peek().map_or(0, |(generation, previous)| {
-                            let _ = previous.send(());
-                            generation.wrapping_add(1)
-                        });
-                        let timer = document::eval(&format!("{ANNOUNCE_CONTROLLER}\n{}", include_str!("reset_copy_feedback.js")));
-                        if timer.send(announcement).is_err() { return; }
-                        reset.set(Some((generation, timer)));
-                        if timer.join::<bool>().await.unwrap_or(false)
-                            && reset.peek().is_some_and(|(current, _)| current == generation)
-                        {
-                            reset.set(None);
-                        }
-                    });
-                },
+                onclick: copy_code,
             }
         }
     }

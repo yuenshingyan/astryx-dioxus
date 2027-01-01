@@ -1,19 +1,23 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use self::compact_touch::use_compact_touch;
 use super::config::{
     PowerSearchChange, PowerSearchChangeType, PowerSearchClause, PowerSearchConfig, describe_filter,
 };
 use super::date_zone::PowerSearchDateContext;
 use super::field_picker::{FieldPicker, FieldSelection};
 use super::filter_editor::{EditTarget, FilterEditor};
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
 use crate::i18n::use_locale;
+use crate::tokenizer::inline::use_inline_controller;
+use crate::utils::dev_warning::dev_warn;
 use crate::{
     AlertDialog, BottomSheet, ElementSize, Field, FieldStatusInput, FieldStatusPlacement,
     InputStatusType, Popover, PopoverTriggerRenderProps, Token, TokenSize,
     TokenizerOverflowBehavior, get_extended_icon,
 };
+
+mod compact_touch;
 
 /// How the configured search field opens its editors.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -184,13 +188,15 @@ pub fn PowerSearchWithConfig(
         (&has_unusable_width, &has_unusable_overflow),
         move |(has_unusable_width, has_unusable_overflow)| {
             if has_unusable_width && cfg!(debug_assertions) {
-                document::eval(
-                    "console.warn('PowerSearch: menu_width has no surface in the bottom-sheet presentation.');",
+                dev_warn(
+                    "PowerSearch",
+                    "menu_width has no surface in the bottom-sheet presentation.",
                 );
             }
             if has_unusable_overflow && cfg!(debug_assertions) {
-                document::eval(
-                    "console.warn('PowerSearch: token_overflow_behavior has no surface in the bottom-sheet presentation.');",
+                dev_warn(
+                    "PowerSearch",
+                    "token_overflow_behavior has no surface in the bottom-sheet presentation.",
                 );
             }
         },
@@ -508,22 +514,10 @@ fn OverflowField(
     children: Element,
 ) -> Element {
     let root = format!("{id}-overflow");
-    let mount_root = root.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    let onmounted = use_inline_controller(None);
     rsx! {
         div { id: root, class: "astryx-tokenizer--configured", "data-overflow": overflow, "data-size": size.as_str(),
-            onmounted: move |_| {
-                let script = format!("{ANNOUNCE_CONTROLLER}\n{}", include_str!("../tokenizer/inline.js"));
-                let mut eval = document::eval(&script);
-                let _ = eval.send((&mount_root, &id));
-                controller.set(Some(eval));
-                spawn(async move { while eval.recv::<String>().await.is_ok() {} });
-            },
+            onmounted,
             {children}
         }
     }
@@ -531,17 +525,6 @@ fn OverflowField(
 
 #[component]
 fn CompactTouchObserver(on_change: EventHandler<bool>) -> Element {
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    rsx! { span { hidden: true, onmounted: move |_| {
-        let mut eval = document::eval(include_str!("compact_touch.js"));
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(matches) = eval.recv::<bool>().await { on_change.call(matches); }
-        });
-    } } }
+    let onmounted = use_compact_touch(on_change);
+    rsx! { span { hidden: true, onmounted } }
 }

@@ -2,6 +2,29 @@
 
 Reusable Astryx UI components for Dioxus 0.7.
 
+The Rust browser factory `create_pan_gesture` reports horizontal, vertical, or
+unrestricted drags from touch, mouse, and pen input. Its owned handle cancels an
+active drag and removes its attachment on destruction. Run
+`dx serve --example pan_gesture --web --port 8297` for the standalone example.
+The `use_pan_gesture` hook owns mounted attachment, committed callback updates,
+axis and node replacement, and silent unmount cleanup. Its `UsePanGesture` handle
+reports recoverable attachment errors. The example includes a hook-owned surface
+with axis, visibility, and node-replacement controls. This does not complete the
+full gesture migration.
+
+The `use_animator` hook wraps the existing animator factory with component-owned
+attachment and cleanup. Its handle exposes animation, coast, immediate-value,
+reading, and stop operations without exposing destruction. Replacing or removing
+the mounted HTML element resets the model to rest. `examples/use_animator.rs`
+contains a standalone application with animation and surface-replacement controls.
+
+`use_keyboard_hint` teaches a composite's arrow navigation once per mounted
+instance. Bind its mounted, focus, blur and key handlers to the container and
+render its hint element unconditionally. Keyboard focus reveals the shared
+anchored surface; internal focus reanchors it. Arrows, Escape, focus leaving,
+or an explicitly supplied timeout spend the hint. There is no default timeout.
+`examples/use_keyboard_hint.rs` composes it with the existing roving-focus hook.
+
 [Static Typeahead sources](docs/create-static-source-port.md) provide pure label/keyword
 search and explicit, scope-checked adaptation to the existing Typeahead API.
 The additive [source-backed palette](docs/command-palette-source-port.md) now
@@ -213,14 +236,14 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/chat/`: [ChatSystemMessage](docs/chat-system-message-port.md) for transcript notices and [ChatSendButton](docs/chat-send-button-port.md) for standalone send/stop actions. [ChatMessageMetadata](docs/chat-message-metadata-port.md) adds timestamp, footer, and delivery status slots. [ChatMessage](docs/chat-message-port.md) supplies named articles and sender context. [ChatMessageBubble](docs/chat-message-bubble-port.md) adds filled and ghost surfaces. [ChatMessageList](docs/chat-message-list-port.md) provides a focusable transcript log. [ChatLayoutScrollButton](docs/chat-layout-scroll-button-port.md) adds a caller-controlled scroll action. [ChatLayout](docs/chat-layout-port.md) supports internal, parent, and document scrolling with a bottom composer dock. [ChatDictationButton](docs/chat-dictation-button-port.md) displays caller-owned listening state. [ChatTokenizedText](docs/chat-tokenized-text-port.md) renders inline token replacements. [ChatComposerTokenElement](docs/chat-composer-token-element-port.md) renders noneditable inline composer tokens. [ChatToolCalls](docs/chat-tool-calls-port.md) displays tool status and expandable results. [ChatComposerDrawer](docs/chat-composer-drawer-port.md) adds inline disclosure for supplementary composer content. [ChatComposerInput](docs/chat-composer-input-port.md) adds native draft entry, history, keyboard submission, attachments, and speech recognition examples. [ChatComposer](docs/chat-composer-port.md) connects the input and Send/Stop actions with a shared draft. List-to-message density now inherits on omission, with explicit message overrides. Composer token integration and full older-message-loading acceptance remain pending.
 - `src/toast/`: [Toast](docs/toast-port.md), with an inline preview, an imperative queue through `ToastViewport` or `LayerProvider`, and seven source-derived examples. Renderer-free fallback mounting and interactive modal rehosting remain open.
 - `src/hover_card/`: [Hover Card](docs/hover-card-port.md), with supplementary previews on hover, focus, and eligible taps. `HoverCardWithOptions` adds trigger and visibility policies; `use_hover_card` binds a caller-rendered trigger. Browser verification, fullstack hydration, and shared Escape routing remain open.
-- `src/layer/`: [LayerProvider](docs/layer-provider-port.md) supplies inherited viewport insets for Popover sizing and reserved-edge placement and provides the root Toast host.
+- `src/layer/`: `use_layer` supplies typed context and fixed layers, retained marker-based hosting, optional lazy mounting, logical CSS anchoring, viewport gutters, browser-dismissal reconciliation, and software-keyboard clearance. `examples/use_layer.rs` demonstrates retained, lazy, and fixed surfaces. [LayerProvider](docs/layer-provider-port.md) supplies inherited viewport insets and the root Toast host.
 - `src/popover/`: [Popover](docs/popover-port.md), with anchored dialog or caller-owned semantics, logical alignment, and explicit, automatic, or sibling triggers. Shared layer stacking and adaptive sheet presentation remain open.
 - `src/dialog/`: [Dialog](docs/dialog-port.md) and [DialogHeader](docs/dialog-header-port.md), with native modal dismissal and title focus. The additive [imperative hook core](docs/use-imperative-dialog-port.md) covers lifecycle/options and a functional showcase; [viewport entrance input](docs/layer-entrance-input-port.md) is a partial Layer-owned prerequisite. [Named Layer text/structure resets](docs/layer-resets-port.md) now apply to both Dialog modes. The approved [automatic title-naming core](docs/dialog-naming-port.md) makes `Dialog.label` omission-aware; direct `DialogProps` values now use `Option<String>`. Naming/hydration identity proof, the provider audit, full input-hold/modal hosting and the full source examples remain prerequisites. Nested-modal integration and transitions remain pending.
 - `src/alert_dialog/`: [AlertDialog](docs/alert-dialog-port.md), a confirmation dialog with initial Cancel focus and a caller-owned action.
 - `src/lightbox/`: [Lightbox](docs/lightbox-port.md), with the original fullscreen image API and a configured viewer for galleries, native video, and image zoom and pan. Browser and device verification remain open.
 - `src/bottom_sheet/`: [Bottom Sheet](docs/bottom-sheet-port.md), with modal and nonmodal presentation, drag detents, and standalone stack and replacement flows. Browser and device verification remain open. The [Bottom Sheet Switcher](docs/bottom-sheet-switcher-port.md) remains a compatibility API; prefer standalone sheets for new flows.
 - `src/drawer/`: [Drawer](docs/drawer-port.md) and [DrawerHeader](docs/drawer-header-port.md), with controlled modal and non-modal panels, responsive width budgets, and caller-owned close actions. Browser verification and compatibility limits are documented in the port notes.
-- `src/nav_menu/`: [NavHeadingMenu](docs/nav-heading-menu-port.md) and [NavHeadingMenuItem](docs/nav-heading-menu-item-port.md), with inline keyboard navigation and link and action rows. Heading popover integration remains pending.
+- `src/nav_menu/`: [NavHeadingMenu](docs/nav-heading-menu-port.md) and [NavHeadingMenuItem](docs/nav-heading-menu-item-port.md), with custom menu rows, disabled-row keyboard navigation, buffered typeahead, shared pointer selection, and overflow-aware touch scrolling. Heading popovers supply dismissal callbacks. Expanded side headings retain their menu on selection. Public props remain unchanged.
 - `src/overlay/`: [Overlay](docs/overlay-port.md), with desktop reveal and controlled scrim visibility. Touch and OverlayRegion integration remain pending.
 - `src/power_search/`: [Power Search](docs/power-search-port.md), with a backward-compatible filter form, configured token field, typed local editors, staged bottom-sheet workflow, and controlled/preset/full-featured/table recipes. The additive [typed configuration hook](docs/use-power-search-config-port.md) now powers the Directory without replacing legacy helpers. Full date/time/entity/item-list editor, async-source and presentation parity remain open.
 - `src/tokenizer/`: [Tokenizer](docs/tokenizer-port.md), with local search and removable tokens. Async sources and touch-sheet presentation remain open.
@@ -266,9 +289,9 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/dropdown_menu/`: [Dropdown Menu](docs/dropdown-menu-port.md) provides data and compound menus with anchored flyouts, controlled visibility, custom triggers, and adaptive sheets with drill-in. [DropdownMenuDivider](docs/dropdown-menu-divider-port.md), [DropdownMenuGroup](docs/dropdown-menu-group-port.md) (also [ContextMenuGroup](docs/context-menu-group-port.md)), [DropdownMenuRadioGroup](docs/dropdown-menu-radio-group-port.md), [DropdownMenuRadioItem](docs/dropdown-menu-radio-item-port.md), [DropdownMenuCheckboxItem](docs/dropdown-menu-checkbox-item-port.md) (also [ContextMenuCheckboxItem](docs/context-menu-checkbox-item-port.md)), and [DropdownMenuItem action and destination rows](docs/dropdown-menu-item-port.md), also exported as [ContextMenuItem](docs/context-menu-item-port.md). [Dropdown Menu Submenu](docs/dropdown-sub-menu-port.md) supplies the compound submenu rows. The Dropdown Menu follow-up is source-compared but its browser and visual checks remain open.
 - `src/scrollable_area/`: [ScrollableArea](docs/scrollable-area-port.md), with a native viewport, logical scroll axes, and overflow-dependent keyboard access.
 - `src/layout/`: [Layout](docs/layout-port.md), [LayoutContent](docs/layout-content-port.md), LayoutHeader, LayoutFooter, [LayoutPanel](docs/layout-panel-port.md), and shared padding helpers. Panel resize integration remains pending.
-- `src/layer/`: the LayerContentBoundary surface-context utility and [entrance-only input holds](docs/layer-entrance-input-port.md), with shared utilities under `src/utils/` and [named text/structure styles](docs/layer-resets-port.md) under `assets/styles/layer/`; not a completed Layer/Popover component.
+- `src/layer/`: LayerContentBoundary resets surface contexts. [Entrance-only input holds](docs/layer-entrance-input-port.md), shared utilities, and [named text/structure styles](docs/layer-resets-port.md) remain with their source owners. The public layer hook does not imply completion of Popover, Tooltip, or the remaining dependent components.
 - `src/size_context/`: Astryx's shared size context/provider.
-- `src/link/`: Link, [LinkProvider](docs/link-provider-port.md), shared renderer types, target/rel handling, and linkification.
+- `src/link/`: Link, [LinkProvider](docs/link-provider-port.md), shared renderer types, target/rel handling, and linkification. Providers support nearest-scope inheritance, explicit control overrides, live renderer changes and native-anchor resets through `LinkComponent::Native`. Built-in link controls check both destinations before router handoff and omit router-only metadata from native roots. `LinkRouterDestinationValue` retains application-owned route objects through the existing `to` attribute channel; `href` remains the canonical native URL. The Link Provider showcase includes nested/native scopes, typed routes and a caller-owned navigation action.
 - `src/text/`, `src/theme/`: Text typography and truncation support, upstream-owned type definitions, [MediaTheme](docs/media-theme-port.md), and [SyntaxTheme](docs/syntax-theme-port.md) for scoped syntax palettes. [Theme](docs/theme-port.md) provides stylesheet-backed scopes; root and portal synchronization remain open.
 - `src/hooks/`, `src/tooltip/`: shared press/tooltip renderer bridges under their source owners, plus [Tooltip’s inline-text path](docs/tooltip-inline-port.md), [hook identity/render options and visible-hold announcements](docs/use-tooltip-port.md), [development warnings](docs/use-dev-warning-port.md), [merged refs](docs/use-merged-refs-port.md), and the standalone [single-row overflow hook](docs/use-overflow-port.md). Hook and utility owners remain separate; documented subset, hydration, source appearance and actual-speech gates remain open.
 - `src/hooks/use_container_reveal.rs`: [useContainerReveal](docs/use-container-reveal-port.md), a CSS-only scoped hover/focus reveal hook with live options, nested isolation, dwell timing and the pinned three-file row-actions recipe. Six detail requirements are verified and published in PR #504; full-parent gates remain open. The isolated fixture runs with `dx serve --example container_reveal --web`.
@@ -295,13 +318,30 @@ CSS styles target HTML/webview output, not a native renderer.
 
 ```sh
 python3 scripts/bundle_styles.py --check
-python3 scripts/bundle_runtime_modules.py --check
+python3 scripts/check_rust_runtime.py
 cargo fmt --check
-cargo check --lib --no-default-features
-cargo test
-cargo clippy --all-targets -- -D warnings
-cargo check --example showcase --target wasm32-unknown-unknown
+cargo check --locked --lib --no-default-features
+cargo check --locked --lib --no-default-features --target wasm32-unknown-unknown
+cargo clippy --locked --lib --no-default-features --target wasm32-unknown-unknown -- -D warnings
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+cargo check --locked --example showcase --target wasm32-unknown-unknown
 ```
+
+### Internal motion probes
+
+Default component builds keep motion internals private. The optional `motion-internals` feature exposes hidden, unstable namespaces for repository probes. It also includes retained reference math, registry inspection, and typed custom animation channels. These are not supported application APIs.
+
+The motion and factory probes link the library instead of recompiling private source trees. Enable the feature for `motion_contract_probe`, `motion_foundation`, and `create_animator`:
+
+```sh
+dx build --locked --web --features motion-internals --example motion_contract_probe
+dx build --locked --web --release --features motion-internals --example motion_contract_probe
+dx serve --locked --web --features motion-internals --example motion_foundation
+cargo clippy --locked --features motion-internals --example motion_contract_probe --example motion_foundation --example create_animator --target wasm32-unknown-unknown -- -D warnings
+```
+
+CI retains the default checks above. It also builds and checks the probe configuration and runs every existing motion and factory contract assertion. Browser assertions and numeric tolerances remain unchanged.
 
 AspectRatio's offline suite: `python3 /tmp/astryx-interactive-cards-reference/browser_lock.py node tests/aspect_ratio.browser.mjs`
 against its own `aspect_ratio` example on port 8092; provenance-only check:

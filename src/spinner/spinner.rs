@@ -144,7 +144,7 @@ pub fn Spinner(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-spinner-{}", current_scope_id().0));
-    let rotor_mounted = use_rotation_phase(id.clone());
+    let rotor_mounted = use_rotation_phase();
     let has_conflicting_labels = label.is_some() && label_content.is_some();
     let visible_label = match (label, label_content) {
         (Some(text), _) if !text.trim().is_empty() => Some(VisibleLabel::Text(text)),

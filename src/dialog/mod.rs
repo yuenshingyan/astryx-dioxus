@@ -1,5 +1,8 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod component;
 mod dialog_context;
+#[cfg(target_arch = "wasm32")]
 mod dialog_dismissal;
 mod dialog_header;
 mod use_imperative_dialog;

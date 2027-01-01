@@ -4,12 +4,23 @@ use std::str::FromStr;
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::wasm_bindgen;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::{JsCast, JsValue};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{JSON, Object, Reflect, parse_float};
+#[cfg(target_arch = "wasm32")]
+use web_sys::{Element, Window, window};
 
 use super::{ResizePercentLimit, ResizeSize};
+#[cfg(target_arch = "wasm32")]
+use crate::utils::shared_resize_observer::ResizeObserverEntry;
 
 pub(super) const SERVER_BASIS: f64 = 1200.0;
 pub(super) const DEFAULT_SIZE_FALLBACK: f64 = 250.0;
 pub(super) const DEFAULT_MIN: f64 = 50.0;
+
+#[cfg(target_arch = "wasm32")]
+const STORAGE_KEY_PREFIX: &str = "astryx-resizable:";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct PersistedState {
@@ -17,8 +28,8 @@ pub(super) struct PersistedState {
     pub(super) is_collapsed: Option<bool>,
 }
 
+#[cfg(any(target_arch = "wasm32", test))]
 impl PersistedState {
-    #[cfg(any(target_arch = "wasm32", test))]
     fn decode(value: &str) -> Option<Self> {
         let (size, collapse) = value.split_once('|')?;
         let size = if size.is_empty() {
@@ -37,17 +48,66 @@ impl PersistedState {
 }
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/resizable/resizable_model_storage.js")]
+#[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(js_name = loadResizableState)]
-    fn load_storage(key: &str) -> Option<String>;
-    #[wasm_bindgen(js_name = persistResizableState)]
-    fn persist_storage(key: &str, size: f64, is_collapsed: bool);
+    #[wasm_bindgen(extends = Window, js_name = Window)]
+    type StorageWindow;
+
+    #[wasm_bindgen(method, getter, structural, catch, js_name = localStorage)]
+    fn local_storage(this: &StorageWindow) -> Result<Option<ResizableStorage>, JsValue>;
+
+    #[wasm_bindgen(js_name = Storage)]
+    type ResizableStorage;
+
+    #[wasm_bindgen(method, structural, catch, js_name = getItem)]
+    fn get_item(this: &ResizableStorage, key: &str) -> Result<Option<String>, JsValue>;
+
+    #[wasm_bindgen(method, structural, catch, js_name = setItem)]
+    fn set_item(this: &ResizableStorage, key: &str, value: &str) -> Result<(), JsValue>;
+}
+
+#[cfg(target_arch = "wasm32")]
+fn local_storage() -> Option<ResizableStorage> {
+    window()?
+        .unchecked_ref::<StorageWindow>()
+        .local_storage()
+        .ok()?
 }
 
 pub(super) fn load_persisted_state(key: &str) -> Option<PersistedState> {
     #[cfg(target_arch = "wasm32")]
-    return load_storage(key).and_then(|value| PersistedState::decode(&value));
+    {
+        let raw = local_storage()?
+            .get_item(&format!("{STORAGE_KEY_PREFIX}{key}"))
+            .ok()??;
+        let saved = JSON::parse(&raw).ok()?;
+        if let Some(size) = saved.as_f64() {
+            if !size.is_finite() {
+                return None;
+            }
+            // A legacy zero stores collapse but not an expanded size.
+            return if size == 0.0 {
+                PersistedState::decode("|1")
+            } else {
+                PersistedState::decode(&format!("{size}|u"))
+            };
+        }
+        if !saved.is_object() {
+            return None;
+        }
+        let size = Reflect::get(&saved, &"size".into())
+            .ok()?
+            .as_f64()
+            .filter(|size| size.is_finite() && *size > 0.0);
+        let is_collapsed =
+            Reflect::get(&saved, &"isCollapsed".into()).ok()?.as_bool() == Some(true);
+        match (size, is_collapsed) {
+            (Some(size), true) => PersistedState::decode(&format!("{size}|1")),
+            (Some(size), false) => PersistedState::decode(&format!("{size}|0")),
+            (None, true) => PersistedState::decode("|1"),
+            (None, false) => None,
+        }
+    }
     #[cfg(not(target_arch = "wasm32"))]
     {
         let _ = key;
@@ -57,9 +117,54 @@ pub(super) fn load_persisted_state(key: &str) -> Option<PersistedState> {
 
 pub(super) fn persist_state(key: &str, size: f64, is_collapsed: bool) {
     #[cfg(target_arch = "wasm32")]
-    persist_storage(key, size, is_collapsed);
+    if let Some(storage) = local_storage() {
+        let record = Object::new();
+        if matches!(
+            Reflect::set(&record, &"size".into(), &size.into()),
+            Ok(true)
+        ) && matches!(
+            Reflect::set(&record, &"isCollapsed".into(), &is_collapsed.into()),
+            Ok(true)
+        ) && let Ok(json) = JSON::stringify(&record)
+        {
+            let _ = storage.set_item(&format!("{STORAGE_KEY_PREFIX}{key}"), &String::from(json));
+        }
+    }
     #[cfg(not(target_arch = "wasm32"))]
     let _ = (key, size, is_collapsed);
+}
+
+/// Native entries use logical axes. The registration read deliberately uses
+/// physical client dimensions minus padding, matching the source fallback.
+#[cfg(target_arch = "wasm32")]
+pub(super) fn measure_content_box(
+    view: &Window,
+    element: &Element,
+    is_vertical: bool,
+    entry: Option<&ResizeObserverEntry>,
+) -> Option<f64> {
+    if let Some(entry) = entry
+        && let Ok(boxes) = Reflect::get(entry.as_ref(), &"contentBoxSize".into())
+        && let Ok(first) = Reflect::get(&boxes, &0.into())
+        && first.is_truthy()
+    {
+        let axis = if is_vertical {
+            "blockSize"
+        } else {
+            "inlineSize"
+        };
+        return Reflect::get(&first, &axis.into()).ok()?.as_f64();
+    }
+    let style = view.get_computed_style(element).ok()??;
+    let (client, start, end) = if is_vertical {
+        (element.client_height(), "padding-top", "padding-bottom")
+    } else {
+        (element.client_width(), "padding-left", "padding-right")
+    };
+    let start = parse_float(&style.get_property_value(start).ok()?);
+    let end = parse_float(&style.get_property_value(end).ok()?);
+    let extent = f64::from(client) - start - end;
+    extent.is_finite().then_some(extent)
 }
 
 /// Why an atomic Resizable measurement could not be parsed.

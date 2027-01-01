@@ -1,3 +1,6 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
 mod chat_composer;
 mod chat_composer_drawer;
 mod chat_composer_input;

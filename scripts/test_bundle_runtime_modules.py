@@ -8,9 +8,12 @@ from unittest.mock import patch
 
 import bundle_runtime_modules as bundle
 from bundle_runtime_modules import (
-    ANCHOR_SOURCE, LAYER_OUTPUT, OUTPUT, PRESENTATION_SOURCE, ROOT, SOURCE,
+    ANCHOR_SOURCE, FIXTURE_ROOT as ROOT, LAYER_OUTPUT, OUTPUT, PRESENTATION_SOURCE, SOURCE,
     layer_module_source, module_source,
 )
+
+# These fixtures exercise the historical Python bundler, not the Rust library engine.
+HISTORICAL_CHECK_ARGS = ['--check', '--historical-fixture']
 
 
 class RuntimeModuleTests(unittest.TestCase):
@@ -38,7 +41,7 @@ class RuntimeModuleTests(unittest.TestCase):
                 (root / path).write_text('// fixture\n')
             (root / LAYER_OUTPUT).write_text(layer_module_source('// fixture\n', '// fixture\n'))
             output = root / OUTPUT
-            with patch.object(bundle, 'ROOT', root), patch.object(sys, 'argv', ['bundle_runtime_modules.py', '--check']):
+            with patch.object(bundle, 'FIXTURE_ROOT', root), patch.object(sys, 'argv', ['bundle_runtime_modules.py', *HISTORICAL_CHECK_ARGS]):
                 with self.assertRaises(SystemExit) as missing:
                     bundle.main()
                 self.assertEqual(missing.exception.code, 1)
@@ -83,7 +86,7 @@ class RuntimeModuleTests(unittest.TestCase):
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text('// fixture\n')
             (root / OUTPUT).write_text(module_source('// fixture\n'))
-            with patch.object(bundle, 'ROOT', root), patch.object(sys, 'argv', ['bundle_runtime_modules.py', '--check']):
+            with patch.object(bundle, 'FIXTURE_ROOT', root), patch.object(sys, 'argv', ['bundle_runtime_modules.py', *HISTORICAL_CHECK_ARGS]):
                 with self.assertRaises(SystemExit) as missing:
                     bundle.main()
                 self.assertEqual(missing.exception.code, 1)
@@ -98,7 +101,7 @@ class RuntimeModuleTests(unittest.TestCase):
         output = ROOT / OUTPUT
         before = output.read_bytes()
         layer_before = (ROOT / LAYER_OUTPUT).read_bytes()
-        result = subprocess.run([sys.executable, '-B', str(Path(__file__).with_name('bundle_runtime_modules.py')), '--check'],
+        result = subprocess.run([sys.executable, '-B', str(Path(__file__).with_name('bundle_runtime_modules.py')), *HISTORICAL_CHECK_ARGS],
                                 cwd=ROOT, capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         self.assertEqual(output.read_bytes(), before)

@@ -580,3 +580,30 @@ fn render_link(node: &Object, kind: &str, body: Element) -> Rendered {
         rsx! { a { href, target, rel: protected_rel.as_deref().or(rel), title: text(node, "title"), {body} } },
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use dioxus::prelude::*;
+
+    use super::render;
+
+    #[test]
+    fn stored_copy_payload_excludes_language_and_extra_display_breaks() {
+        fn app() -> Element {
+            let value = r#"{"root":{"type":"root","children":[
+                {"type":"code","language":"rust","children":[
+                    {"type":"tab"},{"type":"code-highlight","text":"<&> 👩‍💻"},
+                    {"type":"linebreak"},{"type":"text","text":"end\r\n"},{"type":"linebreak"}
+                ]},
+                {"type":"code","language":"plaintext","children":[]}
+            ]}}"#;
+            let (content, headers) = render(value, &[], &[], &[]).unwrap();
+            assert_eq!(headers[0].source, "\t<&> 👩‍💻\nend\r\n\n");
+            assert_eq!(headers[1].source, "");
+            content
+        }
+
+        let mut dom = VirtualDom::new(app);
+        dom.rebuild_in_place();
+    }
+}

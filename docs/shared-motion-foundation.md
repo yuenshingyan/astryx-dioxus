@@ -1,5 +1,21 @@
 # Private shared motion foundation
 
+## Rust-only runtime ownership follow-up
+
+The live implementation is Rust; the ES-module workflow and inventory figures below are retained historical checkpoint evidence, not current build instructions or migration counts.
+
+The optional `motion-internals` Cargo feature exposes hidden, unstable namespaces for repository probes. Default builds keep the motion module private and omit reference-only math, registry inspection, and the custom-channel capability that has no current component consumer. Probe builds retain those implementations and link the library itself instead of recompiling private source trees. The `motion_contract_probe`, `motion_foundation`, and `create_animator` examples require this feature for WebAssembly builds. No dependency, warning suppression, component prop, or serialized value changed.
+
+Spring tracks retain the physics returned by their solved curve for later rebasing. Resizable pane releases use the canonical relative-velocity conversion after their existing finite-distance validation. The timing facade owns its shared table instance and assembles the full timing table with the same exported press object; isolated contract instances keep their own caches. The Rust-only frozen legacy timing shape now lives in the existing contract-probe export, not the production table. Its exported shape, frozen objects, cached identity, and canonical curve are preserved.
+
+The shared settle-duration calculation now consumes the already-solved movement used for rendering; the existing JS-facing probe interfaces still resolve and validate their role inputs at the boundary. The root marker writer consumes the canonical private attribute properties, without introducing a new Theme policy. Decay coefficients derive from the retained validated rate. Distance settling reuses the speed-threshold clock only when conversion preserves the ratio exactly; subnormal, overflow, and near-rest cases retain the original distance expression. New boundary tests preserve the old clock's floating-point result, including zero endpoints. Switch scale/opacity velocity uses the canonical normalized-coordinate conversion when carrying its value into a resized unit interval.
+
+Timing registration now shares an explicit full/fade-only selection in its original owner. Fade registration still publishes only `timing.curves.move`; the mandatory 200 ms duration remains outside role scaling. The CSS easing parser owns the shared cubic-Bézier grammar, while role values still reject CSS keywords and non-Bézier easing.
+
+The unchanged math, role (debug/release), server-factory, and Rust-boundary contracts pass. Full native tests and strict native all-target Clippy pass. Real browser release-glide, ProgressBar theme timing, Switch motion, foundation, compositor, and reduction suites pass. Theme root lifecycle, BottomSheet release/closure, and unchanged Switch browser cases also pass. The Lightbox coast test establishes a visible, focused page before frame-clock waits; its earlier timeout and the subnormal-test failure remain in evidence, with no automatic retry or weakened assertion. Default WASM lint and strict checks of all probe examples now pass. All unchanged math, role, server-factory, and Rust-boundary contract cases pass against the linked library. Full CI, device, appearance, and inventory acceptance remain separate. The initial exact-paint failures remain in evidence: standalone dark/0 differed in 2,400 channel bytes, and showcase light/2 differed in 18 channel bytes. The standalone caller's inherited text color is corrected, and all eight standalone wrappers now match exactly. The integrated showcase still fails. Ordinary-effect replacement now cancels before inline writes, endpoint timers request frame-aligned retirement, and promotion deadlines remain anchored to scheduled motion ends. Unchanged model and browser regressions pass. The zero-difference paint assertions remain unchanged. No warning suppression or dummy runtime caller is used.
+
+## Historical checkpoint
+
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`.
 Base: public main `8b9523e805ab39585c0b6456ae1b865322f4ab05`.
 

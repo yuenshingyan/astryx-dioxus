@@ -138,11 +138,9 @@ fn HistoryTranscript() -> Element {
     let mut newest = use_signal(|| 12);
     let load_older = use_callback(move |()| -> Pin<Box<dyn Future<Output = ()>>> {
         Box::pin(async move {
-            let _ = document::eval(
-                "await new Promise(resolve => setTimeout(resolve, 2000)); return true;",
-            )
-            .await;
-            oldest -= 1;
+            if wait_for(Some((2000, ()))).1.await.is_some() {
+                oldest -= 1;
+            }
         })
     });
     rsx! {
@@ -172,6 +170,8 @@ fn HistoryTranscript() -> Element {
         }
     }
 }
+
+use super::demo_async::wait_for;
 
 #[component]
 pub(super) fn ChatMessageListExamples() -> Element {

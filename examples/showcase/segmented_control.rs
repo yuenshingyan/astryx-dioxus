@@ -16,6 +16,7 @@ pub(super) fn SegmentedControlExamples() -> Element {
             SegmentedControlIconOnly {}
             SegmentedControlWithIcons {}
             NarrowCard {}
+            SelectionMotionExample {}
             h3 { "Disabled group" }
             SegmentedControl { label: "Archived workspace view", value: "grid", on_change: |_| {},
                 is_disabled: true, disabled_message: "Views cannot be changed in an archived workspace.",
@@ -127,6 +128,32 @@ fn NarrowCard() -> Element {
                     Text { color: TextColor::SECONDARY, "{summary}" }
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn SelectionMotionExample() -> Element {
+    let mut value = use_signal(|| "grid".to_owned());
+    let mut is_shown = use_signal(|| true);
+    let mut should_accept = use_signal(|| true);
+    rsx! {
+        h3 { "SegmentedControl — Selection motion and caller ownership" }
+        div { id: "segmented-motion-example", style: "padding:var(--spacing-6);",
+            if is_shown() {
+                SegmentedControl { label: "Selection motion", value: value(),
+                    on_change: move |next| { if should_accept() { value.set(next); } },
+                    SegmentedControlItem { value: "grid", label: "Grid" }
+                    SegmentedControlItem { value: "list", label: "List" }
+                    SegmentedControlItem { value: "table", label: "Table" }
+                }
+            }
+            button { id: "segmented-motion-accept", "aria-pressed": should_accept().to_string(),
+                onclick: move |_| should_accept.toggle(), "Accept requested changes" }
+            button { id: "segmented-motion-value", onclick: move |_| {
+                value.set(if value() == "grid" { "list".to_owned() } else { "grid".to_owned() });
+            }, "Change caller selection" }
+            button { id: "segmented-motion-mount", onclick: move |_| is_shown.toggle(), "Mount or remove selection" }
         }
     }
 }

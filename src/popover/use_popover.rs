@@ -1,4 +1,16 @@
+#[cfg(target_arch = "wasm32")]
+use std::cell::RefCell;
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
+
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::Element;
+
+#[cfg(target_arch = "wasm32")]
+use super::browser::{Controller, Presentation};
+#[cfg(target_arch = "wasm32")]
+use crate::layer::use_layer_depth;
 
 pub(crate) fn use_popover(
     id: String,
@@ -26,28 +38,40 @@ pub(crate) fn use_popover_runtime(
             }
         }
     });
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    let mount = use_callback(move |_event: MountedEvent| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-        let mut eval = document::eval(if is_component {
-            include_str!("popover.js")
-        } else {
-            include_str!("use_popover.js")
+    #[cfg(target_arch = "wasm32")]
+    let mount = {
+        let depth = use_layer_depth();
+        let controller = use_hook(|| Rc::new(RefCell::new(None::<Controller>)));
+        let cleanup = controller.clone();
+        use_drop(move || {
+            let previous = cleanup.borrow_mut().take();
+            drop(previous);
         });
-        let _ = eval.send(id.clone());
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(next) = eval.recv::<bool>().await {
-                request.call(is_component && next);
+        let configured = controller.clone();
+        use_effect(use_reactive((&depth,), move |(depth,)| {
+            if let Some(controller) = configured.borrow().as_ref() {
+                controller.set_depth(depth);
             }
-        });
-    });
+        }));
+        use_callback(move |event: MountedEvent| {
+            let previous = controller.borrow_mut().take();
+            drop(previous);
+            let Some(panel) = event.data().downcast::<Element>().cloned() else {
+                return;
+            };
+            let presentation = if is_component {
+                Presentation::Component
+            } else {
+                Presentation::Hook
+            };
+            let mounted = Controller::mount(panel, &id, presentation, depth, request);
+            *controller.borrow_mut() = mounted;
+        })
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let mount = {
+        let _ = (id, is_component);
+        use_callback(|_: MountedEvent| {})
+    };
     (open, request, mount)
 }

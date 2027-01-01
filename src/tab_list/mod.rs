@@ -1,5 +1,7 @@
 mod component;
 mod options;
+#[cfg(target_arch = "wasm32")]
+mod overflow;
 mod tab;
 mod tab_list_context;
 mod tab_menu;

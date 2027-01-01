@@ -5,6 +5,8 @@ use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
 use super::checkbox_list_context::{CheckboxListSettings, use_checkbox_list_context};
+#[cfg(target_arch = "wasm32")]
+use super::required_group::use_required_group;
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormLayoutDirection};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
 use crate::input_group::input_group_internal_context::InputGroupInternalContext;
@@ -101,8 +103,8 @@ pub fn CheckboxList(
             .is_some_and(|status| status.status_type == InputStatusType::Error),
     });
     let is_required = is_required && !is_optional;
-    let validation_mounted =
-        use_required_group(id.clone(), is_required && !is_disabled && !is_read_only);
+    #[cfg(target_arch = "wasm32")]
+    let validation_mounted = use_required_group(is_required && !is_disabled && !is_read_only);
     let has_container_slot = try_consume_context::<InputGroupInternalContext>().is_none()
         && !try_consume_context::<FormLayoutContext>()
             .is_some_and(|context| context().direction == FormLayoutDirection::HorizontalLabels);
@@ -187,6 +189,7 @@ pub fn CheckboxList(
                 "aria-disabled": aria_disabled, "data-astryx-checkbox-list": group_id.clone(),
                 "data-astryx-feedback-id": group_id, "data-astryx-rendered-tooltip": disabled_reason_id.is_some().then_some(""),
                 onmounted: move |event: MountedEvent| {
+                    #[cfg(target_arch = "wasm32")]
                     validation_mounted.call(event.clone());
                     tooltip_mounted.call(event);
                 },
@@ -196,34 +199,6 @@ pub fn CheckboxList(
             {tooltip}
         }
     }
-}
-
-fn use_required_group(id: String, needs_validation: bool) -> EventHandler<MountedEvent> {
-    let mut is_mounted = use_signal(|| false);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    use_effect(use_reactive(&needs_validation, move |needs_validation| {
-        let previous = *controller.peek();
-        if is_mounted() && needs_validation {
-            if previous.is_none() {
-                let eval = document::eval(concat!(
-                    include_str!("../utils/shared_mutation_observer.js"),
-                    "\n",
-                    include_str!("required_group.js"),
-                ));
-                let _ = eval.send(&id);
-                controller.set(Some(eval));
-            }
-        } else if let Some(eval) = previous {
-            let _ = eval.send(());
-            controller.set(None);
-        }
-    }));
-    use_callback(move |_| is_mounted.set(true))
 }
 
 fn attribute_text<'a>(attributes: &'a [Attribute], name: &str) -> Option<&'a str> {

@@ -1,7 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
+use crate::hooks::use_announce::use_announce;
 use crate::i18n::use_message;
 use crate::{Button, ButtonVariant};
 
@@ -31,15 +31,15 @@ pub fn Pagination(
         "Page {current} of {total}",
     );
     let id = format!("astryx-pagination-{}", current_scope_id().0);
+    let announce = use_announce(&id);
     let change_page = use_callback({
-        let id = id.clone();
         let page_of_total = page_of_total.clone();
         move |target: u32| {
             if is_disabled || target == current || !(1..=total_pages).contains(&target) {
                 return;
             }
             on_change.call(target);
-            announce_page(&id, &page_summary(&page_of_total, target, total_pages));
+            announce.call(page_summary(&page_of_total, target, total_pages));
         }
     });
     if total_pages == 0 {
@@ -75,14 +75,6 @@ pub(super) fn page_summary(template: &str, current: u32, total: u32) -> String {
     template
         .replace("{current}", &current.to_string())
         .replace("{total}", &total.to_string())
-}
-
-pub(super) fn announce_page(id: &str, message: &str) {
-    let eval = document::eval(&format!(
-        "{ANNOUNCE_CONTROLLER}\n{}",
-        include_str!("announce_page.js"),
-    ));
-    let _ = eval.send((id, message));
 }
 
 #[component]

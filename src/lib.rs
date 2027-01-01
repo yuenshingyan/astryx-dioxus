@@ -2,6 +2,24 @@
 //!
 //! Include [`STYLES`] once using `document::Style` in your application root.
 
+#[cfg(all(target_arch = "wasm32", feature = "motion-internals"))]
+use self::motion_internals as motion;
+
+#[cfg(target_arch = "wasm32")]
+pub use gestures::create_pan_gesture;
+pub use gestures::{
+    PanGesture, PanGestureAxis, PanGestureError, PanGestureEvent, PanGestureOptions,
+    PanGestureState, Point as PanGesturePoint,
+};
+
+/// Unstable access for the repository's contract probes. Not a component API.
+#[cfg(all(target_arch = "wasm32", feature = "motion-internals"))]
+#[doc(hidden)]
+pub mod motion_probe_support {
+    pub use super::private_attributes::reduced_motion;
+    pub use super::utils::{dev_warning, flat_tree, node_type, shared_realm};
+}
+
 mod alert_dialog;
 mod animator;
 mod app_shell;
@@ -43,6 +61,7 @@ mod field;
 mod field_status;
 mod file_input;
 mod form_layout;
+mod gestures;
 mod grid;
 mod h_stack;
 mod heading;
@@ -57,6 +76,8 @@ mod input_group;
 mod interactive_role_context;
 mod item;
 mod kbd;
+#[cfg(target_arch = "wasm32")]
+mod keyboard;
 mod layer;
 mod layout;
 mod lightbox;
@@ -66,8 +87,13 @@ mod markdown;
 mod metadata_list;
 mod mobile_nav;
 mod more_menu;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "motion-internals")))]
 mod motion;
+/// Unstable motion owners for repository probes, available only with the opt-in feature.
+#[cfg(all(target_arch = "wasm32", feature = "motion-internals"))]
+#[doc(hidden)]
+#[path = "motion/mod.rs"]
+pub mod motion_internals;
 mod multi_selector;
 mod nav_icon;
 mod nav_menu;
@@ -227,7 +253,7 @@ pub use complex_selector::{
     ComplexSelectorProps, ComplexSelectorRenderContent, ComplexSelectorRenderState,
     ComplexSelectorStartIcon, ComplexSelectorTriggerProps, ComplexSelectorVariant,
 };
-pub use context_menu::{ContextMenu, ContextMenuProps};
+pub use context_menu::{ContextMenu, ContextMenuProps, ContextMenuTriggerAs};
 pub use date_input::{
     DateInput, DateInputChangeAction, DateInputConstraint, DateInputEntryError,
     DateInputEntryErrorKind, DateInputFormat, DateInputNativePicker, DateInputPresentation,
@@ -285,6 +311,7 @@ pub use grid::{
 };
 pub use h_stack::{HStack, HStackProps};
 pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadingLevel};
+pub use hooks::use_animator::{UseAnimator, use_animator};
 pub use hooks::use_announce::{
     AnnouncePoliteness, UseAnnounce, UseAnnounceOptions, use_announce, use_announce_with_options,
 };
@@ -320,6 +347,9 @@ pub use hooks::use_input_status_icon::{
     InputStatusVariant, UseInputStatusIcon, UseInputStatusIconOptions, use_input_status_icon,
 };
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
+pub use hooks::use_keyboard_hint::{
+    KeyboardHintOrientation, UseKeyboardHint, UseKeyboardHintOptions, use_keyboard_hint,
+};
 pub use hooks::use_list_focus::{
     ListFocusItem, ListFocusOrientation, UseListFocus, UseListFocusOptions, use_list_focus,
 };
@@ -337,6 +367,10 @@ pub use hooks::use_merged_refs::{
 pub use hooks::use_overflow::standalone::{
     UseOverflow, UseOverflowBehavior, UseOverflowOptions, use_overflow,
 };
+pub use hooks::use_pan_gesture::{UsePanGesture, use_pan_gesture};
+#[cfg(target_arch = "wasm32")]
+#[doc(hidden)]
+pub use hooks::use_press_feedback::cancel_registered_press_for_probe;
 pub use hooks::use_press_feedback::{
     INTERACTION_OVERLAY_CSS, UsePressFeedback, use_local_press_feedback as use_press_feedback,
 };
@@ -379,8 +413,10 @@ pub use interactive_role_context::{
 pub use item::{Item, ItemAlign, ItemDensity, ItemLabel, ItemLayout, ItemProps, ItemTag};
 pub use kbd::{Kbd, KbdError, KbdText};
 pub use layer::{
-    LayerContentBoundary, LayerDepthProvider, LayerDepthProviderProps, LayerInset, LayerPlacement,
-    LayerProvider, LayerProviderProps,
+    ContextLayer, ContextLayerOptions, ContextLayerRenderProps, FixedLayer, FixedLayerOptions,
+    FixedLayerRenderProps, LayerAlignment, LayerContentBoundary, LayerDepthProvider,
+    LayerDepthProviderProps, LayerError, LayerInset, LayerOptions, LayerPlacement,
+    LayerPositioning, LayerProvider, LayerProviderProps, LayerTag, use_layer,
 };
 pub use layout::{
     Layout, LayoutContent, LayoutContentProps, LayoutFooter, LayoutFooterProps, LayoutHeader,
@@ -395,8 +431,9 @@ pub use lightbox::{
 pub use link::LinkifyRegexError;
 pub use link::{
     Link, LinkComponent, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps,
-    LinkifyCaptures, LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions,
-    linkify, use_link_component, use_linkify, use_safe_link_component,
+    LinkRouterDestination, LinkRouterDestinationValue, LinkifyCaptures, LinkifyError, LinkifyMatch,
+    LinkifyNode, LinkifyPattern, UseLinkifyOptions, linkify, use_link_component, use_linkify,
+    use_safe_link_component,
 };
 pub use list::{List, ListDensity, ListEdge, ListItem, ListItemProps, ListMarkerStyle, ListProps};
 pub use markdown::{
@@ -574,6 +611,8 @@ pub use toast::{
     ToastDismissFn, ToastDismissReason, ToastInset, ToastOptions, ToastPosition, ToastProps,
     ToastType, ToastViewport, ToastViewportProps, use_toast,
 };
+#[doc(hidden)]
+pub use toast::{use_demo_toast_row, use_demo_toast_viewport};
 pub use toggle_button::{
     ToggleButton, ToggleButtonGroup, ToggleButtonGroupProps, ToggleButtonGroupSelection,
     ToggleButtonPressedChangeAction, ToggleButtonProps,

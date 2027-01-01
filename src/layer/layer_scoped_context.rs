@@ -17,6 +17,7 @@ use crate::layout::layout_area_context::LayoutAreaContext;
 use crate::layout::layout_divider_context::LayoutDividerContext;
 use crate::layout::layout_slots_context::{LayoutSlots, LayoutSlotsContext};
 use crate::metadata_list::metadata_list_context::MetadataListContext;
+use crate::nav_menu::nav_menu_context::NavHeadingMenuContext;
 use crate::size_context::{ElementSize, SizeContext};
 use crate::text::text_clamp_context::TextClampContext;
 use crate::toggle_button::ToggleButtonGroupContext;
@@ -52,5 +53,6 @@ pub fn LayerContentBoundary(children: Element) -> Element {
     use_context_provider(|| ButtonEnvironmentContext(Signal::new(ButtonEnvironment::default())));
     use_context_provider(|| TextClampContext(Signal::new(false)));
     use_context_provider(ToggleButtonGroupContext::empty);
+    use_context_provider(NavHeadingMenuContext::empty);
     children
 }

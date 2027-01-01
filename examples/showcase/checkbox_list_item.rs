@@ -5,6 +5,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{CheckboxIndicatorState, CheckboxList, CheckboxListItem, ItemAlign, List};
 
+use super::demo_async::{Settlement, wait_for};
+
 #[component]
 pub(super) fn CheckboxListItemExamples() -> Element {
     rsx! {
@@ -52,7 +54,7 @@ fn CheckboxListItemInteractions() -> Element {
     let mut extras = use_signal(|| 0);
     let mut selection = use_signal(Vec::<String>::new);
     let mut change_requests = use_signal(|| 0);
-    let mut completions = use_signal(Vec::<(u32, document::Eval)>::new);
+    let mut completions = use_signal(Vec::<(u32, Settlement<bool>)>::new);
     rsx! {
         h3 { "Rich content and alignment" }
         div { id: "checkbox-list-item-standalone",
@@ -88,9 +90,9 @@ fn CheckboxListItemInteractions() -> Element {
             change_action: move |next: Vec<String>| -> Pin<Box<dyn Future<Output = ()>>> {
                 let request = *change_requests.peek();
                 Box::pin(async move {
-                    let eval = document::eval("return await dioxus.recv();");
-                    completions.write().push((request, eval));
-                    if matches!(eval.join::<bool>().await, Ok(true)) {
+                    let (settle, result) = wait_for(None);
+                    completions.write().push((request, settle));
+                    if result.await == Some(true) {
                         selection.set(next);
                     }
                     completions.write().retain(|(id, _)| *id != request);
@@ -102,11 +104,11 @@ fn CheckboxListItemInteractions() -> Element {
             CheckboxListItem { id: "checkbox-list-item-backup", label: "Back up preferences", value: "backup" }
         }
         button { id: "checkbox-list-item-settle", r#type: "button", disabled: completions.read().is_empty(),
-            onclick: move |_| { if let Some((_, eval)) = completions.peek().first() { let _ = eval.send(false); } },
+            onclick: move |_| { if let Some((_, settle)) = completions.peek().first() { settle(false); } },
             "Keep previous preferences"
         }
         button { id: "checkbox-list-item-accept", r#type: "button", disabled: completions.read().is_empty(),
-            onclick: move |_| { if let Some((_, eval)) = completions.peek().first() { let _ = eval.send(true); } },
+            onclick: move |_| { if let Some((_, settle)) = completions.peek().first() { settle(true); } },
             "Save preferences"
         }
         output { id: "checkbox-list-item-change-requests", "{change_requests}" }

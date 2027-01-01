@@ -1,8 +1,18 @@
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::throw_val;
+#[cfg(target_arch = "wasm32")]
+use web_sys::Element as DomElement;
 
 use super::ResizableRegion;
+#[cfg(target_arch = "wasm32")]
+use super::resizable_pane::PaneSlot;
+#[cfg(target_arch = "wasm32")]
+use crate::motion::projection::project;
+
 use super::resize_gesture::{Drag, DragStart, InertPanel, is_rtl};
 use crate::i18n::use_message;
+use crate::utils::dev_warning::dev_warn;
 
 /// Axis along which the controlled region grows.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -157,6 +167,13 @@ struct HandleValues {
     is_collapsible: bool,
 }
 
+enum SeparatorAction {
+    Start,
+    End,
+    Toggle,
+    Step { is_growing: bool, is_shifted: bool },
+}
+
 impl HandleRegion {
     fn values(self) -> Option<HandleValues> {
         match self {
@@ -239,8 +256,62 @@ impl HandleRegion {
 
     fn drag(self, active: &Drag, event: &PointerEvent, is_release: bool) {
         let Some(target) = active.target_size(event) else {
+            #[cfg(target_arch = "wasm32")]
+            if is_release && active.is_motion_caught() {
+                if let Self::Reactive(Some(region)) = self
+                    && active.start.was_collapsed
+                    && region.with_state(|state| active.start.size >= state.threshold)
+                {
+                    active.prepare_change(
+                        event,
+                        Some(region.with_state(|state| state.snap(state.min))),
+                    );
+                    region.reopen_held();
+                } else {
+                    active.resume_motion();
+                }
+            }
             return;
         };
+        #[cfg(target_arch = "wasm32")]
+        {
+            let is_held_closing = active.is_motion_caught()
+                && active.start.was_collapsed
+                && matches!(self,Self::Reactive(Some(region)) if region.is_collapsed() && region.with_state(|state|target<state.min));
+            if is_held_closing {
+                active.hold_motion(target);
+                if is_release {
+                    let Self::Reactive(Some(region)) = self else {
+                        return;
+                    };
+                    let projected = project(target, active.release_velocity(event));
+                    if region.with_state(|state| target.min(projected) < state.threshold) {
+                        active.resume_motion();
+                    } else {
+                        active.prepare_change(
+                            event,
+                            Some(region.with_state(|state| state.snap(state.min))),
+                        );
+                        region.reopen_held();
+                    }
+                }
+                return;
+            }
+            let expected_size = if is_release {
+                match self {
+                    Self::Reactive(Some(region)) => Some(region.with_state(|state| {
+                        state.release_size(target, active.start.was_collapsed)
+                    })),
+                    Self::Controlled { min, max, .. } if min <= max => {
+                        Some(target.round().clamp(f64::from(min), f64::from(max)))
+                    }
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            active.prepare_change(event, expected_size);
+        }
         match self {
             Self::Reactive(Some(region)) => region.drag(
                 target,
@@ -276,17 +347,75 @@ fn ResizeSeparator(
         || !matches_direction
         || matches!(source, HandleRegion::Controlled { .. }) && !has_bounds;
     let can_resize = has_bounds && !is_disabled;
+    #[cfg(target_arch = "wasm32")]
+    let motion_epoch = use_signal(|| 0_u64);
+    #[cfg(target_arch = "wasm32")]
+    let motion = use_hook(move || {
+        PaneSlot::new(
+            move || {
+                let mut epoch = motion_epoch;
+                let next = epoch.peek().wrapping_add(1);
+                epoch.set(next);
+            },
+            move || {
+                let mut drag = drag;
+                if drag.peek().is_some() {
+                    drag.set(None);
+                }
+            },
+        )
+    });
+    #[cfg(target_arch = "wasm32")]
+    {
+        let motion_owner = (
+            controls.clone(),
+            match source {
+                HandleRegion::Reactive(region) => region,
+                _ => None,
+            },
+            can_resize,
+            appearance.direction,
+            appearance.is_reversed,
+            appearance.is_rtl,
+            is_overlay,
+        );
+        let attach_motion = motion.clone();
+        use_effect(use_reactive(
+            &motion_owner,
+            move |(controls, _, can_resize, direction, is_reversed, _, is_overlay)| {
+                let mounted = node.read();
+                let data = mounted.as_ref().map(|event| event.data());
+                let handle = data.as_ref().and_then(|data| data.downcast::<DomElement>());
+                attach_motion
+                    .attach(
+                        if can_resize { handle } else { None },
+                        controls.as_deref(),
+                        direction,
+                        is_reversed,
+                        is_overlay,
+                    )
+                    .unwrap_or_else(|error| throw_val(error));
+            },
+        ));
+        let committed_motion = motion.clone();
+        use_effect(use_reactive(
+            &(size, is_collapsed, *motion_epoch.read()),
+            move |(size, _, _)| {
+                committed_motion
+                    .committed(size)
+                    .unwrap_or_else(|error| throw_val(error));
+            },
+        ));
+    }
     let collapsed_text = use_message("@astryx.resizable.collapsed", "Collapsed");
 
     if cfg!(debug_assertions) {
         use_effect(use_reactive(&matches_direction, move |matches_direction| {
             if !matches_direction {
-                const MESSAGE: &str =
-                    "ResizeHandle: direction must match the use_resizable region axis.";
-                #[cfg(target_arch = "wasm32")]
-                document::eval(&format!("console.warn('{MESSAGE}');"));
-                #[cfg(not(target_arch = "wasm32"))]
-                eprintln!("{MESSAGE}");
+                dev_warn(
+                    "ResizeHandle",
+                    "direction must match the use_resizable region axis.",
+                );
             }
         }));
     }
@@ -304,6 +433,7 @@ fn ResizeSeparator(
         appearance.direction,
         appearance.is_reversed,
         appearance.is_rtl,
+        is_overlay,
     );
     use_effect(use_reactive(&drag_owner, move |_| {
         if drag.peek().is_some() {
@@ -332,9 +462,13 @@ fn ResizeSeparator(
             }
         },
     ));
+    #[cfg(target_arch = "wasm32")]
+    let cleanup_motion = motion.clone();
     use_drop(move || {
         drag.set(None);
         inert_panel.set(None);
+        #[cfg(target_arch = "wasm32")]
+        cleanup_motion.detach();
     });
 
     let should_reverse = move || {
@@ -347,9 +481,20 @@ fn ResizeSeparator(
             .as_ref()
             .is_some_and(|active| active.owns(&event))
         {
-            drag.set(None);
+            let active = drag.write().take();
+            #[cfg(target_arch = "wasm32")]
+            if let Some(active) = &active {
+                active.resume_motion();
+            }
+            drop(active);
         }
     });
+    #[cfg(target_arch = "wasm32")]
+    let start_motion = motion.clone();
+    #[cfg(target_arch = "wasm32")]
+    let toggle_motion = motion.clone();
+    #[cfg(target_arch = "wasm32")]
+    let key_motion = motion.clone();
     let pill_side = match appearance.pill_placement {
         ResizePillPlacement::Start => "start",
         ResizePillPlacement::End => "end",
@@ -378,7 +523,7 @@ fn ResizeSeparator(
             onpointerdown: move |event| {
                 if !can_resize || drag.peek().is_some() { return; }
                 let start = DragStart { direction: appearance.direction, should_reverse: should_reverse(), size, was_collapsed: is_collapsed };
-                if let Some(active) = Drag::begin(&event, node.peek().as_ref(), start, region) {
+                if let Some(active) = Drag::begin(&event, node.peek().as_ref(), start, region, #[cfg(target_arch = "wasm32")] start_motion.clone()) {
                     drag.set(Some(active));
                 }
             },
@@ -397,21 +542,35 @@ fn ResizeSeparator(
             },
             onpointercancel: cancel, onlostpointercapture: cancel,
             ondoubleclick: move |_| {
-                if can_resize && is_collapsible { source.toggle(); }
+                if can_resize && is_collapsible {
+                    #[cfg(target_arch = "wasm32")]
+                    toggle_motion.land().unwrap_or_else(|error|throw_val(error));
+                    source.toggle();
+                }
             },
             onkeydown: move |event| {
                 if !can_resize || event.modifiers().intersects(Modifiers::ALT | Modifiers::CONTROL | Modifiers::META) { return; }
-                match event.key() {
-                    Key::Home => source.jump(false),
-                    Key::End => source.jump(true),
-                    Key::Enter if is_collapsible => source.toggle(),
-                    Key::ArrowRight | Key::ArrowLeft if is_horizontal => {
-                        source.arrow((event.key() == Key::ArrowRight) ^ should_reverse(), event.modifiers().contains(Modifiers::SHIFT), size);
-                    }
-                    Key::ArrowDown | Key::ArrowUp if !is_horizontal => {
-                        source.arrow((event.key() == Key::ArrowDown) ^ should_reverse(), event.modifiers().contains(Modifiers::SHIFT), size);
-                    }
-                    _ => return,
+                let action=match event.key() {
+                    Key::Home => SeparatorAction::Start,
+                    Key::End => SeparatorAction::End,
+                    Key::Enter if is_collapsible => SeparatorAction::Toggle,
+                    Key::ArrowRight | Key::ArrowLeft if is_horizontal => SeparatorAction::Step {
+                        is_growing:(event.key()==Key::ArrowRight)^should_reverse(),
+                        is_shifted:event.modifiers().contains(Modifiers::SHIFT),
+                    },
+                    Key::ArrowDown | Key::ArrowUp if !is_horizontal => SeparatorAction::Step {
+                        is_growing:(event.key()==Key::ArrowDown)^should_reverse(),
+                        is_shifted:event.modifiers().contains(Modifiers::SHIFT),
+                    },
+                    _=>return,
+                };
+                #[cfg(target_arch = "wasm32")]
+                key_motion.land().unwrap_or_else(|error|throw_val(error));
+                match action {
+                    SeparatorAction::Start=>source.jump(false),
+                    SeparatorAction::End=>source.jump(true),
+                    SeparatorAction::Toggle=>source.toggle(),
+                    SeparatorAction::Step {is_growing,is_shifted}=>source.arrow(is_growing,is_shifted,size),
                 }
                 event.prevent_default();
             },

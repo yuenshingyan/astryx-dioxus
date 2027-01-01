@@ -13,15 +13,15 @@ use dioxus::events::{
 use dioxus::html::Modifiers;
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsCast, prelude::wasm_bindgen};
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Object, Reflect, global};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(
-    inline_js = "export function selectableFixtureIsOriginal(event) { return event === globalThis.__selectableOriginalEvent; }"
-)]
-extern "C" {
-    #[wasm_bindgen(js_name = selectableFixtureIsOriginal)]
-    fn is_original_event(event: &web_sys::MouseEvent) -> bool;
+fn is_original_event(event: &web_sys::MouseEvent) -> bool {
+    // Compare against the original recorded by the browser fixture's capture listener.
+    Reflect::get(global().as_ref(), &"__selectableOriginalEvent".into())
+        .is_ok_and(|original| Object::is(event.as_ref(), &original))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -177,6 +177,8 @@ pub fn SelectableCardExamples() -> Element {
                         log.write().push("click".to_owned());
                         #[cfg(target_arch = "wasm32")]
                         record_mouse_event(&event);
+                        #[cfg(not(target_arch = "wasm32"))]
+                        let _ = event;
                         if should_dispatch_unrelated() {
                             #[cfg(target_arch = "wasm32")]
                             if let Some(target) = event.data().downcast::<web_sys::MouseEvent>().and_then(|event| event.current_target()).and_then(|owner| owner.dyn_into::<web_sys::Element>().ok()).and_then(|owner| owner.owner_document()).and_then(|doc| doc.get_element_by_id("sc-unrelated-target")).and_then(|target| target.dyn_into::<web_sys::HtmlElement>().ok()) { target.click(); }

@@ -206,6 +206,7 @@ fn LightboxStateOwnership() -> Element {
     let mut index = use_signal(|| 1usize);
     let mut requested_index = use_signal(|| None::<usize>);
     let mut close_requests = use_signal(|| 0usize);
+    let mut has_zoom = use_signal(|| false);
     let items = [
         photo(
             BACKPACK,
@@ -225,6 +226,9 @@ fn LightboxStateOwnership() -> Element {
             }
             output { id: "lightbox-requested-index", "{requested_index():?}" }
             output { id: "lightbox-close-requests", "{close_requests}" }
+            Button { id:"lightbox-ownership-toggle-zoom",label:"Toggle zoom availability",
+                onclick:move |_|has_zoom.toggle(),
+            }
             Button { id: "lightbox-accept-index", label: "Accept requested index",
                 onclick: move |_| { if let Some(next) = requested_index() { index.set(next); } },
             }
@@ -235,6 +239,7 @@ fn LightboxStateOwnership() -> Element {
                 LightboxWithOptions { is_open: is_open(),
                     on_open_change: move |next: bool| { if !next { close_requests += 1; } },
                     media: items,
+                    has_zoom:has_zoom(),
                     index: if is_controlled() { Some(index()) } else { None },
                     default_index: 1,
                     on_index_change: move |next| requested_index.set(Some(next)),

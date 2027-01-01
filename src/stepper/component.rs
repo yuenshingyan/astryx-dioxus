@@ -6,6 +6,8 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::stepper_context::{Settings, StepperContext, StepperInternalContext};
+#[cfg(target_arch = "wasm32")]
+use super::track_width::use_track_width as use_browser_track_width;
 use crate::i18n::use_message;
 use crate::{ButtonVariant, IconButton};
 
@@ -228,47 +230,13 @@ fn render_control(
 
 fn use_track_width(is_horizontal: bool) -> (String, f64, EventHandler<MountedEvent>) {
     let id = use_hook(|| current_scope_id().0.to_string());
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let mut is_mounted = use_signal(|| false);
-    let mut width = use_signal(|| 0.0_f64);
-    use_drop(move || {
-        if let Some(controller) = *controller.peek() {
-            let _ = controller.send("dispose");
-        }
-    });
-    use_effect(use_reactive(
-        (&id, &is_horizontal),
-        move |(id, is_horizontal)| {
-            if !is_mounted() {
-                return;
-            }
-            let previous = *controller.peek();
-            if let Some(previous) = previous {
-                let _ = previous.send("dispose");
-                controller.set(None);
-            }
-            width.set(0.0);
-            if is_horizontal {
-                let mut observer = document::eval(concat!(
-                    include_str!("../utils/shared_resize_observer.js"),
-                    "\n",
-                    include_str!("observe_track_width.js"),
-                ));
-                let _ = observer.send(id);
-                controller.set(Some(observer));
-                spawn(async move {
-                    while let Ok(next) = observer.recv::<f64>().await {
-                        if next != *width.peek() {
-                            width.set(next);
-                        }
-                    }
-                });
-            }
-        },
-    ));
-    (
-        id,
-        width(),
-        EventHandler::new(move |_| is_mounted.set(true)),
-    )
+    let width = use_signal(|| 0.0_f64);
+    #[cfg(target_arch = "wasm32")]
+    let mounted = use_browser_track_width(is_horizontal, width);
+    #[cfg(not(target_arch = "wasm32"))]
+    let mounted = {
+        let _ = is_horizontal;
+        use_callback(|_: MountedEvent| {})
+    };
+    (id, width(), mounted)
 }

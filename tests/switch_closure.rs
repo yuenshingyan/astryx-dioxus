@@ -3,6 +3,8 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{IndicatorSize, Switch, SwitchLabelPosition, SwitchLabelSpacing};
 
+#[path = "../examples/showcase/demo_async.rs"]
+mod demo_async;
 #[path = "../examples/showcase/switch.rs"]
 mod showcase_switch;
 

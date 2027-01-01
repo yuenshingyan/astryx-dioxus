@@ -1,76 +1,28 @@
-use wasm_bindgen::{JsValue, closure::Closure, prelude::wasm_bindgen};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use wasm_bindgen::JsValue;
 use web_sys::HtmlElement;
 
 use super::create_animator::{
     AnimatorError, AnimatorFuture, AnimatorOptions, AnimatorSnapshot, AnimatorValues,
 };
-use crate::motion::link;
-
-// wasm-bindgen records only explicit module imports, not transitive JS imports.
-// Keep the canonical factory snippet alongside this boundary's snippet.
-#[wasm_bindgen(module = "/src/animator/create_animator.js")]
-extern "C" {
-    #[wasm_bindgen(thread_local_v2, js_name = createAttachableAnimator)]
-    static SOURCE_FACTORY: JsValue;
-}
-
-#[wasm_bindgen(module = "/src/animator/create_animator_dom.js")]
-extern "C" {
-    #[wasm_bindgen(catch, js_name = createRustAnimator)]
-    fn create_rust_animator() -> Result<JsValue, JsValue>;
-
-    #[wasm_bindgen(catch, js_name = rustAnimatorValues)]
-    fn rust_animator_values(
-        x: f64,
-        y: f64,
-        scale: f64,
-        rotate: f64,
-        opacity: f64,
-    ) -> Result<JsValue, JsValue>;
-
-    // These two JS boundaries catch source throws and promise rejections themselves,
-    // routing both through the once-closure so its allocation is always released.
-    #[wasm_bindgen(js_name = animateRustAnimator)]
-    fn animate_rust_animator(
-        handle: &JsValue,
-        target: &JsValue,
-        velocity: &JsValue,
-        callback: JsValue,
-    );
-
-    #[wasm_bindgen(js_name = decayRustAnimator)]
-    fn decay_rust_animator(handle: &JsValue, velocity: &JsValue, callback: JsValue);
-
-    #[wasm_bindgen(catch, js_name = setRustAnimator)]
-    fn set_rust_animator(handle: &JsValue, values: &JsValue) -> Result<(), JsValue>;
-
-    #[wasm_bindgen(catch, js_name = snapshotRustAnimator)]
-    fn snapshot_rust_animator(handle: &JsValue, is_velocity: bool) -> Result<JsValue, JsValue>;
-
-    #[wasm_bindgen(catch, js_name = readRustAnimatorChannel)]
-    fn read_rust_animator_channel(snapshot: &JsValue, channel: &str) -> Result<f64, JsValue>;
-
-    #[wasm_bindgen(catch, js_name = stopRustAnimator)]
-    fn stop_rust_animator(handle: &JsValue) -> Result<(), JsValue>;
-
-    #[wasm_bindgen(catch, js_name = destroyRustAnimator)]
-    fn destroy_rust_animator(handle: &JsValue) -> Result<(), JsValue>;
-
-    #[wasm_bindgen(catch, js_name = attachRustAnimator)]
-    fn attach_rust_animator(handle: &JsValue, element: &JsValue) -> Result<(), JsValue>;
-}
+use crate::motion::animator::browser::{CallOptions, Curves, EngineOptions, Motion, MotionEngine};
+use crate::motion::animator::{PROPERTY_COUNT, PartialValues, PlayCurve, Property, REST};
+use crate::motion::coast::browser::coast_with_roles;
+use crate::motion::coast::{Coast, CoastOptions, Translation};
+use crate::motion::theme_tempo::theme_tempo;
 
 #[derive(Clone)]
 pub(super) struct AnimatorDom {
-    handle: JsValue,
+    engine: MotionEngine,
 }
 
 impl AnimatorDom {
     pub(super) fn new() -> Result<Self, AnimatorError> {
-        link();
-        SOURCE_FACTORY.with(|_| ());
-        let handle = create_rust_animator().map_err(|_| AnimatorError::InitializationFailed)?;
-        Ok(Self { handle })
+        MotionEngine::new(None, EngineOptions::default())
+            .map(|engine| Self { engine })
+            .map_err(|_| AnimatorError::InitializationFailed)
     }
 
     pub(super) fn animate(
@@ -78,73 +30,239 @@ impl AnimatorDom {
         target: AnimatorValues,
         options: AnimatorOptions,
     ) -> AnimatorFuture {
-        let values = values_to_js(target)
-            .and_then(|target| values_to_js(options.velocity).map(|velocity| (target, velocity)));
-        let (target, velocity) = match values {
-            Ok(values) => values,
-            Err(err) => return AnimatorFuture::ready(Err(err)),
+        let targets = finite_values(target);
+        if self.engine.element().is_none() || targets.iter().all(Option::is_none) {
+            return AnimatorFuture::ready(Ok(()));
+        }
+        self.start(Motion::Animate {
+            targets,
+            velocities: finite_values(options.velocity),
+            spring: None,
+        })
+    }
+
+    pub(super) fn decay(&self, velocities: AnimatorValues) -> AnimatorFuture {
+        let Some(element) = self.engine.element() else {
+            return AnimatorFuture::ready(Ok(()));
         };
-        let (future, complete) = AnimatorFuture::pending();
-        let callback = Closure::once_into_js(complete);
-        animate_rust_animator(&self.handle, &target, &velocity, callback);
+        let velocities = finite_values(velocities);
+        if velocities.iter().all(Option::is_none) {
+            return AnimatorFuture::ready(Ok(()));
+        }
+        let result = self.decay_motions(&element, velocities);
+        match result {
+            Ok(motions) => self.start_many(motions),
+            Err(error) => AnimatorFuture::ready(Err(error)),
+        }
+    }
+
+    fn decay_motions(
+        &self,
+        element: &HtmlElement,
+        velocities: PartialValues,
+    ) -> Result<Vec<Motion>, AnimatorError> {
+        let mut translations = Curves::default();
+        let coasts = coast_with_roles(
+            |axis, at| {
+                self.engine
+                    .sample(
+                        match axis {
+                            Translation::X => Property::X,
+                            Translation::Y => Property::Y,
+                        },
+                        at,
+                    )
+                    .0
+            },
+            [
+                velocities[Property::X.index()],
+                velocities[Property::Y.index()],
+            ],
+            CoastOptions::default(),
+            None,
+            || {
+                let style = element
+                    .owner_document()
+                    .and_then(|doc| doc.default_view())
+                    .and_then(|view| view.get_computed_style(element).ok().flatten());
+                theme_tempo(style.as_ref())
+            },
+            |axis| match axis {
+                Translation::X => Property::X.threshold(),
+                Translation::Y => Property::Y.threshold(),
+            },
+        )
+        .map_err(|_| AnimatorError::OperationFailed)?;
+        for (property, coast) in [Property::X, Property::Y].into_iter().zip(coasts) {
+            if let Some(coast) = coast {
+                let mut curve = momentum_curve(coast)?;
+                curve.is_transition = coast.is_transition();
+                translations[property.index()] = Some(curve);
+            }
+        }
+        let mut others = Curves::default();
+        for property in [Property::ScaleX, Property::Rotate, Property::Opacity] {
+            let Some(velocity) = velocities[property.index()] else {
+                continue;
+            };
+            let from = self.engine.sample(property, None).0;
+            let curve = momentum_curve(Coast::new(
+                from,
+                velocity,
+                property.threshold(),
+                property == Property::Opacity,
+            ))?;
+            if property == Property::ScaleX {
+                others[Property::ScaleY.index()] = Some(curve.clone());
+            }
+            others[property.index()] = Some(curve);
+        }
+        Ok([(translations, true), (others, false)]
+            .into_iter()
+            .filter(|(curves, _)| curves.iter().any(Option::is_some))
+            .map(|(curves, is_decay)| Motion::Play { curves, is_decay })
+            .collect())
+    }
+
+    fn start_many(&self, motions: Vec<Motion>) -> AnimatorFuture {
+        if motions.is_empty() {
+            return AnimatorFuture::ready(Ok(()));
+        }
+        let (future, done) = AnimatorFuture::pending();
+        let completion = Rc::new(RefCell::new(MovingCompletion {
+            remaining: motions.len(),
+            done: Some(Box::new(done)),
+        }));
+        for motion in motions {
+            let result = completion.clone();
+            if let Err(error) = self.engine.start(
+                motion,
+                CallOptions::default(),
+                Box::new(|_| {}),
+                Box::new(move |outcome| MovingCompletion::settle(&result, outcome)),
+            ) {
+                MovingCompletion::settle(&completion, Err(error));
+                break;
+            }
+        }
         future
     }
 
-    pub(super) fn decay(&self, velocity: AnimatorValues) -> AnimatorFuture {
-        let velocity = match values_to_js(velocity) {
-            Ok(velocity) => velocity,
-            Err(err) => return AnimatorFuture::ready(Err(err)),
-        };
-        let (future, complete) = AnimatorFuture::pending();
-        let callback = Closure::once_into_js(complete);
-        decay_rust_animator(&self.handle, &velocity, callback);
+    fn start(&self, motion: Motion) -> AnimatorFuture {
+        let (future, done) = AnimatorFuture::pending();
+        if self
+            .engine
+            .start(
+                motion,
+                CallOptions::default(),
+                Box::new(|_| {}),
+                Box::new(move |result| done(result.is_ok())),
+            )
+            .is_err()
+        {
+            return AnimatorFuture::ready(Err(AnimatorError::OperationFailed));
+        }
         future
     }
 
     pub(super) fn set(&self, values: AnimatorValues) -> Result<(), AnimatorError> {
-        let values = values_to_js(values)?;
-        set_rust_animator(&self.handle, &values).map_err(|_| AnimatorError::OperationFailed)
+        if self.engine.element().is_none() {
+            return Ok(());
+        }
+        self.engine
+            .set(finite_values(values), true)
+            .map_err(|_| AnimatorError::OperationFailed)
     }
 
     pub(super) fn get(&self, is_velocity: bool) -> Result<AnimatorSnapshot, AnimatorError> {
-        let snapshot = snapshot_rust_animator(&self.handle, is_velocity)
-            .map_err(|_| AnimatorError::OperationFailed)?;
-        let read = |channel| {
-            read_rust_animator_channel(&snapshot, channel)
-                .map_err(|_| AnimatorError::OperationFailed)
-        };
+        let [x, y, rotate, scale, _, opacity] = self.engine.snapshot(is_velocity);
         Ok(AnimatorSnapshot {
-            x: read("x")?,
-            y: read("y")?,
-            scale: read("scale")?,
-            rotate: read("rotate")?,
-            opacity: read("opacity")?,
+            x,
+            y,
+            scale,
+            rotate,
+            opacity,
         })
     }
 
     pub(super) fn stop(&self) -> Result<(), AnimatorError> {
-        stop_rust_animator(&self.handle).map_err(|_| AnimatorError::OperationFailed)
+        if self.engine.element().is_none() {
+            return Ok(());
+        }
+        self.engine
+            .stop([true; PROPERTY_COUNT], None)
+            .map_err(|_| AnimatorError::OperationFailed)
     }
 
     pub(super) fn destroy(&self) -> Result<(), AnimatorError> {
-        destroy_rust_animator(&self.handle).map_err(|_| AnimatorError::OperationFailed)
+        self.engine
+            .dispose(true)
+            .map_err(|_| AnimatorError::OperationFailed)
     }
 
     pub(super) fn attach(&self, element: Option<&HtmlElement>) -> Result<(), AnimatorError> {
-        let detached = JsValue::NULL;
-        let element = element.map(AsRef::as_ref).unwrap_or(&detached);
-        attach_rust_animator(&self.handle, element).map_err(|_| AnimatorError::AttachmentFailed)
+        let previous = self.engine.element();
+        if previous.as_ref() == element {
+            return Ok(());
+        }
+        if previous.is_some() {
+            // Detach before stopping so the outgoing node keeps its inline
+            // channel styles. Only the detached model returns to rest.
+            self.engine
+                .attach(None)
+                .and_then(|()| self.engine.stop([true; PROPERTY_COUNT], None))
+                .and_then(|()| self.engine.set(REST.map(Some), false))
+                .map_err(|_| AnimatorError::AttachmentFailed)?;
+        }
+        self.engine
+            .attach(element)
+            .map_err(|_| AnimatorError::AttachmentFailed)
     }
 }
 
-fn values_to_js(values: AnimatorValues) -> Result<JsValue, AnimatorError> {
-    let finite = |value: Option<f64>| value.filter(|value| value.is_finite()).unwrap_or(f64::NAN);
-    rust_animator_values(
-        finite(values.x),
-        finite(values.y),
-        finite(values.scale),
-        finite(values.rotate),
-        finite(values.opacity),
-    )
-    .map_err(|_| AnimatorError::OperationFailed)
+type CompleteMotion = Box<dyn FnOnce(bool)>;
+
+struct MovingCompletion {
+    remaining: usize,
+    done: Option<CompleteMotion>,
+}
+
+impl MovingCompletion {
+    fn settle(owner: &Rc<RefCell<Self>>, result: Result<bool, JsValue>) {
+        let completion = {
+            let mut owner = owner.borrow_mut();
+            if owner.done.is_none() {
+                return;
+            }
+            owner.remaining = owner.remaining.saturating_sub(1);
+            match result {
+                Err(_) => owner.done.take().map(|done| (done, false)),
+                Ok(completed) if !completed || owner.remaining == 0 => {
+                    owner.done.take().map(|done| (done, true))
+                }
+                Ok(_) => None,
+            }
+        };
+        // Completion can wake caller code that starts or stops another operation.
+        if let Some((done, is_success)) = completion {
+            done(is_success);
+        }
+    }
+}
+
+fn momentum_curve(coast: Coast) -> Result<PlayCurve, AnimatorError> {
+    PlayCurve::new(coast.duration, Rc::new(move |time| coast.sample(time)))
+        .map_err(|_| AnimatorError::OperationFailed)
+}
+
+fn finite_values(values: AnimatorValues) -> PartialValues {
+    [
+        values.x,
+        values.y,
+        values.rotate,
+        values.scale,
+        values.scale,
+        values.opacity,
+    ]
+    .map(|value| value.filter(|value| value.is_finite()))
 }

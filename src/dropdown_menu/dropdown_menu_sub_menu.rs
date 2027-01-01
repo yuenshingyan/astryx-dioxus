@@ -7,6 +7,8 @@ use crate::utils::is_renderable::is_renderable;
 use crate::{Item, ItemLabel, Spinner, SpinnerSize};
 
 use super::dropdown_menu_context::SubMenuRegions;
+#[cfg(target_arch = "wasm32")]
+use super::submenu_visibility::use_visibility;
 
 /// How a submenu presents its children.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -96,18 +98,10 @@ pub fn DropdownMenuSubMenu(
     if let Some(onmounted) = onmounted {
         attributes.push(mounted_attribute(onmounted));
     }
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let notify = use_callback(move |open| {
-        if let Some(handler) = on_open_change {
-            handler.call(open);
-        }
-    });
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    let mount_id = panel_id.clone();
+    #[cfg(target_arch = "wasm32")]
+    let visibility_mounted = use_visibility(on_open_change);
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = on_open_change;
     let back_label = back.clone();
     let content = rsx! {
         button { class: "astryx-dropdown-menu-item", r#type: "button", role: "menuitem", tabindex: -1,
@@ -152,14 +146,11 @@ pub fn DropdownMenuSubMenu(
             "data-sub-menu-delay": delay, "data-sub-menu-hide-delay": hide_delay,
             "data-testid": if has_regions { None } else { menu_data_test_id },
             style: "position-anchor:--{panel_id}",
-            onmounted: move |_| {
-                if let Some(previous) = *controller.peek() { let _ = previous.send(()); }
-                let mut eval = document::eval(include_str!("submenu_visibility.js"));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(open) = eval.recv::<bool>().await { notify.call(open); }
-                });
+            onmounted: move |event: MountedEvent| {
+                #[cfg(target_arch = "wasm32")]
+                visibility_mounted.call(event);
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = event;
             },
             div { class: "astryx-dropdown-sub-menu__body", {rows} }
         }

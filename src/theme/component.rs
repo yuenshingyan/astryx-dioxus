@@ -12,6 +12,12 @@ use super::theme_motion::{MotionCharacter, motion_tokens};
 use crate::themes::neutral::icon_factory as neutral_icon_factory;
 use crate::{IconFactory, InvalidIconName};
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::use_root_theme_sync;
+
 /// A named stylesheet-backed or runtime theme.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ThemeName {
@@ -191,7 +197,13 @@ pub(super) struct ThemeState {
 #[derive(Clone, Copy)]
 pub(super) struct ThemeContext(pub(super) Signal<ThemeState>);
 
-/// Applies a theme to a subtree without changing the document root.
+// Keep nesting separate from the theme-value context, as in upstream Theme.tsx.
+#[derive(Clone, Copy)]
+struct ThemeNestingContext;
+
+/// Applies a theme to a subtree. The root provider also synchronizes its name
+/// and mode to `<html>` and removes those attributes when it is removed.
+/// Nested providers do not change `<html>`. Motion follows the system preference.
 #[component]
 pub fn Theme(theme: ThemeName, children: Element, #[props(default)] mode: ThemeMode) -> Element {
     let parent = try_consume_context::<ThemeContext>();
@@ -220,6 +232,8 @@ pub fn Theme(theme: ThemeName, children: Element, #[props(default)] mode: ThemeM
     }
     let style = (!style.is_empty()).then_some(style);
     let name = theme.as_str().to_owned();
+    #[cfg(target_arch = "wasm32")]
+    use_root_theme_sync(mode, name.clone());
     let state = ThemeState {
         theme,
         mode,
@@ -235,6 +249,7 @@ pub fn Theme(theme: ThemeName, children: Element, #[props(default)] mode: ThemeM
 
 #[component]
 fn ThemeScope(state: ThemeState, children: Element) -> Element {
+    use_context_provider(|| ThemeNestingContext);
     let mut context = use_context_provider(|| ThemeContext(Signal::new(state.clone())));
     if *context.0.peek() != state {
         context.0.set(state);

@@ -34,6 +34,10 @@ The functional adaptations live in `examples/showcase/bottom_sheet.rs`; they are
 - **10–14:** Native top-layer order, one dimmer, covered state retention, hidden ancestors, iframe isolation, blocked no-scrim presentation and Dialog/AlertDialog/Popover interop. The prepared browser scenarios cover deep link, close-all, a nested host reopening, and standalone replacement/autofocus. Older checkpoint results do not verify this host.
 - **15–34:** Browser walkthrough and matched visual and assistive-technology comparison against the pinned examples.
 
+## Rust-only runtime follow-up
+
+Touch drag dismissal now plays `springs.sheetDismissSwipe` from the release velocity at the scoped theme tempo. Its scrim uses the resolved spring's settle duration, easing and compositor start clock. Reopening or dropping the sheet cancels owned motion and clears owned scrim timing. The bounded `bottom_sheet_release.browser.mjs` suite covers the release, synchronized scrim, endpoint hold, tempo changes, reduced motion and cleanup; the existing BottomSheet, closure and switcher browser assertions also passed. This does not close the remaining detent-settling, ordinary-exit, device, appearance or accessibility gates.
+
 ## Remaining gaps and blocked verification
 
 - **02–04, 09:** The handoff does not reproduce the upstream inertial settling, routine exit motion, or device-specific delayed keyboard report compensation. Real iOS/Android hardware is needed to verify viewport transitions and touch handoff; a CDP mouse detent test is not a substitute. The short-viewport cutoff is still the local 420px rule.

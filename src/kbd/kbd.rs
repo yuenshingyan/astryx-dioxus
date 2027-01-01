@@ -9,7 +9,7 @@ use std::fmt::{Display, Formatter};
 use dioxus::events::onmounted as mounted_attribute;
 use dioxus::prelude::*;
 
-use crate::utils::is_apple_platform::IS_APPLE_PLATFORM;
+use crate::utils::is_apple_platform::is_apple_platform;
 
 /// Application-owned localized key words and pairwise shortcut formatting.
 ///
@@ -289,8 +289,8 @@ impl Key {
 ///
 /// SSR and the first client render use non-Apple text (Ctrl/Win). A scoped,
 /// one-shot post-render platform read selects Apple glyphs without a listener,
-/// subscription, timer, polling or shortcut handler. Dioxus cancels that task
-/// when the component unmounts. Failure to read the platform retains the default.
+/// subscription, timer, polling or shortcut handler. Failure to read the platform
+/// retains the default.
 /// `onmounted` is the root-ref adapter; raw native event builders pass in attributes.
 ///
 /// ```compile_fail
@@ -309,20 +309,11 @@ pub fn Kbd(
 ) -> Element {
     let mut is_apple = use_signal(|| false);
     use_effect(move || {
-        // The effect has no reactive dependencies. Scoped spawn cannot update a
-        // disposed component, including when a delayed platform result arrives.
-        spawn(async move {
-            let result = document::eval(&format!("{IS_APPLE_PLATFORM}\nreturn isApplePlatform();"))
-                .join::<bool>()
-                .await;
-            let Ok(value) = result else {
-                return;
-            };
-            if *is_apple.peek() == value {
-                return;
-            }
+        let value = is_apple_platform();
+        // A browser property getter can reenter the app and unmount this scope.
+        if is_apple.try_peek().is_ok_and(|current| *current != value) {
             is_apple.set(value);
-        });
+        }
     });
     text.validate()?;
     let parts = parse(&keys);

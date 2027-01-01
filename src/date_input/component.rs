@@ -7,7 +7,7 @@ use dioxus::prelude::*;
 use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
+use crate::hooks::use_media_query::use_media_query;
 use crate::i18n::{use_locale, use_message};
 use crate::icon::{Icon, IconSize};
 use crate::{
@@ -15,6 +15,11 @@ use crate::{
     FieldStatusPlacement, InputStatusType, Popover, SizeValue, Spinner, SpinnerSize, use_size,
 };
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::use_date_browser;
 use super::native_date::is_partial_entry;
 use super::typed_date::{format_date, parse};
 
@@ -164,8 +169,8 @@ pub fn DateInput(
     let owner = use_hook(|| format!("astryx-date-input-{}", current_scope_id().0));
     let id = id.unwrap_or_else(|| owner.clone());
     let picker_id = format!("{owner}-picker");
-    let mut coarse = use_signal(|| false);
-    let mut today = use_signal(|| None::<String>);
+    let is_coarse = use_media_query("(pointer: coarse)");
+    let today = use_signal(|| None::<String>);
     let mut open = use_signal(|| false);
     let mut draft = use_signal(|| None::<String>);
     let mut last_typed = use_signal(|| None::<String>);
@@ -177,12 +182,6 @@ pub fn DateInput(
     let mut input_node = use_signal(|| None::<MountedEvent>);
     let mut previous = use_signal(|| None::<(Option<String>, Surface, String)>);
     let mut should_focus_picker = use_signal(|| false);
-    let mut media = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *media.peek() {
-            let _ = eval.send(());
-        }
-    });
     let layout = try_consume_context::<FormLayoutContext>().map(|context| context());
     let policy = entry_error_behavior
         .or_else(|| layout.and_then(|settings| settings.default_entry_error_behavior))
@@ -196,7 +195,7 @@ pub fn DateInput(
     let size = use_size(size).as_str();
     let surface = Surface::resolve(
         presentation.unwrap_or_else(|| native_picker.unwrap_or_default().into()),
-        coarse(),
+        is_coarse,
         !date_constraints.is_empty(),
     );
     let is_native = surface == Surface::Native;
@@ -392,15 +391,17 @@ pub fn DateInput(
         },
     ));
 
-    if [&value, &min, &max]
+    let is_valid = [&value, &min, &max]
         .into_iter()
         .flatten()
-        .any(|date| !is_valid_date(date))
-        || min
+        .all(|date| is_valid_date(date))
+        && min
             .as_ref()
             .zip(max.as_ref())
-            .is_some_and(|(min, max)| min > max)
-    {
+            .is_none_or(|(min, max)| min <= max);
+    #[cfg(target_arch = "wasm32")]
+    let mount_browser = use_date_browser(today, is_valid);
+    if !is_valid {
         return VNode::empty();
     }
     let description_id = description
@@ -567,7 +568,6 @@ pub fn DateInput(
             )
         })
         .collect();
-    let media_owner = owner.clone();
     rsx! {
         Field { class: format!("astryx-date-input {class}"), style, label, input_id: id.clone(),
             is_label_hidden, is_disabled, is_required, is_optional, label_tooltip,
@@ -594,15 +594,8 @@ pub fn DateInput(
                     "data-date-input-rejection": shown.is_some().then(|| rejection_revision().to_string()),
                     onmounted: move |event: MountedEvent| {
                         input_node.set(Some(event.clone()));
-                        if media.peek().is_none() {
-                            let mut eval = document::eval(&format!("{}\n{}", ANNOUNCE_CONTROLLER, include_str!("media.js")));
-                            let _ = eval.send(&media_owner);
-                            media.set(Some(eval));
-                            spawn(async move {
-                                if let Ok(date) = eval.recv::<String>().await { today.set(Some(date)); }
-                                while let Ok(matches) = eval.recv::<bool>().await { coarse.set(matches); }
-                            });
-                        }
+                        #[cfg(target_arch = "wasm32")]
+                        mount_browser.call(event.clone());
                         if let Some(handler) = onmounted { handler.call(event); }
                     },
                     oninput: move |event: FormEvent| {

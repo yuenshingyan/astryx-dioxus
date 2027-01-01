@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 
 use super::compute_target_and_rel::compute_target_and_rel;
 use super::types::{LinkComponentType, LinkRenderProps, is_to};
-use super::use_link_component::{has_safe_destinations, use_link_component};
+use super::use_link_component::{has_safe_destinations, render_checked_link, use_link_component};
 use crate::hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_press_feedback};
 use crate::icon::global_icon_registry::resolve_icon;
@@ -300,16 +300,19 @@ pub fn Link(
         ] {
             attributes.push(Attribute::new(name, value, None, false));
         }
-        let link = renderer.call(LinkRenderProps {
-            href,
-            target,
-            rel,
-            attributes,
-            onclick: EventHandler::new(handle_click),
-            onkeydown: EventHandler::new(handle_keydown),
-            onmounted: EventHandler::new(handle_mounted),
-            children: content,
-        });
+        let link = render_checked_link(
+            renderer,
+            LinkRenderProps {
+                href,
+                target,
+                rel,
+                attributes,
+                onclick: EventHandler::new(handle_click),
+                onkeydown: EventHandler::new(handle_keydown),
+                onmounted: EventHandler::new(handle_mounted),
+                children: content,
+            },
+        );
         return rsx! { {link} {tip} };
     }
     rsx! {

@@ -230,7 +230,10 @@ impl RegionState {
             Selection::Pending => default_px,
             Selection::Committed(value) => value,
         };
-        self.previous_size = self.snap(selected);
+        self.previous_size = match self.gesture_basis {
+            GestureBasis::Held(_) => self.bound(selected),
+            GestureBasis::Idle => self.snap(selected),
+        };
         self.refresh_collapse();
     }
 
@@ -249,6 +252,19 @@ impl RegionState {
             .copied()
             .filter(|&point| point >= min)
             .min_by(|a, b| (a - size).abs().total_cmp(&(b - size).abs()))
+    }
+
+    pub(super) fn release_size(&self, target: f64, was_collapsed: bool) -> f64 {
+        if self.collapsible && target < self.threshold {
+            return 0.0;
+        }
+        let size = self.bound(target);
+        let min = if was_collapsed {
+            self.bound(self.threshold)
+        } else {
+            self.min
+        };
+        self.closest_snap(size, min).unwrap_or(size)
     }
 
     pub(super) fn set_size(&mut self, size: f64) {
@@ -629,6 +645,28 @@ mod tests {
         options.default_size = pixel(600.0);
         state.sync(&options, None);
         assert_eq!(state.size, 250.0);
+    }
+
+    #[test]
+    fn held_resize_keeps_the_pointer_size_until_release_snap() {
+        let options = ResizableOptions {
+            default_size: pixel(320.0),
+            min_size: pixel(80.0),
+            max_size: Some(pixel(520.0)),
+            snaps: vec![160.0, 320.0, 480.0],
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.begin_gesture();
+        state.set_size(250.0);
+        state.sync(&options, None);
+        assert_eq!(state.size, 250.0);
+        assert_eq!(state.persistence_value(), None);
+        assert_eq!(state.release_size(250.0, false), 320.0);
+        state.end_gesture();
+        state.sync(&options, None);
+        assert_eq!(state.size, 320.0);
+        assert_eq!(state.persistence_value(), Some((320.0, false)));
     }
 
     #[test]

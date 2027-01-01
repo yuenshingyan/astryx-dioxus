@@ -2,6 +2,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{AlertDialogOptions, Button, use_imperative_alert_dialog};
 
+use crate::demo_async::{Settlement, wait_for};
+
 /// The hook's unnamed upstream example, with a local asynchronous deletion stand-in.
 #[component]
 pub(super) fn UseImperativeAlertDialogExample() -> Element {
@@ -9,10 +11,10 @@ pub(super) fn UseImperativeAlertDialogExample() -> Element {
     let show = alert.show;
     let hide = alert.hide;
     let mut is_deleted = use_signal(|| false);
-    let mut pending = use_signal(|| None::<document::Eval>);
+    let mut pending = use_signal(|| None::<Settlement<bool>>);
     use_drop(move || {
-        if let Some(eval) = *pending.peek() {
-            let _ = eval.send(());
+        if let Some(settle) = pending.peek().as_ref() {
+            settle(false);
         }
     });
     let delete_item = use_callback(move |()| {
@@ -22,11 +24,9 @@ pub(super) fn UseImperativeAlertDialogExample() -> Element {
         spawn(async move {
             // The application owns deletion. This offline example waits for a
             // local stand-in, and cancels its timer when the owner unmounts.
-            let eval = document::eval(
-                "let timer; try { return await Promise.race([new Promise(resolve => timer = setTimeout(() => resolve(true), 500)), dioxus.recv().then(() => false)]); } finally { clearTimeout(timer); }",
-            );
-            pending.set(Some(eval));
-            if matches!(eval.join::<bool>().await, Ok(true)) {
+            let (settle, result) = wait_for(Some((500, true)));
+            pending.set(Some(settle));
+            if result.await == Some(true) {
                 is_deleted.set(true);
                 hide.call(());
             }

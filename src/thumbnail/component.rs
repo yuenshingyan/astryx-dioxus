@@ -7,6 +7,7 @@ use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_control
 use crate::icon::{Icon, IconSize};
 use crate::skeleton::{Skeleton, SkeletonRadius};
 use crate::spinner::{Spinner, SpinnerShade, SpinnerSize};
+use crate::utils::dev_warning::dev_warn;
 
 /// When to show the remove action.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -148,11 +149,14 @@ pub fn Thumbnail(
     use_effect(use_reactive(&should_warn, move |should_warn| {
         if cfg!(debug_assertions) && should_warn && !*has_warned.peek() {
             has_warned.set(true);
-            document::eval(concat!(
-                "console.warn('Thumbnail: An image with src but no alt, label, or ARIA name ",
-                "is treated as decorative and the thumbnail uses a generic name. ",
-                "Provide alt to describe the image or label to name the thumbnail.');",
-            ));
+            dev_warn(
+                "Thumbnail",
+                concat!(
+                    "An image with src but no alt, label, or ARIA name ",
+                    "is treated as decorative and the thumbnail uses a generic name. ",
+                    "Provide alt to describe the image or label to name the thumbnail.",
+                ),
+            );
         }
     }));
     // An overriding role such as img could hide the native actions from assistive technology.

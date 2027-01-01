@@ -4,16 +4,10 @@ use super::component::is_valid_date;
 use super::{DateInputEntryErrorKind, DateInputFormat};
 
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
+mod browser;
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/date_input/locale.js")]
-extern "C" {
-    #[wasm_bindgen(js_name = canonicalDateEntry)]
-    fn canonical_date_entry(text: &str, locale: &str) -> String;
-    #[wasm_bindgen(js_name = formatLocaleDate)]
-    fn format_locale_date(iso: &str, locale: &str, format: &str) -> String;
-}
+use self::browser::{canonical_date_entry, format_locale_date};
 
 const MONTHS: [&str; 12] = [
     "January",
@@ -39,17 +33,8 @@ pub(super) fn format_date(iso: &str, format: DateInputFormat, _locale: &str) -> 
         return iso.to_owned();
     }
     #[cfg(target_arch = "wasm32")]
-    {
-        let name = match format {
-            DateInputFormat::Date => "date",
-            DateInputFormat::DateLong => "date_long",
-            DateInputFormat::DateWeekday => "date_weekday",
-            _ => "",
-        };
-        let localized = format_locale_date(iso, _locale, name);
-        if !localized.is_empty() {
-            return localized;
-        }
+    if let Some(localized) = format_locale_date(iso, _locale, format) {
+        return localized;
     }
     let (Ok(year), Ok(month), Ok(day)) = (
         iso[..4].parse::<usize>(),

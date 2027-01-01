@@ -1,12 +1,12 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
-use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
-use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
-use crate::utils::input_stream::INPUT_STREAM_CONTROLLER;
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{Icon, IconSize};
+
+#[cfg(target_arch = "wasm32")]
+mod browser;
 
 const DEFAULT_LABEL: &str = "More information";
 
@@ -28,8 +28,8 @@ pub fn InfoTip(
     #[props(default)] onmounted: Option<EventHandler<MountedEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    let localized_label = use_message("@astryx.infoTip.label", DEFAULT_LABEL);
     let label = if label.trim().is_empty() {
-        let localized_label = use_message("@astryx.infoTip.label", DEFAULT_LABEL);
         if localized_label.trim().is_empty() {
             DEFAULT_LABEL.to_owned()
         } else {
@@ -39,19 +39,8 @@ pub fn InfoTip(
         label
     };
     let id = use_hook(|| format!("astryx-info-tip-{}", current_scope_id().0));
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_effect(use_reactive(&content, move |content| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send([content]);
-        }
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send("dispose");
-        }
-    });
-    let mount_id = id.clone();
-    let mount_content = content.clone();
+    #[cfg(target_arch = "wasm32")]
+    let (mount, toggle) = browser::use_info_tip(&id, &content);
     let attributes = attributes
         .into_iter()
         .filter(|attr| attr.name.starts_with("data-") && attr.name != "data-astryx-info-tip-id")
@@ -63,19 +52,15 @@ pub fn InfoTip(
             "aria-describedby": (!content.trim().is_empty()).then(|| format!("{id}-tooltip")),
             "aria-expanded": "false",
             onmounted: move |event| {
-                if let Some(previous) = *controller.peek() { let _ = previous.send("dispose"); }
-                let eval = document::eval(&format!(
-                    "{INPUT_STREAM_CONTROLLER}\n{ANNOUNCE_CONTROLLER}\n{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
-                    include_str!("info_tip.js"),
-                ));
-                let _ = eval.send((mount_id.clone(), mount_content.clone()));
-                controller.set(Some(eval));
+                #[cfg(target_arch = "wasm32")]
+                mount.call(event.clone());
                 if let Some(handler) = onmounted { handler.call(event); }
             },
             onclick: move |event| {
                 event.stop_propagation();
                 event.prevent_default();
-                if let Some(eval) = *controller.peek() { let _ = eval.send("toggle"); }
+                #[cfg(target_arch = "wasm32")]
+                toggle.call(());
             },
             ..attributes,
             Icon { size, icon: rsx! {

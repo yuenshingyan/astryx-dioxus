@@ -6,6 +6,7 @@ mod command_palette_input;
 mod command_palette_item;
 mod command_palette_list;
 mod component;
+mod source_list;
 mod with_options;
 
 pub use command_palette_empty::{CommandPaletteEmpty, CommandPaletteEmptyProps};

@@ -5,7 +5,7 @@ use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_
 use crate::utils::safe_url::is_safe_url;
 
 use super::link_context::LinkContext;
-use super::types::{LinkComponentType, LinkRenderProps, is_to};
+use super::types::{LinkComponentType, LinkRenderProps, LinkRouterDestinationValue, is_to};
 
 /// Resolves a raw renderer before the nearest provider. `None` means native.
 /// Use [`use_safe_link_component`] to render destinations supplied to a shared component.
@@ -56,7 +56,24 @@ impl LinkComponent {
     }
 }
 
-pub(super) fn has_safe_destinations(href: Option<&str>, attributes: &[Attribute]) -> bool {
+// Keep the existing callback type and identity for custom renderers. Native
+// selection can therefore also reset a provider without changing its props API.
+impl From<LinkComponent> for LinkComponentType {
+    fn from(component: LinkComponent) -> Self {
+        match component {
+            LinkComponent::Custom(renderer) => renderer,
+            LinkComponent::Native => Self::new(|props| LinkComponent::Native.render(props)),
+        }
+    }
+}
+
+/// The common handoff for controls that preserve the legacy callback API.
+/// Validation happens before a router can observe either destination.
+pub(crate) fn render_checked_link(renderer: LinkComponentType, props: LinkRenderProps) -> Element {
+    LinkComponent::Custom(renderer).render(props)
+}
+
+pub(crate) fn has_safe_destinations(href: Option<&str>, attributes: &[Attribute]) -> bool {
     href.is_none_or(is_safe_url)
         && attributes
             .iter()
@@ -64,8 +81,23 @@ pub(super) fn has_safe_destinations(href: Option<&str>, attributes: &[Attribute]
             .all(|attribute| match &attribute.value {
                 AttributeValue::Text(to) => is_safe_url(to),
                 AttributeValue::None => true,
+                AttributeValue::Any(value) => value
+                    .as_any()
+                    .downcast_ref::<LinkRouterDestinationValue>()
+                    .is_some_and(LinkRouterDestinationValue::is_safe),
                 _ => false,
             })
+}
+
+/// Remove router-only metadata and resolve the checked native destination.
+pub(crate) fn prepare_native_link(
+    href: Option<String>,
+    attributes: &mut Vec<Attribute>,
+) -> Option<String> {
+    let is_safe = has_safe_destinations(href.as_deref(), attributes);
+    attributes
+        .retain(|attribute| !is_to(attribute.name) && !attribute.name.eq_ignore_ascii_case("href"));
+    href.filter(|_| is_safe)
 }
 
 /// Renders a navigation heading anchor without the inline Link treatment.
@@ -82,24 +114,29 @@ pub(crate) fn render_navigation_anchor(
 pub(crate) fn render_navigation_anchor_with_click(
     href: String,
     renderer: Option<LinkComponentType>,
-    attributes: Vec<Attribute>,
+    mut attributes: Vec<Attribute>,
     children: Element,
     onmounted: Option<EventHandler<MountedEvent>>,
     onclick: Option<EventHandler<MouseEvent>>,
 ) -> Element {
-    let is_safe = is_safe_url(&href);
+    let is_safe = has_safe_destinations(Some(&href), &attributes);
     if let Some(renderer) = renderer.filter(|_| is_safe) {
-        return renderer.call(LinkRenderProps {
-            href: Some(href),
-            target: None,
-            rel: None,
-            attributes,
-            children,
-            onclick: onclick.unwrap_or_default(),
-            onkeydown: EventHandler::default(),
-            onmounted: onmounted.unwrap_or_default(),
-        });
+        return render_checked_link(
+            renderer,
+            LinkRenderProps {
+                href: Some(href),
+                target: None,
+                rel: None,
+                attributes,
+                children,
+                onclick: onclick.unwrap_or_default(),
+                onkeydown: EventHandler::default(),
+                onmounted: onmounted.unwrap_or_default(),
+            },
+        );
     }
+    attributes
+        .retain(|attribute| !is_to(attribute.name) && !attribute.name.eq_ignore_ascii_case("href"));
     rsx! {
         a { href: is_safe.then_some(href), role: (!is_safe).then_some("link"),
             tabindex: (!is_safe).then_some("0"), "aria-disabled": (!is_safe).then_some("true"),

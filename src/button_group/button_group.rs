@@ -14,6 +14,8 @@ use super::button_group_context::{
     ButtonGroupContext, ButtonGroupContextValue, ButtonGroupOrientation,
     ConnectedButtonGroupContext,
 };
+#[cfg(target_arch = "wasm32")]
+use super::controller::use_controller;
 
 #[derive(Debug)]
 enum ButtonGroupError {
@@ -78,20 +80,11 @@ pub fn ButtonGroup(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let controller_id = use_hook(|| format!("astryx-button-group-{}", current_scope_id().0));
-    let mut browser_controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(controller) = *browser_controller.peek() {
-            let _ = controller.send("dispose");
-        }
-    });
-    let mounted_id = controller_id.clone();
+    #[cfg(target_arch = "wasm32")]
+    let attach_controller = use_controller();
     let handle_mounted = move |event: MountedEvent| {
-        if let Some(previous) = *browser_controller.peek() {
-            let _ = previous.send("dispose");
-        }
-        let controller = document::eval(include_str!("../../assets/button-group-controller.js"));
-        let _ = controller.send(mounted_id.clone());
-        browser_controller.set(Some(controller));
+        #[cfg(target_arch = "wasm32")]
+        attach_controller.call(event.clone());
         onmounted.call(event);
     };
     let attributes = attributes

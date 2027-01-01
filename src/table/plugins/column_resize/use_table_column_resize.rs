@@ -1,3 +1,6 @@
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
 use std::collections::{BTreeMap, HashSet};
 use std::rc::Rc;
 
@@ -218,31 +221,14 @@ pub(in crate::table) fn ColumnResizeSurface(
     plugin: TableColumnResize,
     viewport_id: String,
 ) -> Element {
-    let on_commit = use_callback(move |widths| {
-        if let Some(callback) = plugin.0.on_column_resize_end {
-            callback.call(widths);
-        }
-    });
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
-    rsx! {
-        span {
-            hidden: true,
-            onmounted: move |_| {
-                let mut eval = document::eval(include_str!("use_table_column_resize.js"));
-                if eval.send(&viewport_id).is_ok() {
-                    controller.set(Some(eval));
-                    spawn(async move {
-                        while let Ok(widths) = eval.recv::<TableResizeWidths>().await {
-                            on_commit.call(widths);
-                        }
-                    });
-                }
-            },
-        }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mount = browser::use_mount(viewport_id, plugin);
+        rsx! { span { hidden: true, onmounted: move |event| mount.call(event) } }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        drop((viewport_id, plugin));
+        rsx! { span { hidden: true } }
     }
 }

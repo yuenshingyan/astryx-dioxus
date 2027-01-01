@@ -1,12 +1,15 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use self::list_paste::use_list_paste;
 use super::config::{
     PowerSearchCustomEditorProps, PowerSearchEditorKind, PowerSearchEntity, PowerSearchFilterValue,
 };
 use super::date_editor::{AbsoluteDateEditor, RelativeDateEditor, SearchDateRangeEditor};
 use super::date_zone::PowerSearchDateContext;
 use crate::{BaseTypeahead, BaseTypeaheadOption, TimeInput, Token, TokenizerWithOptions};
+
+mod list_paste;
 
 #[component]
 pub(super) fn ValueEditor(
@@ -396,22 +399,6 @@ fn PasteListener(
     children: Element,
 ) -> Element {
     let id = use_hook(|| format!("astryx-power-paste-{}", current_scope_id().0));
-    let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let publish = use_callback(move |values| on_values.call(values));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    rsx! {
-        div { id, onmounted: move |_| {
-            let mut eval = document::eval(include_str!("list_paste.js"));
-            let _ = eval.send((&mount_id, &pattern));
-            controller.set(Some(eval));
-            spawn(async move {
-                while let Ok(values) = eval.recv::<Vec<String>>().await { publish.call(values); }
-            });
-        }, {children} }
-    }
+    let onmounted = use_list_paste(pattern, on_values);
+    rsx! { div { id, onmounted, {children} } }
 }

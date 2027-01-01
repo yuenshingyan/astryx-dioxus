@@ -1,38 +1,240 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::num::NonZeroUsize;
 use std::rc::Rc;
 
 use dioxus::core::queue_effect;
 use dioxus::prelude::*;
-use wasm_bindgen::{JsValue, closure::Closure, prelude::wasm_bindgen};
+use wasm_bindgen::{JsCast, JsValue};
+use web_sys::js_sys::{Object, Reflect};
 use web_sys::{Element as DomElement, HtmlElement, KeyboardEvent as DomKeyEvent};
 
+#[path = "editor.rs"]
+mod editor;
+#[path = "navigation.rs"]
+mod navigation;
+#[path = "roving.rs"]
+mod roving;
+
 use super::{GridFocusElement, GridFocusNavigation, UseGridFocus, UseGridFocusOptions};
+use editor::{defers_to_editor, is_rtl};
+use navigation::{Direction, Navigation, Search, clamped_index, for_key};
+use roving::{DEFAULT_SELECTOR, MANAGED_SELECTOR, Roving, Targets};
 
-#[wasm_bindgen(module = "/src/hooks/use_grid_focus/dom.js")]
-extern "C" {
-    type GridFocusController;
+struct GridFocusController {
+    root: DomElement,
+    is_focusable: Callback<HtmlElement, bool>,
+    resolve_target: Callback<HtmlElement, Option<HtmlElement>>,
+    on_boundary: Callback<(bool, usize, usize)>,
+    columns: Cell<Option<NonZeroUsize>>,
+    selector: RefCell<Option<String>>,
+    roving: RefCell<Option<Rc<Roving>>>,
+}
 
-    #[wasm_bindgen(constructor)]
-    fn new(
-        root: &DomElement,
-        is_focusable: &JsValue,
-        resolve_target: &JsValue,
-        on_boundary: &JsValue,
-    ) -> GridFocusController;
-    #[wasm_bindgen(method)]
-    fn configure(this: &GridFocusController, columns: usize, selector: &str, has_roving: bool);
-    #[wasm_bindgen(method)]
-    fn disconnect(this: &GridFocusController);
-    #[wasm_bindgen(method, js_name = handleKeyDown)]
-    fn handle_key_down(this: &GridFocusController, event: &DomKeyEvent) -> bool;
-    #[wasm_bindgen(method, js_name = handleFocus)]
-    fn handle_focus(this: &GridFocusController);
-    #[wasm_bindgen(method, js_name = focusCell)]
-    fn focus_cell(this: &GridFocusController, index: i32) -> bool;
-    #[wasm_bindgen(method, js_name = focusFirst)]
-    fn focus_first(this: &GridFocusController) -> bool;
-    #[wasm_bindgen(method, js_name = focusLast)]
-    fn focus_last(this: &GridFocusController) -> bool;
+impl GridFocusController {
+    fn configure(self: &Rc<Self>, columns: usize, selector: &str, has_roving: bool) {
+        self.columns.set(NonZeroUsize::new(columns));
+        self.selector.replace(
+            self.root
+                .matches(selector)
+                .ok()
+                .map(|_| selector.to_owned()),
+        );
+        if !has_roving {
+            self.disconnect();
+            return;
+        }
+        if self.roving.borrow().is_none() {
+            let owner = Rc::downgrade(self);
+            let observation = Roving::new(&self.root, move |_, observer| {
+                if let Some(owner) = owner.upgrade()
+                    && let Some(roving) = owner.observation()
+                    && roving.observes_with(&observer)
+                {
+                    owner.sync(&roving, None);
+                }
+            });
+            self.roving.replace(observation.map(Rc::new));
+        }
+        if let Some(roving) = self.observation() {
+            self.sync(&roving, None);
+        }
+    }
+
+    fn observation(&self) -> Option<Rc<Roving>> {
+        self.roving.borrow().clone()
+    }
+
+    fn disconnect(&self) {
+        if let Some(roving) = self.roving.take() {
+            roving.stop();
+        }
+    }
+
+    fn html_prototype(&self) -> Option<Object> {
+        let window = self.root.owner_document()?.default_view()?;
+        let constructor = Reflect::get(window.as_ref(), &JsValue::from_str("HTMLElement")).ok()?;
+        Reflect::get(&constructor, &JsValue::from_str("prototype"))
+            .ok()?
+            .dyn_into::<Object>()
+            .ok()
+    }
+
+    fn cells(&self) -> Vec<HtmlElement> {
+        let selector = self.selector.borrow();
+        let Some(selector) = selector.as_deref() else {
+            return Vec::new();
+        };
+        let managed = self.observation().filter(|_| selector == DEFAULT_SELECTOR);
+        // A generic cell must stay in the default query after we stamp -1 on it.
+        let query = if managed.is_some() {
+            MANAGED_SELECTOR
+        } else {
+            selector
+        };
+        let (Ok(nodes), Some(html_prototype)) =
+            (self.root.query_selector_all(query), self.html_prototype())
+        else {
+            return Vec::new();
+        };
+        (0..nodes.length())
+            .filter_map(|index| nodes.item(index))
+            .filter(|node| html_prototype.is_prototype_of(node.as_ref()))
+            .map(JsCast::unchecked_into::<HtmlElement>)
+            .filter(|cell| {
+                managed.as_ref().is_none_or(|roving| {
+                    cell.matches("button:not([disabled])").unwrap_or(false)
+                        || roving.includes_generic_cell(cell)
+                })
+            })
+            .collect()
+    }
+
+    fn target(&self, cell: &HtmlElement) -> Option<HtmlElement> {
+        self.resolve_target
+            .call(cell.clone())
+            .filter(|target| cell.contains(Some(target)))
+    }
+
+    fn sync(&self, roving: &Roving, preferred: Option<&DomElement>) {
+        roving.sync(preferred, || {
+            let mut targets = Targets::default();
+            for cell in self.cells() {
+                if let Some(target) = self.target(&cell) {
+                    let is_enabled =
+                        targets.get(&target) == Some(&true) || self.is_focusable.call(cell);
+                    targets.set(target, is_enabled);
+                }
+            }
+            targets
+        });
+    }
+
+    fn active(&self) -> Option<DomElement> {
+        self.root.owner_document()?.active_element()
+    }
+
+    fn active_is(&self, target: &HtmlElement) -> bool {
+        self.active()
+            .is_some_and(|active| &active == target.unchecked_ref::<DomElement>())
+    }
+
+    fn handle_focus(&self) {
+        if let Some(roving) = self.observation() {
+            let active = self.active();
+            self.sync(&roving, active.as_ref());
+        }
+    }
+
+    fn focus_in(&self, cells: &[HtmlElement], search: Search) -> bool {
+        for index in search.indices() {
+            let cell = &cells[index];
+            if !self.is_focusable.call(cell.clone()) {
+                continue;
+            }
+            let Some(target) = self.target(cell) else {
+                continue;
+            };
+            if let Some(roving) = self.observation().filter(|roving| !roving.owns(&target)) {
+                // A recently inserted generic target may not have been stamped yet.
+                self.sync(&roving, None);
+            }
+            // Browser focus synchronously dispatches focusin. Keep no state borrowed here.
+            let _ = target.focus();
+            if self.active_is(&target) {
+                if let Some(roving) = self.observation() {
+                    self.sync(&roving, Some(&target));
+                }
+                return true;
+            }
+        }
+        false
+    }
+
+    fn focus_cell(&self, index: i32) -> bool {
+        let cells = self.cells();
+        let start = clamped_index(index, cells.len());
+        self.focus_in(&cells, Search::from(start, Direction::After, cells.len()))
+            || self.focus_in(&cells, Search::from(start, Direction::Before, cells.len()))
+    }
+
+    fn focus_first(&self) -> bool {
+        let cells = self.cells();
+        self.focus_in(&cells, Search::from(Some(0), Direction::After, cells.len()))
+    }
+
+    fn focus_last(&self) -> bool {
+        let cells = self.cells();
+        self.focus_in(
+            &cells,
+            Search::from(cells.len().checked_sub(1), Direction::Before, cells.len()),
+        )
+    }
+
+    fn handle_key_down(&self, event: &DomKeyEvent) -> bool {
+        if event.default_prevented() || event.is_composing() || event.key_code() == 229 {
+            return false;
+        }
+        let (Some(columns), Some(active)) = (self.columns.get(), self.active()) else {
+            return false;
+        };
+        let key = event.key();
+        if defers_to_editor(&active, event, &key) {
+            return false;
+        }
+        let cells = self.cells();
+        let Some(current) = cells
+            .iter()
+            .position(|cell| cell.unchecked_ref::<DomElement>() == &active)
+            .or_else(|| cells.iter().position(|cell| cell.contains(Some(&active))))
+        else {
+            return false;
+        };
+        let is_inline = matches!(key.as_str(), "ArrowRight" | "ArrowLeft");
+        let Some(navigation) = for_key(
+            &key,
+            current,
+            cells.len(),
+            columns,
+            is_inline && is_rtl(&self.root),
+            event.ctrl_key() || event.meta_key(),
+        ) else {
+            return false;
+        };
+        match navigation {
+            Navigation::Arrow { search, column } => {
+                let offset = search.offset;
+                let is_before = search.direction.is_before();
+                if !self.focus_in(&cells, search) {
+                    self.on_boundary.call((is_before, column, offset));
+                }
+            }
+            Navigation::Edge(search) => {
+                self.focus_in(&cells, search);
+            }
+            Navigation::Page => {}
+        }
+        true
+    }
 }
 
 fn clear(binding: &RefCell<Option<Rc<GridFocusController>>>) {
@@ -70,19 +272,6 @@ pub(super) fn use_controller(options: UseGridFocusOptions) -> UseGridFocus {
             callback.call(GridFocusNavigation { column, offset });
         }
     });
-    // Stable JS callbacks outlive observer deliveries, but read the latest Rust options.
-    let bridges = use_hook(|| {
-        Rc::new((
-            Closure::<dyn Fn(HtmlElement) -> bool>::new(move |element| is_focusable.call(element)),
-            Closure::<dyn Fn(HtmlElement) -> Option<HtmlElement>>::new(move |element| {
-                resolve_target.call(element)
-            }),
-            Closure::<dyn Fn(bool, usize, usize)>::new(move |is_before, column, offset| {
-                on_boundary.call((is_before, column, offset));
-            }),
-        ))
-    });
-
     let binding = mounted.clone();
     let mount_config = config.clone();
     let grid_ref = use_callback(move |event: MountedEvent| {
@@ -91,13 +280,15 @@ pub(super) fn use_controller(options: UseGridFocusOptions) -> UseGridFocus {
             return;
         };
         clear(&binding);
-        let (filter, resolve, boundary) = bridges.as_ref();
-        let controller = Rc::new(GridFocusController::new(
-            root,
-            filter.as_ref(),
-            resolve.as_ref(),
-            boundary.as_ref(),
-        ));
+        let controller = Rc::new(GridFocusController {
+            root: root.clone(),
+            is_focusable,
+            resolve_target,
+            on_boundary,
+            columns: Cell::default(),
+            selector: RefCell::default(),
+            roving: RefCell::default(),
+        });
         controller.configure(mount_config.0, &mount_config.1, mount_config.2);
         *binding.borrow_mut() = Some(controller);
     });

@@ -1,5 +1,7 @@
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
+use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen};
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::{Function, Reflect};
 
 /// Text direction supplied to the internationalization context.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -22,10 +24,34 @@ impl TextDirection {
 }
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/i18n/get_locale_direction.js")]
+#[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(js_name = isLocaleRtl)]
-    fn is_locale_rtl(locale: &str) -> bool;
+    #[wasm_bindgen(js_namespace = Intl, js_name = Locale)]
+    type IntlLocale;
+
+    #[wasm_bindgen(constructor, catch, js_namespace = Intl, js_class = Locale)]
+    fn new(locale: &str) -> Result<IntlLocale, JsValue>;
+}
+
+#[cfg(target_arch = "wasm32")]
+fn is_locale_rtl(locale: &str) -> bool {
+    fn direction(locale: &str) -> Result<bool, JsValue> {
+        let tag = IntlLocale::new(locale)?;
+        let method = Reflect::get(tag.as_ref(), &JsValue::from_str("getTextInfo"))?;
+        let info = if method.is_function() {
+            method.unchecked_into::<Function>().call0(tag.as_ref())?
+        } else {
+            Reflect::get(tag.as_ref(), &JsValue::from_str("textInfo"))?
+        };
+        if info.is_null_or_undefined() {
+            return Ok(false);
+        }
+        Ok(Reflect::get(&info, &JsValue::from_str("direction"))?
+            .as_string()
+            .as_deref()
+            == Some("rtl"))
+    }
+    direction(locale).unwrap_or(false)
 }
 
 pub(super) fn get_locale_direction(locale: &str) -> TextDirection {

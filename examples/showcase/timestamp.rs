@@ -1,4 +1,6 @@
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::Date;
 
 use astryx_dioxus::{
     SpacingStep, Stack, StackAlignment, StackDirection, Text, TextColor, TextType, Timestamp,
@@ -11,15 +13,12 @@ const HYDRATION_NOW: i64 = 1_767_225_600;
 #[component]
 pub(super) fn TimestampExamples() -> Element {
     let value = 1_774_440_000_i64;
-    let mut now = use_signal(|| HYDRATION_NOW);
-    use_effect(move || {
-        spawn(async move {
-            let eval = document::eval("return Math.floor(Date.now() / 1000);");
-            if let Ok(seconds) = eval.join::<i64>().await {
-                now.set(seconds);
-            }
-        });
-    });
+    let now = use_signal(|| HYDRATION_NOW);
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut now = now;
+        use_effect(move || now.set((Date::now() / 1000.0).floor() as i64));
+    }
     rsx! {
         section { id: "timestamp-examples",
             h2 { "Timestamp — UTC compatibility" }

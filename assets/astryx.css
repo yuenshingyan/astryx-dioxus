@@ -3117,7 +3117,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   /* A layout or overlay root has no ancestor inset to bleed into.
      Inset readers fall back without losing theme values. */
-  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer, .astryx-bottom-sheet) {
+  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer, .astryx-bottom-sheet, .astryx-layer) {
     --container-padding-inline-start: 0px;
     --container-padding-inline-end: 0px;
     --container-padding-block-start: 0px;
@@ -4037,14 +4037,44 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-switch-thumb { position: absolute; inset-block: 0; margin-block: auto; inset-inline-start: var(--_switch-padding); inline-size: var(--_switch-thumb-size); block-size: var(--_switch-thumb-size); border-radius: var(--radius-full); background: var(--color-background-surface); translate: var(--_switch-drag-x, var(--_switch-thumb-x, 0px)) var(--_switch-lift, 0px); }
   .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch { --_switch-track-fill: var(--color-accent); }
-  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch > .astryx-switch-thumb:not(.astryx-switch-thumb--outgoing),
-  .astryx-switch-thumb--outgoing[data-on="true"] { --_switch-thumb-x: calc(var(--_switch-travel) * var(--_switch-direction, 1)); }
-  .astryx-switch-thumb--outgoing { --_switch-lift: 0px; pointer-events: none; }
-  .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch { transition: background-color min(var(--duration-exit), 150ms) var(--ease-exit); }
+  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch > .astryx-switch-thumb { --_switch-thumb-x: calc(var(--_switch-travel) * var(--_switch-direction, 1)); }
+  .astryx-switch-field__row[data-astryx-switch-pointer="touch"]:not([data-astryx-switch-motion]) .astryx-switch { transition: background-color min(var(--duration-exit), 150ms) var(--ease-exit); }
   @media (prefers-reduced-motion: no-preference) {
-    .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch-thumb { transition: translate var(--duration-exit) var(--ease-exit); }
-    .astryx-switch-field__row[data-astryx-switch-pointer="touch"][data-astryx-press="on"] .astryx-switch-thumb { --_switch-lift: -3px; }
+    .astryx-switch-field__row[data-astryx-switch-pointer="touch"]:not([data-astryx-switch-motion]) .astryx-switch-thumb { transition: translate var(--duration-exit) var(--ease-exit); }
+    .astryx-switch-field__row[data-astryx-switch-pointer="touch"][data-astryx-press="on"]:not([data-astryx-switch-motion]) .astryx-switch-thumb { --_switch-lift: -3px; }
     .astryx-switch-control > input[data-switch-preview] + .astryx-switch > .astryx-switch-thumb { transition: none; }
+  }
+  /* The committed CSS inset is the engine's origin, not the drag preview. */
+  .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch { isolation: isolate; transition: none; }
+  .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch-thumb { z-index: 2; translate: 0px 0px; transition: none; }
+  .astryx-switch-field__row[data-astryx-switch-motion="touch"] input[data-checked="true"] + .astryx-switch > .astryx-switch-thumb { inset-inline-start: calc(var(--_switch-padding) + var(--_switch-travel)); }
+  @media (forced-colors: none) {
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input[data-checked="false"] + .astryx-switch { background-color: var(--_switch-off-fill); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input[data-checked="true"] + .astryx-switch { background-color: var(--color-accent); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch::before { z-index: 1; }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch::after,
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      will-change: var(--astryx-motion-will-change-after, auto);
+    }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch::after { z-index: 0; background-color: var(--_switch-fade-fill, transparent); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] .astryx-switch-thumb::after { box-shadow: var(--shadow-low); }
+    @media (hover: hover) {
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input[data-checked="false"]:not([aria-disabled="true"]) + .astryx-switch { background-color: color-mix(in srgb, var(--_switch-off-fill), var(--color-tint-hover) 5%); }
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input[data-checked="true"]:not([aria-disabled="true"]) + .astryx-switch { background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%); }
+    }
+    /* In-place opposite-state reads must not destroy either animated pseudo-element. */
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input + .astryx-switch[data-astryx-switch-fill-read="false"] { background-color: var(--_switch-off-fill); }
+    .astryx-switch-field__row[data-astryx-switch-motion="touch"] input + .astryx-switch[data-astryx-switch-fill-read="true"] { background-color: var(--color-accent); }
+    @media (hover: hover) {
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input:not([aria-disabled="true"]) + .astryx-switch[data-astryx-switch-fill-read="false"] { background-color: color-mix(in srgb, var(--_switch-off-fill), var(--color-tint-hover) 5%); }
+      .astryx-switch-field__row[data-astryx-switch-motion="touch"]:hover input:not([aria-disabled="true"]) + .astryx-switch[data-astryx-switch-fill-read="true"] { background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%); }
+    }
   }
   .astryx-switch-control > input:focus-visible + .astryx-switch { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
   .astryx-switch-control > input[aria-disabled="true"] + .astryx-switch { --_switch-off-fill: var(--color-background-gray); opacity: .5; }
@@ -5055,8 +5085,12 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-segmented-control[data-segmented-transition]::before,
   .astryx-segmented-control[data-segmented-transition]::after {
-    transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
+    transition: transform var(--_segmented-duration, var(--duration-fast)) var(--_segmented-easing, var(--ease-standard)), opacity var(--_segmented-duration, var(--duration-fast)) var(--_segmented-easing, var(--ease-standard));
   }
+  .astryx-segmented-control[data-segmented-compositor-fade][data-segmented-lens]::before,
+  .astryx-segmented-control[data-segmented-compositor-fade][data-segmented-fade]::after { transition: none; }
+  .astryx-segmented-control[data-segmented-compositor-fade]::before { will-change: var(--astryx-motion-will-change-before, auto); }
+  .astryx-segmented-control[data-segmented-compositor-fade]::after { will-change: var(--astryx-motion-will-change-after, auto); }
   .astryx-segmented-control__item {
     display: inline-flex;
     align-items: center;
@@ -5075,6 +5109,10 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     cursor: pointer;
     touch-action: pan-y pinch-zoom;
     user-select: none;
+    /* The root paints selection; retain its clock without adding an ink fade. */
+    transition-property: none;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
   }
   .astryx-segmented-control:not([data-fill]) > .astryx-segmented-control__item[data-icon-only] { flex-shrink: 0; }
   .astryx-segmented-control__item[aria-checked="true"] { color: var(--color-text-primary); background-color: var(--color-background-surface); font-weight: var(--font-weight-semibold); box-shadow: var(--_segmented-boundary); }
@@ -6048,7 +6086,8 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 }
 
 @layer astryx-base {
-  .astryx-nav-heading-menu { display: flex; flex-direction: column; gap: var(--spacing-0-5); min-width: 200px; }
+  .astryx-nav-heading-menu { display: flex; flex-direction: column; gap: var(--spacing-0-5); min-width: 200px; touch-action: pinch-zoom; }
+  .astryx-nav-heading-menu[data-astryx-nav-menu-overflow] { overflow-y: auto; touch-action: pan-y pinch-zoom; }
   .astryx-nav-heading-menu[data-size="sm"] { min-width: 160px; }
   .astryx-nav-heading-menu[data-size="lg"] { min-width: 240px; }
   .astryx-nav-heading-menu-item[data-size="sm"] { padding-block: var(--spacing-1); }
@@ -6549,10 +6588,15 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     background: var(--color-overlay);
     opacity: var(--_sheet-scrim-opacity, 1);
   }
-  .astryx-bottom-sheet[data-sheet-exiting]::backdrop { pointer-events: none; }
+  .astryx-bottom-sheet[data-sheet-exiting]::backdrop {
+    pointer-events: none;
+    transition: opacity var(--_sheet-scrim-duration, var(--duration-medium)) var(--_sheet-scrim-easing, linear);
+  }
   .astryx-bottom-sheet__panel {
     --_sheet-available: 100dvh;
     --_sheet-scrim-opacity: initial;
+    --_sheet-scrim-duration: initial;
+    --_sheet-scrim-easing: initial;
     position: relative;
     --_sheet-detent: initial;
     --_sheet-limit: min(var(--_sheet-budget), var(--_sheet-available));
@@ -6748,6 +6792,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     touch-action: none;
     user-select: none;
   }
+  .astryx-lightbox__stage[data-zoom-dismissing] { overflow: visible; z-index: 1; }
   .astryx-lightbox__stage[data-zoom="true"] { cursor: zoom-in; }
   .astryx-lightbox__stage[data-zoomed="true"] { cursor: grab; }
   .astryx-lightbox__stage[data-zoomed="true"]:active { cursor: grabbing; }
@@ -6755,7 +6800,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
     outline-offset: calc(-1 * var(--focus-outline-width));
   }
-  .astryx-lightbox__image { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .astryx-lightbox__image { inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 100%; place-self: center; object-fit: contain; transform-origin: 0 0; }
   .astryx-lightbox__video { max-inline-size: 100%; max-block-size: 100%; }
   .astryx-lightbox__navigation {
     display: flex;
@@ -8584,4 +8629,156 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 }
 .astryx-container-reveal__content--hidden:where(:focus-within:not(.astryx-container-reveal__content--preserved)) {
   position: static;
+}
+/* Adapted from Astryx Layer/layerSlideRules.ts, pin
+ * 476a3153417dbf75c565f7df05b0784e94ddd59e. See THIRD_PARTY_NOTICES.md.
+ * Installed in the document head by ensure_slide_rules, after its 24 slide
+ * options. Keep these gutters in sync with layer_viewport_inset.rs.
+ */
+
+@position-try --astryx-layer-beside-end {
+  position-area: self-inline-end span-all;
+  margin-inline-start: var(--_astryx-layer-clearance, 0px);
+  margin-inline-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-block-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-start: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  inset-block-start: 0;
+  inset-block-end: 0;
+  inline-size: max-content;
+  align-self: normal;
+  justify-self: unsafe self-start;
+}
+
+@position-try --astryx-layer-beside-start {
+  position-area: self-inline-start span-all;
+  margin-inline-end: var(--_astryx-layer-clearance, 0px);
+  margin-inline-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-start: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-block-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-start: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  inset-block-start: 0;
+  inset-block-end: 0;
+  inline-size: max-content;
+  align-self: normal;
+  justify-self: unsafe self-end;
+}
+
+@position-try --astryx-layer-fit-above {
+  position-area: self-block-start span-all;
+  margin-block-end: var(--_astryx-layer-clearance, 0px);
+  margin-block-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-start: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-inline-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-start: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100vh - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100dvb - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  align-self: unsafe self-end;
+}
+
+@position-try --astryx-layer-fit-below {
+  position-area: self-block-end span-all;
+  margin-block-start: var(--_astryx-layer-clearance, 0px);
+  margin-block-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-block-end: calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)));
+  margin-inline-start: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-start: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(var(--spacing-4) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  margin-inline-end: calc(max(var(--spacing-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + max(var(--astryx-layer-inset-inline-start, 0px), var(--astryx-layer-inset-inline-end, 0px)));
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100vh - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(var(--spacing-4) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  block-size: max(calc(100% - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px)))), calc((100dvb - anchor-size(block)) / 2 - var(--_astryx-layer-clearance, 0px) - calc(max(var(--spacing-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + max(var(--astryx-layer-inset-block-start, 0px), var(--astryx-layer-inset-block-end, 0px))) - 1px));
+  align-self: unsafe self-start;
+}
+/* Layer/useLayer.tsx, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e. */
+@layer astryx-base {
+  :where(.astryx-layer) {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-style: none;
+    overflow: visible;
+    background-color: transparent;
+    --_layer-keyboard-max-block-size: 100vh;
+    --_layer-keyboard-overflow: visible;
+    --_layer-keyboard-inset-block-end: initial;
+    --_astryx-layer-enter-x: initial;
+    --_astryx-layer-enter-y: initial;
+    --_astryx-layer-enter-origin: initial;
+    --_astryx-layer-enter-gap: initial;
+  }
+
+  .astryx-layer--anchor {
+    box-sizing: border-box;
+  }
+
+  .astryx-layer--anchor-clear {
+    overflow-y: auto;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="start"]:is([data-placement="above"], [data-placement="below"]) {
+    justify-self: unsafe self-start;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="end"]:is([data-placement="above"], [data-placement="below"]) {
+    justify-self: unsafe self-end;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="start"]:is([data-placement="start"], [data-placement="end"]) {
+    align-self: unsafe self-start;
+  }
+
+  .astryx-layer--anchor[data-anchor-outside][data-alignment="end"]:is([data-placement="start"], [data-placement="end"]) {
+    align-self: unsafe self-end;
+  }
+}
+/* hooks/anchoredHint.tsx, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e. */
+@layer astryx-base {
+  .astryx-anchored-hint {
+    position: fixed;
+    inset: auto;
+    border: none;
+    background-color: var(--color-background-popover);
+    border-radius: var(--radius-element);
+    box-shadow: var(--shadow-low);
+    padding-block: var(--spacing-1);
+    padding-inline: var(--spacing-2);
+    font-size: var(--text-supporting-size);
+    line-height: var(--text-supporting-leading);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 150ms;
+    transition-behavior: allow-discrete;
+  }
+
+  .astryx-anchored-hint:is(:popover-open, [data-layer-fallback-open]) {
+    opacity: 1;
+  }
+
+  .astryx-anchored-hint--passive {
+    pointer-events: none;
+  }
+
+  .astryx-anchored-hint__keys {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+
+  .astryx-anchored-hint__label {
+    margin-inline-start: var(--spacing-1);
+  }
 }

@@ -3,6 +3,8 @@ use std::pin::Pin;
 
 use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::Date;
 
 use crate::date_input::is_valid_date;
 use crate::field::input_clear_button::InputClearButton;
@@ -18,6 +20,23 @@ use crate::{
 };
 
 use super::native_segment::{observe_edit, restore_value, use_native_display};
+
+fn current_local_time() -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let now = Date::new_0();
+        Some(format!(
+            "{:02}:{:02}:{:02}",
+            now.get_hours(),
+            now.get_minutes(),
+            now.get_seconds()
+        ))
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        None
+    }
+}
 
 /// Caller-owned async work run after a combined value has been requested.
 pub type DateTimeInputChangeAction = Callback<Option<String>, Pin<Box<dyn Future<Output = ()>>>>;
@@ -201,12 +220,9 @@ pub fn DateTimeInput(
                 finish_date.call((next, time_display.clone()));
             } else {
                 spawn(async move {
-                    match document::eval(include_str!("local_time.js"))
-                        .join::<String>()
-                        .await
-                    {
-                        Ok(time) => finish_date.call((next, time)),
-                        Err(_) => {
+                    match current_local_time() {
+                        Some(time) => finish_date.call((next, time)),
+                        None => {
                             if pending_date.peek().as_ref() == Some(&next) {
                                 pending_date.set(None);
                             }

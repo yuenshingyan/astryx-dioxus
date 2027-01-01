@@ -1,36 +1,11 @@
+#[cfg(target_arch = "wasm32")]
+use std::{cell::RefCell, rc::Rc};
+
 use dioxus::prelude::*;
-#[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsValue, prelude::wasm_bindgen};
 
 #[cfg(target_arch = "wasm32")]
-use self::motion_modules::link;
-
-#[cfg(target_arch = "wasm32")]
-#[path = "../motion_foundation/runtime_modules.rs"]
-mod motion_modules;
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/src/animator/create_animator.js")]
-extern "C" {
-    #[wasm_bindgen(thread_local_v2, js_name = createAttachableAnimator)]
-    static SHOWCASE_CREATE_ATTACHABLE: JsValue;
-}
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/examples/showcase/create_animator.js")]
-extern "C" {
-    #[wasm_bindgen(thread_local_v2, js_name = mountDeck)]
-    static SHOWCASE_MOUNT_DECK: JsValue;
-}
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(module = "/examples/showcase/create_animator_mount.js")]
-extern "C" {
-    #[wasm_bindgen(js_name = mountAnimatorDeckExample)]
-    fn mount_animator_deck_example();
-    #[wasm_bindgen(js_name = unmountAnimatorDeckExample)]
-    fn unmount_animator_deck_example();
-}
+#[path = "create_animator/deck.rs"]
+pub(crate) mod deck;
 
 #[component]
 pub(crate) fn CreateAnimatorExamples() -> Element {
@@ -38,7 +13,7 @@ pub(crate) fn CreateAnimatorExamples() -> Element {
     rsx! {
         section { id: "create-animator-examples",
             h2 { "createAnimator" }
-            h3 { "Playing cards in plain JavaScript" }
+            h3 { "Playing cards with the standalone Rust animator" }
             p { "Drag gently to return, throw sideways to discard, or use the Discard button." }
             button { id: "factory-showcase-toggle", r#type: "button",
                 "aria-expanded": is_shown(), "aria-controls": "factory-deck-stage",
@@ -52,10 +27,15 @@ pub(crate) fn CreateAnimatorExamples() -> Element {
 
 #[component]
 fn PlayingCardsDeck() -> Element {
-    use_drop(|| {
-        #[cfg(target_arch = "wasm32")]
-        unmount_animator_deck_example();
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mounted = use_hook(|| Rc::new(RefCell::new(None)));
+    #[cfg(target_arch = "wasm32")]
+    {
+        let cleanup = mounted.clone();
+        use_drop(move || {
+            cleanup.borrow_mut().take();
+        });
+    }
     rsx! {
         // The recipe owns no surrounding surface or native-control reset.
         // Match its original documentation caller without changing library CSS.
@@ -72,9 +52,11 @@ fn PlayingCardsDeck() -> Element {
             onmounted: move |_| {
                 #[cfg(target_arch = "wasm32")]
                 {
-                    link();
-                    drop((SHOWCASE_CREATE_ATTACHABLE.with(Clone::clone), SHOWCASE_MOUNT_DECK.with(Clone::clone)));
-                    mount_animator_deck_example();
+                    mounted.borrow_mut().take();
+                    match deck::Deck::mount() {
+                        Ok(deck) => *mounted.borrow_mut() = Some(deck),
+                        Err(error) => astryx_dioxus::dev_warn("Animator example", &format!("Could not mount the deck: {error:?}")),
+                    }
                 }
             },
             div { id: "factory-deck-wrapper", style: "display:grid;gap:16px;padding:16px;max-width:360px",

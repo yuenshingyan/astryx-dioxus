@@ -5,6 +5,8 @@ use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
 mod dom;
+#[cfg(any(target_arch = "wasm32", test))]
+mod policy;
 
 /// Pointer that opened a press-driven menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -119,6 +121,22 @@ impl UseMenuPress {
             Attribute::new("data-astryx-menu-press", "", None, false),
             onmounted(move |event| menu_ref.call(event)),
         ]
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn on_items_pointer_down(&self, event: &PointerEvent) {
+        if !event.default_action_enabled() {
+            return;
+        }
+        if let Some(native) = event.data().downcast::<web_sys::PointerEvent>() {
+            self.controller.menu_pointer_down(native.clone());
+        }
+    }
+
+    pub(crate) fn bind_items(&self, event: MountedEvent) {
+        #[cfg(target_arch = "wasm32")]
+        self.controller.only_menu_items();
+        self.menu_ref.call(event);
     }
 
     /// Spread on the optional trigger to bind its native pointerdown and contextmenu handlers.

@@ -178,7 +178,7 @@
   }
   /* A layout or overlay root has no ancestor inset to bleed into.
      Inset readers fall back without losing theme values. */
-  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer, .astryx-bottom-sheet) {
+  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer, .astryx-bottom-sheet, .astryx-layer) {
     --container-padding-inline-start: 0px;
     --container-padding-inline-end: 0px;
     --container-padding-block-start: 0px;

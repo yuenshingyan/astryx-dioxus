@@ -4,6 +4,13 @@ use dioxus::prelude::*;
 use crate::popover::use_popover;
 use crate::{Icon, IconSize, NavHeadingMenu, NavHeadingMenuItem};
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(target_arch = "wasm32")]
+mod glyph;
+#[cfg(any(target_arch = "wasm32", test))]
+mod pick;
+
 /// A link or action in a Top Nav menu.
 #[derive(Clone, PartialEq)]
 pub struct TopNavMenuItemData {
@@ -27,13 +34,8 @@ pub fn TopNavMenu(label: String, items: Vec<TopNavMenuItemData>) -> Element {
     let id = use_hook(|| format!("astryx-top-nav-menu-{}", current_scope_id().0));
     let (is_open, request, mount_popover) = use_popover(id.clone(), None, None);
     let trigger_id = format!("{id}-trigger");
-    let focus_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount_menu = browser::use_controller(request);
     rsx! {
         button { id: trigger_id.clone(), class: "astryx-top-nav-menu__trigger", r#type: "button",
             "aria-haspopup": "menu", "aria-expanded": is_open.to_string(), "aria-controls": id.clone(),
@@ -45,13 +47,8 @@ pub fn TopNavMenu(label: String, items: Vec<TopNavMenuItemData>) -> Element {
         NavHeadingMenu { id: id.clone(), class: "astryx-top-nav-menu", popover: "manual", tabindex: -1,
             "aria-labelledby": trigger_id.clone(), "data-open": is_open.to_string(), style: "position-anchor:--{id}",
             onmounted: move |event: MountedEvent| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("top_nav_menu_focus.js"));
-                let _ = eval.send(focus_id.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(next) = eval.recv::<bool>().await { request.call(next); }
-                });
+                #[cfg(target_arch = "wasm32")]
+                mount_menu.call(event.clone());
                 mount_popover.call(event);
             },
             for item in items {

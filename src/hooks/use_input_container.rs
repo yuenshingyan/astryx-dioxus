@@ -2,11 +2,15 @@
 
 use dioxus::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
+use self::native::{handle_click, use_description};
+#[cfg(target_arch = "wasm32")]
 use super::use_clickable_container::INTERACTIVE_SELECTORS;
 
 #[cfg(target_arch = "wasm32")]
 mod native;
 
+#[cfg(target_arch = "wasm32")]
 const FOCUS_INPUT_TYPES: &[&str] = &[
     "text",
     "password",
@@ -21,6 +25,7 @@ const FOCUS_INPUT_TYPES: &[&str] = &[
     "time",
     "week",
 ];
+#[cfg(target_arch = "wasm32")]
 const POPUP_TYPES: &[&str] = &["true", "menu", "listbox", "tree", "grid", "dialog"];
 
 /// Required mounted refs and optional delegation policy for [`use_input_container`](use_input_wrapper).
@@ -71,7 +76,7 @@ pub struct UseInputContainer {
 pub fn use_input_wrapper(options: UseInputContainerOptions) -> UseInputContainer {
     let on_click = use_callback(move |event: MouseEvent| {
         #[cfg(target_arch = "wasm32")]
-        native::handle_click(options, event);
+        handle_click(options, event);
         #[cfg(not(target_arch = "wasm32"))]
         let _ = (options, event);
     });
@@ -86,29 +91,13 @@ pub(crate) fn use_input_container(
     marker: String,
     input_id: Option<String>,
 ) -> EventHandler<MountedEvent> {
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_effect(use_reactive(&input_id, move |input_id| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(input_id);
-        }
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
-    EventHandler::new(move |_| {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-        let eval = document::eval(include_str!("use_input_container.js"));
-        let _ = eval.send((
-            marker.clone(),
-            input_id.clone(),
-            INTERACTIVE_SELECTORS,
-            FOCUS_INPUT_TYPES,
-            POPUP_TYPES,
-        ));
-        controller.set(Some(eval));
-    })
+    #[cfg(target_arch = "wasm32")]
+    {
+        use_description(marker, input_id)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (marker, input_id);
+        use_callback(|_: MountedEvent| {})
+    }
 }

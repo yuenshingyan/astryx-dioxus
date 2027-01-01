@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::link::{Link, LinkComponentType, render_navigation_anchor, use_link_component};
+use crate::nav_menu::nav_menu_context::NavHeadingMenuScope;
 use crate::popover::{Popover, PopoverRole, PopoverTriggerRenderProps};
 use crate::theme::{TextColor, TextSize, TextWeight};
 use crate::utils::is_renderable::is_renderable;
@@ -248,12 +249,15 @@ fn HeadingMenu(
                 }
             },
             content: rsx! {
+              NavHeadingMenuScope {
+                dismiss: move |()| is_open.set(false), should_close_on_select: true,
                 button { r#type: "button", class: "astryx-top-nav-heading__close-menu",
                     "aria-label": "{menu_label}, Close menu", onclick: move |_| is_open.set(false),
                     "{menu_label}"
                     Icon { icon: "chevronDown", size: IconSize::Small }
                 }
                 NavHeadingMenu { "aria-label": "{menu_label}", tabindex: -1, "data-autofocus": "true", {menu} }
+              }
             },
         }
     }

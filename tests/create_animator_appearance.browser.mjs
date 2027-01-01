@@ -15,6 +15,10 @@ assert.ok(previewUrl,'SHOWCASE_URL or CREATE_ANIMATOR_URL is required');
 const budget=setTimeout(()=>{throw Error('Animator appearance exceeded75s');},75_000);
 try{await withTarget(async({send,evaluate,waitFor,exceptions})=>{
  await send('Page.bringToFront');
+ // Local debug builds reuse asset URLs. Verify the current Rust binary,
+ // not a previous build retained in the shared browser's HTTP cache.
+ await send('Network.enable');
+ await send('Network.setCacheDisabled',{cacheDisabled:true});
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  await send('Emulation.setTouchEmulationEnabled',{enabled:false});
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
@@ -22,7 +26,40 @@ try{await withTarget(async({send,evaluate,waitFor,exceptions})=>{
  await waitFor('!!document.querySelector(\'#factory-table [role="img"]\')');
  await evaluate('document.fonts.ready.then(()=>true)');
  await evaluate('document.getElementById("factory-deck-stage").scrollIntoView({block:"center"});true');
+ await evaluate(`(()=>{
+  const cancel=Animation.prototype.cancel;
+  window.__factoryRetirements=[];
+  Animation.prototype.cancel=function(){
+   const effect=this.effect,card=effect?.target;
+   if(card?.closest?.('#factory-table')){
+    const frames=effect.getKeyframes(),end=frames.at(-2);
+    const duration=effect.getTiming().duration;
+    if(end&&typeof duration==='number'&&this.currentTime>=end.computedOffset*duration){
+     for(const property of ['translate','scale','rotate','opacity'])if(property in end){
+      const identity={translate:'0px',scale:'1',rotate:'0deg'}[property];
+      const inline=card.style[property];
+      window.__factoryRetirements.push({property,inline:inline==='none'?identity:inline,target:frames.at(-1)[property]});
+     }
+    }
+   }
+   return cancel.call(this);
+  };
+ })()`);
  const records=[];
+ const stablePaint=name=>evaluate(`(async()=>{
+  const deadline=performance.now()+30000;
+  let previous='',stable=0;
+  while(stable<2){
+   const card=document.querySelector('#factory-table [role="img"]');
+   const style=card&&getComputedStyle(card);
+   const signature=card&&JSON.stringify({box:card.getBoundingClientRect().toJSON(),transform:style.transform,translate:style.translate,scale:style.scale,opacity:style.opacity,willChange:style.willChange});
+   const ready=card?.getAttribute('aria-label')===${JSON.stringify(name)}&&card.getAnimations().length===0;
+   stable=ready&&signature===previous?stable+1:0;
+   previous=signature;
+   if(performance.now()>deadline)throw Error('Animator paint did not settle within 30 seconds');
+   await new Promise(requestAnimationFrame);
+  }
+ })()`);
  for(const mode of ['light','dark']){
   await evaluate(`document.getElementById('factory-deck-stage').style.colorScheme=${JSON.stringify(mode)};document.activeElement?.blur();true`);
   for(let index=0;index<4;index++){
@@ -39,7 +76,10 @@ try{await withTarget(async({send,evaluate,waitFor,exceptions})=>{
     window.scrollTo(0,0);
     return true;
    })()`);
-   await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+   await stablePaint(reference.name);
+   const retirements=await evaluate('window.__factoryRetirements');
+   if(index>0)assert.ok(retirements.length>0,'observe real completed native effects');
+   for(const retirement of retirements)assert.equal(retirement.inline,retirement.target,`write final inline ${retirement.property} before native retirement`);
    const actual=await evaluate(`(()=>{const w=document.getElementById('factory-deck-wrapper'),c=w.querySelector('[role="img"]'),b=w.querySelector('button');const s=getComputedStyle(c);return{wrapper:w.getBoundingClientRect().toJSON(),card:c.getBoundingClientRect().toJSON(),button:b.getBoundingClientRect().toJSON(),styles:Object.fromEntries(['width','height','display','font','backgroundColor','color','colorScheme','boxSizing','borderRadius','boxShadow','padding','gap','border','borderWidth','lineHeight','fontFamily','fontSize','fontWeight','margin','maxWidth','transform','translate','scale','opacity'].map(k=>[k,s[k]])),live:w.querySelector('[aria-live]').textContent,scroll:{x:scrollX,y:scrollY}};})()`);
    assert.deepEqual([actual.wrapper.x,actual.wrapper.y],[761.1875,314],'same caller-provided viewport position as original');
    assert.deepEqual(actual.scroll,{x:0,y:0},'same document and viewport raster origin as original');

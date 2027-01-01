@@ -5,13 +5,17 @@ use dioxus::core::{DynamicNode, current_scope_id};
 use dioxus::prelude::*;
 
 use super::chat_context::{ChatLayoutContext, ChatListContext};
-use super::chat_layout::ChatLayoutScrollRef;
 use super::chat_message::ChatDensity;
 use crate::hooks::use_announce::use_announce;
 use crate::i18n::use_message;
 use crate::layout::padding::spacing_step_css;
 use crate::utils::is_renderable::is_renderable;
 use crate::{SpacingStep, Spinner};
+
+#[cfg(target_arch = "wasm32")]
+mod history_observer;
+#[cfg(target_arch = "wasm32")]
+use self::history_observer::HistoryObserver;
 
 type HistoryFuture = Pin<Box<dyn Future<Output = ()>>>;
 
@@ -122,12 +126,15 @@ fn ChatHistorySentinel(
     let id = use_hook(|| format!("astryx-chat-list-history-{}", current_scope_id().0));
     let layout = try_consume_context::<ChatLayoutContext>();
     let target = layout.map(|layout| (layout.id, (layout.scroll_ref)()));
-    let mut controller = use_signal(|| None::<document::Eval>);
+    #[cfg(target_arch = "wasm32")]
+    let mut observer = use_signal(|| None::<HistoryObserver>);
+    let mut is_mounted = use_signal(|| false);
     let mut pending = use_signal(|| 0_usize);
     let announce = use_announce(&id);
+    let default_loading_label = use_message("@astryx.spinner.loading", "Loading");
     let loading_label = loading_label
         .filter(|label| !label.trim().is_empty())
-        .unwrap_or_else(|| use_message("@astryx.spinner.loading", "Loading"));
+        .unwrap_or(default_loading_label);
     let load = use_callback(move |()| {
         if *pending.peek() == 0 {
             announce.call(loading_label.clone());
@@ -139,42 +146,29 @@ fn ChatHistorySentinel(
             pending -= 1;
         });
     });
-    use_effect(use_reactive!(|target| {
-        if let Some(eval) = *controller.read() {
-            let root = match &target {
-                Some((id, None)) => ("layout", Some(id.as_str())),
-                Some((_, Some(ChatLayoutScrollRef::ElementId(id)))) => {
-                    ("ancestor", Some(id.as_str()))
-                }
-                _ => ("viewport", None),
-            };
-            let _ = eval.send(root);
-        }
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    {
+        let sentinel_id = id.clone();
+        use_effect(use_reactive!(|target| {
+            observer.set(None);
+            if is_mounted() {
+                observer.set(HistoryObserver::observe(
+                    &sentinel_id,
+                    target.as_ref(),
+                    load,
+                ));
+            }
+        }));
+        use_drop(move || observer.set(None));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (target, load);
     rsx! {
         div {
             id: id.clone(),
             class: "astryx-chat-message-list__sentinel",
             "aria-hidden": "true",
-            onmounted: move |_| {
-                if controller.peek().is_some() {
-                    return;
-                }
-                let mut eval = document::eval(include_str!("chat_message_list_history.js"));
-                if eval.send(&id).is_ok() {
-                    controller.set(Some(eval));
-                    spawn(async move {
-                        while matches!(eval.recv::<bool>().await, Ok(true)) {
-                            load.call(());
-                        }
-                    });
-                }
-            },
+            onmounted: move |_| is_mounted.set(true),
         }
         if pending() != 0 {
             div { class: "astryx-chat-message-list__loading", "aria-hidden": "true",

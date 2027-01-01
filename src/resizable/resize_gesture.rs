@@ -1,21 +1,82 @@
 use std::cell::Cell;
+#[cfg(target_arch = "wasm32")]
+use std::cell::RefCell;
 
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
-use wasm_bindgen::{JsCast, prelude::wasm_bindgen};
+use wasm_bindgen::{JsCast, prelude::wasm_bindgen, throw_val};
 #[cfg(target_arch = "wasm32")]
-use web_sys::{Element as DomElement, HtmlElement};
+use web_sys::{Element as DomElement, HtmlElement, PointerEvent as DomPointerEvent};
 
+#[cfg(target_arch = "wasm32")]
+use crate::gestures::{Point, VelocityTracker};
+
+#[cfg(target_arch = "wasm32")]
+use super::resizable_pane::PaneSlot;
 use super::{ResizableRegion, ResizeDirection};
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(
-    inline_js = "export function resizeHandleIsRtl(node) { return node.ownerDocument.defaultView?.getComputedStyle(node).direction === 'rtl'; }"
-)]
+#[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(js_name = resizeHandleIsRtl)]
-    fn resize_handle_is_rtl(node: &DomElement) -> bool;
+    type GripElement;
+    #[wasm_bindgen(method, structural, js_name = getBoundingClientRect)]
+    fn grip_rect(this: &GripElement) -> GripRect;
+    type GesturePointer;
+    #[wasm_bindgen(method, structural, getter, js_name = clientX)]
+    fn pointer_x(this: &GesturePointer) -> f64;
+    #[wasm_bindgen(method, structural, getter, js_name = clientY)]
+    fn pointer_y(this: &GesturePointer) -> f64;
+    type GripRect;
+    #[wasm_bindgen(method, structural, getter)]
+    fn width(this: &GripRect) -> f64;
+    #[wasm_bindgen(method, structural, getter)]
+    fn height(this: &GripRect) -> f64;
+}
+
+#[cfg(target_arch = "wasm32")]
+fn gesture_scale(handle: &DomElement, direction: ResizeDirection) -> f64 {
+    let mut node = handle
+        .query_selector(":scope > .astryx-resize-handle-grab")
+        .unwrap_or_else(|error| throw_val(error))
+        .or_else(|| Some(handle.clone()));
+    while let Some(element) = node {
+        if element.namespace_uri().as_deref() == Some("http://www.w3.org/1999/xhtml") {
+            let element = element.unchecked_ref::<HtmlElement>();
+            let rect = element.unchecked_ref::<GripElement>().grip_rect();
+            let (shown, laid_out) = match direction {
+                ResizeDirection::Horizontal => (rect.width(), f64::from(element.offset_width())),
+                ResizeDirection::Vertical => (rect.height(), f64::from(element.offset_height())),
+            };
+            let scale = shown / laid_out;
+            if scale.is_finite() && scale > 0.0 {
+                return if (scale - 1.0).abs() >= 0.01 {
+                    scale
+                } else {
+                    1.0
+                };
+            }
+        }
+        // A collapsed separator has no box on its resize axis. Its row still
+        // supplies the same ancestor scale for a caught closing pane.
+        node = element.parent_element();
+    }
+    1.0
+}
+
+#[cfg(target_arch = "wasm32")]
+fn resize_handle_is_rtl(node: &DomElement) -> bool {
+    let Some(view) = node.owner_document().and_then(|doc| doc.default_view()) else {
+        return false;
+    };
+    view.get_computed_style(node)
+        .unwrap_or_else(|error| throw_val(error))
+        .is_some_and(|style| {
+            style
+                .get_property_value("direction")
+                .unwrap_or_else(|error| throw_val(error))
+                == "rtl"
+        })
 }
 
 pub(super) fn adjacent_snap_point(size: f64, points: &[f64], grows: bool, count: usize) -> f64 {
@@ -72,6 +133,14 @@ pub(super) struct Drag {
     pub(super) start: DragStart,
     #[cfg(target_arch = "wasm32")]
     target: DomElement,
+    #[cfg(target_arch = "wasm32")]
+    velocity: RefCell<VelocityTracker>,
+    #[cfg(target_arch = "wasm32")]
+    scale: f64,
+    #[cfg(target_arch = "wasm32")]
+    motion: PaneSlot,
+    #[cfg(target_arch = "wasm32")]
+    is_motion_caught: bool,
 }
 
 impl Drag {
@@ -80,6 +149,7 @@ impl Drag {
         node: Option<&MountedEvent>,
         start: DragStart,
         region: Option<ResizableRegion>,
+        #[cfg(target_arch = "wasm32")] motion: PaneSlot,
     ) -> Option<Self> {
         if event
             .trigger_button()
@@ -101,9 +171,33 @@ impl Drag {
         let _ = node;
         event.prevent_default();
         event.stop_propagation();
+        #[cfg(target_arch = "wasm32")]
+        let (start, is_motion_caught) = match motion
+            .begin(start.size)
+            .unwrap_or_else(|error| throw_val(error))
+        {
+            Some(size) => (DragStart { size, ..start }, true),
+            None => (start, false),
+        };
         if let Some(region) = region {
             region.begin_gesture();
         }
+        #[cfg(target_arch = "wasm32")]
+        let velocity = {
+            let mut tracker = VelocityTracker::default();
+            if let Some(native) = event.data().downcast::<DomPointerEvent>() {
+                tracker.add(
+                    Point {
+                        x: coordinate(event, start.direction),
+                        y: 0.0,
+                    },
+                    native.time_stamp(),
+                );
+            }
+            RefCell::new(tracker)
+        };
+        #[cfg(target_arch = "wasm32")]
+        let scale = gesture_scale(&target, start.direction);
         Some(Self {
             region,
             id,
@@ -112,6 +206,14 @@ impl Drag {
             start,
             #[cfg(target_arch = "wasm32")]
             target,
+            #[cfg(target_arch = "wasm32")]
+            velocity,
+            #[cfg(target_arch = "wasm32")]
+            scale,
+            #[cfg(target_arch = "wasm32")]
+            motion,
+            #[cfg(target_arch = "wasm32")]
+            is_motion_caught,
         })
     }
 
@@ -120,7 +222,19 @@ impl Drag {
     }
 
     pub(super) fn target_size(&self, event: &PointerEvent) -> Option<f64> {
+        #[cfg(target_arch = "wasm32")]
+        if let Some(native) = event.data().downcast::<DomPointerEvent>() {
+            self.velocity.borrow_mut().add(
+                Point {
+                    x: coordinate(event, self.start.direction),
+                    y: 0.0,
+                },
+                native.time_stamp(),
+            );
+        }
         let delta = coordinate(event, self.start.direction) - self.origin;
+        #[cfg(target_arch = "wasm32")]
+        let delta = delta / self.scale;
         if delta != 0.0 {
             self.has_moved.set(true);
         }
@@ -131,6 +245,46 @@ impl Drag {
                 delta
             };
         self.has_moved.get().then_some(target)
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn is_motion_caught(&self) -> bool {
+        self.is_motion_caught
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn prepare_change(&self, event: &PointerEvent, expected_size: Option<f64>) {
+        self.motion
+            .prepare(expected_size, self.release_velocity(event))
+            .unwrap_or_else(|error| throw_val(error));
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn resume_motion(&self) {
+        self.motion
+            .resume()
+            .unwrap_or_else(|error| throw_val(error));
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn hold_motion(&self, size: f64) {
+        self.motion
+            .hold_at(size.max(0.0))
+            .unwrap_or_else(|error| throw_val(error));
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn release_velocity(&self, event: &PointerEvent) -> f64 {
+        let data = event.data();
+        let Some(native) = data.downcast::<DomPointerEvent>() else {
+            return 0.0;
+        };
+        let velocity = self.velocity.borrow().velocity(Some(native.time_stamp())).x / self.scale;
+        if self.start.should_reverse {
+            -velocity
+        } else {
+            velocity
+        }
     }
 }
 
@@ -147,6 +301,16 @@ impl Drop for Drag {
 }
 
 fn coordinate(event: &PointerEvent, direction: ResizeDirection) -> f64 {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(native) = event.data().downcast::<DomPointerEvent>() {
+        // The web-sys/Dioxus integer client getters truncate subpixel pointer
+        // coordinates, which becomes visible when converting scaled travel.
+        let point = native.unchecked_ref::<GesturePointer>();
+        return match direction {
+            ResizeDirection::Horizontal => point.pointer_x(),
+            ResizeDirection::Vertical => point.pointer_y(),
+        };
+    }
     let point = event.client_coordinates();
     match direction {
         ResizeDirection::Horizontal => point.x,

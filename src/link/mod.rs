@@ -10,10 +10,14 @@ mod use_linkify;
 pub use component::{Link, LinkDownload};
 pub(crate) use compute_target_and_rel::compute_target_and_rel;
 pub use link_provider::{ButtonLinkProvider, LinkProvider};
-pub use types::{LinkComponentType, LinkRenderProps};
+pub(crate) use types::is_to;
+pub use types::{
+    LinkComponentType, LinkRenderProps, LinkRouterDestination, LinkRouterDestinationValue,
+};
 pub use use_link_component::{LinkComponent, use_link_component, use_safe_link_component};
 pub(crate) use use_link_component::{
-    render_navigation_anchor, render_navigation_anchor_with_click,
+    has_safe_destinations, prepare_native_link, render_checked_link, render_navigation_anchor,
+    render_navigation_anchor_with_click,
 };
 #[cfg(target_arch = "wasm32")]
 pub use use_linkify::LinkifyRegexError;

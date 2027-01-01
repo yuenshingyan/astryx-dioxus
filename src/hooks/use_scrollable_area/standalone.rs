@@ -1,12 +1,18 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
+#[cfg(target_arch = "wasm32")]
+use std::{cell::RefCell, rc::Rc};
 
 use dioxus::core::AttributeValue;
 use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::Element as DomElement;
 
+#[cfg(target_arch = "wasm32")]
+use super::Config;
+#[cfg(target_arch = "wasm32")]
+use super::browser::{Controller, Integration};
 use crate::{ScrollAxis, ScrollOverscroll, ScrollableAreaRole, ScrollableAreaStickyContainment};
-
-use super::CONTROLLER;
 
 static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
 
@@ -113,10 +119,12 @@ impl UseScrollableAreaOptions {
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-struct Measurement {
-    state: ScrollableAreaState,
-    keeps_viewport_focus: bool,
+pub(super) struct Measurement {
+    pub(super) state: ScrollableAreaState,
+    pub(super) keeps_viewport_focus: bool,
 }
+
+type MountEvent = Event<PlatformEventData>;
 
 /// Prop getters and reactive state for one caller-owned viewport/content pair.
 pub struct UseScrollableArea {
@@ -124,7 +132,7 @@ pub struct UseScrollableArea {
     axis: ScrollAxis,
     keyboard_access: ScrollKeyboardAccess,
     measurement: Signal<Measurement>,
-    mounted: EventHandler<()>,
+    mounted: EventHandler<MountEvent>,
 }
 
 impl UseScrollableArea {
@@ -233,67 +241,8 @@ impl UseScrollableArea {
 /// ```
 pub fn use_scrollable_area(options: UseScrollableAreaOptions) -> UseScrollableArea {
     let id = use_hook(|| format!("scroll-hook-{}", NEXT_ID.fetch_add(1, Ordering::Relaxed)));
-    let mut measurement = use_signal(Measurement::default);
-    let mut revision = use_signal(|| 0usize);
-    let mut bound_revision = use_signal(|| 0usize);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    let wants_viewport = options.keyboard_access.name_and_role().is_some();
-    let keyboard = match (&options.keyboard_access, wants_viewport) {
-        (ScrollKeyboardAccess::ContentOrViewport { .. }, true) => "contentOrViewport",
-        (_, true) => "viewport",
-        (_, false) => "content",
-    };
-    let config = (
-        (
-            axis_name(options.axis),
-            options.sticky_containment == ScrollableAreaStickyContainment::Always,
-            options.overscroll == ScrollOverscroll::Contain,
-        ),
-        None::<String>,
-        keyboard,
-    );
-    let binding_id = id.clone();
-    use_effect(use_reactive(&config, move |config| {
-        let revision_at_mount = revision();
-        if revision_at_mount == *bound_revision.peek() {
-            if let Some(eval) = *controller.peek() {
-                let _ = eval.send(config);
-            }
-            return;
-        }
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-        bound_revision.set(revision_at_mount);
-        let mut eval = document::eval(CONTROLLER);
-        let _ = eval.send((&binding_id, config, true));
-        controller.set(Some(eval));
-        spawn(async move {
-            while let Ok(([inline, block], keeps_viewport_focus)) =
-                eval.recv::<([[bool; 3]; 2], bool)>().await
-            {
-                if *revision.peek() != revision_at_mount {
-                    break;
-                }
-                let next = Measurement {
-                    state: ScrollableAreaState {
-                        inline: inline.into(),
-                        block: block.into(),
-                    },
-                    keeps_viewport_focus,
-                };
-                if *measurement.peek() != next {
-                    measurement.set(next);
-                }
-            }
-        });
-    }));
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(false);
-        }
-    });
-    let mounted = use_callback(move |()| revision += 1);
+    let measurement = use_signal(Measurement::default);
+    let mounted = use_mounted_controller(&id, &options, measurement);
     UseScrollableArea {
         id,
         axis: options.axis,
@@ -301,6 +250,75 @@ pub fn use_scrollable_area(options: UseScrollableAreaOptions) -> UseScrollableAr
         measurement,
         mounted,
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn use_mounted_controller(
+    id: &str,
+    options: &UseScrollableAreaOptions,
+    mut measurement: Signal<Measurement>,
+) -> EventHandler<MountEvent> {
+    #[derive(Default)]
+    struct Binding {
+        viewport: Option<DomElement>,
+        controller: Option<Controller>,
+        revision: usize,
+    }
+    let binding = use_hook(|| Rc::new(RefCell::new(Binding::default())));
+    let mut revision = use_signal(|| 0usize);
+    let config = Config {
+        axis: options.axis,
+        has_sticky_boundary: options.sticky_containment == ScrollableAreaStickyContainment::Always,
+        should_contain: options.overscroll == ScrollOverscroll::Contain,
+        label: None,
+        should_delegate: matches!(
+            options.keyboard_access,
+            ScrollKeyboardAccess::ContentOrViewport { .. }
+        ) && options.keyboard_access.name_and_role().is_some(),
+    };
+    let id = id.to_owned();
+    let updates = binding.clone();
+    use_effect(use_reactive((&id, &config), move |(id, config)| {
+        let revision = revision();
+        let mut binding = updates.borrow_mut();
+        if revision == binding.revision {
+            if let Some(controller) = &binding.controller {
+                controller.update(config);
+            }
+            return;
+        }
+        binding.revision = revision;
+        binding.controller.take();
+        binding.controller = binding.viewport.as_ref().and_then(|viewport| {
+            Controller::attach(viewport, &id, config, Integration::Standalone(measurement))
+        });
+        if binding.controller.is_none() && *measurement.peek() != Measurement::default() {
+            measurement.set(Measurement::default());
+        }
+    }));
+    let cleanup = binding.clone();
+    use_drop(move || {
+        *cleanup.borrow_mut() = Binding::default();
+    });
+    use_callback(move |event: MountEvent| {
+        let data = event.data();
+        let Some(node) = data.downcast::<DomElement>() else {
+            return;
+        };
+        if node.get_attribute("data-astryx-scroll-viewport").as_deref() == Some(id.as_str()) {
+            binding.borrow_mut().viewport = Some(node.clone());
+        }
+        revision += 1;
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn use_mounted_controller(
+    _id: &str,
+    _options: &UseScrollableAreaOptions,
+    _measurement: Signal<Measurement>,
+) -> EventHandler<MountEvent> {
+    use_callback(|_| {})
 }
 
 fn axis_name(axis: ScrollAxis) -> &'static str {
@@ -315,7 +333,10 @@ fn flag(name: &'static str, value: bool) -> Attribute {
     Attribute::new(name, value.then_some("true"), None, false)
 }
 
-fn compose_mount(mut attributes: Vec<Attribute>, mounted: EventHandler<()>) -> Vec<Attribute> {
+fn compose_mount(
+    mut attributes: Vec<Attribute>,
+    mounted: EventHandler<MountEvent>,
+) -> Vec<Attribute> {
     let mut caller_refs = Vec::new();
     attributes.retain(|attr| {
         if attr.name != "onmounted" {
@@ -327,7 +348,7 @@ fn compose_mount(mut attributes: Vec<Attribute>, mounted: EventHandler<()>) -> V
         false
     });
     let handler = AttributeValue::listener(move |event: Event<PlatformEventData>| {
-        mounted.call(());
+        mounted.call(event.clone());
         for caller_ref in &caller_refs {
             caller_ref.call(event.clone().into_any());
         }

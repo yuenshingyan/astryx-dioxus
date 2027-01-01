@@ -7,6 +7,7 @@ use web_sys::{FocusOptions, HtmlElement, window};
 
 use super::top_nav_context::TopNavMegaMenuCloseContext;
 use super::top_nav_render_context::{TopNavRenderMode, use_top_nav_render_mode};
+use crate::hooks::use_menu_hover::use_menu_hover;
 use crate::popover::use_popover;
 use crate::utils::is_renderable::is_renderable;
 
@@ -65,13 +66,7 @@ fn DesktopMegaMenu(
         }
     });
     use_context_provider(|| TopNavMegaMenuCloseContext(close_on_pick));
-    let hover_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    let mount_hover = use_menu_hover(request);
     rsx! {
         button { id: trigger_id.clone(), class: "astryx-top-nav-mega-menu__trigger", r#type: "button",
             "aria-expanded": is_open.to_string(), "aria-controls": id.clone(),
@@ -85,13 +80,7 @@ fn DesktopMegaMenu(
             "data-hide-delay": hide_delay.min(i32::MAX as u32).to_string(),
             style: "position-anchor:var(--_top-nav-mega-menu-anchor, --{id})",
             onmounted: move |event: MountedEvent| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("../hooks/use_menu_hover.js"));
-                let _ = eval.send(hover_id.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(next) = eval.recv::<bool>().await { request.call(next); }
-                });
+                mount_hover.call(event.clone());
                 mount_popover.call(event);
             },
             if let Some(items) = items { div { class: "astryx-top-nav-mega-menu__items", {items} } }

@@ -2,6 +2,9 @@ use dioxus::prelude::*;
 
 use super::typed_time::{Time, TimeInputHourFormat};
 
+#[cfg(target_arch = "wasm32")]
+mod browser;
+
 // Hour cycle, digits, templates, day periods, numeric separators and edge words.
 type BrowserClock = (
     bool,
@@ -27,13 +30,9 @@ impl LocaleClock {
                 if !is_mounted {
                     return;
                 }
-                let eval = document::eval(include_str!("locale.js"));
-                let _ = eval.send(&locale);
-                spawn(async move {
-                    if let Ok(result) = eval.join::<BrowserClock>().await {
-                        data.set(Some((locale, result)));
-                    }
-                });
+                if let Some(result) = browser_clock(&locale) {
+                    data.set(Some((locale, result)));
+                }
             },
         ));
         Self { locale, data }
@@ -125,6 +124,18 @@ impl LocaleClock {
         let data = self.data.read();
         let (_, data) = data.as_ref().filter(|(locale, _)| *locale == self.locale)?;
         Some(callback(data))
+    }
+}
+
+fn browser_clock(locale: &str) -> Option<BrowserClock> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        browser::read_clock(locale).ok()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = locale;
+        None
     }
 }
 

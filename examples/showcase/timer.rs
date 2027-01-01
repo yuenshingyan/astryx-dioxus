@@ -1,4 +1,6 @@
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use web_sys::js_sys::Date;
 
 use astryx_dioxus::{
     HStack, SpacingStep, StackCrossAlignment, Text, TextColor, TextSize, TextType, TextWeight,
@@ -7,17 +9,15 @@ use astryx_dioxus::{
 
 #[component]
 pub(super) fn TimerExamples() -> Element {
-    let mut baseline = use_signal(|| None::<f64>);
+    let baseline = use_signal(|| None::<f64>);
     let mut clock = use_signal(|| false);
     let mut should_use_mount_time = use_signal(|| false);
     let mut visible = use_signal(|| true);
-    use_effect(move || {
-        spawn(async move {
-            if let Ok(now) = document::eval("return Date.now();").join::<f64>().await {
-                baseline.set(Some(now));
-            }
-        });
-    });
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut baseline = baseline;
+        use_effect(move || baseline.set(Some(Date::now())));
+    }
     let long = baseline().map(|now| now - 3_753_000.0);
     let short = baseline().map(|now| now - 128_000.0);
     rsx! {

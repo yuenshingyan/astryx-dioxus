@@ -3,6 +3,7 @@ use dioxus::html::PlatformEventData;
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 
+use crate::link::{prepare_native_link, render_checked_link};
 use crate::utils::safe_url::is_safe_url;
 use crate::{Icon, IconSize, Item, ItemLabel, LinkRenderProps, use_link_component};
 
@@ -176,19 +177,24 @@ pub fn DropdownMenuItem(
                 Attribute::new("style", style, None, false),
                 Attribute::new("draggable", "false", None, false),
             ]);
-            return renderer.call(LinkRenderProps {
-                href,
-                target,
-                rel,
-                attributes,
-                children: content,
-                onclick: EventHandler::new(activate),
-                onkeydown: EventHandler::default(),
-                onmounted: EventHandler::default(),
-            });
+            return render_checked_link(
+                renderer,
+                LinkRenderProps {
+                    href,
+                    target,
+                    rel,
+                    attributes,
+                    children: content,
+                    onclick: EventHandler::new(activate),
+                    onkeydown: EventHandler::default(),
+                    onmounted: EventHandler::default(),
+                },
+            );
         }
+        let href = prepare_native_link(href, &mut attributes);
         return rsx! { a { class, style, href, target, rel, draggable: "false", onclick: activate, ..attributes, {content} } };
     }
+    let _ = prepare_native_link(None, &mut attributes);
     attributes.push(Attribute::new(
         "onclick",
         AttributeValue::listener(move |event: Event<PlatformEventData>| {

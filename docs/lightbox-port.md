@@ -1,5 +1,25 @@
 # Lightbox implementation checkpoint
 
+## Rust-only dismiss exit and return
+
+The private stage gesture owner now samples dismissal velocity through the existing coalesced-pointer adapter and shared velocity filter. A committed drag plays `zoomMedia.dismiss.dismissPositionSpring` through the photo's `ZoomCore` animator with the exit crossfade role. Its endpoint clears the screen even when the stage is short or has moved without resizing. A rejected or cancelled drag returns on the scoped settle spring from its release velocity. The stage remains unclipped only while this owned motion needs it.
+
+The close request waits for motion completion, then checks its generation and the actual current media before delivery. The viewer's answered render restores fitted identity if the caller refuses closure. Changing zoom availability cannot strand an exit; media replacement and unmount invalidate stale completion. A mouse click does not stop and strand an unzoomed touch return.
+
+`tests/lightbox_dismiss.browser.mjs` covers native spring samples/velocity, exit and return endpoints, delayed close, controlled refusal, zoom-availability changes, replacement before mutation-observer delivery, removal, cancellation, short/moved stages, tempo and reduced-motion exit. It observes the compositor's moving interval separately from its deliberate end hold, without rounding poses or weakening criteria. Existing Lightbox, closure and coast assertions/cases/tolerances remain unchanged. Trusted wheel verification uses host device scale 1 to match the existing CDP CSS-pixel inputs.
+
+Public props, dependencies and established dismissal thresholds are unchanged. Drag shrinking, chrome/backdrop choreography, the source's projected commit decision and full device/AT acceptance remain outside this bounded repair. No inventory entry closes.
+
+## Rust-only zoom-motion owner
+
+`src/lightbox/use_zoom_core.rs` now owns the photo's compositor animator, current presentation, target, zoom state, resize handling and cleanup. Pure geometry lives with the pinned `zoomStage.ts` owner at `src/lightbox/zoom_stage.rs`; the existing gesture owner calls the core rather than running a frame-integrated momentum loop. No public API or dependency changed.
+
+Touch coast uses the canonical decay projection and bounded coast curves, including the edge spring and scoped theme tempo. It remains direct-manipulation momentum under reduced motion. New contacts freeze the presented photo; undragged catch release, keyboard/coast takeover, superseded callbacks, outgoing image styles, and zoom attributes have bounded regression coverage. The image uses the pin's fitted box and top-left transform origin.
+
+The existing browser assertions, cases and tolerances remain intact. Test-side helpers compose individual CSS properties into the existing centre-relative pose and wait for actual native completion before endpoint assertions. Their arithmetic avoids Chromium's float32 `DOMMatrix.translate()` observer path without rounding or snapping residuals. The six geometry tests, focused rendering tests, existing Lightbox/closure browser suites and new native-coast suite passed during this follow-up; current lint/build results are reported separately at delivery.
+
+This is not full Lightbox migration acceptance. The established +/- toggle wording, exactly-2× double tap and dismissal threshold remain unchanged. Adaptive double-tap zoom, the full pinch-limit/velocity gesture port, full dismissal chrome/backdrop choreography, all-context source appearance, device engines and spoken output remain separate gates. No inventory entry closes here.
+
 ## Lightbox-closure-13: Zoom recipe verification
 
 Reviewed the saved implementation, showcase, tests and port notes at
@@ -156,7 +176,7 @@ remain unchanged; parent checklist closure belongs to the coordinator.
 
 `Lightbox` and the original `LightboxMedia` struct remain source-compatible. The new `LightboxWithOptions` takes a `LightboxItem` or a gallery (`Vec` or array). Items require `alt` and accept plain-text `caption`; `LightboxItem::image` selects the default image type. Videos use native inline controls and opt-in autoplay (subject to the browser's autoplay policy). The viewer does not run zoom and pan gestures on videos or intercept their control keys.
 
-Both entry points share the fullscreen native Dialog and its close request and focus behavior. In `LightboxWithOptions`, `index` is caller-controlled when supplied. Otherwise `default_index` initializes local state at mount (zero by default). The active position is bounded to the current gallery; navigation requests do not wrap. Close, Escape, tapping beside the media, or a downward touch drag on a fitted photo request dismissal without changing caller-owned visibility. The stage uses the active media only and resets zoom on media change or close. Previous/next, direction-aware arrows, and horizontal touch swipes navigate; a zoomed image uses arrows, drag, or trackpad scroll to pan instead. Ctrl-wheel and pinch zoom continuously; double-click/double-tap zoom about the pointer, Enter/Space on the zoom surface and +/- toggle 2× about the center, and 0 fits the image. Touch panning carries momentum unless reduced motion is requested.
+Both entry points share the fullscreen native Dialog and its close request and focus behavior. In `LightboxWithOptions`, `index` is caller-controlled when supplied. Otherwise `default_index` initializes local state at mount (zero by default). The active position is bounded to the current gallery; navigation requests do not wrap. Close, Escape, tapping beside the media, or a downward touch drag on a fitted photo request dismissal without changing caller-owned visibility. The stage uses the active media only and resets zoom on media change or close. Previous/next, direction-aware arrows, and horizontal touch swipes navigate; a zoomed image uses arrows, drag, or trackpad scroll to pan instead. Ctrl-wheel and pinch zoom continuously; double-click/double-tap zoom about the pointer, Enter/Space on the zoom surface and +/- toggle 2× about the center, and 0 fits the image. Touch panning carries canonical scroll-view coast and edge bounce even under reduced motion, because it continues the user's own manipulation.
 
 ## Pinned source comparison
 

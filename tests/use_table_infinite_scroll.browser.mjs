@@ -6,12 +6,15 @@ const viewport = id => `document.getElementById('${id}')?.closest('.astryx-table
 const command = view => `${view}?.querySelector('.astryx-table-infinite-scroll__command')`;
 const sentinel = view => `${view}?.querySelector('.astryx-table-infinite-scroll__sentinel')`;
 const control = name => `document.getElementById('infinite-scroll-${name}')`;
+let phase = 'navigation';
+const budget = setTimeout(() => { throw new Error(`Infinite-scroll verification exceeded 90s during ${phase}`); }, 90_000);
 
 async function navigate(send, source) {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.addScriptToEvaluateOnNewDocument', {source});
   await send('Page.navigate', {url});
+  await send('Page.bringToFront');
 }
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
@@ -35,7 +38,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   `);
   const table = `document.getElementById('infinite-scroll-products')`;
   const view = viewport('infinite-scroll-products');
+  await waitFor('document.hasFocus()');
   await waitFor(`productObservation.length > 0`);
+  phase = 'product loading';
+  console.log('Infinite-scroll: native observer mounted');
   const [viewportId, surfaceId] = await evaluate(`[
     ${view}.dataset.astryxScrollViewport,
     ${view}.querySelector('[data-astryx-table-infinite-scroll]').dataset.astryxTableInfiniteScroll
@@ -56,6 +62,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(log.at(-1), ['disconnect']);
   assert.equal(await evaluate(`!!${sentinel(view)}`), false);
 
+  phase = 'recovery loading';
+  console.log('Infinite-scroll: products exhausted');
   const recoveryView = viewport('infinite-scroll-recovery');
   const recoveryButton = command(recoveryView);
   await evaluate(`${sentinel(recoveryView)}.scrollIntoView({block: 'center', behavior: 'instant'})`);
@@ -70,7 +78,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 });
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  phase = 'manual fallback';
   await navigate(send, 'window.IntersectionObserver = undefined;');
+  await waitFor('document.hasFocus()');
   const view = viewport('infinite-scroll-recovery');
   const button = command(view);
   const hold = control('hold-loading');
@@ -124,4 +134,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(exceptions, []);
 });
 
+clearTimeout(budget);
 console.log('Infinite-scroll Table: native observer rearming, exhaustion, fallback, busy, focus and retry');

@@ -7,9 +7,16 @@ use dioxus::prelude::*;
 use super::{
     ToastContentRenderProps, ToastDismissReason, ToastEntry, ToastInset, ToastPosition, ToastType,
 };
-use crate::hooks::use_clickable_container::INTERACTIVE_SELECTORS;
 use crate::layer::{ToastQueue, layer_inset_style};
 use crate::{Button, ButtonSize, ButtonVariant, LayerContentBoundary};
+
+#[cfg(target_arch = "wasm32")]
+mod browser;
+#[cfg(target_arch = "wasm32")]
+mod row;
+
+#[cfg(target_arch = "wasm32")]
+use self::browser::use_viewport;
 
 /// Owns a notification queue for descendants that call [`use_toast`](super::use_toast).
 /// Use this explicitly to configure placement, visible count (zero is unlimited),
@@ -56,13 +63,8 @@ fn ToastStack(
     let has_toasts = !entries.is_empty();
     let mut has_mounted = use_hook(|| CopyValue::new(false));
     let id = use_hook(|| format!("astryx-toast-viewport-{}", current_scope_id().0));
-    let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    #[cfg(target_arch = "wasm32")]
+    let mount = use_viewport(queue);
     if !has_toasts && !*has_mounted.peek() {
         return rsx! {};
     }
@@ -74,24 +76,11 @@ fn ToastStack(
             role: has_toasts.then_some("region"), "aria-label": has_toasts.then_some(label),
             tabindex: has_toasts.then_some("-1"), style: (!style.is_empty()).then_some(style),
             onclick: move |event| event.stop_propagation(),
-            onmounted: move |_| {
-                let mut eval = document::eval(concat!(
-                    include_str!("../hooks/use_announce/use_announce.js"), "\n",
-                    include_str!("toast_gesture.js"), "\n",
-                    include_str!("toast_viewport.js")
-                ));
-                let _ = eval.send((&mount_id, INTERACTIVE_SELECTORS));
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok((id, message)) = eval.recv::<(u64, String)>().await {
-                        match message.as_str() {
-                            "auto" => queue.dismiss(id, ToastDismissReason::Auto),
-                            "manual" => queue.dismiss(id, ToastDismissReason::Manual),
-                            "exited" => queue.finish(id),
-                            _ => {}
-                        }
-                    }
-                });
+            onmounted: move |event| {
+                #[cfg(target_arch = "wasm32")]
+                mount(event);
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = event;
             },
             LayerContentBoundary {
                 for entry in entries {

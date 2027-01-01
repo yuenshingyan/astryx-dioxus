@@ -15,22 +15,27 @@ await withTarget(async ({send,evaluate,waitFor,exceptions}) => {
       await h.started;const animations=box.getAnimations();
       const starts=animations.map(a=>Number(a.startTime));
       for(const animation of animations)animation.pause();
-      let worstX=0,worstOpacity=0;
+      let worstX=0,worstOpacity=0,worstLiveX=0,worstLiveOpacity=0,pausedVelocity=0;
       const duration=h.curve('x').duration*1000+64;
       for(let t=0;t<=duration;t+=4){
         for(const animation of animations)animation.currentTime=t;
         const style=getComputedStyle(box);
         worstX=Math.max(worstX,Math.abs((Number.parseFloat(style.translate)||0)-a.get('x',starts[0]+t)));
         worstOpacity=Math.max(worstOpacity,Math.abs(Number(style.opacity)-a.get('opacity',starts[0]+t)));
+        worstLiveX=Math.max(worstLiveX,Math.abs((Number.parseFloat(style.translate)||0)-a.get('x')));
+        worstLiveOpacity=Math.max(worstLiveOpacity,Math.abs(Number(style.opacity)-a.get('opacity')));
+        pausedVelocity=Math.max(pausedVelocity,Math.abs(a.getVelocity('x')),Math.abs(a.getVelocity('opacity')));
       }
       for(const animation of animations)animation.currentTime=20_000;
-      return {count:animations.length,starts,worstX,worstOpacity,heldX:Number.parseFloat(getComputedStyle(box).translate),heldOpacity:Number(getComputedStyle(box).opacity)};
+      return {count:animations.length,starts,worstX,worstOpacity,worstLiveX,worstLiveOpacity,pausedVelocity,analyticVelocity:a.getVelocity('x',starts[0]+20),heldX:Number.parseFloat(getComputedStyle(box).translate),heldOpacity:Number(getComputedStyle(box).opacity)};
     } finally {a.dispose();}
   });
   assert.equal(seek.count,2);assert.equal(new Set(seek.starts).size,1);
   // Original interaction.browser.spec.ts precisions, unchanged.
   assert.ok(seek.worstX<.26,JSON.stringify(seek));assert.ok(seek.worstOpacity<.0045,JSON.stringify(seek));
   assert.equal(seek.heldX,300);assert.equal(seek.heldOpacity,.4);
+  assert.ok(seek.worstLiveX<.26,JSON.stringify(seek));assert.ok(seek.worstLiveOpacity<.0045,JSON.stringify(seek));
+  assert.equal(seek.pausedVelocity,0);assert.ok(seek.analyticVelocity>0,'explicit-time velocity remains an analytic query while the native effects are paused');
   const grouped=await run(async()=>{
     const F=window.__motionFoundation,box=document.getElementById('motion-a'),other=document.getElementById('motion-b');
     box.style.cssText='';other.style.cssText='';const a=F.create(box),b=F.create(other);

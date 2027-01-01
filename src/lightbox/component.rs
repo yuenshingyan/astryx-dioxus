@@ -175,6 +175,7 @@ fn LightboxViewer(
     #[props(default)] has_zoom: bool,
     #[props(default)] has_auto_play: bool,
 ) -> Element {
+    let mut dismissal_answer = use_signal(|| 0_u64);
     let caption_id = use_hook(|| format!("astryx-lightbox-caption-{}", current_scope_id().0));
     let described_by = (is_open && media.caption.is_some()).then(|| caption_id.clone());
     let previous = use_message("@astryx.lightbox.previous", "Previous");
@@ -214,7 +215,11 @@ fn LightboxViewer(
                         zoom_label,
                         media_key: media_key.clone(),
                         on_navigate: navigate,
-                        on_dismiss: move |()| on_open_change.call(false),
+                        dismissal_answer:dismissal_answer(),
+                        on_dismiss: move |()| {
+                            on_open_change.call(false);
+                            dismissal_answer.with_mut(|answer|*answer=answer.wrapping_add(1));
+                        },
                         if is_video {
                             video { key: "{media_key}", class: "astryx-lightbox__video", src: media.src,
                                 "aria-label": media.alt, controls: true, autoplay: has_auto_play,

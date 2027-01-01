@@ -1,11 +1,11 @@
 #[cfg(debug_assertions)]
-use std::{cell::Cell, rc::Rc};
+use std::rc::Rc;
 
 #[cfg(debug_assertions)]
 use dioxus::prelude::*;
 
 #[cfg(debug_assertions)]
-use crate::utils::dev_warning::dev_warn;
+use crate::utils::dev_warning::DevWarnings;
 
 /// Warns after render once per mount in development, with the condition enabled by default.
 ///
@@ -27,15 +27,12 @@ pub fn use_dev_warning(component: &str, message: &str) {
 pub fn use_dev_warning_when(component: &str, message: &str, should_warn: bool) {
     #[cfg(debug_assertions)]
     {
-        // Like a ref, the latch survives renders without scheduling another one.
-        let has_warned = use_hook(|| Rc::new(Cell::new(false)));
-        let warning =
-            (should_warn && !has_warned.get()).then(|| (component.to_owned(), message.to_owned()));
+        let warnings = use_hook(|| Rc::new(DevWarnings::default()));
+        let warning = should_warn.then(|| (component.to_owned(), message.to_owned()));
         use_effect(use_reactive(&warning, move |warning| {
-            if let Some((component, message)) = warning
-                && !has_warned.replace(true)
-            {
-                dev_warn(&component, &message);
+            if let Some((component, message)) = warning {
+                // The upstream empty key makes every message share one mount-local warning.
+                warnings.warn(&component, &message, Some(""));
             }
         }));
     }

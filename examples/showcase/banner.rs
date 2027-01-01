@@ -9,6 +9,8 @@ use astryx_dioxus::{
     use_announce,
 };
 
+use crate::demo_async::wait_for;
+
 #[component]
 pub(super) fn BannerExamples() -> Element {
     rsx! {
@@ -183,11 +185,7 @@ fn SaveSettings() -> Element {
 
 async fn save_settings(should_fail: bool) -> Result<(), ()> {
     // The example simulates a request without depending on a backend.
-    document::eval(
-        "let timer; try { await Promise.race([new Promise(resolve => timer = setTimeout(resolve, 300)), dioxus.recv().catch(() => null)]); } finally { clearTimeout(timer); } return true;",
-    )
-    .await
-    .map_err(|_| ())?;
+    wait_for(Some((300, ()))).1.await.ok_or(())?;
     if should_fail { Err(()) } else { Ok(()) }
 }
 

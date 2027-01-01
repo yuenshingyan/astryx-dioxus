@@ -1,0 +1,39 @@
+/* hooks/anchoredHint.tsx, Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e. */
+@layer astryx-base {
+  .astryx-anchored-hint {
+    position: fixed;
+    inset: auto;
+    border: none;
+    background-color: var(--color-background-popover);
+    border-radius: var(--radius-element);
+    box-shadow: var(--shadow-low);
+    padding-block: var(--spacing-1);
+    padding-inline: var(--spacing-2);
+    font-size: var(--text-supporting-size);
+    line-height: var(--text-supporting-leading);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 150ms;
+    transition-behavior: allow-discrete;
+  }
+
+  .astryx-anchored-hint:is(:popover-open, [data-layer-fallback-open]) {
+    opacity: 1;
+  }
+
+  .astryx-anchored-hint--passive {
+    pointer-events: none;
+  }
+
+  .astryx-anchored-hint__keys {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+
+  .astryx-anchored-hint__label {
+    margin-inline-start: var(--spacing-1);
+  }
+}
