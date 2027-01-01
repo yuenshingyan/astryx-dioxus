@@ -21,7 +21,10 @@ use crate::hooks::use_clickable_container::{
     NativeOwner, use_native_owner, use_retained_event_attributes,
 };
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_press_feedback};
-use crate::link::{LinkRenderProps, use_link_component};
+use crate::link::{
+    LinkRenderProps, has_safe_destinations, is_to, prepare_native_link, render_checked_link,
+    use_link_component,
+};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::safe_url::is_safe_url;
 use crate::utils::types::{Elevation, SizeValue, SpacingStep};
@@ -120,11 +123,12 @@ pub fn ClickableCard(
         is_disabled,
     });
     let renderer = use_link_component(None);
+    let has_accepted_destination = has_safe_destinations(href.as_deref(), &attributes);
     let callbacks = CardCallbacks {
         root_owner: root_owner.clone(),
         action_owner: action_owner.clone(),
         is_delegating: is_delegating.clone(),
-        href: href.clone(),
+        href: href.clone().filter(|_| has_accepted_destination),
         target: target.clone(),
         onclick,
         onmouseup,
@@ -145,6 +149,9 @@ pub fn ClickableCard(
             )
         })
         .collect();
+    let (mut route_attributes, remaining_attributes): (Vec<_>, Vec<_>) = remaining_attributes
+        .into_iter()
+        .partition(|attribute| is_to(attribute.name));
     let remaining_attributes = use_retained_event_attributes(remaining_attributes);
     if label.trim().is_empty() {
         return Err(ClickableCardError::EmptyLabel.into());
@@ -195,22 +202,27 @@ pub fn ClickableCard(
     let action_class = "astryx-clickable-card__action";
     let action = if is_link {
         if let Some(renderer) = renderer.filter(|_| !is_disabled && accepted_href.is_some()) {
-            renderer.call(LinkRenderProps {
-                href: accepted_href,
-                target: link_target,
-                rel: None,
-                attributes: vec![
-                    Attribute::new("class", action_class, None, false),
-                    Attribute::new("data-astryx-container-action", "", None, false),
-                    Attribute::new("aria-label", label.clone(), None, false),
-                    Attribute::new("tabindex", "0", None, false),
-                ],
-                onclick: link_click,
-                onkeydown: EventHandler::new(|_| {}),
-                onmounted: restore_focus,
-                children: rsx! {},
-            })
+            route_attributes.extend([
+                Attribute::new("class", action_class, None, false),
+                Attribute::new("data-astryx-container-action", "", None, false),
+                Attribute::new("aria-label", label.clone(), None, false),
+                Attribute::new("tabindex", "0", None, false),
+            ]);
+            render_checked_link(
+                renderer,
+                LinkRenderProps {
+                    href: accepted_href,
+                    target: link_target,
+                    rel: None,
+                    attributes: route_attributes,
+                    onclick: link_click,
+                    onkeydown: EventHandler::new(|_| {}),
+                    onmounted: restore_focus,
+                    children: rsx! {},
+                },
+            )
         } else {
+            let accepted_href = prepare_native_link(accepted_href, &mut route_attributes);
             rsx! {a {
                 class: action_class, "data-astryx-container-action": "", "aria-label": label,
                 href: accepted_href, target: link_target, role: "link", tabindex: 0,

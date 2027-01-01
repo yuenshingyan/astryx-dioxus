@@ -431,8 +431,9 @@ pub use lightbox::{
 pub use link::LinkifyRegexError;
 pub use link::{
     Link, LinkComponent, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps,
-    LinkifyCaptures, LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions,
-    linkify, use_link_component, use_linkify, use_safe_link_component,
+    LinkRouterDestination, LinkRouterDestinationValue, LinkifyCaptures, LinkifyError, LinkifyMatch,
+    LinkifyNode, LinkifyPattern, UseLinkifyOptions, linkify, use_link_component, use_linkify,
+    use_safe_link_component,
 };
 pub use list::{List, ListDensity, ListEdge, ListItem, ListItemProps, ListMarkerStyle, ListProps};
 pub use markdown::{

@@ -9,7 +9,9 @@ use super::token_link::use_token_surface;
 use crate::hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
 use crate::icon::{Icon, IconSize};
-use crate::link::{LinkRenderProps, use_link_component};
+use crate::link::{
+    LinkRenderProps, is_to, prepare_native_link, render_checked_link, use_link_component,
+};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::safe_url::is_safe_url;
 use crate::utils::text_direction::text_direction;
@@ -186,6 +188,10 @@ pub fn Token(
             ) {
                 return None;
             }
+            if has_surface && is_link && is_to(attr.name) {
+                primary_attributes.push(attr);
+                return None;
+            }
             if has_surface
                 && matches!(
                     attr.name,
@@ -285,17 +291,21 @@ pub fn Token(
     if is_link && !has_surface {
         let children = rsx! { {icon} {label_node} {end_content} };
         if let Some(renderer) = renderer.filter(|_| destination.is_some()) {
-            return renderer.call(LinkRenderProps {
-                href: destination,
-                target,
-                rel,
-                attributes: root_attributes,
-                onclick: click,
-                onkeydown: keydown,
-                onmounted: mounted,
-                children,
-            });
+            return render_checked_link(
+                renderer,
+                LinkRenderProps {
+                    href: destination,
+                    target,
+                    rel,
+                    attributes: root_attributes,
+                    onclick: click,
+                    onkeydown: keydown,
+                    onmounted: mounted,
+                    children,
+                },
+            );
         }
+        let destination = prepare_native_link(destination, &mut root_attributes);
         return rsx! { a { href: destination, target, rel, role: is_blocked.then_some("link"), tabindex: is_blocked.then_some("0"), "aria-disabled": is_blocked.then_some("true"), onclick: click, onkeydown: keydown, onmounted: mounted, ..root_attributes, {children} } };
     }
     let action = if is_link {
@@ -304,17 +314,21 @@ pub fn Token(
                 Attribute::new("class", "astryx-token__action", None, false),
                 Attribute::new("data-astryx-container-action", "true", None, false),
             ]);
-            renderer.call(LinkRenderProps {
-                href: destination,
-                target,
-                rel,
-                attributes: primary_attributes,
-                onclick: click,
-                onkeydown: keydown,
-                onmounted: EventHandler::default(),
-                children: label_node,
-            })
+            render_checked_link(
+                renderer,
+                LinkRenderProps {
+                    href: destination,
+                    target,
+                    rel,
+                    attributes: primary_attributes,
+                    onclick: click,
+                    onkeydown: keydown,
+                    onmounted: EventHandler::default(),
+                    children: label_node,
+                },
+            )
         } else {
+            let destination = prepare_native_link(destination, &mut primary_attributes);
             rsx! { a { class: "astryx-token__action", "data-astryx-container-action": "true", href: destination, target, rel, role: is_blocked.then_some("link"), tabindex: is_blocked.then_some("0"), "aria-disabled": is_blocked.then_some("true"), onclick: click, onkeydown: keydown, ..primary_attributes, {label_node} } }
         }
     } else if is_button {
@@ -322,5 +336,6 @@ pub fn Token(
     } else {
         label_node
     };
+    let _ = prepare_native_link(None, &mut root_attributes);
     rsx! { span { onmounted: mounted, ..root_attributes, {icon} {action} {end_content} {remove} } }
 }
